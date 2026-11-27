@@ -176,10 +176,7 @@ namespace Zetori.NameTags
         private void ShowReplay(ReplayPlayer replay, Quaternion facing, TMP_FontAsset? font)
         {
             foreach (ReplayPuppet puppet in replay.Puppets)
-            {
-                if (puppet.Actor.IsLocal) continue;
                 Show(puppet.Body, puppet.Body, ReplayInfo(replay, puppet), facing, font);
-            }
         }
 
         private void Show(UnityEngine.Object key, Transform anchor, TagInfo info, Quaternion facing, TMP_FontAsset? font)

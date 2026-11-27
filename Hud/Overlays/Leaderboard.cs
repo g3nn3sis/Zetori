@@ -22,6 +22,7 @@ namespace Zetori.Hud.Overlays
         private static readonly Color FpsGoodColor = new Color(0.3f, 0.9f, 0.3f);
         private static readonly Color FpsWarnColor = new Color(0.95f, 0.85f, 0.3f);
         private static readonly Color FpsBadColor = new Color(0.95f, 0.3f, 0.3f);
+        private const string LocalKeyLabel = "0";
         private static readonly string[] KeyLabels = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
         private sealed class Row
@@ -68,6 +69,8 @@ namespace Zetori.Hud.Overlays
             VRRig[] rigs = NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>();
             VRRig? selected = NetworkedPlayerManager.selectedPlayer;
             int shown = 0;
+            VRRig? local = NetworkedPlayerManager.LocalRig;
+            if (local != null) FillLive(GetRow(shown++), LocalKeyLabel, local, local.Creator?.NickName ?? local.playerNameVisible ?? "Player", selected, showFps, showIcons);
             int otherIndex = 0;
             for (int i = 0; i < rigs.Length; i++)
             {
@@ -75,32 +78,42 @@ namespace Zetori.Hud.Overlays
                 if (!NetworkedPlayerManager.IsOtherPlayer(rig)) continue;
                 int keyOrdinal = otherIndex++;
                 if (rig.Creator == null) continue;
-                int fps = showFps ? Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig)) : 0;
-                int platform = showIcons ? NetworkedPlayerManager.GetPlatform(rig) : 0;
-                Fill(GetRow(shown++), keyOrdinal, rig.Creator.NickName ?? "Player", RigTagState.IsTagged(rig), rig == selected, showFps, fps, platform);
+                FillLive(GetRow(shown++), KeyLabel(keyOrdinal), rig, rig.Creator.NickName ?? "Player", selected, showFps, showIcons);
             }
             return shown;
+        }
+
+        private static void FillLive(Row row, string number, VRRig rig, string name, VRRig? selected, bool showFps, bool showIcons)
+        {
+            int fps = showFps ? Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig)) : 0;
+            int platform = showIcons ? NetworkedPlayerManager.GetPlatform(rig) : 0;
+            Fill(row, number, name, RigTagState.IsTagged(rig), rig == selected, showFps, fps, platform);
         }
 
         private int ShowReplay(ReplayPlayer replay, bool showFps, bool showIcons)
         {
             ReplayPuppet? selected = replay.Spectated;
             int shown = 0;
+            foreach (ReplayPuppet puppet in replay.Puppets)
+                if (puppet.Visible && puppet.Actor.IsLocal) FillReplay(GetRow(shown++), LocalKeyLabel, puppet, selected, showFps, showIcons);
             int otherIndex = 0;
             foreach (ReplayPuppet puppet in replay.Puppets)
             {
                 if (!puppet.IsOtherPresent) continue;
-                int keyOrdinal = otherIndex++;
-                ActorFrame frame = puppet.Current;
-                int platform = showIcons ? puppet.Actor.Platform : 0;
-                Fill(GetRow(shown++), keyOrdinal, puppet.Actor.Name, frame.Tag != ReplayTagState.None, puppet == selected, showFps, frame.Fps, platform);
+                FillReplay(GetRow(shown++), KeyLabel(otherIndex++), puppet, selected, showFps, showIcons);
             }
             return shown;
         }
 
-        private static void Fill(Row row, int keyOrdinal, string name, bool tagged, bool selected, bool showFps, int fps, int platform)
+        private static void FillReplay(Row row, string number, ReplayPuppet puppet, ReplayPuppet? selected, bool showFps, bool showIcons)
         {
-            string number = KeyLabel(keyOrdinal);
+            ActorFrame frame = puppet.Current;
+            int platform = showIcons ? puppet.Actor.Platform : 0;
+            Fill(row, number, puppet.Actor.Name, frame.Tag != ReplayTagState.None, puppet == selected, showFps, frame.Fps, platform);
+        }
+
+        private static void Fill(Row row, string number, string name, bool tagged, bool selected, bool showFps, int fps, int platform)
+        {
             if (row.Number.text != number) row.Number.text = number;
             if (row.Name.text != name) row.Name.text = name;
             Color color = tagged ? TaggedColor : Color.white;
