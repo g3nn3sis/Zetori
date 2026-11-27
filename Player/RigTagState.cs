@@ -8,12 +8,15 @@ namespace Zetori.Player
 {
     internal static class RigTagState
     {
-        internal static ReplayTagState Of(VRRig rig)
+        private const int RockMaterialIndex = 1;
+        private const int LavaMaterialIndex = 2;
+
+        internal static ReplayTagState Of(VRRig rig) => rig.setMatIndex switch
         {
-            if (rig.lavaParticleSystem != null && rig.lavaParticleSystem.isPlaying) return ReplayTagState.Lava;
-            if (rig.rockParticleSystem != null && rig.rockParticleSystem.isPlaying) return ReplayTagState.Rock;
-            return ReplayTagState.None;
-        }
+            LavaMaterialIndex => ReplayTagState.Lava,
+            RockMaterialIndex => ReplayTagState.Rock,
+            _ => ReplayTagState.None
+        };
 
         internal static bool IsTagged(VRRig rig) => Of(rig) != ReplayTagState.None;
 

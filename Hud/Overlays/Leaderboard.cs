@@ -87,7 +87,7 @@ namespace Zetori.Hud.Overlays
         {
             int fps = showFps ? Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig)) : 0;
             int platform = showIcons ? NetworkedPlayerManager.GetPlatform(rig) : 0;
-            Fill(row, number, name, RigTagState.IsTagged(rig), rig == selected, showFps, fps, platform);
+            Fill(row, number, name, RigTagState.IsTagged(rig), rig == selected, showFps, fps, showIcons, platform);
         }
 
         private int ShowReplay(ReplayPlayer replay, bool showFps, bool showIcons)
@@ -109,10 +109,10 @@ namespace Zetori.Hud.Overlays
         {
             ActorFrame frame = puppet.Current;
             int platform = showIcons ? puppet.Actor.Platform : 0;
-            Fill(row, number, puppet.Actor.Name, frame.Tag != ReplayTagState.None, puppet == selected, showFps, frame.Fps, platform);
+            Fill(row, number, puppet.Actor.Name, frame.Tag != ReplayTagState.None, puppet == selected, showFps, frame.Fps, showIcons, platform);
         }
 
-        private static void Fill(Row row, string number, string name, bool tagged, bool selected, bool showFps, int fps, int platform)
+        private static void Fill(Row row, string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcons, int platform)
         {
             if (row.Number.text != number) row.Number.text = number;
             if (row.Name.text != name) row.Name.text = name;
@@ -129,6 +129,7 @@ namespace Zetori.Hud.Overlays
                 row.Fps.color = FpsColor(fps);
             }
 
+            if (row.Platform.gameObject.activeSelf != showIcons) row.Platform.gameObject.SetActive(showIcons);
             Sprite? icon = platform == 1 ? AssetManager.smallMetaSprite : platform == 2 ? AssetManager.smallSteamSprite : null;
             if (row.Platform.sprite != icon) row.Platform.sprite = icon;
             if (row.Platform.enabled != (icon != null)) row.Platform.enabled = icon != null;
