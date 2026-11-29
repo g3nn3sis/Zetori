@@ -26,7 +26,7 @@ namespace Zetori.TagManager
 
         internal static bool CanControl =>
             !ReplaySession.IsReplaying &&
-            InPrivateRoom &&
+            InRoom &&
             Network!.IsMasterClient &&
             TagManager != null;
 
@@ -35,9 +35,8 @@ namespace Zetori.TagManager
             get
             {
                 if (ReplaySession.IsReplaying) return "Unavailable in replay.";
-                if (Network == null || !Network.InRoom) return "Join a private room to control tags.";
-                if (!Network.SessionIsPrivate) return "Only works in private rooms.";
-                if (!Network.IsMasterClient) return "Only the master can control tags.";
+                if (Network == null || !Network.InRoom) return "Join a room to control tags.";
+                if (!Network.IsMasterClient) return "Only the room's master can control tags. Host the room to referee.";
                 if (TagManager == null) return "Only works in an infection tag room.";
                 if (!CasterConfig.TagManagerEnabled.Value) return "Ready to take control.";
                 string mode = IsInfection ? "Infection: several players can be tagged." : "Tag: one player is tagged at a time.";
@@ -90,7 +89,7 @@ namespace Zetori.TagManager
 
         private static NetworkSystem? Network => NetworkSystem.Instance;
 
-        private static bool InPrivateRoom => Network != null && Network.InRoom && Network.SessionIsPrivate;
+        private static bool InRoom => Network != null && Network.InRoom;
 
         private static bool Active => CasterConfig.TagManagerEnabled.Value && CanControl;
 
@@ -105,7 +104,7 @@ namespace Zetori.TagManager
             Controls(manager) && (CasterConfig.TagManagerRefereeOnly.Value || !CasterConfig.TagManagerPlayerTags.Value);
 
         internal static bool HandlesPlayerLeaving(GorillaTagManager manager) =>
-            Controls(manager) || (InPrivateRoom && manager.isCurrentlyTag && manager.currentIt == null);
+            Controls(manager) || (InRoom && manager.isCurrentlyTag && manager.currentIt == null);
 
         internal void LateUpdate()
         {
