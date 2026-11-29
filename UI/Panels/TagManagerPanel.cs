@@ -40,6 +40,7 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Tag Me", TagManagerControl.TagLocal, readyToTag && !TagManagerControl.IsTagged(TagManagerControl.LocalPlayer));
+                panel.Button("Tag Random", TagManagerControl.TagRandom, readyToTag && TagManagerControl.AnyoneUntagged);
                 panel.Button("Clear Tags", TagManagerControl.ClearTags, canTag && TagManagerControl.AnyoneTagged);
             });
             DrawPlayers(panel, readyToTag);

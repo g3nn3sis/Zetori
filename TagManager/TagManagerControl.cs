@@ -46,6 +46,8 @@ namespace Zetori.TagManager
 
         internal static bool AnyoneTagged => TaggedPlayers.Any();
 
+        internal static bool AnyoneUntagged => UntaggedPlayers.Any();
+
         internal static string TaggedNames
         {
             get
@@ -76,6 +78,9 @@ namespace Zetori.TagManager
                 return tagged.Where(player => player != null);
             }
         }
+
+        private static IEnumerable<NetPlayer> UntaggedPlayers =>
+            GameMode.ParticipatingPlayers.Where(player => player != null && player.InRoom && !IsTagged(player));
 
         private static int LocalFirstIndex
         {
@@ -118,6 +123,13 @@ namespace Zetori.TagManager
         {
             NetPlayer? local = LocalPlayer;
             if (local != null) Tag(local);
+        }
+
+        internal static void TagRandom()
+        {
+            List<NetPlayer> candidates = UntaggedPlayers.ToList();
+            if (candidates.Count == 0) return;
+            Tag(candidates[UnityEngine.Random.Range(0, candidates.Count)]);
         }
 
         internal static void Tag(NetPlayer target)
