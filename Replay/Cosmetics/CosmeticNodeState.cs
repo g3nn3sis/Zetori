@@ -54,9 +54,6 @@ namespace Zetori.Replay.Cosmetics
         internal CosmeticNodeState PlacedAs(CosmeticNodeState placement) =>
             new CosmeticNodeState(placement.position, placement.rotation, placement.scale, Flags, color, emission);
 
-        internal bool LooksLike(CosmeticNodeState other) =>
-            Flags == other.Flags && color.Matches(other.color) && emission.Matches(other.emission);
-
         internal void WriteFull(BinaryWriter writer)
         {
             position.Write(writer);

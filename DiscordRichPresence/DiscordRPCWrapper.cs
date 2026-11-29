@@ -183,60 +183,6 @@ namespace Zetori.DiscordRichPresence
             });
         }
 
-        internal void UpdatePresence(
-            string? details = null,
-            string? state = null,
-            string? largeImageKey = null,
-            string? largeImageText = null,
-            string? smallImageKey = null,
-            string? smallImageText = null,
-            string? partyId = null,
-            int? partyMax = null,
-            int? partySize = null,
-            Button[]? buttons = null,
-            bool clearParty = false)
-        {
-            UpdatePresence(p =>
-            {
-                if (details != null)
-                    p.Details = details;
-
-                if (state != null)
-                    p.State = state;
-
-                p.Assets ??= new Assets();
-
-                if (clearParty)
-                    p.Party = new Party();
-                else
-                    p.Party ??= new Party();
-
-                if (largeImageKey != null)
-                    p.Assets.LargeImageKey = largeImageKey;
-
-                if (largeImageText != null)
-                    p.Assets.LargeImageText = largeImageText;
-
-                if (smallImageKey != null)
-                    p.Assets.SmallImageKey = smallImageKey;
-
-                if (smallImageText != null)
-                    p.Assets.SmallImageText = smallImageText;
-
-                if (partyId != null)
-                    p.Party.ID = partyId;
-
-                if (partyMax != null)
-                    p.Party.Max = partyMax.Value;
-
-                if (partySize != null)
-                    p.Party.Size = partySize.Value;
-
-                if (buttons != null)
-                    p.Buttons = buttons;
-            });
-        }
-
         internal void ClearPresence()
         {
             if (!IsConnected || client == null)

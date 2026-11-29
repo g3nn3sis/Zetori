@@ -18,19 +18,8 @@ namespace Zetori.Shared
             writer.Write(value.z);
         }
 
-        internal static void Write(BinaryWriter writer, Quaternion value)
-        {
-            writer.Write(value.x);
-            writer.Write(value.y);
-            writer.Write(value.z);
-            writer.Write(value.w);
-        }
-
         internal static Vector3 ReadVector3(BinaryReader reader) =>
             new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-
-        internal static Quaternion ReadQuaternion(BinaryReader reader) =>
-            new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
 
         internal static int ReadCount(BinaryReader reader)
         {

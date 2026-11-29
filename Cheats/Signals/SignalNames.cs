@@ -10,28 +10,12 @@ namespace Zetori.Cheats.Signals
         {
             (SignalKind.GameReport, "Game report"),
             (SignalKind.ModData, "Mod data"),
-            (SignalKind.Name, "Odd name"),
             (SignalKind.QuestTweaks, "Quest tweaks"),
-            (SignalKind.Cosmetics, "Unowned cosmetics"),
-            (SignalKind.Speed, "Too fast"),
-            (SignalKind.Teleports, "Teleporting"),
-            (SignalKind.ArmReach, "Long arms"),
             (SignalKind.TagReach, "Far tags"),
-            (SignalKind.HandMotion, "Inhuman hands"),
             (SignalKind.NetworkSpam, "Network spam"),
-            (SignalKind.LowGravity, "Low gravity"),
-            (SignalKind.TagBurst, "Tag burst"),
-            (SignalKind.ThroughWalls, "Through walls"),
-            (SignalKind.OutOfBounds, "Under the map"),
-            (SignalKind.HeadSpin, "Spinning head"),
-            (SignalKind.IdentitySpam, "Colour/name spam"),
-            (SignalKind.ProjectileSpam, "Projectile spam"),
             (SignalKind.MasterTheft, "Took master"),
             (SignalKind.PropertyTampering, "Property tampering"),
             (SignalKind.Timing, "Lag tricks")
         };
-
-        internal static string Describe(SignalKind kinds) =>
-            string.Join(", ", All.Where(entry => (kinds & entry.Kind) != 0).Select(entry => entry.Name));
     }
 }

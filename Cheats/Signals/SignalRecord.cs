@@ -10,7 +10,6 @@ namespace Zetori.Cheats.Signals
     {
         internal const float FastSpeed = 14f;
         internal const float FastSeconds = 1.5f;
-        internal const float VanillaReach = 1f;
         internal const float LongReach = 1.3f;
         internal const float LongReachSeconds = 1f;
         internal const float AirReach = 1.6f;
