@@ -44,7 +44,6 @@ namespace Zetori.Cheats.Signals
         private const string NotMasterClaim = "when they weren't the master client";
         private const string OwnershipBurst = "too many rpc calls! SetOwnershipFromMasterClient";
         private const SystemProperties IgnoredQuestOverrides = SystemProperties.RefreshRate;
-        private const SignalKind ProfileSignals = SignalKind.ModData | SignalKind.Name | SignalKind.QuestTweaks | SignalKind.Cosmetics | SignalKind.FlaggedBefore;
 
         private static readonly HashSet<string> GameKeys = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -292,12 +291,9 @@ namespace Zetori.Cheats.Signals
             {
                 if (!IsRemote(rig)) continue;
                 SignalRecord record = RecordOf(rig.Creator.ActorNumber);
-                string userId = rig.Creator.UserId ?? string.Empty;
-                if (!record.PastChecked && userId.Length > 0) record.ObservePast(FlaggedPlayers.Find(userId));
                 record.ObserveProfile(ModKeys(rig.Creator.ActorNumber), NameIssueOf(rig.Creator.NickName), QuestOverrides(rig));
                 record.ObserveName(Time.unscaledTime, rig.Creator.NickName ?? string.Empty);
                 if (UnownedCosmetics(rig) is int unowned) record.ObserveCosmetics(unowned);
-                if (!ModdedLobby) FlaggedPlayers.Remember(userId, rig.Creator.NickName ?? string.Empty, record.Raised & ~ProfileSignals);
             }
         }
 

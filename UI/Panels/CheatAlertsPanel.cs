@@ -5,7 +5,6 @@
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.Cheats;
-using Zetori.Cheats.Signals;
 
 namespace Zetori.UI.Panels
 {
@@ -24,30 +23,14 @@ namespace Zetori.UI.Panels
                 panel.Button("Show Test Alert", CheatAlerts.ShowTest, CasterConfig.CheatAlerts.Value);
                 panel.Button("Reset Placement", ResetPlacement);
             });
-            CasterConfig.CheatAlertsReasons.Value = panel.Toggle("Report Reasons", CasterConfig.CheatAlertsReasons.Value);
             CasterConfig.CheatAlertGameReports.Value = panel.Toggle("Game Reports", CasterConfig.CheatAlertGameReports.Value);
             CasterConfig.CheatAlertModData.Value = panel.Toggle("Mod Data", CasterConfig.CheatAlertModData.Value);
-            CasterConfig.CheatAlertOddNames.Value = panel.Toggle("Odd Names", CasterConfig.CheatAlertOddNames.Value);
             CasterConfig.CheatAlertQuestTweaks.Value = panel.Toggle("Quest Tweaks (ADB)", CasterConfig.CheatAlertQuestTweaks.Value);
-            CasterConfig.CheatAlertCosmetics.Value = panel.Toggle("Unowned Cosmetics", CasterConfig.CheatAlertCosmetics.Value);
-            CasterConfig.CheatAlertSpeed.Value = panel.Toggle("Too Fast", CasterConfig.CheatAlertSpeed.Value);
-            CasterConfig.CheatAlertTeleports.Value = panel.Toggle("Teleporting", CasterConfig.CheatAlertTeleports.Value);
-            CasterConfig.CheatAlertArmReach.Value = panel.Toggle("Long Arms", CasterConfig.CheatAlertArmReach.Value);
             CasterConfig.CheatAlertTagReach.Value = panel.Toggle("Far Tags", CasterConfig.CheatAlertTagReach.Value);
-            CasterConfig.CheatAlertHandMotion.Value = panel.Toggle("Inhuman Hands", CasterConfig.CheatAlertHandMotion.Value);
             CasterConfig.CheatAlertNetworkSpam.Value = panel.Toggle("Network Spam", CasterConfig.CheatAlertNetworkSpam.Value);
-            CasterConfig.CheatAlertLowGravity.Value = panel.Toggle("Low Gravity", CasterConfig.CheatAlertLowGravity.Value);
-            CasterConfig.CheatAlertTagBursts.Value = panel.Toggle("Tag Bursts", CasterConfig.CheatAlertTagBursts.Value);
-            CasterConfig.CheatAlertThroughWalls.Value = panel.Toggle("Through Walls", CasterConfig.CheatAlertThroughWalls.Value);
-            CasterConfig.CheatAlertUnderMap.Value = panel.Toggle("Under The Map", CasterConfig.CheatAlertUnderMap.Value);
-            CasterConfig.CheatAlertHeadSpin.Value = panel.Toggle("Spinning Head", CasterConfig.CheatAlertHeadSpin.Value);
-            CasterConfig.CheatAlertIdentitySpam.Value = panel.Toggle("Colour/Name Spam", CasterConfig.CheatAlertIdentitySpam.Value);
-            CasterConfig.CheatAlertProjectileSpam.Value = panel.Toggle("Projectile Spam", CasterConfig.CheatAlertProjectileSpam.Value);
             CasterConfig.CheatAlertMasterTheft.Value = panel.Toggle("Took Master", CasterConfig.CheatAlertMasterTheft.Value);
             CasterConfig.CheatAlertPropertyTampering.Value = panel.Toggle("Property Tampering", CasterConfig.CheatAlertPropertyTampering.Value);
             CasterConfig.CheatAlertLagTricks.Value = panel.Toggle("Lag Tricks", CasterConfig.CheatAlertLagTricks.Value);
-            CasterConfig.CheatAlertFlaggedBefore.Value = panel.Toggle("Flagged Before", CasterConfig.CheatAlertFlaggedBefore.Value);
-            panel.Button("Forget Flagged Players", FlaggedPlayers.Clear, FlaggedPlayers.Count > 0);
         }
 
         private static void ResetPlacement()

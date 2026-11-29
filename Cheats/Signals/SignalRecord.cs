@@ -99,9 +99,6 @@ namespace Zetori.Cheats.Signals
         internal TalliedSignal MasterTakeovers { get; } = new TalliedSignal(TakeoverFadeSeconds, TakeoversToFlag);
         internal TalliedSignal Tampering { get; } = new TalliedSignal(TamperFadeSeconds, TamperingToFlag);
         internal SyncTiming Timing { get; } = new SyncTiming();
-        internal bool PastChecked { get; private set; }
-        internal SignalKind PastSignals { get; private set; }
-        internal DateTime PastFlagged { get; private set; }
 
         internal bool Fast => LongestFast >= FastSeconds || FastPushing;
         internal bool Teleporting => Teleports >= TeleportsToFlag;
@@ -111,7 +108,6 @@ namespace Zetori.Cheats.Signals
         internal bool Spamming => Messages.Spamming;
         internal bool LowGravity => Flight.Floating;
         internal bool BurstTagging => TagBursts.Bursting;
-        internal bool FlaggedBefore => PastSignals != SignalKind.None;
         internal bool ThroughWalls => WallPasses.Raised;
         internal bool OutOfBounds => UnderMap.Raised;
         internal bool SpinningHead => Head.Spinning;
@@ -133,7 +129,7 @@ namespace Zetori.Cheats.Signals
             | Kind(Unowned, SignalKind.Cosmetics) | Kind(Fast, SignalKind.Speed) | Kind(Teleporting, SignalKind.Teleports)
             | Kind(LongArms, SignalKind.ArmReach) | Kind(FarTagging, SignalKind.TagReach) | Kind(InhumanHands, SignalKind.HandMotion)
             | Kind(Spamming, SignalKind.NetworkSpam) | Kind(LowGravity, SignalKind.LowGravity) | Kind(BurstTagging, SignalKind.TagBurst)
-            | Kind(FlaggedBefore, SignalKind.FlaggedBefore) | Kind(ThroughWalls, SignalKind.ThroughWalls) | Kind(OutOfBounds, SignalKind.OutOfBounds)
+            | Kind(ThroughWalls, SignalKind.ThroughWalls) | Kind(OutOfBounds, SignalKind.OutOfBounds)
             | Kind(SpinningHead, SignalKind.HeadSpin) | Kind(IdentitySpam, SignalKind.IdentitySpam)
             | Kind(ProjectileSpam, SignalKind.ProjectileSpam) | Kind(TookMaster, SignalKind.MasterTheft) | Kind(Tampered, SignalKind.PropertyTampering)
             | Kind(LagTricks, SignalKind.Timing);
@@ -223,14 +219,6 @@ namespace Zetori.Cheats.Signals
             Flight.Observe(serverTime, height, !touched && now >= assistedUntil && now >= obstructedUntil, scale);
 
         internal void ObserveTraffic(int rate, float spamRate) => Messages.Observe(rate, spamRate);
-
-        internal void ObservePast(FlaggedPlayer? past)
-        {
-            PastChecked = true;
-            if (past == null) return;
-            PastSignals = past.Signals;
-            PastFlagged = past.LastFlagged;
-        }
 
         internal void ObserveTag(float time, float distance)
         {

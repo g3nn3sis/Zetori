@@ -28,8 +28,7 @@ namespace Zetori.Cheats.Signals
             (SignalKind.ProjectileSpam, "Projectile spam"),
             (SignalKind.MasterTheft, "Took master"),
             (SignalKind.PropertyTampering, "Property tampering"),
-            (SignalKind.Timing, "Lag tricks"),
-            (SignalKind.FlaggedBefore, "Flagged before")
+            (SignalKind.Timing, "Lag tricks")
         };
 
         internal static string Describe(SignalKind kinds) =>

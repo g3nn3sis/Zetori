@@ -16,11 +16,9 @@ namespace Zetori.Cheats
     {
         private const float ScanInterval = 0.25f;
         private const int MaximumAlerts = 4;
-        private const int ReasonLength = 32;
-        private const string Ellipsis = "...";
         private const string SignalColor = "FF8C1A";
         private const string TestName = "Test Player";
-        private const SignalKind TestSignals = SignalKind.Speed | SignalKind.Teleports;
+        private const SignalKind TestSignals = SignalKind.NetworkSpam | SignalKind.TagReach;
 
         private static readonly List<CheatAlert> alerts = new List<CheatAlert>();
         private static readonly StringBuilder builder = new StringBuilder();
@@ -50,50 +48,37 @@ namespace Zetori.Cheats
                 if (rig == null || !(CheatSignals.For(rig) is SignalRecord record)) continue;
                 SignalKind raised = record.TakeNewlyRaised() & shown;
                 if (CheatSignals.ModdedLobby) raised &= ~SignalKind.ModData;
-                if (raised != SignalKind.None && Enabled) Push(new CheatAlert(Compose(TagManagerControl.NameOf(rig.Creator), record, raised), now));
+                if (raised != SignalKind.None && Enabled) Push(new CheatAlert(Compose(TagManagerControl.NameOf(rig.Creator), raised), now));
             }
         }
 
         internal static void ShowTest()
         {
-            if (Enabled) Push(new CheatAlert(Compose(TestName, null, TestSignals), Time.unscaledTime));
+            if (Enabled) Push(new CheatAlert(Compose(TestName, TestSignals), Time.unscaledTime));
         }
 
         private static SignalKind Shown()
         {
             SignalKind shown = SignalKind.None;
             foreach ((SignalKind kind, _) in SignalNames.All)
-                if (SettingOf(kind).Value) shown |= kind;
+                if (SettingOf(kind)?.Value == true) shown |= kind;
             return shown;
         }
 
-        private static ConfigEntry<bool> SettingOf(SignalKind kind) => kind switch
+        private static ConfigEntry<bool>? SettingOf(SignalKind kind) => kind switch
         {
             SignalKind.GameReport => CasterConfig.CheatAlertGameReports,
             SignalKind.ModData => CasterConfig.CheatAlertModData,
-            SignalKind.Name => CasterConfig.CheatAlertOddNames,
             SignalKind.QuestTweaks => CasterConfig.CheatAlertQuestTweaks,
-            SignalKind.Cosmetics => CasterConfig.CheatAlertCosmetics,
-            SignalKind.Speed => CasterConfig.CheatAlertSpeed,
-            SignalKind.Teleports => CasterConfig.CheatAlertTeleports,
-            SignalKind.ArmReach => CasterConfig.CheatAlertArmReach,
-            SignalKind.HandMotion => CasterConfig.CheatAlertHandMotion,
             SignalKind.NetworkSpam => CasterConfig.CheatAlertNetworkSpam,
-            SignalKind.LowGravity => CasterConfig.CheatAlertLowGravity,
-            SignalKind.TagBurst => CasterConfig.CheatAlertTagBursts,
-            SignalKind.FlaggedBefore => CasterConfig.CheatAlertFlaggedBefore,
-            SignalKind.ThroughWalls => CasterConfig.CheatAlertThroughWalls,
-            SignalKind.OutOfBounds => CasterConfig.CheatAlertUnderMap,
-            SignalKind.HeadSpin => CasterConfig.CheatAlertHeadSpin,
-            SignalKind.IdentitySpam => CasterConfig.CheatAlertIdentitySpam,
-            SignalKind.ProjectileSpam => CasterConfig.CheatAlertProjectileSpam,
             SignalKind.MasterTheft => CasterConfig.CheatAlertMasterTheft,
             SignalKind.PropertyTampering => CasterConfig.CheatAlertPropertyTampering,
             SignalKind.Timing => CasterConfig.CheatAlertLagTricks,
-            _ => CasterConfig.CheatAlertTagReach
+            SignalKind.TagReach => CasterConfig.CheatAlertTagReach,
+            _ => null
         };
 
-        private static string Compose(string player, SignalRecord? record, SignalKind raised)
+        private static string Compose(string player, SignalKind raised)
         {
             builder.Clear();
             builder.Append("<b><noparse>").Append(player).Append("</noparse></b>  flagged: <color=#").Append(SignalColor).Append('>');
@@ -104,16 +89,9 @@ namespace Zetori.Cheats
                 if (!first) builder.Append(", ");
                 first = false;
                 builder.Append(name);
-                if (kind == SignalKind.GameReport && record != null && record.ReportReasons.Count > 0 && CasterConfig.CheatAlertsReasons.Value)
-                    builder.Append(" (<noparse>").Append(Shorten(record.ReportReasons[0])).Append("</noparse>)");
-                if (kind == SignalKind.FlaggedBefore && record != null)
-                    builder.Append(" (").Append(Shorten(SignalNames.Describe(record.PastSignals).ToLowerInvariant())).Append(')');
             }
             return builder.Append("</color>").ToString();
         }
-
-        private static string Shorten(string reason) =>
-            reason.Length > ReasonLength ? reason.Substring(0, ReasonLength - Ellipsis.Length) + Ellipsis : reason;
 
         private static void Push(CheatAlert alert)
         {

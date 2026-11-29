@@ -32,7 +32,6 @@ namespace Zetori.Base
             typeof(ReplayRender),
             typeof(ReplaySession),
             typeof(CheatSignals),
-            typeof(FlaggedPlayers),
             typeof(GorillaController),
             typeof(LocalPlayerManager),
             typeof(MicrophoneDeviceWatcher),

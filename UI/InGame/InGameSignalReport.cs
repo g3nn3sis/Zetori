@@ -11,7 +11,7 @@ namespace Zetori.UI.InGame
 {
     internal static class InGameSignalReport
     {
-        internal const int Lines = 22;
+        internal const int Lines = 21;
         private const int ShownModKeys = 3;
         private const int ReasonLength = 36;
         private const string Ellipsis = "...";
@@ -72,7 +72,6 @@ namespace Zetori.UI.InGame
             Line(builder, "Master client", record.TookMaster ? "Made themselves master" : "No", record.TookMaster);
             Line(builder, "Properties", CountText(record.Tampering, "changed without being master", "change", "changes"), record.Tampered);
             Line(builder, "Timing", TimingText(record.Timing), record.LagTricks);
-            Line(builder, "Flagged before", PastText(record), record.FlaggedBefore);
             return builder.ToString();
         }
 
@@ -219,20 +218,6 @@ namespace Zetori.UI.InGame
         {
             if (timing.Gaps == 0 && timing.Backwards == 0 && timing.SkewedSeconds == 0) return "Normal";
             return $"{timing.Gaps} stall jumps, {timing.Backwards} backwards, {timing.SkewedSeconds} s out of step";
-        }
-
-        private static string PastText(SignalRecord record)
-        {
-            if (!record.PastChecked) return "Checking...";
-            return record.FlaggedBefore ? $"{SignalNames.Describe(record.PastSignals)}, {Age(record.PastFlagged)}" : "No";
-        }
-
-        private static string Age(DateTime then)
-        {
-            TimeSpan age = DateTime.Now - then;
-            if (age.TotalHours < 1d) return "under an hour ago";
-            if (age.TotalDays < 1d) return $"{(int)age.TotalHours} h ago";
-            return age.TotalDays < 2d ? "yesterday" : $"{(int)age.TotalDays} days ago";
         }
 
         private static string Percent(float fraction) => Mathf.RoundToInt(fraction * 100f).ToString(CultureInfo.InvariantCulture);

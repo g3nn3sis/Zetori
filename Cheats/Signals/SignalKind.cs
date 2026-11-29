@@ -21,7 +21,6 @@ namespace Zetori.Cheats.Signals
         NetworkSpam = 1 << 11,
         LowGravity = 1 << 12,
         TagBurst = 1 << 13,
-        FlaggedBefore = 1 << 14,
         ThroughWalls = 1 << 15,
         OutOfBounds = 1 << 16,
         HeadSpin = 1 << 17,
