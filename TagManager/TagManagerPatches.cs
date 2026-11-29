@@ -36,6 +36,18 @@ namespace Zetori.TagManager
             }
         }
 
+        [HarmonyPatch]
+        private static class InfectionRoundStartPatch
+        {
+            private static readonly MethodInfo? Target = AccessTools.DeclaredMethod(typeof(GorillaTagManager), "InfectionRoundStart");
+
+            static bool Prepare() => Target != null;
+
+            static MethodBase TargetMethod() => Target!;
+
+            static void Postfix(GorillaTagManager __instance) => TagManagerControl.AddRandomStarter(__instance);
+        }
+
         [HarmonyPatch(typeof(GorillaTagManager), nameof(GorillaTagManager.UpdateState))]
         private static class UpdateStatePatch
         {

@@ -29,6 +29,7 @@ namespace Zetori.UI.Panels
         {
             bool localFirst = CasterConfig.TagManagerLocalFirst.Value;
             CasterConfig.TagManagerLocalFirst.Value = panel.Toggle("Me First Each Round", localFirst, interactable: master);
+            CasterConfig.TagManagerLocalAndRandom.Value = panel.Toggle("Also Tag A Random", CasterConfig.TagManagerLocalAndRandom.Value, interactable: master && localFirst);
             bool manual = master && !localFirst;
             bool onlyMe = CasterConfig.TagManagerRefereeOnly.Value;
             CasterConfig.TagManagerRefereeOnly.Value = panel.Toggle("Only Me Tagged", onlyMe, interactable: manual);

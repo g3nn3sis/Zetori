@@ -40,7 +40,10 @@ namespace Zetori.TagManager
                 if (TagManager == null) return "Only works in an infection tag room.";
                 if (!CasterConfig.TagManagerEnabled.Value) return "Ready to take control.";
                 string mode = IsInfection ? "Infection: several players can be tagged." : "Tag: one player is tagged at a time.";
-                return CasterConfig.TagManagerLocalFirst.Value ? $"{mode} You start every round tagged." : mode;
+                if (!CasterConfig.TagManagerLocalFirst.Value) return mode;
+                return CasterConfig.TagManagerLocalAndRandom.Value
+                    ? $"{mode} You and a random player start every round tagged."
+                    : $"{mode} You start every round tagged.";
             }
         }
 
@@ -130,6 +133,17 @@ namespace Zetori.TagManager
             List<NetPlayer> candidates = UntaggedPlayers.ToList();
             if (candidates.Count == 0) return;
             Tag(candidates[UnityEngine.Random.Range(0, candidates.Count)]);
+        }
+
+        internal static void AddRandomStarter(GorillaTagManager manager)
+        {
+            if (!CasterConfig.TagManagerLocalFirst.Value || !CasterConfig.TagManagerLocalAndRandom.Value) return;
+            if (!Active || !ReferenceEquals(manager, TagManager) || manager.isCurrentlyTag) return;
+            NetPlayer? local = LocalPlayer;
+            if (local == null || manager.currentInfected.Count != 1 || !SamePlayer(manager.currentInfected[0], local)) return;
+            List<NetPlayer> candidates = UntaggedPlayers.ToList();
+            if (candidates.Count == 0) return;
+            Infect(manager, candidates[UnityEngine.Random.Range(0, candidates.Count)]);
         }
 
         internal static void Tag(NetPlayer target)
