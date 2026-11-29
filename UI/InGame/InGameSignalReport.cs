@@ -149,7 +149,7 @@ namespace Zetori.UI.InGame
         {
             if (record.Tags == 0) return "No tags seen";
             string tags = record.Tags == 1 ? "1 tag" : $"{record.Tags} tags";
-            string far = record.FarTags > 0 ? $", {record.FarTags} from {Whole(SignalRecord.FarTagDistance)}+ m" : string.Empty;
+            string far = record.FarTags > 0 ? $", {record.FarTags} from {DisplayFormat.Decimal(SignalRecord.FarTagDistance)}+ m" : string.Empty;
             return $"{tags}, longest {DisplayFormat.Decimal(record.LongestTag)} m{far}";
         }
 

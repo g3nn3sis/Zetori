@@ -15,7 +15,7 @@ namespace Zetori.Cheats.Signals
         internal const float LongReachSeconds = 1f;
         internal const float AirReach = 1.6f;
         internal const float AirReachSeconds = 1.5f;
-        internal const float FarTagDistance = 2.5f;
+        internal const float FarTagDistance = 1.5f;
         internal const float RoleMargin = 1.5f;
         private const float FastPushesToFlag = 5f;
         private const float PushFadeSeconds = 30f;
@@ -53,6 +53,8 @@ namespace Zetori.Cheats.Signals
         private Vector3? lastSync;
         private float lastSyncTime;
         private float fastRun;
+        private float reachRun;
+        private float airReachRun;
         private float lastTouched = float.NaN;
         private float lastPushCheck = float.NaN;
         private int? updatesSincePush;
@@ -143,9 +145,11 @@ namespace Zetori.Cheats.Signals
             fastRun = speed >= FastSpeed ? fastRun + deltaTime : 0f;
             LongestFast = Mathf.Max(LongestFast, fastRun);
             LongestReach = Mathf.Max(LongestReach, reach);
-            if (reach >= LongReach) ReachSeconds += deltaTime;
+            reachRun = reach >= LongReach ? reachRun + deltaTime : 0f;
+            ReachSeconds = Mathf.Max(ReachSeconds, reachRun);
             LongestAirReach = Mathf.Max(LongestAirReach, airReach);
-            if (airReach >= AirReach) LongAirReachSeconds += deltaTime;
+            airReachRun = airReach >= AirReach ? airReachRun + deltaTime : 0f;
+            LongAirReachSeconds = Mathf.Max(LongAirReachSeconds, airReachRun);
         }
 
         internal bool TakeTouch(bool grounded, float touchedAt)

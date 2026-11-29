@@ -33,6 +33,7 @@ namespace Zetori.Cheats.Signals
         private const float TagSkew = 0.25f;
         private const int MaximumNameLength = 12;
         private const float AirReachMaximumSpeed = 6f;
+        private const float DroppedHandSlope = 0.7f;
         private const float WallMinimumMove = 0.3f;
         private const float WallMaximumMove = 6f;
         private const float WallThickness = 0.2f;
@@ -346,7 +347,9 @@ namespace Zetori.Cheats.Signals
         }
 
         private static float HandReach(Vector3 head, Vector3 hand, float scale, int layers, bool grounded) =>
-            Touching(hand, HandContactRadius * scale, layers) == grounded ? Vector3.Distance(head, hand) : 0f;
+            !IsDropped(hand - head) && Touching(hand, HandContactRadius * scale, layers) == grounded ? Vector3.Distance(head, hand) : 0f;
+
+        private static bool IsDropped(Vector3 reach) => -reach.y >= reach.magnitude * DroppedHandSlope;
 
         private static bool Carried(VRRig rig, SignalRecord record, float now) =>
             record.AssistedAt(now) || rig.mountedMovingSurfaceId != -1 || rig.portalShenanigansBit;

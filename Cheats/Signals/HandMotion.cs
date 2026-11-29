@@ -8,17 +8,17 @@ namespace Zetori.Cheats.Signals
 {
     internal sealed class HandMotion
     {
-        internal const float FastSpeed = 10f;
-        private const float SnapAcceleration = 85f;
-        private const float OverreachDistance = 1.3f;
-        private const float OverreachSpeed = 6f;
+        internal const float FastSpeed = 8.5f;
+        private const float SnapAcceleration = 70f;
+        private const float OverreachDistance = 1.2f;
+        private const float OverreachSpeed = 5f;
         private const float Window = 0.2f;
         private const float MaximumSpan = 0.5f;
         private const float MaximumStep = 0.1f;
         private const float FadeSeconds = 30f;
-        private const float FastSecondsToFlag = 1f / 3f;
-        private const float SnapsToFlag = 5f / 3f;
-        private const float OverreachSecondsToFlag = 1f / 3f;
+        private const float FastSecondsToFlag = 0.25f;
+        private const float SnapsToFlag = 4f / 3f;
+        private const float OverreachSecondsToFlag = 0.25f;
 
         private readonly HandTrack left = new HandTrack();
         private readonly HandTrack right = new HandTrack();
