@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.Shared;
 using Zetori.World;
 using UnityEngine;
@@ -11,11 +12,15 @@ namespace Zetori.UI.Panels
 {
     internal sealed class WorldPanels
     {
+        private const int TimePresetNameLength = 32;
+
         private static readonly HashSet<string> NonZones = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "none", "count", "all", "max", "unknown" };
 
         private readonly string[] zoneNames;
         private readonly Action[] zoneButtons;
         private Vector2 mapScroll;
+        private Vector2 timePresetScroll;
+        private string timePresetName = string.Empty;
 
         internal WorldPanels()
         {
@@ -29,8 +34,14 @@ namespace Zetori.UI.Panels
             }
         }
 
-        internal static void DrawTime(IPanelSurface panel)
+        internal void DrawTime(IPanelSurface panel)
         {
+            panel.Label(TimeManager.Describe());
+            panel.HorizontalArea(() =>
+            {
+                panel.Button("-", TimeManager.StepBack);
+                panel.Button("+", TimeManager.StepForward);
+            });
             panel.HorizontalArea(() =>
             {
                 panel.Button("Morning", TimeManager.SetMorning);
@@ -45,6 +56,33 @@ namespace Zetori.UI.Panels
             {
                 panel.Button("Start Rain", TimeManager.StartRain);
                 panel.Button("Stop Rain", TimeManager.StopRain);
+            });
+            bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
+            if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
+            DrawTimePresets(panel);
+        }
+
+        private void DrawTimePresets(IPanelSurface panel)
+        {
+            timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Sanitize);
+            string name = timePresetName.Trim();
+            panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0);
+            IReadOnlyList<TimePresets.TimePreset> saved = TimePresets.Saved;
+            if (saved.Count == 0)
+            {
+                panel.Label("No time presets saved.");
+                return;
+            }
+            timePresetScroll = panel.ScrollArea(timePresetScroll, Panel.ListHeight, saved.Count, () =>
+            {
+                foreach (TimePresets.TimePreset preset in saved.ToArray())
+                {
+                    panel.HorizontalArea(() =>
+                    {
+                        panel.Button(preset.Raining ? $"{preset.Name} (Rain)" : preset.Name, () => TimePresets.Load(preset));
+                        panel.Button("x", () => TimePresets.Delete(preset.Name));
+                    });
+                }
             });
         }
 

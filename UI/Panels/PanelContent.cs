@@ -36,7 +36,7 @@ namespace Zetori.UI.Panels
             PanelId.Scoreboard => OverlayPanels.DrawScoreboard,
             PanelId.ClosestLava => OverlayPanels.DrawClosestLava,
             PanelId.KillFeed => OverlayPanels.DrawKillFeed,
-            PanelId.Time => WorldPanels.DrawTime,
+            PanelId.Time => world.DrawTime,
             PanelId.MapLoader => world.DrawMapLoader,
             PanelId.TagManager => tagManager.Draw,
             PanelId.Player => SetupPanels.DrawPlayer,

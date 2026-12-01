@@ -64,7 +64,7 @@ namespace Zetori.UI
             PanelId.MiniMap => "Top-down map in a corner of the screen.",
             PanelId.CheatAlerts => "Warns you when a player shows signs of cheating.",
             PanelId.TagManager => "Run the tag game yourself in a private room you are master of.",
-            PanelId.Time => "Time of day and rain.",
+            PanelId.Time => "Time of day, rain, Stick Time and time presets.",
             PanelId.MapLoader => "Load any map.",
             PanelId.Player => "Your name, colour and microphone mode.",
             PanelId.PlayerSettings => "Camera audio, Discord, hidden room codes, frame rate, AFK kick and arm exaggeration.",

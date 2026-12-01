@@ -181,6 +181,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> DisableVSync = null!;
         internal static ConfigEntry<bool> UncapFps = null!;
         internal static ConfigEntry<bool> DisableAfkKick = null!;
+        internal static ConfigEntry<bool> StickTime = null!;
 
         internal static ConfigEntry<string> Theme = null!;
         internal const float MinimumUiScale = 0.75f;
@@ -371,6 +372,7 @@ namespace Zetori.Base.Config
             DisableVSync = config.Bind("Game", "Disable VSync", true, "Turn off VSync so the spectator view runs at the highest frame rate.");
             UncapFps = config.Bind("Game", "Uncap FPS", false, "Remove the game's frame rate cap so the spectator view renders as fast as possible.");
             DisableAfkKick = config.Bind("Game", "Disable AFK Kick", true, "Stop the game from kicking you for being idle while spectating.");
+            StickTime = config.Bind("Time", "Stick Time", false, "Hold the time of day and the rain where they are. When off, the game moves the time and changes the weather by itself.");
 
             Theme = config.Bind("Interface", "Theme Name", "Red", "Name of a theme from the Interface panel's list.");
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");

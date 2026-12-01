@@ -2,18 +2,39 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using HarmonyLib;
 using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.Replay;
 
 namespace Zetori.World
 {
     internal static class TimeManager
     {
-        internal static void SetDay() => SetTime(3);
-        internal static void SetNight() => SetTime(0);
-        internal static void SetMorning() => SetTime(1);
-        internal static void SetEvening() => SetTime(7);
-        internal static void StartRain() => SetWeather(BetterDayNightManager.WeatherType.Raining);
-        internal static void StopRain() => SetWeather(BetterDayNightManager.WeatherType.None);
+        private const double SecondsPerHour = 3600.0;
+        private const double SecondsPerMinute = 60.0;
+        private const double ClockStepSeconds = 15 * SecondsPerMinute;
+        private const int MorningIndex = 1;
+        private const int DayIndex = 3;
+        private const int EveningIndex = 7;
+        private const int NightIndex = 0;
+
+        private static readonly AccessTools.FieldRef<BetterDayNightManager, double>? CurrentTime = FieldAccessor("currentTime");
+        private static readonly AccessTools.FieldRef<BetterDayNightManager, double>? BaseSeconds = FieldAccessor("baseSeconds");
+        private static readonly Action<BetterDayNightManager, int, int>? ChangeMaps = ChangeMapsAccessor();
+
+        private static bool holding;
+        private static double heldClock;
+        private static bool heldRain;
+
+        internal static void SetDay() => SetSlot(DayIndex);
+        internal static void SetNight() => SetSlot(NightIndex);
+        internal static void SetMorning() => SetSlot(MorningIndex);
+        internal static void SetEvening() => SetSlot(EveningIndex);
+        internal static void StartRain() => SetRain(true);
+        internal static void StopRain() => SetRain(false);
+        internal static void StepForward() => StepClock(1);
+        internal static void StepBack() => StepClock(-1);
 
         internal sealed class Snapshot
         {
@@ -28,10 +49,44 @@ namespace Zetori.World
             raining = false;
             if (manager == null) return false;
             timeIndex = manager.currentTimeIndex;
+            if (manager.overrideWeather)
+            {
+                raining = manager.overrideWeatherType == BetterDayNightManager.WeatherType.Raining;
+                return true;
+            }
             BetterDayNightManager.WeatherType[]? cycle = manager.weatherCycle;
             int weather = manager.currentWeatherIndex;
             raining = cycle != null && weather >= 0 && weather < cycle.Length && cycle[weather] == BetterDayNightManager.WeatherType.Raining;
             return true;
+        }
+
+        internal static bool TryReadClock(out double clock, out bool raining)
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            clock = 0;
+            raining = false;
+            if (manager == null || CurrentTime == null) return false;
+            clock = holding ? heldClock : CurrentTime(manager);
+            raining = holding ? heldRain : IsRaining(manager);
+            return true;
+        }
+
+        internal static string Describe()
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null || CurrentTime == null) return "Time: not loaded";
+            double clock = holding ? heldClock : CurrentTime(manager);
+            int index = SlotAt(manager, clock);
+            int minutes = (int)((clock - SlotStart(manager, index)) / SecondsPerMinute);
+            string name = index < manager.dayNightLightmapNames.Length ? manager.dayNightLightmapNames[index] : index.ToString();
+            string weather = (holding ? heldRain : IsRaining(manager)) ? "Raining" : "Clear";
+            return $"Time: {name} +{minutes}m, {weather}";
+        }
+
+        internal static void ApplyClock(double clock, bool raining)
+        {
+            SetClock(clock);
+            SetRain(raining);
         }
 
         internal static Snapshot? Capture()
@@ -61,6 +116,162 @@ namespace Zetori.World
             Array.Copy(snapshot.WeatherCycle, manager.weatherCycle, snapshot.WeatherCycle.Length);
         }
 
+        internal static void Maintain()
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null || CurrentTime == null) return;
+            if (ReplaySession.IsReplaying)
+            {
+                if (holding && manager.overrideWeather) manager.ClearFixedWeather(true);
+                return;
+            }
+            if (CasterConfig.StickTime.Value) Hold(manager);
+            else if (holding) Release(manager);
+        }
+
+        private static void Hold(BetterDayNightManager manager)
+        {
+            if (!holding)
+            {
+                heldClock = CurrentTime!(manager);
+                heldRain = IsRaining(manager);
+                holding = true;
+            }
+            if (manager.currentSetting != TimeSettings.Static || CurrentTime!(manager) != heldClock)
+            {
+                CurrentTime!(manager) = heldClock;
+                manager.currentSetting = TimeSettings.Static;
+                manager.UpdateTimeOfDay(true);
+            }
+            BetterDayNightManager.WeatherType weather = WeatherFor(heldRain);
+            if (!manager.overrideWeather || manager.overrideWeatherType != weather) manager.SetFixedWeather(weather, true);
+        }
+
+        private static void Release(BetterDayNightManager manager)
+        {
+            holding = false;
+            AlignNormalClock(manager, heldClock);
+            manager.ClearTimeOfDay(true);
+            manager.ClearFixedWeather(true);
+            SetCurrentCycleWeather(manager, heldRain);
+        }
+
+        private static void StepClock(int direction)
+        {
+            if (!TryReadClock(out double clock, out _)) return;
+            SetClock(clock + direction * ClockStepSeconds);
+        }
+
+        private static void SetSlot(int index)
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null)
+            {
+                Log.Warning("The day/night manager is not loaded yet.");
+                return;
+            }
+            if (CurrentTime == null)
+            {
+                SetTime(index);
+                return;
+            }
+            SetClock(SlotStart(manager, index));
+        }
+
+        private static void SetClock(double clock)
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null || CurrentTime == null)
+            {
+                Log.Warning("The day/night manager is not loaded yet.");
+                return;
+            }
+            double wrapped = Wrap(clock, DayLength(manager));
+            if (holding) heldClock = wrapped;
+            if (holding || manager.currentSetting == TimeSettings.Static) CurrentTime(manager) = wrapped;
+            else AlignNormalClock(manager, wrapped);
+            manager.UpdateTimeOfDay(true);
+        }
+
+        private static void SetRain(bool raining)
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null || manager.weatherCycle == null)
+            {
+                Log.Warning("The day/night manager is not loaded yet.");
+                return;
+            }
+            if (holding) heldRain = raining;
+            if (holding || manager.currentSetting == TimeSettings.Static || manager.overrideWeather)
+            {
+                manager.SetFixedWeather(WeatherFor(raining), true);
+                return;
+            }
+            SetCurrentCycleWeather(manager, raining);
+        }
+
+        private static void SetCurrentCycleWeather(BetterDayNightManager manager, bool raining)
+        {
+            BetterDayNightManager.WeatherType[]? cycle = manager.weatherCycle;
+            int index = manager.currentWeatherIndex;
+            if (cycle == null || index < 0 || index >= cycle.Length) return;
+            cycle[index] = WeatherFor(raining);
+            RefreshSky(manager);
+        }
+
+        private static void RefreshSky(BetterDayNightManager manager)
+        {
+            if (ChangeMaps == null) return;
+            int slots = manager.timeOfDayRange.Length;
+            try { ChangeMaps(manager, manager.currentTimeIndex, (manager.currentTimeIndex + 1) % slots); }
+            catch (Exception e) { Log.ExceptionOnce("time-refresh-sky", e, "Refreshing the sky failed"); }
+        }
+
+        private static void AlignNormalClock(BetterDayNightManager manager, double clock)
+        {
+            if (BaseSeconds == null) return;
+            double dayLength = DayLength(manager);
+            double running = UnityEngine.Time.realtimeSinceStartup * manager.timeMultiplier;
+            BaseSeconds(manager) = Wrap(clock - running, dayLength);
+        }
+
+        private static bool IsRaining(BetterDayNightManager manager)
+        {
+            try { return manager.CurrentWeather() == BetterDayNightManager.WeatherType.Raining; }
+            catch (Exception e)
+            {
+                Log.ExceptionOnce("time-read-weather", e, "Reading the weather failed");
+                return false;
+            }
+        }
+
+        private static BetterDayNightManager.WeatherType WeatherFor(bool raining) =>
+            raining ? BetterDayNightManager.WeatherType.Raining : BetterDayNightManager.WeatherType.None;
+
+        private static double DayLength(BetterDayNightManager manager) => manager.timeOfDayRange.Sum() * SecondsPerHour;
+
+        private static double SlotStart(BetterDayNightManager manager, int index)
+        {
+            double[] range = manager.timeOfDayRange;
+            double start = 0;
+            for (int i = 0; i < index && i < range.Length; i++) start += range[i] * SecondsPerHour;
+            return start;
+        }
+
+        private static int SlotAt(BetterDayNightManager manager, double clock)
+        {
+            double[] range = manager.timeOfDayRange;
+            double end = 0;
+            for (int i = 0; i < range.Length; i++)
+            {
+                end += range[i] * SecondsPerHour;
+                if (end > clock) return i;
+            }
+            return Math.Max(0, range.Length - 1);
+        }
+
+        private static double Wrap(double value, double length) => length <= 0 ? 0 : (value % length + length) % length;
+
         private static void SetTime(int index)
         {
             BetterDayNightManager? manager = BetterDayNightManager.instance;
@@ -82,6 +293,27 @@ namespace Zetori.World
             }
             for (int i = 1; i < manager.weatherCycle.Length; i++)
                 manager.weatherCycle[i] = weather;
+        }
+
+        private static AccessTools.FieldRef<BetterDayNightManager, double>? FieldAccessor(string name)
+        {
+            if (AccessTools.Field(typeof(BetterDayNightManager), name) == null)
+            {
+                Log.Warning($"The day/night clock cannot be read in this game version; fine time steps are off ({name}).");
+                return null;
+            }
+            return AccessTools.FieldRefAccess<BetterDayNightManager, double>(name);
+        }
+
+        private static Action<BetterDayNightManager, int, int>? ChangeMapsAccessor()
+        {
+            System.Reflection.MethodInfo? method = AccessTools.Method(typeof(BetterDayNightManager), "ChangeMaps", new[] { typeof(int), typeof(int) });
+            if (method == null)
+            {
+                Log.Warning("The sky cannot be refreshed in this game version; rain shows from the next hour.");
+                return null;
+            }
+            return AccessTools.MethodDelegate<Action<BetterDayNightManager, int, int>>(method);
         }
     }
 }
