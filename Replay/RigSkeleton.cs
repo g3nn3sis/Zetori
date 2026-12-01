@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using HarmonyLib;
-using System.IO;
 using System.Reflection;
 using UnityEngine;
 using Zetori.Replay.Storage;

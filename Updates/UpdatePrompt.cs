@@ -5,20 +5,18 @@
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.UI;
-using Zetori.UI.Icons;
 using UnityEngine;
 
 namespace Zetori.Updates
 {
     internal sealed class UpdatePrompt : IDisposable
     {
-        private const float Width = 320f;
         private const float NotesMaximumHeight = 200f;
         private const int NotesRows = 8;
         private const string Title = "Update Available";
 
         private readonly ReleaseInfo release;
-        private readonly Panel panel;
+        private readonly PromptPanel panel;
         private Vector2 notesScroll;
         private Task<bool>? install;
 
@@ -27,27 +25,12 @@ namespace Zetori.Updates
         internal UpdatePrompt(ReleaseInfo release)
         {
             this.release = release;
-            panel = new Panel(Width, Title, IconGlyph.Zetori, UI.ColorSpace.Current.Color) { Expanded = true };
+            panel = new PromptPanel(Title);
         }
 
-        internal void Tick(float dt)
-        {
-            panel.Expanded = true;
-            panel.Animate(dt);
-            Rect area = panel.Rect;
-            panel.SetPosition(new Vector2((UiScale.Width - area.width) * 0.5f, (UiScale.Height - area.height) * 0.5f));
-        }
+        internal void Tick(float dt) => panel.Tick(dt);
 
-        internal void Draw()
-        {
-            Matrix4x4 previous = UiScale.Begin();
-            try
-            {
-                panel.Draw(DrawContent);
-                panel.BringToFront();
-            }
-            finally { GUI.matrix = previous; }
-        }
+        internal void Draw() => panel.Draw(DrawContent);
 
         private void DrawContent(IPanelSurface surface)
         {

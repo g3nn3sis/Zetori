@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.Base;
+using Zetori.Base.Remote;
 using Zetori.Hud;
 using Zetori.Shared.Assets;
 using Zetori.Shared.Vr;
@@ -237,7 +236,7 @@ namespace Zetori.GameCamera.Vr
 
         private void Build()
         {
-            byte[] meshData = EmbeddedResources.Read(MeshResource) ?? throw new FileNotFoundException("The VR camera model is missing.", MeshResource);
+            byte[] meshData = RemoteAssets.Read(MeshResource) ?? throw new FileNotFoundException("The VR camera model is missing.", MeshResource);
             Dictionary<string, ModelPart> parts = ModelFile.Read(meshData, ModelName);
             foreach (ModelPart part in parts.Values) meshes.Add(part.Mesh);
             bodyTexture = AssetManager.LoadTexture(TextureResource, true) ?? throw new FileNotFoundException("The VR camera texture is missing.", TextureResource);

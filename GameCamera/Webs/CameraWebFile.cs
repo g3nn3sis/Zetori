@@ -4,7 +4,6 @@
 
 using Zetori.Base;
 using System.Globalization;
-using System.IO;
 using UnityEngine;
 
 namespace Zetori.GameCamera.Webs

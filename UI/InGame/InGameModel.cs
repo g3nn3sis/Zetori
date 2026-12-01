@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.Base;
+using Zetori.Base.Remote;
 using Zetori.Shared.Assets;
 using Zetori.Shared.Vr;
 
@@ -135,7 +134,7 @@ namespace Zetori.UI.InGame
 
         private void Build()
         {
-            byte[] data = EmbeddedResources.Read(MeshResource) ?? throw new FileNotFoundException("The in-game panel model is missing.", MeshResource);
+            byte[] data = RemoteAssets.Read(MeshResource) ?? throw new FileNotFoundException("The in-game panel model is missing.", MeshResource);
             Dictionary<string, ModelPart> parts = ModelFile.Read(data, ModelName);
             foreach (ModelPart part in parts.Values) meshes.Add(part.Mesh);
             Material body = CreateMaterial(BodyColor);

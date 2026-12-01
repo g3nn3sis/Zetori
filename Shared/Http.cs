@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
 using System.Net;
 using Zetori.Base;
 
-namespace Zetori.Updates
+namespace Zetori.Shared
 {
-    internal static class UpdateHttp
+    internal static class Http
     {
         internal const string BinaryContent = "application/octet-stream";
+
+        private const int CopyBufferSize = 16384;
 
         private static string UserAgent => $"{PluginInfo.Name}/{PluginInfo.Version}";
 
@@ -19,6 +20,21 @@ namespace Zetori.Updates
             using HttpWebResponse response = Send(url, accept, timeoutMilliseconds);
             using var reader = new StreamReader(response.GetResponseStream());
             return reader.ReadToEnd();
+        }
+
+        internal static byte[] GetBytes(string url, int timeoutMilliseconds, Action<int> received)
+        {
+            using HttpWebResponse response = Send(url, BinaryContent, timeoutMilliseconds);
+            using Stream source = response.GetResponseStream();
+            using var target = new MemoryStream(response.ContentLength > 0 ? (int)response.ContentLength : 0);
+            var buffer = new byte[CopyBufferSize];
+            int count;
+            while ((count = source.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                target.Write(buffer, 0, count);
+                received(count);
+            }
+            return target.ToArray();
         }
 
         internal static void Download(string url, string path, int timeoutMilliseconds)

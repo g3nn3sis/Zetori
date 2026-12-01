@@ -22,6 +22,14 @@
 		<Compile Remove=".claude\**\*.cs" />
 	</ItemGroup>
 
+	<!-- The vendored DiscordRPC client builds as its own assembly (Tools\DiscordRPC) that Zetori downloads at launch. Zetori does not
+	     reference it, so no Zetori type can name a DiscordRPC type: such a type fails to load while the download is pending. -->
+	<ItemGroup>
+		<Compile Remove="External\**;Tools\**" />
+		<None Remove="External\**;Tools\**" />
+		<ProjectReference Include="Tools\DiscordRPC\DiscordRPC.csproj" ReferenceOutputAssembly="false" OutputItemType="RemoteAssemblyOutput" Private="false" />
+	</ItemGroup>
+
 	<!-- Game and BepInEx assemblies are compile-time only; Private=false keeps them out of the build output. -->
 	<ItemDefinitionGroup>
 		<Reference>
@@ -82,42 +90,24 @@
 		<Reference Include="UnityEngine.TextRenderingModule" HintPath="$(GameAssemblyPath)\UnityEngine.TextRenderingModule.dll" />
 	</ItemGroup>
 
-	<!-- Nametag platform and Zetori-user icons, embedded in the DLL and loaded locally by AssetManager. -->
-	<ItemGroup>
-		<EmbeddedResource Include="Resources\Icons\meta.png" LogicalName="Zetori.Icons.meta.png" />
-		<EmbeddedResource Include="Resources\Icons\steam.png" LogicalName="Zetori.Icons.steam.png" />
-		<EmbeddedResource Include="Resources\Icons\zetori.png" LogicalName="Zetori.Icons.zetori.png" />
-	</ItemGroup>
-
-	<!-- Panel title icons as SVG, rasterized for the desktop panels and tessellated for the in-game panel by UI\Icons. -->
+	<!-- Panel title icons as SVG, rasterized for the desktop panels and tessellated for the in-game panel by UI\Icons.
+	     The panel draws them on its first frame, so they stay embedded. -->
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
 	</ItemGroup>
 
+	<!-- Assets hosted on R2 instead of embedded (see Directory.Build.targets). The build pins each file's SHA-256 in an
+	     embedded manifest and, when a hash is new, uploads the file to $(RemoteBucket)/$(RemotePrefix)/<hash> with
+	     wrangler (-p:UploadRemoteAssets=false skips it). -->
 	<ItemGroup>
-		<EmbeddedResource Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />
-	</ItemGroup>
-
-	<!-- VR camera tablet exported from Resources\Models\vr_camera.blend: meshes plus the baked body texture. -->
-	<ItemGroup>
-		<EmbeddedResource Include="Resources\Models\vr_camera.zmdl" LogicalName="Zetori.Models.vr_camera.zmdl" />
-		<EmbeddedResource Include="Resources\Models\vr_camera.png" LogicalName="Zetori.Models.vr_camera.png" />
-	</ItemGroup>
-
-	<!-- In-game VR panel body exported from Resources\Models\in_game_panel.blend (export script is stored in the .blend). -->
-	<ItemGroup>
-		<EmbeddedResource Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
-	</ItemGroup>
-
-	<!-- HUD asset bundle (leaderboard + closest-lava canvases), authored in Unity 6000.2.9f1 to match
-	     Gorilla Tag and embedded in the DLL so it loads offline through HudAssets. -->
-	<ItemGroup>
-		<EmbeddedResource Include="Resources\Bundles\zetori.bundle" LogicalName="Zetori.Bundles.zetori.bundle" />
-	</ItemGroup>
-
-	<!-- Cut-down FFmpeg built by Tools\FFmpeg\build.sh; replay renders extract it and pipe frames into it. -->
-	<ItemGroup>
-		<EmbeddedResource Include="Resources\FFmpeg\ffmpeg.exe" LogicalName="Zetori.FFmpeg.ffmpeg.exe" />
+		<RemoteAsset Include="Resources\Icons\meta.png" LogicalName="Zetori.Icons.meta.png" />
+		<RemoteAsset Include="Resources\Icons\steam.png" LogicalName="Zetori.Icons.steam.png" />
+		<RemoteAsset Include="Resources\Icons\zetori.png" LogicalName="Zetori.Icons.zetori.png" />
+		<RemoteAsset Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />
+		<RemoteAsset Include="Resources\Models\vr_camera.zmdl" LogicalName="Zetori.Models.vr_camera.zmdl" />
+		<RemoteAsset Include="Resources\Models\vr_camera.png" LogicalName="Zetori.Models.vr_camera.png" />
+		<RemoteAsset Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
+		<RemoteAsset Include="Resources\Bundles\zetori.bundle" LogicalName="Zetori.Bundles.zetori.bundle" />
 	</ItemGroup>
 
 </Project>

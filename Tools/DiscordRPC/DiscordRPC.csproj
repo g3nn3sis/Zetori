@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- The vendored DiscordRPC client under External\ plus PresenceClient, the only API Zetori calls (through reflection,
+	     with plain .NET types), built as its own assembly that Zetori downloads at launch. -->
+	<PropertyGroup>
+		<TargetFramework>net48</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<AssemblyName>DiscordRPC</AssemblyName>
+		<RootNamespace>DiscordRPC</RootNamespace>
+		<Version>1.0.0</Version>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Using Remove="System.Net.Http" />
+		<Compile Include="..\..\External\DiscordRPC\**\*.cs" />
+		<Compile Include="*.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="Newtonsoft.Json" HintPath="$(GameAssemblyPath)\Newtonsoft.Json.dll" Private="false" />
+	</ItemGroup>
+
+</Project>

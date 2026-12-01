@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
 using Zetori.Base;
+using Zetori.Shared;
 
 namespace Zetori.Updates
 {
@@ -27,7 +27,7 @@ namespace Zetori.Updates
             try
             {
                 string expected = ExpectedHash(release) ?? throw new InvalidDataException($"The release publishes no SHA-256 hash for {release.AssetName}.");
-                UpdateHttp.Download(release.AssetUrl, partial, TimeoutMilliseconds);
+                Http.Download(release.AssetUrl, partial, TimeoutMilliseconds);
                 if (!string.Equals(ReleaseHash.Of(partial), expected, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException($"{release.AssetName} does not match its published SHA-256 hash.");
                 if (File.Exists(target)) File.Delete(target);
@@ -47,7 +47,7 @@ namespace Zetori.Updates
         {
             if (release.HashUrl != null)
             {
-                string? published = ReleaseHash.Find(UpdateHttp.GetText(release.HashUrl, UpdateHttp.BinaryContent, TimeoutMilliseconds), release.AssetName);
+                string? published = ReleaseHash.Find(Http.GetText(release.HashUrl, Http.BinaryContent, TimeoutMilliseconds), release.AssetName);
                 if (published != null) return published;
             }
             return ReleaseHash.Find(release.Notes, release.AssetName);

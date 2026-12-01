@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
+using Zetori.Base.Remote;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
@@ -12,6 +13,7 @@ namespace Zetori.Shared.Assets
     internal static class BundledFonts
     {
         private const string ResourcePrefix = "Zetori.Fonts.";
+        private const string SessionFolder = "Fonts";
         private const int SamplingPointSize = 90;
         private const int AtlasPadding = 9;
         private const int AtlasSize = 1024;
@@ -20,37 +22,33 @@ namespace Zetori.Shared.Assets
 
         internal static TMP_FontAsset[] Load()
         {
-            string folder = DataFolders.Fonts;
-            Directory.CreateDirectory(folder);
-            ExtractEmbedded(folder);
+            string userFolder = DataFolders.Fonts;
+            Directory.CreateDirectory(userFolder);
+            string bundledFolder = WriteBundled();
             var fonts = new List<TMP_FontAsset>();
-            foreach (string path in FontFiles(folder))
+            foreach (string path in FontFiles(bundledFolder).Concat(FontFiles(userFolder)).OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
             {
                 TMP_FontAsset? font = CreateFont(path);
                 if (font != null) fonts.Add(font);
             }
-            Log.Debug($"Loaded {fonts.Count} fonts from {folder}.");
+            Log.Debug($"Loaded {fonts.Count} fonts.");
             return fonts.ToArray();
         }
 
-        private static void ExtractEmbedded(string folder)
+        private static string WriteBundled()
         {
-            foreach (string resource in typeof(BundledFonts).Assembly.GetManifestResourceNames())
+            foreach (string resource in RemoteAssets.Names(ResourcePrefix))
             {
-                if (!resource.StartsWith(ResourcePrefix, StringComparison.Ordinal)) continue;
-                byte[]? bytes = EmbeddedResources.Read(resource);
+                byte[]? bytes = RemoteAssets.Read(resource);
                 if (bytes == null) continue;
-                string target = Path.Combine(folder, resource.Substring(ResourcePrefix.Length));
-                if (File.Exists(target) && new FileInfo(target).Length == bytes.Length) continue;
-                try { File.WriteAllBytes(target, bytes); }
-                catch (Exception e) { Log.Exception(e, $"Extracting font {target} failed"); }
+                try { SessionFiles.Write(SessionFolder, resource.Substring(ResourcePrefix.Length), bytes); }
+                catch (Exception e) { Log.Exception(e, $"Writing font {resource} failed"); }
             }
+            return SessionFiles.Folder(SessionFolder);
         }
 
         private static IEnumerable<string> FontFiles(string folder) =>
-            Directory.GetFiles(folder)
-                .Where(path => FontExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()))
-                .OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase);
+            Directory.GetFiles(folder).Where(path => FontExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()));
 
         private static TMP_FontAsset? CreateFont(string path)
         {

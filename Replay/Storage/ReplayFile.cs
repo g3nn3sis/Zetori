@@ -7,7 +7,6 @@ using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Cosmetics;
 using Zetori.Shared;
 using System.Globalization;
-using System.IO;
 using System.IO.Compression;
 using System.Text;
 using UnityEngine;
@@ -136,7 +135,7 @@ namespace Zetori.Replay.Storage
             actor.Skeleton.Write(writer);
             actor.WriteCosmetics(writer);
             writer.Write(actor.Frames.Count);
-            foreach (ActorFrame frame in actor.Frames) frame.Write(writer, actor);
+            foreach (ActorFrame frame in actor.Frames) frame.Write(writer);
             actor.Voice.Write(writer);
             actor.WriteSounds(writer);
             actor.WriteHandTaps(writer);

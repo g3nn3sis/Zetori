@@ -2,242 +2,51 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Collections.Concurrent;
-using DiscordRPC;
-using DiscordRPC.Logging;
+using System.Reflection;
+using Zetori.Base;
+using Zetori.Base.Remote;
 
 namespace Zetori.DiscordRichPresence
 {
     internal sealed class DiscordRPCWrapper : IDisposable
     {
-        private DiscordRpcClient? client;
-        private readonly object sync = new object();
-        private CancellationTokenSource? cts;
-        private Task? worker;
-        private readonly ConcurrentQueue<Action> presenceQueue = new();
-        private bool disposed;
-        private bool isConnecting;
-        private int reconnectAttempt;
+        internal const string AssemblyName = "DiscordRPC";
 
-        internal string ApplicationId { get; private set; } = string.Empty;
-        internal string Username { get; private set; } = "Unknown";
-        internal string UserId { get; private set; } = "Unknown";
-        internal bool IsConnected => client is { IsInitialized: true } && !disposed;
+        private const string ClientType = "Zetori.Tools.DiscordRPC.PresenceClient";
 
-        internal event Action<string, string>? OnReady;
-        internal event Action<string>? OnError;
-        internal event Action? OnDisconnected;
+        private readonly IDisposable client;
+        private readonly Func<bool> connected;
+        private readonly Action<string, string, string, string, string?, int, int, string, string> setPresence;
+        private readonly Action clearPresence;
 
-        private readonly DateTime sessionStart = DateTime.UtcNow;
-
-        internal bool Initialize(string applicationId, int pipe = 0)
+        private DiscordRPCWrapper(IDisposable client)
         {
-            lock (sync)
-            {
-                if (disposed)
-                    throw new ObjectDisposedException(nameof(DiscordRPCWrapper));
-
-                if (worker != null)
-                    return false;
-
-                ApplicationId = applicationId;
-
-                cts = new CancellationTokenSource();
-                worker = Task.Run(() => WorkerLoop(pipe, cts.Token));
-
-                return true;
-            }
+            this.client = client;
+            connected = Bind<Func<bool>>("get_IsConnected");
+            setPresence = Bind<Action<string, string, string, string, string?, int, int, string, string>>("SetPresence");
+            clearPresence = Bind<Action>("ClearPresence");
         }
 
-        private async Task WorkerLoop(int pipe, CancellationToken token)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    if (client == null || !client.IsInitialized)
-                    {
-                        await TryConnect(pipe);
-                    }
+        internal bool IsConnected => connected();
 
-                    ProcessQueue();
-                    await Task.Delay(500, token);
-                }
-                catch (TaskCanceledException)
-                {
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    OnError?.Invoke(ex.Message);
-                    await HandleReconnectDelay(token);
-                }
-            }
+        internal static DiscordRPCWrapper? Start(string applicationId, Action<string, string> ready, Action<string> error)
+        {
+            Assembly? assembly = RemoteAssembly.Load(AssemblyName);
+            if (assembly == null) return null;
+            Type type = assembly.GetType(ClientType, true);
+            var client = (IDisposable)Activator.CreateInstance(type, applicationId, ready, error, (Action<string>)Log.Debug, (Action<string, string>)Log.WarningOnce);
+            var wrapper = new DiscordRPCWrapper(client);
+            wrapper.Bind<Action>("Initialize")();
+            return wrapper;
         }
 
-        private async Task TryConnect(int pipe)
-        {
-            if (isConnecting || disposed)
-                return;
+        internal void SetPresence(string details, string state, string largeImageKey, string largeImageText, string? partyId, int partySize, int partyMax, string buttonLabel, string buttonUrl) =>
+            setPresence(details, state, largeImageKey, largeImageText, partyId, partySize, partyMax, buttonLabel, buttonUrl);
 
-            isConnecting = true;
+        internal void ClearPresence() => clearPresence();
 
-            try
-            {
-                client?.Dispose();
+        public void Dispose() => client.Dispose();
 
-                client = new DiscordRpcClient(ApplicationId, pipe)
-                {
-                    Logger = new DiscordLogBridge { Level = LogLevel.Warning }
-                };
-
-                client.OnReady += (_, e) =>
-                {
-                    Username = e.User.Username;
-                    UserId = e.User.ID.ToString();
-                    reconnectAttempt = 0;
-
-                    OnReady?.Invoke(Username, UserId);
-                };
-
-                client.OnError += (_, e) =>
-                    OnError?.Invoke(e.Message);
-
-                client.OnConnectionFailed += (_, _) =>
-                    OnDisconnected?.Invoke();
-
-                client.Initialize();
-                reconnectAttempt = 0;
-            }
-            catch (Exception ex)
-            {
-                OnError?.Invoke(ex.Message);
-                await HandleReconnectDelay(CancellationToken.None);
-            }
-            finally
-            {
-                isConnecting = false;
-            }
-        }
-
-        private async Task HandleReconnectDelay(CancellationToken token)
-        {
-            reconnectAttempt++;
-
-            int delay = Math.Min(
-                30000,
-                1000 * (int)Math.Pow(2, reconnectAttempt)
-            );
-
-            await Task.Delay(delay, token);
-        }
-
-        private void ProcessQueue()
-        {
-            if (!IsConnected || client == null)
-                return;
-
-            while (presenceQueue.TryDequeue(out var action))
-            {
-                try
-                {
-                    action();
-                }
-                catch (Exception ex)
-                {
-                    OnError?.Invoke(ex.Message);
-                }
-            }
-        }
-
-        private readonly RichPresence currentPresence = new()
-        {
-            Assets = new Assets(),
-            Party = new Party(),
-            Buttons = Array.Empty<Button>(),
-            Timestamps = new Timestamps()
-        };
-
-        internal void UpdatePresence(Action<RichPresence> updateAction)
-        {
-            presenceQueue.Enqueue(() =>
-            {
-                if (!IsConnected || client == null)
-                    return;
-
-                try
-                {
-                    updateAction(currentPresence);
-
-                    currentPresence.Timestamps ??= new Timestamps();
-
-                    if (currentPresence.Timestamps.Start == null)
-                        currentPresence.Timestamps.Start = sessionStart;
-
-                    client.SetPresence(currentPresence);
-                }
-                catch (Exception ex)
-                {
-                    OnError?.Invoke(ex.Message);
-                }
-            });
-        }
-
-        internal void ClearPresence()
-        {
-            if (!IsConnected || client == null)
-                return;
-
-            try
-            {
-                client.ClearPresence();
-            }
-            catch (Exception ex)
-            {
-                OnError?.Invoke(ex.Message);
-            }
-        }
-
-        internal void Shutdown()
-        {
-            lock (sync)
-            {
-                if (disposed)
-                    return;
-
-                try
-                {
-                    cts?.Cancel();
-                    client?.ClearPresence();
-                    client?.Dispose();
-                    client = null;
-
-                    Username = "Unknown";
-                    UserId = "Unknown";
-                }
-                catch (Exception ex)
-                {
-                    OnError?.Invoke(ex.Message);
-                }
-            }
-        }
-
-        public void Dispose()
-        {
-            Shutdown();
-
-            disposed = true;
-
-            try
-            {
-                cts?.Dispose();
-            }
-            catch (Exception ex)
-            {
-                OnError?.Invoke(ex.Message);
-            }
-
-            GC.SuppressFinalize(this);
-        }
+        private T Bind<T>(string method) where T : Delegate => (T)Delegate.CreateDelegate(typeof(T), client, method);
     }
 }

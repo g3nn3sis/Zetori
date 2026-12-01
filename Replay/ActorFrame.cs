@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
 using UnityEngine;
 using Zetori.Replay.Cosmetics;
 using Zetori.Replay.Storage;
@@ -30,7 +29,7 @@ namespace Zetori.Replay
         internal CosmeticPose[] Cosmetics;
         internal int Skin;
 
-        internal void Write(BinaryWriter writer, ReplayActor actor)
+        internal void Write(BinaryWriter writer)
         {
             writer.Write(Time);
             BinaryIO.Write(writer, Position);

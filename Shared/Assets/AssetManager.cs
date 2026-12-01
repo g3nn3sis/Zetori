@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
+using Zetori.Base.Remote;
 using System.Reflection;
 using TMPro;
 using UnityEngine;
@@ -55,21 +56,21 @@ namespace Zetori.Shared.Assets
 
         internal static Texture2D? LoadTexture(string resourceName, bool mipmaps = false)
         {
-            byte[]? bytes = EmbeddedResources.Read(resourceName);
+            byte[]? bytes = RemoteAssets.Read(resourceName);
             if (bytes == null)
             {
-                Log.Error($"Missing embedded image {resourceName}.");
+                Log.Error($"Missing downloaded image {resourceName}.");
                 return null;
             }
             if (LoadImageBytes == null)
             {
-                Log.Error("ImageConversion.LoadImage(Texture2D, byte[], bool) was not found; embedded images cannot load.");
+                Log.Error("ImageConversion.LoadImage(Texture2D, byte[], bool) was not found; images cannot load.");
                 return null;
             }
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipmaps);
             if (!(LoadImageBytes.Invoke(null, new object[] { texture, bytes, false }) is bool loaded && loaded))
             {
-                Log.Error($"Failed to decode embedded image {resourceName} ({bytes.Length} bytes).");
+                Log.Error($"Failed to decode image {resourceName} ({bytes.Length} bytes).");
                 Destroy(texture);
                 return null;
             }

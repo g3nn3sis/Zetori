@@ -13,6 +13,7 @@ namespace Zetori.UI.InGame
         Toggle,
         Field,
         Slider,
+        Progress,
         Swatch,
         Image,
         Block,

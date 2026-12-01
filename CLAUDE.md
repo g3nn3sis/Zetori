@@ -43,8 +43,9 @@ belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 ```
 Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources
 Base/Config/           CasterConfig, presets, key binds, the config file format and cleanup
+Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
 Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing
-Shared/Assets/         Embedded asset loading: AssetManager (icons, fonts), .zmdl models
+Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
 Player/                Local and networked players: rig list, local rig, platform, tag state, PlayerKey, Zetori users
 Player/Movement/       WASD flight, Teleport Here
@@ -71,7 +72,6 @@ Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and i
 Replay/Cosmetics/      Cosmetic capture, library, and puppet cosmetics and skins
 Replay/Voice/          Voice capture and voice tracks
 Replay/Storage/        Replay file format and packed values
-Replay/Render/         Video renders and the bundled FFmpeg
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths
 Replay/Timeline/       Replay timeline bar
@@ -81,9 +81,9 @@ UI/InGame/             In-game VR panel: world-space surface, layout, finger inp
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, tips already seen
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
 DiscordRichPresence/   Mod-side Discord integration
-External/              Vendored third-party source (DiscordRPC) — do not modify
-Resources/             Embedded icons (panel icons are SVG in Icons/Panels/), HUD asset bundle, FFmpeg binary for replay renders
-Tools/                 Build scripts for bundled binaries (FFmpeg/build.sh, run in MSYS2 MINGW64)
+External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
+Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts, models and HUD asset bundle are hosted on R2
+Tools/                 DiscordRPC/ project: the vendored client plus PresenceClient, built as the downloaded DiscordRPC.dll
 ```
 
 Namespaces mirror folders: `Zetori.<Folder>.<Sub>` (e.g. `Zetori.Hud.Overlays`, `Zetori.UI.Panels`).
@@ -143,6 +143,15 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 
 ## Gotchas
 
+- Assets other than the panel SVGs are not embedded. A new one is a `<RemoteAsset>` item in `Zetori.csproj`
+  and is read with `RemoteAssets.Read`. Every remote asset downloads at launch. The build
+  pins its SHA-256 in the DLL and uploads it to R2 with `wrangler` whenever its hash is new (markers in
+  `obj/.../remote-uploaded/`; delete them to force a re-upload, `-p:UploadRemoteAssets=false` to skip). Zetori's components and Harmony patches start only once the downloads settle. Until then `DownloadPrompt`,
+  drawn by `BaseLoader`, shows their progress; it can only use config and the UI framework, since no component exists yet.
+- `Zetori.csproj` does not reference DiscordRPC, so no Zetori type can name a DiscordRPC type (a field, base type or
+  signature naming one makes that type fail to load while the download is pending, which also breaks any mod or game
+  code that scans all types). Zetori calls it only through `Tools/DiscordRPC/PresenceClient`, bound by reflection in
+  `DiscordRPCWrapper` with plain .NET types; extend Rich Presence there.
 - `NetworkedPlayerManager.activeRigs` can be null; the camera/rig may not exist yet.
 - UI is authored at 1080p through `UiScale`; it must look right from 720p to 4K.
 - Input uses the new Input System via `CasterConfig.KeyPressed/KeyHeld`, not legacy `Input`.

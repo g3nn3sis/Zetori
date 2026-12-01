@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
-
 namespace Zetori.Base.Config
 {
     internal static class Presets

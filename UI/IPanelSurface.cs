@@ -18,6 +18,8 @@ namespace Zetori.UI
 
         float Slider(string label, float value, float min, float max, string format = "F2", string unit = "");
 
+        void ProgressBar(float fraction);
+
         string TextField(string text, int maxLength, Func<string, string>? normalize = null);
 
         string MaskedField(string text, int maxLength, Func<string, string>? normalize = null);

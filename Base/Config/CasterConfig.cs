@@ -8,10 +8,8 @@ using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Notifications;
-using Zetori.Replay.Render;
 using Zetori.Replay.Timeline;
 using Zetori.UI;
-using System.IO;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,8 +32,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> PhotoKey = null!;
         internal static ConfigEntry<PhotoBackground> PhotoBackground = null!;
         internal static ConfigEntry<bool> PhotoThirdsGrid = null!;
-        internal static ConfigEntry<RenderResolution> ReplayRenderResolution = null!;
-        internal static ConfigEntry<int> ReplayRenderFrameRate = null!;
         internal static ConfigEntry<float> FieldOfView = null!;
         internal static ConfigEntry<float> NearClipPlane = null!;
         internal static ConfigEntry<bool> AudioListener = null!;
@@ -196,7 +192,6 @@ namespace Zetori.Base.Config
         internal const float MinimumClipLength = 10f;
         internal const float MaximumClipLength = 120f;
         internal const float MaximumPhotoTimer = 10f;
-        internal static readonly int[] ReplayRenderFrameRates = { 30, 60 };
 
         internal static ConfigEntry<float> UiScale = null!;
         internal static ConfigEntry<bool> SnapPanels = null!;
@@ -225,8 +220,6 @@ namespace Zetori.Base.Config
             PhotoKey = config.Bind("Photo", "Photo Key", Key.F9, "Take a 4K photo from the camera, without the panels and overlays.");
             PhotoBackground = config.Bind("Photo", "Background", GameCamera.Photo.PhotoBackground.Scene, "Scene photographs everything; Transparent, Green and Blue show only the spectated player, on a see-through, green-screen or blue-screen background.");
             PhotoThirdsGrid = config.Bind("Photo", "Thirds Grid", false, "Draw rule-of-thirds lines over the game window to help frame a shot. They are never in photos.");
-            ReplayRenderResolution = config.Bind("Render", "Resolution", RenderResolution.P2160, "Size of each frame when rendering a replay: P1080, P1440 or P2160 (4K).");
-            ReplayRenderFrameRate = config.Bind("Render", "Frame Rate", 60, new ConfigDescription("Frames per second of replay time when rendering a replay.", new AcceptableValueList<int>(ReplayRenderFrameRates)));
             FieldOfView = Range(config, "Camera", "Field Of View", 100f, 10f, 130f);
             NearClipPlane = Range(config, "Camera", "Near Clip", 0.01f, 0.01f, 0.99f);
             AudioListener = config.Bind("Camera", "Audio Listener", true, "Hear the game from the spectator camera.");

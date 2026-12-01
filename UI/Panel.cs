@@ -28,6 +28,7 @@ namespace Zetori.UI
         private const int ControlFontSize = 11;
         private const int MinimumFontSize = 8;
         private const int BorderThickness = 2;
+        private const float ProgressTrackAlpha = 0.25f;
         private const int CornerRadius = 12;
         private const int ArrowTextureWidth = 32;
         private const int ArrowTextureHeight = 20;
@@ -334,6 +335,18 @@ namespace Zetori.UI
             Label($"{label}: {value.ToString(format)}{unit}");
             Rect area = NextRect(SliderHeight);
             return GUI.HorizontalSlider(new Rect(area.x + 2f, area.y + 2f, area.width - 4f, area.height - 4f), value, min, max);
+        }
+
+        public void ProgressBar(float fraction)
+        {
+            Rect area = NextRect(SliderHeight);
+            Color previous = GUI.color;
+            Color fill = accent;
+            GUI.color = new Color(fill.r, fill.g, fill.b, previous.a * ProgressTrackAlpha);
+            GUI.DrawTexture(area, Texture2D.whiteTexture);
+            GUI.color = new Color(fill.r, fill.g, fill.b, previous.a);
+            GUI.DrawTexture(new Rect(area.x, area.y, area.width * Mathf.Clamp01(fraction), area.height), Texture2D.whiteTexture);
+            GUI.color = previous;
         }
 
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)

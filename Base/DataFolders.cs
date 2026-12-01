@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx;
-using System.IO;
 using Zetori.Base.Config;
 
 namespace Zetori.Base
@@ -19,7 +18,6 @@ namespace Zetori.Base
         internal static string Replays => Path.Combine(Root, "Replays");
         internal static string Webs => Path.Combine(Root, "Webs");
         internal static string Photos => Path.Combine(Root, "Photos");
-        internal static string Renders => Path.Combine(Root, "Renders");
         internal static string Tools => Path.Combine(Root, "Tools");
         internal static string DefaultConfig => Path.Combine(Configs, DefaultConfigName + ConfigExtension);
         internal static string PresetDefaults => Path.Combine(Root, "PresetDefaults.txt");

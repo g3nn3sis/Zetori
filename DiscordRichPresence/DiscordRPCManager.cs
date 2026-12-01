@@ -14,15 +14,12 @@ namespace Zetori.DiscordRichPresence
 
         internal void Start()
         {
-            Client = new DiscordRPCWrapper();
-            Client.OnReady += (_, _) =>
+            try
             {
-                Log.Forget("discord-error");
-                Log.Info("Connected to Discord.");
-                DiscordRPCStateManager.RequestRepublish();
-            };
-            Client.OnError += message => Log.WarningOnce("discord-error", $"Discord Rich Presence: {message}");
-            Client.Initialize(ApplicationId);
+                Client = DiscordRPCWrapper.Start(ApplicationId, Connected, Failed);
+                if (Client == null) Log.Warning($"Discord Rich Presence is off: {DiscordRPCWrapper.AssemblyName} did not download.");
+            }
+            catch (Exception e) { Log.Exception(e, "Starting Discord Rich Presence failed"); }
         }
 
         protected override void OnApplicationQuit()
@@ -31,5 +28,14 @@ namespace Zetori.DiscordRichPresence
             Client?.Dispose();
             Client = null;
         }
+
+        private static void Connected(string username, string userId)
+        {
+            Log.Forget("discord-error");
+            Log.Info("Connected to Discord.");
+            DiscordRPCStateManager.RequestRepublish();
+        }
+
+        private static void Failed(string message) => Log.WarningOnce("discord-error", $"Discord Rich Presence: {message}");
     }
 }

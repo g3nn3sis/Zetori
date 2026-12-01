@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Base.Remote;
 using Zetori.Shared.Assets;
 using TMPro;
 using UnityEngine;
@@ -35,10 +36,10 @@ namespace Zetori.Hud
             attempted = true;
             try
             {
-                byte[]? bytes = EmbeddedResources.Read(BundleResource);
+                byte[]? bytes = RemoteAssets.Read(BundleResource);
                 if (bytes == null)
                 {
-                    Log.Error($"Missing embedded asset bundle {BundleResource}.");
+                    Log.Error($"Missing downloaded asset bundle {BundleResource}.");
                     return;
                 }
                 bundle = AssetBundle.LoadFromMemory(bytes);

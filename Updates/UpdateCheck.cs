@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Shared;
 
 namespace Zetori.Updates
 {
@@ -40,7 +41,7 @@ namespace Zetori.Updates
         {
             try
             {
-                ReleaseInfo? latest = ReleaseInfo.Parse(UpdateHttp.GetText(LatestReleaseUrl, GitHubJson, TimeoutMilliseconds));
+                ReleaseInfo? latest = ReleaseInfo.Parse(Http.GetText(LatestReleaseUrl, GitHubJson, TimeoutMilliseconds));
                 if (latest == null || latest.Version <= PluginFiles.Running) return null;
                 Log.Info($"{PluginInfo.Name} {latest.Version} is available.");
                 return latest;

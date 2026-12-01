@@ -8,7 +8,6 @@ using Zetori.Player;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Recording;
 using Zetori.Replay.Storage;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Zetori.Replay
@@ -144,7 +143,7 @@ namespace Zetori.Replay
             }
             try
             {
-                if (!player.Rendering) ReadKeys(player);
+                ReadKeys(player);
                 player.Tick(Time.unscaledDeltaTime);
             }
             catch (Exception e) { Log.ExceptionOnce("replay-play", e, "Playing the replay failed"); }

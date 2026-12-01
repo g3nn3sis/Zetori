@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.IO;
 using UnityEngine;
 using Zetori.Replay.Cosmetics;
 using Zetori.Replay.Voice;

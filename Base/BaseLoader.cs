@@ -3,7 +3,10 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx;
+using System.Collections;
+using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.Base.Remote;
 using Zetori.Updates;
 
 namespace Zetori.Base
@@ -18,14 +21,22 @@ namespace Zetori.Base
             CasterConfig.Bind(ConfigStorage.Open(Config.ConfigFilePath, MetadataHelper.GetMetadata(this)));
             Log.Info($"{PluginInfo.Name} v{PluginInfo.Version} loaded.");
             StaleVersions.Remove();
+            SessionFiles.Clear();
+            LegacyExtracts.Remove();
+            RemoteAssets.Begin();
             UpdateCheck.Begin();
         }
 
-        void Start()
+        IEnumerator Start()
         {
+            yield return new WaitUntil(() => RemoteAssets.Settled);
             try { HarmonyPatches.ApplyHarmonyPatches(); }
             catch (Exception e) { Log.Exception(e, "Applying Harmony patches failed"); }
         }
+
+        void Update() => DownloadPrompt.Tick(Time.unscaledDeltaTime);
+
+        void OnGUI() => DownloadPrompt.Draw();
 
         void OnDestroy() => RemovePatches();
 
@@ -33,6 +44,7 @@ namespace Zetori.Base
         {
             CasterConfig.SaveOnExit();
             RemovePatches();
+            SessionFiles.Clear();
         }
 
         private static void RemovePatches()

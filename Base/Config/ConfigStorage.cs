@@ -4,7 +4,6 @@
 
 using BepInEx;
 using BepInEx.Configuration;
-using System.IO;
 
 namespace Zetori.Base.Config
 {

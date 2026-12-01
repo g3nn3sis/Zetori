@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
-using System.IO;
 using System.Text;
 
 namespace Zetori.Replay.CameraPaths

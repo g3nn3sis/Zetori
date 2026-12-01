@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Project>
+	<UsingTask TaskName="AddFileLength" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+			<Result ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+		</ParameterGroup>
+		<Task>
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				foreach (var item in Files) item.SetMetadata("Length", new System.IO.FileInfo(item.GetMetadata("FullPath")).Length.ToString());
+				Result = Files;
+			]]></Code>
+		</Task>
+	</UsingTask>
 	<Target Name="CheckPluginVersion" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectName)' == 'Zetori'">
 		<PropertyGroup>
 			<PluginInfoText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Base\PluginInfo.cs'))</PluginInfoText>
@@ -7,6 +19,32 @@
 		</PropertyGroup>
 		<Error Condition="'$(PluginVersion)' != '$(Version)'"
 		       Text="PluginInfo.Version ($(PluginVersion)) does not match &lt;Version&gt; $(Version) in Directory.Build.props." />
+	</Target>
+	<Target Name="WriteRemoteManifest" AfterTargets="ResolveReferences" BeforeTargets="PrepareResources" Condition="'$(MSBuildProjectName)' == 'Zetori'">
+		<ItemGroup>
+			<RemoteAsset Include="@(RemoteAssemblyOutput)" LogicalName="%(Filename)%(Extension)" />
+		</ItemGroup>
+		<GetFileHash Files="@(RemoteAsset)" Algorithm="SHA256" HashEncoding="hex">
+			<Output TaskParameter="Items" ItemName="HashedRemoteAssetWithoutLength" />
+		</GetFileHash>
+		<AddFileLength Files="@(HashedRemoteAssetWithoutLength)">
+			<Output TaskParameter="Result" ItemName="HashedRemoteAsset" />
+		</AddFileLength>
+		<WriteLinesToFile File="$(IntermediateOutputPath)remote.manifest" Lines="@(HashedRemoteAsset->'%(LogicalName) %(FileHash) %(Length)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<ItemGroup>
+			<EmbeddedResource Include="$(IntermediateOutputPath)remote.manifest" LogicalName="Zetori.Remote.manifest" />
+			<FileWrites Include="$(IntermediateOutputPath)remote.manifest" />
+		</ItemGroup>
+		<Error Condition="'@(HashedRemoteAsset->WithMetadataValue('LogicalName', 'DiscordRPC.dll'))' == ''" Text="DiscordRPC.dll was not built." />
+	</Target>
+	<Target Name="UploadRemoteAssets" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Zetori' And '$(UploadRemoteAssets)' != 'false'">
+		<ItemGroup>
+			<PendingRemoteAsset Include="@(HashedRemoteAsset)" Condition="!Exists('$(IntermediateOutputPath)remote-uploaded\%(FileHash)')" />
+		</ItemGroup>
+		<Exec Condition="'@(PendingRemoteAsset)' != ''" Command="wrangler r2 object put &quot;$(RemoteBucket)/$(RemotePrefix)/%(PendingRemoteAsset.FileHash)&quot; --file &quot;%(PendingRemoteAsset.FullPath)&quot; --remote --content-type application/octet-stream --cache-control &quot;public, max-age=31536000, immutable&quot;" />
+		<MakeDir Condition="'@(PendingRemoteAsset)' != ''" Directories="$(IntermediateOutputPath)remote-uploaded" />
+		<Touch Condition="'@(PendingRemoteAsset)' != ''" Files="@(PendingRemoteAsset->'$(IntermediateOutputPath)remote-uploaded\%(FileHash)')" AlwaysCreate="true" />
+		<Message Condition="'@(PendingRemoteAsset)' != ''" Text="Uploaded @(PendingRemoteAsset->'%(LogicalName)', ', ') to $(RemoteBucket)/$(RemotePrefix)" Importance="high" />
 	</Target>
 	<Target Name="WritePluginHash" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Zetori'">
 		<GetFileHash Files="$(TargetPath)" Algorithm="SHA256" HashEncoding="hex">

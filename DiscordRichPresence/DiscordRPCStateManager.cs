@@ -9,7 +9,6 @@ using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
 using Zetori.Shared;
-using DiscordRPC;
 using GorillaGameModes;
 using Photon.Pun;
 using Photon.Realtime;
@@ -24,7 +23,7 @@ namespace Zetori.DiscordRichPresence
         private const string LargeImageKey = "large";
 
         private static readonly string LargeImageText = $"{PluginInfo.Name} v{PluginInfo.Version}";
-        private static readonly Button[] Links = { new Button { Label = $"Get {PluginInfo.Name}", Url = PluginInfo.Website } };
+        private static readonly string LinkLabel = $"Get {PluginInfo.Name}";
         private static int republishPending = 1;
 
         private string? sentDetails;
@@ -86,16 +85,7 @@ namespace Zetori.DiscordRichPresence
             sentPartySize = partySize;
             sentPartyMax = partyMax;
             lastSent = now;
-            client.UpdatePresence(presence =>
-            {
-                presence.Details = details;
-                presence.State = state;
-                presence.Assets ??= new Assets();
-                presence.Assets.LargeImageKey = LargeImageKey;
-                presence.Assets.LargeImageText = LargeImageText;
-                presence.Party = partyId != null ? new Party { ID = partyId, Size = partySize, Max = partyMax } : null!;
-                presence.Buttons = Links;
-            });
+            client.SetPresence(details, state, LargeImageKey, LargeImageText, partyId, partySize, partyMax, LinkLabel, PluginInfo.Website);
         }
 
         private string? PartyIdFor(Room? room)

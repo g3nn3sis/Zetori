@@ -197,6 +197,8 @@ namespace Zetori.UI.InGame
             return value;
         }
 
+        public void ProgressBar(float fraction) => Add(InGameElementKind.Progress, string.Empty, InGameMetrics.SliderHeight, false).Fraction = Mathf.Clamp01(fraction);
+
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null) => Field(text, maxLength, normalize, false);
 
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null) => Field(text, maxLength, normalize, true);

@@ -167,6 +167,9 @@ namespace Zetori.UI.InGame
                 case InGameElementKind.Slider:
                     DrawSlider(element, pressed || hovered, lift);
                     break;
+                case InGameElementKind.Progress:
+                    DrawTrack(element, lift);
+                    break;
                 case InGameElementKind.Swatch:
                     DrawSwatch(element, lift);
                     break;
@@ -323,14 +326,22 @@ namespace Zetori.UI.InGame
             return hovered ? HoverColor : IdleColor;
         }
 
+        private void DrawTrack(InGameElement element, float lift)
+        {
+            Vector2 center = element.Center;
+            float width = element.Size.x;
+            float fill = width * element.Fraction;
+            Next().ShowQuad(center, new Vector2(width, TrackThickness), InGameMetrics.QuadDepth - lift, TrackColor);
+            if (fill > 0f) Next().ShowQuad(new Vector2(center.x - width * 0.5f + fill * 0.5f, center.y), new Vector2(fill, TrackThickness), InGameMetrics.FillDepth - lift, accent);
+        }
+
         private void DrawSlider(InGameElement element, bool engaged, float lift)
         {
+            DrawTrack(element, lift);
             Vector2 center = element.Center;
             float width = element.Size.x;
             float left = center.x - width * 0.5f;
             float fill = width * element.Fraction;
-            Next().ShowQuad(center, new Vector2(width, TrackThickness), InGameMetrics.QuadDepth - lift, TrackColor);
-            if (fill > 0f) Next().ShowQuad(new Vector2(left + fill * 0.5f, center.y), new Vector2(fill, TrackThickness), InGameMetrics.FillDepth - lift, accent);
             float knobX = Mathf.Clamp(left + fill, left + KnobWidth * 0.5f, left + width - KnobWidth * 0.5f);
             Color knob = engaged ? Color.Lerp(KnobColor, accent, HoverLift) : KnobColor;
             Next().ShowQuad(new Vector2(knobX, center.y), new Vector2(KnobWidth, element.Size.y * KnobHeightRatio), InGameMetrics.KnobDepth - lift, knob);
