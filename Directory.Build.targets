@@ -38,12 +38,15 @@
 		<Error Condition="'@(HashedRemoteAsset->WithMetadataValue('LogicalName', 'DiscordRPC.dll'))' == ''" Text="DiscordRPC.dll was not built." />
 	</Target>
 	<Target Name="UploadRemoteAssets" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Zetori' And '$(UploadRemoteAssets)' != 'false'">
+		<PropertyGroup>
+			<RemoteUploadedPath>$(BaseIntermediateOutputPath)remote-uploaded\</RemoteUploadedPath>
+		</PropertyGroup>
 		<ItemGroup>
-			<PendingRemoteAsset Include="@(HashedRemoteAsset)" Condition="!Exists('$(IntermediateOutputPath)remote-uploaded\%(FileHash)')" />
+			<PendingRemoteAsset Include="@(HashedRemoteAsset)" Condition="!Exists('$(RemoteUploadedPath)%(FileHash)')" />
 		</ItemGroup>
 		<Exec Condition="'@(PendingRemoteAsset)' != ''" Command="wrangler r2 object put &quot;$(RemoteBucket)/$(RemotePrefix)/%(PendingRemoteAsset.FileHash)&quot; --file &quot;%(PendingRemoteAsset.FullPath)&quot; --remote --content-type application/octet-stream --cache-control &quot;public, max-age=31536000, immutable&quot;" />
-		<MakeDir Condition="'@(PendingRemoteAsset)' != ''" Directories="$(IntermediateOutputPath)remote-uploaded" />
-		<Touch Condition="'@(PendingRemoteAsset)' != ''" Files="@(PendingRemoteAsset->'$(IntermediateOutputPath)remote-uploaded\%(FileHash)')" AlwaysCreate="true" />
+		<MakeDir Condition="'@(PendingRemoteAsset)' != ''" Directories="$(RemoteUploadedPath)" />
+		<Touch Condition="'@(PendingRemoteAsset)' != ''" Files="@(PendingRemoteAsset->'$(RemoteUploadedPath)%(FileHash)')" AlwaysCreate="true" />
 		<Message Condition="'@(PendingRemoteAsset)' != ''" Text="Uploaded @(PendingRemoteAsset->'%(LogicalName)', ', ') to $(RemoteBucket)/$(RemotePrefix)" Importance="high" />
 	</Target>
 	<Target Name="WritePluginHash" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Zetori'">

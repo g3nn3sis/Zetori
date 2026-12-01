@@ -146,7 +146,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Assets other than the panel SVGs are not embedded. A new one is a `<RemoteAsset>` item in `Zetori.csproj`
   and is read with `RemoteAssets.Read`. Every remote asset downloads at launch. The build
   pins its SHA-256 in the DLL and uploads it to R2 with `wrangler` whenever its hash is new (markers in
-  `obj/.../remote-uploaded/`; delete them to force a re-upload, `-p:UploadRemoteAssets=false` to skip). Zetori's components and Harmony patches start only once the downloads settle. Until then `DownloadPrompt`,
+  `obj/remote-uploaded/`, shared by Debug and Release; delete them to force a re-upload, `-p:UploadRemoteAssets=false` to skip). Zetori's components and Harmony patches start only once the downloads settle. Until then `DownloadPrompt`,
   drawn by `BaseLoader`, shows their progress; it can only use config and the UI framework, since no component exists yet.
 - `Zetori.csproj` does not reference DiscordRPC, so no Zetori type can name a DiscordRPC type (a field, base type or
   signature naming one makes that type fail to load while the download is pending, which also breaks any mod or game
