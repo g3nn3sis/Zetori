@@ -8,7 +8,7 @@ namespace Zetori.Base
     {
         internal const string GUID = "com.gennesis.zetori";
         internal const string Name = "Zetori";
-        internal const string Version = "2.0.5";
+        internal const string Version = "2.0.6";
         internal const string Website = "https://zetori.dev";
         internal const string DiscordInvite = "https://discord.zetori.dev";
         internal const string GameProcess = "Gorilla Tag.exe";
