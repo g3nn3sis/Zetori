@@ -60,9 +60,9 @@ namespace Zetori.Tools.DiscordRPC
             }
         }
 
-        public void SetPresence(string details, string state, string largeImageKey, string largeImageText, string? partyId, int partySize, int partyMax, string buttonLabel, string buttonUrl)
+        public void SetPresence(string details, string state, string largeImageKey, string largeImageText, string? partyId, int partySize, int partyMax, string[] buttonLabels, string[] buttonUrls)
         {
-            Button[] buttons = { new Button { Label = buttonLabel, Url = buttonUrl } };
+            Button[] buttons = buttonLabels.Zip(buttonUrls, (label, url) => new Button { Label = label, Url = url }).ToArray();
             presenceQueue.Enqueue(() =>
             {
                 if (!IsConnected || client == null) return;

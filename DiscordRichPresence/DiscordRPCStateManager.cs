@@ -23,7 +23,8 @@ namespace Zetori.DiscordRichPresence
         private const string LargeImageKey = "large";
 
         private static readonly string LargeImageText = $"{PluginInfo.Name} v{PluginInfo.Version}";
-        private static readonly string LinkLabel = $"Get {PluginInfo.Name}";
+        private static readonly string[] LinkLabels = { $"Get {PluginInfo.Name}", "Join the Server" };
+        private static readonly string[] LinkUrls = { PluginInfo.Website, PluginInfo.DiscordInvite };
         private static int republishPending = 1;
 
         private string? sentDetails;
@@ -85,7 +86,7 @@ namespace Zetori.DiscordRichPresence
             sentPartySize = partySize;
             sentPartyMax = partyMax;
             lastSent = now;
-            client.SetPresence(details, state, LargeImageKey, LargeImageText, partyId, partySize, partyMax, LinkLabel, PluginInfo.Website);
+            client.SetPresence(details, state, LargeImageKey, LargeImageText, partyId, partySize, partyMax, LinkLabels, LinkUrls);
         }
 
         private string? PartyIdFor(Room? room)

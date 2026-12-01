@@ -16,14 +16,14 @@ namespace Zetori.DiscordRichPresence
 
         private readonly IDisposable client;
         private readonly Func<bool> connected;
-        private readonly Action<string, string, string, string, string?, int, int, string, string> setPresence;
+        private readonly Action<string, string, string, string, string?, int, int, string[], string[]> setPresence;
         private readonly Action clearPresence;
 
         private DiscordRPCWrapper(IDisposable client)
         {
             this.client = client;
             connected = Bind<Func<bool>>("get_IsConnected");
-            setPresence = Bind<Action<string, string, string, string, string?, int, int, string, string>>("SetPresence");
+            setPresence = Bind<Action<string, string, string, string, string?, int, int, string[], string[]>>("SetPresence");
             clearPresence = Bind<Action>("ClearPresence");
         }
 
@@ -40,8 +40,8 @@ namespace Zetori.DiscordRichPresence
             return wrapper;
         }
 
-        internal void SetPresence(string details, string state, string largeImageKey, string largeImageText, string? partyId, int partySize, int partyMax, string buttonLabel, string buttonUrl) =>
-            setPresence(details, state, largeImageKey, largeImageText, partyId, partySize, partyMax, buttonLabel, buttonUrl);
+        internal void SetPresence(string details, string state, string largeImageKey, string largeImageText, string? partyId, int partySize, int partyMax, string[] buttonLabels, string[] buttonUrls) =>
+            setPresence(details, state, largeImageKey, largeImageText, partyId, partySize, partyMax, buttonLabels, buttonUrls);
 
         internal void ClearPresence() => clearPresence();
 
