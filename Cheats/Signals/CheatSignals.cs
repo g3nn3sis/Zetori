@@ -70,11 +70,13 @@ namespace Zetori.Cheats.Signals
         private static readonly Dictionary<int, float> rates = new Dictionary<int, float>();
         private static readonly Dictionary<int, float> offsets = new Dictionary<int, float>();
         private static readonly List<float> others = new List<float>();
+        private static readonly Dictionary<string, bool> bannedNames = new Dictionary<string, bool>(StringComparer.Ordinal);
 
         private static string room = string.Empty;
         private static float roomJoined;
         private static (int Tagged, int Tagging, float Time) lastTag = (-1, -1, float.NegativeInfinity);
         private static long syncs;
+        private static GorillaComputer? banListSource;
 
         private float nextSample;
         private float lastSample;
@@ -163,12 +165,14 @@ namespace Zetori.Cheats.Signals
             catch (Exception e) { Log.Exception(e, "Listening for players' network messages failed; the network spam signal is off."); }
             try { PropertyChanges.Listen(); }
             catch (Exception e) { Log.Exception(e, "Listening for room property changes failed; the master and property signals are off."); }
+            MovementAssists.Watch();
         }
 
         protected override void OnDestroy()
         {
             NetworkTraffic.Stop();
             PropertyChanges.Stop();
+            MovementAssists.Stop();
             base.OnDestroy();
         }
 
@@ -212,6 +216,7 @@ namespace Zetori.Cheats.Signals
                 roomJoined = Time.unscaledTime;
                 records.Clear();
                 trails.Clear();
+                bannedNames.Clear();
                 NetworkTraffic.TakeCounts(counts);
             }
             return current.Length > 0;
@@ -428,15 +433,24 @@ namespace Zetori.Cheats.Signals
         {
             GorillaComputer? computer = GorillaComputer.instance;
             if (computer == null) return false;
+            if (!ReferenceEquals(computer, banListSource))
+            {
+                banListSource = computer;
+                bannedNames.Clear();
+            }
+            if (bannedNames.TryGetValue(name, out bool known)) return known;
+            bool banned;
             try
             {
-                return !computer.CheckAutoBanListForName(name);
+                banned = !computer.CheckAutoBanListForName(name);
             }
             catch (Exception e)
             {
                 Log.ExceptionOnce("cheat-signals-name", e, "Checking a player's name against the game's banned words failed");
                 return false;
             }
+            bannedNames[name] = banned;
+            return banned;
         }
 
         private static int? UnownedCosmetics(VRRig rig)

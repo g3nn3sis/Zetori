@@ -15,16 +15,36 @@ namespace Zetori.Player.Voice
         private float nextPollTime;
         private string? knownDeviceId;
         private bool restartPending;
+        private bool readOnMainThread;
+        private Task<string?>? pendingRead;
 
         internal void Update()
         {
+            if (pendingRead != null)
+            {
+                if (pendingRead.IsCompleted) FinishBackgroundRead(pendingRead);
+                return;
+            }
             if (Time.unscaledTime < nextPollTime) return;
             nextPollTime = Time.unscaledTime + PollInterval;
-            DetectDeviceChange();
-            if (restartPending) TryRestartRecorder();
+            if (readOnMainThread) ReadOnMainThread();
+            else pendingRead = Task.Run(() => DefaultCaptureDevice.CurrentId());
         }
 
-        private void DetectDeviceChange()
+        private void FinishBackgroundRead(Task<string?> read)
+        {
+            pendingRead = null;
+            if (read.IsFaulted)
+            {
+                Log.Info($"Reading the default microphone in the background failed ({read.Exception?.GetBaseException().Message}); reading it on the main thread instead.");
+                readOnMainThread = true;
+                ReadOnMainThread();
+                return;
+            }
+            Observe(read.Result);
+        }
+
+        private void ReadOnMainThread()
         {
             string? deviceId;
             try { deviceId = DefaultCaptureDevice.CurrentId(); }
@@ -34,9 +54,17 @@ namespace Zetori.Player.Voice
                 enabled = false;
                 return;
             }
-            if (deviceId == knownDeviceId) return;
-            if (knownDeviceId != null) restartPending = true;
-            knownDeviceId = deviceId;
+            Observe(deviceId);
+        }
+
+        private void Observe(string? deviceId)
+        {
+            if (deviceId != knownDeviceId)
+            {
+                if (knownDeviceId != null) restartPending = true;
+                knownDeviceId = deviceId;
+            }
+            if (restartPending) TryRestartRecorder();
         }
 
         private void TryRestartRecorder()

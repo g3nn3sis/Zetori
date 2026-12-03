@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Reflection;
 using GorillaGameModes;
 using GorillaLocomotion;
 using GorillaLocomotion.Gameplay;
@@ -9,6 +10,7 @@ using GorillaTag.Gravity;
 using GorillaTagScripts.Builder;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Zetori.Base;
 
 namespace Zetori.Cheats.Signals
@@ -25,6 +27,8 @@ namespace Zetori.Cheats.Signals
             typeof(MagicCauldron), typeof(AprilFoolsGravityFX)
         };
 
+        private static readonly string[] LifecycleNames = { "Awake", "OnEnable", "Start" };
+
         private static readonly GameModeType[] AssistedModes = { GameModeType.SuperInfect, GameModeType.SuperCasual, GameModeType.Custom };
 
         private static readonly AccessTools.FieldRef<GTPlayer, float>?[] Levitations =
@@ -33,29 +37,48 @@ namespace Zetori.Cheats.Signals
             FieldOf("halloweenLevitationBonusStrength")
         };
 
+        private static readonly HashSet<Component> assists = new HashSet<Component>();
+        private static readonly HashSet<GorillaSurfaceOverride> surfaces = new HashSet<GorillaSurfaceOverride>();
+        private static readonly Queue<Type> pendingScans = new Queue<Type>();
+        private static readonly Predicate<Component> DestroyedAssist = assist => assist == null;
+        private static readonly Predicate<GorillaSurfaceOverride> DestroyedSurface = surface => surface == null;
+
         private static float nextRefresh;
-        private static int nextAssist;
-        private static bool assistFound;
         private static bool worldAssisted;
 
         internal static float SurfaceBoost { get; private set; } = 1f;
 
+        internal static IReadOnlyList<MethodBase> LifecycleMethods { get; } = WorldAssists.SelectMany(LifecycleMethodsOf).Distinct().ToArray();
+
+        private static Type[] UnhookedTypes { get; } = WorldAssists.Where(type => !LifecycleMethodsOf(type).Any()).Concat(new[] { typeof(GorillaSurfaceOverride) }).ToArray();
+
+        internal static void Watch()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            QueueScans(WorldAssists);
+            QueueScans(UnhookedTypes);
+        }
+
+        internal static void Stop() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        internal static void Register(object instance)
+        {
+            if (instance is GorillaSurfaceOverride surface) surfaces.Add(surface);
+            else if (instance is Component component && IsAssist(component.GetType())) assists.Add(component);
+        }
+
         internal static void Refresh(float now)
         {
-            if (now < nextRefresh) return;
-            if (nextAssist < WorldAssists.Length)
+            if (pendingScans.Count > 0)
             {
-                if (Present(WorldAssists[nextAssist++]))
-                {
-                    assistFound = true;
-                    worldAssisted = true;
-                }
+                Scan(pendingScans.Dequeue());
                 return;
             }
-            worldAssisted = assistFound || Levitating();
+            if (now < nextRefresh) return;
+            assists.RemoveWhere(DestroyedAssist);
+            surfaces.RemoveWhere(DestroyedSurface);
+            worldAssisted = AnyAssistActive() || Levitating();
             SurfaceBoost = StrongestSurfaceBoost();
-            assistFound = false;
-            nextAssist = 0;
             nextRefresh = now + RefreshInterval;
         }
 
@@ -68,6 +91,40 @@ namespace Zetori.Cheats.Signals
             || Linked(rig.leftHandLink)
             || Linked(rig.rightHandLink);
 
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => QueueScans(UnhookedTypes);
+
+        private static void QueueScans(IEnumerable<Type> types)
+        {
+            foreach (Type type in types)
+                if (!pendingScans.Contains(type)) pendingScans.Enqueue(type);
+        }
+
+        private static void Scan(Type type)
+        {
+            foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsByType(type, FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Register(found);
+        }
+
+        private static IEnumerable<MethodBase> LifecycleMethodsOf(Type type) =>
+            LifecycleNames
+                .Select(name => AccessTools.Method(type, name, Type.EmptyTypes))
+                .Where(method => method != null && !method.IsAbstract)
+                .Select(method => (MethodBase)AccessTools.DeclaredMethod(method.DeclaringType, method.Name, Type.EmptyTypes));
+
+        private static bool IsAssist(Type type)
+        {
+            foreach (Type assist in WorldAssists)
+                if (assist.IsAssignableFrom(type)) return true;
+            return false;
+        }
+
+        private static bool AnyAssistActive()
+        {
+            foreach (Component assist in assists)
+                if (assist is Behaviour behaviour ? behaviour.isActiveAndEnabled : assist.gameObject.activeInHierarchy) return true;
+            return false;
+        }
+
         private static bool Linked(TakeMyHand_HandLink? link) => link != null && link.IsLinkActive();
 
         private static bool ModeAssisted()
@@ -75,11 +132,6 @@ namespace Zetori.Cheats.Signals
             GorillaGameManager? manager = GorillaGameManager.instance;
             return manager != null && AssistedModes.Contains(manager.GameType());
         }
-
-        private static bool Present(Type type) =>
-            UnityEngine.Object.FindObjectsByType(type, FindObjectsInactive.Exclude, FindObjectsSortMode.None)
-                .OfType<Component>()
-                .Any(component => component is Behaviour behaviour ? behaviour.isActiveAndEnabled : component.gameObject.activeInHierarchy);
 
         private static bool Levitating()
         {
@@ -93,7 +145,7 @@ namespace Zetori.Cheats.Signals
         private static float StrongestSurfaceBoost()
         {
             float strongest = 1f;
-            foreach (GorillaSurfaceOverride surface in UnityEngine.Object.FindObjectsByType<GorillaSurfaceOverride>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (GorillaSurfaceOverride surface in surfaces)
                 if (surface.isActiveAndEnabled) strongest = Mathf.Max(strongest, surface.extraVelMaxMultiplier);
             return strongest;
         }
