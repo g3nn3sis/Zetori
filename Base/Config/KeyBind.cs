@@ -19,11 +19,5 @@ namespace Zetori.Base.Config
             Entry = entry;
             Scope = scope;
         }
-
-        internal bool SharesKeyWith(KeyBind other) =>
-            Entry.Value != Key.None && Entry.Value == other.Entry.Value && ActiveTogether(Scope, other.Scope);
-
-        private static bool ActiveTogether(KeyScope a, KeyScope b) =>
-            !(a == KeyScope.SpectatorCamera && b == KeyScope.WebCamera) && !(a == KeyScope.WebCamera && b == KeyScope.SpectatorCamera);
     }
 }

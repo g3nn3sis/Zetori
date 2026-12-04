@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Globalization;
+using BepInEx.Configuration;
 using Zetori.Base;
+using Zetori.Base.Config;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.UI.Icons;
@@ -19,25 +22,35 @@ namespace Zetori.UI
         private const float IconSize = 14f;
         private const float IconGap = 5f;
         private const float TitleIndent = 3f;
-        private const float RowGap = 2f;
-        internal const float ButtonHeight = 20f;
-        internal const float LabelHeight = 16f;
-        internal const float SliderHeight = 14f;
+        private const float RegularRowGap = 2f;
+        private const float RegularButtonHeight = 20f;
+        private const float RegularLabelHeight = 16f;
+        private const float RegularSliderHeight = 14f;
+        private const int RegularFontSize = 11;
+        private const float CompactRowGap = 1f;
+        private const float CompactButtonHeight = 17f;
+        private const float CompactLabelHeight = 14f;
+        private const float CompactSliderHeight = 12f;
+        private const int CompactFontSize = 10;
+        private const byte BackgroundShade = 10;
         internal const float ListHeight = 160f;
         private const int TitleFontSize = 12;
-        private const int ControlFontSize = 11;
         private const int MinimumFontSize = 8;
         private const int BorderThickness = 2;
         private const float ProgressTrackAlpha = 0.25f;
         private const int CornerRadius = 12;
         private const int ArrowTextureWidth = 32;
         private const int ArrowTextureHeight = 20;
-        private const float HeightDamping = 18f;
+        private const float HeightSmoothTime = 0.085f;
         private const float HeightSnap = 0.5f;
+        private const float SettledSpeed = 1f;
         private const float DragThreshold = 4f;
         private const float StalePressTimeout = 0.5f;
         private const int MeasureCacheLimit = 256;
         private const char MaskCharacter = '*';
+        private const float WheelStep = 0.02f;
+        private const int NotEditing = -1;
+        private const int ValueLength = 12;
 
         private static int nextWindowId = 0x47430000;
 
@@ -54,25 +67,32 @@ namespace Zetori.UI
         private Vector2 drawnSize;
         private float contentHeight = HeaderHeight;
         private float shownHeight = HeaderHeight;
+        private float heightVelocity;
         private bool pressed;
         private bool inputSawPress;
         private bool dragging;
         private Vector2 dragged;
         private float releasedFor;
         private float builtScale;
+        private float builtOpacity;
+        private bool compact;
         private int cornerPixels;
         private Action<IPanelSurface>? content;
         private Rect lastControl;
         private Rect scrollViewport;
         private bool inScroll;
         private bool pointerInside;
-        private bool focusRequested;
+        private string? focusTarget;
+        private int sliderIndex;
+        private int editingSlider = NotEditing;
+        private string sliderText = string.Empty;
+        private bool commitSlider;
+        private bool resetSlider;
         private Color layerColor = Color.white;
         private bool layerEnabled = true;
         private bool disposed;
 
         private Color32 accent;
-        private static readonly Color32 BackgroundColor = new Color32(10, 10, 10, 160);
         private static readonly Color32 ButtonColor = new Color32(20, 5, 8, 190);
         private static readonly Color32 FieldColor = new Color32(20, 20, 20, 230);
         private Texture2D? background, button, field, arrowDown, arrowUp, icon;
@@ -83,6 +103,12 @@ namespace Zetori.UI
         internal bool IsDragging => dragging;
         internal Rect Rect => rect;
         private float ContentWidth => rect.width - Inset * 2f;
+        private float RowGap => compact ? CompactRowGap : RegularRowGap;
+        private float ButtonHeight => compact ? CompactButtonHeight : RegularButtonHeight;
+        private float LabelHeight => compact ? CompactLabelHeight : RegularLabelHeight;
+        private float SliderHeight => compact ? CompactSliderHeight : RegularSliderHeight;
+        private int ControlFontSize => compact ? CompactFontSize : RegularFontSize;
+        private static Color32 BackgroundColor => new Color32(BackgroundShade, BackgroundShade, BackgroundShade, (byte)Mathf.RoundToInt(255f * CasterConfig.PanelOpacity.Value));
         private bool ShowsContent => Expanded || shownHeight > HeaderHeight;
         private float Openness => contentHeight > HeaderHeight ? Mathf.Clamp01((shownHeight - HeaderHeight) / (contentHeight - HeaderHeight)) : 0f;
 
@@ -102,9 +128,11 @@ namespace Zetori.UI
 
         internal void BringToFront() => GUI.BringWindowToFront(windowId);
 
-        internal void FocusField() => focusRequested = true;
+        internal void FocusField() => focusTarget = FieldName;
 
         private string FieldName => $"field-{windowId}";
+
+        private string SliderFieldName => $"slider-{windowId}";
 
         internal void SetAccent(Color32 color)
         {
@@ -116,14 +144,17 @@ namespace Zetori.UI
         internal void Animate(float dt)
         {
             FollowPress(dt);
-            shownHeight = EaseHeight(shownHeight, Expanded ? contentHeight : HeaderHeight, dt);
+            WatchSliderEdit();
+            shownHeight = EaseHeight(Expanded ? contentHeight : HeaderHeight, dt);
             rect.height = shownHeight;
         }
 
-        private static float EaseHeight(float current, float target, float dt)
+        private float EaseHeight(float target, float dt)
         {
-            float next = Mathf.Lerp(current, target, 1f - Mathf.Exp(-HeightDamping * dt));
-            return Mathf.Abs(next - target) < HeightSnap ? target : next;
+            float next = Mathf.SmoothDamp(shownHeight, target, ref heightVelocity, HeightSmoothTime, Mathf.Infinity, dt);
+            if (Mathf.Abs(next - target) >= HeightSnap || Mathf.Abs(heightVelocity) >= SettledSpeed) return next;
+            heightVelocity = 0f;
+            return target;
         }
 
         internal void Draw(Action<IPanelSurface> drawContent)
@@ -133,11 +164,12 @@ namespace Zetori.UI
             layerColor = GUI.color;
             layerEnabled = GUI.enabled;
             EnsureTextures();
+            SyncDensity();
             Vector2 before = rect.position;
             Rect window = PixelAligned(rect);
             drawnSize = window.size;
             rect.position += GUI.Window(windowId, window, DrawWindow, GUIContent.none, GUIStyle.none).position - window.position;
-            if (focusRequested) GUI.FocusWindow(windowId);
+            if (focusTarget != null) GUI.FocusWindow(windowId);
             TrackPress(rect.position - before);
         }
 
@@ -206,6 +238,7 @@ namespace Zetori.UI
             GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, previousColor.a * Openness);
             GUI.enabled = previousEnabled && Expanded;
             pointerInside = new Rect(0f, top, rect.width, rect.height - top).Contains(Event.current.mousePosition);
+            sliderIndex = 0;
             GUILayout.BeginArea(new Rect(Inset, top, ContentWidth, Mathf.Max(1f, rect.height - top - Inset)));
             GUILayout.BeginVertical();
             try { content?.Invoke(this); }
@@ -307,7 +340,18 @@ namespace Zetori.UI
         {
             Rect row = GUILayoutUtility.GetRect(0f, 10000f, height + RowGap, height + RowGap, GUILayout.ExpandWidth(true));
             lastControl = new Rect(row.x + 1f, row.y + RowGap * 0.5f, Mathf.Max(1f, row.width - 2f), height);
+            resetSlider = false;
             return lastControl;
+        }
+
+        public void Hint(ConfigEntryBase entry)
+        {
+            if (resetSlider)
+            {
+                resetSlider = false;
+                entry.BoxedValue = entry.DefaultValue;
+            }
+            Hint(entry.Description.Description);
         }
 
         public void Hint(string text)
@@ -360,11 +404,100 @@ namespace Zetori.UI
 
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "")
         {
-            Label($"{label}: {value.ToString(format)}{unit}");
-            Rect caption = lastControl;
-            Rect area = NextRect(SliderHeight);
-            lastControl = Rect.MinMaxRect(caption.xMin, caption.yMin, area.xMax, area.yMax);
-            return GUI.HorizontalSlider(new Rect(area.x + 2f, area.y + 2f, area.width - 4f, area.height - 4f), value, min, max);
+            string caption = $"{label}: {value.ToString(format)}{unit}";
+            int index = sliderIndex++;
+            bool editing = editingSlider == index;
+            Rect top = NextRect(Mathf.Max(LabelHeight, WrappedHeight(caption, ContentWidth - 2f)));
+            if (!editing) GUI.Label(top, caption, labelStyle);
+            Rect track = NextRect(SliderHeight);
+            Rect whole = Rect.MinMaxRect(top.xMin, top.yMin, track.xMax, track.yMax);
+            lastControl = whole;
+            if (editing) return EditValue(whole, value, min, max);
+            value = SliderInput(index, whole, value, min, max);
+            return GUI.HorizontalSlider(new Rect(track.x + 2f, track.y + 2f, track.width - 4f, track.height - 4f), value, min, max);
+        }
+
+        private float SliderInput(int index, Rect area, float value, float min, float max)
+        {
+            Event current = Event.current;
+            Vector2 mouse = current.mousePosition;
+            if (!GUI.enabled || !area.Contains(mouse) || (inScroll && !scrollViewport.Contains(mouse))) return value;
+            if (current.type == EventType.ScrollWheel && current.delta.y != 0f)
+            {
+                current.Use();
+                return Mathf.Clamp(value - Mathf.Sign(current.delta.y) * (max - min) * WheelStep, min, max);
+            }
+            if (current.type != EventType.MouseDown) return value;
+            if (current.button == 1)
+            {
+                current.Use();
+                BeginEditing(index, value);
+            }
+            else if (current.button == 0 && current.clickCount == 2) resetSlider = true;
+            return value;
+        }
+
+        private void BeginEditing(int index, float value)
+        {
+            editingSlider = index;
+            sliderText = value.ToString("0.###", CultureInfo.InvariantCulture);
+            commitSlider = false;
+            focusTarget = SliderFieldName;
+            KeyBinds.BeginTyping(this);
+        }
+
+        private float EditValue(Rect area, float value, float min, float max)
+        {
+            Event current = Event.current;
+            bool enter = current.type == EventType.KeyDown && (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter);
+            if (enter || commitSlider || (current.type == EventType.MouseDown && !area.Contains(current.mousePosition)))
+            {
+                if (enter) current.Use();
+                return CommitValue(value, min, max);
+            }
+            if (current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
+            {
+                current.Use();
+                StopEditingSlider();
+                return value;
+            }
+            fieldStyle!.fontSize = ControlFontSize;
+            GUI.SetNextControlName(SliderFieldName);
+            sliderText = GUI.TextField(area, sliderText, ValueLength, fieldStyle);
+            if (focusTarget == SliderFieldName) TakeFocus(SliderFieldName);
+            return value;
+        }
+
+        private float CommitValue(float value, float min, float max)
+        {
+            StopEditingSlider();
+            string text = sliderText.Trim();
+            bool parsed = float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float typed)
+                || float.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out typed);
+            return parsed ? Mathf.Clamp(typed, min, max) : value;
+        }
+
+        private void StopEditingSlider()
+        {
+            editingSlider = NotEditing;
+            commitSlider = false;
+            if (focusTarget == SliderFieldName) focusTarget = null;
+            KeyBinds.EndTyping(this);
+        }
+
+        private void WatchSliderEdit()
+        {
+            if (editingSlider == NotEditing) return;
+            if (!Expanded)
+            {
+                StopEditingSlider();
+                return;
+            }
+            Mouse? mouse = Mouse.current;
+            if (mouse == null || !(mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return;
+            Vector2 pixels = mouse.position.ReadValue();
+            var pointer = new Vector2(pixels.x / UiScale.Factor, (Screen.height - pixels.y) / UiScale.Factor);
+            if (!rect.Contains(pointer)) commitSlider = true;
         }
 
         public void ProgressBar(float fraction)
@@ -382,17 +515,17 @@ namespace Zetori.UI
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)
         {
             fieldStyle!.fontSize = ControlFontSize;
-            bool focus = focusRequested;
+            bool focus = focusTarget == FieldName;
             if (focus) GUI.SetNextControlName(FieldName);
             string value = GUI.TextField(NextRect(ButtonHeight), text ?? string.Empty, maxLength, fieldStyle);
-            if (focus) TakeFocus();
+            if (focus) TakeFocus(FieldName);
             return normalize != null ? normalize(value) : value;
         }
 
-        private void TakeFocus()
+        private void TakeFocus(string name)
         {
-            GUI.FocusControl(FieldName);
-            if (Event.current.type == EventType.Repaint) focusRequested = false;
+            GUI.FocusControl(name);
+            if (Event.current.type == EventType.Repaint) focusTarget = null;
         }
 
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null)
@@ -465,12 +598,15 @@ namespace Zetori.UI
         private void EnsureTextures()
         {
             float scale = UiScale.Factor;
+            float opacity = CasterConfig.PanelOpacity.Value;
             if (!Mathf.Approximately(scale, builtScale))
             {
                 DestroyBackground();
                 DestroyIcon();
             }
+            if (!Mathf.Approximately(opacity, builtOpacity)) DestroyBackground();
             builtScale = scale;
+            builtOpacity = opacity;
             int Px(float units) => Mathf.Max(1, Mathf.RoundToInt(units * scale));
             if (background == null)
             {
@@ -485,6 +621,16 @@ namespace Zetori.UI
             arrowDown = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, true);
             arrowUp = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, false);
             if (buttonStyle != null) ApplyTextures();
+        }
+
+        private void SyncDensity()
+        {
+            bool wanted = CasterConfig.CompactPanels.Value;
+            if (wanted == compact) return;
+            compact = wanted;
+            fittedFontSizes.Clear();
+            wrappedHeights.Clear();
+            if (labelStyle != null) labelStyle.fontSize = ControlFontSize;
         }
 
         private void EnsureStyles()
@@ -543,6 +689,7 @@ namespace Zetori.UI
             if (disposed) return;
             disposed = true;
             Expanded = false;
+            StopEditingSlider();
             DestroyTextures();
             DestroyIcon();
             content = null;

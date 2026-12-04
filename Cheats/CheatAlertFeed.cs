@@ -36,6 +36,8 @@ namespace Zetori.Cheats
         protected override bool Active =>
             CheatAlerts.Enabled && CasterConfig.CheatAlertsOnScreen.Value && CheatAlerts.Active.Count > 0 && !ReplaySession.IsReplaying;
 
+        protected override bool ShownWhileEditing => CheatAlerts.Enabled && CasterConfig.CheatAlertsOnScreen.Value;
+
         protected override GameObject? Prefab => HudAssets.ClosestLavaPrefab;
 
         protected override bool Bind(GameObject canvas)
@@ -54,12 +56,14 @@ namespace Zetori.Cheats
             feed.anchorMax = Centre;
             feed.pivot = TopCentre;
             feed.sizeDelta = Vector2.zero;
+            Placement = new HudPlacement("Cheat Alerts", feed, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX, CasterConfig.CheatAlertsOffsetY, EmptySize);
             return true;
         }
 
+        protected override void Arrange() => Place(feed!, Vector2.zero, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX, CasterConfig.CheatAlertsOffsetY);
+
         protected override void Refresh()
         {
-            Place(feed!, Vector2.zero, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX, CasterConfig.CheatAlertsOffsetY);
             ApplyFontIfChanged();
             IReadOnlyList<CheatAlert> alerts = CheatAlerts.Active;
             float now = Time.unscaledTime;

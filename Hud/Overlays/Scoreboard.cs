@@ -47,6 +47,8 @@ namespace Zetori.Hud.Overlays
 
         protected override bool Active => enabled;
 
+        protected override bool ShownWhileEditing => enabled;
+
         protected override GameObject? Prefab => HudAssets.ScoreboardPrefab;
 
         internal void Update()
@@ -76,7 +78,9 @@ namespace Zetori.Hud.Overlays
             teamBName = FindText(canvas, "TeamBName");
             teamBScore = FindText(canvas, "TeamBScore");
             timerText = FindText(canvas, "TimerText");
-            return root != null && teamAName != null && teamAScore != null && teamBName != null && teamBScore != null && timerText != null;
+            if (root == null || teamAName == null || teamAScore == null || teamBName == null || teamBScore == null || timerText == null) return false;
+            Placement = new HudPlacement("Scoreboard", root, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY, EmptySize);
+            return true;
         }
 
         private static TMP_Text? FindText(GameObject canvas, string name)
@@ -86,9 +90,11 @@ namespace Zetori.Hud.Overlays
             return null;
         }
 
+        protected override void Arrange() =>
+            Place(root!, HudLayout.PositionOf(HudSlot.Scoreboard), EdgeInset, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
+
         protected override void Refresh()
         {
-            Place(root!, HudLayout.PositionOf(HudSlot.Scoreboard), EdgeInset, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
             ApplyFontIfChanged();
 
             string a = CasterConfig.ScoreboardTeamAName.Value;

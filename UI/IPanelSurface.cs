@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using UnityEngine;
 
 namespace Zetori.UI
@@ -31,5 +32,7 @@ namespace Zetori.UI
         Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw);
 
         void Hint(string text);
+
+        void Hint(ConfigEntryBase entry);
     }
 }

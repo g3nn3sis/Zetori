@@ -20,7 +20,7 @@ namespace Zetori.UI
         private const float Gap = 6f;
         private const float ColumnPitch = PanelWidth + Gap;
         private const float RowPitch = Panel.HeaderHeight + Gap;
-        private const float PositionDamping = 16f;
+        private const float PositionSmoothTime = 0.1f;
 
         private readonly Panel[] panels = new Panel[PanelCount];
         private readonly ConfigEntry<string>[] positions = new ConfigEntry<string>[PanelCount];
@@ -30,6 +30,7 @@ namespace Zetori.UI
         private readonly float[] rowOf = new float[PanelCount];
         private readonly float[] heights = new float[PanelCount];
         private readonly Vector2[] freePositions = new Vector2[PanelCount];
+        private readonly Vector2[] velocities = new Vector2[PanelCount];
         private readonly HoverHelp hoverHelp = new HoverHelp();
         private readonly PanelSearch search;
         private PanelId? floating;
@@ -41,12 +42,16 @@ namespace Zetori.UI
         private bool placed;
         private bool replayLayout;
         private bool snapping;
+        private bool placeInstantly;
+        private Color32 appliedAccent;
+        private float stepTime;
 
         internal PanelOrchestrator()
         {
             snapping = CasterConfig.SnapPanels.Value;
             var content = new PanelContent(this);
             Color32 accent = ColorSpace.Current.Color;
+            appliedAccent = accent;
             for (int i = 0; i < PanelCount; i++)
             {
                 var id = (PanelId)i;
@@ -88,7 +93,9 @@ namespace Zetori.UI
 
         internal void Tick(float dt, float timelinePresence)
         {
-            float blend = placed ? 1f - Mathf.Exp(-PositionDamping * dt) : 1f;
+            SyncAccent();
+            placeInstantly = !placed;
+            stepTime = dt;
             placed = true;
             for (int i = 0; i < PanelCount; i++)
             {
@@ -98,8 +105,8 @@ namespace Zetori.UI
             PanelId? leader = SyncReplayLayout() ? PanelId.Replay : (PanelId?)null;
             float top = leader != null && ReplayTimeline.DockedTop ? Mathf.Lerp(Margin, ReplayTimeline.Bottom + Gap, timelinePresence) : Margin;
             SyncSnapping();
-            if (snapping) PlaceSnapped(leader, top, blend);
-            else PlaceFree(leader != null ? top : 0f, blend);
+            if (snapping) PlaceSnapped(leader, top);
+            else PlaceFree(leader != null ? top : 0f);
             if (!CoreUI.Visible) search.Close();
             search.Tick(dt);
         }
@@ -125,23 +132,35 @@ namespace Zetori.UI
             positions[index].Value = PositionFormat.Format(freePositions[index]);
         }
 
-        private void PlaceSnapped(PanelId? leader, float top, float blend)
+        private void PlaceSnapped(PanelId? leader, float top)
         {
             layout.Fit(Mathf.FloorToInt((UiScale.Width - Margin + Gap) / ColumnPitch));
             TrackFloating(leader, top);
-            for (int column = 0; column < layout.ColumnCount; column++) PlaceColumn(column, leader, top, blend);
+            for (int column = 0; column < layout.ColumnCount; column++) PlaceColumn(column, leader, top);
         }
 
-        private void PlaceFree(float minimumY, float blend)
+        private void PlaceFree(float minimumY)
         {
             PanelId? dragged = DraggedPanel();
             if (floating is PanelId released && dragged != released) StoreFreePosition((int)released);
             floating = dragged;
             for (int i = 0; i < PanelCount; i++)
             {
-                if (floating == (PanelId)i) continue;
-                panels[i].SetPosition(Vector2.Lerp(panels[i].Rect.position, FreeTarget(i, minimumY), blend));
+                if (floating == (PanelId)i) velocities[i] = Vector2.zero;
+                else Glide(i, FreeTarget(i, minimumY));
             }
+        }
+
+        private void Glide(int index, Vector2 target)
+        {
+            Panel panel = panels[index];
+            if (placeInstantly)
+            {
+                velocities[index] = Vector2.zero;
+                panel.SetPosition(target);
+                return;
+            }
+            panel.SetPosition(Vector2.SmoothDamp(panel.Rect.position, target, ref velocities[index], PositionSmoothTime, Mathf.Infinity, stepTime));
         }
 
         private Vector2 FreeTarget(int index, float minimumY)
@@ -182,6 +201,7 @@ namespace Zetori.UI
             layout.Find(id, out originColumn, out originIndex);
             layout.Lift(id);
             floating = id;
+            velocities[(int)id] = Vector2.zero;
         }
 
         private void Dock(PanelId id, PanelId? leader)
@@ -192,7 +212,7 @@ namespace Zetori.UI
             if (column != originColumn || index != originIndex) SaveLayout();
         }
 
-        private void PlaceColumn(int column, PanelId? leader, float top, float blend)
+        private void PlaceColumn(int column, PanelId? leader, float top)
         {
             List<PanelId> order = layout.Order(column, leader);
             bool opensSlot = floating != null && column == slotColumn;
@@ -202,8 +222,7 @@ namespace Zetori.UI
             {
                 if (opensSlot && i == slotIndex) y += heights[(int)floating!.Value] + Gap;
                 int index = (int)order[i];
-                Panel panel = panels[index];
-                panel.SetPosition(Vector2.Lerp(panel.Rect.position, new Vector2(x, y), blend));
+                Glide(index, new Vector2(x, y));
                 y += heights[index] + Gap;
             }
         }
@@ -257,7 +276,15 @@ namespace Zetori.UI
         {
             if (index < 0 || index >= ColorSpace.Themes.Length) return;
             CasterConfig.Theme.Value = ColorSpace.Themes[index].Name;
-            foreach (Panel panel in panels) panel.SetAccent(ColorSpace.Themes[index].Color);
+            SyncAccent();
+        }
+
+        private void SyncAccent()
+        {
+            Color32 accent = ColorSpace.Current.Color;
+            if (accent.Equals(appliedAccent)) return;
+            appliedAccent = accent;
+            foreach (Panel panel in panels) panel.SetAccent(accent);
         }
 
         internal void ReapplyFromConfig()

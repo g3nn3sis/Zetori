@@ -200,6 +200,15 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> HoverHelp = null!;
         internal static ConfigEntry<Key> MenuKey = null!;
         internal static ConfigEntry<Key> SearchKey = null!;
+        internal static ConfigEntry<Key> UndoKey = null!;
+        internal static ConfigEntry<Key> EditHudKey = null!;
+        internal static ConfigEntry<float> PanelOpacity = null!;
+        internal static ConfigEntry<bool> CompactPanels = null!;
+        internal static ConfigEntry<bool> AutoHidePanels = null!;
+        internal static ConfigEntry<float> AutoHideSeconds = null!;
+        internal static ConfigEntry<float> CustomThemeRed = null!;
+        internal static ConfigEntry<float> CustomThemeGreen = null!;
+        internal static ConfigEntry<float> CustomThemeBlue = null!;
         internal static ConfigEntry<bool> AutoSave = null!;
 
         internal const float MinimumInGamePanelSize = 0.75f;
@@ -383,6 +392,15 @@ namespace Zetori.Base.Config
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");
             SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any panel or setting.");
+            UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");
+            EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
+            PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
+            CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
+            AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the panels out when the mouse has not moved for a while, and back in as soon as it moves.");
+            AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the panels fade out.");
+            CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");
+            CustomThemeGreen = Range(config, "Interface", "Custom Green", 0f, 0f, 1f, "Green part of the Custom theme colour.");
+            CustomThemeBlue = Range(config, "Interface", "Custom Blue", 0f, 0f, 1f, "Blue part of the Custom theme colour.");
             AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, save with the Presets panel's Save Settings button or by saving a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");
@@ -392,6 +410,7 @@ namespace Zetori.Base.Config
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 
             BindPanelPositions(config);
+            SettingsHistory.Track(config);
 
             try { ConfigCleanup.RemoveUnusedSettings(BoundKeys(config)); }
             catch (Exception e) { Log.Exception(e, "Removing unused settings failed"); }

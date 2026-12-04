@@ -39,6 +39,8 @@ namespace Zetori.Hud.Overlays
         private RectTransform? root;
         private GameObject? rowTemplate;
 
+        protected override bool ShownWhileEditing => enabled;
+
         protected override bool Active => enabled && (PhotonNetwork.InRoom || ReplaySession.IsReplaying);
 
         protected override GameObject? Prefab => HudAssets.LeaderboardPrefab;
@@ -47,12 +49,16 @@ namespace Zetori.Hud.Overlays
         {
             root = canvas.transform.Find("Leaderboard") as RectTransform;
             rowTemplate = root != null ? root.Find("RowTemplate")?.gameObject : null;
-            return root != null && rowTemplate != null;
+            if (root == null || rowTemplate == null) return false;
+            Placement = new HudPlacement("Leaderboard", root, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY, EmptySize);
+            return true;
         }
+
+        protected override void Arrange() =>
+            Place(root!, HudLayout.PositionOf(HudSlot.Leaderboard), EdgeInset, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
 
         protected override void Refresh()
         {
-            Place(root!, HudLayout.PositionOf(HudSlot.Leaderboard), EdgeInset, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
             ApplyFontIfChanged();
 
             bool showIcons = CasterConfig.LeaderboardPlatformIcons.Value;

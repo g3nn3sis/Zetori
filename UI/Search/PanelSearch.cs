@@ -55,7 +55,7 @@ namespace Zetori.UI.Search
             panel.SetAccent(ColorSpace.Current.Color);
             panel.Expanded = true;
             panel.FocusField();
-            KeyBinds.Typing = true;
+            KeyBinds.BeginTyping(this);
         }
 
         internal void Close()
@@ -63,7 +63,7 @@ namespace Zetori.UI.Search
             if (!Open) return;
             Open = false;
             panel.Expanded = false;
-            KeyBinds.Typing = false;
+            KeyBinds.EndTyping(this);
         }
 
         internal void Tick(float dt)
@@ -142,7 +142,7 @@ namespace Zetori.UI.Search
 
         public void Dispose()
         {
-            KeyBinds.Typing = false;
+            KeyBinds.EndTyping(this);
             panel.Dispose();
         }
     }

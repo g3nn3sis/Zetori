@@ -31,6 +31,7 @@ namespace Zetori.UI.Panels
                 panel.Button("Reset Placement", ResetPlacement);
                 panel.Hint("Put the on-screen alerts back to their default place and size.");
             });
+            HudEditButton.Draw(panel);
             CasterConfig.CheatAlertGameReports.Value = panel.Toggle("Game Reports", CasterConfig.CheatAlertGameReports.Value);
             panel.Hint(CasterConfig.CheatAlertGameReports);
             CasterConfig.CheatAlertModData.Value = panel.Toggle("Mod Data", CasterConfig.CheatAlertModData.Value);

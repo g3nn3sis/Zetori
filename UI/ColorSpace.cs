@@ -21,13 +21,20 @@ namespace Zetori.UI
             }
         }
 
+        internal const string CustomName = "Custom";
+
         private static string? currentName;
         private static int currentIndex;
+
+        internal static bool IsCustom => string.Equals(CasterConfig.Theme.Value, CustomName, StringComparison.OrdinalIgnoreCase);
+
+        private static Color32 CustomColor => new Color(CasterConfig.CustomThemeRed.Value, CasterConfig.CustomThemeGreen.Value, CasterConfig.CustomThemeBlue.Value);
 
         internal static Theme Current
         {
             get
             {
+                if (IsCustom) return new Theme(CustomName, CustomColor);
                 string name = CasterConfig.Theme.Value;
                 if (!ReferenceEquals(name, currentName))
                 {

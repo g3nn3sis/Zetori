@@ -13,16 +13,12 @@ namespace Zetori.TagManager
     internal sealed class TagManagerControl : ObjectComponent
     {
         private const float EnforceInterval = 0.25f;
-        private const float TagMessageInterval = 0.25f;
         private const string FallbackName = "Player";
         private const string LocalName = "You";
         private const string NobodyTagged = "None";
         private const string NameSeparator = ", ";
 
         private static float nextEnforce;
-        private static float nextTagMessage;
-
-        internal static bool ReadyToTag => Time.unscaledTime >= nextTagMessage;
 
         internal static bool CanControl =>
             !ReplaySession.IsReplaying &&
@@ -242,7 +238,6 @@ namespace Zetori.TagManager
                 if (!inInfection) manager.currentInfected.Clear();
                 return;
             }
-            if (!TrySpendTagMessage()) return;
             if (wantsInfection) BeginInfection(manager);
             else BeginTag(manager);
         }
@@ -282,7 +277,6 @@ namespace Zetori.TagManager
 
         private static void SetIt(GorillaTagManager manager, NetPlayer target)
         {
-            if (!TrySpendTagMessage()) return;
             manager.currentIt = target;
             manager.lastTag = Time.time;
             manager.lastTaggedActorNr.Clear();
@@ -292,16 +286,9 @@ namespace Zetori.TagManager
 
         private static void Infect(GorillaTagManager manager, NetPlayer target)
         {
-            if (IsInfected(manager, target) || !TrySpendTagMessage()) return;
+            if (IsInfected(manager, target)) return;
             manager.AddLastTagged(target, LocalPlayer ?? target);
             manager.AddInfectedPlayer(target, false);
-        }
-
-        private static bool TrySpendTagMessage()
-        {
-            if (!ReadyToTag) return false;
-            nextTagMessage = Time.unscaledTime + TagMessageInterval;
-            return true;
         }
 
         private static bool IsInfected(GorillaTagManager manager, NetPlayer player)

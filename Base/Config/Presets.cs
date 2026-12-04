@@ -97,6 +97,7 @@ namespace Zetori.Base.Config
                 if (!string.Equals(newName, name, StringComparison.OrdinalIgnoreCase) && File.Exists(target)) return false;
                 File.Move(source, target);
                 PresetDefaults.Renamed(name, newName);
+                PresetKeys.Renamed(name, newName);
                 Log.Info($"Renamed preset '{name}' to '{newName}'.");
                 return true;
             }
@@ -116,6 +117,7 @@ namespace Zetori.Base.Config
             {
                 if (File.Exists(path)) File.Delete(path);
                 PresetDefaults.Removed(name);
+                PresetKeys.Removed(name);
                 Log.Info($"Deleted preset '{name}'.");
             }
             catch (Exception e)

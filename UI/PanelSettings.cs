@@ -71,7 +71,12 @@ namespace Zetori.UI
                 CasterConfig.DisableVSync, CasterConfig.UncapFps, CasterConfig.DisableAfkKick, CasterConfig.BodyLerping,
                 CasterConfig.RigExaggeration, CasterConfig.RigExaggerationAmount
             },
-            PanelId.Theme => new ConfigEntryBase[] { CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.Theme },
+            PanelId.Theme => new ConfigEntryBase[]
+            {
+                CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
+                CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds,
+                CasterConfig.Theme, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue
+            },
             PanelId.Capture => new ConfigEntryBase[]
             {
                 CasterConfig.InstantReplay, CasterConfig.ClipLength, CasterConfig.PhotoTimer, CasterConfig.PhotoBackground, CasterConfig.PhotoThirdsGrid

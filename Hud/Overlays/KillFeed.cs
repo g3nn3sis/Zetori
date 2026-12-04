@@ -60,6 +60,11 @@ namespace Zetori.Hud.Overlays
 
         protected override bool Active => enabled && (PhotonNetwork.InRoom || ReplaySession.IsReplaying);
 
+        protected override bool ShownWhileEditing => enabled;
+
+        protected override void Arrange() =>
+            Place(feed!, HudLayout.PositionOf(HudSlot.KillFeed), Inset, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
+
         protected override GameObject? Prefab => HudAssets.ClosestLavaPrefab;
 
         protected override bool Bind(GameObject canvas)
@@ -76,6 +81,7 @@ namespace Zetori.Hud.Overlays
             feed.SetParent(canvas.transform, false);
             feed.anchorMin = feed.anchorMax = feed.pivot = new Vector2(1f, 1f);
             feed.sizeDelta = Vector2.zero;
+            Placement = new HudPlacement("Kill Feed", feed, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY, EmptySize);
             return true;
         }
 
@@ -164,7 +170,6 @@ namespace Zetori.Hud.Overlays
         private void DrawEntries()
         {
             HudPosition position = HudLayout.PositionOf(HudSlot.KillFeed);
-            Place(feed!, position, Inset, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
             ApplyFontIfChanged();
             Vector2 corner = AnchorOf(position);
             float direction = HudPositions.IsTop(position) ? -1f : 1f;

@@ -10,16 +10,18 @@ namespace Zetori.Base.Config
 {
     internal static class KeyBinds
     {
-        private const int NotListening = -1;
-
+        private static readonly HashSet<object> typists = new HashSet<object>();
         private static KeyBind[]? all;
-        private static int listening = NotListening;
+        private static string? listeningFor;
+        private static Action<Key>? assign;
         private static int capturedFrame = -1;
 
         internal static KeyBind[] All => all ??= new[]
         {
             new KeyBind("Menu", CasterConfig.MenuKey),
             new KeyBind("Search", CasterConfig.SearchKey),
+            new KeyBind("Undo (with Ctrl)", CasterConfig.UndoKey),
+            new KeyBind("Edit HUD", CasterConfig.EditHudKey),
             new KeyBind("Next Player", CasterConfig.NextPlayerKey),
             new KeyBind("Previous Player", CasterConfig.PreviousPlayerKey),
             new KeyBind("Hold To Talk", CasterConfig.PushToTalkKey),
@@ -55,33 +57,50 @@ namespace Zetori.Base.Config
             new KeyBind("Team B Score Down", CasterConfig.ScoreboardTeamBDownKey)
         };
 
-        internal static bool Capturing => listening != NotListening || Time.frameCount <= capturedFrame || Typing;
+        internal static bool Capturing => listeningFor != null || Time.frameCount <= capturedFrame || typists.Count > 0;
 
-        internal static bool Typing { get; set; }
+        internal static void BeginTyping(object typist) => typists.Add(typist);
 
-        internal static bool IsListening(int index) => listening == index;
+        internal static void EndTyping(object typist) => typists.Remove(typist);
 
-        internal static void ToggleListening(int index) => listening = listening == index ? NotListening : index;
+        internal static bool IsListening(string id) => listeningFor == id;
+
+        internal static void ToggleListening(string id, Action<Key> onKey)
+        {
+            if (listeningFor == id)
+            {
+                StopListening();
+                return;
+            }
+            listeningFor = id;
+            assign = onKey;
+        }
 
         internal static void ResetAll()
         {
-            listening = NotListening;
+            StopListening();
             foreach (KeyBind bind in All) bind.Entry.Value = (Key)bind.Entry.DefaultValue;
         }
 
         internal static void Tick()
         {
-            if (listening == NotListening) return;
+            if (assign == null) return;
             Keyboard? keyboard = Keyboard.current;
             if (keyboard == null) return;
             foreach (KeyControl control in keyboard.allKeys)
             {
                 if (control == null || !control.wasPressedThisFrame) continue;
-                All[listening].Entry.Value = control.keyCode;
-                listening = NotListening;
+                assign(control.keyCode);
+                StopListening();
                 capturedFrame = Time.frameCount;
                 return;
             }
+        }
+
+        private static void StopListening()
+        {
+            listeningFor = null;
+            assign = null;
         }
     }
 }

@@ -1,0 +1,88 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using BepInEx.Configuration;
+using UnityEngine;
+
+namespace Zetori.Base.Config
+{
+    internal static class SettingsHistory
+    {
+        private const int MaximumSteps = 50;
+        private const float MergeSeconds = 0.75f;
+
+        private static readonly HashSet<string> UntrackedSections = new HashSet<string>(StringComparer.Ordinal) { "Layout", "Updates" };
+
+        private sealed class Step
+        {
+            internal readonly Dictionary<ConfigEntryBase, object> Before = new Dictionary<ConfigEntryBase, object>();
+            internal int Frame;
+            internal float LastChange;
+        }
+
+        private static readonly Dictionary<ConfigEntryBase, object> known = new Dictionary<ConfigEntryBase, object>();
+        private static readonly List<Step> steps = new List<Step>();
+        private static bool undoing;
+
+        internal static bool CanUndo => steps.Count > 0;
+
+        internal static string NextUndo => steps.Count == 0 ? string.Empty : Describe(steps[steps.Count - 1]);
+
+        internal static void Track(ConfigFile config)
+        {
+            foreach (KeyValuePair<ConfigDefinition, ConfigEntryBase> pair in config)
+                if (Tracked(pair.Value)) known[pair.Value] = pair.Value.BoxedValue;
+            config.SettingChanged += (_, args) => Record(args.ChangedSetting);
+        }
+
+        internal static void Clear() => steps.Clear();
+
+        internal static void Undo()
+        {
+            if (steps.Count == 0) return;
+            Step step = steps[steps.Count - 1];
+            steps.RemoveAt(steps.Count - 1);
+            undoing = true;
+            try
+            {
+                foreach (KeyValuePair<ConfigEntryBase, object> pair in step.Before) pair.Key.BoxedValue = pair.Value;
+            }
+            finally { undoing = false; }
+        }
+
+        private static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section);
+
+        private static void Record(ConfigEntryBase entry)
+        {
+            if (!Tracked(entry)) return;
+            object now = entry.BoxedValue;
+            if (!known.TryGetValue(entry, out object before)) before = entry.DefaultValue;
+            known[entry] = now;
+            if (undoing || Equals(before, now)) return;
+            Step step = StepFor(entry);
+            if (!step.Before.ContainsKey(entry)) step.Before[entry] = before;
+            step.LastChange = Time.unscaledTime;
+        }
+
+        private static Step StepFor(ConfigEntryBase entry)
+        {
+            Step? last = steps.Count > 0 ? steps[steps.Count - 1] : null;
+            if (last != null && (last.Frame == Time.frameCount || IsSameDrag(last, entry))) return last;
+            var step = new Step { Frame = Time.frameCount };
+            steps.Add(step);
+            if (steps.Count > MaximumSteps) steps.RemoveAt(0);
+            return step;
+        }
+
+        private static bool IsSameDrag(Step step, ConfigEntryBase entry) =>
+            step.Before.ContainsKey(entry) && Time.unscaledTime - step.LastChange <= MergeSeconds;
+
+        private static string Describe(Step step)
+        {
+            if (step.Before.Count != 1) return $"{step.Before.Count} settings";
+            ConfigDefinition definition = step.Before.Keys.First().Definition;
+            return $"{definition.Key} ({definition.Section})";
+        }
+    }
+}

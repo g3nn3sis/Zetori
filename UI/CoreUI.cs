@@ -7,6 +7,7 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
+using Zetori.Hud.Editing;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
@@ -14,6 +15,7 @@ using Zetori.UI.InGame;
 using Zetori.UI.Tips;
 using Zetori.Updates;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Zetori.UI
 {
@@ -21,11 +23,13 @@ namespace Zetori.UI
     {
         internal const float FadeDuration = 0.18f;
 
+        private readonly IdlePanels idle = new IdlePanels();
         private PanelOrchestrator? panels;
         private InGamePanel? inGamePanel;
         private ReplayTimeline? timeline;
         private float panelProgress;
         private float timelineProgress;
+        private bool panelsShown = true;
         private bool wasReplaying;
         private bool wasInVr;
         private bool desktopDefaultApplied;
@@ -39,7 +43,9 @@ namespace Zetori.UI
         internal static bool Visible = true;
         internal static bool TimelineVisible = true;
 
-        private bool UpdatePromptHoldsPanels => panels == null && updatePrompt != null && !VrCameraRig.HeadsetActive;
+        private static bool CtrlHeld => Keyboard.current is Keyboard keyboard && keyboard.ctrlKey.isPressed;
+
+        private bool UpdatePromptHoldsPanels => panels == null && updatePrompt != null && updatePrompt.Expanded && !VrCameraRig.HeadsetActive;
 
         internal void Update()
         {
@@ -52,12 +58,21 @@ namespace Zetori.UI
             TickTour(panels);
             TickWhatsNew();
             ClosePanelsOnEnteringVr();
-            if (CasterConfig.KeyPressed(CasterConfig.MenuKey)) Visible = !Visible;
+            if (CasterConfig.KeyPressed(CasterConfig.MenuKey))
+            {
+                if (HudEditor.Editing) HudEditor.End();
+                else Visible = !Visible;
+            }
+            if (CasterConfig.KeyPressed(CasterConfig.EditHudKey)) HudEditor.Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.SearchKey)) panels.OpenSearch();
+            if (CasterConfig.KeyPressed(CasterConfig.UndoKey) && CtrlHeld) SettingsHistory.Undo();
+            if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
+            idle.Tick();
+            panelsShown = Visible && !idle.Hidden;
             float step = Time.unscaledDeltaTime / FadeDuration;
-            panelProgress = Mathf.MoveTowards(panelProgress, Visible ? 1f : 0f, step);
+            panelProgress = Mathf.MoveTowards(panelProgress, panelsShown ? 1f : 0f, step);
             timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, step);
             if (panelProgress > 0f) panels.Tick(Time.unscaledDeltaTime, Fade(timelineProgress));
         }
@@ -121,6 +136,7 @@ namespace Zetori.UI
             if (Presets.LoadDefault(inVr ? PresetPlatform.Vr : PresetPlatform.Desktop)) orchestrator.ReapplyFromConfig();
             else if (inVr) CameraManager.mode = CameraMode.Camera;
             else if (CameraManager.mode == CameraMode.Camera) CameraManager.mode = CameraMode.Spectator;
+            SettingsHistory.Clear();
         }
 
         private void ClosePanelsOnEnteringVr()
@@ -167,7 +183,7 @@ namespace Zetori.UI
                 }
                 if (panelProgress > 0f)
                 {
-                    BeginLayer(previousColor, previousEnabled, panelProgress, Visible);
+                    BeginLayer(previousColor, previousEnabled, panelProgress, panelsShown);
                     orchestrator.Draw();
                 }
             }

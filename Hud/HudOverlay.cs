@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Hud.Editing;
 using UnityEngine;
 
 namespace Zetori.Hud
@@ -12,6 +13,10 @@ namespace Zetori.Hud
     internal abstract class HudOverlay : ObjectComponent
     {
         protected const float EdgeInset = 24f;
+
+        protected static readonly Vector2 EmptySize = new Vector2(320f, 90f);
+
+        private static readonly List<HudOverlay> live = new List<HudOverlay>();
 
         private GameObject? instance;
         private int appliedFont = -1;
@@ -21,26 +26,47 @@ namespace Zetori.Hud
 
         protected abstract GameObject? Prefab { get; }
 
+        protected abstract bool ShownWhileEditing { get; }
+
+        internal static IReadOnlyList<HudOverlay> Live => live;
+
+        internal HudPlacement? Placement { get; private protected set; }
+
+        internal bool Shown => instance != null && instance.activeSelf;
+
         private string OverlayName => GetType().Name;
 
         protected abstract bool Bind(GameObject canvas);
+
+        protected abstract void Arrange();
 
         protected abstract void Refresh();
 
         protected virtual void Idle() { }
 
+        protected override void Awake()
+        {
+            base.Awake();
+            live.Add(this);
+        }
+
         internal void LateUpdate()
         {
             if (failed) return;
-            if (!Active)
+            bool active = Active;
+            if (!active) Idle();
+            if (!active && !(HudEditor.Editing && ShownWhileEditing))
             {
-                Idle();
                 if (instance != null && instance.activeSelf) instance.SetActive(false);
                 return;
             }
             if (instance == null && !Build()) return;
             if (!instance!.activeSelf) instance.SetActive(true);
-            try { Refresh(); }
+            try
+            {
+                Arrange();
+                if (active) Refresh();
+            }
             catch (Exception e) { Log.ExceptionOnce($"hud-{OverlayName}", e, $"Updating the {OverlayName} overlay failed"); }
         }
 
@@ -111,6 +137,7 @@ namespace Zetori.Hud
 
         protected override void OnDestroy()
         {
+            live.Remove(this);
             if (instance != null) Destroy(instance);
             instance = null;
             base.OnDestroy();

@@ -8,6 +8,7 @@ using Zetori.Player;
 using Zetori.Player.Exaggeration;
 using Zetori.Replay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Zetori.UI.Panels
 {
@@ -23,6 +24,10 @@ namespace Zetori.UI.Panels
         private readonly Action previousDesktopDefault;
         private readonly Action nextVrDefault;
         private readonly Action previousVrDefault;
+        private readonly Action[] presetKeyNext = new Action[PresetKeys.SlotCount];
+        private readonly Action[] presetKeyPrevious = new Action[PresetKeys.SlotCount];
+        private readonly Action[] presetKeyListen = new Action[PresetKeys.SlotCount];
+        private readonly Action[] presetKeyClear = new Action[PresetKeys.SlotCount];
         private Vector2 themeScroll;
         private Vector2 presetScroll;
         private string presetName = string.Empty;
@@ -47,17 +52,23 @@ namespace Zetori.UI.Panels
             previousDesktopDefault = () => StepDefaultPreset(PresetPlatform.Desktop, -1);
             nextVrDefault = () => StepDefaultPreset(PresetPlatform.Vr, 1);
             previousVrDefault = () => StepDefaultPreset(PresetPlatform.Vr, -1);
+            for (int slot = 0; slot < PresetKeys.SlotCount; slot++)
+            {
+                int index = slot;
+                presetKeyNext[slot] = () => StepPresetKey(index, 1);
+                presetKeyPrevious[slot] = () => StepPresetKey(index, -1);
+                presetKeyListen[slot] = () => KeyBinds.ToggleListening(PresetKeyId(index), key => PresetKeys.SetKey(index, key));
+                presetKeyClear[slot] = () => PresetKeys.SetKey(index, Key.None);
+            }
         }
 
         internal static void DrawPlayer(IPanelSurface panel)
         {
             string playerName = panel.TextField(CasterConfig.PlayerName.Value, LocalPlayerManager.MaxNameLength, LocalPlayerManager.NormalizeName);
             CasterConfig.PlayerName.Value = playerName;
-            float cooldown = LocalPlayerManager.CooldownRemaining;
-            string wait = cooldown > 0f ? $" ({Mathf.CeilToInt(cooldown)}s)" : string.Empty;
             panel.Hint(CasterConfig.PlayerName);
-            panel.Button($"Set Name{wait}", () => LocalPlayerManager.ChangeName(playerName), playerName.Length > 0 && cooldown <= 0f);
-            panel.Hint("Send the name to the game. The game limits how often it can change.");
+            panel.Button("Set Name", () => LocalPlayerManager.ChangeName(playerName), playerName.Length > 0);
+            panel.Hint("Send the name to the game.");
             LocalPlayerManager.Red = panel.Slider("Red", LocalPlayerManager.Red, 0f, 1f);
             panel.Hint(CasterConfig.PlayerRed);
             LocalPlayerManager.Green = panel.Slider("Green", LocalPlayerManager.Green, 0f, 1f);
@@ -65,8 +76,8 @@ namespace Zetori.UI.Panels
             LocalPlayerManager.Blue = panel.Slider("Blue", LocalPlayerManager.Blue, 0f, 1f);
             panel.Hint(CasterConfig.PlayerBlue);
             panel.ColorSwatch(new Color(LocalPlayerManager.Red, LocalPlayerManager.Green, LocalPlayerManager.Blue));
-            panel.Button($"Apply Color{wait}", LocalPlayerManager.ChangeColor, cooldown <= 0f);
-            panel.Hint("Send the colour to the game. The game limits how often it can change.");
+            panel.Button("Apply Color", LocalPlayerManager.ChangeColor);
+            panel.Hint("Send the colour to the game.");
             LocalPlayerManager.microphoneStatus = panel.Toggle("Microphone", LocalPlayerManager.microphoneStatus, "All Chat", "Push To Talk");
             panel.Hint(CasterConfig.Microphone);
         }
@@ -109,6 +120,18 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.SnapPanels);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
+            CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
+            panel.Hint(CasterConfig.CompactPanels);
+            CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
+            panel.Hint(CasterConfig.PanelOpacity);
+            CasterConfig.AutoHidePanels.Value = panel.Toggle("Auto Hide", CasterConfig.AutoHidePanels.Value);
+            panel.Hint(CasterConfig.AutoHidePanels);
+            if (CasterConfig.AutoHidePanels.Value)
+            {
+                CasterConfig.AutoHideSeconds.Value = Mathf.Round(panel.Slider("Hide After", CasterConfig.AutoHideSeconds.Value, 1f, 30f, "F0", " s"));
+                panel.Hint(CasterConfig.AutoHideSeconds);
+            }
+            DrawUndo(panel);
             DrawThemes(panel);
         }
 
@@ -124,14 +147,35 @@ namespace Zetori.UI.Panels
             });
         }
 
+        private static void DrawUndo(IPanelSurface panel)
+        {
+            bool canUndo = SettingsHistory.CanUndo;
+            panel.Button(canUndo ? $"Undo: {SettingsHistory.NextUndo}" : "Nothing To Undo", SettingsHistory.Undo, canUndo);
+            panel.Hint($"Put back the last setting change. Ctrl+{CasterConfig.UndoKey.Value} does the same.");
+        }
+
         private void DrawThemes(IPanelSurface panel)
         {
             panel.Label($"Current: {ColorSpace.Current.Name}");
+            panel.Button(ColorSpace.CustomName, () => CasterConfig.Theme.Value = ColorSpace.CustomName, !ColorSpace.IsCustom);
+            panel.Hint("Pick your own colour with the sliders that appear.");
+            if (ColorSpace.IsCustom) DrawCustomTheme(panel);
             themeScroll = panel.ScrollArea(themeScroll, Panel.ListHeight, ColorSpace.Themes.Length, () =>
             {
                 for (int i = 0; i < ColorSpace.Themes.Length; i++)
                     panel.Button(ColorSpace.Themes[i].Name, themeButtons[i]);
             });
+        }
+
+        private static void DrawCustomTheme(IPanelSurface panel)
+        {
+            CasterConfig.CustomThemeRed.Value = panel.Slider("Red", CasterConfig.CustomThemeRed.Value, 0f, 1f);
+            panel.Hint(CasterConfig.CustomThemeRed);
+            CasterConfig.CustomThemeGreen.Value = panel.Slider("Green", CasterConfig.CustomThemeGreen.Value, 0f, 1f);
+            panel.Hint(CasterConfig.CustomThemeGreen);
+            CasterConfig.CustomThemeBlue.Value = panel.Slider("Blue", CasterConfig.CustomThemeBlue.Value, 0f, 1f);
+            panel.Hint(CasterConfig.CustomThemeBlue);
+            panel.ColorSwatch(ColorSpace.Current.Color);
         }
 
         internal void DrawPresets(IPanelSurface panel)
@@ -161,6 +205,7 @@ namespace Zetori.UI.Panels
             panel.Hint("The preset loaded when the game starts without a headset. Right click to step back.");
             panel.Button($"VR Default: {DefaultPresetName(PresetPlatform.Vr)}", nextVrDefault, previousVrDefault);
             panel.Hint("The preset loaded when the game starts in a headset. Right click to step back.");
+            for (int slot = 0; slot < PresetKeys.SlotCount; slot++) DrawPresetKey(panel, slot);
             presetScroll =panel.ScrollArea(presetScroll, Panel.ListHeight, presetNames.Length, () =>
             {
                 for (int i = 0; i < presetNames.Length; i++)
@@ -179,6 +224,30 @@ namespace Zetori.UI.Panels
                     });
                 }
             });
+        }
+
+        private void DrawPresetKey(IPanelSurface panel, int slot)
+        {
+            string id = PresetKeyId(slot);
+            string key = KeyBinds.IsListening(id) ? "Press a key" : PresetKeys.KeyOf(slot).ToString();
+            panel.HorizontalArea(() =>
+            {
+                panel.Button($"Key {slot + 1}: {PresetKeys.PresetOf(slot) ?? NoDefaultPreset}", presetKeyNext[slot], presetKeyPrevious[slot]);
+                panel.Hint("The preset this key loads. Click to step through the presets, right click to step back.");
+                panel.Button(key, presetKeyListen[slot], presetKeyClear[slot]);
+                panel.Hint("Click, then press the key that loads this preset. Right click to clear it.");
+            });
+        }
+
+        private static string PresetKeyId(int slot) => $"preset-key-{slot}";
+
+        private void StepPresetKey(int slot, int step)
+        {
+            string? current = PresetKeys.PresetOf(slot);
+            int index = current == null ? -1 : Array.FindIndex(presetNames, name => string.Equals(name, current, StringComparison.OrdinalIgnoreCase));
+            int choices = presetNames.Length + 1;
+            int next = (index + 1 + step + choices) % choices - 1;
+            PresetKeys.SetPreset(slot, next < 0 ? null : presetNames[next]);
         }
 
         private static string DefaultPresetName(PresetPlatform platform) => PresetDefaults.Get(platform) ?? NoDefaultPreset;

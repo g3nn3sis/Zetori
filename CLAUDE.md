@@ -42,7 +42,7 @@ belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 
 ```
 Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
-Base/Config/           CasterConfig, presets, key binds, the config file format and cleanup
+Base/Config/           CasterConfig, presets and preset keys, key binds, undo history, the config file format and cleanup
 Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
 Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
@@ -56,7 +56,8 @@ History/               Players met, saved rooms, session stats
 Cheats/                Cheat alerts: on-screen feed, headset toast
 Cheats/Signals/        Cheat and mod signal detection and the patches that feed them
 Notifications/         Headset notification style: placement, background, font and colours
-Hud/                   Canvas HUD framework: HudOverlay, slots, positions, HUD asset bundle, headset-only text
+Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, slots, positions, HUD asset bundle, headset-only text
+Hud/Editing/           HUD layout editor: drag, scroll and reset overlays with the mouse
 Hud/Overlays/          Leaderboard, Scoreboard, Closest Lava, Kill Feed, MiniMap
 NameTags/              Nametags
 TagManager/            Tag Manager and its patches
@@ -172,8 +173,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - A panel icon is an SVG on a 24-unit viewBox in `Resources/Icons/Panels/`, named after its `IconGlyph` member in lower case.
   `SvgReader` reads `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon` and `g` with `fill`, `stroke` and `stroke-width`;
   strokes always get round caps and joins. Desktop panels rasterize it to a texture, the in-game panel tessellates it into a mesh.
-- A canvas HUD overlay subclasses `HudOverlay` in `Hud/` (`Active`, `Prefab`, `Bind`, `Refresh`); the
-  base owns building, showing, hiding, font and teardown. The overlay itself goes in `Hud/Overlays/`.
+- A canvas HUD overlay subclasses `HudOverlay` in `Hud/` (`Active`, `ShownWhileEditing`, `Prefab`, `Bind`, `Arrange`,
+  `Refresh`); the base owns building, showing, hiding, font and teardown. `Arrange` only places it, so the HUD editor
+  can show it with nothing to display; `Bind` sets `Placement` to make it editable. The overlay itself goes in `Hud/Overlays/`.
 - Features are auto-discovered by reflection — a new `ObjectComponent` subclass runs with no
   registration, so an incomplete one still loads. Guard with `enabled`.
 - The order the components are created in, and so the order their `Awake` runs, is pinned in

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using UnityEngine;
 
 namespace Zetori.UI.Search
@@ -70,6 +71,8 @@ namespace Zetori.UI.Search
         {
             if (last != null && last.Help.Length == 0) last.Help = text;
         }
+
+        public void Hint(ConfigEntryBase entry) => Hint(entry.Description.Description);
 
         private void Record(string text)
         {

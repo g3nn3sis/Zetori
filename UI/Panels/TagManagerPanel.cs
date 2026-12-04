@@ -42,14 +42,13 @@ namespace Zetori.UI.Panels
             panel.Label($"Tagged: {TagManagerControl.TaggedNames}");
 
             bool canTag = master && (localFirst || !onlyMe);
-            bool readyToTag = canTag && TagManagerControl.ReadyToTag;
             panel.HorizontalArea(() =>
             {
-                panel.Button("Tag Me", TagManagerControl.TagLocal, readyToTag && !TagManagerControl.IsTagged(TagManagerControl.LocalPlayer));
-                panel.Button("Tag Random", TagManagerControl.TagRandom, readyToTag && TagManagerControl.AnyoneUntagged);
+                panel.Button("Tag Me", TagManagerControl.TagLocal, canTag && !TagManagerControl.IsTagged(TagManagerControl.LocalPlayer));
+                panel.Button("Tag Random", TagManagerControl.TagRandom, canTag && TagManagerControl.AnyoneUntagged);
                 panel.Button("Clear Tags", TagManagerControl.ClearTags, canTag && TagManagerControl.AnyoneTagged);
             });
-            DrawPlayers(panel, readyToTag);
+            DrawPlayers(panel, canTag);
         }
 
         private void DrawPlayers(IPanelSurface panel, bool interactable)

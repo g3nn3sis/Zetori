@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.UI.Icons;
 
@@ -264,6 +265,8 @@ namespace Zetori.UI.InGame
         {
             for (int i = controlStart; i < Count; i++) elements[i].Hint = text;
         }
+
+        public void Hint(ConfigEntryBase entry) => Hint(entry.Description.Description);
 
         private InGameElement Press(string text, Action? onClick, Action? onHold, bool interactable)
         {

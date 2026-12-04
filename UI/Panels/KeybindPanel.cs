@@ -19,8 +19,8 @@ namespace Zetori.UI.Panels
             rebind = new Action[KeyBinds.All.Length];
             for (int i = 0; i < rebind.Length; i++)
             {
-                int index = i;
-                rebind[i] = () => KeyBinds.ToggleListening(index);
+                KeyBind bind = KeyBinds.All[i];
+                rebind[i] = () => KeyBinds.ToggleListening(bind.Label, key => bind.Entry.Value = key);
             }
         }
 
@@ -32,7 +32,7 @@ namespace Zetori.UI.Panels
             {
                 for (int i = 0; i < binds.Length; i++)
                 {
-                    panel.Button(KeyBinds.IsListening(i) ? $"{binds[i].Label}: press a key" : $"{binds[i].Label}: {binds[i].Entry.Value}", rebind[i]);
+                    panel.Button(KeyBinds.IsListening(binds[i].Label) ? $"{binds[i].Label}: press a key" : $"{binds[i].Label}: {binds[i].Entry.Value}", rebind[i]);
                     panel.Hint(binds[i].Entry);
                 }
             });

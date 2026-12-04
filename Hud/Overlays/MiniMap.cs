@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Hud.Editing;
 using Zetori.Player;
 using Zetori.Replay;
 using Photon.Pun;
@@ -20,6 +21,9 @@ namespace Zetori.Hud.Overlays
 
         private const int MinimumTextureSize = 64;
         private const int MaximumTextureSize = 2048;
+        private const float EditSizeStep = 20f;
+        private const float EditMinimumSize = 100f;
+        private const float EditMaximumSize = 520f;
 
         private readonly int windowId = UI.Panel.NextWindowId();
         private Camera? topViewCamera;
@@ -104,7 +108,25 @@ namespace Zetori.Hud.Overlays
         {
             if (renderTexture != null)
                 GUI.DrawTexture(new Rect(0f, 0f, miniMapSize, miniMapSize), renderTexture, ScaleMode.ScaleAndCrop, false);
-            if (draggable) GUI.DragWindow();
+            if (HudEditor.Editing) Edit();
+            if (draggable || HudEditor.Editing) GUI.DragWindow();
+        }
+
+        private static void Edit()
+        {
+            Event current = Event.current;
+            if (current.type == EventType.ScrollWheel && current.delta.y != 0f)
+            {
+                miniMapSize = Mathf.Clamp(Mathf.Round(miniMapSize - Mathf.Sign(current.delta.y) * EditSizeStep), EditMinimumSize, EditMaximumSize);
+                current.Use();
+            }
+            else if (current.type == EventType.MouseDown && current.button == 1)
+            {
+                ResetPosition();
+                miniMapSize = (float)CasterConfig.MiniMapSize.DefaultValue;
+                current.Use();
+            }
+            HudFrame.Draw(new Rect(0f, 0f, miniMapSize, miniMapSize), "MiniMap", false);
         }
 
         protected override void OnDestroy()

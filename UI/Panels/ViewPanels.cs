@@ -124,6 +124,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.MiniMapHeight);
             panel.Button("Reset Position", MiniMap.ResetPosition);
             panel.Hint("Put the minimap back in its corner.");
+            HudEditButton.Draw(panel);
         }
 
         private static void DrawFlightSpeeds(IPanelSurface panel)

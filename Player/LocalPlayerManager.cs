@@ -13,11 +13,9 @@ namespace Zetori.Player
     internal sealed class LocalPlayerManager : ObjectComponent
     {
         internal const int MaxNameLength = 12;
-        private const float ChangeCooldown = 2f;
         private const int UncappedFrameRate = -1;
         private const string PublicJoinTriggerName = "JoinPublicRoom - Forest, Tree Exit";
 
-        private static float nextChangeTime;
 
         private int gameVSyncCount;
         private int gameFrameRate;
@@ -28,7 +26,6 @@ namespace Zetori.Player
         internal static float Blue { get => CasterConfig.PlayerBlue.Value; set => CasterConfig.PlayerBlue.Value = value; }
         internal static bool microphoneStatus { get => CasterConfig.Microphone.Value; set => CasterConfig.Microphone.Value = value; }
 
-        internal static float CooldownRemaining => Mathf.Max(0f, nextChangeTime - Time.unscaledTime);
 
         internal void Start()
         {
@@ -125,19 +122,11 @@ namespace Zetori.Player
             catch (Exception e) { Log.Exception(e, "Leaving the room failed"); }
         }
 
-        private static bool TryStartChange()
-        {
-            if (CooldownRemaining > 0f) return false;
-            nextChangeTime = Time.unscaledTime + ChangeCooldown;
-            return true;
-        }
-
         internal static void ChangeName(string requestedName)
         {
             string name = NormalizeName(requestedName);
             if (name.Length == 0 || GorillaComputer.instance == null) return;
             if (PhotonNetwork.LocalPlayer != null && PhotonNetwork.LocalPlayer.NickName == name) return;
-            if (!TryStartChange()) return;
             try
             {
                 GorillaComputer.instance.currentName = name;
@@ -153,7 +142,7 @@ namespace Zetori.Player
 
         internal static void ChangeColor()
         {
-            if (GorillaTagger.Instance == null || !TryStartChange()) return;
+            if (GorillaTagger.Instance == null) return;
             try
             {
                 PlayerPrefs.SetFloat("redValue", Red);

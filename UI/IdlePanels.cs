@@ -1,0 +1,31 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Zetori.Base.Config;
+
+namespace Zetori.UI
+{
+    internal sealed class IdlePanels
+    {
+        private float lastActivity;
+
+        internal bool Hidden { get; private set; }
+
+        internal void Tick()
+        {
+            float now = Time.unscaledTime;
+            if (!CasterConfig.AutoHidePanels.Value || KeyBinds.Capturing || MouseActive()) lastActivity = now;
+            Hidden = now - lastActivity >= CasterConfig.AutoHideSeconds.Value;
+        }
+
+        private static bool MouseActive()
+        {
+            Mouse? mouse = Mouse.current;
+            return mouse != null
+                && (mouse.delta.ReadValue() != Vector2.zero || mouse.scroll.ReadValue() != Vector2.zero || mouse.leftButton.isPressed || mouse.rightButton.isPressed);
+        }
+    }
+}

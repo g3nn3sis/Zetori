@@ -98,6 +98,7 @@ namespace Zetori.UI.Panels
             panel.Hint(offsetX);
             offsetY.Value = panel.Slider("Offset Y", offsetY.Value, -500f, 500f, "F0", "px");
             panel.Hint(offsetY);
+            HudEditButton.Draw(panel);
         }
 
         private static void DrawHudFont(IPanelSurface panel) => CasterConfig.HudFont.Value = FontPicker.Draw(panel, CasterConfig.HudFont.Value);

@@ -22,6 +22,8 @@ namespace Zetori.Updates
 
         internal bool Dismissed { get; private set; }
 
+        internal bool Expanded => panel.Expanded;
+
         internal UpdatePrompt(ReleaseInfo release)
         {
             this.release = release;

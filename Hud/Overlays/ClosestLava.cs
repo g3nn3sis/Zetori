@@ -24,6 +24,8 @@ namespace Zetori.Hud.Overlays
         private Vector2 basePos;
         private decimal? shownTenths;
 
+        protected override bool ShownWhileEditing => enabled;
+
         protected override bool Active => enabled && (ReplaySession.Player is ReplayPlayer replay
             ? replay.Spectated != null
             : PhotonNetwork.InRoom && NetworkedPlayerManager.selectedPlayer != null);
@@ -36,12 +38,14 @@ namespace Zetori.Hud.Overlays
             value = root != null ? root.Find("Value")?.GetComponent<TMP_Text>() : null;
             if (root == null || value == null) return false;
             basePos = root.anchoredPosition;
+            Placement = new HudPlacement("Closest Lava", root, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY, EmptySize);
             return true;
         }
 
+        protected override void Arrange() => Place(root!, basePos, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
+
         protected override void Refresh()
         {
-            Place(root!, basePos, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
             ApplyFontIfChanged();
 
             float? closest = ReplaySession.Player is ReplayPlayer replay ? ReplayClosest(replay) : LiveClosest();
