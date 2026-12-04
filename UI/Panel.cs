@@ -51,6 +51,7 @@ namespace Zetori.UI
         private readonly float[] sliceV = new float[4];
         private readonly IconGlyph glyph;
         private Rect rect;
+        private Vector2 drawnSize;
         private float contentHeight = HeaderHeight;
         private float shownHeight = HeaderHeight;
         private bool pressed;
@@ -133,7 +134,9 @@ namespace Zetori.UI
             layerEnabled = GUI.enabled;
             EnsureTextures();
             Vector2 before = rect.position;
-            rect.position = GUI.Window(windowId, rect, DrawWindow, GUIContent.none, GUIStyle.none).position;
+            Rect window = PixelAligned(rect);
+            drawnSize = window.size;
+            rect.position += GUI.Window(windowId, window, DrawWindow, GUIContent.none, GUIStyle.none).position - window.position;
             if (focusRequested) GUI.FocusWindow(windowId);
             TrackPress(rect.position - before);
         }
@@ -156,7 +159,7 @@ namespace Zetori.UI
         {
             EnsureStyles();
             bool showsContent = ShowsContent;
-            DrawNineSlice(background!, new Rect(0f, 0f, rect.width, rect.height));
+            DrawNineSlice(background!, new Rect(Vector2.zero, drawnSize));
             float arrowX = rect.width - ArrowAreaWidth;
             float titleX = Inset + TitleIndent;
             if (icon != null)
@@ -270,7 +273,7 @@ namespace Zetori.UI
 
         private void DrawNineSlice(Texture2D texture, Rect area)
         {
-            float corner = Mathf.Min(cornerPixels / builtScale, area.width * 0.5f, area.height * 0.5f);
+            float corner = Mathf.Floor(Mathf.Min(cornerPixels, area.width * builtScale * 0.5f, area.height * builtScale * 0.5f)) / builtScale;
             float uv = corner * builtScale / texture.width;
             SetSlices(sliceX, area.x, area.x + corner, area.xMax - corner, area.xMax);
             SetSlices(sliceY, area.y, area.y + corner, area.yMax - corner, area.yMax);
@@ -286,6 +289,11 @@ namespace Zetori.UI
                 }
             }
         }
+
+        private Rect PixelAligned(Rect area) =>
+            Rect.MinMaxRect(ToPixel(area.xMin), ToPixel(area.yMin), ToPixel(area.xMax), ToPixel(area.yMax));
+
+        private float ToPixel(float units) => Mathf.Round(units * builtScale) / builtScale;
 
         private static void SetSlices(float[] slices, float a, float b, float c, float d)
         {
