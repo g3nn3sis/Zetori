@@ -102,7 +102,7 @@ With a headset active, double-press the left primary button (`X`) and a panel po
 
 The panel stays where you open or leave it; double-press again or use **Bring Here** to bring it back in front of you. The footer shows the room, player count, ping, frame rate and time. Other players cannot see the panel.
 
-While a replay plays, your own body is hidden so it does not overlap the recorded one. In VR your hands show as glowing markers (palm, fingertip and the line between them) in the theme colour so you can still aim at the panel, and the panel header gets an **Exit Replay** button. Only your headset sees the markers.
+While a replay plays, your own body is hidden so it does not overlap the recorded one. In VR your own body shows as a glowing wireframe of your gorilla in your player colour (lightened if it is very dark), leaving out your head so it never crosses your view, so you can still see your arms and aim at the panel, and the panel header gets an **Exit Replay** button. Only your headset sees the wireframe. If your body mesh cannot be read, your hands show as glowing markers (palm, fingertip and the line between them) in the theme colour instead.
 
 | VR input | Action |
 | --- | --- |

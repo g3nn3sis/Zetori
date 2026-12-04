@@ -46,6 +46,7 @@ namespace Zetori.UI.InGame
         private InGameModel? model;
         private InGameVisuals? visuals;
         private InGameHands? hands;
+        private InGameWireframe? wireframe;
         private bool open;
         private float openness;
 
@@ -66,7 +67,7 @@ namespace Zetori.UI.InGame
             if (!VrCameraRig.HeadsetActive)
             {
                 HideNow();
-                hands?.Hide();
+                HideReplayBody();
                 return;
             }
             GorillaTagger? tagger = GorillaTagger.Instance;
@@ -76,7 +77,7 @@ namespace Zetori.UI.InGame
 
             float now = Time.unscaledTime;
             grip.Sync(tagger, input);
-            UpdateHands(player, now);
+            UpdateReplayBody(tagger, player, now);
             if (summonPress.Update(input.leftControllerPrimaryButton, now)) Toggle(tagger, player);
             if (model == null || visuals == null) return;
 
@@ -95,15 +96,28 @@ namespace Zetori.UI.InGame
             UpdateContent(tagger, model, visuals, accent, now);
         }
 
-        private void UpdateHands(GTPlayer player, float now)
+        private void UpdateReplayBody(GorillaTagger tagger, GTPlayer player, float now)
         {
             if (!ReplaySession.IsReplaying)
+            {
+                HideReplayBody();
+                return;
+            }
+            wireframe ??= new InGameWireframe();
+            wireframe.Show(tagger.offlineVRRig, player.scale, now);
+            if (!wireframe.Failed)
             {
                 hands?.Hide();
                 return;
             }
             hands ??= new InGameHands();
             hands.Show(grip.Left, grip.Right, player.scale, ColorSpace.Current.Color, now);
+        }
+
+        private void HideReplayBody()
+        {
+            wireframe?.Hide();
+            hands?.Hide();
         }
 
         private void UpdateContent(GorillaTagger tagger, InGameModel panel, InGameVisuals drawn, Color32 accent, float now)
@@ -222,6 +236,9 @@ namespace Zetori.UI.InGame
             bool headset = player != null && camera == player.mainCamera;
             if (model != null && model.Shown) model.SetHiddenFromView(PhotoCapture.Renders(camera) || (!headset && !ShownOffHeadset));
             if (hands != null && hands.Shown) hands.SetHiddenFromView(!headset);
+            if (wireframe == null || !wireframe.Shown) return;
+            wireframe.SetHiddenFromView(!headset);
+            if (headset) wireframe.Refresh();
         }
 
         public void Dispose()
@@ -233,6 +250,8 @@ namespace Zetori.UI.InGame
             visuals = null;
             hands?.Dispose();
             hands = null;
+            wireframe?.Dispose();
+            wireframe = null;
         }
     }
 }
