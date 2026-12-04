@@ -22,5 +22,6 @@ namespace Zetori.Base
         internal static string DefaultConfig => Path.Combine(Configs, DefaultConfigName + ConfigExtension);
         internal static string PresetDefaults => Path.Combine(Root, "PresetDefaults.txt");
         internal static string TipsSeen => Path.Combine(Root, "TipsSeen.txt");
+        internal static string LastVersion => Path.Combine(Root, "LastVersion.txt");
     }
 }

@@ -57,6 +57,7 @@ namespace Zetori.UI.InGame
         private int nextGroup;
         private int rowDepth;
         private int rowGroup;
+        private int controlStart;
         private float nextWeight = DefaultWeight;
         private bool editedThisFrame;
         private bool dismissMenu;
@@ -79,6 +80,7 @@ namespace Zetori.UI.InGame
         internal void Begin()
         {
             Count = 0;
+            controlStart = 0;
             nextGroup = 0;
             rowDepth = 0;
             nextWeight = DefaultWeight;
@@ -113,6 +115,9 @@ namespace Zetori.UI.InGame
         internal void Image(Texture texture, float height) => Add(InGameElementKind.Image, string.Empty, height, false).Texture = texture;
 
         internal void Block(string text, float height) => Add(InGameElementKind.Block, text, height, false);
+
+        internal void Caption(string text, int minimumLines) =>
+            Add(InGameElementKind.Label, text, Mathf.Max(InGameMetrics.BlockHeight(minimumLines), InGameMetrics.LabelHeight(text, RegionWidth)), false);
 
         internal void Brand(string name, string detail, IconGlyph icon) => Decorate(Add(InGameElementKind.Brand, name, InGameMetrics.BrandHeight, false), detail, icon);
 
@@ -154,7 +159,11 @@ namespace Zetori.UI.InGame
 
         internal void StopEditing() => EditingIndex = NotEditing;
 
-        public void Label(string text) => Add(InGameElementKind.Label, text, InGameMetrics.LabelHeight(text, RegionWidth), false);
+        public void Label(string text)
+        {
+            controlStart = Count;
+            Add(InGameElementKind.Label, text, InGameMetrics.LabelHeight(text, RegionWidth), false);
+        }
 
         public void Button(string text, Action? onClick, bool interactable = true) => Press(text, onClick, null, interactable);
 
@@ -162,6 +171,7 @@ namespace Zetori.UI.InGame
 
         internal bool Dropdown(string text, bool open, Action drawOptions, bool interactable = true)
         {
+            controlStart = Count;
             InGameElement anchor = Add(InGameElementKind.Button, text, InGameMetrics.ButtonHeight, interactable);
             if (!interactable) return false;
             if (Take(InteractionType.Click, anchor, out _)) open = !open;
@@ -173,6 +183,7 @@ namespace Zetori.UI.InGame
 
         public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true)
         {
+            controlStart = Count;
             InGameElement element = Add(InGameElementKind.Toggle, $"{label}: {(value ? on : off)}", InGameMetrics.ButtonHeight, interactable);
             element.Active = value;
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
@@ -180,6 +191,7 @@ namespace Zetori.UI.InGame
 
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "")
         {
+            int start = Count;
             Label($"{label}: {value.ToString(format)}{unit}");
             float step = (max - min) * SliderStep;
             BeginRow();
@@ -194,10 +206,15 @@ namespace Zetori.UI.InGame
                 track.Fraction = Mathf.InverseLerp(min, max, value);
             }
             finally { EndRow(); }
+            controlStart = start;
             return value;
         }
 
-        public void ProgressBar(float fraction) => Add(InGameElementKind.Progress, string.Empty, InGameMetrics.SliderHeight, false).Fraction = Mathf.Clamp01(fraction);
+        public void ProgressBar(float fraction)
+        {
+            controlStart = Count;
+            Add(InGameElementKind.Progress, string.Empty, InGameMetrics.SliderHeight, false).Fraction = Mathf.Clamp01(fraction);
+        }
 
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null) => Field(text, maxLength, normalize, false);
 
@@ -206,6 +223,7 @@ namespace Zetori.UI.InGame
         private string Field(string text, int maxLength, Func<string, string>? normalize, bool masked)
         {
             string current = text ?? string.Empty;
+            controlStart = Count;
             InGameElement element = Add(InGameElementKind.Field, current, InGameMetrics.ButtonHeight, true);
             if (Take(InteractionType.Focus, element, out _)) StartEditing(element.Index, current);
             if (EditingIndex != element.Index)
@@ -223,7 +241,11 @@ namespace Zetori.UI.InGame
 
         private static string Shown(string text, bool masked) => masked ? new string(MaskCharacter, text.Length) : text;
 
-        public void ColorSwatch(Color color) => Add(InGameElementKind.Swatch, string.Empty, InGameMetrics.SwatchHeight, false).Color = color;
+        public void ColorSwatch(Color color)
+        {
+            controlStart = Count;
+            Add(InGameElementKind.Swatch, string.Empty, InGameMetrics.SwatchHeight, false).Color = color;
+        }
 
         public void HorizontalArea(Action draw)
         {
@@ -238,8 +260,14 @@ namespace Zetori.UI.InGame
             return scroll;
         }
 
+        public void Hint(string text)
+        {
+            for (int i = controlStart; i < Count; i++) elements[i].Hint = text;
+        }
+
         private InGameElement Press(string text, Action? onClick, Action? onHold, bool interactable)
         {
+            controlStart = Count;
             InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.ButtonHeight, interactable);
             element.HasAlternate = onHold != null;
             if (!interactable) return element;

@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using Zetori.Base.Config;
 
 namespace Zetori.UI.Panels
 {
     internal sealed class PanelContent
     {
+        private readonly PanelOrchestrator owner;
         private readonly MainPanel main;
         private readonly SetupPanels setup;
         private readonly WorldPanels world = new WorldPanels();
@@ -18,11 +20,14 @@ namespace Zetori.UI.Panels
 
         internal PanelContent(PanelOrchestrator owner)
         {
+            this.owner = owner;
             main = new MainPanel(owner);
             setup = new SetupPanels(owner);
         }
 
-        internal Action<IPanelSurface> For(PanelId id) => id switch
+        internal Action<IPanelSurface> For(PanelId id) => WithReset(id, Content(id));
+
+        internal Action<IPanelSurface> Content(PanelId id) => id switch
         {
             PanelId.Main => main.Draw,
             PanelId.Replay => replay.Draw,
@@ -49,6 +54,18 @@ namespace Zetori.UI.Panels
             PanelId.CheatAlerts => CheatAlertsPanel.Draw,
             _ => DrawNothing
         };
+
+        private Action<IPanelSurface> WithReset(PanelId id, Action<IPanelSurface> draw)
+        {
+            ConfigEntryBase[] settings = PanelSettings.For(id);
+            if (settings.Length == 0) return draw;
+            var reset = new ResetButton(settings, id == PanelId.Theme ? owner.ReapplyFromConfig : null);
+            return panel =>
+            {
+                draw(panel);
+                reset.Draw(panel);
+            };
+        }
 
         internal Action<IPanelSurface> Described(PanelId id) => WithTip(PanelCatalog.Description(id), For(id));
 

@@ -33,7 +33,9 @@ namespace Zetori.UI.Panels
                 ShotButton(panel, "Hand", VrCameraMode.Handheld);
             });
             CasterConfig.VrFirstPersonCosmetics.Value = panel.Toggle("First Person Cosmetics", CasterConfig.VrFirstPersonCosmetics.Value);
+            panel.Hint(CasterConfig.VrFirstPersonCosmetics);
             CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, MinimumFieldOfView, MaximumFieldOfView, "F0", "°");
+            panel.Hint(CasterConfig.FieldOfView);
             panel.Label("Double press right primary to bring out the camera tablet.");
             DrawFilming(panel);
             DrawSpots(panel);
@@ -89,7 +91,10 @@ namespace Zetori.UI.Panels
             return CameraManager.mode == CameraMode.Camera ? $"Live: {shot}" : shot;
         }
 
-        private static void ShotButton(IPanelSurface panel, string label, VrCameraMode mode) =>
+        private static void ShotButton(IPanelSurface panel, string label, VrCameraMode mode)
+        {
             panel.Button(label, () => CasterConfig.VrMode.Value = mode, CasterConfig.VrMode.Value != mode);
+            panel.Hint(CasterConfig.VrMode);
+        }
     }
 }

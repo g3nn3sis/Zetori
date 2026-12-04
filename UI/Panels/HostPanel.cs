@@ -39,6 +39,7 @@ namespace Zetori.UI.Panels
         private static void DrawMatch(IPanelSurface panel)
         {
             Scoreboard.enabled = panel.Toggle("Scoreboard", Scoreboard.enabled);
+            panel.Hint(CasterConfig.ScoreboardEnabled);
             panel.Label($"{CasterConfig.ScoreboardTeamAName.Value} {CasterConfig.ScoreboardTeamAScore.Value} : {CasterConfig.ScoreboardTeamBScore.Value} {CasterConfig.ScoreboardTeamBName.Value}");
             panel.HorizontalArea(() =>
             {

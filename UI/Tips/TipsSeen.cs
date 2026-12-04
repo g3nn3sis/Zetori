@@ -9,23 +9,32 @@ namespace Zetori.UI.Tips
     internal static class TipsSeen
     {
         private const string InGamePanelOpenedLine = "InGamePanelOpened";
+        private const string TourPendingLine = "TourPending";
 
+        private static readonly HashSet<string> lines = new HashSet<string>(StringComparer.Ordinal);
         private static bool loaded;
-        private static bool inGamePanelOpened;
 
-        internal static bool InGamePanelOpened
+        internal static bool InGamePanelOpened => Has(InGamePanelOpenedLine);
+
+        internal static bool TourPending => Has(TourPendingLine);
+
+        internal static void MarkInGamePanelOpened() => Set(InGamePanelOpenedLine, true);
+
+        internal static void MarkTourPending() => Set(TourPendingLine, true);
+
+        internal static void MarkTourFinished() => Set(TourPendingLine, false);
+
+        private static bool Has(string line)
         {
-            get
-            {
-                EnsureLoaded();
-                return inGamePanelOpened;
-            }
+            EnsureLoaded();
+            return lines.Contains(line);
         }
 
-        internal static void MarkInGamePanelOpened()
+        private static void Set(string line, bool present)
         {
-            if (InGamePanelOpened) return;
-            inGamePanelOpened = true;
+            if (Has(line) == present) return;
+            if (present) lines.Add(line);
+            else lines.Remove(line);
             Save();
         }
 
@@ -37,7 +46,7 @@ namespace Zetori.UI.Tips
             {
                 if (!File.Exists(DataFolders.TipsSeen)) return;
                 foreach (string line in File.ReadAllLines(DataFolders.TipsSeen))
-                    if (line.Trim() == InGamePanelOpenedLine) inGamePanelOpened = true;
+                    if (line.Trim().Length > 0) lines.Add(line.Trim());
             }
             catch (Exception e) { Log.Exception(e, "Reading the tips already seen failed"); }
         }
@@ -47,7 +56,7 @@ namespace Zetori.UI.Tips
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllLines(DataFolders.TipsSeen, inGamePanelOpened ? new[] { InGamePanelOpenedLine } : Array.Empty<string>());
+                File.WriteAllLines(DataFolders.TipsSeen, lines.OrderBy(line => line, StringComparer.Ordinal));
             }
             catch (Exception e) { Log.Exception(e, "Saving the tips already seen failed"); }
         }

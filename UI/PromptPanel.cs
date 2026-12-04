@@ -10,12 +10,15 @@ namespace Zetori.UI
     internal sealed class PromptPanel : IDisposable
     {
         private const float Width = 320f;
+        private const float BottomMargin = 24f;
 
         private readonly Panel panel;
+        private readonly bool docksBottom;
 
-        internal PromptPanel(string title)
+        internal PromptPanel(string title, bool docksBottom = false)
         {
             panel = new Panel(Width, title, IconGlyph.Zetori, ColorSpace.Current.Color) { Expanded = true };
+            this.docksBottom = docksBottom;
         }
 
         internal void Tick(float dt)
@@ -23,7 +26,8 @@ namespace Zetori.UI
             panel.Expanded = true;
             panel.Animate(dt);
             Rect area = panel.Rect;
-            panel.SetPosition(new Vector2((UiScale.Width - area.width) * 0.5f, (UiScale.Height - area.height) * 0.5f));
+            float y = docksBottom ? UiScale.Height - area.height - BottomMargin : (UiScale.Height - area.height) * 0.5f;
+            panel.SetPosition(new Vector2((UiScale.Width - area.width) * 0.5f, y));
         }
 
         internal void Draw(Action<IPanelSurface> drawContent)

@@ -119,6 +119,7 @@ namespace Zetori.UI.Panels
                 panel.Button("Next", () => replay.SpectateNext(1));
             });
             replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
+            panel.Hint("How smoothly recorded players move between recorded frames.");
             DrawHighlights(panel, replay);
             DrawPath(panel, replay);
             panel.Label(CameraStatus(replay));

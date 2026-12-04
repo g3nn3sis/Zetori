@@ -28,8 +28,7 @@ namespace Zetori.Updates
         internal static ReleaseInfo? Parse(string json)
         {
             JObject release = JObject.Parse(json);
-            string tag = ((string?)release["tag_name"] ?? string.Empty).Trim().TrimStart('v', 'V');
-            if (!Version.TryParse(tag, out Version version)) return null;
+            if (VersionOf(release) is not Version version) return null;
             JToken[] assets = (release["assets"] as JArray)?.ToArray() ?? Array.Empty<JToken>();
             JToken? plugin = assets.FirstOrDefault(asset => PluginFiles.VersionOf(NameOf(asset)) == version);
             string? assetUrl = (string?)plugin?["browser_download_url"];
@@ -38,6 +37,12 @@ namespace Zetori.Updates
             JToken? hash = assets.FirstOrDefault(asset => string.Equals(NameOf(asset), assetName + HashExtension, StringComparison.OrdinalIgnoreCase))
                 ?? assets.FirstOrDefault(asset => NameOf(asset).EndsWith(HashExtension, StringComparison.OrdinalIgnoreCase));
             return new ReleaseInfo(version, ((string?)release["body"] ?? string.Empty).Trim(), assetName, assetUrl!, (string?)hash?["browser_download_url"]);
+        }
+
+        internal static Version? VersionOf(JToken release)
+        {
+            string tag = ((string?)release["tag_name"] ?? string.Empty).Trim().TrimStart('v', 'V');
+            return Version.TryParse(tag, out Version version) ? version : null;
         }
 
         private static string NameOf(JToken asset) => (string?)asset["name"] ?? string.Empty;

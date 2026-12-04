@@ -1,0 +1,149 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using System.Text;
+using UnityEngine;
+using Zetori.Base.Config;
+using Zetori.UI.Icons;
+using Zetori.UI.Panels;
+
+namespace Zetori.UI.Search
+{
+    internal sealed class PanelSearch : IDisposable
+    {
+        private const float Width = 260f;
+        private const float Top = 48f;
+        private const int QueryLength = 40;
+        private const int MaximumResults = 8;
+        private const string Title = "Search";
+
+        private readonly Action<PanelId> reveal;
+        private readonly PanelContent content;
+        private readonly Panel panel;
+        private readonly Action<IPanelSurface> drawContent;
+        private readonly Action close;
+        private readonly Action[] choose = new Action[MaximumResults];
+        private SearchIndex? index;
+        private SearchEntry[] results = Array.Empty<SearchEntry>();
+        private string query = string.Empty;
+        private string searched = string.Empty;
+
+        internal bool Open { get; private set; }
+
+        internal PanelSearch(PanelOrchestrator owner, Action<PanelId> reveal)
+        {
+            this.reveal = reveal;
+            content = new PanelContent(owner);
+            panel = new Panel(Width, Title, IconGlyph.Zetori, ColorSpace.Current.Color);
+            drawContent = DrawContent;
+            close = Close;
+            for (int i = 0; i < MaximumResults; i++)
+            {
+                int slot = i;
+                choose[i] = () => Choose(slot);
+            }
+        }
+
+        internal void Show()
+        {
+            Open = true;
+            query = string.Empty;
+            searched = string.Empty;
+            results = Array.Empty<SearchEntry>();
+            index = null;
+            panel.SetAccent(ColorSpace.Current.Color);
+            panel.Expanded = true;
+            panel.FocusField();
+            KeyBinds.Typing = true;
+        }
+
+        internal void Close()
+        {
+            if (!Open) return;
+            Open = false;
+            panel.Expanded = false;
+            KeyBinds.Typing = false;
+        }
+
+        internal void Tick(float dt)
+        {
+            if (!Open) return;
+            if (!panel.Expanded)
+            {
+                Close();
+                return;
+            }
+            panel.Animate(dt);
+            panel.SetPosition(new Vector2((UiScale.Width - Width) * 0.5f, Top));
+        }
+
+        internal void Draw()
+        {
+            if (!Open) return;
+            panel.Draw(drawContent);
+            panel.BringToFront();
+        }
+
+        private void DrawContent(IPanelSurface surface)
+        {
+            if (HandleKeys()) return;
+            query = surface.TextField(query, QueryLength, Normalize);
+            Refresh();
+            if (query.Trim().Length == 0) surface.Label("Type a panel or setting name.");
+            else if (results.Length == 0) surface.Label("Nothing matches.");
+            for (int i = 0; i < results.Length; i++)
+            {
+                surface.Button(results[i].Shown, choose[i]);
+                surface.Hint(results[i].Help);
+            }
+            surface.Button("Close", close);
+        }
+
+        private bool HandleKeys()
+        {
+            Event current = Event.current;
+            if (current.type != EventType.KeyDown) return false;
+            if (current.keyCode == KeyCode.Escape)
+            {
+                current.Use();
+                Close();
+                return true;
+            }
+            if (current.keyCode != KeyCode.Return && current.keyCode != KeyCode.KeypadEnter) return false;
+            current.Use();
+            if (results.Length > 0) Choose(0);
+            return true;
+        }
+
+        private void Refresh()
+        {
+            if (query == searched) return;
+            searched = query;
+            index ??= new SearchIndex(content);
+            results = index.Find(query, MaximumResults);
+        }
+
+        private void Choose(int slot)
+        {
+            if (slot >= results.Length) return;
+            PanelId target = results[slot].Panel;
+            Close();
+            reveal(target);
+        }
+
+        private static string Normalize(string text)
+        {
+            var builder = new StringBuilder(text.Length);
+            foreach (char character in text)
+                if (char.IsLetterOrDigit(character) || character == ' ') builder.Append(character);
+            return builder.ToString();
+        }
+
+        public void Dispose()
+        {
+            KeyBinds.Typing = false;
+            panel.Dispose();
+        }
+    }
+}

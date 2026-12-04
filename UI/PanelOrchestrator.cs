@@ -7,6 +7,7 @@ using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Panels;
+using Zetori.UI.Search;
 using UnityEngine;
 
 namespace Zetori.UI
@@ -29,7 +30,10 @@ namespace Zetori.UI
         private readonly float[] rowOf = new float[PanelCount];
         private readonly float[] heights = new float[PanelCount];
         private readonly Vector2[] freePositions = new Vector2[PanelCount];
+        private readonly HoverHelp hoverHelp = new HoverHelp();
+        private readonly PanelSearch search;
         private PanelId? floating;
+        private PanelId? raised;
         private int originColumn;
         private int originIndex;
         private int slotColumn;
@@ -52,6 +56,7 @@ namespace Zetori.UI
             }
             ArrangeFromConfig();
             panels[(int)PanelId.Main].Expanded = true;
+            search = new PanelSearch(this, Reveal);
         }
 
         private void ArrangeFromConfig()
@@ -95,6 +100,8 @@ namespace Zetori.UI
             SyncSnapping();
             if (snapping) PlaceSnapped(leader, top, blend);
             else PlaceFree(leader != null ? top : 0f, blend);
+            if (!CoreUI.Visible) search.Close();
+            search.Tick(dt);
         }
 
         private void SyncSnapping()
@@ -208,6 +215,26 @@ namespace Zetori.UI
                 panels[i].Draw(drawContent[i]);
                 if (panels[i].IsDragging) panels[i].ClampToScreen();
             }
+            search.Draw();
+            if (raised is PanelId front)
+            {
+                panels[(int)front].BringToFront();
+                raised = null;
+            }
+            hoverHelp.Draw();
+        }
+
+        internal void OpenSearch()
+        {
+            CoreUI.Visible = true;
+            search.Show();
+        }
+
+        internal void Reveal(PanelId id)
+        {
+            panels[(int)id].Expanded = true;
+            raised = id;
+            CoreUI.Visible = true;
         }
 
         private void SaveLayout()
@@ -244,6 +271,8 @@ namespace Zetori.UI
         public void Dispose()
         {
             foreach (Panel panel in panels) panel?.Dispose();
+            hoverHelp.Dispose();
+            search.Dispose();
         }
     }
 }

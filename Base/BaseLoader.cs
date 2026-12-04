@@ -18,13 +18,16 @@ namespace Zetori.Base
         void Awake()
         {
             Log.Init(Logger);
+            bool returningUser = Directory.Exists(DataFolders.Root) || File.Exists(Config.ConfigFilePath);
             CasterConfig.Bind(ConfigStorage.Open(Config.ConfigFilePath, MetadataHelper.GetMetadata(this)));
+            LaunchHistory.Record(returningUser);
             Log.Info($"{PluginInfo.Name} v{PluginInfo.Version} loaded.");
             StaleVersions.Remove();
             SessionFiles.Clear();
             LegacyExtracts.Remove();
             RemoteAssets.Begin();
             UpdateCheck.Begin();
+            WhatsNew.Begin();
         }
 
         IEnumerator Start()

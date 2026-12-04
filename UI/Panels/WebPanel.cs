@@ -43,6 +43,7 @@ namespace Zetori.UI.Panels
         private static void DrawSelection(IPanelSurface panel, int nodes)
         {
             WebCamera.Dynamic = panel.Toggle("Selection", WebCamera.Dynamic, "Dynamic", "Manual");
+            panel.Hint(CasterConfig.WebDynamic);
             if (WebCamera.Dynamic) return;
             panel.HorizontalArea(() =>
             {
@@ -55,6 +56,7 @@ namespace Zetori.UI.Panels
         {
             bool editing = WebCamera.Editing;
             panel.Button($"Edit Nodes: {(editing ? "On" : "Off")}", () => WebCamera.SetEditing(!editing));
+            panel.Hint("Fly the camera around to place and remove the web's nodes.");
             if (!editing) return;
             panel.Label($"Hold right mouse to fly. {CasterConfig.WebPlaceNodeKey.Value} adds a node, {CasterConfig.WebRemoveNodeKey.Value} removes the nearest.");
             panel.Button("Add Node Here", AddNodeAtCamera);

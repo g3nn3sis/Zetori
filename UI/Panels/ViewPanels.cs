@@ -21,14 +21,19 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Default", () => CameraManager.mode = CameraMode.Default, CameraManager.mode != CameraMode.Default);
+                panel.Hint("Show your own first person view.");
                 panel.Button("Spectator", () => CameraManager.mode = CameraMode.Spectator, CameraManager.mode != CameraMode.Spectator);
+                panel.Hint("Follow the selected player. Number keys and the bracket keys pick who.");
             });
             panel.HorizontalArea(() =>
             {
                 panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam && !VrCameraRig.HeadsetActive);
+                panel.Hint("Fly the camera on its own with the mouse and WASD. Not in VR.");
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
+                panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
             });
             panel.Button("Camera", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera && VrCameraRig.HeadsetActive);
+            panel.Hint("Show the in-game VR camera tablet's view. Only with a headset on.");
             DrawLens(panel);
             DrawFollow(panel);
             DrawOrbit(panel);
@@ -38,6 +43,7 @@ namespace Zetori.UI.Panels
         private static void DrawLens(IPanelSurface panel)
         {
             CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, 10f, 130f, "F0", "°");
+            panel.Hint(CasterConfig.FieldOfView);
             panel.HorizontalArea(() =>
             {
                 panel.Button("FOV 60", () => CameraManager.fieldOfView = 60f);
@@ -45,29 +51,38 @@ namespace Zetori.UI.Panels
                 panel.Button("FOV 110", () => CameraManager.fieldOfView = 110f);
             });
             CameraManager.nearClipPlane = panel.Slider("Near Clip", CameraManager.nearClipPlane, 0.01f, 0.99f);
+            panel.Hint(CasterConfig.NearClipPlane);
         }
 
         private static void DrawFollow(IPanelSurface panel)
         {
             CasterConfig.HeadDistance.Value = panel.Slider("Head Distance", CasterConfig.HeadDistance.Value, 0f, 0.99f);
+            panel.Hint(CasterConfig.HeadDistance);
             panel.HorizontalArea(() =>
             {
                 panel.Button("First Person", () => CasterConfig.HeadDistance.Value = 0f);
+                panel.Hint("Put the camera in the spectated player's head.");
                 panel.Button("Orbit", () => CasterConfig.HeadDistance.Value = Mathf.Max(0.5f, CasterConfig.HeadDistance.Value));
+                panel.Hint("Pull the camera back to orbit the spectated player.");
             });
         }
 
         private static void DrawOrbit(IPanelSurface panel)
         {
             CasterConfig.OrbitSpeed.Value = panel.Slider("Orbit Speed", CasterConfig.OrbitSpeed.Value, 10f, 600f, "F0", "°/s");
+            panel.Hint(CasterConfig.OrbitSpeed);
             CasterConfig.OrbitAutoRotate.Value = panel.Toggle("Auto Orbit", CasterConfig.OrbitAutoRotate.Value);
+            panel.Hint(CasterConfig.OrbitAutoRotate);
             panel.Button("Reset Orbit", SpectatorCamera.ResetOrbit);
+            panel.Hint(CasterConfig.OrbitResetKey);
         }
 
         private static void DrawSmoothing(IPanelSurface panel)
         {
             CasterConfig.PositionSmoothing.Value = panel.Slider("Position Smoothing", CasterConfig.PositionSmoothing.Value, 0f, CasterConfig.MaximumPositionSmoothing);
+            panel.Hint(CasterConfig.PositionSmoothing);
             CasterConfig.RotationSmoothing.Value = panel.Slider("Rotation Smoothing", CasterConfig.RotationSmoothing.Value, 0f, CasterConfig.MaximumRotationSmoothing);
+            panel.Hint(CasterConfig.RotationSmoothing);
         }
 
         internal static void DrawWasd(IPanelSurface panel)
@@ -76,6 +91,7 @@ namespace Zetori.UI.Panels
             else if (CameraManager.mode == CameraMode.Freecam) panel.Label("WASD is off in Freecam mode");
             else GorillaController.wasd = panel.Toggle("WASD", GorillaController.wasd);
             GorillaController.mouseClick = panel.Toggle("Mouse Click", GorillaController.mouseClick);
+            panel.Hint(CasterConfig.MouseClick);
             DrawFlightSpeeds(panel);
         }
 
@@ -84,8 +100,11 @@ namespace Zetori.UI.Panels
             if (VrCameraRig.HeadsetActive) panel.Label("Freecam is off in VR");
             else if (CameraManager.ActiveMode != CameraMode.Freecam) panel.Label("Camera is not in Freecam mode");
             CasterConfig.FreecamMovementSpeed.Value = panel.Slider("Movement Speed", CasterConfig.FreecamMovementSpeed.Value, 1f, 50f, "F1", " m/s");
+            panel.Hint(CasterConfig.FreecamMovementSpeed);
             CasterConfig.FreecamRotationSensitivity.Value = panel.Slider("Rotation Sensitivity", CasterConfig.FreecamRotationSensitivity.Value, 0.05f, 2f);
+            panel.Hint(CasterConfig.FreecamRotationSensitivity);
             panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
+            panel.Hint("Move your own player to where the freecam is.");
         }
 
         private static bool CanTeleportToFreecam => CameraManager.ActiveMode == CameraMode.Freecam && FreecamCamera.Active && RigTeleport.Allowed;
@@ -95,17 +114,24 @@ namespace Zetori.UI.Panels
         internal static void DrawMiniMap(IPanelSurface panel)
         {
             MiniMap.enabled = panel.Toggle("MiniMap", MiniMap.enabled);
+            panel.Hint(CasterConfig.MiniMapEnabled);
             MiniMap.draggable = panel.Toggle("Draggable", MiniMap.draggable);
+            panel.Hint(CasterConfig.MiniMapDraggable);
             PositionPicker.Draw(panel, HudSlot.MiniMap);
             MiniMap.miniMapSize = Mathf.Round(panel.Slider("Size", MiniMap.miniMapSize, 100f, 520f, "F0", " px"));
+            panel.Hint(CasterConfig.MiniMapSize);
             MiniMap.cameraHeight = panel.Slider("Camera Height", MiniMap.cameraHeight, 1f, 50f, "F0", " m");
+            panel.Hint(CasterConfig.MiniMapHeight);
             panel.Button("Reset Position", MiniMap.ResetPosition);
+            panel.Hint("Put the minimap back in its corner.");
         }
 
         private static void DrawFlightSpeeds(IPanelSurface panel)
         {
             GorillaController.MovementSpeed = panel.Slider("Movement Speed", GorillaController.MovementSpeed, 5f, 35f, "F1", " m/s");
+            panel.Hint(CasterConfig.MovementSpeed);
             GorillaController.MouseSensitivity = panel.Slider("Mouse Sensitivity", GorillaController.MouseSensitivity, 0.05f, 2f);
+            panel.Hint(CasterConfig.MouseSpeed);
         }
     }
 }

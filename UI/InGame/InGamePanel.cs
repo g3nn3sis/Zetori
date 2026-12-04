@@ -118,6 +118,7 @@ namespace Zetori.UI.InGame
                 if (Interactive) Point(tagger, panel, pointer, now);
                 else pointer.Reset();
             }
+            pages.ShowHint(HoveredHint());
             drawn.Render(surface, layout, pointers, accent);
         }
 
@@ -130,6 +131,17 @@ namespace Zetori.UI.InGame
             if (press == InGamePress.None || !CasterConfig.InGamePanelHaptics.Value) return;
             if (press == InGamePress.Hold) tagger.StartVibration(hand.IsLeft, HoldStrength, HoldSeconds);
             else tagger.StartVibration(hand.IsLeft, TapStrength, TapSeconds);
+        }
+
+        private string HoveredHint()
+        {
+            foreach (InGamePointer pointer in pointers)
+            {
+                if (pointer.Plane != InGamePlane.Panel || pointer.Hovered == InGamePointer.Nothing || pointer.Hovered >= surface.Count) continue;
+                string hint = surface[pointer.Hovered].Hint;
+                if (hint.Length > 0) return hint;
+            }
+            return string.Empty;
         }
 
         private void ResetInteraction()

@@ -28,8 +28,10 @@ namespace Zetori.UI.Panels
             if (PhotonNetwork.InRoom) panel.Button("Leave Room", LocalPlayerManager.LeaveRoom);
             else panel.Button("Join Room", () => Join(roomToJoin), roomToJoin.Length > 0);
             panel.Button("Join Public", () => LocalPlayerManager.AttemptPublicRoomJoin(JoinType.Solo, true), !PhotonNetwork.InRoom);
+            panel.Hint("Join a random public room.");
             DrawSavedRooms(panel);
             panel.Button("Reset Layout", owner.ResetLayout);
+            panel.Hint("Put every panel back in its default place.");
         }
 
         private void DrawSavedRooms(IPanelSurface panel)

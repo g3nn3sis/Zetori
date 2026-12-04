@@ -12,6 +12,8 @@ namespace Zetori.UI.Panels
 {
     internal static class CapturePanel
     {
+        private const string RecordHelp = "Record the match into a replay until you stop it.";
+
         private static readonly (PhotoBackground Background, string Label)[] Backgrounds =
         {
             (PhotoBackground.Scene, "Scene"),
@@ -39,9 +41,12 @@ namespace Zetori.UI.Panels
         private static void DrawInstantReplay(IPanelSurface panel)
         {
             CasterConfig.InstantReplay.Value = panel.Toggle("Instant Replay", CasterConfig.InstantReplay.Value);
+            panel.Hint(CasterConfig.InstantReplay);
             float length = panel.Slider("Clip Length", CasterConfig.ClipLength.Value, CasterConfig.MinimumClipLength, CasterConfig.MaximumClipLength, "F0", " s");
+            panel.Hint(CasterConfig.ClipLength);
             CasterConfig.ClipLength.Value = Mathf.Round(length);
             panel.Button($"Clip Last {Mathf.RoundToInt(ReplaySession.ClipSeconds)} s", ReplaySession.SaveClip, ReplaySession.IsCapturing);
+            panel.Hint(CasterConfig.ClipKey);
             panel.Label(ClipStatus());
         }
 
@@ -69,7 +74,9 @@ namespace Zetori.UI.Panels
                 panel.HorizontalArea(() =>
                 {
                     panel.Button("Record", ReplaySession.StartRecording, !ReplaySession.IsReplaying && !ReplaySession.IsLoading);
+                    panel.Hint(RecordHelp);
                     panel.Button("Add Marker", ReplaySession.AddMarker, ReplaySession.IsBuffering);
+                    panel.Hint(CasterConfig.MarkerKey);
                 });
             }
             if (ReplaySession.LastMarker > 0) panel.Label($"Last marker: {ReplaySession.LastMarker}");
@@ -81,15 +88,21 @@ namespace Zetori.UI.Panels
         {
             if (PhotoCapture.CountingDown) panel.Button($"Cancel Photo ({PhotoCapture.SecondsLeft})", PhotoCapture.Cancel);
             else panel.Button("Take Photo", PhotoCapture.Take, !PhotoCapture.Busy);
+            panel.Hint(CasterConfig.PhotoKey);
             float timer = panel.Slider("Photo Timer", CasterConfig.PhotoTimer.Value, 0f, CasterConfig.MaximumPhotoTimer, "F0", " s");
+            panel.Hint(CasterConfig.PhotoTimer);
             CasterConfig.PhotoTimer.Value = Mathf.Round(timer);
             panel.HorizontalArea(() =>
             {
                 foreach ((PhotoBackground background, string label) in Backgrounds)
+                {
                     panel.Button(label, () => CasterConfig.PhotoBackground.Value = background, CasterConfig.PhotoBackground.Value != background);
+                    panel.Hint(CasterConfig.PhotoBackground);
+                }
             });
             if (CasterConfig.PhotoBackground.Value != PhotoBackground.Scene) panel.Label("Only the spectated player is in the photo.");
             CasterConfig.PhotoThirdsGrid.Value = panel.Toggle("Thirds Grid", CasterConfig.PhotoThirdsGrid.Value);
+            panel.Hint(CasterConfig.PhotoThirdsGrid);
             if (PhotoCapture.LastSaved is string photo) panel.Label($"Saved photo: {photo}");
         }
     }

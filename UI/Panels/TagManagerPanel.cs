@@ -22,6 +22,7 @@ namespace Zetori.UI.Panels
             bool master = TagManagerControl.CanControl;
             bool controlling = CasterConfig.TagManagerEnabled.Value;
             CasterConfig.TagManagerEnabled.Value = panel.Toggle("Take Control", controlling, interactable: master || controlling);
+            panel.Hint(CasterConfig.TagManagerEnabled);
             if (controlling) DrawControls(panel, master);
         }
 
@@ -29,11 +30,15 @@ namespace Zetori.UI.Panels
         {
             bool localFirst = CasterConfig.TagManagerLocalFirst.Value;
             CasterConfig.TagManagerLocalFirst.Value = panel.Toggle("Me First Each Round", localFirst, interactable: master);
+            panel.Hint(CasterConfig.TagManagerLocalFirst);
             CasterConfig.TagManagerLocalAndRandom.Value = panel.Toggle("Also Tag A Random", CasterConfig.TagManagerLocalAndRandom.Value, interactable: master && localFirst);
+            panel.Hint(CasterConfig.TagManagerLocalAndRandom);
             bool manual = master && !localFirst;
             bool onlyMe = CasterConfig.TagManagerRefereeOnly.Value;
             CasterConfig.TagManagerRefereeOnly.Value = panel.Toggle("Only Me Tagged", onlyMe, interactable: manual);
+            panel.Hint(CasterConfig.TagManagerRefereeOnly);
             CasterConfig.TagManagerPlayerTags.Value = panel.Toggle("Player Tags", CasterConfig.TagManagerPlayerTags.Value, interactable: manual && !onlyMe);
+            panel.Hint(CasterConfig.TagManagerPlayerTags);
             panel.Label($"Tagged: {TagManagerControl.TaggedNames}");
 
             bool canTag = master && (localFirst || !onlyMe);

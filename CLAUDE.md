@@ -41,7 +41,7 @@ Every feature has its own folder. A feature's folder sits at the root, or inside
 belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 
 ```
-Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources
+Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
 Base/Config/           CasterConfig, presets, key binds, the config file format and cleanup
 Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
 Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing
@@ -75,10 +75,12 @@ Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths
 Replay/Timeline/       Replay timeline bar
-UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, Panel, theme, scaling, DisplayFormat
+UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, Panel, HoverHelp, theme, scaling, DisplayFormat
+UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
 UI/Panels/             What each panel draws, one class per column group (Main, View, Overlays, World, Setup, Replay)
 UI/InGame/             In-game VR panel: world-space surface, layout, finger input, keyboard, pages, model
-UI/Tips/               First-run tips: headset reminder to open the in-game panel, tips already seen
+UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
+Updates/               Update check and install, What's New release notes
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
@@ -159,6 +161,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   inside panels. With `CasterConfig.SnapPanels` on (the default), panels sit in a column slot (`PanelLayout`, pure logic with no Unity types so
   it can be exercised outside the game) and never overlap; dragging one reorders the slots live. With it off, panels stay where they are dropped and may overlap. A new panel needs a `PanelId`, a title, a one-line description, an icon and a group in `PanelCatalog` (the groups are the desktop default columns and the in-game home sections), and a draw
   method wired in `PanelContent.For`. Never rename a `PanelId` member — it is the saved `Layout` key.
+- Every setting control is followed by `panel.Hint(entry)` (or `panel.Hint("…")` for a plain button), which feeds the
+  desktop hover help, the in-game footer and the search index. A panel with settings lists their entries in
+  `PanelSettings.For`, which gives it a Reset Panel button.
+- A new key bind goes in `KeyBinds.All` with the `KeyScope` it is read in, so the Keybinds panel only warns about keys
+  that clash while both are live.
 - Panel content draws against `IPanelSurface`, implemented by the desktop `Panel` and the in-game VR
   `InGameSurface`, so every desktop panel also appears on the in-game panel's home page. Draw methods
   must only use the interface; anything desktop-specific breaks the in-game panel.

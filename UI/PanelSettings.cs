@@ -1,0 +1,82 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using BepInEx.Configuration;
+using Zetori.Base.Config;
+
+namespace Zetori.UI
+{
+    internal static class PanelSettings
+    {
+        internal static ConfigEntryBase[] For(PanelId id) => id switch
+        {
+            PanelId.Camera => new ConfigEntryBase[]
+            {
+                CasterConfig.FieldOfView, CasterConfig.NearClipPlane, CasterConfig.HeadDistance, CasterConfig.OrbitSpeed,
+                CasterConfig.OrbitAutoRotate, CasterConfig.PositionSmoothing, CasterConfig.RotationSmoothing
+            },
+            PanelId.FreecamCamera => new ConfigEntryBase[] { CasterConfig.FreecamMovementSpeed, CasterConfig.FreecamRotationSensitivity },
+            PanelId.Web => new ConfigEntryBase[] { CasterConfig.WebDynamic },
+            PanelId.Wasd => new ConfigEntryBase[] { CasterConfig.Wasd, CasterConfig.MouseClick, CasterConfig.MovementSpeed, CasterConfig.MouseSpeed },
+            PanelId.Nametag => new ConfigEntryBase[]
+            {
+                CasterConfig.NameTags, CasterConfig.NameTagSize, CasterConfig.NameTagPlayerColor, CasterConfig.NameTagFps,
+                CasterConfig.NameTagPlatform, CasterConfig.NameTagZetori, CasterConfig.NameTagFont
+            },
+            PanelId.Leaderboard => new ConfigEntryBase[]
+            {
+                CasterConfig.LeaderboardEnabled, CasterConfig.LeaderboardPlatformIcons, CasterConfig.LeaderboardFps, CasterConfig.LeaderboardPosition,
+                CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY
+            },
+            PanelId.Scoreboard => new ConfigEntryBase[]
+            {
+                CasterConfig.ScoreboardEnabled, CasterConfig.ScoreboardPosition, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX,
+                CasterConfig.ScoreboardOffsetY, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamBName,
+                CasterConfig.ScoreboardTeamAScore, CasterConfig.ScoreboardTeamBScore
+            },
+            PanelId.KillFeed => new ConfigEntryBase[]
+            {
+                CasterConfig.KillFeedEnabled, CasterConfig.KillFeedPosition, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY
+            },
+            PanelId.ClosestLava => new ConfigEntryBase[]
+            {
+                CasterConfig.ClosestLavaEnabled, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY
+            },
+            PanelId.MiniMap => new ConfigEntryBase[]
+            {
+                CasterConfig.MiniMapEnabled, CasterConfig.MiniMapDraggable, CasterConfig.MiniMapPosition, CasterConfig.MiniMapSize,
+                CasterConfig.MiniMapHeight, CasterConfig.MiniMapOffsetX, CasterConfig.MiniMapOffsetY
+            },
+            PanelId.CheatAlerts => new ConfigEntryBase[]
+            {
+                CasterConfig.CheatAlerts, CasterConfig.CheatAlertsOnScreen, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX,
+                CasterConfig.CheatAlertsOffsetY, CasterConfig.CheatAlertsInHeadset, CasterConfig.CheatAlertGameReports, CasterConfig.CheatAlertModData,
+                CasterConfig.CheatAlertQuestTweaks, CasterConfig.CheatAlertTagReach, CasterConfig.CheatAlertNetworkSpam, CasterConfig.CheatAlertMasterTheft,
+                CasterConfig.CheatAlertPropertyTampering, CasterConfig.CheatAlertLagTricks
+            },
+            PanelId.TagManager => new ConfigEntryBase[]
+            {
+                CasterConfig.TagManagerEnabled, CasterConfig.TagManagerLocalFirst, CasterConfig.TagManagerLocalAndRandom,
+                CasterConfig.TagManagerRefereeOnly, CasterConfig.TagManagerPlayerTags
+            },
+            PanelId.Time => new ConfigEntryBase[] { CasterConfig.StickTime },
+            PanelId.Player => new ConfigEntryBase[]
+            {
+                CasterConfig.PlayerName, CasterConfig.PlayerRed, CasterConfig.PlayerGreen, CasterConfig.PlayerBlue, CasterConfig.Microphone
+            },
+            PanelId.PlayerSettings => new ConfigEntryBase[]
+            {
+                CasterConfig.AudioListener, CasterConfig.RegisterNewRigs, CasterConfig.DiscordPresence, CasterConfig.HideRoomCodes,
+                CasterConfig.DisableVSync, CasterConfig.UncapFps, CasterConfig.DisableAfkKick, CasterConfig.BodyLerping,
+                CasterConfig.RigExaggeration, CasterConfig.RigExaggerationAmount
+            },
+            PanelId.Theme => new ConfigEntryBase[] { CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.Theme },
+            PanelId.Capture => new ConfigEntryBase[]
+            {
+                CasterConfig.InstantReplay, CasterConfig.ClipLength, CasterConfig.PhotoTimer, CasterConfig.PhotoBackground, CasterConfig.PhotoThirdsGrid
+            },
+            _ => Array.Empty<ConfigEntryBase>()
+        };
+    }
+}

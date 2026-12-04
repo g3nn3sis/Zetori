@@ -11,6 +11,7 @@ using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
 using Zetori.UI.InGame;
+using Zetori.UI.Tips;
 using Zetori.Updates;
 using UnityEngine;
 
@@ -31,6 +32,10 @@ namespace Zetori.UI
         private bool vrDefaultApplied;
         private UpdatePrompt? updatePrompt;
         private bool updateOffered;
+        private WhatsNewPrompt? whatsNew;
+        private bool whatsNewOffered;
+        private GuidedTour? tour;
+        private bool tourOffered;
         internal static bool Visible = true;
         internal static bool TimelineVisible = true;
 
@@ -44,8 +49,11 @@ namespace Zetori.UI
             panels ??= new PanelOrchestrator();
             KeyBinds.Tick();
             ApplyDefaultPreset(panels);
+            TickTour(panels);
+            TickWhatsNew();
             ClosePanelsOnEnteringVr();
             if (CasterConfig.KeyPressed(CasterConfig.MenuKey)) Visible = !Visible;
+            if (CasterConfig.KeyPressed(CasterConfig.SearchKey)) panels.OpenSearch();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
             float step = Time.unscaledDeltaTime / FadeDuration;
@@ -66,6 +74,34 @@ namespace Zetori.UI
             if (!updatePrompt.Dismissed) return;
             updatePrompt.Dispose();
             updatePrompt = null;
+        }
+
+        private void TickTour(PanelOrchestrator orchestrator)
+        {
+            if (!tourOffered)
+            {
+                tourOffered = true;
+                if (GuidedTour.Wanted) tour = new GuidedTour(orchestrator);
+            }
+            if (tour == null) return;
+            tour.Tick(Time.unscaledDeltaTime);
+            if (!tour.Finished) return;
+            tour.Dispose();
+            tour = null;
+        }
+
+        private void TickWhatsNew()
+        {
+            if (!whatsNewOffered && WhatsNew.Ready)
+            {
+                whatsNewOffered = true;
+                if (WhatsNew.Notes.Length > 0) whatsNew = new WhatsNewPrompt(WhatsNew.Notes);
+            }
+            if (whatsNew == null) return;
+            whatsNew.Tick(Time.unscaledDeltaTime);
+            if (!whatsNew.Dismissed) return;
+            whatsNew.Dispose();
+            whatsNew = null;
         }
 
         internal void LateUpdate()
@@ -107,6 +143,8 @@ namespace Zetori.UI
         internal void OnGUI()
         {
             if (panels != null) DrawLayers(panels);
+            tour?.Draw();
+            whatsNew?.Draw();
             updatePrompt?.Draw();
         }
 
@@ -157,6 +195,10 @@ namespace Zetori.UI
             timeline = null;
             updatePrompt?.Dispose();
             updatePrompt = null;
+            whatsNew?.Dispose();
+            whatsNew = null;
+            tour?.Dispose();
+            tour = null;
             base.OnDestroy();
         }
     }

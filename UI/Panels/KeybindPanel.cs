@@ -27,12 +27,25 @@ namespace Zetori.UI.Panels
         internal void Draw(IPanelSurface panel)
         {
             KeyBind[] binds = KeyBinds.All;
+            DrawConflicts(panel);
             scroll = panel.ScrollArea(scroll, ListHeight, binds.Length, () =>
             {
                 for (int i = 0; i < binds.Length; i++)
+                {
                     panel.Button(KeyBinds.IsListening(i) ? $"{binds[i].Label}: press a key" : $"{binds[i].Label}: {binds[i].Entry.Value}", rebind[i]);
+                    panel.Hint(binds[i].Entry);
+                }
             });
             panel.Button("Reset Keys", KeyBinds.ResetAll);
+            panel.Hint("Put every key back to its default.");
+        }
+
+        private static void DrawConflicts(IPanelSurface panel)
+        {
+            IReadOnlyList<string> conflicts = KeyConflicts.Current;
+            if (conflicts.Count == 0) return;
+            panel.Label(conflicts.Count == 1 ? "One key does two things at once:" : $"{conflicts.Count} keys do two things at once:");
+            foreach (string conflict in conflicts) panel.Label(conflict);
         }
     }
 }

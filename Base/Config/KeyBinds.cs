@@ -19,29 +19,30 @@ namespace Zetori.Base.Config
         internal static KeyBind[] All => all ??= new[]
         {
             new KeyBind("Menu", CasterConfig.MenuKey),
+            new KeyBind("Search", CasterConfig.SearchKey),
             new KeyBind("Next Player", CasterConfig.NextPlayerKey),
             new KeyBind("Previous Player", CasterConfig.PreviousPlayerKey),
             new KeyBind("Hold To Talk", CasterConfig.PushToTalkKey),
-            new KeyBind("Orbit Left", CasterConfig.OrbitLeftKey),
-            new KeyBind("Orbit Right", CasterConfig.OrbitRightKey),
-            new KeyBind("Orbit Up", CasterConfig.OrbitUpKey),
-            new KeyBind("Orbit Down", CasterConfig.OrbitDownKey),
-            new KeyBind("Reset Orbit", CasterConfig.OrbitResetKey),
-            new KeyBind("Web Next Node", CasterConfig.WebNextNodeKey),
-            new KeyBind("Web Previous Node", CasterConfig.WebPreviousNodeKey),
-            new KeyBind("Web Place Node", CasterConfig.WebPlaceNodeKey),
-            new KeyBind("Web Remove Node", CasterConfig.WebRemoveNodeKey),
-            new KeyBind("Fly Forward", CasterConfig.FlyForwardKey),
-            new KeyBind("Fly Back", CasterConfig.FlyBackKey),
-            new KeyBind("Fly Left", CasterConfig.FlyLeftKey),
-            new KeyBind("Fly Right", CasterConfig.FlyRightKey),
-            new KeyBind("Fly Up", CasterConfig.FlyUpKey),
-            new KeyBind("Fly Down", CasterConfig.FlyDownKey),
-            new KeyBind("No Clip", CasterConfig.NoClipKey),
-            new KeyBind("Replay Pause", CasterConfig.ReplayPauseKey),
-            new KeyBind("Replay Timeline", CasterConfig.ReplayTimelineKey),
-            new KeyBind("Frame Back", CasterConfig.FrameBackKey),
-            new KeyBind("Frame Forward", CasterConfig.FrameForwardKey),
+            new KeyBind("Orbit Left", CasterConfig.OrbitLeftKey, KeyScope.SpectatorCamera),
+            new KeyBind("Orbit Right", CasterConfig.OrbitRightKey, KeyScope.SpectatorCamera),
+            new KeyBind("Orbit Up", CasterConfig.OrbitUpKey, KeyScope.SpectatorCamera),
+            new KeyBind("Orbit Down", CasterConfig.OrbitDownKey, KeyScope.SpectatorCamera),
+            new KeyBind("Reset Orbit", CasterConfig.OrbitResetKey, KeyScope.SpectatorCamera),
+            new KeyBind("Web Next Node", CasterConfig.WebNextNodeKey, KeyScope.WebCamera),
+            new KeyBind("Web Previous Node", CasterConfig.WebPreviousNodeKey, KeyScope.WebCamera),
+            new KeyBind("Web Place Node", CasterConfig.WebPlaceNodeKey, KeyScope.WebCamera),
+            new KeyBind("Web Remove Node", CasterConfig.WebRemoveNodeKey, KeyScope.WebCamera),
+            new KeyBind("Fly Forward", CasterConfig.FlyForwardKey, KeyScope.Flying),
+            new KeyBind("Fly Back", CasterConfig.FlyBackKey, KeyScope.Flying),
+            new KeyBind("Fly Left", CasterConfig.FlyLeftKey, KeyScope.Flying),
+            new KeyBind("Fly Right", CasterConfig.FlyRightKey, KeyScope.Flying),
+            new KeyBind("Fly Up", CasterConfig.FlyUpKey, KeyScope.Flying),
+            new KeyBind("Fly Down", CasterConfig.FlyDownKey, KeyScope.Flying),
+            new KeyBind("No Clip", CasterConfig.NoClipKey, KeyScope.Flying),
+            new KeyBind("Replay Pause", CasterConfig.ReplayPauseKey, KeyScope.Replay),
+            new KeyBind("Replay Timeline", CasterConfig.ReplayTimelineKey, KeyScope.Replay),
+            new KeyBind("Frame Back", CasterConfig.FrameBackKey, KeyScope.Replay),
+            new KeyBind("Frame Forward", CasterConfig.FrameForwardKey, KeyScope.Replay),
             new KeyBind("Clip", CasterConfig.ClipKey),
             new KeyBind("Marker", CasterConfig.MarkerKey),
             new KeyBind("Photo", CasterConfig.PhotoKey),
@@ -54,7 +55,9 @@ namespace Zetori.Base.Config
             new KeyBind("Team B Score Down", CasterConfig.ScoreboardTeamBDownKey)
         };
 
-        internal static bool Capturing => listening != NotListening || Time.frameCount <= capturedFrame;
+        internal static bool Capturing => listening != NotListening || Time.frameCount <= capturedFrame || Typing;
+
+        internal static bool Typing { get; set; }
 
         internal static bool IsListening(int index) => listening == index;
 

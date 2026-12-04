@@ -17,19 +17,28 @@ namespace Zetori.UI.Panels
         internal static void DrawNameTags(IPanelSurface panel)
         {
             NameTag.enabled = panel.Toggle("NameTags", NameTag.enabled);
+            panel.Hint(CasterConfig.NameTags);
             NameTag.size = panel.Slider("Size", NameTag.size, CasterConfig.MinimumNameTagSize, CasterConfig.MaximumNameTagSize, "F2", "x");
+            panel.Hint(CasterConfig.NameTagSize);
             NameTag.usePlayerColor = panel.Toggle("Player Color", NameTag.usePlayerColor);
+            panel.Hint(CasterConfig.NameTagPlayerColor);
             NameTag.hzDisplay = panel.Toggle("Player FPS", NameTag.hzDisplay);
+            panel.Hint(CasterConfig.NameTagFps);
             NameTag.platformIndicator = panel.Toggle("Platform Indicator", NameTag.platformIndicator);
+            panel.Hint(CasterConfig.NameTagPlatform);
             NameTag.zetoriIndicator = panel.Toggle("Zetori Users", NameTag.zetoriIndicator);
+            panel.Hint(CasterConfig.NameTagZetori);
             NameTag.currentFontIndex = FontPicker.Draw(panel, NameTag.currentFontIndex);
         }
 
         internal static void DrawLeaderboard(IPanelSurface panel)
         {
             Leaderboard.enabled = panel.Toggle("Leaderboard", Leaderboard.enabled);
+            panel.Hint(CasterConfig.LeaderboardEnabled);
             CasterConfig.LeaderboardPlatformIcons.Value = panel.Toggle("Platform Icons", CasterConfig.LeaderboardPlatformIcons.Value);
+            panel.Hint(CasterConfig.LeaderboardPlatformIcons);
             CasterConfig.LeaderboardFps.Value = panel.Toggle("Show FPS", CasterConfig.LeaderboardFps.Value);
+            panel.Hint(CasterConfig.LeaderboardFps);
             PositionPicker.Draw(panel, HudSlot.Leaderboard);
             DrawPlacement(panel, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
             DrawHudFont(panel);
@@ -38,6 +47,7 @@ namespace Zetori.UI.Panels
         internal static void DrawScoreboard(IPanelSurface panel)
         {
             Scoreboard.enabled = panel.Toggle("Scoreboard", Scoreboard.enabled);
+            panel.Hint(CasterConfig.ScoreboardEnabled);
             PositionPicker.Draw(panel, HudSlot.Scoreboard);
             DrawPlacement(panel, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
             DrawTeam(panel, Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamAScore);
@@ -56,6 +66,7 @@ namespace Zetori.UI.Panels
         internal static void DrawClosestLava(IPanelSurface panel)
         {
             ClosestLava.enabled = panel.Toggle("Closest Lava", ClosestLava.enabled);
+            panel.Hint(CasterConfig.ClosestLavaEnabled);
             DrawPlacement(panel, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
             DrawHudFont(panel);
         }
@@ -63,6 +74,7 @@ namespace Zetori.UI.Panels
         internal static void DrawKillFeed(IPanelSurface panel)
         {
             KillFeed.enabled = panel.Toggle("Kill Feed", KillFeed.enabled);
+            panel.Hint(CasterConfig.KillFeedEnabled);
             PositionPicker.Draw(panel, HudSlot.KillFeed);
             DrawPlacement(panel, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
             DrawHudFont(panel);
@@ -81,8 +93,11 @@ namespace Zetori.UI.Panels
         private static void DrawPlacement(IPanelSurface panel, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
         {
             scale.Value = panel.Slider("Scale", scale.Value, 0.5f, 2f, "F2", "x");
+            panel.Hint(scale);
             offsetX.Value = panel.Slider("Offset X", offsetX.Value, -800f, 800f, "F0", "px");
+            panel.Hint(offsetX);
             offsetY.Value = panel.Slider("Offset Y", offsetY.Value, -500f, 500f, "F0", "px");
+            panel.Hint(offsetY);
         }
 
         private static void DrawHudFont(IPanelSurface panel) => CasterConfig.HudFont.Value = FontPicker.Draw(panel, CasterConfig.HudFont.Value);

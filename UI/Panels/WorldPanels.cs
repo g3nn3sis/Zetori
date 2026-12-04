@@ -40,7 +40,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("-", TimeManager.StepBack);
+                panel.Hint("Move the time of day back one step.");
                 panel.Button("+", TimeManager.StepForward);
+                panel.Hint("Move the time of day forward one step.");
             });
             panel.HorizontalArea(() =>
             {
@@ -58,6 +60,7 @@ namespace Zetori.UI.Panels
                 panel.Button("Stop Rain", TimeManager.StopRain);
             });
             bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
+            panel.Hint(CasterConfig.StickTime);
             if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
             DrawTimePresets(panel);
         }
@@ -67,6 +70,7 @@ namespace Zetori.UI.Panels
             timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Sanitize);
             string name = timePresetName.Trim();
             panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0);
+            panel.Hint("Save the current time of day and rain under the name above.");
             IReadOnlyList<TimePresets.TimePreset> saved = TimePresets.Saved;
             if (saved.Count == 0)
             {

@@ -11,11 +11,19 @@ namespace Zetori.Base.Config
     {
         internal string Label { get; }
         internal ConfigEntry<Key> Entry { get; }
+        internal KeyScope Scope { get; }
 
-        internal KeyBind(string label, ConfigEntry<Key> entry)
+        internal KeyBind(string label, ConfigEntry<Key> entry, KeyScope scope = KeyScope.Everywhere)
         {
             Label = label;
             Entry = entry;
+            Scope = scope;
         }
+
+        internal bool SharesKeyWith(KeyBind other) =>
+            Entry.Value != Key.None && Entry.Value == other.Entry.Value && ActiveTogether(Scope, other.Scope);
+
+        private static bool ActiveTogether(KeyScope a, KeyScope b) =>
+            !(a == KeyScope.SpectatorCamera && b == KeyScope.WebCamera) && !(a == KeyScope.WebCamera && b == KeyScope.SpectatorCamera);
     }
 }

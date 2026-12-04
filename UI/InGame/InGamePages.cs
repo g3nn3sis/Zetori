@@ -5,6 +5,7 @@
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Icons;
@@ -37,6 +38,7 @@ namespace Zetori.UI.InGame
         private const float BrandWeight = 4f;
         private const float ReadoutInterval = 0.5f;
         private const float FrameRateSmoothing = 0.1f;
+        private const int FooterLines = 2;
 
         private static readonly string BrandName = PluginInfo.Name.ToUpperInvariant();
         private static readonly PanelId[] FeaturedPanels = { PanelId.Main, PanelId.Capture, PanelId.Stats };
@@ -89,6 +91,7 @@ namespace Zetori.UI.InGame
         private int page = Home;
         private int? requestedPage;
         private string status = string.Empty;
+        private string hint = string.Empty;
         private float nextReadout;
         private float smoothedFrameTime;
 
@@ -149,8 +152,11 @@ namespace Zetori.UI.InGame
                 keyboard.Draw();
             }
             surface.EnterRegion(InGameRegion.Footer);
-            surface.Label(status);
+            if (CasterConfig.HoverHelp.Value) surface.Caption(hint.Length > 0 ? hint : status, FooterLines);
+            else surface.Label(status);
         }
+
+        internal void ShowHint(string text) => hint = text;
 
         internal void Conceal()
         {

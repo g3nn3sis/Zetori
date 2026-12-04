@@ -29,5 +29,7 @@ namespace Zetori.UI
         void HorizontalArea(Action draw);
 
         Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw);
+
+        void Hint(string text);
     }
 }

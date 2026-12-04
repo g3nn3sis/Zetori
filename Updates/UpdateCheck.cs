@@ -11,10 +11,6 @@ namespace Zetori.Updates
 {
     internal static class UpdateCheck
     {
-        private const string LatestReleaseUrl = "https://api.github.com/repos/g3nn3sis/Zetori/releases/latest";
-        private const string GitHubJson = "application/vnd.github+json";
-        private const int TimeoutMilliseconds = 5000;
-
         private static readonly TimeSpan PanelWait = TimeSpan.FromSeconds(3);
         private static readonly Stopwatch elapsed = new Stopwatch();
         private static Task<ReleaseInfo?>? check;
@@ -41,7 +37,7 @@ namespace Zetori.Updates
         {
             try
             {
-                ReleaseInfo? latest = ReleaseInfo.Parse(Http.GetText(LatestReleaseUrl, GitHubJson, TimeoutMilliseconds));
+                ReleaseInfo? latest = ReleaseInfo.Parse(Http.GetText(GitHubReleases.Latest, GitHubReleases.Accept, GitHubReleases.TimeoutMilliseconds));
                 if (latest == null || latest.Version <= PluginFiles.Running) return null;
                 Log.Info($"{PluginInfo.Name} {latest.Version} is available.");
                 return latest;

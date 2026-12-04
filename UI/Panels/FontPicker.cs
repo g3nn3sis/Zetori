@@ -9,6 +9,8 @@ namespace Zetori.UI.Panels
 {
     internal static class FontPicker
     {
+        private const string Help = "Step through the fonts found in the game.";
+
         internal static int Draw(IPanelSurface panel, int fontIndex)
         {
             int result = fontIndex;
@@ -16,7 +18,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Previous Font", () => result = Shift(fontIndex, -1));
+                panel.Hint(Help);
                 panel.Button("Next Font", () => result = Shift(fontIndex, 1));
+                panel.Hint(Help);
             });
             return result;
         }

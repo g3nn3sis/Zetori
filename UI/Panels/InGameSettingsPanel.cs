@@ -23,10 +23,15 @@ namespace Zetori.UI.Panels
         internal void Draw(IPanelSurface panel)
         {
             CasterConfig.InGamePanelSize.Value = panel.Slider("Panel Size", CasterConfig.InGamePanelSize.Value, CasterConfig.MinimumInGamePanelSize, CasterConfig.MaximumInGamePanelSize, "F2", "x");
+            panel.Hint(CasterConfig.InGamePanelSize);
             CasterConfig.InGamePanelHaptics.Value = panel.Toggle("Haptics", CasterConfig.InGamePanelHaptics.Value);
+            panel.Hint(CasterConfig.InGamePanelHaptics);
             CasterConfig.InGamePanelOnStream.Value = panel.Toggle("Show On Stream", CasterConfig.InGamePanelOnStream.Value);
+            panel.Hint(CasterConfig.InGamePanelOnStream);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
+            panel.Hint(CasterConfig.HideRoomCodes);
             CasterConfig.ShowTips.Value = panel.Toggle("Tips", CasterConfig.ShowTips.Value);
+            panel.Hint(CasterConfig.ShowTips);
             drawing = panel;
             try { panel.HorizontalArea(placementRow); }
             finally { drawing = null; }

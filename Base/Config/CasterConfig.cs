@@ -197,7 +197,9 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> UiScale = null!;
         internal static ConfigEntry<bool> SnapPanels = null!;
         internal static ConfigEntry<bool> ShowTips = null!;
+        internal static ConfigEntry<bool> HoverHelp = null!;
         internal static ConfigEntry<Key> MenuKey = null!;
+        internal static ConfigEntry<Key> SearchKey = null!;
         internal static ConfigEntry<bool> AutoSave = null!;
 
         internal const float MinimumInGamePanelSize = 0.75f;
@@ -221,8 +223,8 @@ namespace Zetori.Base.Config
             PhotoKey = config.Bind("Photo", "Photo Key", Key.F9, "Take a 4K photo from the camera, without the panels and overlays.");
             PhotoBackground = config.Bind("Photo", "Background", GameCamera.Photo.PhotoBackground.Scene, "Scene photographs everything; Transparent, Green and Blue show only the spectated player, on a see-through, green-screen or blue-screen background.");
             PhotoThirdsGrid = config.Bind("Photo", "Thirds Grid", false, "Draw rule-of-thirds lines over the game window to help frame a shot. They are never in photos.");
-            FieldOfView = Range(config, "Camera", "Field Of View", 100f, 10f, 130f);
-            NearClipPlane = Range(config, "Camera", "Near Clip", 0.01f, 0.01f, 0.99f);
+            FieldOfView = Range(config, "Camera", "Field Of View", 100f, 10f, 130f, "How wide the spectator camera sees, in degrees.");
+            NearClipPlane = Range(config, "Camera", "Near Clip", 0.01f, 0.01f, 0.99f, "Anything closer to the camera than this many metres is not drawn. Raise it to see through walls the camera brushes against.");
             AudioListener = config.Bind("Camera", "Audio Listener", true, "Hear the game from the spectator camera.");
             HeadDistance = Range(config, "Camera", "Head Distance", 0f, 0f, 0.99f, "0 is first person, anything higher orbits the player.");
             PositionSmoothing = Range(config, "Camera", "Position Smoothing", 0.05f, 0f, MaximumPositionSmoothing, "How much the orbit camera lags behind the player. 0 follows instantly.");
@@ -261,8 +263,8 @@ namespace Zetori.Base.Config
 
             Wasd = config.Bind("Freecam", "Enabled", false, "Hold right mouse to fly your own player with WASD. Turned off in VR and while the camera is in Freecam mode.");
             MouseClick = config.Bind("Freecam", "Mouse Click", false, "Left click presses whatever is under the cursor with the right hand.");
-            MovementSpeed = Range(config, "Freecam", "Movement Speed", 10f, 5f, 35f);
-            MouseSpeed = Range(config, "Freecam", "Mouse Sensitivity", 0.3f, 0.05f, 2f);
+            MovementSpeed = Range(config, "Freecam", "Movement Speed", 10f, 5f, 35f, "How fast your own player flies with WASD, in metres per second.");
+            MouseSpeed = Range(config, "Freecam", "Mouse Sensitivity", 0.3f, 0.05f, 2f, "How far your view turns per unit of mouse movement while flying your own player.");
             FlyForwardKey = config.Bind("Freecam", "Forward Key", Key.W, "Fly forward while holding right mouse.");
             FlyBackKey = config.Bind("Freecam", "Back Key", Key.S, "Fly back while holding right mouse.");
             FlyLeftKey = config.Bind("Freecam", "Left Key", Key.A, "Fly left while holding right mouse.");
@@ -274,18 +276,18 @@ namespace Zetori.Base.Config
             FreecamMovementSpeed = Range(config, "Freecam Camera", "Movement Speed", 10f, 1f, 50f, "How fast the camera flies in Freecam mode and while editing a camera web, in metres per second.");
             FreecamRotationSensitivity = Range(config, "Freecam Camera", "Rotation Sensitivity", 0.3f, 0.05f, 2f, "How far the camera turns per unit of mouse movement in Freecam mode and while editing a camera web.");
 
-            NameTags = config.Bind("Nametags", "Enabled", false);
-            NameTagPlayerColor = config.Bind("Nametags", "Player Color", false);
-            NameTagFps = config.Bind("Nametags", "Player FPS", false);
-            NameTagPlatform = config.Bind("Nametags", "Platform Indicator", false);
-            NameTagZetori = config.Bind("Nametags", "Zetori Users", false);
+            NameTags = config.Bind("Nametags", "Enabled", false, "Show each player's name above their head.");
+            NameTagPlayerColor = config.Bind("Nametags", "Player Color", false, "Colour each name with that player's colour instead of white.");
+            NameTagFps = config.Bind("Nametags", "Player FPS", false, "Show each player's frame rate under their name.");
+            NameTagPlatform = config.Bind("Nametags", "Platform Indicator", false, "Show whether each player is on Steam or Meta.");
+            NameTagZetori = config.Bind("Nametags", "Zetori Users", false, "Mark players who are also running Zetori.");
             NameTagFont = config.Bind("Nametags", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game.", new AcceptableValueRange<int>(0, 255)));
             NameTagSize = Range(config, "Nametags", "Size", 1f, MinimumNameTagSize, MaximumNameTagSize, "Size multiplier on the nametags above players.");
 
-            MiniMapEnabled = config.Bind("MiniMap", "Enabled", false);
-            MiniMapDraggable = config.Bind("MiniMap", "Draggable", false);
+            MiniMapEnabled = config.Bind("MiniMap", "Enabled", false, "Show a top-down map in a corner of the screen.");
+            MiniMapDraggable = config.Bind("MiniMap", "Draggable", false, "Let the minimap be moved by dragging it with the mouse.");
             MiniMapSize = Range(config, "MiniMap", "Size", 520f, 100f, 520f, "Width and height at 1080p, scaled with the interface.");
-            MiniMapHeight = Range(config, "MiniMap", "Camera Height", 8f, 1f, 50f);
+            MiniMapHeight = Range(config, "MiniMap", "Camera Height", 8f, 1f, 50f, "How high above the spectated player the minimap looks down from, in metres. Higher shows more of the map.");
             MiniMapOffsetX = Range(config, "MiniMap", "Offset X", 10f, 0f, 8000f, "Distance from the side edge of its corner at 1080p.");
             MiniMapOffsetY = Range(config, "MiniMap", "Offset Y", 10f, 0f, 8000f, "Distance from the top or bottom edge of its corner at 1080p.");
             MiniMapPosition = config.Bind("MiniMap", "Position", HudPosition.TopRight, "Corner the minimap sits in: BottomLeft, BottomRight or TopRight. Only one overlay can use a corner.");
@@ -365,9 +367,9 @@ namespace Zetori.Base.Config
             TagManagerLocalAndRandom = config.Bind("Tag Manager", "Also Tag A Random", false, "With Me First Each Round on, also tag one random player when each infection round begins, so a round starts with you and a random player both tagged.");
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
-            PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f);
-            PlayerGreen = Range(config, "Player", "Green", 0f, 0f, 1f);
-            PlayerBlue = Range(config, "Player", "Blue", 0f, 0f, 1f);
+            PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");
+            PlayerGreen = Range(config, "Player", "Green", 0f, 0f, 1f, "Green part of your player colour. Apply Color sends it to the game.");
+            PlayerBlue = Range(config, "Player", "Blue", 0f, 0f, 1f, "Blue part of your player colour. Apply Color sends it to the game.");
 
             DisableVSync = config.Bind("Game", "Disable VSync", true, "Turn off VSync so the spectator view runs at the highest frame rate.");
             UncapFps = config.Bind("Game", "Uncap FPS", false, "Remove the game's frame rate cap so the spectator view renders as fast as possible.");
@@ -378,7 +380,9 @@ namespace Zetori.Base.Config
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");
             SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top of the screen. When off, panels stay where they are dropped.");
             ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, and remind you in the headset how to open the in-game panel until you have opened it.");
+            HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");
+            SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any panel or setting.");
             AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, save with the Presets panel's Save Settings button or by saving a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");

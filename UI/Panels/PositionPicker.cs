@@ -10,8 +10,13 @@ namespace Zetori.UI.Panels
     {
         private static readonly Action[] Cycle = BuildActions();
 
-        internal static void Draw(IPanelSurface panel, HudSlot slot) =>
+        private const string Help = "Move it to the next free corner. Only one overlay can use a corner.";
+
+        internal static void Draw(IPanelSurface panel, HudSlot slot)
+        {
             panel.Button($"Position: {HudPositions.Name(HudLayout.PositionOf(slot))}", Cycle[(int)slot]);
+            panel.Hint(Help);
+        }
 
         private static Action[] BuildActions()
         {

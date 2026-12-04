@@ -15,6 +15,7 @@ namespace Zetori.UI.Panels
     {
         private const int PresetNameLength = 24;
         private const string NoDefaultPreset = "None";
+        private const string PresetRowHelp = "Load this preset. Right click to rename it.";
 
         private readonly PanelOrchestrator owner;
         private readonly Action[] themeButtons;
@@ -54,33 +55,50 @@ namespace Zetori.UI.Panels
             CasterConfig.PlayerName.Value = playerName;
             float cooldown = LocalPlayerManager.CooldownRemaining;
             string wait = cooldown > 0f ? $" ({Mathf.CeilToInt(cooldown)}s)" : string.Empty;
+            panel.Hint(CasterConfig.PlayerName);
             panel.Button($"Set Name{wait}", () => LocalPlayerManager.ChangeName(playerName), playerName.Length > 0 && cooldown <= 0f);
+            panel.Hint("Send the name to the game. The game limits how often it can change.");
             LocalPlayerManager.Red = panel.Slider("Red", LocalPlayerManager.Red, 0f, 1f);
+            panel.Hint(CasterConfig.PlayerRed);
             LocalPlayerManager.Green = panel.Slider("Green", LocalPlayerManager.Green, 0f, 1f);
+            panel.Hint(CasterConfig.PlayerGreen);
             LocalPlayerManager.Blue = panel.Slider("Blue", LocalPlayerManager.Blue, 0f, 1f);
+            panel.Hint(CasterConfig.PlayerBlue);
             panel.ColorSwatch(new Color(LocalPlayerManager.Red, LocalPlayerManager.Green, LocalPlayerManager.Blue));
             panel.Button($"Apply Color{wait}", LocalPlayerManager.ChangeColor, cooldown <= 0f);
+            panel.Hint("Send the colour to the game. The game limits how often it can change.");
             LocalPlayerManager.microphoneStatus = panel.Toggle("Microphone", LocalPlayerManager.microphoneStatus, "All Chat", "Push To Talk");
+            panel.Hint(CasterConfig.Microphone);
         }
 
         internal static void DrawSettings(IPanelSurface panel)
         {
             CameraManager.audioListener = panel.Toggle("Audio Listener", CameraManager.audioListener);
+            panel.Hint(CasterConfig.AudioListener);
             NetworkedPlayerManager.registerNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.registerNewRigs);
+            panel.Hint(CasterConfig.RegisterNewRigs);
             CasterConfig.DiscordPresence.Value = panel.Toggle("Discord Presence", CasterConfig.DiscordPresence.Value);
+            panel.Hint(CasterConfig.DiscordPresence);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
+            panel.Hint(CasterConfig.HideRoomCodes);
             CasterConfig.DisableVSync.Value = panel.Toggle("Disable VSync", CasterConfig.DisableVSync.Value);
+            panel.Hint(CasterConfig.DisableVSync);
             CasterConfig.UncapFps.Value = panel.Toggle("Uncap FPS", CasterConfig.UncapFps.Value);
+            panel.Hint(CasterConfig.UncapFps);
             CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
+            panel.Hint(CasterConfig.DisableAfkKick);
             NetworkedPlayerManager.bodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.bodyLerping, 0.1f, 2.5f, "F2", "x");
+            panel.Hint(CasterConfig.BodyLerping);
             DrawRigExaggeration(panel);
         }
 
         private static void DrawRigExaggeration(IPanelSurface panel)
         {
             ArmExaggeration.Enabled = panel.Toggle("Rig Exaggeration", ArmExaggeration.Enabled);
+            panel.Hint(CasterConfig.RigExaggeration);
             if (!ArmExaggeration.Enabled) return;
             ArmExaggeration.Amount = panel.Slider("Arm Movement", ArmExaggeration.Amount, ArmExaggeration.MinimumAmount, ArmExaggeration.MaximumAmount, "F2", "x");
+            panel.Hint(CasterConfig.RigExaggerationAmount);
             if (ReplaySession.IsCapturing) panel.Label("Paused while recording or keeping an instant replay");
         }
 
@@ -88,6 +106,9 @@ namespace Zetori.UI.Panels
         {
             DrawUiScale(panel);
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
+            panel.Hint(CasterConfig.SnapPanels);
+            CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
+            panel.Hint(CasterConfig.HoverHelp);
             DrawThemes(panel);
         }
 
@@ -97,7 +118,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("-", UiScale.Decrease, UiScale.CanDecrease);
+                panel.Hint(CasterConfig.UiScale);
                 panel.Button("+", UiScale.Increase, UiScale.CanIncrease);
+                panel.Hint(CasterConfig.UiScale);
             });
         }
 
@@ -116,15 +139,18 @@ namespace Zetori.UI.Panels
             if (presetsDirty) RefreshPresets();
 
             bool autoSave = panel.Toggle("Autosave", CasterConfig.AutoSave.Value);
+            panel.Hint(CasterConfig.AutoSave);
             if (autoSave != CasterConfig.AutoSave.Value)
             {
                 CasterConfig.AutoSave.Value = autoSave;
                 CasterConfig.ForceSave();
             }
             panel.Button("Save Settings", CasterConfig.ForceSave);
+            panel.Hint("Write the current settings to disk now.");
 
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Button("Save Preset", SaveCurrentPreset, presetName.Trim().Length > 0 && !Presets.IsReserved(presetName.Trim()));
+            panel.Hint("Save every setting under the name above, to load again later.");
 
             if (presetNames.Length == 0)
             {
@@ -132,7 +158,9 @@ namespace Zetori.UI.Panels
                 return;
             }
             panel.Button($"Desktop Default: {DefaultPresetName(PresetPlatform.Desktop)}", nextDesktopDefault, previousDesktopDefault);
+            panel.Hint("The preset loaded when the game starts without a headset. Right click to step back.");
             panel.Button($"VR Default: {DefaultPresetName(PresetPlatform.Vr)}", nextVrDefault, previousVrDefault);
+            panel.Hint("The preset loaded when the game starts in a headset. Right click to step back.");
             presetScroll =panel.ScrollArea(presetScroll, Panel.ListHeight, presetNames.Length, () =>
             {
                 for (int i = 0; i < presetNames.Length; i++)
@@ -146,6 +174,7 @@ namespace Zetori.UI.Panels
                     panel.HorizontalArea(() =>
                     {
                         panel.Button(presetNames[index], presetLoad[index], presetRename[index]);
+                        panel.Hint(PresetRowHelp);
                         panel.Button("x", presetDelete[index]);
                     });
                 }

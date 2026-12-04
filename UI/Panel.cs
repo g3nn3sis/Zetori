@@ -61,6 +61,11 @@ namespace Zetori.UI
         private float builtScale;
         private int cornerPixels;
         private Action<IPanelSurface>? content;
+        private Rect lastControl;
+        private Rect scrollViewport;
+        private bool inScroll;
+        private bool pointerInside;
+        private bool focusRequested;
         private Color layerColor = Color.white;
         private bool layerEnabled = true;
         private bool disposed;
@@ -96,6 +101,10 @@ namespace Zetori.UI
 
         internal void BringToFront() => GUI.BringWindowToFront(windowId);
 
+        internal void FocusField() => focusRequested = true;
+
+        private string FieldName => $"field-{windowId}";
+
         internal void SetAccent(Color32 color)
         {
             if (accent.Equals(color)) return;
@@ -125,6 +134,7 @@ namespace Zetori.UI
             EnsureTextures();
             Vector2 before = rect.position;
             rect.position = GUI.Window(windowId, rect, DrawWindow, GUIContent.none, GUIStyle.none).position;
+            if (focusRequested) GUI.FocusWindow(windowId);
             TrackPress(rect.position - before);
         }
 
@@ -192,6 +202,7 @@ namespace Zetori.UI
             bool previousEnabled = GUI.enabled;
             GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, previousColor.a * Openness);
             GUI.enabled = previousEnabled && Expanded;
+            pointerInside = new Rect(0f, top, rect.width, rect.height - top).Contains(Event.current.mousePosition);
             GUILayout.BeginArea(new Rect(Inset, top, ContentWidth, Mathf.Max(1f, rect.height - top - Inset)));
             GUILayout.BeginVertical();
             try { content?.Invoke(this); }
@@ -287,7 +298,16 @@ namespace Zetori.UI
         private Rect NextRect(float height)
         {
             Rect row = GUILayoutUtility.GetRect(0f, 10000f, height + RowGap, height + RowGap, GUILayout.ExpandWidth(true));
-            return new Rect(row.x + 1f, row.y + RowGap * 0.5f, Mathf.Max(1f, row.width - 2f), height);
+            lastControl = new Rect(row.x + 1f, row.y + RowGap * 0.5f, Mathf.Max(1f, row.width - 2f), height);
+            return lastControl;
+        }
+
+        public void Hint(string text)
+        {
+            if (text.Length == 0 || !GUI.enabled || !Expanded || !pointerInside || Event.current.type != EventType.Repaint) return;
+            Vector2 mouse = Event.current.mousePosition;
+            if (!lastControl.Contains(mouse) || (inScroll && !scrollViewport.Contains(mouse))) return;
+            HoverHelp.Report(text);
         }
 
         public void Button(string text, Action? onClick, bool interactable = true) => DrawButton(text, onClick, null, interactable, buttonStyle!);
@@ -333,7 +353,9 @@ namespace Zetori.UI
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "")
         {
             Label($"{label}: {value.ToString(format)}{unit}");
+            Rect caption = lastControl;
             Rect area = NextRect(SliderHeight);
+            lastControl = Rect.MinMaxRect(caption.xMin, caption.yMin, area.xMax, area.yMax);
             return GUI.HorizontalSlider(new Rect(area.x + 2f, area.y + 2f, area.width - 4f, area.height - 4f), value, min, max);
         }
 
@@ -352,8 +374,17 @@ namespace Zetori.UI
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)
         {
             fieldStyle!.fontSize = ControlFontSize;
+            bool focus = focusRequested;
+            if (focus) GUI.SetNextControlName(FieldName);
             string value = GUI.TextField(NextRect(ButtonHeight), text ?? string.Empty, maxLength, fieldStyle);
+            if (focus) TakeFocus();
             return normalize != null ? normalize(value) : value;
+        }
+
+        private void TakeFocus()
+        {
+            GUI.FocusControl(FieldName);
+            if (Event.current.type == EventType.Repaint) focusRequested = false;
         }
 
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null)
@@ -385,8 +416,14 @@ namespace Zetori.UI
         {
             float height = Mathf.Min(maximumHeight, buttonRows * (ButtonHeight + RowGap));
             scroll = GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUIStyle.none, GUILayout.Height(height));
+            scrollViewport = new Rect(scroll.x, scroll.y, ContentWidth, height);
+            inScroll = true;
             try { draw(); }
-            finally { GUILayout.EndScrollView(); }
+            finally
+            {
+                inScroll = false;
+                GUILayout.EndScrollView();
+            }
             return scroll;
         }
 

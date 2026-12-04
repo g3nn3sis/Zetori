@@ -17,6 +17,7 @@ namespace Zetori.UI.InGame
         internal float Height { get; private set; }
         internal string Text { get; set; } = string.Empty;
         internal string Detail { get; set; } = string.Empty;
+        internal string Hint { get; set; } = string.Empty;
         internal bool Interactable { get; private set; }
         internal bool Active { get; set; }
         internal bool HasAlternate { get; set; }
@@ -45,6 +46,7 @@ namespace Zetori.UI.InGame
             Height = height;
             Text = text;
             Detail = string.Empty;
+            Hint = string.Empty;
             Interactable = interactable;
             Active = false;
             HasAlternate = false;
