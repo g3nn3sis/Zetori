@@ -48,6 +48,14 @@ namespace Zetori.Tests
         }
 
         [Fact]
+        public void TeamsWithTheSameColourNameAreNotReady()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 0, 0.2f, 1), P("b", 0, 0, 0.6f), P("c", 0, 0.2f, 1), P("d", 0, 0, 0.6f) }, 0.15f);
+            Assert.False(detection.Ready);
+            Assert.Equal("Both teams read as blue. Ask one team to change colour.", detection.Problem);
+        }
+
+        [Fact]
         public void NamesNearestColour()
         {
             Assert.Equal("white", ColorNames.Of(White));

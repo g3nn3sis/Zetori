@@ -20,6 +20,17 @@ namespace Zetori.Tests
         }
 
         [Fact]
+        public void WithRadiusKeepsTheCentre()
+        {
+            var zone = new ZoneShape(10f, 5f, 20f, 2f).WithRadius(4f);
+            Assert.Equal(10f, zone.X);
+            Assert.Equal(5f, zone.Y);
+            Assert.Equal(20f, zone.Z);
+            Assert.Equal(4f, zone.Radius);
+            Assert.True(zone.Contains(13f, 5f, 20f));
+        }
+
+        [Fact]
         public void TableIsNotSlab()
         {
             var zones = new MapZones

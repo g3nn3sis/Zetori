@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.AutoRef;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player;
@@ -39,6 +40,7 @@ namespace Zetori.Replay
         internal static bool IsLoading => loading != null;
         internal static string? LoadingName => loadingName;
         internal static ReplayPlayer? Player => player;
+        internal static bool CanPlay => !IsRecording && !IsReplaying && !IsLoading && !AutoRefController.IsRunning;
         internal static float RecordedSeconds => recorder?.Elapsed ?? 0f;
         internal static float MaxSeconds => ReplayRecorder.MaxDuration;
         internal static float ClipSeconds => CasterConfig.ClipLength.Value;
@@ -103,7 +105,7 @@ namespace Zetori.Replay
 
         internal static void Play(string name)
         {
-            if (IsRecording || IsReplaying || IsLoading || name == savingName) return;
+            if (!CanPlay || name == savingName) return;
             loadingName = name;
             loading = Task.Run(() => LoadedReplay.Load(name));
         }
@@ -238,7 +240,7 @@ namespace Zetori.Replay
                 Log.Exception(finished.Exception!.GetBaseException(), $"Loading replay '{name}' failed");
                 return;
             }
-            if (IsRecording || IsReplaying) return;
+            if (IsRecording || IsReplaying || AutoRefController.IsRunning) return;
             try { player = new ReplayPlayer(finished.Result); }
             catch (Exception e) { Log.Exception(e, $"Starting replay '{name}' failed"); }
         }

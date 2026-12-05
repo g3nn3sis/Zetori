@@ -19,45 +19,82 @@ namespace Zetori.AutoRef.Speech
         private const string RestoreLogKey = "autoref-recorder-restore";
         private const string PlaybackLogKey = "autoref-playback";
 
-        private static readonly Queue<string> lines = new Queue<string>();
+        private static readonly Queue<string> calls = new Queue<string>();
+        private static readonly List<(string Text, bool Directing)> lines = new List<(string Text, bool Directing)>();
         private static readonly Queue<string> preparing = new Queue<string>();
+        private static readonly HashSet<string> pinned = new HashSet<string>(StringComparer.Ordinal);
         private static bool busy;
+        private static bool stopRequested;
 
         private readonly SpeechRenderer renderer = new SpeechRenderer();
         private readonly Dictionary<(string Text, int Rate), RenderedLine> cache = new Dictionary<(string Text, int Rate), RenderedLine>();
-        private readonly Queue<(string Text, int Rate)> cacheOrder = new Queue<(string Text, int Rate)>();
-        private readonly Dictionary<(string Text, int Rate), Task<RenderedLine?>> prepared = new Dictionary<(string Text, int Rate), Task<RenderedLine?>>();
+        private readonly List<(string Text, int Rate)> cacheOrder = new List<(string Text, int Rate)>();
         private Task<RenderedLine?>? pendingRender;
         private (string Text, int Rate) pendingKey;
+        private Task<RenderedLine?>? preparingRender;
+        private (string Text, int Rate) preparingKey;
         private AudioClip? playingClip;
         private AudioSource? fallbackSource;
         private (Recorder Recorder, Recorder.InputSourceType SourceType, AudioClip? AudioClip, bool LoopAudioClip)? savedRecorder;
         private bool lineActive;
         private float lineEndsAt;
 
-        internal static bool Speaking => busy || lines.Count > 0;
+        internal static bool Speaking => busy || calls.Count > 0 || lines.Count > 0;
 
         internal static void Say(string line)
         {
-            if (!CasterConfig.AutoRefSpeech.Value || string.IsNullOrWhiteSpace(line)) return;
-            lines.Enqueue(line);
+            if (Accepts(line)) lines.Add((line, false));
+        }
+
+        internal static void Direct(string line)
+        {
+            if (Accepts(line) && !lines.Any(queued => queued.Text == line)) lines.Add((line, true));
+        }
+
+        internal static void Call(string line)
+        {
+            if (!Accepts(line)) return;
+            lines.RemoveAll(queued => queued.Directing);
+            calls.Enqueue(line);
         }
 
         internal static void Prepare(string line)
         {
-            if (!CasterConfig.AutoRefSpeech.Value || string.IsNullOrWhiteSpace(line)) return;
+            if (!Accepts(line)) return;
+            pinned.Add(line);
             preparing.Enqueue(line);
+        }
+
+        internal static void Unpin() => pinned.Clear();
+
+        internal static void Clear()
+        {
+            ForgetQueued();
+            stopRequested = true;
+        }
+
+        private static bool Accepts(string line) => CasterConfig.AutoRefSpeech.Value && !string.IsNullOrWhiteSpace(line);
+
+        private static void ForgetQueued()
+        {
+            calls.Clear();
+            lines.Clear();
+            preparing.Clear();
+        }
+
+        private static string NextLine()
+        {
+            if (calls.Count > 0) return calls.Dequeue();
+            string text = lines[0].Text;
+            lines.RemoveAt(0);
+            return text;
         }
 
         internal void Update()
         {
-            if (!CasterConfig.AutoRefSpeech.Value)
-            {
-                lines.Clear();
-                preparing.Clear();
-            }
-            StartPreparing();
-            KeepPrepared();
+            if (!CasterConfig.AutoRefSpeech.Value) ForgetQueued();
+            if (stopRequested) StopLine();
+            KeepPreparing();
             if (lineActive)
             {
                 if (Time.unscaledTime >= lineEndsAt) FinishLine();
@@ -69,7 +106,7 @@ namespace Zetori.AutoRef.Speech
                 return;
             }
             busy = false;
-            if (lines.Count > 0) StartLine(lines.Dequeue());
+            if (calls.Count > 0 || lines.Count > 0) StartLine(NextLine());
         }
 
         private void StartLine(string text)
@@ -82,33 +119,31 @@ namespace Zetori.AutoRef.Speech
                 return;
             }
             pendingKey = key;
-            if (prepared.TryGetValue(key, out Task<RenderedLine?> render))
+            if (preparingRender != null && preparingKey.Equals(key))
             {
-                prepared.Remove(key);
-                pendingRender = render;
+                pendingRender = preparingRender;
+                preparingRender = null;
                 return;
             }
             pendingRender = renderer.Render(key.Text, key.Rate);
         }
 
-        private void StartPreparing()
+        private void KeepPreparing()
         {
+            if (preparingRender != null)
+            {
+                if (!preparingRender.IsCompleted) return;
+                if (preparingRender.Status == TaskStatus.RanToCompletion && preparingRender.Result is RenderedLine rendered) Remember(preparingKey, rendered);
+                preparingRender = null;
+            }
             while (preparing.Count > 0)
             {
                 var key = (Text: preparing.Dequeue(), Rate: CasterConfig.AutoRefVoiceRate.Value);
                 bool rendering = pendingRender != null && pendingKey.Equals(key);
-                if (cache.ContainsKey(key) || prepared.ContainsKey(key) || rendering) continue;
-                prepared[key] = renderer.Render(key.Text, key.Rate);
-            }
-        }
-
-        private void KeepPrepared()
-        {
-            if (prepared.Count == 0) return;
-            foreach (var entry in prepared.Where(pair => pair.Value.IsCompleted).ToList())
-            {
-                prepared.Remove(entry.Key);
-                if (entry.Value.Status == TaskStatus.RanToCompletion && entry.Value.Result is RenderedLine rendered) Remember(entry.Key, rendered);
+                if (cache.ContainsKey(key) || rendering) continue;
+                preparingKey = key;
+                preparingRender = renderer.Render(key.Text, key.Rate);
+                return;
             }
         }
 
@@ -128,9 +163,20 @@ namespace Zetori.AutoRef.Speech
         private void Remember((string Text, int Rate) key, RenderedLine rendered)
         {
             if (cache.ContainsKey(key)) return;
-            while (cache.Count >= CacheLimit) cache.Remove(cacheOrder.Dequeue());
+            MakeRoom();
             cache[key] = rendered;
-            cacheOrder.Enqueue(key);
+            cacheOrder.Add(key);
+        }
+
+        private void MakeRoom()
+        {
+            while (cache.Count >= CacheLimit)
+            {
+                int oldest = cacheOrder.FindIndex(key => !pinned.Contains(key.Text));
+                if (oldest < 0) return;
+                cache.Remove(cacheOrder[oldest]);
+                cacheOrder.RemoveAt(oldest);
+            }
         }
 
         private void Play(RenderedLine rendered)
@@ -215,6 +261,13 @@ namespace Zetori.AutoRef.Speech
             return source;
         }
 
+        private void StopLine()
+        {
+            stopRequested = false;
+            pendingRender = null;
+            FinishLine();
+        }
+
         private void FinishLine()
         {
             RestoreRecorder();
@@ -255,8 +308,8 @@ namespace Zetori.AutoRef.Speech
         protected override void OnDestroy()
         {
             FinishLine();
-            lines.Clear();
-            preparing.Clear();
+            ForgetQueued();
+            pinned.Clear();
             base.OnDestroy();
         }
     }

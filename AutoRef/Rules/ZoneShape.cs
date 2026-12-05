@@ -25,6 +25,8 @@ namespace Zetori.AutoRef.Rules
 
         public float Radius { get; }
 
+        public ZoneShape WithRadius(float radius) => new ZoneShape(X, Y, Z, radius);
+
         public bool Contains(float px, float py, float pz)
         {
             var dx = px - X;

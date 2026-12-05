@@ -389,11 +389,11 @@ namespace Zetori.Base.Config
 
             AutoRefTimecap = Range(config, "AutoRef", "Timecap", 180f, 30f, 600f, "Longest a half can run, in seconds. A half that reaches it ends there.");
             AutoRefHeadStart = Range(config, "AutoRef", "Head Start", 10f, 0f, 30f, "Seconds between Runners Run and Taggers Tag.");
-            AutoRefGrace = Range(config, "AutoRef", "Grace Period", 300f, 0f, 900f, "Seconds a player who left has to rejoin before their team plays short-handed.");
+            AutoRefGrace = Range(config, "AutoRef", "Grace Period", 300f, 0f, 900f, "How long a player who left has to rejoin before their team plays short-handed, set in minutes.");
             AutoRefBestOf = config.Bind("AutoRef", "Best Of", 3, new ConfigDescription("Rounds in a match. The first team to win a majority wins.", new AcceptableValueList<int>(1, 3, 5, 7, 9)));
             AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
-            AutoRefTaggerRadius = Range(config, "AutoRef", "Tagger Radius", 1.5f, 0.5f, 5f, "Size of the Tagger Zone set with Set Tagger Zone Here, in metres.");
-            AutoRefRunnerRadius = Range(config, "AutoRef", "Runner Radius", 6f, 1f, 20f, "Size of the Runner Zone set with Set Runner Zone Here, in metres.");
+            AutoRefTaggerRadius = Range(config, "AutoRef", "Tagger Radius", 1.5f, 0.5f, 5f, "Size of the Tagger Zone, in metres. Changing it resizes this map's saved Tagger Zone.");
+            AutoRefRunnerRadius = Range(config, "AutoRef", "Runner Radius", 6f, 1f, 20f, "Size of the Runner Zone, in metres. Changing it resizes this map's saved Runner Zone.");
             AutoRefSpeech = config.Bind("AutoRef", "Speech", true, "Speak AutoRef's calls through your microphone so everyone hears them.");
             AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));
             AutoRefVolume = Range(config, "AutoRef", "Volume", 1f, 0f, 1f, "How loud AutoRef's voice is.");

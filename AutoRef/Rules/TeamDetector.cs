@@ -37,8 +37,16 @@ namespace Zetori.AutoRef.Rules
             if (teams.Count != 2)
                 return Failure(teams.Count < 2 ? NeedTwoTeams : TooManyTeams, unassigned);
 
-            return new TeamDetection(string.Empty, teams[0], teams[1], unassigned, teams[0][0].Color, teams[1][0].Color);
+            var colorA = teams[0][0].Color;
+            var colorB = teams[1][0].Color;
+            var nameA = ColorNames.Of(colorA);
+            if (nameA == ColorNames.Of(colorB))
+                return Failure(SameColourName(nameA), unassigned);
+
+            return new TeamDetection(string.Empty, teams[0], teams[1], unassigned, colorA, colorB);
         }
+
+        private static string SameColourName(string name) => $"Both teams read as {name}. Ask one team to change colour.";
 
         private static TeamDetection Failure(string problem, IReadOnlyList<Contestant> unassigned)
         {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
@@ -17,7 +18,8 @@ namespace Zetori.UI.Panels
     internal sealed class ReplayPanel
     {
         private const int RenameLength = 32;
-
+        private const string PlayReplayHint = "Play this replay. Right-click to rename it.";
+        private const string ReplayBlockedByAutoRef = "Replays cannot be played while AutoRef is refereeing a match. Stop the match first.";
 
         private Vector2 puppetScroll;
         private Vector2 highlightScroll;
@@ -46,6 +48,7 @@ namespace Zetori.UI.Panels
             panel.Button("Record", ReplaySession.StartRecording, !ReplaySession.IsLoading);
             if (ReplaySession.IsSaving) panel.Label("Saving replay...");
             if (ReplaySession.IsLoading) panel.Label($"Loading {ReplaySession.LoadingName}...");
+            if (AutoRefController.IsRunning) panel.Label(ReplayBlockedByAutoRef);
             DrawSavedReplays(panel);
         }
 
@@ -71,7 +74,8 @@ namespace Zetori.UI.Panels
         {
             panel.HorizontalArea(() =>
             {
-                panel.Button(name, () => ReplaySession.Play(name), () => BeginRename(name), !ReplaySession.IsLoading);
+                panel.Button(name, () => ReplaySession.Play(name), () => BeginRename(name), ReplaySession.CanPlay);
+                panel.Hint(AutoRefController.IsRunning ? ReplayBlockedByAutoRef : PlayReplayHint);
                 panel.Button("x", () => ReplaySession.Delete(name));
             });
         }

@@ -24,14 +24,7 @@ namespace Zetori.AutoRef
             }
         }
 
-        internal static MapZones Current
-        {
-            get
-            {
-                string? map = CurrentMap;
-                return map != null && Maps.TryGetValue(map, out MapZones zones) ? zones : new MapZones();
-            }
-        }
+        internal static MapZones Current => CurrentStored ?? new MapZones();
 
         private static Dictionary<string, MapZones> Maps
         {
@@ -47,9 +40,34 @@ namespace Zetori.AutoRef
             }
         }
 
+        private static MapZones? CurrentStored
+        {
+            get
+            {
+                string? map = CurrentMap;
+                return map != null && Maps.TryGetValue(map, out MapZones zones) ? zones : null;
+            }
+        }
+
         internal static void SetTaggerHere() => SetHere(CasterConfig.AutoRefTaggerRadius.Value, (zones, shape) => zones.Tagger = shape);
 
         internal static void SetRunnerHere() => SetHere(CasterConfig.AutoRefRunnerRadius.Value, (zones, shape) => zones.Runner = shape);
+
+        internal static void ResizeTagger(float radius)
+        {
+            MapZones? zones = CurrentStored;
+            if (zones?.Tagger is not ZoneShape shape) return;
+            zones.Tagger = shape.WithRadius(radius);
+            Save();
+        }
+
+        internal static void ResizeRunner(float radius)
+        {
+            MapZones? zones = CurrentStored;
+            if (zones?.Runner is not ZoneShape shape) return;
+            zones.Runner = shape.WithRadius(radius);
+            Save();
+        }
 
         private static void SetHere(float radius, Action<MapZones, ZoneShape> assign)
         {

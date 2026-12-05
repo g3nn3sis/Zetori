@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System;
+using System.Globalization;
 
 namespace Zetori.AutoRef.Rules
 {
@@ -13,6 +14,9 @@ namespace Zetori.AutoRef.Rules
         public const string Timecap = "Timecap";
 
         private const int SecondsPerMinute = 60;
+        private const int TenthsPerSecond = 10;
+        private const int TenthsPerMinute = SecondsPerMinute * TenthsPerSecond;
+        private const string TenthsFormat = "0.#";
 
         public static string Roles(string runners, string taggers) => $"{runners} team runs, {taggers} team tags";
 
@@ -22,7 +26,7 @@ namespace Zetori.AutoRef.Rules
 
         public static string FalseStart(string name) => $"False start, {name}";
 
-        public static string RanFor(string team, float seconds) => $"{team} team ran for {Duration(seconds)}";
+        public static string RanFor(string team, float seconds) => $"{team} team ran for {HalfTime(seconds)}";
 
         public static string Replay(int round) => $"Times within two seconds, round {round} is replayed";
 
@@ -51,6 +55,26 @@ namespace Zetori.AutoRef.Rules
                 return Count(remainder, "second");
 
             return remainder == 0 ? Count(minutes, "minute") : $"{Count(minutes, "minute")} {Count(remainder, "second")}";
+        }
+
+        private static string HalfTime(float seconds)
+        {
+            var tenths = Math.Max(0, (int)Math.Round(seconds * (double)TenthsPerSecond, MidpointRounding.AwayFromZero));
+            var minutes = tenths / TenthsPerMinute;
+            var remainder = tenths % TenthsPerMinute;
+            if (minutes == 0)
+                return Tenths(remainder);
+
+            return remainder == 0 ? Count(minutes, "minute") : $"{Count(minutes, "minute")} {Tenths(remainder)}";
+        }
+
+        private static string Tenths(int tenths)
+        {
+            if (tenths == TenthsPerSecond)
+                return Count(1, "second");
+
+            var seconds = ((double)tenths / TenthsPerSecond).ToString(TenthsFormat, CultureInfo.InvariantCulture);
+            return $"{seconds} seconds";
         }
 
         private static string Count(int amount, string unit) => amount == 1 ? $"1 {unit}" : $"{amount} {unit}s";

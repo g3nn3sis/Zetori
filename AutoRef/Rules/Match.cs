@@ -71,6 +71,28 @@ namespace Zetori.AutoRef.Rules
 
         public TeamSide? Winner { get; private set; }
 
+        public IReadOnlyList<string> LinesToPrepare
+        {
+            get
+            {
+                var lines = new List<string>
+                {
+                    RefLines.RunnersRun,
+                    RefLines.TaggersTag,
+                    RefLines.Timecap,
+                    RefLines.Roles(TeamName(TeamSide.A), TeamName(TeamSide.B)),
+                    RefLines.Roles(TeamName(TeamSide.B), TeamName(TeamSide.A))
+                };
+                foreach (var player in roster)
+                {
+                    lines.Add(RefLines.GoToTable(player.Name));
+                    lines.Add(RefLines.GoToSlab(player.Name));
+                }
+
+                return lines.Distinct().ToList();
+            }
+        }
+
         private bool IsOver => Phase == MatchPhase.MatchOver || Phase == MatchPhase.Stopped;
 
         private bool IsWaitingOutGrace => Phase == MatchPhase.Paused && !heldByReferee && awaited.Count > 0;
@@ -195,10 +217,12 @@ namespace Zetori.AutoRef.Rules
             lineup.AddRange(roster.Where(player => !excused.Contains(player.Key)));
             DiscardHalf();
             placeCalls.Clear();
-            output.SetTagged(Chasers.Select(player => player.Key).ToList());
-            output.Say(RefLines.Roles(TeamName(Running), TeamName(Other(Running))));
+            TagChasers();
+            output.Direct(RefLines.Roles(TeamName(Running), TeamName(Other(Running))));
             EnterPositioning(field);
         }
+
+        private void TagChasers() => output.SetTagged(Chasers.Select(player => player.Key).ToList());
 
         private bool HasPlayers(TeamSide side) => roster.Any(player => sides[player.Key] == side && !excused.Contains(player.Key));
 
@@ -252,7 +276,7 @@ namespace Zetori.AutoRef.Rules
                 CallToPlace(player);
             }
 
-            if (outOfPlace.Count > 0)
+            if (outOfPlace.Count > 0 || field.VoiceBusy)
             {
                 settledSince = null;
                 return;
@@ -272,12 +296,12 @@ namespace Zetori.AutoRef.Rules
         private void CallToPlace(Contestant player)
         {
             if (placeCalls.Ready(player.Key, now, PlaceRepeat))
-                output.Say(Runs(player) ? RefLines.GoToSlab(player.Name) : RefLines.GoToTable(player.Name));
+                output.Direct(Runs(player) ? RefLines.GoToSlab(player.Name) : RefLines.GoToTable(player.Name));
         }
 
         private void CallRunnersRun()
         {
-            output.Say(RefLines.RunnersRun);
+            output.Call(RefLines.RunnersRun);
             Phase = MatchPhase.HeadStart;
             phaseStartedAt = now;
             ShowClock(-settings.HeadStart);
@@ -303,7 +327,8 @@ namespace Zetori.AutoRef.Rules
 
         private void CallTaggersTag()
         {
-            output.Say(RefLines.TaggersTag);
+            output.Call(RefLines.TaggersTag);
+            TagChasers();
             Phase = MatchPhase.Live;
             phaseStartedAt = now;
             ShowClock(0f);
@@ -314,7 +339,7 @@ namespace Zetori.AutoRef.Rules
             var elapsed = now - phaseStartedAt;
             if (elapsed >= settings.Timecap)
             {
-                output.Say(RefLines.Timecap);
+                output.Call(RefLines.Timecap);
                 EndHalf(settings.Timecap, field);
             }
             else if (Runners.All(player => field.Present[player.Key].Tagged))
@@ -330,7 +355,7 @@ namespace Zetori.AutoRef.Rules
         private void EndHalf(float seconds, FieldSnapshot field)
         {
             ShowClock(seconds);
-            output.Say(RefLines.RanFor(TeamName(Running), seconds));
+            output.Call(RefLines.RanFor(TeamName(Running), seconds));
             halfTimes[Running] = seconds;
             if (halfTimes.Count < 2)
             {
@@ -440,7 +465,8 @@ namespace Zetori.AutoRef.Rules
         {
             excused.UnionWith(missing.Select(player => player.Key));
             awaited.Clear();
-            output.Say(RefLines.ShortHanded());
+            if (HasPlayers(TeamSide.A) && HasPlayers(TeamSide.B))
+                output.Say(RefLines.ShortHanded());
             BeginHalf(field);
         }
 

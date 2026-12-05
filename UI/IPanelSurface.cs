@@ -17,7 +17,7 @@ namespace Zetori.UI
 
         bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true);
 
-        float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f);
+        float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true);
 
         void ProgressBar(float fraction);
 

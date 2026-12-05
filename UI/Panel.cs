@@ -402,10 +402,19 @@ namespace Zetori.UI
             return height;
         }
 
-        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f)
+        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
+        {
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && interactable;
+            try { return DrawSlider(label, value, min, max, format, unit); }
+            finally { GUI.enabled = wasEnabled; }
+        }
+
+        private float DrawSlider(string label, float value, float min, float max, string format, string unit)
         {
             string caption = $"{label}: {value.ToString(format)}{unit}";
             int index = sliderIndex++;
+            if (!GUI.enabled && editingSlider == index) StopEditingSlider();
             bool editing = editingSlider == index;
             Rect top = NextRect(Mathf.Max(LabelHeight, WrappedHeight(caption, ContentWidth - 2f)));
             if (!editing) GUI.Label(top, caption, labelStyle);

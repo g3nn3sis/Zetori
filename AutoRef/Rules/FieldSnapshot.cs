@@ -8,16 +8,19 @@ namespace Zetori.AutoRef.Rules
 {
     internal sealed class FieldSnapshot
     {
-        public FieldSnapshot(float now, bool isMaster, IReadOnlyDictionary<string, PlayerSnapshot> present)
+        public FieldSnapshot(float now, bool isMaster, bool voiceBusy, IReadOnlyDictionary<string, PlayerSnapshot> present)
         {
             Now = now;
             IsMaster = isMaster;
+            VoiceBusy = voiceBusy;
             Present = present;
         }
 
         public float Now { get; }
 
         public bool IsMaster { get; }
+
+        public bool VoiceBusy { get; }
 
         public IReadOnlyDictionary<string, PlayerSnapshot> Present { get; }
     }

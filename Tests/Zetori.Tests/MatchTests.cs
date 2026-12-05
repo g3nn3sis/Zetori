@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Globalization;
 using Xunit;
 using Zetori.AutoRef.Rules;
 
@@ -79,6 +80,84 @@ namespace Zetori.Tests
 
             match.Tick(Field(4.2f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
+        }
+
+        [Fact]
+        public void RunnersRunWaitsWhileTheVoiceIsBusy()
+        {
+            Start();
+            match.Tick(Busy(2.5f, Placed(TeamSide.A)));
+            match.Tick(Busy(10f, Placed(TeamSide.A)));
+            Assert.Equal(0, output.Count(RefLines.RunnersRun));
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
+            Assert.Empty(match.OutOfPlace);
+        }
+
+        [Fact]
+        public void SettleRestartsAfterTheVoiceGoesIdle()
+        {
+            Start();
+            match.Tick(Field(1f, true, Placed(TeamSide.A)));
+            match.Tick(Busy(1.5f, Placed(TeamSide.A)));
+            match.Tick(Field(3f, true, Placed(TeamSide.A)));
+            match.Tick(Field(4.9f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
+
+            match.Tick(Field(5.1f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.HeadStart, match.Phase);
+            Assert.Equal(1, output.Count(RefLines.RunnersRun));
+        }
+
+        [Fact]
+        public void StartingCallsAreUrgentAndPositioningLinesAreDirections()
+        {
+            match.Start(Field(0f, true, AtTable("a1"), OnSlab("a2"), AtTable("b1"), AtTable("b2")));
+            GoLive(1f);
+
+            Assert.Equal(new[] { RefLines.RunnersRun, RefLines.TaggersTag }, output.Calls);
+            Assert.Contains(RefLines.Roles("white", "blue"), output.Directions);
+            Assert.Contains(RefLines.GoToSlab("a1"), output.Directions);
+            Assert.DoesNotContain(RefLines.Roles("white", "blue"), output.Calls);
+        }
+
+        [Fact]
+        public void TimecapAndHalfTimeAreUrgent()
+        {
+            var live = GoLive(0f);
+            match.Tick(Field(live + 180f, true, Placed(TeamSide.A)));
+
+            Assert.Equal(new[] { RefLines.RunnersRun, RefLines.TaggersTag, RefLines.Timecap, RefLines.RanFor("white", 180f) }, output.Calls);
+        }
+
+        [Fact]
+        public void TaggersTagReassertsTheTaggedPlayers()
+        {
+            Start();
+            match.Tick(Field(Settled, true, Placed(TeamSide.A)));
+            var taggedCalls = output.Tagged.Count;
+
+            match.Tick(Field(HeadStartOver, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Live, match.Phase);
+            Assert.Equal(taggedCalls + 1, output.Tagged.Count);
+            Assert.Equal(new[] { "b1", "b2" }, output.Tagged.Last());
+        }
+
+        [Fact]
+        public void PreparesEveryKnownCall()
+        {
+            var lines = match.LinesToPrepare;
+
+            Assert.Contains(RefLines.RunnersRun, lines);
+            Assert.Contains(RefLines.TaggersTag, lines);
+            Assert.Contains(RefLines.Timecap, lines);
+            Assert.Contains(RefLines.Roles("white", "blue"), lines);
+            Assert.Contains(RefLines.Roles("blue", "white"), lines);
+            foreach (var key in new[] { "a1", "a2", "b1", "b2" })
+            {
+                Assert.Contains(RefLines.GoToTable(key), lines);
+                Assert.Contains(RefLines.GoToSlab(key), lines);
+            }
+            Assert.Equal(lines.Count, lines.Distinct().Count());
         }
 
         [Fact]
@@ -381,6 +460,7 @@ namespace Zetori.Tests
             Assert.Equal(MatchPhase.MatchOver, match.Phase);
             Assert.Equal(TeamSide.A, match.Winner);
             Assert.Equal(1, output.Count(RefLines.Forfeit("white")));
+            Assert.Equal(0, output.Count(RefLines.ShortHanded()));
         }
 
         [Fact]
@@ -503,12 +583,36 @@ namespace Zetori.Tests
         }
 
         [Fact]
-        public void SpeaksTimesAsMinutesAndSeconds()
+        public void SpeaksHalfTimesInMinutesAndTenthsOfSeconds()
         {
-            Assert.Equal("white team ran for 1 minute 35 seconds", RefLines.RanFor("white", 95.9f));
-            Assert.Equal("blue team ran for 48 seconds", RefLines.RanFor("blue", 48.2f));
+            Assert.Equal("white team ran for 1 minute 35.9 seconds", RefLines.RanFor("white", 95.9f));
+            Assert.Equal("blue team ran for 48.2 seconds", RefLines.RanFor("blue", 48.2f));
+            Assert.Equal("blue team ran for 35.2 seconds", RefLines.RanFor("blue", 35.24f));
             Assert.Equal("white team ran for 3 minutes", RefLines.RanFor("white", 180f));
             Assert.Equal("white team ran for 2 minutes 1 second", RefLines.RanFor("white", 121f));
+            Assert.Equal("white team ran for 1 minute", RefLines.RanFor("white", 59.97f));
+        }
+
+        [Fact]
+        public void SpeaksTenthsWithAPointUnderGermanCulture()
+        {
+            var original = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+            try
+            {
+                Assert.Equal("blue team ran for 35.2 seconds", RefLines.RanFor("blue", 35.2f));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = original;
+            }
+        }
+
+        [Fact]
+        public void SpeaksGraceInWholeSeconds()
+        {
+            Assert.Equal("a2 left, 5 minutes to rejoin", RefLines.Left("a2", 300f));
+            Assert.Equal("3 minutes 21 seconds left to rejoin", RefLines.GraceLeft(201.7f));
         }
 
         private void Start()
@@ -538,7 +642,12 @@ namespace Zetori.Tests
 
         private static FieldSnapshot Field(float now, bool master = true, params PlayerSnapshot[] players)
         {
-            return new FieldSnapshot(now, master, players.ToDictionary(p => p.Key));
+            return new FieldSnapshot(now, master, false, players.ToDictionary(p => p.Key));
+        }
+
+        private static FieldSnapshot Busy(float now, params PlayerSnapshot[] players)
+        {
+            return new FieldSnapshot(now, true, true, players.ToDictionary(p => p.Key));
         }
 
         private static PlayerSnapshot[] Placed(TeamSide running, params string[] absent)
@@ -572,6 +681,10 @@ namespace Zetori.Tests
         {
             public List<string> Said { get; } = new List<string>();
 
+            public List<string> Directions { get; } = new List<string>();
+
+            public List<string> Calls { get; } = new List<string>();
+
             public List<string[]> Tagged { get; } = new List<string[]>();
 
             public List<float> Clocks { get; } = new List<float>();
@@ -581,6 +694,18 @@ namespace Zetori.Tests
             public int Count(string line) => Said.Count(said => said == line);
 
             public void Say(string line) => Said.Add(line);
+
+            public void Direct(string line)
+            {
+                Directions.Add(line);
+                Said.Add(line);
+            }
+
+            public void Call(string line)
+            {
+                Calls.Add(line);
+                Said.Add(line);
+            }
 
             public void SetTagged(IReadOnlyCollection<string> keys) => Tagged.Add(keys.OrderBy(key => key).ToArray());
 

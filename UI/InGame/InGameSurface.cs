@@ -190,7 +190,7 @@ namespace Zetori.UI.InGame
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
         }
 
-        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f)
+        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             int start = Count;
             Label($"{label}: {value.ToString(format)}{unit}");
@@ -198,11 +198,11 @@ namespace Zetori.UI.InGame
             BeginRow();
             try
             {
-                if (Stepped(StepDown)) value -= increment;
+                if (Stepped(StepDown, interactable)) value -= increment;
                 nextWeight = TrackWeight;
-                InGameElement track = Add(InGameElementKind.Slider, label, InGameMetrics.SliderHeight, true);
-                if (Take(InteractionType.Slide, track, out float fraction)) value = Mathf.Lerp(min, max, fraction);
-                if (Stepped(StepUp)) value += increment;
+                InGameElement track = Add(InGameElementKind.Slider, label, InGameMetrics.SliderHeight, interactable);
+                if (interactable && Take(InteractionType.Slide, track, out float fraction)) value = Mathf.Lerp(min, max, fraction);
+                if (Stepped(StepUp, interactable)) value += increment;
                 value = Mathf.Clamp(value, min, max);
                 track.Fraction = Mathf.InverseLerp(min, max, value);
             }
@@ -321,11 +321,11 @@ namespace Zetori.UI.InGame
             return false;
         }
 
-        private bool Stepped(string text)
+        private bool Stepped(string text, bool interactable)
         {
             nextWeight = StepWeight;
-            InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.SliderHeight, true);
-            return Take(InteractionType.Click, element, out _);
+            InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.SliderHeight, interactable);
+            return interactable && Take(InteractionType.Click, element, out _);
         }
 
         private void StartEditing(int index, string text)

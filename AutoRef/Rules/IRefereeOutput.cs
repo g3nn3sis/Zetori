@@ -10,6 +10,10 @@ namespace Zetori.AutoRef.Rules
     {
         void Say(string line);
 
+        void Direct(string line);
+
+        void Call(string line);
+
         void SetTagged(IReadOnlyCollection<string> keys);
 
         void ShowClock(float seconds);
