@@ -16,5 +16,7 @@
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
 		<Compile Include="..\..\AutoRef\Speech\WavPcm.cs" />
 		<Compile Include="..\..\AutoRef\Speech\SpeechScript.cs" />
+		<Compile Include="..\..\UI\PanelId.cs" />
+		<Compile Include="..\..\UI\PanelLayout.cs" />
 	</ItemGroup>
 </Project>

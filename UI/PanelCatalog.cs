@@ -103,6 +103,16 @@ namespace Zetori.UI
             _ => IconGlyph.Zetori
         };
 
+        internal static bool IsWide(PanelId id) => id switch
+        {
+            _ => false
+        };
+
+        internal static bool OpensHidden(PanelId id) => id switch
+        {
+            _ => false
+        };
+
         internal static string PositionKey(PanelId id) => id == PanelId.Wasd ? "Freecam" : id.ToString();
     }
 }
