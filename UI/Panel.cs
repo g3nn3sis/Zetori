@@ -402,7 +402,7 @@ namespace Zetori.UI
             return height;
         }
 
-        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "")
+        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f)
         {
             string caption = $"{label}: {value.ToString(format)}{unit}";
             int index = sliderIndex++;

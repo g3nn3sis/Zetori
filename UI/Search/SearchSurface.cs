@@ -37,7 +37,7 @@ namespace Zetori.UI.Search
             return value;
         }
 
-        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "")
+        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f)
         {
             Record(label);
             return value;

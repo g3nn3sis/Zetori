@@ -190,19 +190,19 @@ namespace Zetori.UI.InGame
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
         }
 
-        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "")
+        public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f)
         {
             int start = Count;
             Label($"{label}: {value.ToString(format)}{unit}");
-            float step = (max - min) * SliderStep;
+            float increment = Mathf.Max(step, (max - min) * SliderStep);
             BeginRow();
             try
             {
-                if (Stepped(StepDown)) value -= step;
+                if (Stepped(StepDown)) value -= increment;
                 nextWeight = TrackWeight;
                 InGameElement track = Add(InGameElementKind.Slider, label, InGameMetrics.SliderHeight, true);
                 if (Take(InteractionType.Slide, track, out float fraction)) value = Mathf.Lerp(min, max, fraction);
-                if (Stepped(StepUp)) value += step;
+                if (Stepped(StepUp)) value += increment;
                 value = Mathf.Clamp(value, min, max);
                 track.Fraction = Mathf.InverseLerp(min, max, value);
             }

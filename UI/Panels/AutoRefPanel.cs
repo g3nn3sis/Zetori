@@ -15,6 +15,7 @@ namespace Zetori.UI.Panels
         private const float SecondsPerMinute = 60f;
         private const float WholeSecond = 1f;
         private const float HalfMinute = 0.5f;
+        private const int UnitStep = 1;
         private const string NameSeparator = ", ";
         private const string ReadyToStart = "Ready to start a match.";
         private const string NoMatch = "No match yet.";
@@ -152,7 +153,7 @@ namespace Zetori.UI.Panels
         private static void DrawStepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit)
         {
             var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit);
+            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit, step);
             entry.Value = Mathf.Round(shown / step) * step * scale;
             panel.Hint(entry);
         }
@@ -160,40 +161,25 @@ namespace Zetori.UI.Panels
         private static void DrawChoice(IPanelSurface panel, string label, ConfigEntry<int> entry)
         {
             int[] choices = ((AcceptableValueList<int>)entry.Description.AcceptableValues).AcceptableValues;
-            float picked = panel.Slider(label, entry.Value, Mathf.Min(choices), Mathf.Max(choices), "F0");
-            entry.Value = StepToward(choices, entry.Value, picked);
+            float picked = panel.Slider(label, entry.Value, Mathf.Min(choices), Mathf.Max(choices), "F0", string.Empty, SmallestGap(choices));
+            entry.Value = Nearest(choices, picked);
             panel.Hint(entry);
         }
 
         private static void DrawWhole(IPanelSurface panel, string label, ConfigEntry<int> entry)
         {
             var range = (AcceptableValueRange<int>)entry.Description.AcceptableValues;
-            entry.Value = StepToward(entry.Value, panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0"));
+            entry.Value = Mathf.RoundToInt(panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0", string.Empty, UnitStep));
             panel.Hint(entry);
         }
 
-        private static int StepToward(int current, float picked)
+        private static int SmallestGap(int[] choices)
         {
-            int rounded = Mathf.RoundToInt(picked);
-            if (picked > current) return Math.Max(rounded, current + 1);
-            if (picked < current) return Math.Min(rounded, current - 1);
-            return current;
-        }
-
-        private static int StepToward(int[] choices, int current, float picked)
-        {
-            int nearest = Nearest(choices, picked);
-            if (picked > current && nearest <= current) return Adjacent(choices, current, 1);
-            if (picked < current && nearest >= current) return Adjacent(choices, current, -1);
-            return nearest;
-        }
-
-        private static int Adjacent(int[] choices, int current, int direction)
-        {
-            int adjacent = current;
-            foreach (int choice in choices)
-                if ((choice - current) * direction > 0 && (adjacent == current || Math.Abs(choice - current) < Math.Abs(adjacent - current))) adjacent = choice;
-            return adjacent;
+            int gap = int.MaxValue;
+            foreach (int lower in choices)
+                foreach (int higher in choices)
+                    if (lower < higher) gap = Math.Min(gap, higher - lower);
+            return gap == int.MaxValue ? UnitStep : gap;
         }
 
         private static int Nearest(int[] choices, float value)
