@@ -173,6 +173,10 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> TagManagerLocalFirst = null!;
         internal static ConfigEntry<bool> TagManagerLocalAndRandom = null!;
 
+        internal static ConfigEntry<bool> AutoRefSpeech = null!;
+        internal static ConfigEntry<int> AutoRefVoiceRate = null!;
+        internal static ConfigEntry<float> AutoRefVolume = null!;
+
         internal static ConfigEntry<string> PlayerName = null!;
         internal static ConfigEntry<float> PlayerRed = null!;
         internal static ConfigEntry<float> PlayerGreen = null!;
@@ -374,6 +378,10 @@ namespace Zetori.Base.Config
             TagManagerPlayerTags = config.Bind("Tag Manager", "Player Tags", false, "Let players tag each other normally. Off means only this panel changes who is tagged.");
             TagManagerLocalFirst = config.Bind("Tag Manager", "Me First Each Round", false, "With Take Control on, keep the normal game's rounds running but have it pick you instead of a random player whenever it starts a round or needs a new tagged player. Only Me Tagged and Player Tags are off while this is on.");
             TagManagerLocalAndRandom = config.Bind("Tag Manager", "Also Tag A Random", false, "With Me First Each Round on, also tag one random player when each infection round begins, so a round starts with you and a random player both tagged.");
+
+            AutoRefSpeech = config.Bind("AutoRef", "Speech", true, "Speak AutoRef's calls through your microphone so everyone hears them.");
+            AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));
+            AutoRefVolume = Range(config, "AutoRef", "Volume", 1f, 0f, 1f, "How loud AutoRef's voice is.");
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");

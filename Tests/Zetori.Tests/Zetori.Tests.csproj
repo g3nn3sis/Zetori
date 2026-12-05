@@ -14,5 +14,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
+		<Compile Include="..\..\AutoRef\Speech\WavPcm.cs" />
+		<Compile Include="..\..\AutoRef\Speech\SpeechScript.cs" />
 	</ItemGroup>
 </Project>
