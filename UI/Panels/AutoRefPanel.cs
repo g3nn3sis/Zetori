@@ -161,15 +161,39 @@ namespace Zetori.UI.Panels
         {
             int[] choices = ((AcceptableValueList<int>)entry.Description.AcceptableValues).AcceptableValues;
             float picked = panel.Slider(label, entry.Value, Mathf.Min(choices), Mathf.Max(choices), "F0");
-            entry.Value = Nearest(choices, picked);
+            entry.Value = StepToward(choices, entry.Value, picked);
             panel.Hint(entry);
         }
 
         private static void DrawWhole(IPanelSurface panel, string label, ConfigEntry<int> entry)
         {
             var range = (AcceptableValueRange<int>)entry.Description.AcceptableValues;
-            entry.Value = Mathf.RoundToInt(panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0"));
+            entry.Value = StepToward(entry.Value, panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0"));
             panel.Hint(entry);
+        }
+
+        private static int StepToward(int current, float picked)
+        {
+            int rounded = Mathf.RoundToInt(picked);
+            if (picked > current) return Math.Max(rounded, current + 1);
+            if (picked < current) return Math.Min(rounded, current - 1);
+            return current;
+        }
+
+        private static int StepToward(int[] choices, int current, float picked)
+        {
+            int nearest = Nearest(choices, picked);
+            if (picked > current && nearest <= current) return Adjacent(choices, current, 1);
+            if (picked < current && nearest >= current) return Adjacent(choices, current, -1);
+            return nearest;
+        }
+
+        private static int Adjacent(int[] choices, int current, int direction)
+        {
+            int adjacent = current;
+            foreach (int choice in choices)
+                if ((choice - current) * direction > 0 && (adjacent == current || Math.Abs(choice - current) < Math.Abs(adjacent - current))) adjacent = choice;
+            return adjacent;
         }
 
         private static int Nearest(int[] choices, float value)

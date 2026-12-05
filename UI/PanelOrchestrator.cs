@@ -31,6 +31,7 @@ namespace Zetori.UI
         private readonly float[] heights = new float[PanelCount];
         private readonly Vector2[] freePositions = new Vector2[PanelCount];
         private readonly Vector2[] velocities = new Vector2[PanelCount];
+        private readonly bool[] shown = new bool[PanelCount];
         private readonly List<(float Top, float Bottom)>[] blocked = new List<(float Top, float Bottom)>[PanelCount];
         private readonly HoverHelp hoverHelp = new HoverHelp();
         private readonly PanelSearch search;
@@ -61,6 +62,7 @@ namespace Zetori.UI
                 positions[i] = CasterConfig.PanelPosition(id);
                 blocked[i] = new List<(float Top, float Bottom)>();
                 if (PanelCatalog.IsWide(id)) layout.SetWide(id);
+                shown[i] = PanelVisibility.IsShown(id);
             }
             ArrangeFromConfig();
             panels[(int)PanelId.Main].Expanded = true;
@@ -128,7 +130,20 @@ namespace Zetori.UI
 
         private void SyncVisibility()
         {
-            for (int i = 0; i < PanelCount; i++) layout.SetHidden((PanelId)i, !PanelVisibility.IsShown((PanelId)i));
+            for (int i = 0; i < PanelCount; i++)
+            {
+                var id = (PanelId)i;
+                bool visible = PanelVisibility.IsShown(id);
+                if (visible && !shown[i]) Open(id);
+                shown[i] = visible;
+                layout.SetHidden(id, !visible);
+            }
+        }
+
+        private void Open(PanelId id)
+        {
+            panels[(int)id].Expanded = true;
+            raised = id;
         }
 
         private void CaptureFreePositions()
