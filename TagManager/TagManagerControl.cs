@@ -114,7 +114,13 @@ namespace Zetori.TagManager
         {
             Func<NetPlayer, NetPlayer, bool>? referee = Referee;
             if (referee == null || !Controls(manager)) return !BlocksPlayerTags(manager);
-            return tagged != null && tagger != null && referee(tagged, tagger);
+            if (tagged == null || tagger == null) return false;
+            try { return referee(tagged, tagger); }
+            catch (Exception e)
+            {
+                Log.ExceptionOnce("autoref-referee", e, "AutoRef's tag check failed, so the tag was refused");
+                return false;
+            }
         }
 
         internal static bool BlocksLocalTags(GorillaTagManager manager) => Referee != null || BlocksPlayerTags(manager);
