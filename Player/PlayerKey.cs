@@ -9,8 +9,10 @@ namespace Zetori.Player
         internal static string? Of(VRRig rig)
         {
             NetPlayer? player = rig.Creator;
-            if (player == null) return null;
-            return string.IsNullOrEmpty(player.UserId) ? $"actor:{player.ActorNumber}" : player.UserId;
+            return player == null ? null : Of(player);
         }
+
+        internal static string Of(NetPlayer player) =>
+            string.IsNullOrEmpty(player.UserId) ? $"actor:{player.ActorNumber}" : player.UserId;
     }
 }

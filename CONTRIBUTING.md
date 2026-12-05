@@ -22,6 +22,12 @@ Follow **Build from source** in the [README](README.md). Test every change in ga
   rather than comments. Consistent whitespace — four-space indent, one blank line between
   members, no trailing whitespace. (The vendored `External/` tree is left as upstream ships it.)
 
+## Documentation
+
+Keep `README.md` concise: explain what Zetori does and how to install and start using it.
+Summarise features and essential controls; use in-game help or linked docs for detailed settings
+and workflows. Keep release notes in releases rather than appending them to the README.
+
 ## Releases
 
 1. Update `<Version>` in `Directory.Build.props` and `Version` in `Base/PluginInfo.cs`.

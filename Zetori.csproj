@@ -25,8 +25,8 @@
 	<!-- The vendored DiscordRPC client builds as its own assembly (Tools\DiscordRPC) that Zetori downloads at launch. Zetori does not
 	     reference it, so no Zetori type can name a DiscordRPC type: such a type fails to load while the download is pending. -->
 	<ItemGroup>
-		<Compile Remove="External\**;Tools\**" />
-		<None Remove="External\**;Tools\**" />
+		<Compile Remove="External\**;Tools\**;Tests\**" />
+		<None Remove="External\**;Tools\**;Tests\**" />
 		<ProjectReference Include="Tools\DiscordRPC\DiscordRPC.csproj" ReferenceOutputAssembly="false" OutputItemType="RemoteAssemblyOutput" Private="false" />
 	</ItemGroup>
 

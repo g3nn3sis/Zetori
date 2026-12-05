@@ -1,0 +1,57 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Xunit;
+using Zetori.AutoRef.Rules;
+
+namespace Zetori.Tests
+{
+    public sealed class TeamDetectorTests
+    {
+        private static readonly RefColor White = new RefColor(1f, 1f, 1f);
+        private static readonly RefColor Blue = new RefColor(0f, 0.2f, 1f);
+
+        private static Contestant P(string key, float r, float g, float b) => new Contestant(key, key, new RefColor(r, g, b));
+
+        [Fact]
+        public void TwoByTwoIsReady()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1), P("c", 0.95f, 1, 1), P("d", 0, 0.25f, 1) }, 0.15f);
+            Assert.True(detection.Ready);
+            Assert.Equal(new[] { "a", "c" }, detection.A.Select(c => c.Key));
+            Assert.Equal(new[] { "b", "d" }, detection.B.Select(c => c.Key));
+        }
+
+        [Fact]
+        public void LoneColourIsUnassigned()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 0, 0.2f, 1), P("d", 0, 0.2f, 1), P("e", 1, 0, 0) }, 0.15f);
+            Assert.True(detection.Ready);
+            Assert.Equal("e", Assert.Single(detection.Unassigned).Key);
+        }
+
+        [Fact]
+        public void OneTeamOfTwoIsNotReady()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 0, 0.2f, 1) }, 0.15f);
+            Assert.False(detection.Ready);
+            Assert.NotEmpty(detection.Problem);
+        }
+
+        [Fact]
+        public void ThreeTeamsIsNotReady()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 0, 0.2f, 1), P("d", 0, 0.2f, 1), P("e", 1, 0, 0), P("f", 1, 0, 0) }, 0.15f);
+            Assert.False(detection.Ready);
+            Assert.NotEmpty(detection.Problem);
+        }
+
+        [Fact]
+        public void NamesNearestColour()
+        {
+            Assert.Equal("white", ColorNames.Of(White));
+            Assert.Equal("blue", ColorNames.Of(Blue));
+        }
+    }
+}

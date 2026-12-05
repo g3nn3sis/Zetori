@@ -25,6 +25,7 @@ namespace Zetori.Player
         internal static float Green { get => CasterConfig.PlayerGreen.Value; set => CasterConfig.PlayerGreen.Value = value; }
         internal static float Blue { get => CasterConfig.PlayerBlue.Value; set => CasterConfig.PlayerBlue.Value = value; }
         internal static bool microphoneStatus { get => CasterConfig.Microphone.Value; set => CasterConfig.Microphone.Value = value; }
+        internal static bool ForceOpenMic { get; set; }
 
 
         internal void Start()
@@ -68,7 +69,7 @@ namespace Zetori.Player
         {
             GorillaComputer? computer = GorillaComputer.instance;
             if (computer == null || !computer.isActiveAndEnabled) return;
-            bool openMic = microphoneStatus || CasterConfig.KeyHeld(CasterConfig.PushToTalkKey);
+            bool openMic = ForceOpenMic || microphoneStatus || CasterConfig.KeyHeld(CasterConfig.PushToTalkKey);
             string pttType = openMic ? "OPEN MIC" : "PUSH TO TALK";
             if (computer.pttType != pttType) computer.pttType = pttType;
         }

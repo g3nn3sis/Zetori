@@ -173,6 +173,18 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> TagManagerLocalFirst = null!;
         internal static ConfigEntry<bool> TagManagerLocalAndRandom = null!;
 
+        internal static ConfigEntry<float> AutoRefTimecap = null!;
+        internal static ConfigEntry<float> AutoRefHeadStart = null!;
+        internal static ConfigEntry<float> AutoRefGrace = null!;
+        internal static ConfigEntry<int> AutoRefBestOf = null!;
+        internal static ConfigEntry<float> AutoRefColorTolerance = null!;
+        internal static ConfigEntry<float> AutoRefTaggerRadius = null!;
+        internal static ConfigEntry<float> AutoRefRunnerRadius = null!;
+        internal static ConfigEntry<bool> AutoRefSpeech = null!;
+        internal static ConfigEntry<int> AutoRefVoiceRate = null!;
+        internal static ConfigEntry<float> AutoRefVolume = null!;
+        internal static ConfigEntry<string> AutoRefZones = null!;
+
         internal static ConfigEntry<string> PlayerName = null!;
         internal static ConfigEntry<float> PlayerRed = null!;
         internal static ConfigEntry<float> PlayerGreen = null!;
@@ -375,6 +387,18 @@ namespace Zetori.Base.Config
             TagManagerLocalFirst = config.Bind("Tag Manager", "Me First Each Round", false, "With Take Control on, keep the normal game's rounds running but have it pick you instead of a random player whenever it starts a round or needs a new tagged player. Only Me Tagged and Player Tags are off while this is on.");
             TagManagerLocalAndRandom = config.Bind("Tag Manager", "Also Tag A Random", false, "With Me First Each Round on, also tag one random player when each infection round begins, so a round starts with you and a random player both tagged.");
 
+            AutoRefTimecap = Range(config, "AutoRef", "Timecap", 180f, 30f, 600f, "Longest a half can run, in seconds. A half that reaches it ends there.");
+            AutoRefHeadStart = Range(config, "AutoRef", "Head Start", 10f, 0f, 30f, "Seconds between Runners Run and Taggers Tag.");
+            AutoRefGrace = Range(config, "AutoRef", "Grace Period", 300f, 0f, 900f, "Seconds a player who left has to rejoin before their team plays short-handed.");
+            AutoRefBestOf = config.Bind("AutoRef", "Best Of", 3, new ConfigDescription("Rounds in a match. The first team to win a majority wins.", new AcceptableValueList<int>(1, 3, 5, 7, 9)));
+            AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
+            AutoRefTaggerRadius = Range(config, "AutoRef", "Tagger Radius", 1.5f, 0.5f, 5f, "Size of the Tagger Zone set with Set Tagger Zone Here, in metres.");
+            AutoRefRunnerRadius = Range(config, "AutoRef", "Runner Radius", 6f, 1f, 20f, "Size of the Runner Zone set with Set Runner Zone Here, in metres.");
+            AutoRefSpeech = config.Bind("AutoRef", "Speech", true, "Speak AutoRef's calls through your microphone so everyone hears them.");
+            AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));
+            AutoRefVolume = Range(config, "AutoRef", "Volume", 1f, 0f, 1f, "How loud AutoRef's voice is.");
+            AutoRefZones = config.Bind("AutoRef", "Zones", string.Empty, "Saved Tagger and Runner zones for each map.");
+
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");
             PlayerGreen = Range(config, "Player", "Green", 0f, 0f, 1f, "Green part of your player colour. Apply Color sends it to the game.");
@@ -482,9 +506,11 @@ namespace Zetori.Base.Config
             {
                 HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(File.ReadAllText(file.ConfigFilePath));
                 string ignoredUpdate = IgnoredUpdate.Value;
+                string autoRefZones = AutoRefZones.Value;
                 file.Reload();
                 ResetUnstored(file, stored);
                 IgnoredUpdate.Value = ignoredUpdate;
+                AutoRefZones.Value = autoRefZones;
             }
             catch (Exception e) { Log.Exception(e, "Reloading the config failed"); }
         }

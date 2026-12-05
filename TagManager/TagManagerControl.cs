@@ -20,6 +20,8 @@ namespace Zetori.TagManager
 
         private static float nextEnforce;
 
+        internal static Func<NetPlayer, NetPlayer, bool>? Referee { get; set; }
+
         internal static bool CanControl =>
             !ReplaySession.IsReplaying &&
             InRoom &&
@@ -34,6 +36,7 @@ namespace Zetori.TagManager
                 if (Network == null || !Network.InRoom) return "Join a room to control tags.";
                 if (!Network.IsMasterClient) return "Only the room's master can control tags. Host the room to referee.";
                 if (TagManager == null) return "Only works in an infection tag room.";
+                if (Referee != null) return "AutoRef is refereeing.";
                 if (!CasterConfig.TagManagerEnabled.Value) return "Ready to take control.";
                 string mode = IsInfection ? "Infection: several players can be tagged." : "Tag: one player is tagged at a time.";
                 if (!CasterConfig.TagManagerLocalFirst.Value) return mode;
@@ -57,6 +60,8 @@ namespace Zetori.TagManager
         }
 
         internal static NetPlayer? LocalPlayer => Network != null ? Network.LocalPlayer : null;
+
+        internal static bool InInfectionRoom => InRoom && TagManager != null;
 
         private static bool IsInfection
         {
@@ -95,9 +100,9 @@ namespace Zetori.TagManager
 
         private static bool InRoom => Network != null && Network.InRoom;
 
-        private static bool Active => CasterConfig.TagManagerEnabled.Value && CanControl;
+        private static bool Active => (Referee != null || CasterConfig.TagManagerEnabled.Value) && CanControl;
 
-        private static bool HoldsTags => Active && !CasterConfig.TagManagerLocalFirst.Value;
+        private static bool HoldsTags => Active && (Referee != null || !CasterConfig.TagManagerLocalFirst.Value);
 
         private static GorillaTagManager? TagManager =>
             GorillaGameManager.instance is GorillaTagManager manager && manager.GameType() == GameModeType.Infection ? manager : null;
@@ -106,6 +111,21 @@ namespace Zetori.TagManager
 
         internal static bool BlocksPlayerTags(GorillaTagManager manager) =>
             Controls(manager) && (CasterConfig.TagManagerRefereeOnly.Value || !CasterConfig.TagManagerPlayerTags.Value);
+
+        internal static bool AllowsPlayerTag(GorillaTagManager manager, NetPlayer? tagged, NetPlayer? tagger)
+        {
+            Func<NetPlayer, NetPlayer, bool>? referee = Referee;
+            if (referee == null || !Controls(manager)) return !BlocksPlayerTags(manager);
+            if (tagged == null || tagger == null) return false;
+            try { return referee(tagged, tagger); }
+            catch (Exception e)
+            {
+                Log.ExceptionOnce("autoref-referee", e, "AutoRef's tag check failed, so the tag was refused");
+                return false;
+            }
+        }
+
+        internal static bool BlocksLocalTags(GorillaTagManager manager) => Referee != null || BlocksPlayerTags(manager);
 
         internal static bool HandlesPlayerLeaving(GorillaTagManager manager) =>
             Controls(manager) || (InRoom && manager.isCurrentlyTag && manager.currentIt == null);
@@ -156,6 +176,16 @@ namespace Zetori.TagManager
         {
             if (!manager.isCurrentlyTag) manager.currentInfected.RemoveAll(infected => SamePlayer(infected, target));
             else if (SamePlayer(manager.currentIt, target)) manager.currentIt = null;
+        });
+
+        internal static void SetTaggedExactly(IReadOnlyCollection<NetPlayer> players) => Apply(manager =>
+        {
+            if (manager.isCurrentlyTag) return;
+            NetPlayer? local = LocalPlayer;
+            manager.currentInfected.RemoveAll(infected => !SamePlayer(infected, local) && !players.Any(player => SamePlayer(player, infected)));
+            if (local != null) Infect(manager, local);
+            foreach (NetPlayer player in players)
+                if (player != null && player.InRoom) Infect(manager, player);
         });
 
         internal static void ClearTags() => Apply(manager =>
@@ -221,7 +251,7 @@ namespace Zetori.TagManager
             MatchRoomSize(manager);
             DropDepartedPlayers(manager);
             NetPlayer? local = LocalPlayer;
-            if (CasterConfig.TagManagerRefereeOnly.Value && local != null) KeepOnlyTagged(manager, local);
+            if (Referee == null && CasterConfig.TagManagerRefereeOnly.Value && local != null) KeepOnlyTagged(manager, local);
         }
 
         private static void MatchRoomSize(GorillaTagManager manager)
@@ -231,7 +261,7 @@ namespace Zetori.TagManager
                 manager.waitingToStartNextInfectionGame = false;
                 manager.timeInfectedGameEnded = 0;
             }
-            bool wantsInfection = GameMode.ParticipatingPlayers.Count >= manager.infectedModeThreshold;
+            bool wantsInfection = Referee != null || GameMode.ParticipatingPlayers.Count >= manager.infectedModeThreshold;
             bool inInfection = !manager.isCurrentlyTag;
             if (wantsInfection == inInfection)
             {

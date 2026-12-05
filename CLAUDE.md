@@ -44,6 +44,9 @@ belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
 Base/Config/           CasterConfig, presets and preset keys, key binds, undo history, the config file format and cleanup
 Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
+AutoRef/               AutoRef, the automatic scrim referee: its component, settings and panel state
+AutoRef/Rules/         Pure referee rules (team detection, scoring) with no Unity types, compiled into the test project
+AutoRef/Speech/        Referee announcements: speech and sound output
 Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
@@ -85,6 +88,7 @@ Updates/               Update check and install, What's New release notes
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
+Tests/                 Zetori.Tests: xunit project for the pure-logic code (AutoRef/Rules); run with `dotnet test Tests/Zetori.Tests -c Release`
 Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts, models and HUD asset bundle are hosted on R2
 Tools/                 DiscordRPC/ project: the vendored client plus PresenceClient, built as the downloaded DiscordRPC.dll
 ```
@@ -181,6 +185,13 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - The order the components are created in, and so the order their `Awake` runs, is pinned in
   `Base/ComponentOrder`, so moving or renaming files never changes it. A component missing from
   that list is created after the listed ones; add it to the list only where it must run earlier.
+
+## Documentation
+
+Keep `README.md` concise and focused on getting started: purpose, installation, main features,
+essential controls, troubleshooting and the build entry point. Put detailed settings and workflows
+in in-game help or linked documentation. Avoid exhaustive panel lists, implementation details,
+repeated explanations and release-by-release additions.
 
 ## Also see
 

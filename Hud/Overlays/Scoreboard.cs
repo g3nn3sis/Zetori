@@ -22,6 +22,7 @@ namespace Zetori.Hud.Overlays
 
         internal static bool Running { get; private set; }
         private static float display = StartSeconds;
+        private static bool driven;
 
         internal static string TimeString => FormatTime(display);
 
@@ -33,10 +34,31 @@ namespace Zetori.Hud.Overlays
             display = StartSeconds;
         }
 
+        internal static void Drive(float seconds)
+        {
+            driven = true;
+            Running = false;
+            display = seconds;
+        }
+
+        internal static void Release() => driven = false;
+
         internal static void AddScore(Team team, int delta)
         {
             ConfigEntry<int> score = team == Team.A ? CasterConfig.ScoreboardTeamAScore : CasterConfig.ScoreboardTeamBScore;
             score.Value = Mathf.Clamp(score.Value + delta, 0, MaxScore);
+        }
+
+        internal static void SetScores(int a, int b)
+        {
+            CasterConfig.ScoreboardTeamAScore.Value = Mathf.Clamp(a, 0, MaxScore);
+            CasterConfig.ScoreboardTeamBScore.Value = Mathf.Clamp(b, 0, MaxScore);
+        }
+
+        internal static void SetNames(string a, string b)
+        {
+            CasterConfig.ScoreboardTeamAName.Value = a;
+            CasterConfig.ScoreboardTeamBName.Value = b;
         }
 
         private RectTransform? root;
@@ -53,6 +75,7 @@ namespace Zetori.Hud.Overlays
 
         internal void Update()
         {
+            if (driven) return;
             if (enabled) HandleKeys();
             if (!Running) return;
             display += Time.unscaledDeltaTime;

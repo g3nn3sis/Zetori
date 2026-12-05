@@ -8,6 +8,8 @@ namespace Zetori.UI
     {
         private readonly List<PanelId>[] columns;
         private readonly List<PanelId> order = new List<PanelId>((int)PanelId.Count);
+        private readonly bool[] hidden = new bool[(int)PanelId.Count];
+        private readonly bool[] wide = new bool[(int)PanelId.Count];
 
         internal int ColumnCapacity => columns.Length;
         internal int ColumnCount { get; private set; }
@@ -18,6 +20,10 @@ namespace Zetori.UI
             for (int i = 0; i < columnCapacity; i++) columns[i] = new List<PanelId>((int)PanelId.Count);
             ColumnCount = columnCapacity;
         }
+
+        internal void SetHidden(PanelId id, bool hidden) => this.hidden[(int)id] = hidden;
+
+        internal void SetWide(PanelId id) => wide[(int)id] = true;
 
         internal void Arrange(int[] columnOf, float[] rowOf)
         {
@@ -37,6 +43,21 @@ namespace Zetori.UI
                 if (columns[i].Count == 0) continue;
                 last.AddRange(columns[i]);
                 columns[i].Clear();
+            }
+            if (ColumnCount >= 2) MoveWide(last, columns[ColumnCount - 2]);
+        }
+
+        private void MoveWide(List<PanelId> from, List<PanelId> to)
+        {
+            for (int i = 0; i < from.Count;)
+            {
+                if (!wide[(int)from[i]])
+                {
+                    i++;
+                    continue;
+                }
+                to.Add(from[i]);
+                from.RemoveAt(i);
             }
         }
 
@@ -69,12 +90,14 @@ namespace Zetori.UI
         {
             order.Clear();
             List<PanelId> list = columns[column];
-            bool leads = leader is PanelId first && IndexOf(list, first) >= 0;
+            bool leads = leader is PanelId first && !hidden[(int)first] && IndexOf(list, first) >= 0;
             if (leads) order.Add(leader!.Value);
             for (int i = 0; i < list.Count; i++)
-                if (!leads || list[i] != leader!.Value) order.Add(list[i]);
+                if (!hidden[(int)list[i]] && (!leads || list[i] != leader!.Value)) order.Add(list[i]);
             return order;
         }
+
+        internal IReadOnlyList<PanelId> Stacked(int column) => columns[column];
 
         internal int SlotIndex(int column, PanelId? leader, float[] heights, float gap, float top, float pointerY)
         {
@@ -87,6 +110,22 @@ namespace Zetori.UI
                 y += height + gap;
             }
             return shown.Count;
+        }
+
+        internal static float ClearOf(IReadOnlyList<(float Top, float Bottom)> blocked, float y, float height, float gap)
+        {
+            bool moved = true;
+            while (moved)
+            {
+                moved = false;
+                for (int i = 0; i < blocked.Count; i++)
+                {
+                    if (y >= blocked[i].Bottom + gap || y + height + gap <= blocked[i].Top) continue;
+                    y = blocked[i].Bottom + gap;
+                    moved = true;
+                }
+            }
+            return y;
         }
 
         private static int IndexOf(List<PanelId> list, PanelId id)

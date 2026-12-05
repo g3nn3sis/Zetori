@@ -69,13 +69,14 @@ namespace Zetori.TagManager
         [HarmonyPatch(typeof(GorillaTagManager), nameof(GorillaTagManager.ReportTag))]
         private static class ReportTagPatch
         {
-            static bool Prefix(GorillaTagManager __instance) => !TagManagerControl.BlocksPlayerTags(__instance);
+            static bool Prefix(GorillaTagManager __instance, NetPlayer? taggedPlayer, NetPlayer? taggingPlayer) =>
+                TagManagerControl.AllowsPlayerTag(__instance, taggedPlayer, taggingPlayer);
         }
 
         [HarmonyPatch(typeof(GorillaTagManager), nameof(GorillaTagManager.HitPlayer))]
         private static class HitPlayerPatch
         {
-            static bool Prefix(GorillaTagManager __instance) => !TagManagerControl.BlocksPlayerTags(__instance);
+            static bool Prefix(GorillaTagManager __instance) => !TagManagerControl.BlocksLocalTags(__instance);
         }
 
         [HarmonyPatch(typeof(GorillaTagManager), nameof(GorillaTagManager.LocalCanTag))]
@@ -83,7 +84,7 @@ namespace Zetori.TagManager
         {
             static bool Prefix(GorillaTagManager __instance, ref bool __result)
             {
-                if (!TagManagerControl.BlocksPlayerTags(__instance)) return true;
+                if (!TagManagerControl.BlocksLocalTags(__instance)) return true;
                 __result = false;
                 return false;
             }
