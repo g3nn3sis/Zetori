@@ -2,13 +2,19 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.AutoRef;
+
 namespace Zetori.UI
 {
     internal static class PanelVisibility
     {
         private static readonly bool[] hidden = OpeningState();
 
-        internal static bool IsShown(PanelId id) => (int)id >= hidden.Length || !hidden[(int)id];
+        internal static bool IsShown(PanelId id)
+        {
+            if (id == PanelId.AutoRefMatch) return AutoRefController.Enabled;
+            return (int)id >= hidden.Length || !hidden[(int)id];
+        }
 
         internal static void Show(PanelId id) => SetHidden(id, false);
 
@@ -16,6 +22,12 @@ namespace Zetori.UI
 
         private static void SetHidden(PanelId id, bool value)
         {
+            if (id == PanelId.AutoRefMatch)
+            {
+                if (value) AutoRefController.Disable();
+                else AutoRefController.Enable();
+                return;
+            }
             if ((int)id < hidden.Length) hidden[(int)id] = value;
         }
 

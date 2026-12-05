@@ -6,8 +6,9 @@ Setup: you need the referee account running Zetori, with Speech on and Volume ab
 
 - [ ] Press Test Voice. The second machine hears "This is AutoRef. Can everyone hear me?" through the referee's gorilla.
 - [ ] Right after that line, push to talk on the referee account. The second machine hears your live voice, so the microphone was restored.
-- [ ] Press Start AutoRef on the small AutoRef panel. The AutoRef Match panel opens expanded and in front of the other panels.
-- [ ] Press Close on the Match panel. It hides and any running match carries on.
+- [ ] After launch the small AutoRef panel reads "AutoRef is off." with an Enable AutoRef button, and the AutoRef Match panel is hidden.
+- [ ] Press Enable AutoRef. The AutoRef Match panel opens expanded and in front of the other panels, and the small panel's button becomes Disable AutoRef.
+- [ ] Press Disable AutoRef. The AutoRef Match panel closes, any running match ends, tagging returns to Tag Manager, and the button reads Enable AutoRef again.
 - [ ] Check the slider units: Timecap and Head Start read in s, Grace Period in min, Volume as a percentage.
 - [ ] Hover Grace Period. The help says the time is set in minutes.
 
@@ -88,7 +89,7 @@ Setup: you need the referee account running Zetori, with Speech on and Volume ab
 
 ### Stop
 
-- [ ] Press Stop AutoRef on the small panel mid-round while a call is queued or playing. The referee stops speaking at once, tagging returns to Tag Manager and its controls unlock.
+- [ ] Press Disable AutoRef on the small panel mid-round while a call is queued or playing. The referee stops speaking at once, tagging returns to Tag Manager and its controls unlock.
 - [ ] Leave the room while AutoRef is speaking. The match stops and nothing more is spoken in the next room.
 - [ ] Before starting, note the values of Take Control, Me First Each Round, Only Me Tagged and Player Tags. After Stop they are unchanged.
 

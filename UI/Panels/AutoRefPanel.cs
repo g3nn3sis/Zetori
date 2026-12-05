@@ -28,11 +28,14 @@ namespace Zetori.UI.Panels
         internal static void DrawLauncher(IPanelSurface panel)
         {
             panel.Label(LauncherStatus());
-            panel.Button("Start AutoRef", OpenMatchPanel);
-            panel.Hint("Open the AutoRef match panel.");
-            if (!AutoRefController.IsRunning) return;
-            panel.Button("Stop AutoRef", AutoRefController.StopMatch);
-            panel.Hint("End the match now and hand tagging back.");
+            if (AutoRefController.Enabled)
+            {
+                panel.Button("Disable AutoRef", AutoRefController.Disable);
+                panel.Hint("Turn AutoRef off: end any match, hand tagging back and close the AutoRef Match panel.");
+                return;
+            }
+            panel.Button("Enable AutoRef", AutoRefController.Enable);
+            panel.Hint("Turn AutoRef on and open the AutoRef Match panel.");
         }
 
         internal static void DrawMatch(IPanelSurface panel)
@@ -153,8 +156,6 @@ namespace Zetori.UI.Panels
                 panel.Hint("Carry on after a pause, starting the half again from positions.");
                 panel.Button("Stop", AutoRefController.StopMatch, running);
                 panel.Hint("End the match now and hand tagging back.");
-                panel.Button("Close", CloseMatchPanel);
-                panel.Hint("Hide this panel. A running match carries on.");
             });
         }
 
@@ -235,9 +236,5 @@ namespace Zetori.UI.Panels
         private static string Capitalized(string name) => name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
 
         private static string Names(IEnumerable<Contestant> players) => string.Join(NameSeparator, players.Select(player => player.Name));
-
-        private static void OpenMatchPanel() => PanelVisibility.Show(PanelId.AutoRefMatch);
-
-        private static void CloseMatchPanel() => PanelVisibility.Hide(PanelId.AutoRefMatch);
     }
 }

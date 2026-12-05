@@ -20,6 +20,7 @@ namespace Zetori.AutoRef
         private const float PreviewInterval = 0.5f;
         private const string FallbackName = "Player";
         private const string TestLine = "This is AutoRef. Can everyone hear me?";
+        private const string Off = "AutoRef is off.";
         private const string InReplay = "Unavailable in replay.";
         private const string NotInRoom = "Join a room to referee a match.";
         private const string NotInfection = "Only works in an infection tag room.";
@@ -36,6 +37,8 @@ namespace Zetori.AutoRef
         private static (bool Speech, int Rate) preparedVoice;
         private static float nextPreview;
 
+        internal static bool Enabled { get; private set; }
+
         internal static Match? Current { get; private set; }
 
         internal static TeamDetection Preview { get; private set; } = TeamDetector.Detect(Array.Empty<Contestant>(), 0f);
@@ -48,6 +51,7 @@ namespace Zetori.AutoRef
         {
             get
             {
+                if (!Enabled) return Off;
                 if (ReplaySession.IsReplaying) return InReplay;
                 if (PlayerHistory.CurrentRoom.Length == 0) return NotInRoom;
                 if (!TagManagerControl.InInfectionRoom) return NotInfection;
@@ -66,6 +70,7 @@ namespace Zetori.AutoRef
         {
             float now = Time.unscaledTime;
             WatchRoom();
+            if (!Enabled) return;
             if (now >= nextPreview)
             {
                 nextPreview = now + PreviewInterval;
@@ -78,10 +83,18 @@ namespace Zetori.AutoRef
             catch (Exception e) { Log.ExceptionOnce(TickLogKey, e, "Running the AutoRef match failed"); }
         }
 
+        internal static void Enable() => Enabled = true;
+
+        internal static void Disable()
+        {
+            StopMatch();
+            Enabled = false;
+        }
+
         internal static void StartMatch()
         {
             AutoRefController? output = instance;
-            if (output == null || IsRunning) return;
+            if (output == null || !Enabled || IsRunning) return;
             try
             {
                 RefreshPreview();
