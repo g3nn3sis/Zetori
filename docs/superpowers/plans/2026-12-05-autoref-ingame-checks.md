@@ -21,6 +21,7 @@ Setup: you need the referee account running Zetori, with Speech on and Volume ab
 - [ ] A runner on the slab away from the table is in place. A runner off the slab hears "<name>, go to the slab".
 - [ ] A tagger standing on the slab right beside the table does NOT count as on the table and hears "<name>, go to the table".
 - [ ] With both zones already set, change Tagger Radius or Runner Radius (in m) without pressing Set … Here again. The saved zone on this map takes the new size at once, it is still there after a restart, and a player just outside the new edge gets the go-to call.
+- [ ] Reset Panel on the AutoRef Match panel, and loading a preset, also resize the zones already set: a player just outside the default 1.5 m table edge now gets the go-to call.
 
 ### Teams and start
 
@@ -44,6 +45,7 @@ Setup: you need the referee account running Zetori, with Speech on and Volume ab
 ### Positioning and Runners Run
 
 - [ ] While players are out of place, the panel reads "Getting into position" and each out-of-place player is named with their go-to call. Calls for one player repeat on an interval, not every frame, and a player's go-to call is never queued twice.
+- [ ] A player who reaches their place while their go-to call is still waiting to be spoken does not hear it, and "Runners Run" is not held back by it.
 - [ ] Runners Run is never called while the referee is still speaking: once the last queued line has finished and everyone has then stayed in place for 2 seconds, "Runners Run" is heard straight away and the panel reads "Head start: runners run" at the same moment.
 - [ ] The scoreboard clock counts down from 10 seconds during the head start.
 - [ ] A runner who leaves the Runner Zone during the head start gets no call.
@@ -99,6 +101,7 @@ Setup: you need the referee account running Zetori, with Speech on and Volume ab
 
 - [ ] On the in-game AutoRef controls, each + and - on Best Of moves to the next value (1, 3, 5, 7, 9).
 - [ ] Each + or - on Voice Rate moves by 1, within -5 to 5.
+- [ ] Change Voice Rate, or turn Speech off and on, while players get into position. "Runners Run" and "Taggers Tag" still play at once, not about a second late.
 - [ ] Each + or - on Timecap moves by about 11 seconds: the larger of 1 second and 2% of the 30–600 s range.
 - [ ] Each + or - on Head Start moves by 1 second.
 - [ ] Each + or - on Grace Period moves by 0.5 minutes.

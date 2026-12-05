@@ -33,6 +33,7 @@ namespace Zetori.AutoRef
         private static string matchRoom = string.Empty;
         private static string lastRoom = string.Empty;
         private static bool refereeing;
+        private static (bool Speech, int Rate) preparedVoice;
         private static float nextPreview;
 
         internal static Match? Current { get; private set; }
@@ -72,6 +73,7 @@ namespace Zetori.AutoRef
                 catch (Exception e) { Log.ExceptionOnce(PreviewLogKey, e, "Detecting the AutoRef teams failed"); }
             }
             if (!refereeing) return;
+            PrepareForVoiceChanges();
             try { TickMatch(now); }
             catch (Exception e) { Log.ExceptionOnce(TickLogKey, e, "Running the AutoRef match failed"); }
         }
@@ -122,7 +124,7 @@ namespace Zetori.AutoRef
         {
             TeamDetection teams = Preview;
             var match = new Match(SettingsFromConfig(), teams, FirstRunner, output);
-            foreach (string line in match.LinesToPrepare) RefereeVoice.Prepare(line);
+            PrepareLines(match);
             matchZones = ZoneStore.Current;
             matchRoom = PlayerHistory.CurrentRoom;
             Scoreboard.SetNames(match.TeamName(TeamSide.A).ToUpperInvariant(), match.TeamName(TeamSide.B).ToUpperInvariant());
@@ -132,6 +134,19 @@ namespace Zetori.AutoRef
             TagManagerControl.Referee = (tagged, tagger) => Current?.IsTagAllowed(PlayerKey.Of(tagged), PlayerKey.Of(tagger)) == true;
             match.Start(Snapshot(Time.unscaledTime));
             ReleaseIfOver();
+        }
+
+        private static (bool Speech, int Rate) CurrentVoice => (CasterConfig.AutoRefSpeech.Value, CasterConfig.AutoRefVoiceRate.Value);
+
+        private static void PrepareLines(Match match)
+        {
+            preparedVoice = CurrentVoice;
+            foreach (string line in match.LinesToPrepare) RefereeVoice.Prepare(line);
+        }
+
+        private static void PrepareForVoiceChanges()
+        {
+            if (Current != null && CurrentVoice != preparedVoice) PrepareLines(Current);
         }
 
         private static MatchSettings SettingsFromConfig() => new MatchSettings
@@ -218,6 +233,8 @@ namespace Zetori.AutoRef
         public void Direct(string line) => Guard(() => RefereeVoice.Direct(line), "Speaking an AutoRef positioning call failed");
 
         public void Call(string line) => Guard(() => RefereeVoice.Call(line), "Speaking an urgent AutoRef call failed");
+
+        public void Withdraw(string line) => Guard(() => RefereeVoice.Withdraw(line), "Withdrawing an AutoRef positioning call failed");
 
         public void SetTagged(IReadOnlyCollection<string> keys) => Guard(() => TagManagerControl.SetTaggedExactly(PlayersFor(keys)), "Setting the tagged players for AutoRef failed");
 

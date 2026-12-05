@@ -101,8 +101,8 @@ namespace Zetori.UI.Panels
                 panel.Button("Set Runner Zone Here", ZoneStore.SetRunnerHere, settable);
                 panel.Hint("Save where you stand as this map's Runner Zone: the middle of the concrete slab.");
             });
-            DrawRadius(panel, "Tagger Radius", CasterConfig.AutoRefTaggerRadius, ZoneStore.ResizeTagger, !running);
-            DrawRadius(panel, "Runner Radius", CasterConfig.AutoRefRunnerRadius, ZoneStore.ResizeRunner, !running);
+            DrawRange(panel, "Tagger Radius", CasterConfig.AutoRefTaggerRadius, "F1", " m", !running);
+            DrawRange(panel, "Runner Radius", CasterConfig.AutoRefRunnerRadius, "F1", " m", !running);
         }
 
         private static void DrawRules(IPanelSurface panel)
@@ -163,13 +163,6 @@ namespace Zetori.UI.Panels
             var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
             entry.Value = panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, format, unit, 0f, interactable);
             panel.Hint(entry);
-        }
-
-        private static void DrawRadius(IPanelSurface panel, string label, ConfigEntry<float> entry, Action<float> resizeZone, bool interactable)
-        {
-            float before = entry.Value;
-            DrawRange(panel, label, entry, "F1", " m", interactable);
-            if (entry.Value != before) resizeZone(entry.Value);
         }
 
         private static void DrawStepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit, bool interactable)

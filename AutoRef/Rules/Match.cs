@@ -27,6 +27,7 @@ namespace Zetori.AutoRef.Rules
         private readonly List<string> outOfPlace = new List<string>();
         private readonly Dictionary<TeamSide, float> halfTimes = new Dictionary<TeamSide, float>();
         private readonly AnnouncementThrottle placeCalls = new AnnouncementThrottle();
+        private readonly Dictionary<string, string> directions = new Dictionary<string, string>();
         private TeamSide roundFirstRunner;
         private float now;
         private float? settledSince;
@@ -270,8 +271,13 @@ namespace Zetori.AutoRef.Rules
         private void UpdatePositioning(FieldSnapshot field)
         {
             outOfPlace.Clear();
-            foreach (var player in lineup.Where(player => !InPlace(player, field)))
+            foreach (var player in lineup)
             {
+                if (InPlace(player, field))
+                {
+                    WithdrawDirection(player);
+                    continue;
+                }
                 outOfPlace.Add(player.Name);
                 CallToPlace(player);
             }
@@ -295,8 +301,17 @@ namespace Zetori.AutoRef.Rules
 
         private void CallToPlace(Contestant player)
         {
-            if (placeCalls.Ready(player.Key, now, PlaceRepeat))
-                output.Direct(Runs(player) ? RefLines.GoToSlab(player.Name) : RefLines.GoToTable(player.Name));
+            if (!placeCalls.Ready(player.Key, now, PlaceRepeat)) return;
+            string direction = Runs(player) ? RefLines.GoToSlab(player.Name) : RefLines.GoToTable(player.Name);
+            directions[player.Key] = direction;
+            output.Direct(direction);
+        }
+
+        private void WithdrawDirection(Contestant player)
+        {
+            if (!directions.TryGetValue(player.Key, out string direction)) return;
+            directions.Remove(player.Key);
+            output.Withdraw(direction);
         }
 
         private void CallRunnersRun()

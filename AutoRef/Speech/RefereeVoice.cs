@@ -58,6 +58,8 @@ namespace Zetori.AutoRef.Speech
             calls.Enqueue(line);
         }
 
+        internal static void Withdraw(string line) => lines.RemoveAll(queued => queued.Directing && queued.Text == line);
+
         internal static void Prepare(string line)
         {
             if (!Accepts(line)) return;

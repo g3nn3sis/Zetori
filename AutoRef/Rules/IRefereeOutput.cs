@@ -14,6 +14,8 @@ namespace Zetori.AutoRef.Rules
 
         void Call(string line);
 
+        void Withdraw(string line);
+
         void SetTagged(IReadOnlyCollection<string> keys);
 
         void ShowClock(float seconds);

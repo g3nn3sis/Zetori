@@ -94,6 +94,19 @@ namespace Zetori.Tests
         }
 
         [Fact]
+        public void DirectionsAreWithdrawnOncePlayersReachTheirPlace()
+        {
+            match.Start(Field(0f, true, OnSlab("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));
+            Assert.Contains(RefLines.GoToSlab("a2"), output.Directions);
+
+            match.Tick(Field(1f, true, Placed(TeamSide.A)));
+            Assert.Equal(new[] { RefLines.GoToSlab("a2") }, output.Withdrawn);
+
+            match.Tick(Field(1.5f, true, Placed(TeamSide.A)));
+            Assert.Single(output.Withdrawn);
+        }
+
+        [Fact]
         public void SettleRestartsAfterTheVoiceGoesIdle()
         {
             Start();
@@ -685,6 +698,8 @@ namespace Zetori.Tests
 
             public List<string> Calls { get; } = new List<string>();
 
+            public List<string> Withdrawn { get; } = new List<string>();
+
             public List<string[]> Tagged { get; } = new List<string[]>();
 
             public List<float> Clocks { get; } = new List<float>();
@@ -706,6 +721,8 @@ namespace Zetori.Tests
                 Calls.Add(line);
                 Said.Add(line);
             }
+
+            public void Withdraw(string line) => Withdrawn.Add(line);
 
             public void SetTagged(IReadOnlyCollection<string> keys) => Tagged.Add(keys.OrderBy(key => key).ToArray());
 
