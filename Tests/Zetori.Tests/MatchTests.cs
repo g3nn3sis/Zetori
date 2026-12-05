@@ -302,6 +302,40 @@ namespace Zetori.Tests
         }
 
         [Fact]
+        public void DepartureAfterWaitEndedGetsFullGrace()
+        {
+            Start();
+            match.Tick(Field(1f, true, Placed(TeamSide.A, "a2")));
+            match.Tick(Field(10f, false, Placed(TeamSide.A, "a2")));
+            Assert.Equal(MatchPhase.NeedMaster, match.Phase);
+
+            match.Tick(Field(200f, false, Placed(TeamSide.A, "b2")));
+            match.Tick(Field(401f, true, Placed(TeamSide.A, "b2")));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(1, output.Count(RefLines.Left("b2", 300f)));
+            Assert.Equal(300f, match.GraceRemaining);
+
+            match.Tick(Field(402f, true, Placed(TeamSide.A, "b2")));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(0, output.Count(RefLines.ShortHanded()));
+        }
+
+        [Fact]
+        public void PlayerWhoReturnsAndLeavesAgainIsAnnouncedAgain()
+        {
+            Start();
+            match.Tick(Field(1f, true, Placed(TeamSide.A, "a2", "b2")));
+            Assert.Equal(1, output.Count(RefLines.Left("a2", 300f)));
+
+            match.Tick(Field(50f, true, Placed(TeamSide.A, "b2")));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+
+            match.Tick(Field(100f, true, Placed(TeamSide.A, "a2", "b2")));
+            Assert.Equal(1, output.Count(RefLines.Left("a2", 201f)));
+            Assert.Equal(201f, match.GraceRemaining);
+        }
+
+        [Fact]
         public void ReturnWithinGraceRestartsHalf()
         {
             var live = GoLive(0f);
@@ -402,6 +436,50 @@ namespace Zetori.Tests
             Assert.Equal(MatchPhase.Positioning, match.Phase);
             Assert.Equal(TeamSide.A, match.Running);
             Assert.Equal(1, match.Round);
+        }
+
+        [Fact]
+        public void ManualPauseSurvivesMasterLoss()
+        {
+            var live = GoLive(0f);
+            match.Pause();
+            match.Tick(Field(live + 5f, false, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.NeedMaster, match.Phase);
+            Assert.Equal(1, output.Count(RefLines.RejoinForMaster()));
+            var taggedCalls = output.Tagged.Count;
+
+            match.Tick(Field(live + 10f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+
+            match.Tick(Field(live + 20f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(taggedCalls, output.Tagged.Count);
+            Assert.Equal(1, output.Count("Runners Run"));
+
+            match.Resume(Field(live + 21f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
+            Assert.Equal(taggedCalls + 1, output.Tagged.Count);
+        }
+
+        [Fact]
+        public void PauseDuringNeedMasterHoldsAfterMasterReturns()
+        {
+            var live = GoLive(0f);
+            match.Tick(Field(live + 5f, false, Placed(TeamSide.A)));
+            match.Pause();
+
+            match.Tick(Field(live + 10f, false, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.NeedMaster, match.Phase);
+            Assert.Equal(1, output.Count(RefLines.RejoinForMaster()));
+
+            match.Tick(Field(live + 35f, false, Placed(TeamSide.A)));
+            Assert.Equal(2, output.Count(RefLines.RejoinForMaster()));
+
+            match.Tick(Field(live + 40f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+
+            match.Resume(Field(live + 41f, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
         }
 
         [Fact]

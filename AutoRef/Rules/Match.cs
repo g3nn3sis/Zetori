@@ -117,7 +117,7 @@ namespace Zetori.AutoRef.Rules
             switch (Phase)
             {
                 case MatchPhase.NeedMaster:
-                    BeginHalf(field);
+                    RegainMaster(field);
                     break;
                 case MatchPhase.Paused:
                     TickPaused(field);
@@ -133,19 +133,23 @@ namespace Zetori.AutoRef.Rules
             if (IsOver)
                 return;
 
+            heldByReferee = true;
+            if (Phase == MatchPhase.NeedMaster)
+                return;
+
             DiscardHalf();
             Phase = MatchPhase.Paused;
-            heldByReferee = true;
         }
 
         public void Resume(FieldSnapshot field)
         {
             now = field.Now;
-            if (Phase != MatchPhase.Paused || !heldByReferee)
+            if (!heldByReferee)
                 return;
 
             heldByReferee = false;
-            Restart(field);
+            if (Phase == MatchPhase.Paused)
+                Restart(field);
         }
 
         public void Stop()
@@ -382,7 +386,6 @@ namespace Zetori.AutoRef.Rules
         {
             DiscardHalf();
             Phase = MatchPhase.Paused;
-            heldByReferee = false;
             WaitFor(missing);
         }
 
@@ -407,6 +410,7 @@ namespace Zetori.AutoRef.Rules
 
         private void WaitFor(IReadOnlyList<Contestant> missing)
         {
+            awaited.RemoveWhere(key => missing.All(player => player.Key != key));
             if (awaited.Count == 0)
                 graceDeadline = now + settings.Grace;
 
@@ -452,8 +456,15 @@ namespace Zetori.AutoRef.Rules
         {
             DiscardHalf();
             Phase = MatchPhase.NeedMaster;
-            heldByReferee = false;
             CallForMaster();
+        }
+
+        private void RegainMaster(FieldSnapshot field)
+        {
+            if (heldByReferee)
+                Phase = MatchPhase.Paused;
+            else
+                BeginHalf(field);
         }
 
         private void CallForMaster()
