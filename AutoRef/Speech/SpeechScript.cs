@@ -11,7 +11,7 @@ namespace Zetori.AutoRef.Speech
     {
         internal const int MinimumRate = -10;
         internal const int MaximumRate = 10;
-        private const int OutputSampleRate = 48000;
+        private const int OutputSampleRate = 24000;
 
         internal static string Build(string textPath, string wavPath, int rate)
         {
