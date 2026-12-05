@@ -186,6 +186,13 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `Base/ComponentOrder`, so moving or renaming files never changes it. A component missing from
   that list is created after the listed ones; add it to the list only where it must run earlier.
 
+## Documentation
+
+Keep `README.md` concise and focused on getting started: purpose, installation, main features,
+essential controls, troubleshooting and the build entry point. Put detailed settings and workflows
+in in-game help or linked documentation. Avoid exhaustive panel lists, implementation details,
+repeated explanations and release-by-release additions.
+
 ## Also see
 
 - [AGENTS.md](AGENTS.md) — entry point / map of these docs

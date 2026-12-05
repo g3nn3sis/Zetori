@@ -13,6 +13,9 @@ Start here, then follow the right door:
 
 ## The short version
 
+- **Keep `README.md` concise:** cover the purpose, installation, main features, essential controls,
+  troubleshooting and build entry point. Use in-game help or linked docs for detailed settings;
+  do not turn the README into a panel-by-panel manual or changelog.
 - **Build:** `dotnet build Zetori.csproj -c Release` — a successful build copies the DLL
   into the game's `BepInEx\plugins\Zetori\`.
 - **The game can't be launched from here.** The compiler is the only safety net, so keep the
