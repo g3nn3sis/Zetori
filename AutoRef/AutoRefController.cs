@@ -1,0 +1,233 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using Zetori.AutoRef.Rules;
+using Zetori.AutoRef.Speech;
+using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.History;
+using Zetori.Hud.Overlays;
+using Zetori.Player;
+using Zetori.TagManager;
+
+namespace Zetori.AutoRef
+{
+    internal sealed class AutoRefController : ObjectComponent, IRefereeOutput
+    {
+        private const float PreviewInterval = 0.5f;
+        private const string FallbackName = "Player";
+        private const string TestLine = "This is AutoRef. Can everyone hear me?";
+        private const string NotInRoom = "Join a room to referee a match.";
+        private const string ZonesMissing = "Set the Tagger and Runner zones on this map.";
+        private const string TickLogKey = "autoref-tick";
+        private const string PreviewLogKey = "autoref-preview";
+        private const string OutputLogKey = "autoref-output";
+
+        private static readonly string[] PreparedCalls = { RefLines.RunnersRun, RefLines.TaggersTag, RefLines.Timecap };
+
+        private static AutoRefController? instance;
+        private static MapZones matchZones = new MapZones();
+        private static string matchRoom = string.Empty;
+        private static bool refereeing;
+        private static float nextPreview;
+
+        internal static Match? Current { get; private set; }
+
+        internal static TeamDetection Preview { get; private set; } = TeamDetector.Detect(Array.Empty<Contestant>(), 0f);
+
+        internal static TeamSide FirstRunner { get; set; } = TeamSide.A;
+
+        internal static bool IsRunning => Current != null && Current.Phase != MatchPhase.MatchOver && Current.Phase != MatchPhase.Stopped;
+
+        internal static string? Blocker
+        {
+            get
+            {
+                if (PlayerHistory.CurrentRoom.Length == 0) return NotInRoom;
+                if (!TagManagerControl.CanControl) return TagManagerControl.Status;
+                if (!ZoneStore.Current.Complete) return ZonesMissing;
+                return Preview.Ready ? null : Preview.Problem;
+            }
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            instance = this;
+        }
+
+        internal void Update()
+        {
+            float now = Time.unscaledTime;
+            if (now >= nextPreview)
+            {
+                nextPreview = now + PreviewInterval;
+                try { RefreshPreview(); }
+                catch (Exception e) { Log.ExceptionOnce(PreviewLogKey, e, "Detecting the AutoRef teams failed"); }
+            }
+            if (!refereeing) return;
+            try { TickMatch(now); }
+            catch (Exception e) { Log.ExceptionOnce(TickLogKey, e, "Running the AutoRef match failed"); }
+        }
+
+        internal static void StartMatch()
+        {
+            AutoRefController? output = instance;
+            if (output == null || IsRunning) return;
+            try
+            {
+                RefreshPreview();
+                if (Blocker != null) return;
+                Begin(output);
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e, "Starting the AutoRef match failed");
+                StopMatch();
+            }
+        }
+
+        internal static void StopMatch()
+        {
+            if (IsRunning) Current!.Stop();
+            Release();
+        }
+
+        internal static void PauseMatch()
+        {
+            if (IsRunning) Current!.Pause();
+        }
+
+        internal static void ResumeMatch()
+        {
+            if (!IsRunning) return;
+            try
+            {
+                Current!.Resume(Snapshot(Time.unscaledTime));
+                ReleaseIfOver();
+            }
+            catch (Exception e) { Log.Exception(e, "Resuming the AutoRef match failed"); }
+        }
+
+        internal static void TestVoice() => RefereeVoice.Say(TestLine);
+
+        private static void Begin(AutoRefController output)
+        {
+            TeamDetection teams = Preview;
+            var match = new Match(SettingsFromConfig(), teams, FirstRunner, output);
+            foreach (string call in PreparedCalls) RefereeVoice.Prepare(call);
+            matchZones = ZoneStore.Current;
+            matchRoom = PlayerHistory.CurrentRoom;
+            Scoreboard.SetNames(match.TeamName(TeamSide.A).ToUpperInvariant(), match.TeamName(TeamSide.B).ToUpperInvariant());
+            Scoreboard.SetScores(0, 0);
+            Current = match;
+            refereeing = true;
+            TagManagerControl.Referee = (tagged, tagger) => Current?.IsTagAllowed(PlayerKey.Of(tagged), PlayerKey.Of(tagger)) == true;
+            match.Start(Snapshot(Time.unscaledTime));
+            ReleaseIfOver();
+        }
+
+        private static MatchSettings SettingsFromConfig() => new MatchSettings
+        {
+            Timecap = CasterConfig.AutoRefTimecap.Value,
+            HeadStart = CasterConfig.AutoRefHeadStart.Value,
+            Grace = CasterConfig.AutoRefGrace.Value,
+            BestOf = CasterConfig.AutoRefBestOf.Value
+        };
+
+        private static void TickMatch(float now)
+        {
+            if (PlayerHistory.CurrentRoom != matchRoom)
+            {
+                StopMatch();
+                return;
+            }
+            Current?.Tick(Snapshot(now));
+            ReleaseIfOver();
+        }
+
+        private static void ReleaseIfOver()
+        {
+            if (!IsRunning) Release();
+        }
+
+        private static void Release()
+        {
+            if (!refereeing) return;
+            refereeing = false;
+            TagManagerControl.Referee = null;
+            Scoreboard.Release();
+        }
+
+        private static void RefreshPreview()
+        {
+            var contestants = new List<Contestant>();
+            foreach (var (rig, player) in RemotePlayers())
+            {
+                Color color = rig.playerColor;
+                contestants.Add(new Contestant(PlayerKey.Of(player), NameOf(player), new RefColor(color.r, color.g, color.b)));
+            }
+            Preview = TeamDetector.Detect(contestants, CasterConfig.AutoRefColorTolerance.Value);
+        }
+
+        private static FieldSnapshot Snapshot(float now)
+        {
+            var present = new Dictionary<string, PlayerSnapshot>(StringComparer.Ordinal);
+            foreach (var (rig, player) in RemotePlayers())
+            {
+                string key = PlayerKey.Of(player);
+                Vector3 position = rig.transform.position;
+                bool inTaggerZone = matchZones.InTaggerZone(position.x, position.y, position.z);
+                bool inRunnerZone = matchZones.InRunnerZone(position.x, position.y, position.z);
+                present[key] = new PlayerSnapshot(key, inTaggerZone, inRunnerZone, TagManagerControl.IsTagged(rig));
+            }
+            return new FieldSnapshot(now, TagManagerControl.CanControl, present);
+        }
+
+        private static IEnumerable<(VRRig Rig, NetPlayer Player)> RemotePlayers()
+        {
+            foreach (VRRig? rig in VRRigCache.ActiveRigs)
+            {
+                if (rig == null || rig.isOfflineVRRig) continue;
+                NetPlayer? player = rig.Creator;
+                if (player == null || player.IsLocal || !player.InRoom) continue;
+                yield return (rig, player);
+            }
+        }
+
+        private static string NameOf(NetPlayer player) => string.IsNullOrEmpty(player.NickName) ? FallbackName : player.NickName;
+
+        public void Say(string line) => Guard(() => RefereeVoice.Say(line), "Speaking an AutoRef call failed");
+
+        public void SetTagged(IReadOnlyCollection<string> keys) => Guard(() => TagManagerControl.SetTaggedExactly(PlayersFor(keys)), "Setting the tagged players for AutoRef failed");
+
+        public void ShowClock(float seconds) => Guard(() => Scoreboard.Drive(seconds), "Driving the scoreboard clock for AutoRef failed");
+
+        public void SetScore(int a, int b) => Guard(() => Scoreboard.SetScores(a, b), "Setting the AutoRef score failed");
+
+        private static List<NetPlayer> PlayersFor(IReadOnlyCollection<string> keys)
+        {
+            var players = new List<NetPlayer>();
+            IEnumerable<NetPlayer?>? all = NetworkSystem.Instance != null ? NetworkSystem.Instance.AllNetPlayers : null;
+            if (all == null) return players;
+            foreach (NetPlayer? player in all)
+                if (player != null && !player.IsLocal && keys.Contains(PlayerKey.Of(player))) players.Add(player);
+            return players;
+        }
+
+        private static void Guard(Action action, string context)
+        {
+            try { action(); }
+            catch (Exception e) { Log.ExceptionOnce(OutputLogKey, e, context); }
+        }
+
+        protected override void OnDestroy()
+        {
+            StopMatch();
+            if (instance == this) instance = null;
+            base.OnDestroy();
+        }
+    }
+}

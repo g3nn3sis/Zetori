@@ -20,11 +20,13 @@ namespace Zetori.AutoRef.Speech
         private const string PlaybackLogKey = "autoref-playback";
 
         private static readonly Queue<string> lines = new Queue<string>();
+        private static readonly Queue<string> preparing = new Queue<string>();
         private static bool busy;
 
         private readonly SpeechRenderer renderer = new SpeechRenderer();
         private readonly Dictionary<(string Text, int Rate), RenderedLine> cache = new Dictionary<(string Text, int Rate), RenderedLine>();
         private readonly Queue<(string Text, int Rate)> cacheOrder = new Queue<(string Text, int Rate)>();
+        private readonly Dictionary<(string Text, int Rate), Task<RenderedLine?>> prepared = new Dictionary<(string Text, int Rate), Task<RenderedLine?>>();
         private Task<RenderedLine?>? pendingRender;
         private (string Text, int Rate) pendingKey;
         private AudioClip? playingClip;
@@ -41,9 +43,21 @@ namespace Zetori.AutoRef.Speech
             lines.Enqueue(line);
         }
 
+        internal static void Prepare(string line)
+        {
+            if (!CasterConfig.AutoRefSpeech.Value || string.IsNullOrWhiteSpace(line)) return;
+            preparing.Enqueue(line);
+        }
+
         internal void Update()
         {
-            if (!CasterConfig.AutoRefSpeech.Value) lines.Clear();
+            if (!CasterConfig.AutoRefSpeech.Value)
+            {
+                lines.Clear();
+                preparing.Clear();
+            }
+            StartPreparing();
+            KeepPrepared();
             if (lineActive)
             {
                 if (Time.unscaledTime >= lineEndsAt) FinishLine();
@@ -68,7 +82,34 @@ namespace Zetori.AutoRef.Speech
                 return;
             }
             pendingKey = key;
+            if (prepared.TryGetValue(key, out Task<RenderedLine?> render))
+            {
+                prepared.Remove(key);
+                pendingRender = render;
+                return;
+            }
             pendingRender = renderer.Render(key.Text, key.Rate);
+        }
+
+        private void StartPreparing()
+        {
+            while (preparing.Count > 0)
+            {
+                var key = (Text: preparing.Dequeue(), Rate: CasterConfig.AutoRefVoiceRate.Value);
+                bool rendering = pendingRender != null && pendingKey.Equals(key);
+                if (cache.ContainsKey(key) || prepared.ContainsKey(key) || rendering) continue;
+                prepared[key] = renderer.Render(key.Text, key.Rate);
+            }
+        }
+
+        private void KeepPrepared()
+        {
+            if (prepared.Count == 0) return;
+            foreach (var entry in prepared.Where(pair => pair.Value.IsCompleted).ToList())
+            {
+                prepared.Remove(entry.Key);
+                if (entry.Value.Status == TaskStatus.RanToCompletion && entry.Value.Result is RenderedLine rendered) Remember(entry.Key, rendered);
+            }
         }
 
         private void FinishRender(Task<RenderedLine?> render)
@@ -215,6 +256,7 @@ namespace Zetori.AutoRef.Speech
         {
             FinishLine();
             lines.Clear();
+            preparing.Clear();
             base.OnDestroy();
         }
     }
