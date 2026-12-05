@@ -105,6 +105,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.FreecamRotationSensitivity);
             panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
             panel.Hint("Move your own player to where the freecam is.");
+            panel.Button("Be On Table", RigTeleport.ToTable, RigTeleport.Allowed && !VrCameraRig.HeadsetActive);
+            panel.Hint("Move your own player onto the table. Not in VR.");
         }
 
         private static bool CanTeleportToFreecam => CameraManager.ActiveMode == CameraMode.Freecam && FreecamCamera.Active && RigTeleport.Allowed;
