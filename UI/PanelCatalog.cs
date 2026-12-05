@@ -53,7 +53,7 @@ namespace Zetori.UI
             PanelId.Replay => "Record the match and play back saved replays.",
             PanelId.Capture => "Clip the last moments, record, and take 4K photos.",
             PanelId.Camera => "Camera mode, field of view, orbit distance and smoothing.",
-            PanelId.FreecamCamera => "Freecam speed and sensitivity, and Teleport Here.",
+            PanelId.FreecamCamera => "Freecam speed and sensitivity, Teleport Here and Be On Table.",
             PanelId.Web => "Fixed camera spots that turn to watch the best action.",
             PanelId.Wasd => "Fly your own player with WASD and the mouse.",
             PanelId.Nametag => "Names above players, with FPS and platform icons.",

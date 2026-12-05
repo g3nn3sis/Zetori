@@ -16,6 +16,9 @@ namespace Zetori.Player.Movement
         private const int MaxAttempts = 10;
         private const float LandingTolerance = 0.25f;
 
+        private static readonly Vector3 TableHead = new Vector3(-64.4189f, 2.679f, -63.378f);
+        private static readonly Quaternion TableFacing = Quaternion.Euler(0f, 47.9719f, 0.0003f);
+
         private static RigTeleport? instance;
 
         private Coroutine? settling;
@@ -34,6 +37,8 @@ namespace Zetori.Player.Movement
         {
             if (Allowed) instance!.Begin(position, facing);
         }
+
+        internal static void ToTable() => HeadTo(TableHead, TableFacing);
 
         private void Begin(Vector3 head, Quaternion facing)
         {
