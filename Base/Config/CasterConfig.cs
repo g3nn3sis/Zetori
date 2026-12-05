@@ -506,9 +506,11 @@ namespace Zetori.Base.Config
             {
                 HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(File.ReadAllText(file.ConfigFilePath));
                 string ignoredUpdate = IgnoredUpdate.Value;
+                string autoRefZones = AutoRefZones.Value;
                 file.Reload();
                 ResetUnstored(file, stored);
                 IgnoredUpdate.Value = ignoredUpdate;
+                AutoRefZones.Value = autoRefZones;
             }
             catch (Exception e) { Log.Exception(e, "Reloading the config failed"); }
         }

@@ -10,6 +10,7 @@ using Zetori.Base.Config;
 using Zetori.History;
 using Zetori.Hud.Overlays;
 using Zetori.Player;
+using Zetori.Replay;
 using Zetori.TagManager;
 
 namespace Zetori.AutoRef
@@ -19,7 +20,9 @@ namespace Zetori.AutoRef
         private const float PreviewInterval = 0.5f;
         private const string FallbackName = "Player";
         private const string TestLine = "This is AutoRef. Can everyone hear me?";
+        private const string InReplay = "Unavailable in replay.";
         private const string NotInRoom = "Join a room to referee a match.";
+        private const string NotInfection = "Only works in an infection tag room.";
         private const string ZonesMissing = "Set the Tagger and Runner zones on this map.";
         private const string TickLogKey = "autoref-tick";
         private const string PreviewLogKey = "autoref-preview";
@@ -45,8 +48,9 @@ namespace Zetori.AutoRef
         {
             get
             {
+                if (ReplaySession.IsReplaying) return InReplay;
                 if (PlayerHistory.CurrentRoom.Length == 0) return NotInRoom;
-                if (!TagManagerControl.CanControl) return TagManagerControl.Status;
+                if (!TagManagerControl.InInfectionRoom) return NotInfection;
                 if (!ZoneStore.Current.Complete) return ZonesMissing;
                 return Preview.Ready ? null : Preview.Problem;
             }

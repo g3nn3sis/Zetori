@@ -61,6 +61,8 @@ namespace Zetori.TagManager
 
         internal static NetPlayer? LocalPlayer => Network != null ? Network.LocalPlayer : null;
 
+        internal static bool InInfectionRoom => InRoom && TagManager != null;
+
         private static bool IsInfection
         {
             get
