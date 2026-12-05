@@ -1,0 +1,488 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Zetori.AutoRef.Rules
+{
+    internal sealed class Match
+    {
+        private const float PlaceRepeat = 8f;
+        private const float Settle = 2f;
+        private const float GraceRepeat = 60f;
+        private const float MasterRepeat = 30f;
+
+        private readonly MatchSettings settings;
+        private readonly TeamDetection teams;
+        private readonly TeamSide firstRunner;
+        private readonly IRefereeOutput output;
+        private readonly List<Contestant> roster;
+        private readonly Dictionary<string, TeamSide> sides;
+        private readonly HashSet<string> excused = new HashSet<string>();
+        private readonly HashSet<string> awaited = new HashSet<string>();
+        private readonly List<Contestant> lineup = new List<Contestant>();
+        private readonly List<string> outOfPlace = new List<string>();
+        private readonly Dictionary<TeamSide, float> halfTimes = new Dictionary<TeamSide, float>();
+        private readonly AnnouncementThrottle placeCalls = new AnnouncementThrottle();
+        private TeamSide roundFirstRunner;
+        private float now;
+        private float? settledSince;
+        private float phaseStartedAt;
+        private float graceDeadline;
+        private float nextGraceCall;
+        private float nextMasterCall;
+        private bool heldByReferee;
+
+        public Match(MatchSettings settings, TeamDetection teams, TeamSide firstRunner, IRefereeOutput output)
+        {
+            this.settings = settings;
+            this.teams = teams;
+            this.firstRunner = firstRunner;
+            this.output = output;
+            roster = teams.A.Concat(teams.B).ToList();
+            sides = new Dictionary<string, TeamSide>();
+            foreach (var player in teams.A)
+                sides[player.Key] = TeamSide.A;
+            foreach (var player in teams.B)
+                sides[player.Key] = TeamSide.B;
+            Running = firstRunner;
+            roundFirstRunner = firstRunner;
+            Round = 1;
+        }
+
+        public MatchPhase Phase { get; private set; } = MatchPhase.Stopped;
+
+        public int Round { get; private set; }
+
+        public int ScoreA { get; private set; }
+
+        public int ScoreB { get; private set; }
+
+        public TeamSide Running { get; private set; }
+
+        public float Clock { get; private set; }
+
+        public float GraceRemaining => IsWaitingOutGrace ? GraceLeft : 0f;
+
+        public IReadOnlyList<string> OutOfPlace => Phase == MatchPhase.Positioning ? outOfPlace : Array.Empty<string>();
+
+        public TeamSide? Winner { get; private set; }
+
+        private bool IsOver => Phase == MatchPhase.MatchOver || Phase == MatchPhase.Stopped;
+
+        private bool IsWaitingOutGrace => Phase == MatchPhase.Paused && !heldByReferee && awaited.Count > 0;
+
+        private float GraceLeft => Math.Max(0f, graceDeadline - now);
+
+        private float SpokenGraceLeft => (float)Math.Ceiling(GraceLeft);
+
+        private IEnumerable<Contestant> Runners => lineup.Where(Runs);
+
+        private IEnumerable<Contestant> Chasers => lineup.Where(player => !Runs(player));
+
+        public string TeamName(TeamSide side) => ColorNames.Of(side == TeamSide.A ? teams.ColorA : teams.ColorB);
+
+        public void Start(FieldSnapshot field)
+        {
+            now = field.Now;
+            Round = 1;
+            ScoreA = 0;
+            ScoreB = 0;
+            Winner = null;
+            Running = firstRunner;
+            roundFirstRunner = firstRunner;
+            halfTimes.Clear();
+            excused.Clear();
+            awaited.Clear();
+            heldByReferee = false;
+            output.SetScore(0, 0);
+            Restart(field);
+        }
+
+        public void Tick(FieldSnapshot field)
+        {
+            now = field.Now;
+            if (IsOver)
+                return;
+
+            if (!field.IsMaster)
+            {
+                WaitForMaster();
+                return;
+            }
+
+            switch (Phase)
+            {
+                case MatchPhase.NeedMaster:
+                    BeginHalf(field);
+                    break;
+                case MatchPhase.Paused:
+                    TickPaused(field);
+                    break;
+                default:
+                    TickHalf(field);
+                    break;
+            }
+        }
+
+        public void Pause()
+        {
+            if (IsOver)
+                return;
+
+            DiscardHalf();
+            Phase = MatchPhase.Paused;
+            heldByReferee = true;
+        }
+
+        public void Resume(FieldSnapshot field)
+        {
+            now = field.Now;
+            if (Phase != MatchPhase.Paused || !heldByReferee)
+                return;
+
+            heldByReferee = false;
+            Restart(field);
+        }
+
+        public void Stop()
+        {
+            Phase = MatchPhase.Stopped;
+            heldByReferee = false;
+        }
+
+        public bool IsTagAllowed(string taggedKey, string taggerKey)
+        {
+            if (Phase != MatchPhase.Live || !InLineup(taggedKey) || !InLineup(taggerKey))
+                return false;
+
+            return sides[taggedKey] == Running && sides[taggerKey] != Running;
+        }
+
+        private void Restart(FieldSnapshot field)
+        {
+            if (field.IsMaster)
+                BeginHalf(field);
+            else
+                EnterNeedMaster();
+        }
+
+        private void BeginHalf(FieldSnapshot field)
+        {
+            excused.RemoveWhere(field.Present.ContainsKey);
+            var missing = Missing(field);
+            if (missing.Count > 0)
+            {
+                PauseForDepartures(missing);
+                return;
+            }
+
+            awaited.Clear();
+            if (!HasPlayers(TeamSide.A) || !HasPlayers(TeamSide.B))
+            {
+                EndByForfeit();
+                return;
+            }
+
+            lineup.Clear();
+            lineup.AddRange(roster.Where(player => !excused.Contains(player.Key)));
+            DiscardHalf();
+            placeCalls.Clear();
+            output.SetTagged(Chasers.Select(player => player.Key).ToList());
+            output.Say(RefLines.Roles(TeamName(Running), TeamName(Other(Running))));
+            EnterPositioning(field);
+        }
+
+        private bool HasPlayers(TeamSide side) => roster.Any(player => sides[player.Key] == side && !excused.Contains(player.Key));
+
+        private void EndByForfeit()
+        {
+            if (HasPlayers(TeamSide.A))
+                Winner = TeamSide.A;
+            else if (HasPlayers(TeamSide.B))
+                Winner = TeamSide.B;
+
+            output.Say(Winner.HasValue ? RefLines.Forfeit(TeamName(Winner.Value)) : RefLines.NobodyLeft());
+            Phase = MatchPhase.MatchOver;
+        }
+
+        private void TickHalf(FieldSnapshot field)
+        {
+            var missing = Missing(field);
+            if (missing.Count > 0)
+            {
+                PauseForDepartures(missing);
+                return;
+            }
+
+            switch (Phase)
+            {
+                case MatchPhase.Positioning:
+                    UpdatePositioning(field);
+                    break;
+                case MatchPhase.HeadStart:
+                    TickHeadStart(field);
+                    break;
+                case MatchPhase.Live:
+                    TickLive(field);
+                    break;
+            }
+        }
+
+        private void EnterPositioning(FieldSnapshot field)
+        {
+            Phase = MatchPhase.Positioning;
+            settledSince = null;
+            UpdatePositioning(field);
+        }
+
+        private void UpdatePositioning(FieldSnapshot field)
+        {
+            outOfPlace.Clear();
+            foreach (var player in lineup.Where(player => !InPlace(player, field)))
+            {
+                outOfPlace.Add(player.Name);
+                CallToPlace(player);
+            }
+
+            if (outOfPlace.Count > 0)
+            {
+                settledSince = null;
+                return;
+            }
+
+            settledSince ??= now;
+            if (now - settledSince.Value >= Settle)
+                CallRunnersRun();
+        }
+
+        private bool InPlace(Contestant player, FieldSnapshot field)
+        {
+            var snapshot = field.Present[player.Key];
+            return Runs(player) ? snapshot.InRunnerZone : snapshot.InTaggerZone;
+        }
+
+        private void CallToPlace(Contestant player)
+        {
+            if (placeCalls.Ready(player.Key, now, PlaceRepeat))
+                output.Say(Runs(player) ? RefLines.GoToSlab(player.Name) : RefLines.GoToTable(player.Name));
+        }
+
+        private void CallRunnersRun()
+        {
+            output.Say(RefLines.RunnersRun);
+            Phase = MatchPhase.HeadStart;
+            phaseStartedAt = now;
+            ShowClock(-settings.HeadStart);
+        }
+
+        private void TickHeadStart(FieldSnapshot field)
+        {
+            var falseStarters = Chasers.Where(player => !field.Present[player.Key].InTaggerZone).ToList();
+            if (falseStarters.Count > 0)
+            {
+                foreach (var player in falseStarters)
+                    output.Say(RefLines.FalseStart(player.Name));
+                EnterPositioning(field);
+                return;
+            }
+
+            var elapsed = now - phaseStartedAt;
+            if (elapsed >= settings.HeadStart)
+                CallTaggersTag();
+            else
+                ShowClock(-(settings.HeadStart - elapsed));
+        }
+
+        private void CallTaggersTag()
+        {
+            output.Say(RefLines.TaggersTag);
+            Phase = MatchPhase.Live;
+            phaseStartedAt = now;
+            ShowClock(0f);
+        }
+
+        private void TickLive(FieldSnapshot field)
+        {
+            var elapsed = now - phaseStartedAt;
+            if (elapsed >= settings.Timecap)
+            {
+                output.Say(RefLines.Timecap);
+                EndHalf(settings.Timecap, field);
+            }
+            else if (Runners.All(player => field.Present[player.Key].Tagged))
+            {
+                EndHalf(elapsed, field);
+            }
+            else
+            {
+                ShowClock(elapsed);
+            }
+        }
+
+        private void EndHalf(float seconds, FieldSnapshot field)
+        {
+            ShowClock(seconds);
+            output.Say(RefLines.RanFor(TeamName(Running), seconds));
+            halfTimes[Running] = seconds;
+            if (halfTimes.Count < 2)
+            {
+                Running = Other(Running);
+                BeginHalf(field);
+                return;
+            }
+
+            JudgeRound(field);
+        }
+
+        private void JudgeRound(FieldSnapshot field)
+        {
+            var outcome = RoundJudge.Judge(halfTimes[TeamSide.A], halfTimes[TeamSide.B]);
+            halfTimes.Clear();
+            if (outcome == RoundOutcome.Replay)
+            {
+                output.Say(RefLines.Replay(Round));
+                Running = roundFirstRunner;
+                BeginHalf(field);
+                return;
+            }
+
+            AwardRound(outcome == RoundOutcome.AWins ? TeamSide.A : TeamSide.B, field);
+        }
+
+        private void AwardRound(TeamSide winner, FieldSnapshot field)
+        {
+            if (winner == TeamSide.A)
+                ScoreA++;
+            else
+                ScoreB++;
+            output.SetScore(ScoreA, ScoreB);
+            output.Say(RefLines.RoundWinner(TeamName(winner), Round));
+
+            if (ScoreOf(winner) >= settings.BestOf / 2 + 1)
+            {
+                Winner = winner;
+                output.Say(RefLines.MatchWinner(TeamName(winner)));
+                Phase = MatchPhase.MatchOver;
+                return;
+            }
+
+            Round++;
+            roundFirstRunner = Other(roundFirstRunner);
+            Running = roundFirstRunner;
+            BeginHalf(field);
+        }
+
+        private int ScoreOf(TeamSide side) => side == TeamSide.A ? ScoreA : ScoreB;
+
+        private void PauseForDepartures(IReadOnlyList<Contestant> missing)
+        {
+            DiscardHalf();
+            Phase = MatchPhase.Paused;
+            heldByReferee = false;
+            WaitFor(missing);
+        }
+
+        private void TickPaused(FieldSnapshot field)
+        {
+            if (heldByReferee)
+                return;
+
+            var missing = Missing(field);
+            if (missing.Count == 0)
+            {
+                BeginHalf(field);
+                return;
+            }
+
+            WaitFor(missing);
+            if (now >= graceDeadline)
+                ContinueShortHanded(missing, field);
+            else
+                AnnounceGraceLeft();
+        }
+
+        private void WaitFor(IReadOnlyList<Contestant> missing)
+        {
+            if (awaited.Count == 0)
+                graceDeadline = now + settings.Grace;
+
+            var newlyGone = missing.Where(player => !awaited.Contains(player.Key)).ToList();
+            foreach (var player in newlyGone)
+            {
+                awaited.Add(player.Key);
+                output.Say(RefLines.Left(player.Name, SpokenGraceLeft));
+            }
+
+            if (newlyGone.Count > 0)
+                nextGraceCall = GraceCallBelow(GraceLeft);
+        }
+
+        private void AnnounceGraceLeft()
+        {
+            if (nextGraceCall <= 0f || GraceLeft > nextGraceCall)
+                return;
+
+            output.Say(RefLines.GraceLeft(SpokenGraceLeft));
+            nextGraceCall = GraceCallBelow(GraceLeft);
+        }
+
+        private static float GraceCallBelow(float remaining) => ((float)Math.Ceiling(remaining / GraceRepeat) - 1f) * GraceRepeat;
+
+        private void ContinueShortHanded(IReadOnlyList<Contestant> missing, FieldSnapshot field)
+        {
+            excused.UnionWith(missing.Select(player => player.Key));
+            awaited.Clear();
+            output.Say(RefLines.ShortHanded());
+            BeginHalf(field);
+        }
+
+        private void WaitForMaster()
+        {
+            if (Phase != MatchPhase.NeedMaster)
+                EnterNeedMaster();
+            else if (now >= nextMasterCall)
+                CallForMaster();
+        }
+
+        private void EnterNeedMaster()
+        {
+            DiscardHalf();
+            Phase = MatchPhase.NeedMaster;
+            heldByReferee = false;
+            CallForMaster();
+        }
+
+        private void CallForMaster()
+        {
+            output.Say(RefLines.RejoinForMaster());
+            nextMasterCall = now + MasterRepeat;
+        }
+
+        private void DiscardHalf()
+        {
+            settledSince = null;
+            Clock = 0f;
+        }
+
+        private List<Contestant> Missing(FieldSnapshot field)
+        {
+            return roster.Where(player => !excused.Contains(player.Key) && !field.Present.ContainsKey(player.Key)).ToList();
+        }
+
+        private bool InLineup(string key) => lineup.Any(player => player.Key == key);
+
+        private bool Runs(Contestant player) => sides[player.Key] == Running;
+
+        private void ShowClock(float seconds)
+        {
+            Clock = seconds;
+            output.ShowClock(seconds);
+        }
+
+        private static TeamSide Other(TeamSide side) => side == TeamSide.A ? TeamSide.B : TeamSide.A;
+    }
+}

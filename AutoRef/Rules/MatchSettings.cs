@@ -1,0 +1,17 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+namespace Zetori.AutoRef.Rules
+{
+    internal sealed class MatchSettings
+    {
+        public float Timecap { get; set; } = 180f;
+
+        public float HeadStart { get; set; } = 10f;
+
+        public float Grace { get; set; } = 300f;
+
+        public int BestOf { get; set; } = 3;
+    }
+}
