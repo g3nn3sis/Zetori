@@ -13,7 +13,7 @@ namespace Zetori.UI
             new PanelGroup("Room", PanelId.Main, PanelId.Replay, PanelId.Capture),
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Wasd),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
-            new PanelGroup("Match & World", PanelId.TagManager, PanelId.Time, PanelId.MapLoader),
+            new PanelGroup("Match & World", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.Time, PanelId.MapLoader),
             new PanelGroup("Setup", PanelId.Player, PanelId.PlayerSettings, PanelId.Keybinds, PanelId.Theme, PanelId.Presets)
         };
 
@@ -44,6 +44,8 @@ namespace Zetori.UI
             PanelId.Capture => "Capture",
             PanelId.Stats => "Session Stats",
             PanelId.CheatAlerts => "Cheat Alerts",
+            PanelId.AutoRef => "AutoRef",
+            PanelId.AutoRefMatch => "AutoRef Match",
             _ => id.ToString()
         };
 
@@ -64,6 +66,8 @@ namespace Zetori.UI
             PanelId.MiniMap => "Top-down map in a corner of the screen.",
             PanelId.CheatAlerts => "Warns you when a player shows signs of cheating.",
             PanelId.TagManager => "Run the tag game yourself in a private room you are master of.",
+            PanelId.AutoRef => "Referee a scrim by voice: teams, positions, timing and score.",
+            PanelId.AutoRefMatch => "Teams, zones, rules and the live match for AutoRef.",
             PanelId.Time => "Time of day, rain, Stick Time and time presets.",
             PanelId.MapLoader => "Load any map.",
             PanelId.Player => "Your name, colour and microphone mode.",
@@ -92,6 +96,8 @@ namespace Zetori.UI
             PanelId.Time => IconGlyph.Clock,
             PanelId.MapLoader => IconGlyph.Mountains,
             PanelId.TagManager => IconGlyph.Flag,
+            PanelId.AutoRef => IconGlyph.Whistle,
+            PanelId.AutoRefMatch => IconGlyph.Stopwatch,
             PanelId.Player => IconGlyph.Person,
             PanelId.PlayerSettings => IconGlyph.Gear,
             PanelId.Theme => IconGlyph.Sliders,
@@ -105,11 +111,13 @@ namespace Zetori.UI
 
         internal static bool IsWide(PanelId id) => id switch
         {
+            PanelId.AutoRefMatch => true,
             _ => false
         };
 
         internal static bool OpensHidden(PanelId id) => id switch
         {
+            PanelId.AutoRefMatch => true,
             _ => false
         };
 

@@ -28,6 +28,8 @@ namespace Zetori.UI
         TagManager,
         Capture,
         CheatAlerts,
+        AutoRef,
+        AutoRefMatch,
         Count,
         Stats
     }

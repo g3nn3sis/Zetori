@@ -60,6 +60,12 @@ namespace Zetori.UI
                 CasterConfig.TagManagerEnabled, CasterConfig.TagManagerLocalFirst, CasterConfig.TagManagerLocalAndRandom,
                 CasterConfig.TagManagerRefereeOnly, CasterConfig.TagManagerPlayerTags
             },
+            PanelId.AutoRefMatch => new ConfigEntryBase[]
+            {
+                CasterConfig.AutoRefTimecap, CasterConfig.AutoRefHeadStart, CasterConfig.AutoRefGrace, CasterConfig.AutoRefBestOf,
+                CasterConfig.AutoRefColorTolerance, CasterConfig.AutoRefTaggerRadius, CasterConfig.AutoRefRunnerRadius,
+                CasterConfig.AutoRefSpeech, CasterConfig.AutoRefVoiceRate, CasterConfig.AutoRefVolume
+            },
             PanelId.Time => new ConfigEntryBase[] { CasterConfig.StickTime },
             PanelId.Player => new ConfigEntryBase[]
             {

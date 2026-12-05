@@ -33,6 +33,8 @@ namespace Zetori.UI.Icons
         Chart,
         Crown,
         Shield,
-        Bell
+        Bell,
+        Whistle,
+        Stopwatch
     }
 }

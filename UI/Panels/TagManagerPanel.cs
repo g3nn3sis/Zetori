@@ -19,11 +19,12 @@ namespace Zetori.UI.Panels
         internal void Draw(IPanelSurface panel)
         {
             panel.Label(TagManagerControl.Status);
-            bool master = TagManagerControl.CanControl;
+            bool refereed = TagManagerControl.Referee != null;
+            bool available = TagManagerControl.CanControl && !refereed;
             bool controlling = CasterConfig.TagManagerEnabled.Value;
-            CasterConfig.TagManagerEnabled.Value = panel.Toggle("Take Control", controlling, interactable: master || controlling);
+            CasterConfig.TagManagerEnabled.Value = panel.Toggle("Take Control", controlling, interactable: available || (controlling && !refereed));
             panel.Hint(CasterConfig.TagManagerEnabled);
-            if (controlling) DrawControls(panel, master);
+            if (controlling) DrawControls(panel, available);
         }
 
         private void DrawControls(IPanelSurface panel, bool master)

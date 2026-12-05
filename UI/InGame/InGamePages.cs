@@ -209,7 +209,7 @@ namespace Zetori.UI.InGame
             {
                 int first = list.Count;
                 foreach (PanelId id in group.Panels)
-                    if (!Array.Exists(FeaturedPanels, featured => featured == id)) list.Add(new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), content.Described(id)));
+                    if (!PanelCatalog.OpensHidden(id) && !Array.Exists(FeaturedPanels, featured => featured == id)) list.Add(new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), SectionContent(content, id)));
                 groups.Add(new HomeGroup(group.Title, first, list.Count));
             }
             list.Add(new Section(NotificationsTitle, IconGlyph.Bell, PanelContent.WithTip(NotificationsTip, NotificationsPanel.Draw)));
@@ -218,6 +218,15 @@ namespace Zetori.UI.InGame
             groups[groups.Count - 1] = new HomeGroup(last.Title, last.First, list.Count);
             return list.ToArray();
         }
+
+        private static Action<IPanelSurface> SectionContent(PanelContent content, PanelId id) =>
+            id == PanelId.AutoRef ? WithOpened(content.Described(id), PanelId.AutoRefMatch, content.For(PanelId.AutoRefMatch)) : content.Described(id);
+
+        private static Action<IPanelSurface> WithOpened(Action<IPanelSurface> draw, PanelId opened, Action<IPanelSurface> drawOpened) => panel =>
+        {
+            draw(panel);
+            if (PanelVisibility.IsShown(opened)) drawOpened(panel);
+        };
 
         private static Section Featured(PanelContent content, PanelId id, Func<string> describe) =>
             new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), content.Described(id), describe);
