@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Globalization;
 using Xunit;
 using Zetori.AutoRef.Rules;
 
@@ -11,74 +10,66 @@ namespace Zetori.Tests
     public sealed class ZoneTests
     {
         [Fact]
-        public void ContainsRespectsRadiusAndHeight()
+        public void SquareSpansTheOtherTwoCornersOfItsDiagonal()
         {
-            var zone = new ZoneShape(10f, 5f, 20f, 2f);
-            Assert.True(zone.Contains(11f, 5.5f, 20f));
-            Assert.False(zone.Contains(13f, 5f, 20f));
-            Assert.False(zone.Contains(10f, 8f, 20f));
+            var square = SquareZone.FromDiagonal((-1f, 0f, 0f), (1f, 2f, 0f));
+            Assert.True(square.Contains(0f, 1f, 0.9f));
+            Assert.True(square.Contains(0f, 1f, -0.9f));
+            Assert.False(square.Contains(0.8f, 1f, 0.8f));
+            Assert.False(square.Contains(0f, 1f, 1.1f));
         }
 
         [Fact]
-        public void WithRadiusKeepsTheCentre()
+        public void SquareKeepsTheHeightsOfItsCorners()
         {
-            var zone = new ZoneShape(10f, 5f, 20f, 2f).WithRadius(4f);
-            Assert.Equal(10f, zone.X);
-            Assert.Equal(5f, zone.Y);
-            Assert.Equal(20f, zone.Z);
-            Assert.Equal(4f, zone.Radius);
-            Assert.True(zone.Contains(13f, 5f, 20f));
+            var square = SquareZone.FromDiagonal((-1f, 2f, -1f), (1f, 0f, 1f));
+            Assert.True(square.Contains(0f, 0f, 0f));
+            Assert.True(square.Contains(0f, 2f, 0f));
+            Assert.False(square.Contains(0f, -0.1f, 0f));
+            Assert.False(square.Contains(0f, 2.1f, 0f));
         }
 
         [Fact]
-        public void TableIsNotSlab()
+        public void CornersGoAroundTheSquareFromItsDiagonal()
         {
-            var zones = new MapZones
-            {
-                Tagger = new ZoneShape(0f, 0f, 0f, 1f),
-                Runner = new ZoneShape(0f, 0f, 0f, 5f)
-            };
-            Assert.True(zones.InTaggerZone(0.5f, 0f, 0f));
-            Assert.False(zones.InRunnerZone(0.5f, 0f, 0f));
-            Assert.True(zones.InRunnerZone(3f, 0f, 0f));
+            var square = SquareZone.FromDiagonal((-1f, 0f, 0f), (1f, 2f, 0f));
+            Assert.Equal(new[] { (1f, 0f), (0f, 1f), (-1f, 0f), (0f, -1f) }, square.Corners);
         }
 
         [Fact]
-        public void RoundTripsUnderGermanCulture()
+        public void MarginReachesTheSameDistanceBeyondEverySide()
         {
-            var original = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-            try
-            {
-                var maps = new Dictionary<string, MapZones>
-                {
-                    ["forestWithCity"] = new MapZones { Tagger = new ZoneShape(1.5f, 2.5f, 3.5f, 1.5f), Runner = new ZoneShape(4.25f, 5f, 6f, 1.5f) },
-                    ["canyon"] = new MapZones { Tagger = new ZoneShape(-1.5f, 0f, 2f, 1.5f) }
-                };
-
-                var read = ZoneFormat.Read(ZoneFormat.Write(maps));
-
-                Assert.Equal(2, read.Count);
-                Assert.True(read["forestWithCity"].Complete);
-                Assert.False(read["canyon"].Complete);
-                Assert.Equal(1.5f, read["forestWithCity"].Tagger!.Value.Radius);
-                Assert.Equal(4.25f, read["forestWithCity"].Runner!.Value.X);
-                Assert.Equal(-1.5f, read["canyon"].Tagger!.Value.X);
-                Assert.Null(read["canyon"].Runner);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = original;
-            }
+            var square = SquareZone.FromDiagonal((-1f, 0f, -1f), (1f, 2f, 1f));
+            var expanded = square.Expanded(0.5f);
+            Assert.True(expanded.Contains(1.49f, 1f, 0f));
+            Assert.True(expanded.Contains(0f, 1f, -1.49f));
+            Assert.False(expanded.Contains(1.51f, 1f, 0f));
+            Assert.False(expanded.Contains(0f, 2.1f, 0f));
+            Assert.False(expanded.Contains(0f, -0.1f, 0f));
         }
 
         [Fact]
-        public void MalformedTextReadsEmpty()
+        public void TableIsNotConcrete()
         {
-            Assert.Empty(ZoneFormat.Read("garbage;;1,2"));
-            Assert.Empty(ZoneFormat.Read(string.Empty));
-            Assert.Empty(ZoneFormat.Read("m|tagger|a|b|c|d"));
-            Assert.Empty(ZoneFormat.Read("m|other|1|2|3|4"));
+            var table = (-63.64f, 3f, -63.445f);
+            var concrete = (-60f, 3f, -62f);
+            Assert.True(ForestZones.InTaggerZone(table, table, table));
+            Assert.False(ForestZones.InRunnerZone(table));
+            Assert.True(ForestZones.InRunnerZone(concrete));
+            Assert.False(ForestZones.InTaggerZone(concrete, concrete, concrete));
+            Assert.False(ForestZones.InRunnerZone((-50f, 3f, -62f)));
+        }
+
+        [Fact]
+        public void TaggerBesideTheTableNeedsAHandOnIt()
+        {
+            var table = (-63.64f, 3f, -63.445f);
+            var beside = (-62.4f, 3f, -62.6f);
+            var farAway = (-60f, 3f, -62f);
+            Assert.False(ForestZones.InTaggerZone(beside, beside, beside));
+            Assert.True(ForestZones.InTaggerZone(beside, table, beside));
+            Assert.True(ForestZones.InTaggerZone(beside, beside, table));
+            Assert.False(ForestZones.InTaggerZone(farAway, table, table));
         }
     }
 }

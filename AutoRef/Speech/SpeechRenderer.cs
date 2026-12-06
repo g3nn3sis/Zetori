@@ -70,6 +70,7 @@ namespace Zetori.AutoRef.Speech
         {
             if (!WavPcm.TryDecode(wav, out float[] samples, out int sampleRate, out int channels)) throw new InvalidDataException("The Windows voice did not produce a 16-bit PCM WAV.");
             if (samples.Length < channels) throw new InvalidDataException("The Windows voice produced no audio.");
+            VoiceLoudness.Boost(samples);
             return new RenderedLine(samples, sampleRate, channels);
         }
 

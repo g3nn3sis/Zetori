@@ -24,17 +24,16 @@ namespace Zetori.AutoRef
         private const string InReplay = "Unavailable in replay.";
         private const string NotInRoom = "Join a room to referee a match.";
         private const string NotInfection = "Only works in an infection tag room.";
-        private const string ZonesMissing = "Set the Tagger and Runner zones on this map.";
+        private const string NotInForest = "AutoRef only works in Forest.";
         private const string TickLogKey = "autoref-tick";
         private const string PreviewLogKey = "autoref-preview";
         private const string OutputLogKey = "autoref-output";
 
         private static AutoRefController? instance;
-        private static MapZones matchZones = new MapZones();
         private static string matchRoom = string.Empty;
         private static string lastRoom = string.Empty;
         private static bool refereeing;
-        private static (bool Speech, int Rate) preparedVoice;
+        private static int preparedRate;
         private static float nextPreview;
 
         internal static bool Enabled { get; private set; }
@@ -47,6 +46,15 @@ namespace Zetori.AutoRef
 
         internal static bool IsRunning => Current != null && Current.Phase != MatchPhase.MatchOver && Current.Phase != MatchPhase.Stopped;
 
+        internal static bool InForest
+        {
+            get
+            {
+                ZoneManagement? zones = ZoneManagement.instance;
+                return zones != null && zones.activeZones != null && zones.activeZones.Contains(GTZone.forest);
+            }
+        }
+
         internal static string? Blocker
         {
             get
@@ -55,7 +63,7 @@ namespace Zetori.AutoRef
                 if (ReplaySession.IsReplaying) return InReplay;
                 if (PlayerHistory.CurrentRoom.Length == 0) return NotInRoom;
                 if (!TagManagerControl.InInfectionRoom) return NotInfection;
-                if (!ZoneStore.Current.Complete) return ZonesMissing;
+                if (!InForest) return NotInForest;
                 return Preview.Ready ? null : Preview.Problem;
             }
         }
@@ -115,6 +123,16 @@ namespace Zetori.AutoRef
             Release();
         }
 
+        internal static void NewScrim()
+        {
+            StopMatch();
+            Current = null;
+            FirstRunner = TeamSide.A;
+            nextPreview = 0f;
+            Preview = TeamDetector.Detect(Array.Empty<Contestant>(), 0f);
+            Scoreboard.Clear();
+        }
+
         internal static void PauseMatch()
         {
             if (IsRunning) Current!.Pause();
@@ -138,7 +156,7 @@ namespace Zetori.AutoRef
             TeamDetection teams = Preview;
             var match = new Match(SettingsFromConfig(), teams, FirstRunner, output);
             PrepareLines(match);
-            matchZones = ZoneStore.Current;
+            RefereeVoice.HoldMicrophone(true);
             matchRoom = PlayerHistory.CurrentRoom;
             Scoreboard.SetNames(match.TeamName(TeamSide.A).ToUpperInvariant(), match.TeamName(TeamSide.B).ToUpperInvariant());
             Scoreboard.SetScores(0, 0);
@@ -149,17 +167,15 @@ namespace Zetori.AutoRef
             ReleaseIfOver();
         }
 
-        private static (bool Speech, int Rate) CurrentVoice => (CasterConfig.AutoRefSpeech.Value, CasterConfig.AutoRefVoiceRate.Value);
-
         private static void PrepareLines(Match match)
         {
-            preparedVoice = CurrentVoice;
+            preparedRate = CasterConfig.AutoRefVoiceRate.Value;
             foreach (string line in match.LinesToPrepare) RefereeVoice.Prepare(line);
         }
 
         private static void PrepareForVoiceChanges()
         {
-            if (Current != null && CurrentVoice != preparedVoice) PrepareLines(Current);
+            if (Current != null && CasterConfig.AutoRefVoiceRate.Value != preparedRate) PrepareLines(Current);
         }
 
         private static MatchSettings SettingsFromConfig() => new MatchSettings
@@ -167,7 +183,7 @@ namespace Zetori.AutoRef
             Timecap = CasterConfig.AutoRefTimecap.Value,
             HeadStart = CasterConfig.AutoRefHeadStart.Value,
             Grace = CasterConfig.AutoRefGrace.Value,
-            BestOf = CasterConfig.AutoRefBestOf.Value
+            FirstTo = CasterConfig.AutoRefFirstTo.Value
         };
 
         private static void WatchRoom()
@@ -201,6 +217,7 @@ namespace Zetori.AutoRef
             TagManagerControl.Referee = null;
             Scoreboard.Release();
             RefereeVoice.Unpin();
+            RefereeVoice.HoldMicrophone(false);
         }
 
         private static void RefreshPreview()
@@ -220,13 +237,18 @@ namespace Zetori.AutoRef
             foreach (var (rig, player) in RemotePlayers())
             {
                 string key = PlayerKey.Of(player);
-                Vector3 position = rig.transform.position;
-                bool inTaggerZone = matchZones.InTaggerZone(position.x, position.y, position.z);
-                bool inRunnerZone = matchZones.InRunnerZone(position.x, position.y, position.z);
-                present[key] = new PlayerSnapshot(key, inTaggerZone, inRunnerZone, TagManagerControl.IsTagged(rig));
+                var body = Point(rig.transform.position);
+                bool inTaggerZone = ForestZones.InTaggerZone(body, HandPoint(rig.leftHand, body), HandPoint(rig.rightHand, body));
+                bool inRunnerZone = ForestZones.InRunnerZone(body);
+                present[key] = new PlayerSnapshot(key, inTaggerZone, inRunnerZone, TagManagerControl.IsTagged(rig), NameOf(player));
             }
             return new FieldSnapshot(now, TagManagerControl.CanControl, RefereeVoice.Speaking, present);
         }
+
+        private static (float X, float Y, float Z) Point(Vector3 position) => (position.x, position.y, position.z);
+
+        private static (float X, float Y, float Z) HandPoint(VRMap? hand, (float X, float Y, float Z) body) =>
+            hand != null && hand.rigTarget != null ? Point(hand.rigTarget.position) : body;
 
         private static IEnumerable<(VRRig Rig, NetPlayer Player)> RemotePlayers()
         {
@@ -247,9 +269,21 @@ namespace Zetori.AutoRef
 
         public void Call(string line) => Guard(() => RefereeVoice.Call(line), "Speaking an urgent AutoRef call failed");
 
+        public void Cue(string line) => Guard(() => RefereeVoice.Cue(line), "Speaking a timed AutoRef call failed");
+
         public void Withdraw(string line) => Guard(() => RefereeVoice.Withdraw(line), "Withdrawing an AutoRef positioning call failed");
 
         public void SetTagged(IReadOnlyCollection<string> keys) => Guard(() => TagManagerControl.SetTaggedExactly(PlayersFor(keys)), "Setting the tagged players for AutoRef failed");
+
+        public void Tag(string key) => Guard(() =>
+        {
+            foreach (NetPlayer player in PlayersFor(new[] { key })) TagManagerControl.Tag(player);
+        }, "Tagging a late joiner for AutoRef failed");
+
+        public void Freeze(string key) => Guard(() =>
+        {
+            foreach (NetPlayer player in PlayersFor(new[] { key })) TagManagerControl.Freeze(player);
+        }, "Freezing a late joiner for AutoRef failed");
 
         public void ShowClock(float seconds) => Guard(() => Scoreboard.Drive(seconds), "Driving the scoreboard clock for AutoRef failed");
 

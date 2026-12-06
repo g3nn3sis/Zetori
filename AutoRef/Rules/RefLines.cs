@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System;
-using System.Globalization;
 
 namespace Zetori.AutoRef.Rules
 {
@@ -14,23 +13,30 @@ namespace Zetori.AutoRef.Rules
         public const string Timecap = "Timecap";
 
         private const int SecondsPerMinute = 60;
-        private const int TenthsPerSecond = 10;
-        private const int TenthsPerMinute = SecondsPerMinute * TenthsPerSecond;
-        private const string TenthsFormat = "0.#";
+
+        public static string CountDown(int number) => number.ToString();
 
         public static string Roles(string runners, string taggers) => $"{runners} team runs, {taggers} team tags";
 
         public static string GoToTable(string name) => $"{name}, go to the table";
 
-        public static string GoToSlab(string name) => $"{name}, go to the slab";
+        public static string GoToConcrete(string name) => $"{name}, go to the concrete";
+
+        public static string JoinedLate(string name) => $"{name}, the match has already started, please leave";
 
         public static string FalseStart(string name) => $"False start, {name}";
 
-        public static string RanFor(string team, float seconds) => $"{team} team ran for {HalfTime(seconds)}";
+        public static string RanFor(string team, float seconds) => $"{team} team ran for {Duration(seconds)}";
 
         public static string Replay(int round) => $"Times within two seconds, round {round} is replayed";
 
         public static string RoundWinner(string team, int round) => $"{team} team wins round {round}";
+
+        public static string Score(string leader, int leaderScore, string trailer, int trailerScore) => $"{leaderScore} to {leader}, {trailerScore} to {trailer}";
+
+        public static string Winning(string team) => $"{team} is winning";
+
+        public static string Tied() => "The match is tied";
 
         public static string MatchWinner(string team) => $"{team} team wins the match";
 
@@ -55,26 +61,6 @@ namespace Zetori.AutoRef.Rules
                 return Count(remainder, "second");
 
             return remainder == 0 ? Count(minutes, "minute") : $"{Count(minutes, "minute")} {Count(remainder, "second")}";
-        }
-
-        private static string HalfTime(float seconds)
-        {
-            var tenths = Math.Max(0, (int)Math.Round(seconds * (double)TenthsPerSecond, MidpointRounding.AwayFromZero));
-            var minutes = tenths / TenthsPerMinute;
-            var remainder = tenths % TenthsPerMinute;
-            if (minutes == 0)
-                return Tenths(remainder);
-
-            return remainder == 0 ? Count(minutes, "minute") : $"{Count(minutes, "minute")} {Tenths(remainder)}";
-        }
-
-        private static string Tenths(int tenths)
-        {
-            if (tenths == TenthsPerSecond)
-                return Count(1, "second");
-
-            var seconds = ((double)tenths / TenthsPerSecond).ToString(TenthsFormat, CultureInfo.InvariantCulture);
-            return $"{seconds} seconds";
         }
 
         private static string Count(int amount, string unit) => amount == 1 ? $"1 {unit}" : $"{amount} {unit}s";

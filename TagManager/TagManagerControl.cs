@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Reflection;
+using HarmonyLib;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Replay;
@@ -170,6 +172,20 @@ namespace Zetori.TagManager
                 if (manager.isCurrentlyTag) SetIt(manager, target);
                 else Infect(manager, target);
             });
+        }
+
+        internal static void Freeze(NetPlayer target)
+        {
+            if (!target.InRoom || !Network!.SessionIsPrivate) return;
+            Apply(_ => SendTagFreeze(target));
+        }
+
+        private static void SendTagFreeze(NetPlayer target)
+        {
+            Type room = AccessTools.TypeByName("RoomSystem");
+            Type effects = AccessTools.Inner(room, "StatusEffects");
+            MethodInfo send = AccessTools.Method(room, "SendStatusEffectToPlayer", new[] { effects, typeof(NetPlayer) });
+            send.Invoke(null, new[] { Enum.Parse(effects, "TaggedTime"), target });
         }
 
         internal static void Untag(NetPlayer target) => Apply(manager =>

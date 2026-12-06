@@ -16,6 +16,9 @@
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
 		<Compile Include="..\..\AutoRef\Speech\WavPcm.cs" />
 		<Compile Include="..\..\AutoRef\Speech\SpeechScript.cs" />
+		<Compile Include="..\..\AutoRef\Speech\VoiceLoudness.cs" />
+		<Compile Include="..\..\AutoRef\Speech\VoicePadding.cs" />
+		<Compile Include="..\\..\\AutoRef\\Speech\\VoiceResampler.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelLayout.cs" />
 	</ItemGroup>

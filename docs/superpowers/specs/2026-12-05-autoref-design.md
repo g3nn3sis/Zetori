@@ -10,7 +10,7 @@ the same lobby, so the referee client is never on a team.
 
 ## Goals
 
-- Detect two teams from player colour, at least two players each, and lock the rosters when the
+- Detect two teams from player colour, at least two players each (or one each in a 1v1), and lock the rosters when the
   match starts.
 - Run each round as two halves: one team runs, the other tags, then they swap.
 - Hold everyone in place until both teams stand in their zones; tell anyone out of place where to go.
@@ -56,9 +56,11 @@ the same lobby, so the referee client is never on a team.
 ### Speech
 
 - **Chosen: Windows voice through the referee's microphone.** Each line is rendered to audio by the
-  Windows built-in voice (System.Speech via a child process, so no assembly reference is added to
+  Windows built-in voice (Windows.Media.SpeechSynthesis, male English voice preferred, via a child process, so no assembly reference is added to
   the plugin), loaded as an `AudioClip`, and sent through `GorillaTagger.Instance.myRecorder`
-  (Photon Voice) in place of the microphone while it plays, then the microphone is restored.
+  (Photon Voice) in place of the microphone. One voice stream stays open for the whole match, sending
+  silence between calls, because rebuilding it for every call lost players their sound; the
+  microphone is restored when the match ends.
   Everyone hears it from the referee's gorilla; no install for anyone. Switching the recorder's
   source can only be confirmed in game, so if it fails AutoRef logs once, plays the line locally,
   and keeps the live microphone.
@@ -101,7 +103,8 @@ the same lobby, so the referee client is never on a team.
 ### Teams
 
 - Players are grouped by `VRRig.playerColor`: colours within a tolerance belong to the same team.
-- The match can start only with exactly two colour groups of at least two players each. Players
+- The match can start only with exactly two colour groups of at least two players each, or, for a 1v1,
+  exactly two players in different colours. Players
   whose colour matches neither group are listed as unassigned and ignored.
 - The panel shows the two detected teams with their colour and players before the match starts.
   Team names default to the colour name (white, blue, ...) and fill the existing
@@ -111,21 +114,19 @@ the same lobby, so the referee client is never on a team.
 
 ### Zones
 
-- Two zones: the Tagger Zone (on the table under the gazebo) and the Runner Zone (the concrete slab
-  holding the table and gazebo). They are set by the referee with "Set Tagger Zone Here" and
-  "Set Runner Zone Here", which store the referee's current position and a radius, in config.
-- *(Builder's call.)* Zones are saved per map in a single config entry keyed by map, so scrims on
-  another map never need a renamed key.
-- A player is "in" a zone when their rig is within the zone's radius (horizontal) and height band.
-  Being in the Tagger Zone does not count as being in the Runner Zone even though the table sits on
-  the slab.
-- The match cannot start until both zones are set.
+- Two zones, built in for Forest only: the Tagger Zone (the table under the gazebo) and the Runner
+  Zone (the Concrete holding the table and gazebo). Each is a square defined by two diagonal
+  corners and bounded by their heights.
+- Being in the Tagger Zone does not count as being in the Runner Zone.
+- A tagger is in the Tagger Zone when their body is within 0.75 m of its sides, at its heights, and
+  at least one hand is inside it.
+- A player who was in place counts as in place until they have been out for 2 seconds.
 
 ### A round
 
 A match is a series of rounds. Each round has two halves; the team that ran first in round one
-is chosen by the referee in the panel (or at random), and alternates each round so each team runs
-first in turn.
+is chosen by the referee in the panel. Roles then swap every half, across rounds too, so no team
+tags in two halves in a row.
 
 Per half:
 
@@ -134,10 +135,11 @@ Per half:
 2. **Positioning.** Until every tagger is in the Tagger Zone and every runner is in the Runner
    Zone, it announces, by name, each player out of place and where to go. Announcements for the same
    player repeat on an interval, not every frame.
-3. **Runners Run.** When everyone has been in place continuously for a short settle time, it says
-   "Runners Run".
+3. **Runners Run.** When everyone is in place and the voice is idle, it counts "3, 2, 1" and says
+   "Runners Run". Anyone leaving their place stops the count.
 4. **Head start.** For 10 seconds runners may leave; taggers must stay in the Tagger Zone. A
-   tagger leaving early is a false start: announce it, return to Positioning.
+   tagger leaving early is a false start: announce it, return to Positioning. The last three seconds are counted "3, 2, 1"
+   before "Taggers Tag".
 5. **Taggers Tag.** It says "Taggers Tag", allows tags from taggers to runners only, and starts the
    half timer. Tags between teammates and any tag on or by the referee are ignored.
 6. **End of half.** The half ends when every runner is tagged, or the timer reaches the 3:00
@@ -154,10 +156,20 @@ draw. *(Builder's call: "within 2 seconds" means a difference of 2.00 s or less.
 A runner leaving the Runner Zone before "Runners Run" is also a false start and returns to
 Positioning.
 
+### Players joining late
+
+- A player who is not on a locked roster is asked by name to leave, once per visit. They are kept
+  tagged and, in private rooms only so strangers in a public room are never held, kept in the
+  after-tag freeze until the match ends. They never count and cannot tag or be tagged.
+
 ### Players leaving
 
-- When a locked player leaves, the current half pauses (timer stops, tags blocked) and AutoRef
-  announces who left and the grace period. It announces the remaining time at intervals.
+- When a locked player leaves after Runners Run, the half plays on until the runners still in the
+  room are tagged or the timecap. A runner who left does not need to be tagged. A player who returns
+  before the half ends gets their tag state back.
+- When that half ends, or at once if the player left during Setup or Positioning, AutoRef pauses
+  (tags blocked), untags everyone except the referee, and announces who left and the grace period.
+  It announces the remaining time at intervals.
 - If they rejoin within the grace period, the half restarts from Setup.
 - If the grace period ends, AutoRef announces the team continues short-handed and restarts the half
   from Setup with the remaining players. A team with no players left forfeits the match.
@@ -165,25 +177,24 @@ Positioning.
 
 ### Match end
 
-- The match is best of N rounds (a setting, odd). Since rounds are never drawn, the first team to
-  win a majority (N / 2 + 1, e.g. 2 of 3) wins the match; AutoRef announces the winner and stops.
-  A team with no players left forfeits. The referee can stop at any time from the panel.
+- The first team to reach the First To score (a setting) wins the match. After each won round
+  AutoRef announces the winner, the score and who is ahead.
 
 ### Panels
 
 - **AutoRef** (normal width, in the "Match & World" group): status line, why it can't start if it
-  can't (not master, zones not set, teams not detected), and a "Start AutoRef" button that opens
+  can't (not master, not in Forest, teams not detected), and a "Start AutoRef" button that opens
   the wide panel.
 - **AutoRef Match** (wide, two columns): hidden until opened from the small panel; a close button
-  hides it again. It holds the detected teams and who runs first, zone setters, settings, the live
+  hides it again. It holds the detected teams and who runs first, settings, the live
   state (phase, who is out of place, half timer, round scores, grace countdown), and Start Match /
-  Pause / Stop.
+  Pause / Stop, and New Scrim, which clears the match, who runs first and the scoreboard.
 - Every desktop panel appears on the in-game panel; the wide panel appears there when open.
 
 ### Settings (in `CasterConfig`)
 
-- Timecap (default 3:00), head start (default 10 s), grace period (default 5 min), best of N
-  (default 3), colour tolerance, zone positions and radii, speech on/off, speech volume, voice rate.
+- Timecap (default 3:00), head start (default 10 s), grace period (default 5 min), first-to score
+  (default 2), colour tolerance, speech on/off, speech volume, voice rate.
 - New sections and keys only; existing keys are never renamed.
 
 ### Scoreboard
@@ -199,7 +210,6 @@ Positioning.
 ## Left to the builder
 
 - Exact colour tolerance default and colour naming table.
-- Zone radius and height band defaults and how the referee adjusts them.
 - Settle time before "Runners Run" and announcement repeat intervals.
 - Exact announcement wording beyond the calls named above.
 - How the speech child process is started and how clips are cached.

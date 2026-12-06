@@ -24,6 +24,24 @@ namespace Zetori.Tests
         }
 
         [Fact]
+        public void OneByOneIsReady()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1) }, 0.15f);
+            Assert.True(detection.Ready);
+            Assert.Equal("a", Assert.Single(detection.A).Key);
+            Assert.Equal("b", Assert.Single(detection.B).Key);
+            Assert.Empty(detection.Unassigned);
+        }
+
+        [Fact]
+        public void TwoPlayersInOneColourAreNotReady()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1) }, 0.15f);
+            Assert.False(detection.Ready);
+            Assert.NotEmpty(detection.Problem);
+        }
+
+        [Fact]
         public void LoneColourIsUnassigned()
         {
             var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 0, 0.2f, 1), P("d", 0, 0.2f, 1), P("e", 1, 0, 0) }, 0.15f);

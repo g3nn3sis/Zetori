@@ -61,6 +61,13 @@ namespace Zetori.Hud.Overlays
             CasterConfig.ScoreboardTeamBName.Value = b;
         }
 
+        internal static void Clear()
+        {
+            ResetTimer();
+            SetScores(0, 0);
+            SetNames((string)CasterConfig.ScoreboardTeamAName.DefaultValue, (string)CasterConfig.ScoreboardTeamBName.DefaultValue);
+        }
+
         private RectTransform? root;
         private TMP_Text? teamAName, teamAScore, teamBName, teamBScore, timerText;
         private string aName = "", bName = "";

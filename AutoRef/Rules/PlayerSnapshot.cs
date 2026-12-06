@@ -6,15 +6,18 @@ namespace Zetori.AutoRef.Rules
 {
     internal sealed class PlayerSnapshot
     {
-        public PlayerSnapshot(string key, bool inTaggerZone, bool inRunnerZone, bool tagged)
+        public PlayerSnapshot(string key, bool inTaggerZone, bool inRunnerZone, bool tagged, string name = "")
         {
             Key = key;
             InTaggerZone = inTaggerZone;
             InRunnerZone = inRunnerZone;
             Tagged = tagged;
+            Name = name;
         }
 
         public string Key { get; }
+
+        public string Name { get; }
 
         public bool InTaggerZone { get; }
 

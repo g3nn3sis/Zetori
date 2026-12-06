@@ -11,24 +11,31 @@ namespace Zetori.AutoRef.Speech
     {
         internal const int MinimumRate = -10;
         internal const int MaximumRate = 10;
-        private const int OutputSampleRate = 24000;
+        private const double FastestFactor = 3d;
+        private const double SlowestSpeakingRate = 0.5;
 
         internal static string Build(string textPath, string wavPath, int rate)
         {
             int clampedRate = Math.Max(MinimumRate, Math.Min(MaximumRate, rate));
+            double speakingRate = Math.Max(SlowestSpeakingRate, Math.Pow(FastestFactor, clampedRate / (double)MaximumRate));
             var script = new StringBuilder();
             script.AppendLine("$ErrorActionPreference = 'Stop'");
             script.AppendLine("$ProgressPreference = 'SilentlyContinue'");
-            script.AppendLine("Add-Type -AssemblyName System.Speech");
-            script.AppendLine($"$text = Get-Content -LiteralPath {Quote(textPath)} -Raw -Encoding UTF8");
-            script.AppendLine("$synthesizer = New-Object System.Speech.Synthesis.SpeechSynthesizer");
+            script.AppendLine("Add-Type -AssemblyName System.Runtime.WindowsRuntime");
+            script.AppendLine("$null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType = WindowsRuntime]");
+            script.AppendLine($"$text = [string](Get-Content -LiteralPath {Quote(textPath)} -Raw -Encoding UTF8)");
+            script.AppendLine("$synthesizer = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer");
             script.AppendLine("try");
             script.AppendLine("{");
-            script.AppendLine($"    $synthesizer.Rate = {clampedRate.ToString(CultureInfo.InvariantCulture)}");
-            script.AppendLine($"    $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo({OutputSampleRate.ToString(CultureInfo.InvariantCulture)}, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)");
-            script.AppendLine($"    $synthesizer.SetOutputToWaveFile({Quote(wavPath)}, $format)");
-            script.AppendLine("    $synthesizer.Speak($text)");
-            script.AppendLine("    $synthesizer.SetOutputToNull()");
+            script.AppendLine("    $male = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Gender -eq 'Male' -and $_.Language -like 'en*' } | Sort-Object { $_.Language -ne 'en-US' } | Select-Object -First 1");
+            script.AppendLine("    if ($male) { $synthesizer.Voice = $male }");
+            script.AppendLine($"    $synthesizer.Options.SpeakingRate = {speakingRate.ToString("0.###", CultureInfo.InvariantCulture)}");
+            script.AppendLine("    $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1");
+            script.AppendLine("    $task = $asTask.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream]).Invoke($null, @($synthesizer.SynthesizeTextToStreamAsync($text)))");
+            script.AppendLine("    $source = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($task.Result)");
+            script.AppendLine($"    $target = [System.IO.File]::Create({Quote(wavPath)})");
+            script.AppendLine("    try { $source.CopyTo($target) }");
+            script.AppendLine("    finally { $target.Dispose(); $source.Dispose() }");
             script.AppendLine("}");
             script.AppendLine("finally");
             script.AppendLine("{");

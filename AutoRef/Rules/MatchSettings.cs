@@ -12,6 +12,6 @@ namespace Zetori.AutoRef.Rules
 
         public float Grace { get; set; } = 300f;
 
-        public int BestOf { get; set; } = 3;
+        public int FirstTo { get; set; } = 3;
     }
 }

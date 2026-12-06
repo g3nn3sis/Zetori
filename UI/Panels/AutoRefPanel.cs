@@ -19,9 +19,7 @@ namespace Zetori.UI.Panels
         private const string NameSeparator = ", ";
         private const string ReadyToStart = "Ready to start a match.";
         private const string NoMatch = "No match yet.";
-        private const string NoMap = "No map loaded.";
-        private const string TeamsLocked = "Teams are locked until the match ends.";
-        private const string RulesLocked = "Match rules are locked until the match ends.";
+        private const string SetupLocked = "Teams and rules are locked until the match ends.";
         private const string TeamATitle = "Team A";
         private const string TeamBTitle = "Team B";
 
@@ -40,11 +38,12 @@ namespace Zetori.UI.Panels
 
         internal static void DrawMatch(IPanelSurface panel)
         {
-            DrawTeams(panel);
-            DrawZones(panel);
-            DrawRules(panel);
             DrawLive(panel);
             DrawControls(panel);
+            DrawTeams(panel);
+            DrawRules(panel);
+            DrawBounds(panel);
+            DrawVoice(panel);
         }
 
         private static string LauncherStatus()
@@ -57,7 +56,7 @@ namespace Zetori.UI.Panels
         private static void DrawTeams(IPanelSurface panel)
         {
             bool running = AutoRefController.IsRunning;
-            if (running) panel.Label(TeamsLocked);
+            if (running) panel.Label(SetupLocked);
             else DrawDetection(panel, AutoRefController.Preview);
             bool teamAFirst = panel.Toggle("Runs First", AutoRefController.FirstRunner == TeamSide.A, RunsFirstName(TeamSide.A), RunsFirstName(TeamSide.B), !running);
             AutoRefController.FirstRunner = teamAFirst ? TeamSide.A : TeamSide.B;
@@ -66,18 +65,17 @@ namespace Zetori.UI.Panels
 
         private static void DrawDetection(IPanelSurface panel, TeamDetection teams)
         {
-            DrawTeam(panel, TeamATitle, teams.ColorA, teams.A);
-            DrawTeam(panel, TeamBTitle, teams.ColorB, teams.B);
+            DrawTeam(panel, teams.ColorA, teams.A);
+            DrawTeam(panel, teams.ColorB, teams.B);
             if (teams.Unassigned.Count > 0) panel.Label($"Unassigned: {Names(teams.Unassigned)}");
             if (!teams.Ready) panel.Label(teams.Problem);
         }
 
-        private static void DrawTeam(IPanelSurface panel, string title, RefColor color, IReadOnlyList<Contestant> players)
+        private static void DrawTeam(IPanelSurface panel, RefColor color, IReadOnlyList<Contestant> players)
         {
             if (players.Count == 0) return;
-            panel.Label($"{title}: {Capitalized(ColorNames.Of(color))}");
+            panel.Label($"{Capitalized(ColorNames.Of(color))}: {Names(players)}");
             panel.ColorSwatch(new Color(color.R, color.G, color.B));
-            panel.Label(Names(players));
         }
 
         private static string RunsFirstName(TeamSide side)
@@ -89,36 +87,26 @@ namespace Zetori.UI.Panels
             return Capitalized(ColorNames.Of(side == TeamSide.A ? teams.ColorA : teams.ColorB));
         }
 
-        private static void DrawZones(IPanelSurface panel)
+        private static void DrawBounds(IPanelSurface panel)
         {
-            string? map = ZoneStore.CurrentMap;
-            MapZones zones = ZoneStore.Current;
-            panel.Label(map == null ? NoMap : $"Map: {map}");
-            panel.Label($"Tagger Zone: {ZoneState(zones.Tagger.HasValue)}   Runner Zone: {ZoneState(zones.Runner.HasValue)}");
-            bool running = AutoRefController.IsRunning;
-            bool settable = map != null && !running;
-            panel.HorizontalArea(() =>
-            {
-                panel.Button("Set Tagger Zone Here", ZoneStore.SetTaggerHere, settable);
-                panel.Hint("Save where you stand as this map's Tagger Zone: the table under the gazebo.");
-                panel.Button("Set Runner Zone Here", ZoneStore.SetRunnerHere, settable);
-                panel.Hint("Save where you stand as this map's Runner Zone: the middle of the concrete slab.");
-            });
-            DrawRange(panel, "Tagger Radius", CasterConfig.AutoRefTaggerRadius, "F1", " m", !running);
-            DrawRange(panel, "Runner Radius", CasterConfig.AutoRefRunnerRadius, "F1", " m", !running);
+            CasterConfig.AutoRefShowBounds.Value = panel.Toggle("Show Bounds", CasterConfig.AutoRefShowBounds.Value);
+            panel.Hint(CasterConfig.AutoRefShowBounds);
         }
 
         private static void DrawRules(IPanelSurface panel)
         {
-            bool editable = !AutoRefController.IsRunning;
-            if (!editable) panel.Label(RulesLocked);
-            DrawStepped(panel, "Timecap", CasterConfig.AutoRefTimecap, WholeSecond, WholeSecond, "F0", " s", editable);
-            DrawStepped(panel, "Head Start", CasterConfig.AutoRefHeadStart, WholeSecond, WholeSecond, "F0", " s", editable);
-            DrawStepped(panel, "Grace Period", CasterConfig.AutoRefGrace, SecondsPerMinute, HalfMinute, "F1", " min", editable);
-            DrawChoice(panel, "Best Of", CasterConfig.AutoRefBestOf, editable);
+            if (!AutoRefController.IsRunning)
+            {
+                DrawStepped(panel, "Timecap", CasterConfig.AutoRefTimecap, WholeSecond, WholeSecond, "F0", " s");
+                DrawStepped(panel, "Head Start", CasterConfig.AutoRefHeadStart, WholeSecond, WholeSecond, "F0", " s");
+                DrawStepped(panel, "Grace Period", CasterConfig.AutoRefGrace, SecondsPerMinute, HalfMinute, "F1", " min");
+                DrawWhole(panel, "First To", CasterConfig.AutoRefFirstTo);
+            }
             DrawRange(panel, "Color Tolerance", CasterConfig.AutoRefColorTolerance, "F2", string.Empty);
-            CasterConfig.AutoRefSpeech.Value = panel.Toggle("Speech", CasterConfig.AutoRefSpeech.Value);
-            panel.Hint(CasterConfig.AutoRefSpeech);
+        }
+
+        private static void DrawVoice(IPanelSurface panel)
+        {
             DrawWhole(panel, "Voice Rate", CasterConfig.AutoRefVoiceRate);
             DrawRange(panel, "Volume", CasterConfig.AutoRefVolume, "P0", string.Empty);
             panel.Button("Test Voice", AutoRefController.TestVoice);
@@ -157,28 +145,22 @@ namespace Zetori.UI.Panels
                 panel.Button("Stop", AutoRefController.StopMatch, running);
                 panel.Hint("End the match now and hand tagging back.");
             });
+            panel.Button("New Scrim", AutoRefController.NewScrim);
+            panel.Hint("End any match and clear teams, rounds, scores and the scoreboard for a new scrim.");
         }
 
-        private static void DrawRange(IPanelSurface panel, string label, ConfigEntry<float> entry, string format, string unit, bool interactable = true)
+        private static void DrawRange(IPanelSurface panel, string label, ConfigEntry<float> entry, string format, string unit)
         {
             var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            entry.Value = panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, format, unit, 0f, interactable);
+            entry.Value = panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, format, unit);
             panel.Hint(entry);
         }
 
-        private static void DrawStepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit, bool interactable)
+        private static void DrawStepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit)
         {
             var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit, step, interactable);
+            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit, step);
             entry.Value = Mathf.Round(shown / step) * step * scale;
-            panel.Hint(entry);
-        }
-
-        private static void DrawChoice(IPanelSurface panel, string label, ConfigEntry<int> entry, bool interactable)
-        {
-            int[] choices = ((AcceptableValueList<int>)entry.Description.AcceptableValues).AcceptableValues;
-            float picked = panel.Slider(label, entry.Value, Mathf.Min(choices), Mathf.Max(choices), "F0", string.Empty, SmallestGap(choices), interactable);
-            entry.Value = Nearest(choices, picked);
             panel.Hint(entry);
         }
 
@@ -187,23 +169,6 @@ namespace Zetori.UI.Panels
             var range = (AcceptableValueRange<int>)entry.Description.AcceptableValues;
             entry.Value = Mathf.RoundToInt(panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0", string.Empty, UnitStep));
             panel.Hint(entry);
-        }
-
-        private static int SmallestGap(int[] choices)
-        {
-            int gap = int.MaxValue;
-            foreach (int lower in choices)
-                foreach (int higher in choices)
-                    if (lower < higher) gap = Math.Min(gap, higher - lower);
-            return gap == int.MaxValue ? UnitStep : gap;
-        }
-
-        private static int Nearest(int[] choices, float value)
-        {
-            int nearest = choices[0];
-            foreach (int choice in choices)
-                if (Mathf.Abs(choice - value) < Mathf.Abs(nearest - value)) nearest = choice;
-            return nearest;
         }
 
         private static string PhaseText(Match match) => match.Phase switch
@@ -228,8 +193,6 @@ namespace Zetori.UI.Panels
         private static string SignedClock(float seconds) => seconds < 0f ? "-" + Countdown(-seconds) : DisplayFormat.Clock(seconds);
 
         private static string Countdown(float seconds) => DisplayFormat.Clock(Mathf.Ceil(seconds));
-
-        private static string ZoneState(bool set) => set ? "set" : "not set";
 
         private static string TeamTitle(Match match, TeamSide side) => Capitalized(match.TeamName(side));
 

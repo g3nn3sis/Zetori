@@ -176,14 +176,11 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> AutoRefTimecap = null!;
         internal static ConfigEntry<float> AutoRefHeadStart = null!;
         internal static ConfigEntry<float> AutoRefGrace = null!;
-        internal static ConfigEntry<int> AutoRefBestOf = null!;
+        internal static ConfigEntry<int> AutoRefFirstTo = null!;
         internal static ConfigEntry<float> AutoRefColorTolerance = null!;
-        internal static ConfigEntry<float> AutoRefTaggerRadius = null!;
-        internal static ConfigEntry<float> AutoRefRunnerRadius = null!;
-        internal static ConfigEntry<bool> AutoRefSpeech = null!;
+        internal static ConfigEntry<bool> AutoRefShowBounds = null!;
         internal static ConfigEntry<int> AutoRefVoiceRate = null!;
         internal static ConfigEntry<float> AutoRefVolume = null!;
-        internal static ConfigEntry<string> AutoRefZones = null!;
 
         internal static ConfigEntry<string> PlayerName = null!;
         internal static ConfigEntry<float> PlayerRed = null!;
@@ -390,14 +387,11 @@ namespace Zetori.Base.Config
             AutoRefTimecap = Range(config, "AutoRef", "Timecap", 180f, 30f, 600f, "Longest a half can run, in seconds. A half that reaches it ends there.");
             AutoRefHeadStart = Range(config, "AutoRef", "Head Start", 10f, 0f, 30f, "Seconds between Runners Run and Taggers Tag.");
             AutoRefGrace = Range(config, "AutoRef", "Grace Period", 300f, 0f, 900f, "How long a player who left has to rejoin before their team plays short-handed, set in minutes.");
-            AutoRefBestOf = config.Bind("AutoRef", "Best Of", 3, new ConfigDescription("Rounds in a match. The first team to win a majority wins.", new AcceptableValueList<int>(1, 3, 5, 7, 9)));
+            AutoRefFirstTo = config.Bind("AutoRef", "First To", 3, new ConfigDescription("Round wins needed to win the match. The first team to reach it wins.", new AcceptableValueRange<int>(1, 10)));
             AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
-            AutoRefTaggerRadius = Range(config, "AutoRef", "Tagger Radius", 1.5f, 0.5f, 5f, "Size of the Tagger Zone on every map, in metres. Applies to zones already set.");
-            AutoRefRunnerRadius = Range(config, "AutoRef", "Runner Radius", 6f, 1f, 20f, "Size of the Runner Zone on every map, in metres. Applies to zones already set.");
-            AutoRefSpeech = config.Bind("AutoRef", "Speech", true, "Speak AutoRef's calls through your microphone so everyone hears them.");
+            AutoRefShowBounds = config.Bind("AutoRef", "Show Bounds", false, "Draw the Forest zones as boxes: the table in red, how far from it a tagger may be with a hand still in the red box in yellow and the Concrete in green. Only you see them.");
             AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));
             AutoRefVolume = Range(config, "AutoRef", "Volume", 1f, 0f, 1f, "How loud AutoRef's voice is.");
-            AutoRefZones = config.Bind("AutoRef", "Zones", string.Empty, "Saved Tagger and Runner zones for each map.");
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");
@@ -411,7 +405,7 @@ namespace Zetori.Base.Config
 
             Theme = config.Bind("Interface", "Theme Name", "Red", "Name of a theme from the Interface panel's list.");
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");
-            SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top of the screen. When off, panels stay where they are dropped.");
+            SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
             ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, and remind you in the headset how to open the in-game panel until you have opened it.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");
@@ -506,11 +500,9 @@ namespace Zetori.Base.Config
             {
                 HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(File.ReadAllText(file.ConfigFilePath));
                 string ignoredUpdate = IgnoredUpdate.Value;
-                string autoRefZones = AutoRefZones.Value;
                 file.Reload();
                 ResetUnstored(file, stored);
                 IgnoredUpdate.Value = ignoredUpdate;
-                AutoRefZones.Value = autoRefZones;
             }
             catch (Exception e) { Log.Exception(e, "Reloading the config failed"); }
         }

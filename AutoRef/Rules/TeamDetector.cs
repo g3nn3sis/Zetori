@@ -8,7 +8,7 @@ namespace Zetori.AutoRef.Rules
 {
     internal static class TeamDetector
     {
-        private const string NeedTwoTeams = "Need two colours with at least two players each.";
+        private const string NeedTwoTeams = "Need two colours with at least two players each, or just two players for a 1v1.";
         private const string TooManyTeams = "More than two team colours: give extra players another colour.";
 
         public static TeamDetection Detect(IReadOnlyList<Contestant> players, float tolerance)
@@ -26,11 +26,13 @@ namespace Zetori.AutoRef.Rules
                 group.Add(player);
             }
 
-            var teams = groups.FindAll(g => g.Count >= 2);
+            var isDuel = players.Count == 2 && groups.Count == 2;
+            var smallestTeam = isDuel ? 1 : 2;
+            var teams = groups.FindAll(g => g.Count >= smallestTeam);
             var unassigned = new List<Contestant>();
             foreach (var group in groups)
             {
-                if (group.Count < 2)
+                if (group.Count < smallestTeam)
                     unassigned.AddRange(group);
             }
 

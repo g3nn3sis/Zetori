@@ -16,8 +16,8 @@ namespace Zetori.Tests
         public void ScriptNeverContainsLineText()
         {
             string script = SpeechScript.Build(TextPath, WavPath, 0);
-            Assert.Contains("System.Speech", script);
-            Assert.Contains("SetOutputToWaveFile", script);
+            Assert.Contains("Windows.Media.SpeechSynthesis", script);
+            Assert.Contains("$_.Gender -eq 'Male'", script);
             Assert.Contains("Get-Content", script);
             Assert.Contains(TextPath, script);
             Assert.Contains(WavPath, script);
@@ -35,9 +35,9 @@ namespace Zetori.Tests
         [Fact]
         public void ClampsRate()
         {
-            Assert.Contains("Rate = 10", SpeechScript.Build(TextPath, WavPath, 99));
-            Assert.Contains("Rate = -10", SpeechScript.Build(TextPath, WavPath, -99));
-            Assert.Contains("Rate = 3", SpeechScript.Build(TextPath, WavPath, 3));
+            Assert.Contains("SpeakingRate = 3", SpeechScript.Build(TextPath, WavPath, 99));
+            Assert.Contains("SpeakingRate = 0.5", SpeechScript.Build(TextPath, WavPath, -99));
+            Assert.Contains("SpeakingRate = 1\r\n", SpeechScript.Build(TextPath, WavPath, 0));
         }
     }
 }

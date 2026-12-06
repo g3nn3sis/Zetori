@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Globalization;
 using Xunit;
 using Zetori.AutoRef.Rules;
 
@@ -10,8 +9,8 @@ namespace Zetori.Tests
 {
     public sealed class MatchTests
     {
-        private const float Settled = 2.5f;
-        private const float HeadStartOver = 12.5f;
+        private const float Settled = 3.5f;
+        private const float HeadStartOver = 13.5f;
 
         private static readonly RefColor White = new RefColor(1f, 1f, 1f);
         private static readonly RefColor Blue = new RefColor(0f, 0.2f, 1f);
@@ -34,20 +33,20 @@ namespace Zetori.Tests
         [Fact]
         public void StartTagsChasersAndWaitsForPositions()
         {
-            var players = new[] { AtTable("a1"), OnSlab("a2"), AtTable("b1"), OnSlab("b2") };
+            var players = new[] { AtTable("a1"), OnConcrete("a2"), AtTable("b1"), OnConcrete("b2") };
             match.Start(Field(0f, true, players));
 
             Assert.Equal(new[] { "b1", "b2" }, output.Tagged.Last());
             Assert.Equal(MatchPhase.Positioning, match.Phase);
             Assert.Equal(new[] { "a1", "b2" }, match.OutOfPlace);
-            Assert.Equal(1, output.Count(RefLines.GoToSlab("a1")));
+            Assert.Equal(1, output.Count(RefLines.GoToConcrete("a1")));
             Assert.Equal(1, output.Count(RefLines.GoToTable("b2")));
 
             match.Tick(Field(4f, true, players));
-            Assert.Equal(1, output.Count(RefLines.GoToSlab("a1")));
+            Assert.Equal(1, output.Count(RefLines.GoToConcrete("a1")));
 
             match.Tick(Field(8.1f, true, players));
-            Assert.Equal(2, output.Count(RefLines.GoToSlab("a1")));
+            Assert.Equal(2, output.Count(RefLines.GoToConcrete("a1")));
             Assert.Equal(2, output.Count(RefLines.GoToTable("b2")));
         }
 
@@ -55,17 +54,17 @@ namespace Zetori.Tests
         public void CallsRunnersRunAfterSettle()
         {
             Start();
-            match.Tick(Field(1.9f, true, Placed(TeamSide.A)));
+            match.Tick(Field(2.9f, true, Placed(TeamSide.A)));
             Assert.Equal(0, output.Count("Runners Run"));
             Assert.Equal(MatchPhase.Positioning, match.Phase);
             Assert.Empty(match.OutOfPlace);
 
-            match.Tick(Field(2.1f, true, Placed(TeamSide.A)));
+            match.Tick(Field(3.1f, true, Placed(TeamSide.A)));
             Assert.Equal(1, output.Count("Runners Run"));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
             Assert.Equal(-10f, output.Clocks.Last());
 
-            match.Tick(Field(2.6f, true, Placed(TeamSide.A)));
+            match.Tick(Field(3.6f, true, Placed(TeamSide.A)));
             Assert.Equal(1, output.Count("Runners Run"));
             Assert.Equal(-9.5f, output.Clocks.Last(), 3);
         }
@@ -74,18 +73,20 @@ namespace Zetori.Tests
         public void SomeoneOutOfPlaceRestartsSettle()
         {
             Start();
-            match.Tick(Field(1.5f, true, OnSlab("a1"), OnSlab("a2"), AtTable("b1"), OnSlab("b2")));
-            match.Tick(Field(2.1f, true, Placed(TeamSide.A)));
+            var strayed = new[] { OnConcrete("a1"), OnConcrete("a2"), AtTable("b1"), OnConcrete("b2") };
+            match.Tick(Field(0.5f, true, strayed));
+            match.Tick(Field(2.5f, true, strayed));
+            match.Tick(Field(3.1f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.Positioning, match.Phase);
 
-            match.Tick(Field(4.2f, true, Placed(TeamSide.A)));
+            match.Tick(Field(6.2f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
         }
 
         [Fact]
         public void RunnersRunWaitsWhileTheVoiceIsBusy()
         {
-            Start();
+            match.Start(Field(0f, true, Placed(TeamSide.A)));
             match.Tick(Busy(2.5f, Placed(TeamSide.A)));
             match.Tick(Busy(10f, Placed(TeamSide.A)));
             Assert.Equal(0, output.Count(RefLines.RunnersRun));
@@ -96,11 +97,11 @@ namespace Zetori.Tests
         [Fact]
         public void DirectionsAreWithdrawnOncePlayersReachTheirPlace()
         {
-            match.Start(Field(0f, true, OnSlab("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));
-            Assert.Contains(RefLines.GoToSlab("a2"), output.Directions);
+            match.Start(Field(0f, true, OnConcrete("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));
+            Assert.Contains(RefLines.GoToConcrete("a2"), output.Directions);
 
             match.Tick(Field(1f, true, Placed(TeamSide.A)));
-            Assert.Equal(new[] { RefLines.GoToSlab("a2") }, output.Withdrawn);
+            Assert.Equal(new[] { RefLines.GoToConcrete("a2") }, output.Withdrawn);
 
             match.Tick(Field(1.5f, true, Placed(TeamSide.A)));
             Assert.Single(output.Withdrawn);
@@ -109,14 +110,13 @@ namespace Zetori.Tests
         [Fact]
         public void SettleRestartsAfterTheVoiceGoesIdle()
         {
-            Start();
-            match.Tick(Field(1f, true, Placed(TeamSide.A)));
+            match.Start(Field(0f, true, Placed(TeamSide.A)));
             match.Tick(Busy(1.5f, Placed(TeamSide.A)));
             match.Tick(Field(3f, true, Placed(TeamSide.A)));
-            match.Tick(Field(4.9f, true, Placed(TeamSide.A)));
+            match.Tick(Field(5.9f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.Positioning, match.Phase);
 
-            match.Tick(Field(5.1f, true, Placed(TeamSide.A)));
+            match.Tick(Field(6.1f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
             Assert.Equal(1, output.Count(RefLines.RunnersRun));
         }
@@ -124,12 +124,12 @@ namespace Zetori.Tests
         [Fact]
         public void StartingCallsAreUrgentAndPositioningLinesAreDirections()
         {
-            match.Start(Field(0f, true, AtTable("a1"), OnSlab("a2"), AtTable("b1"), AtTable("b2")));
+            match.Start(Field(0f, true, AtTable("a1"), OnConcrete("a2"), AtTable("b1"), AtTable("b2")));
             GoLive(1f);
 
-            Assert.Equal(new[] { RefLines.RunnersRun, RefLines.TaggersTag }, output.Calls);
+            Assert.Equal(new[] { RefLines.RunnersRun, RefLines.TaggersTag }, SpokenCalls());
             Assert.Contains(RefLines.Roles("white", "blue"), output.Directions);
-            Assert.Contains(RefLines.GoToSlab("a1"), output.Directions);
+            Assert.Contains(RefLines.GoToConcrete("a1"), output.Directions);
             Assert.DoesNotContain(RefLines.Roles("white", "blue"), output.Calls);
         }
 
@@ -139,7 +139,7 @@ namespace Zetori.Tests
             var live = GoLive(0f);
             match.Tick(Field(live + 180f, true, Placed(TeamSide.A)));
 
-            Assert.Equal(new[] { RefLines.RunnersRun, RefLines.TaggersTag, RefLines.Timecap, RefLines.RanFor("white", 180f) }, output.Calls);
+            Assert.Equal(new[] { RefLines.RunnersRun, RefLines.TaggersTag, RefLines.Timecap, RefLines.RanFor("white", 180f) }, SpokenCalls());
         }
 
         [Fact]
@@ -168,7 +168,7 @@ namespace Zetori.Tests
             foreach (var key in new[] { "a1", "a2", "b1", "b2" })
             {
                 Assert.Contains(RefLines.GoToTable(key), lines);
-                Assert.Contains(RefLines.GoToSlab(key), lines);
+                Assert.Contains(RefLines.GoToConcrete(key), lines);
             }
             Assert.Equal(lines.Count, lines.Distinct().Count());
         }
@@ -180,20 +180,41 @@ namespace Zetori.Tests
             match.Tick(Field(Settled, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
 
-            match.Tick(Field(5f, true, Elsewhere("a1"), Elsewhere("a2"), Elsewhere("b1"), AtTable("b2")));
+            var strayed = new[] { Elsewhere("a1"), Elsewhere("a2"), Elsewhere("b1"), AtTable("b2") };
+            match.Tick(Field(5f, true, strayed));
+            match.Tick(Field(6.9f, true, strayed));
+            Assert.Equal(0, output.Count(RefLines.FalseStart("b1")));
+            Assert.Equal(MatchPhase.HeadStart, match.Phase);
+
+            match.Tick(Field(7f, true, strayed));
             Assert.Equal(1, output.Count(RefLines.FalseStart("b1")));
             Assert.Equal(MatchPhase.Positioning, match.Phase);
 
-            match.Tick(Field(6f, true, Placed(TeamSide.A)));
-            match.Tick(Field(7.9f, true, Placed(TeamSide.A)));
+            match.Tick(Field(8f, true, Placed(TeamSide.A)));
+            match.Tick(Field(10.9f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.Positioning, match.Phase);
 
-            match.Tick(Field(8.1f, true, Placed(TeamSide.A)));
+            match.Tick(Field(11.1f, true, Placed(TeamSide.A)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
         }
 
         [Fact]
-        public void RunnersMayLeaveSlabDuringHeadStart()
+        public void BriefDropFromTableIsNotFalseStart()
+        {
+            Start();
+            match.Tick(Field(Settled, true, Placed(TeamSide.A)));
+            var dropped = new[] { OnConcrete("a1"), OnConcrete("a2"), Elsewhere("b1"), AtTable("b2") };
+            match.Tick(Field(5f, true, dropped));
+            match.Tick(Field(5.9f, true, Placed(TeamSide.A)));
+            match.Tick(Field(6.5f, true, dropped));
+            match.Tick(Field(7.4f, true, dropped));
+
+            Assert.Equal(MatchPhase.HeadStart, match.Phase);
+            Assert.Equal(0, output.Count(RefLines.FalseStart("b1")));
+        }
+
+        [Fact]
+        public void RunnersMayLeaveConcreteDuringHeadStart()
         {
             Start();
             match.Tick(Field(Settled, true, Placed(TeamSide.A)));
@@ -284,7 +305,7 @@ namespace Zetori.Tests
         }
 
         [Fact]
-        public void RoundWinnerScoresAndOtherSideRunsFirstNext()
+        public void RoundWinnerScoresAndRolesKeepSwapping()
         {
             var time = PlayHalf(0f, 95f);
             PlayHalf(time, 60f);
@@ -293,25 +314,44 @@ namespace Zetori.Tests
             Assert.Equal(0, match.ScoreB);
             Assert.Equal((1, 0), output.Scores.Last());
             Assert.Equal(1, output.Count(RefLines.RoundWinner("white", 1)));
+            Assert.Equal(1, output.Count("1 to white, 0 to blue"));
+            Assert.Equal(1, output.Count("white is winning"));
             Assert.Equal(2, match.Round);
-            Assert.Equal(TeamSide.B, match.Running);
-            Assert.Equal(new[] { "a1", "a2" }, output.Tagged.Last());
+            Assert.Equal(TeamSide.A, match.Running);
+            Assert.Equal(new[] { "b1", "b2" }, output.Tagged.Last());
             Assert.Equal(MatchPhase.Positioning, match.Phase);
         }
 
         [Fact]
-        public void MajorityWinsBestOfThree()
+        public void FirstTeamToTheTargetScoreWins()
+        {
+            var time = PlayHalf(0f, 95f);
+            time = PlayHalf(time, 60f);
+            time = PlayHalf(time, 95f);
+            time = PlayHalf(time, 60f);
+            Assert.NotEqual(MatchPhase.MatchOver, match.Phase);
+
+            time = PlayHalf(time, 95f);
+            PlayHalf(time, 60f);
+
+            Assert.Equal(MatchPhase.MatchOver, match.Phase);
+            Assert.Equal(TeamSide.A, match.Winner);
+            Assert.Equal((3, 0), output.Scores.Last());
+            Assert.Equal(1, output.Count(RefLines.MatchWinner("white")));
+            Assert.Equal(3, match.Round);
+        }
+
+        [Fact]
+        public void AnnouncesATiedScore()
         {
             var time = PlayHalf(0f, 95f);
             time = PlayHalf(time, 60f);
             time = PlayHalf(time, 60f);
             PlayHalf(time, 95f);
 
-            Assert.Equal(MatchPhase.MatchOver, match.Phase);
-            Assert.Equal(TeamSide.A, match.Winner);
-            Assert.Equal((2, 0), output.Scores.Last());
-            Assert.Equal(1, output.Count(RefLines.MatchWinner("white")));
-            Assert.Equal(2, match.Round);
+            Assert.Equal((1, 1), output.Scores.Last());
+            Assert.Equal(1, output.Count("1 to white, 1 to blue"));
+            Assert.Equal(1, output.Count(RefLines.Tied()));
         }
 
         [Fact]
@@ -322,6 +362,7 @@ namespace Zetori.Tests
             match.Tick(Field(live + 30f, false, Placed(TeamSide.B)));
             Assert.Equal(MatchPhase.NeedMaster, match.Phase);
 
+            match.Tick(Field(live + 31f, true, Placed(TeamSide.B)));
             PlayHalf(live + 31f, 60f);
             Assert.Equal(1, match.ScoreA);
             Assert.Equal(2, match.Round);
@@ -430,13 +471,14 @@ namespace Zetori.Tests
         [Fact]
         public void ReturnWithinGraceRestartsHalf()
         {
-            var live = GoLive(0f);
-            match.Tick(Field(live + 50f, true, Placed(TeamSide.A, "a2")));
+            Start();
+            match.Tick(Field(1f, true, Placed(TeamSide.A, "a2")));
             Assert.Equal(MatchPhase.Paused, match.Phase);
             Assert.False(match.IsTagAllowed("a1", "b1"));
+            Assert.Empty(output.Tagged.Last());
             var taggedCalls = output.Tagged.Count;
 
-            match.Tick(Field(100f, true, OnSlab("a1"), Elsewhere("a2"), AtTable("b1"), AtTable("b2")));
+            match.Tick(Field(100f, true, OnConcrete("a1"), Elsewhere("a2"), AtTable("b1"), AtTable("b2")));
             Assert.Equal(MatchPhase.Positioning, match.Phase);
             Assert.Equal(0, output.Count(RefLines.ShortHanded()));
             Assert.Equal(TeamSide.A, match.Running);
@@ -446,6 +488,52 @@ namespace Zetori.Tests
             Assert.Equal(0, match.ScoreA);
             Assert.Equal(0, match.ScoreB);
             Assert.Equal(0f, match.Clock);
+        }
+
+        [Fact]
+        public void DepartureDuringLiveHalfWaitsForItToFinishThenUntagsEveryone()
+        {
+            var live = GoLive(0f);
+            match.Tick(Field(live + 50f, true, Placed(TeamSide.A, "a2")));
+            Assert.Equal(MatchPhase.Live, match.Phase);
+            Assert.True(match.IsTagAllowed("a1", "b1"));
+            Assert.Equal(0, output.Count(RefLines.Left("a2", 300f)));
+
+            match.Tick(Field(live + 95f, true, Elsewhere("a1", true), Elsewhere("b1"), Elsewhere("b2")));
+            Assert.Equal(1, output.Count(RefLines.RanFor("white", 95f)));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(TeamSide.B, match.Running);
+            Assert.Empty(output.Tagged.Last());
+            Assert.Equal(1, output.Count(RefLines.Left("a2", 300f)));
+            Assert.Equal(300f, match.GraceRemaining);
+
+            match.Tick(Field(live + 100f, true, Placed(TeamSide.B)));
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
+            Assert.Equal(new[] { "a1", "a2" }, output.Tagged.Last());
+        }
+
+        [Fact]
+        public void DepartureDuringHeadStartLetsTheHalfGoLive()
+        {
+            Start();
+            match.Tick(Field(Settled, true, Placed(TeamSide.A)));
+            match.Tick(Field(HeadStartOver, true, Placed(TeamSide.A, "b2")));
+
+            Assert.Equal(MatchPhase.Live, match.Phase);
+            Assert.Equal(0, output.Count(RefLines.FalseStart("b2")));
+        }
+
+        [Fact]
+        public void PlayersReturningMidHalfGetTheirTagBack()
+        {
+            var live = GoLive(0f);
+            var oneCaught = new[] { Elsewhere("a1", true), Elsewhere("a2"), Elsewhere("b1", true), Elsewhere("b2", true) };
+            match.Tick(Field(live + 10f, true, oneCaught));
+            match.Tick(Field(live + 20f, true, Elsewhere("a2"), Elsewhere("b1", true)));
+            match.Tick(Field(live + 30f, true, Elsewhere("a1"), Elsewhere("a2"), Elsewhere("b1", true), Elsewhere("b2")));
+
+            Assert.Equal(MatchPhase.Live, match.Phase);
+            Assert.Equal(new[] { "a1", "b1", "b2" }, output.Tagged.Last());
         }
 
         [Fact]
@@ -466,10 +554,10 @@ namespace Zetori.Tests
         public void LastPlayerGoneForfeits()
         {
             Start();
-            match.Tick(Field(1f, true, OnSlab("a1"), OnSlab("a2")));
+            match.Tick(Field(1f, true, OnConcrete("a1"), OnConcrete("a2")));
             Assert.Equal(MatchPhase.Paused, match.Phase);
 
-            match.Tick(Field(301.5f, true, OnSlab("a1"), OnSlab("a2")));
+            match.Tick(Field(301.5f, true, OnConcrete("a1"), OnConcrete("a2")));
             Assert.Equal(MatchPhase.MatchOver, match.Phase);
             Assert.Equal(TeamSide.A, match.Winner);
             Assert.Equal(1, output.Count(RefLines.Forfeit("white")));
@@ -596,29 +684,13 @@ namespace Zetori.Tests
         }
 
         [Fact]
-        public void SpeaksHalfTimesInMinutesAndTenthsOfSeconds()
+        public void SpeaksHalfTimesInWholeSeconds()
         {
-            Assert.Equal("white team ran for 1 minute 35.9 seconds", RefLines.RanFor("white", 95.9f));
-            Assert.Equal("blue team ran for 48.2 seconds", RefLines.RanFor("blue", 48.2f));
-            Assert.Equal("blue team ran for 35.2 seconds", RefLines.RanFor("blue", 35.24f));
+            Assert.Equal("white team ran for 1 minute 35 seconds", RefLines.RanFor("white", 95.9f));
+            Assert.Equal("blue team ran for 48 seconds", RefLines.RanFor("blue", 48.2f));
             Assert.Equal("white team ran for 3 minutes", RefLines.RanFor("white", 180f));
             Assert.Equal("white team ran for 2 minutes 1 second", RefLines.RanFor("white", 121f));
-            Assert.Equal("white team ran for 1 minute", RefLines.RanFor("white", 59.97f));
-        }
-
-        [Fact]
-        public void SpeaksTenthsWithAPointUnderGermanCulture()
-        {
-            var original = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-            try
-            {
-                Assert.Equal("blue team ran for 35.2 seconds", RefLines.RanFor("blue", 35.2f));
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = original;
-            }
+            Assert.Equal("white team ran for 59 seconds", RefLines.RanFor("white", 59.97f));
         }
 
         [Fact]
@@ -628,9 +700,39 @@ namespace Zetori.Tests
             Assert.Equal("3 minutes 21 seconds left to rejoin", RefLines.GraceLeft(201.7f));
         }
 
+        [Fact]
+        public void LateJoinerIsAskedToLeaveOnceAndKeptTaggedAndFrozen()
+        {
+            Start();
+            var untagged = new PlayerSnapshot("c1", false, false, false, "c1");
+            var tagged = new PlayerSnapshot("c1", false, false, true, "c1");
+            match.Tick(Field(1f, true, Placed(TeamSide.A).Append(untagged).ToArray()));
+            match.Tick(Field(2f, true, Placed(TeamSide.A).Append(tagged).ToArray()));
+            match.Tick(Field(3.1f, true, Placed(TeamSide.A).Append(tagged).ToArray()));
+
+            Assert.Equal(1, output.Count(RefLines.JoinedLate("c1")));
+            Assert.Equal(new[] { "c1" }, output.ForcedTags);
+            Assert.Equal(new[] { "c1", "c1" }, output.Frozen);
+            Assert.False(match.IsTagAllowed("a1", "c1"));
+        }
+
+        [Fact]
+        public void CountsDownBeforeEachStartCall()
+        {
+            Start();
+            var placed = Placed(TeamSide.A);
+            foreach (var time in new[] { 1f, 2f, 3f, 10f, 11f, 12f, 13f })
+                match.Tick(Field(time, true, placed));
+
+            Assert.Equal(new[] { "3", "2", "1", RefLines.RunnersRun, "3", "2", "1", RefLines.TaggersTag }, output.Calls);
+        }
+
+        private IEnumerable<string> SpokenCalls() => output.Calls.Where(call => !char.IsDigit(call[0]));
+
         private void Start()
         {
             match.Start(Field(0f, true, Placed(TeamSide.A)));
+            match.Tick(Field(0f, true, Placed(TeamSide.A)));
         }
 
         private float GoLive(float time, params string[] absent)
@@ -667,7 +769,7 @@ namespace Zetori.Tests
         {
             return All(running)
                 .Where(entry => !absent.Contains(entry.Key))
-                .Select(entry => entry.Runs ? OnSlab(entry.Key) : AtTable(entry.Key))
+                .Select(entry => entry.Runs ? OnConcrete(entry.Key) : AtTable(entry.Key))
                 .ToArray();
         }
 
@@ -686,12 +788,20 @@ namespace Zetori.Tests
 
         private static PlayerSnapshot AtTable(string key) => new PlayerSnapshot(key, true, false, false);
 
-        private static PlayerSnapshot OnSlab(string key) => new PlayerSnapshot(key, false, true, false);
+        private static PlayerSnapshot OnConcrete(string key) => new PlayerSnapshot(key, false, true, false);
 
         private static PlayerSnapshot Elsewhere(string key, bool tagged = false) => new PlayerSnapshot(key, false, false, tagged);
 
         private sealed class RecordingOutput : IRefereeOutput
         {
+            public List<string> ForcedTags { get; } = new List<string>();
+
+            public List<string> Frozen { get; } = new List<string>();
+
+            public void Tag(string key) => ForcedTags.Add(key);
+
+            public void Freeze(string key) => Frozen.Add(key);
+
             public List<string> Said { get; } = new List<string>();
 
             public List<string> Directions { get; } = new List<string>();
@@ -709,6 +819,8 @@ namespace Zetori.Tests
             public int Count(string line) => Said.Count(said => said == line);
 
             public void Say(string line) => Said.Add(line);
+
+            public void Cue(string line) => Call(line);
 
             public void Direct(string line)
             {
