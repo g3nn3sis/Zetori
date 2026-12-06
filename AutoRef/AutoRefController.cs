@@ -29,6 +29,7 @@ namespace Zetori.AutoRef
         private const string PreviewLogKey = "autoref-preview";
         private const string OutputLogKey = "autoref-output";
 
+        private static readonly TeamSetup teamSetup = new TeamSetup();
         private static AutoRefController? instance;
         private static string matchRoom = string.Empty;
         private static string lastRoom = string.Empty;
@@ -44,7 +45,9 @@ namespace Zetori.AutoRef
 
         internal static TeamSide FirstRunner { get; set; } = TeamSide.A;
 
-        internal static bool IsRunning => Current != null && Current.Phase != MatchPhase.MatchOver && Current.Phase != MatchPhase.Stopped;
+        internal static bool WaitingForTeams => teamSetup.Waiting;
+
+        internal static bool IsRunning => WaitingForTeams || (Current != null && Current.Phase != MatchPhase.MatchOver && Current.Phase != MatchPhase.Stopped);
 
         internal static bool InForest
         {
@@ -64,7 +67,7 @@ namespace Zetori.AutoRef
                 if (PlayerHistory.CurrentRoom.Length == 0) return NotInRoom;
                 if (!TagManagerControl.InInfectionRoom) return NotInfection;
                 if (!InForest) return NotInForest;
-                return Preview.Ready ? null : Preview.Problem;
+                return null;
             }
         }
 
@@ -84,6 +87,16 @@ namespace Zetori.AutoRef
                 nextPreview = now + PreviewInterval;
                 try { RefreshPreview(); }
                 catch (Exception e) { Log.ExceptionOnce(PreviewLogKey, e, "Detecting the AutoRef teams failed"); }
+            }
+            if (WaitingForTeams)
+            {
+                try { TickTeamSetup(now, this); }
+                catch (Exception e)
+                {
+                    Log.ExceptionOnce(TickLogKey, e, "Preparing the AutoRef match failed");
+                    StopMatch();
+                }
+                return;
             }
             if (!refereeing) return;
             PrepareForVoiceChanges();
@@ -107,7 +120,10 @@ namespace Zetori.AutoRef
             {
                 RefreshPreview();
                 if (Blocker != null) return;
-                Begin(output);
+                Current = null;
+                matchRoom = PlayerHistory.CurrentRoom;
+                teamSetup.Start();
+                TickTeamSetup(Time.unscaledTime, output);
             }
             catch (Exception e)
             {
@@ -118,7 +134,8 @@ namespace Zetori.AutoRef
 
         internal static void StopMatch()
         {
-            if (IsRunning) Current!.Stop();
+            if (IsRunning) Current?.Stop();
+            teamSetup.Stop();
             RefereeVoice.Clear();
             Release();
         }
@@ -135,12 +152,12 @@ namespace Zetori.AutoRef
 
         internal static void PauseMatch()
         {
-            if (IsRunning) Current!.Pause();
+            if (IsRunning) Current?.Pause();
         }
 
         internal static void ResumeMatch()
         {
-            if (!IsRunning) return;
+            if (!IsRunning || Current == null) return;
             try
             {
                 Current!.Resume(Snapshot(Time.unscaledTime));
@@ -150,6 +167,18 @@ namespace Zetori.AutoRef
         }
 
         internal static void TestVoice() => RefereeVoice.Say(TestLine);
+
+        private static void TickTeamSetup(float now, AutoRefController output)
+        {
+            if (PlayerHistory.CurrentRoom != matchRoom || Blocker != null)
+            {
+                StopMatch();
+                return;
+            }
+            if (!teamSetup.Tick(Preview, now, output)) return;
+            RefereeVoice.Clear();
+            Begin(output);
+        }
 
         private static void Begin(AutoRefController output)
         {

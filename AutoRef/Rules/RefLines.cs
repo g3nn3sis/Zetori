@@ -11,6 +11,7 @@ namespace Zetori.AutoRef.Rules
         public const string RunnersRun = "Runners Run";
         public const string TaggersTag = "Taggers Tag";
         public const string Timecap = "Timecap";
+        public const string ChooseTeamColors = "Please get into distinct color codes for your teams. Everyone on the same team should use the same color code, and each team must use a different color.";
 
         private const int SecondsPerMinute = 60;
 
