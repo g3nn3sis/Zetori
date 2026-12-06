@@ -47,6 +47,8 @@ namespace Zetori.AutoRef
 
         internal static bool WaitingForTeams => teamSetup.Waiting;
 
+        internal static bool WaitingForMaster => teamSetup.Waiting && teamSetup.WaitingForMaster;
+
         internal static bool IsRunning => WaitingForTeams || (Current != null && Current.Phase != MatchPhase.MatchOver && Current.Phase != MatchPhase.Stopped);
 
         internal static bool InForest
@@ -214,7 +216,7 @@ namespace Zetori.AutoRef
                 StopMatch();
                 return;
             }
-            if (!teamSetup.Tick(Preview, now, output)) return;
+            if (!teamSetup.Tick(Preview, TagManagerControl.CanControl, now, output)) return;
             RefereeVoice.Clear();
             Begin(output);
         }

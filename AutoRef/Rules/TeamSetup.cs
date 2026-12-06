@@ -13,6 +13,8 @@ namespace Zetori.AutoRef.Rules
 
         public bool Waiting { get; private set; }
 
+        public bool WaitingForMaster { get; private set; }
+
         public void Start()
         {
             if (Waiting) return;
@@ -23,16 +25,18 @@ namespace Zetori.AutoRef.Rules
 
         public void Stop() => Waiting = false;
 
-        public bool Tick(TeamDetection teams, float now, IRefereeOutput output)
+        public bool Tick(TeamDetection teams, bool isMaster, float now, IRefereeOutput output)
         {
             if (!Waiting) return false;
-            if (teams.Ready)
+            WaitingForMaster = !isMaster;
+            if (isMaster && teams.Ready)
             {
                 Stop();
                 WithdrawSpoken(output);
                 return true;
             }
-            if (teams.Reminder != spoken)
+            var reminder = isMaster ? teams.Reminder : RefLines.RejoinForMaster();
+            if (reminder != spoken)
             {
                 WithdrawSpoken(output);
                 nextReminder = float.NegativeInfinity;
@@ -40,7 +44,7 @@ namespace Zetori.AutoRef.Rules
             if (now >= nextReminder)
             {
                 nextReminder = now + ReminderInterval;
-                spoken = teams.Reminder;
+                spoken = reminder;
                 output.Direct(spoken);
             }
             return false;

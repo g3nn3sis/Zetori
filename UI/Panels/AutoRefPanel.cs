@@ -22,6 +22,7 @@ namespace Zetori.UI.Panels
         private const string ReadyToStart = "Ready to start a match.";
         private const string NoMatch = "No match yet.";
         private const string WaitingForTeams = "Waiting for two even teams in distinct color codes. Reminding players every 20 seconds.";
+        private const string WaitingForMaster = "Waiting for master: asking everyone to leave and rejoin every 20 seconds. Team colors are checked once you are master.";
         private const string SetupLocked = "Teams and rules are locked until the match ends.";
         private const string TeamATitle = "Team A";
         private const string TeamBTitle = "Team B";
@@ -51,7 +52,7 @@ namespace Zetori.UI.Panels
 
         private static string LauncherStatus()
         {
-            if (AutoRefController.WaitingForTeams) return WaitingForTeams;
+            if (AutoRefController.WaitingForTeams) return SetupStatus;
             Match? match = AutoRefController.Current;
             if (AutoRefController.IsRunning && match != null) return $"{PhaseText(match)}. {ScoreText(match)}";
             return AutoRefController.Blocker ?? ReadyToStart;
@@ -152,7 +153,7 @@ namespace Zetori.UI.Panels
         {
             if (AutoRefController.WaitingForTeams)
             {
-                panel.Label(WaitingForTeams);
+                panel.Label(SetupStatus);
                 return;
             }
             Match? match = AutoRefController.Current;
@@ -177,7 +178,7 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Start Match", AutoRefController.StartMatch, startable);
-                panel.Hint("Remind players every 20 seconds until there are two even teams in distinct color codes, then lock the teams and start round one.");
+                panel.Hint("Ask everyone to leave and rejoin until you are master, then remind players every 20 seconds until there are two even teams in distinct color codes, then lock the teams and start round one.");
                 panel.Button("Pause", AutoRefController.PauseMatch, running && match != null && !held);
                 panel.Hint("Hold the match. The half in play starts again from positions when you resume.");
                 panel.Button("Resume", AutoRefController.ResumeMatch, resumable);
@@ -241,6 +242,8 @@ namespace Zetori.UI.Panels
             entry.Value = Mathf.RoundToInt(panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0", string.Empty, UnitStep));
             panel.Hint(entry);
         }
+
+        private static string SetupStatus => AutoRefController.WaitingForMaster ? WaitingForMaster : WaitingForTeams;
 
         private static string PhaseText(Match match) => match.Phase switch
         {

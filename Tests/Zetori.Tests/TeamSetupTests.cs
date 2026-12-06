@@ -29,15 +29,15 @@ namespace Zetori.Tests
         {
             setup.Start();
 
-            Assert.False(setup.Tick(Unready, 100f, output));
+            Assert.False(setup.Tick(Unready, true, 100f, output));
             Assert.Equal(RefLines.ChooseTeamColors, Assert.Single(output.Directions));
-            Assert.False(setup.Tick(Unready, 119.99f, output));
+            Assert.False(setup.Tick(Unready, true, 119.99f, output));
             Assert.Single(output.Directions);
-            Assert.False(setup.Tick(Unready, 120f, output));
+            Assert.False(setup.Tick(Unready, true, 120f, output));
             Assert.Equal(2, output.Directions.Count);
-            Assert.False(setup.Tick(Unready, 139.99f, output));
+            Assert.False(setup.Tick(Unready, true, 139.99f, output));
             Assert.Equal(2, output.Directions.Count);
-            Assert.False(setup.Tick(Unready, 140f, output));
+            Assert.False(setup.Tick(Unready, true, 140f, output));
             Assert.Equal(3, output.Directions.Count);
             Assert.True(setup.Waiting);
         }
@@ -55,13 +55,13 @@ namespace Zetori.Tests
         public void UnevenTeamsAreToldAtOnceAndTheOldReminderIsWithdrawn()
         {
             setup.Start();
-            setup.Tick(Unready, 100f, output);
+            setup.Tick(Unready, true, 100f, output);
 
-            Assert.False(setup.Tick(Uneven, 101f, output));
+            Assert.False(setup.Tick(Uneven, true, 101f, output));
             Assert.Equal(new[] { RefLines.ChooseTeamColors, Uneven.Reminder }, output.Directions);
             Assert.Equal(RefLines.ChooseTeamColors, Assert.Single(output.Withdrawn));
 
-            Assert.True(setup.Tick(Ready, 102f, output));
+            Assert.True(setup.Tick(Ready, true, 102f, output));
             Assert.Equal(new[] { RefLines.ChooseTeamColors, Uneven.Reminder }, output.Withdrawn);
         }
 
@@ -70,10 +70,10 @@ namespace Zetori.Tests
         {
             setup.Start();
 
-            Assert.True(setup.Tick(Ready, 100f, output));
+            Assert.True(setup.Tick(Ready, true, 100f, output));
             Assert.False(setup.Waiting);
             Assert.Empty(output.Directions);
-            Assert.False(setup.Tick(Ready, 101f, output));
+            Assert.False(setup.Tick(Ready, true, 101f, output));
         }
 
         [Theory]
@@ -82,13 +82,13 @@ namespace Zetori.Tests
         public void StartsAsSoonAsColorsBecomeDistinctAndWithdrawsReminder(float readyAt)
         {
             setup.Start();
-            setup.Tick(Unready, 100f, output);
+            setup.Tick(Unready, true, 100f, output);
 
-            Assert.True(setup.Tick(Ready, readyAt, output));
+            Assert.True(setup.Tick(Ready, true, readyAt, output));
             Assert.False(setup.Waiting);
             Assert.Single(output.Directions);
             Assert.Equal(RefLines.ChooseTeamColors, Assert.Single(output.Withdrawn));
-            Assert.False(setup.Tick(Ready, 140f, output));
+            Assert.False(setup.Tick(Ready, true, 140f, output));
             Assert.Single(output.Withdrawn);
         }
 
@@ -96,12 +96,12 @@ namespace Zetori.Tests
         public void StoppedSetupNeitherRemindsNorStarts()
         {
             setup.Start();
-            setup.Tick(Unready, 100f, output);
+            setup.Tick(Unready, true, 100f, output);
             setup.Stop();
 
             Assert.False(setup.Waiting);
-            Assert.False(setup.Tick(Unready, 120f, output));
-            Assert.False(setup.Tick(Ready, 121f, output));
+            Assert.False(setup.Tick(Unready, true, 120f, output));
+            Assert.False(setup.Tick(Ready, true, 121f, output));
             Assert.Single(output.Directions);
         }
 
@@ -109,11 +109,11 @@ namespace Zetori.Tests
         public void RestartRemindsImmediately()
         {
             setup.Start();
-            setup.Tick(Unready, 100f, output);
+            setup.Tick(Unready, true, 100f, output);
             setup.Stop();
             setup.Start();
 
-            Assert.False(setup.Tick(Unready, 101f, output));
+            Assert.False(setup.Tick(Unready, true, 101f, output));
             Assert.Equal(2, output.Directions.Count);
         }
 
@@ -121,18 +121,38 @@ namespace Zetori.Tests
         public void RepeatedStartDoesNotResetReminderTimer()
         {
             setup.Start();
-            setup.Tick(Unready, 100f, output);
+            setup.Tick(Unready, true, 100f, output);
             setup.Start();
 
-            Assert.False(setup.Tick(Unready, 101f, output));
+            Assert.False(setup.Tick(Unready, true, 101f, output));
             Assert.Single(output.Directions);
+        }
+
+        [Fact]
+        public void AsksForMasterBeforeTeamColorsAndStartsOnlyAsMaster()
+        {
+            setup.Start();
+
+            Assert.False(setup.Tick(Ready, false, 100f, output));
+            Assert.True(setup.WaitingForMaster);
+            Assert.Equal(RefLines.RejoinForMaster(), Assert.Single(output.Directions));
+
+            Assert.False(setup.Tick(Unready, false, 119f, output));
+            Assert.Single(output.Directions);
+
+            Assert.False(setup.Tick(Unready, true, 121f, output));
+            Assert.False(setup.WaitingForMaster);
+            Assert.Equal(new[] { RefLines.RejoinForMaster(), RefLines.ChooseTeamColors }, output.Directions);
+            Assert.Equal(RefLines.RejoinForMaster(), Assert.Single(output.Withdrawn));
+
+            Assert.True(setup.Tick(Ready, true, 122f, output));
         }
 
         [Fact]
         public void SetupWaitsForStartRequest()
         {
-            Assert.False(setup.Tick(Unready, 100f, output));
-            Assert.False(setup.Tick(Ready, 101f, output));
+            Assert.False(setup.Tick(Unready, true, 100f, output));
+            Assert.False(setup.Tick(Ready, true, 101f, output));
             Assert.Empty(output.Directions);
         }
 
