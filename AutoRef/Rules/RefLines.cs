@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System;
+using System.Globalization;
 
 namespace Zetori.AutoRef.Rules
 {
@@ -31,7 +32,15 @@ namespace Zetori.AutoRef.Rules
 
         public static string RanFor(string team, float seconds) => $"{team} team ran for {Duration(seconds)}";
 
-        public static string Replay(int round) => $"Times within two seconds, round {round} is replayed";
+        public static string Replay(int round, float tieWindow) => $"Times within {Seconds(tieWindow)}, round {round} is replayed";
+
+        public static string HalfRestarted() => "The referee restarts the half";
+
+        public static string HalfEnded() => "The referee ends the half";
+
+        public static string ScoreCorrected() => "Score corrected";
+
+        public static string RoundUndone(int round) => $"Round {round} result undone, the round is played again";
 
         public static string RoundWinner(string team, int round) => $"{team} team wins round {round}";
 
@@ -65,6 +74,9 @@ namespace Zetori.AutoRef.Rules
 
             return remainder == 0 ? Count(minutes, "minute") : $"{Count(minutes, "minute")} {Count(remainder, "second")}";
         }
+
+        private static string Seconds(float seconds) =>
+            seconds == Math.Floor(seconds) ? Duration(seconds) : $"{seconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds";
 
         private static string Count(int amount, string unit) => amount == 1 ? $"1 {unit}" : $"{amount} {unit}s";
     }

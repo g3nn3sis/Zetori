@@ -147,6 +147,8 @@ namespace Zetori.AutoRef
             FirstRunner = TeamSide.A;
             nextPreview = 0f;
             Preview = TeamDetector.Detect(Array.Empty<Contestant>(), 0f);
+            CasterConfig.AutoRefTeamAName.Value = string.Empty;
+            CasterConfig.AutoRefTeamBName.Value = string.Empty;
             Scoreboard.Clear();
         }
 
@@ -166,7 +168,44 @@ namespace Zetori.AutoRef
             catch (Exception e) { Log.Exception(e, "Resuming the AutoRef match failed"); }
         }
 
+        internal static void ReplayHalf() => Act((match, field) => match.ReplayHalf(field), "Restarting the AutoRef half failed");
+
+        internal static void EndHalf() => Act((match, field) => match.EndHalfNow(field), "Ending the AutoRef half failed");
+
+        internal static void SwapRunners() => Act((match, field) => match.SwapRunners(field), "Swapping the AutoRef runners failed");
+
+        internal static void AdjustScore(TeamSide side, int delta) => Act((match, _) => match.AdjustScore(side, delta), "Correcting the AutoRef score failed");
+
+        internal static void UndoRound()
+        {
+            Match? match = Current;
+            if (match == null || !match.CanUndoRound) return;
+            try
+            {
+                if (!refereeing)
+                {
+                    if (Blocker != null || PlayerHistory.CurrentRoom != matchRoom) return;
+                    Engage(match);
+                }
+                match.UndoRound(Snapshot(Time.unscaledTime));
+                ReleaseIfOver();
+            }
+            catch (Exception e) { Log.Exception(e, "Undoing the AutoRef round failed"); }
+        }
+
         internal static void TestVoice() => RefereeVoice.Say(TestLine);
+
+        private static void Act(Action<Match, FieldSnapshot> action, string context)
+        {
+            Match? match = Current;
+            if (!IsRunning || match == null) return;
+            try
+            {
+                action(match, Snapshot(Time.unscaledTime));
+                ReleaseIfOver();
+            }
+            catch (Exception e) { Log.Exception(e, context); }
+        }
 
         private static void TickTeamSetup(float now, AutoRefController output)
         {
@@ -182,18 +221,22 @@ namespace Zetori.AutoRef
 
         private static void Begin(AutoRefController output)
         {
-            TeamDetection teams = Preview;
-            var match = new Match(SettingsFromConfig(), teams, FirstRunner, output);
+            var match = new Match(SettingsFromConfig(), Preview, FirstRunner, output);
             PrepareLines(match);
+            Engage(match);
+            match.Start(Snapshot(Time.unscaledTime));
+            ReleaseIfOver();
+        }
+
+        private static void Engage(Match match)
+        {
             RefereeVoice.HoldMicrophone(true);
             matchRoom = PlayerHistory.CurrentRoom;
             Scoreboard.SetNames(match.TeamName(TeamSide.A).ToUpperInvariant(), match.TeamName(TeamSide.B).ToUpperInvariant());
-            Scoreboard.SetScores(0, 0);
+            Scoreboard.SetScores(match.ScoreA, match.ScoreB);
             Current = match;
             refereeing = true;
-            TagManagerControl.Referee = (tagged, tagger) => Current?.IsTagAllowed(PlayerKey.Of(tagged), PlayerKey.Of(tagger)) == true;
-            match.Start(Snapshot(Time.unscaledTime));
-            ReleaseIfOver();
+            TagManagerControl.Referee = (tagged, tagger) => Current?.IsTagAllowed(PlayerKey.Of(tagged), PlayerKey.Of(tagger), Time.unscaledTime) == true;
         }
 
         private static void PrepareLines(Match match)
@@ -214,7 +257,11 @@ namespace Zetori.AutoRef
             Grace = CasterConfig.AutoRefGrace.Value,
             FirstTo = CasterConfig.AutoRefFirstTo.Value,
             WarningsEnabled = CasterConfig.AutoRefWarningsEnabled.Value,
-            Warnings = CasterConfig.AutoRefWarnings.Value
+            Warnings = CasterConfig.AutoRefWarnings.Value,
+            TieWindow = CasterConfig.AutoRefTieWindow.Value,
+            AlternateFirstRunner = CasterConfig.AutoRefAlternateFirstRunner.Value,
+            NameA = CasterConfig.AutoRefTeamAName.Value,
+            NameB = CasterConfig.AutoRefTeamBName.Value
         };
 
         private static void WatchRoom()
@@ -319,6 +366,8 @@ namespace Zetori.AutoRef
         public void ShowClock(float seconds) => Guard(() => Scoreboard.Drive(seconds), "Driving the scoreboard clock for AutoRef failed");
 
         public void SetScore(int a, int b) => Guard(() => Scoreboard.SetScores(a, b), "Setting the AutoRef score failed");
+
+        public void Mark(RefereeMark mark, int round) => Guard(() => ReplaySession.RecordRefereeMark(RefereeMarks.Encode(mark, round)), "Marking the replay for AutoRef failed");
 
         private static List<NetPlayer> PlayersFor(IReadOnlyCollection<string> keys)
         {

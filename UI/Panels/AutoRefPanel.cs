@@ -15,7 +15,9 @@ namespace Zetori.UI.Panels
         private const float SecondsPerMinute = 60f;
         private const float WholeSecond = 1f;
         private const float HalfMinute = 0.5f;
+        private const float HalfSecond = 0.5f;
         private const int UnitStep = 1;
+        private const int TeamNameLength = 24;
         private const string NameSeparator = ", ";
         private const string ReadyToStart = "Ready to start a match.";
         private const string NoMatch = "No match yet.";
@@ -60,6 +62,7 @@ namespace Zetori.UI.Panels
             bool running = AutoRefController.IsRunning;
             if (running && !AutoRefController.WaitingForTeams) panel.Label(SetupLocked);
             else DrawDetection(panel, AutoRefController.Preview);
+            if (!running) DrawTeamNames(panel);
             bool teamAFirst = panel.Toggle("Runs First", AutoRefController.FirstRunner == TeamSide.A, RunsFirstName(TeamSide.A), RunsFirstName(TeamSide.B), !running);
             AutoRefController.FirstRunner = teamAFirst ? TeamSide.A : TeamSide.B;
             panel.Hint("Which team runs in the first half of round one.");
@@ -80,10 +83,29 @@ namespace Zetori.UI.Panels
             panel.ColorSwatch(new Color(color.R, color.G, color.B));
         }
 
+        private static void DrawTeamNames(IPanelSurface panel)
+        {
+            DrawTeamName(panel, TeamSide.A, CasterConfig.AutoRefTeamAName);
+            DrawTeamName(panel, TeamSide.B, CasterConfig.AutoRefTeamBName);
+        }
+
+        private static void DrawTeamName(IPanelSurface panel, TeamSide side, ConfigEntry<string> name)
+        {
+            panel.Label($"{PreviewColourTitle(side)} name");
+            name.Value = panel.TextField(name.Value, TeamNameLength);
+            panel.Hint(name);
+        }
+
         private static string RunsFirstName(TeamSide side)
         {
             Match? match = AutoRefController.Current;
             if (AutoRefController.IsRunning && match != null) return TeamTitle(match, side);
+            string custom = (side == TeamSide.A ? CasterConfig.AutoRefTeamAName : CasterConfig.AutoRefTeamBName).Value.Trim();
+            return custom.Length > 0 ? custom : PreviewColourTitle(side);
+        }
+
+        private static string PreviewColourTitle(TeamSide side)
+        {
             TeamDetection teams = AutoRefController.Preview;
             if (!teams.Ready) return side == TeamSide.A ? TeamATitle : TeamBTitle;
             return Capitalized(ColorNames.Of(side == TeamSide.A ? teams.ColorA : teams.ColorB));
@@ -103,6 +125,9 @@ namespace Zetori.UI.Panels
                 DrawStepped(panel, "Head Start", CasterConfig.AutoRefHeadStart, WholeSecond, WholeSecond, "F0", " s");
                 DrawStepped(panel, "Grace Period", CasterConfig.AutoRefGrace, SecondsPerMinute, HalfMinute, "F1", " min");
                 DrawWhole(panel, "First To", CasterConfig.AutoRefFirstTo);
+                DrawStepped(panel, "Tie Window", CasterConfig.AutoRefTieWindow, WholeSecond, HalfSecond, "F1", " s");
+                CasterConfig.AutoRefAlternateFirstRunner.Value = panel.Toggle("Alternate First Runner", CasterConfig.AutoRefAlternateFirstRunner.Value);
+                panel.Hint(CasterConfig.AutoRefAlternateFirstRunner);
                 DrawWarnings(panel);
             }
             DrawRange(panel, "Color Tolerance", CasterConfig.AutoRefColorTolerance, "F2", string.Empty);
@@ -160,8 +185,39 @@ namespace Zetori.UI.Panels
                 panel.Button("Stop", AutoRefController.StopMatch, running);
                 panel.Hint("Cancel team setup or end the match now and hand tagging back.");
             });
+            if (match != null) DrawCorrections(panel, match, running);
             panel.Button("New Scrim", AutoRefController.NewScrim);
-            panel.Hint("End any match and clear teams, rounds, scores and the scoreboard for a new scrim.");
+            panel.Hint("End any match and clear teams, team names, rounds, scores and the scoreboard for a new scrim.");
+        }
+
+        private static void DrawCorrections(IPanelSurface panel, Match match, bool running)
+        {
+            panel.HorizontalArea(() =>
+            {
+                panel.Button("Replay Half", AutoRefController.ReplayHalf, running && match.InHalf);
+                panel.Hint("Throw away the half in play and start it again from positions.");
+                panel.Button("End Half", AutoRefController.EndHalf, running && match.CanEndHalf);
+                panel.Hint("End the half in play now and record the time on the clock.");
+                panel.Button("Swap Runners", AutoRefController.SwapRunners, running && match.CanSwapRunners);
+                panel.Hint("Make the other team run first this round. Only before the round's first half is finished.");
+                panel.Button("Undo Round", AutoRefController.UndoRound, match.CanUndoRound);
+                panel.Hint("Take back the last round's result, even the one that ended the match, and play that round again.");
+            });
+            DrawScoreCorrection(panel, match, TeamSide.A, running);
+            DrawScoreCorrection(panel, match, TeamSide.B, running);
+        }
+
+        private static void DrawScoreCorrection(IPanelSurface panel, Match match, TeamSide side, bool running)
+        {
+            bool adjustable = running && match.CanAdjustScore;
+            string team = TeamTitle(match, side);
+            panel.HorizontalArea(() =>
+            {
+                panel.Button($"{team} -1", () => AutoRefController.AdjustScore(side, -UnitStep), adjustable);
+                panel.Hint("Take a round win from this team. Correcting the score never ends the match.");
+                panel.Button($"{team} +1", () => AutoRefController.AdjustScore(side, UnitStep), adjustable);
+                panel.Hint("Give this team a round win. Correcting the score never ends the match.");
+            });
         }
 
         private static void DrawRange(IPanelSurface panel, string label, ConfigEntry<float> entry, string format, string unit)

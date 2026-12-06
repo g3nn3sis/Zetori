@@ -17,5 +17,13 @@ namespace Zetori.AutoRef.Rules
         public bool WarningsEnabled { get; set; } = true;
 
         public int Warnings { get; set; } = 2;
+
+        public float TieWindow { get; set; } = RoundJudge.DefaultTieWindow;
+
+        public bool AlternateFirstRunner { get; set; }
+
+        public string NameA { get; set; } = string.Empty;
+
+        public string NameB { get; set; } = string.Empty;
     }
 }

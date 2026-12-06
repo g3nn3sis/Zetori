@@ -4,5 +4,5 @@
 
 namespace Zetori.Replay.Highlights
 {
-    internal enum HighlightKind { CloseEscape, LongRun, TagStreak, Signal }
+    internal enum HighlightKind { CloseEscape, LongRun, TagStreak, Signal, Referee }
 }

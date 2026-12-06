@@ -4,5 +4,5 @@
 
 namespace Zetori.Replay
 {
-    internal enum ReplayEventKind { Joined, Left, Tagged, TimeOfDay, Rain, Marker, Signal }
+    internal enum ReplayEventKind { Joined, Left, Tagged, TimeOfDay, Rain, Marker, Signal, Referee }
 }

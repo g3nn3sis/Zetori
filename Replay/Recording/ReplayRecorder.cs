@@ -83,6 +83,8 @@ namespace Zetori.Replay.Recording
             return markers;
         }
 
+        internal void Record(ReplayEventKind kind, int value) => recording.Events.Add(new ReplayEvent(Elapsed, kind, -1, value));
+
         internal ReplayRecording Finish()
         {
             DrainVoices();

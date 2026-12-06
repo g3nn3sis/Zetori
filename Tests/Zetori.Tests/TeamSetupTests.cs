@@ -138,6 +138,8 @@ namespace Zetori.Tests
             public void ShowClock(float seconds) => throw new InvalidOperationException();
 
             public void SetScore(int a, int b) => throw new InvalidOperationException();
+
+            public void Mark(RefereeMark mark, int round) => throw new InvalidOperationException();
         }
     }
 }

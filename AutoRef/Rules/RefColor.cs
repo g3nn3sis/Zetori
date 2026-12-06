@@ -3,6 +3,8 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Zetori.AutoRef.Rules
 {
@@ -20,6 +22,9 @@ namespace Zetori.AutoRef.Rules
         public float G { get; }
 
         public float B { get; }
+
+        public static RefColor Average(IReadOnlyCollection<RefColor> colors) =>
+            new RefColor(colors.Average(color => color.R), colors.Average(color => color.G), colors.Average(color => color.B));
 
         public float DistanceTo(RefColor other)
         {

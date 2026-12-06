@@ -19,8 +19,8 @@ namespace Zetori.Tests
         {
             var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1), P("c", 0.95f, 1, 1), P("d", 0, 0.25f, 1) }, 0.15f);
             Assert.True(detection.Ready);
-            Assert.Equal(new[] { "a", "c" }, detection.A.Select(c => c.Key));
-            Assert.Equal(new[] { "b", "d" }, detection.B.Select(c => c.Key));
+            Assert.Equal(new[] { "b", "d" }, detection.A.Select(c => c.Key));
+            Assert.Equal(new[] { "a", "c" }, detection.B.Select(c => c.Key));
         }
 
         [Fact]
@@ -28,8 +28,8 @@ namespace Zetori.Tests
         {
             var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1) }, 0.15f);
             Assert.True(detection.Ready);
-            Assert.Equal("a", Assert.Single(detection.A).Key);
-            Assert.Equal("b", Assert.Single(detection.B).Key);
+            Assert.Equal("b", Assert.Single(detection.A).Key);
+            Assert.Equal("a", Assert.Single(detection.B).Key);
             Assert.Empty(detection.Unassigned);
         }
 
@@ -71,6 +71,19 @@ namespace Zetori.Tests
             var detection = TeamDetector.Detect(new[] { P("a", 0, 0.2f, 1), P("b", 0, 0, 0.6f), P("c", 0, 0.2f, 1), P("d", 0, 0, 0.6f) }, 0.15f);
             Assert.False(detection.Ready);
             Assert.Equal("Both teams read as blue. Ask one team to change colour.", detection.Problem);
+        }
+
+        [Fact]
+        public void PlayerOrderDoesNotChangeTheTeams()
+        {
+            var players = new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1), P("c", 0.9f, 0.9f, 0.9f), P("d", 0, 0.25f, 1), P("e", 0.8f, 0.8f, 0.8f) };
+            var forward = TeamDetector.Detect(players, 0.2f);
+            var backward = TeamDetector.Detect(players.Reverse().ToArray(), 0.2f);
+
+            Assert.True(forward.Ready);
+            Assert.Equal(new[] { "a", "c", "e" }, forward.B.Select(c => c.Key));
+            Assert.Equal(forward.A.Select(c => c.Key).OrderBy(k => k), backward.A.Select(c => c.Key).OrderBy(k => k));
+            Assert.Equal(forward.B.Select(c => c.Key).OrderBy(k => k), backward.B.Select(c => c.Key).OrderBy(k => k));
         }
 
         [Fact]

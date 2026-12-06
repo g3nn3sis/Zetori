@@ -8,13 +8,13 @@ namespace Zetori.AutoRef.Rules
 {
     internal static class RoundJudge
     {
-        public const float TieWindow = 2f;
+        public const float DefaultTieWindow = 2f;
 
         private const float ClockPrecision = 0.001f;
 
-        public static RoundOutcome Judge(float timeA, float timeB)
+        public static RoundOutcome Judge(float timeA, float timeB, float tieWindow = DefaultTieWindow)
         {
-            if (Math.Abs(timeA - timeB) <= TieWindow + ClockPrecision)
+            if (Math.Abs(timeA - timeB) <= tieWindow + ClockPrecision)
                 return RoundOutcome.Replay;
 
             return timeA > timeB ? RoundOutcome.AWins : RoundOutcome.BWins;

@@ -32,6 +32,7 @@ namespace Zetori.Replay.Highlights
             FindChases(recording, found);
             FindStreaks(recording, found);
             FindSignals(recording, found);
+            FindRefereeMarks(recording, found);
             found.Sort((a, b) => a.Time.CompareTo(b.Time));
             return found;
         }
@@ -161,6 +162,12 @@ namespace Zetori.Replay.Highlights
         {
             foreach (ReplayEvent e in recording.Events)
                 if (e.Kind == ReplayEventKind.Signal) found.Add(new ReplayHighlight(e.Time, HighlightKind.Signal, e.ActorId, e.Value));
+        }
+
+        private static void FindRefereeMarks(ReplayRecording recording, List<ReplayHighlight> found)
+        {
+            foreach (ReplayEvent e in recording.Events)
+                if (e.Kind == ReplayEventKind.Referee) found.Add(new ReplayHighlight(e.Time, HighlightKind.Referee, e.ActorId, e.Value));
         }
 
         private static bool TryFollow(ReplayActor actor, ref int cursor, float time, out ActorFrame frame)

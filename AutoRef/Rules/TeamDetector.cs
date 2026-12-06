@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Zetori.AutoRef.Rules
 {
@@ -13,40 +15,43 @@ namespace Zetori.AutoRef.Rules
 
         public static TeamDetection Detect(IReadOnlyList<Contestant> players, float tolerance)
         {
-            var groups = new List<List<Contestant>>();
-            foreach (var player in players)
-            {
-                var group = groups.Find(g => g[0].Color.DistanceTo(player.Color) <= tolerance);
-                if (group == null)
-                {
-                    group = new List<Contestant>();
-                    groups.Add(group);
-                }
-
-                group.Add(player);
-            }
-
+            var groups = Group(players, tolerance);
             var isDuel = players.Count == 2 && groups.Count == 2;
             var smallestTeam = isDuel ? 1 : 2;
-            var teams = groups.FindAll(g => g.Count >= smallestTeam);
-            var unassigned = new List<Contestant>();
-            foreach (var group in groups)
-            {
-                if (group.Count < smallestTeam)
-                    unassigned.AddRange(group);
-            }
+            var teams = groups.Where(g => g.Count >= smallestTeam).OrderBy(g => ColorNames.Of(ColorOf(g)), StringComparer.Ordinal).ToList();
+            var unassigned = players.Where(player => groups.Any(g => g.Count < smallestTeam && g.Contains(player))).ToList();
 
             if (teams.Count != 2)
                 return Failure(teams.Count < 2 ? NeedTwoTeams : TooManyTeams, unassigned);
 
-            var colorA = teams[0][0].Color;
-            var colorB = teams[1][0].Color;
+            var colorA = ColorOf(teams[0]);
+            var colorB = ColorOf(teams[1]);
             var nameA = ColorNames.Of(colorA);
             if (nameA == ColorNames.Of(colorB))
                 return Failure(SameColourName(nameA), unassigned);
 
             return new TeamDetection(string.Empty, teams[0], teams[1], unassigned, colorA, colorB);
         }
+
+        private static List<List<Contestant>> Group(IReadOnlyList<Contestant> players, float tolerance)
+        {
+            var groups = new List<List<Contestant>>();
+            foreach (var player in players)
+            {
+                var merged = new List<Contestant> { player };
+                foreach (var near in groups.FindAll(g => g.Exists(member => member.Color.DistanceTo(player.Color) <= tolerance)))
+                {
+                    merged.AddRange(near);
+                    groups.Remove(near);
+                }
+
+                groups.Add(merged);
+            }
+
+            return groups.Select(g => players.Where(g.Contains).ToList()).ToList();
+        }
+
+        private static RefColor ColorOf(IReadOnlyList<Contestant> team) => RefColor.Average(team.Select(player => player.Color).ToList());
 
         private static string SameColourName(string name) => $"Both teams read as {name}. Ask one team to change colour.";
 

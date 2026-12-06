@@ -179,6 +179,10 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<int> AutoRefFirstTo = null!;
         internal static ConfigEntry<bool> AutoRefWarningsEnabled = null!;
         internal static ConfigEntry<int> AutoRefWarnings = null!;
+        internal static ConfigEntry<float> AutoRefTieWindow = null!;
+        internal static ConfigEntry<bool> AutoRefAlternateFirstRunner = null!;
+        internal static ConfigEntry<string> AutoRefTeamAName = null!;
+        internal static ConfigEntry<string> AutoRefTeamBName = null!;
         internal static ConfigEntry<float> AutoRefColorTolerance = null!;
         internal static ConfigEntry<bool> AutoRefShowBounds = null!;
         internal static ConfigEntry<int> AutoRefVoiceRate = null!;
@@ -392,6 +396,10 @@ namespace Zetori.Base.Config
             AutoRefFirstTo = config.Bind("AutoRef", "First To", 3, new ConfigDescription("Round wins needed to win the match. The first team to reach it wins.", new AcceptableValueRange<int>(1, 10)));
             AutoRefWarningsEnabled = config.Bind("AutoRef", "Warnings Enabled", true, "Give a team warnings for false starts. Off ignores false starts: no warning and no forfeit.");
             AutoRefWarnings = config.Bind("AutoRef", "Warnings", 2, new ConfigDescription("False starts a team may commit as a warning. One more than this and the team forfeits the match.", new AcceptableValueRange<int>(0, 10)));
+            AutoRefTieWindow = Range(config, "AutoRef", "Tie Window", 2f, 0f, 10f, "Half times this close, in seconds, replay the round instead of awarding it.");
+            AutoRefAlternateFirstRunner = config.Bind("AutoRef", "Alternate First Runner", false, "Switch which team runs first every round. Off keeps the same team running first each round.");
+            AutoRefTeamAName = config.Bind("AutoRef", "Team A Name", string.Empty, "Name AutoRef calls the first team by. Empty uses its colour.");
+            AutoRefTeamBName = config.Bind("AutoRef", "Team B Name", string.Empty, "Name AutoRef calls the second team by. Empty uses its colour.");
             AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
             AutoRefShowBounds = config.Bind("AutoRef", "Show Bounds", false, "Draw the Forest zones as boxes: the table in red, how far from it a tagger may be with a hand still in the red box in yellow and the Concrete in green. Only you see them.");
             AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));

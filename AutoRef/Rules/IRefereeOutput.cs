@@ -27,5 +27,7 @@ namespace Zetori.AutoRef.Rules
         void ShowClock(float seconds);
 
         void SetScore(int a, int b);
+
+        void Mark(RefereeMark mark, int round);
     }
 }

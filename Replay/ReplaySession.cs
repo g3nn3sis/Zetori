@@ -96,6 +96,12 @@ namespace Zetori.Replay
             if (target != null) LastMarker = target.Mark();
         }
 
+        internal static void RecordRefereeMark(int value)
+        {
+            recorder?.Record(ReplayEventKind.Referee, value);
+            buffer?.Record(ReplayEventKind.Referee, value);
+        }
+
         private static void QueueSave(ReplayRecording recording, string name)
         {
             Task previous = saving ?? Task.CompletedTask;

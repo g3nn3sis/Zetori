@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Globalization;
+using Zetori.AutoRef.Rules;
 using Zetori.Replay.Highlights;
 
 namespace Zetori.Replay
@@ -41,6 +42,7 @@ namespace Zetori.Replay
                 ReplayEventKind.Rain => e.Value != 0 ? "Rain started" : "Rain stopped",
                 ReplayEventKind.Marker => $"Marker {e.Value}",
                 ReplayEventKind.Signal => $"{name}: {RecordedSignals.Describe((RecordedSignal)e.Value)}",
+                ReplayEventKind.Referee => RefereeMarks.Describe(e.Value),
                 _ => string.Empty
             };
         }
@@ -54,6 +56,7 @@ namespace Zetori.Replay
                 HighlightKind.LongRun => $"Long run: {name}, {highlight.Value} s",
                 HighlightKind.TagStreak => $"Tag streak: {name}, {highlight.Value} tags",
                 HighlightKind.Signal => $"Cheat signal: {name}, {RecordedSignals.Describe((RecordedSignal)highlight.Value)}",
+                HighlightKind.Referee => RefereeMarks.Describe(highlight.Value),
                 _ => string.Empty
             };
         }

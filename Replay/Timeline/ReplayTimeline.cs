@@ -266,7 +266,7 @@ namespace Zetori.Replay.Timeline
         private static bool Near(Rect track, float mouseX, float time, ReplayRecording recording) =>
             Mathf.Abs(track.x + track.width * Progress(time, recording) - mouseX) <= HoverRadius;
 
-        private static bool Marked(ReplayEvent replayEvent) => replayEvent.Kind != ReplayEventKind.Signal;
+        private static bool Marked(ReplayEvent replayEvent) => replayEvent.Kind != ReplayEventKind.Signal && replayEvent.Kind != ReplayEventKind.Referee;
 
         private static float TimeAt(Rect track, float x, ReplayPlayer replay) =>
             Mathf.Clamp01((x - track.x) / track.width) * replay.Recording.Duration;

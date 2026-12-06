@@ -25,6 +25,9 @@ namespace Zetori.AutoRef.Rules
         private readonly HashSet<string> excused = new HashSet<string>();
         private readonly HashSet<string> awaited = new HashSet<string>();
         private readonly HashSet<string> lateJoiners = new HashSet<string>();
+        private readonly HashSet<string> spectators;
+        private readonly Dictionary<string, float> tagTimes = new Dictionary<string, float>();
+        private readonly Stack<(int Round, int ScoreA, int ScoreB, TeamSide Opener)> awardedRounds = new Stack<(int Round, int ScoreA, int ScoreB, TeamSide Opener)>();
         private readonly List<Contestant> lineup = new List<Contestant>();
         private readonly List<string> outOfPlace = new List<string>();
         private readonly HashSet<string> droppedMidHalf = new HashSet<string>();
@@ -36,6 +39,8 @@ namespace Zetori.AutoRef.Rules
         private readonly AnnouncementThrottle freezes = new AnnouncementThrottle();
         private readonly Dictionary<string, string> directions = new Dictionary<string, string>();
         private readonly PlaceHold placeHold = new PlaceHold();
+        private readonly string nameA;
+        private readonly string nameB;
         private float now;
         private float? countdownStartedAt;
         private int lastCounted;
@@ -45,6 +50,8 @@ namespace Zetori.AutoRef.Rules
         private float nextGraceCall;
         private float nextMasterCall;
         private bool heldByReferee;
+        private bool forfeited;
+        private TeamSide roundOpener;
 
         public Match(MatchSettings settings, TeamDetection teams, TeamSide firstRunner, IRefereeOutput output)
         {
@@ -58,6 +65,10 @@ namespace Zetori.AutoRef.Rules
                 sides[player.Key] = TeamSide.A;
             foreach (var player in teams.B)
                 sides[player.Key] = TeamSide.B;
+            spectators = new HashSet<string>(teams.Unassigned.Select(player => player.Key));
+            nameA = NameOr(settings.NameA, teams.ColorA);
+            nameB = NameOr(settings.NameB, teams.ColorB);
+            roundOpener = firstRunner;
             Running = firstRunner;
             Round = 1;
         }
@@ -79,6 +90,16 @@ namespace Zetori.AutoRef.Rules
         public IReadOnlyList<string> OutOfPlace => Phase == MatchPhase.Positioning ? outOfPlace : Array.Empty<string>();
 
         public TeamSide? Winner { get; private set; }
+
+        public bool InHalf => Phase == MatchPhase.Positioning || Phase == MatchPhase.HeadStart || Phase == MatchPhase.Live;
+
+        public bool CanEndHalf => Phase == MatchPhase.Live;
+
+        public bool CanSwapRunners => InHalf && halfTimes.Count == 0;
+
+        public bool CanAdjustScore => !IsOver;
+
+        public bool CanUndoRound => awardedRounds.Count > 0 && !forfeited && Phase != MatchPhase.Stopped;
 
         public IReadOnlyList<string> LinesToPrepare
         {
@@ -117,7 +138,7 @@ namespace Zetori.AutoRef.Rules
 
         private IEnumerable<Contestant> Chasers => lineup.Where(player => !Runs(player));
 
-        public string TeamName(TeamSide side) => ColorNames.Of(side == TeamSide.A ? teams.ColorA : teams.ColorB);
+        public string TeamName(TeamSide side) => side == TeamSide.A ? nameA : nameB;
 
         public void Start(FieldSnapshot field)
         {
@@ -126,7 +147,10 @@ namespace Zetori.AutoRef.Rules
             ScoreA = 0;
             ScoreB = 0;
             Winner = null;
+            forfeited = false;
+            roundOpener = firstRunner;
             Running = firstRunner;
+            awardedRounds.Clear();
             halfTimes.Clear();
             warnings.Clear();
             excused.Clear();
@@ -195,18 +219,88 @@ namespace Zetori.AutoRef.Rules
             heldByReferee = false;
         }
 
-        public bool IsTagAllowed(string taggedKey, string taggerKey)
+        public bool IsTagAllowed(string taggedKey, string taggerKey, float time)
         {
             if (Phase != MatchPhase.Live || !InLineup(taggedKey) || !InLineup(taggerKey))
                 return false;
 
-            return sides[taggedKey] == Running && sides[taggerKey] != Running;
+            if (sides[taggedKey] != Running || sides[taggerKey] == Running)
+                return false;
+
+            if (!tagTimes.ContainsKey(taggedKey))
+                tagTimes[taggedKey] = time;
+            return true;
+        }
+
+        public void ReplayHalf(FieldSnapshot field)
+        {
+            now = field.Now;
+            if (!InHalf)
+                return;
+
+            output.Say(RefLines.HalfRestarted());
+            Restart(field);
+        }
+
+        public void EndHalfNow(FieldSnapshot field)
+        {
+            now = field.Now;
+            if (!CanEndHalf)
+                return;
+
+            output.Call(RefLines.HalfEnded());
+            EndHalf(now - phaseStartedAt, field);
+        }
+
+        public void SwapRunners(FieldSnapshot field)
+        {
+            now = field.Now;
+            if (!CanSwapRunners)
+                return;
+
+            roundOpener = Other(roundOpener);
+            Running = roundOpener;
+            Restart(field);
+        }
+
+        public void AdjustScore(TeamSide side, int delta)
+        {
+            if (!CanAdjustScore)
+                return;
+
+            if (side == TeamSide.A)
+                ScoreA = Math.Max(0, ScoreA + delta);
+            else
+                ScoreB = Math.Max(0, ScoreB + delta);
+            output.SetScore(ScoreA, ScoreB);
+            output.Say(RefLines.ScoreCorrected());
+            SayScore();
+        }
+
+        public void UndoRound(FieldSnapshot field)
+        {
+            now = field.Now;
+            if (!CanUndoRound)
+                return;
+
+            var undone = awardedRounds.Pop();
+            Round = undone.Round;
+            ScoreA = undone.ScoreA;
+            ScoreB = undone.ScoreB;
+            roundOpener = undone.Opener;
+            Running = roundOpener;
+            Winner = null;
+            heldByReferee = false;
+            halfTimes.Clear();
+            output.SetScore(ScoreA, ScoreB);
+            output.Say(RefLines.RoundUndone(Round));
+            Restart(field);
         }
 
         private void HoldLateJoiners(FieldSnapshot field)
         {
             lateJoiners.RemoveWhere(key => !field.Present.ContainsKey(key));
-            foreach (var player in field.Present.Values.Where(player => !sides.ContainsKey(player.Key)))
+            foreach (var player in field.Present.Values.Where(player => !sides.ContainsKey(player.Key) && !spectators.Contains(player.Key)))
             {
                 if (lateJoiners.Add(player.Key))
                     output.Say(RefLines.JoinedLate(player.Name));
@@ -264,6 +358,7 @@ namespace Zetori.AutoRef.Rules
                 Winner = TeamSide.B;
 
             output.Say(Winner.HasValue ? RefLines.Forfeit(TeamName(Winner.Value)) : RefLines.NobodyLeft());
+            forfeited = true;
             Phase = MatchPhase.MatchOver;
         }
 
@@ -378,6 +473,7 @@ namespace Zetori.AutoRef.Rules
         private void CallRunnersRun()
         {
             output.Cue(RefLines.RunnersRun);
+            output.Mark(RefereeMark.RunnersRun, Round);
             StopCountdown();
             Phase = MatchPhase.HeadStart;
             phaseStartedAt = now;
@@ -424,13 +520,16 @@ namespace Zetori.AutoRef.Rules
         {
             Winner = winner;
             output.Say(RefLines.Forfeit(TeamName(winner)));
+            forfeited = true;
             Phase = MatchPhase.MatchOver;
         }
 
         private void CallTaggersTag()
         {
             output.Cue(RefLines.TaggersTag);
+            output.Mark(RefereeMark.TaggersTag, Round);
             StopCountdown();
+            tagTimes.Clear();
             TagChasers();
             Phase = MatchPhase.Live;
             phaseStartedAt = now;
@@ -447,7 +546,7 @@ namespace Zetori.AutoRef.Rules
             }
             else if (Runners.All(player => !field.Present.TryGetValue(player.Key, out var snapshot) || snapshot.Tagged))
             {
-                EndHalf(elapsed, field);
+                EndHalf(Math.Max(0f, Math.Min(elapsed, LastTagTime() - phaseStartedAt)), field);
             }
             else
             {
@@ -455,8 +554,17 @@ namespace Zetori.AutoRef.Rules
             }
         }
 
+        private float LastTagTime()
+        {
+            var last = float.NegativeInfinity;
+            foreach (var runner in Runners)
+                last = Math.Max(last, tagTimes.TryGetValue(runner.Key, out var at) ? at : now);
+            return last;
+        }
+
         private void EndHalf(float seconds, FieldSnapshot field)
         {
+            output.Mark(RefereeMark.HalfOver, Round);
             ShowClock(seconds);
             output.Call(RefLines.RanFor(TeamName(Running), seconds));
             halfTimes[Running] = seconds;
@@ -472,12 +580,12 @@ namespace Zetori.AutoRef.Rules
 
         private void JudgeRound(FieldSnapshot field)
         {
-            var outcome = RoundJudge.Judge(halfTimes[TeamSide.A], halfTimes[TeamSide.B]);
+            var outcome = RoundJudge.Judge(halfTimes[TeamSide.A], halfTimes[TeamSide.B], settings.TieWindow);
             halfTimes.Clear();
             if (outcome == RoundOutcome.Replay)
             {
-                output.Say(RefLines.Replay(Round));
-                Running = firstRunner;
+                output.Say(RefLines.Replay(Round, settings.TieWindow));
+                Running = roundOpener;
                 BeginHalf(field);
                 return;
             }
@@ -487,15 +595,15 @@ namespace Zetori.AutoRef.Rules
 
         private void AwardRound(TeamSide winner, FieldSnapshot field)
         {
+            awardedRounds.Push((Round, ScoreA, ScoreB, roundOpener));
+            output.Mark(RefereeMark.RoundOver, Round);
             if (winner == TeamSide.A)
                 ScoreA++;
             else
                 ScoreB++;
             output.SetScore(ScoreA, ScoreB);
             output.Say(RefLines.RoundWinner(TeamName(winner), Round));
-
-            var leader = ScoreB > ScoreA ? TeamSide.B : TeamSide.A;
-            output.Say(RefLines.Score(TeamName(leader), ScoreOf(leader), TeamName(Other(leader)), ScoreOf(Other(leader))));
+            SayScore();
 
             if (ScoreOf(winner) >= settings.FirstTo)
             {
@@ -505,11 +613,17 @@ namespace Zetori.AutoRef.Rules
                 return;
             }
 
-            output.Say(ScoreA == ScoreB ? RefLines.Tied() : RefLines.Winning(TeamName(leader)));
+            output.Say(ScoreA == ScoreB ? RefLines.Tied() : RefLines.Winning(TeamName(Leader)));
             Round++;
-            Running = Other(Running);
+            if (settings.AlternateFirstRunner)
+                roundOpener = Other(roundOpener);
+            Running = roundOpener;
             BeginHalf(field);
         }
+
+        private TeamSide Leader => ScoreB > ScoreA ? TeamSide.B : TeamSide.A;
+
+        private void SayScore() => output.Say(RefLines.Score(TeamName(Leader), ScoreOf(Leader), TeamName(Other(Leader)), ScoreOf(Other(Leader))));
 
         private int ScoreOf(TeamSide side) => side == TeamSide.A ? ScoreA : ScoreB;
 
@@ -612,6 +726,7 @@ namespace Zetori.AutoRef.Rules
             droppedMidHalf.Clear();
             caught.Clear();
             warned.Clear();
+            tagTimes.Clear();
             Clock = 0f;
         }
 
@@ -629,6 +744,8 @@ namespace Zetori.AutoRef.Rules
             Clock = seconds;
             output.ShowClock(seconds);
         }
+
+        private static string NameOr(string custom, RefColor color) => custom.Trim().Length > 0 ? custom.Trim() : ColorNames.Of(color);
 
         private static TeamSide Other(TeamSide side) => side == TeamSide.A ? TeamSide.B : TeamSide.A;
     }
