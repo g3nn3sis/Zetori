@@ -42,6 +42,29 @@ namespace Zetori.Tests
             Assert.True(setup.Waiting);
         }
 
+        private static TeamDetection Uneven => TeamDetector.Detect(new[]
+        {
+            new Contestant("a", "Alice", new RefColor(1f, 1f, 1f)),
+            new Contestant("b", "Bob", new RefColor(1f, 1f, 1f)),
+            new Contestant("c", "Cara", new RefColor(1f, 1f, 1f)),
+            new Contestant("d", "Dan", new RefColor(0f, 0.2f, 1f)),
+            new Contestant("e", "Eve", new RefColor(0f, 0.2f, 1f))
+        }, 0.15f);
+
+        [Fact]
+        public void UnevenTeamsAreToldAtOnceAndTheOldReminderIsWithdrawn()
+        {
+            setup.Start();
+            setup.Tick(Unready, 100f, output);
+
+            Assert.False(setup.Tick(Uneven, 101f, output));
+            Assert.Equal(new[] { RefLines.ChooseTeamColors, Uneven.Reminder }, output.Directions);
+            Assert.Equal(RefLines.ChooseTeamColors, Assert.Single(output.Withdrawn));
+
+            Assert.True(setup.Tick(Ready, 102f, output));
+            Assert.Equal(new[] { RefLines.ChooseTeamColors, Uneven.Reminder }, output.Withdrawn);
+        }
+
         [Fact]
         public void AlreadyReadyTeamsStartWithoutReminder()
         {

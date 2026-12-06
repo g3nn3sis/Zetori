@@ -9,6 +9,7 @@ namespace Zetori.AutoRef.Rules
         private const float ReminderInterval = 20f;
 
         private float nextReminder;
+        private string spoken = string.Empty;
 
         public bool Waiting { get; private set; }
 
@@ -17,6 +18,7 @@ namespace Zetori.AutoRef.Rules
             if (Waiting) return;
             Waiting = true;
             nextReminder = float.NegativeInfinity;
+            spoken = string.Empty;
         }
 
         public void Stop() => Waiting = false;
@@ -27,15 +29,28 @@ namespace Zetori.AutoRef.Rules
             if (teams.Ready)
             {
                 Stop();
-                output.Withdraw(RefLines.ChooseTeamColors);
+                WithdrawSpoken(output);
                 return true;
+            }
+            if (teams.Reminder != spoken)
+            {
+                WithdrawSpoken(output);
+                nextReminder = float.NegativeInfinity;
             }
             if (now >= nextReminder)
             {
                 nextReminder = now + ReminderInterval;
-                output.Direct(RefLines.ChooseTeamColors);
+                spoken = teams.Reminder;
+                output.Direct(spoken);
             }
             return false;
+        }
+
+        private void WithdrawSpoken(IRefereeOutput output)
+        {
+            if (spoken.Length == 0) return;
+            output.Withdraw(spoken);
+            spoken = string.Empty;
         }
     }
 }

@@ -40,6 +40,9 @@ namespace Zetori.AutoRef.Rules
 
         public static string ScoreCorrected() => "Score corrected";
 
+        public static string UnevenTeams(string teamA, int playersA, string teamB, int playersB) =>
+            $"Teams are uneven, {teamA} has {Players(playersA)} and {teamB} has {Players(playersB)}. Even out the teams to start";
+
         public static string RoundUndone(int round) => $"Round {round} result undone, the round is played again";
 
         public static string RoundWinner(string team, int round) => $"{team} team wins round {round}";
@@ -74,6 +77,8 @@ namespace Zetori.AutoRef.Rules
 
             return remainder == 0 ? Count(minutes, "minute") : $"{Count(minutes, "minute")} {Count(remainder, "second")}";
         }
+
+        private static string Players(int count) => Count(count, "player");
 
         private static string Seconds(float seconds) =>
             seconds == Math.Floor(seconds) ? Duration(seconds) : $"{seconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds";

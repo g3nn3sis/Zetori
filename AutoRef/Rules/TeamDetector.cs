@@ -30,7 +30,10 @@ namespace Zetori.AutoRef.Rules
             if (nameA == ColorNames.Of(colorB))
                 return Failure(SameColourName(nameA), unassigned);
 
-            return new TeamDetection(string.Empty, teams[0], teams[1], unassigned, colorA, colorB);
+            if (teams[0].Count != teams[1].Count)
+                return Uneven(teams[0], teams[1], unassigned, colorA, colorB);
+
+            return new TeamDetection(string.Empty, string.Empty, teams[0], teams[1], unassigned, colorA, colorB);
         }
 
         private static List<List<Contestant>> Group(IReadOnlyList<Contestant> players, float tolerance)
@@ -55,9 +58,15 @@ namespace Zetori.AutoRef.Rules
 
         private static string SameColourName(string name) => $"Both teams read as {name}. Ask one team to change colour.";
 
+        private static TeamDetection Uneven(IReadOnlyList<Contestant> a, IReadOnlyList<Contestant> b, IReadOnlyList<Contestant> unassigned, RefColor colorA, RefColor colorB)
+        {
+            var line = RefLines.UnevenTeams(ColorNames.Of(colorA), a.Count, ColorNames.Of(colorB), b.Count);
+            return new TeamDetection(line, line, a, b, unassigned, colorA, colorB);
+        }
+
         private static TeamDetection Failure(string problem, IReadOnlyList<Contestant> unassigned)
         {
-            return new TeamDetection(problem, new List<Contestant>(), new List<Contestant>(), unassigned, default, default);
+            return new TeamDetection(problem, RefLines.ChooseTeamColors, new List<Contestant>(), new List<Contestant>(), unassigned, default, default);
         }
     }
 }

@@ -46,6 +46,7 @@ namespace Zetori.Tests
         {
             var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 0, 0.2f, 1), P("d", 0, 0.2f, 1), P("e", 1, 0, 0) }, 0.15f);
             Assert.True(detection.Ready);
+            Assert.Empty(detection.Reminder);
             Assert.Equal("e", Assert.Single(detection.Unassigned).Key);
         }
 
@@ -76,7 +77,7 @@ namespace Zetori.Tests
         [Fact]
         public void PlayerOrderDoesNotChangeTheTeams()
         {
-            var players = new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1), P("c", 0.9f, 0.9f, 0.9f), P("d", 0, 0.25f, 1), P("e", 0.8f, 0.8f, 0.8f) };
+            var players = new[] { P("a", 1, 1, 1), P("b", 0, 0.2f, 1), P("c", 0.9f, 0.9f, 0.9f), P("d", 0, 0.25f, 1), P("e", 0.8f, 0.8f, 0.8f), P("f", 0, 0.3f, 1) };
             var forward = TeamDetector.Detect(players, 0.2f);
             var backward = TeamDetector.Detect(players.Reverse().ToArray(), 0.2f);
 
@@ -84,6 +85,19 @@ namespace Zetori.Tests
             Assert.Equal(new[] { "a", "c", "e" }, forward.B.Select(c => c.Key));
             Assert.Equal(forward.A.Select(c => c.Key).OrderBy(k => k), backward.A.Select(c => c.Key).OrderBy(k => k));
             Assert.Equal(forward.B.Select(c => c.Key).OrderBy(k => k), backward.B.Select(c => c.Key).OrderBy(k => k));
+        }
+
+        [Fact]
+        public void UnevenTeamsAreNotReadyButStillShown()
+        {
+            var detection = TeamDetector.Detect(new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 1, 1, 1), P("d", 0, 0.2f, 1), P("e", 0, 0.2f, 1) }, 0.15f);
+
+            Assert.False(detection.Ready);
+            Assert.Equal(new[] { "d", "e" }, detection.A.Select(c => c.Key));
+            Assert.Equal(new[] { "a", "b", "c" }, detection.B.Select(c => c.Key));
+            Assert.Equal(RefLines.UnevenTeams("blue", 2, "white", 3), detection.Problem);
+            Assert.Equal(detection.Problem, detection.Reminder);
+            Assert.Equal("Teams are uneven, blue has 2 players and white has 3 players. Even out the teams to start", detection.Problem);
         }
 
         [Fact]
