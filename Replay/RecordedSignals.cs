@@ -25,13 +25,7 @@ namespace Zetori.Replay
         {
             if (record == null) return RecordedSignal.None;
             RecordedSignal signals = RecordedSignal.None;
-            if (record.Fast) signals |= RecordedSignal.Speed;
-            if (record.Teleporting) signals |= RecordedSignal.Teleports;
-            if (record.LongArms) signals |= RecordedSignal.ArmReach;
             if (record.FarTagging) signals |= RecordedSignal.TagReach;
-            if (record.InhumanHands) signals |= RecordedSignal.HandMotion;
-            if (record.LowGravity) signals |= RecordedSignal.LowGravity;
-            if (record.BurstTagging) signals |= RecordedSignal.TagBurst;
             if (record.Spamming) signals |= RecordedSignal.NetworkSpam;
             return signals;
         }

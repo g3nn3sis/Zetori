@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Globalization;
 using System.Text;
 using UnityEngine;
 using Zetori.Cheats.Signals;
@@ -11,7 +10,7 @@ namespace Zetori.UI.InGame
 {
     internal static class InGameSignalReport
     {
-        internal const int Lines = 21;
+        internal const int Lines = 9;
         private const int ShownModKeys = 3;
         private const int ReasonLength = 36;
         private const string Ellipsis = "...";
@@ -19,7 +18,7 @@ namespace Zetori.UI.InGame
         private const string RaisedColor = "FF8C1A";
         private const string ClearColor = "8CE08C";
         private const string Caveat =
-            "Hints, not proof. Game reports are the game's own cheat checks, run on your headset. Lag, launchers, ropes and gliders can raise the speed, teleport and tag signals; bad connections can raise lag tricks, and doors or moving platforms can raise through walls. The game caps arm reach at 1 m. Quest tweaks are headset settings changed with developer tools; only Quest headsets report them.";
+            "Hints, not proof. Game reports are the game's own cheat checks, run on your headset. Lag, launchers, ropes and gliders can raise the tag signal, and bad connections can raise lag tricks. Quest tweaks are headset settings changed with developer tools; only Quest headsets report them.";
 
         private static readonly (SystemProperties Flag, string Name)[] OverrideNames =
         {
@@ -53,22 +52,9 @@ namespace Zetori.UI.InGame
             builder.Clear();
             Line(builder, "Game reports", ReportText(record), record.Reported);
             Line(builder, "Mod data", record.Modded ? ModText(record.ModKeys) : "None", record.Modded);
-            Line(builder, "Name", NameText(record.Name), record.OddName);
             Line(builder, "Quest tweaks", record.Tweaked ? OverrideText(record.QuestOverrides) : "None reported", record.Tweaked);
-            Line(builder, "Cosmetics", CosmeticsText(record), record.Unowned);
-            Line(builder, "Speed", SpeedText(record), record.Fast);
-            Line(builder, "Teleports", record.Teleports.ToString(CultureInfo.InvariantCulture), record.Teleporting);
-            Line(builder, "Arm reach", ReachText(record), record.LongArms);
-            Line(builder, "Hand motion", HandText(record.Hands), record.InhumanHands);
             Line(builder, "Tag reach", TagText(record), record.FarTagging);
-            Line(builder, "Tag bursts", BurstText(record.TagBursts), record.BurstTagging);
-            Line(builder, "Gravity", GravityText(record.Flight), record.LowGravity);
             Line(builder, "Network", NetworkText(record.Messages), record.Spamming);
-            Line(builder, "Walls", WallText(record.WallPasses), record.ThroughWalls);
-            Line(builder, "Under the map", SecondsText(record.UnderMap, "below the floor"), record.OutOfBounds);
-            Line(builder, "Head turning", HeadText(record.Head), record.SpinningHead);
-            Line(builder, "Colour and name", IdentityText(record), record.IdentitySpam);
-            Line(builder, "Projectiles", BurstText(record.Projectiles, "launch", "launches"), record.ProjectileSpam);
             Line(builder, "Master client", record.TookMaster ? "Made themselves master" : "No", record.TookMaster);
             Line(builder, "Properties", CountText(record.Tampering, "changed without being master", "change", "changes"), record.Tampered);
             Line(builder, "Timing", TimingText(record.Timing), record.LagTricks);
@@ -98,51 +84,11 @@ namespace Zetori.UI.InGame
             return reasons.Count > 1 ? $"{first} +{reasons.Count - 1} more" : first;
         }
 
-        private static string NameText(NameIssue issue) => issue switch
-        {
-            NameIssue.Banned => "Has a word the game bans in names",
-            NameIssue.Symbols => "Symbols the game's keyboard lacks",
-            NameIssue.TooLong => "Over 12 letters",
-            _ => "Normal"
-        };
-
         private static string OverrideText(SystemProperties overrides)
         {
             string[] names = OverrideNames.Where(entry => (overrides & entry.Flag) != 0).Select(entry => entry.Name).ToArray();
             string shown = string.Join(", ", names.Take(ShownOverrides));
             return names.Length > ShownOverrides ? $"{shown} +{names.Length - ShownOverrides} more" : shown;
-        }
-
-        private static string CosmeticsText(SignalRecord record)
-        {
-            if (record.UnownedCosmetics < 0) return "Not loaded yet";
-            if (record.UnownedCosmetics == 0) return "All owned";
-            string count = record.UnownedCosmetics == 1 ? "1 worn" : $"{record.UnownedCosmetics} worn";
-            return record.Unowned ? $"{count} that they do not own" : $"Checking {count}";
-        }
-
-        private static string SpeedText(SignalRecord record)
-        {
-            string text = $"Top {DisplayFormat.Decimal(record.TopSpeed)} m/s";
-            if (record.LongestFast >= SignalRecord.FastSeconds) text += $", over {Whole(SignalRecord.FastSpeed)} for {DisplayFormat.Decimal(record.LongestFast)} s";
-            if (record.FastPushes > 0)
-                text += $", {Pushes(record.FastPushes)} past {DisplayFormat.Decimal(SignalRecord.RoleMargin)}x their {DisplayFormat.Decimal(record.LimitAtFastest)} m/s limit";
-            return text;
-        }
-
-        private static string ReachText(SignalRecord record)
-        {
-            string longest = $"{record.LongestReach.ToString("0.00", CultureInfo.InvariantCulture)} m";
-            string text = record.ReachSeconds > 0f ? $"{longest}, past {DisplayFormat.Decimal(SignalRecord.LongReach)} m for {DisplayFormat.Decimal(record.ReachSeconds)} s" : longest;
-            return record.LongAirReachSeconds > 0f ? $"{text}, past {DisplayFormat.Decimal(SignalRecord.AirReach)} m in the air for {DisplayFormat.Decimal(record.LongAirReachSeconds)} s" : text;
-        }
-
-        private static string HandText(HandMotion hands)
-        {
-            string top = $"Top {DisplayFormat.Decimal(hands.TopSpeed)} m/s";
-            if (hands.Snaps == 0 && hands.FastSeconds <= 0f && hands.OverreachSeconds <= 0f) return top;
-            string snaps = hands.Snaps == 1 ? "1 jerk" : $"{hands.Snaps} jerks";
-            return $"{top}, {snaps}, flung out {DisplayFormat.Decimal(hands.OverreachSeconds)} s";
         }
 
         private static string TagText(SignalRecord record)
@@ -153,22 +99,6 @@ namespace Zetori.UI.InGame
             return $"{tags}, longest {DisplayFormat.Decimal(record.LongestTag)} m{far}";
         }
 
-        private static string Pushes(int count) => count == 1 ? "1 push" : $"{count} pushes";
-
-        private static string BurstText(TagBurst bursts)
-        {
-            if (bursts.Bursts == 0) return "None";
-            string count = bursts.Bursts == 1 ? "1 burst" : $"{bursts.Bursts} bursts";
-            return $"{count}, up to {bursts.LargestBurst} tags in {DisplayFormat.Decimal(TagBurst.Window)} s";
-        }
-
-        private static string GravityText(BodyFlight flight)
-        {
-            if (float.IsPositiveInfinity(flight.WeakestPull)) return "No free fall measured yet";
-            string weakest = $"Weakest pull {Percent(flight.WeakestPull)}% of gravity";
-            return flight.FloatSeconds > 0f ? $"{weakest}, under {Percent(BodyFlight.LowPull)}% for {DisplayFormat.Decimal(flight.FloatSeconds)} s" : weakest;
-        }
-
         private static string NetworkText(MessageRate messages)
         {
             string top = $"Top {messages.TopRate} messages/s";
@@ -177,16 +107,6 @@ namespace Zetori.UI.InGame
             return $"{top}, {seconds} far above the room";
         }
 
-        private static string WallText(TalliedSignal passes)
-        {
-            int count = Mathf.RoundToInt(passes.Total);
-            if (count == 0) return "None";
-            return count == 1 ? "Passed through 1 wall" : $"Passed through {count} walls";
-        }
-
-        private static string SecondsText(TalliedSignal seconds, string what) =>
-            seconds.Total > 0f ? $"{DisplayFormat.Decimal(seconds.Total)} s {what}" : "No";
-
         private static string CountText(TalliedSignal tally, string what, string one, string many)
         {
             int count = Mathf.RoundToInt(tally.Total);
@@ -194,34 +114,10 @@ namespace Zetori.UI.InGame
             return count == 1 ? $"1 {one} {what}" : $"{count} {many} {what}";
         }
 
-        private static string HeadText(HeadSpin head)
-        {
-            string fastest = $"Fastest {Whole(head.FastestTurn)} deg/s";
-            return head.SpinSeconds > 0f ? $"{fastest}, past {Whole(HeadSpin.SpinDegrees / HeadSpin.Window)} for {DisplayFormat.Decimal(head.SpinSeconds)} s" : fastest;
-        }
-
-        private static string IdentityText(SignalRecord record)
-        {
-            string colour = record.ColorChanges.Bursts == 0 ? "Colour normal" : $"Colour bursts {record.ColorChanges.Bursts}, up to {record.ColorChanges.Busiest} in {DisplayFormat.Decimal(record.ColorChanges.Window)} s";
-            int names = Mathf.RoundToInt(record.NameChanges.Total);
-            return names == 0 ? colour : $"{colour}, {names} name {(names == 1 ? "change" : "changes")}";
-        }
-
-        private static string BurstText(RateBurst bursts, string one, string many)
-        {
-            if (bursts.Events == 0) return "None seen";
-            string events = bursts.Events == 1 ? $"1 {one}" : $"{bursts.Events} {many}";
-            return $"{events}, up to {bursts.Busiest} in {DisplayFormat.Decimal(bursts.Window)} s";
-        }
-
         private static string TimingText(SyncTiming timing)
         {
             if (timing.Gaps == 0 && timing.Backwards == 0 && timing.SkewedSeconds == 0) return "Normal";
             return $"{timing.Gaps} stall jumps, {timing.Backwards} backwards, {timing.SkewedSeconds} s out of step";
         }
-
-        private static string Percent(float fraction) => Mathf.RoundToInt(fraction * 100f).ToString(CultureInfo.InvariantCulture);
-
-        private static string Whole(float value) => value.ToString("0", CultureInfo.InvariantCulture);
     }
 }

@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using GorillaLocomotion;
-using GorillaNetworking;
-using HarmonyLib;
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
@@ -18,9 +15,6 @@ namespace Zetori.Cheats.Signals
         private const float SampleInterval = 0.05f;
         private const float MaximumStep = 0.25f;
         private const float ProfileInterval = 2f;
-        private const float HandContactRadius = 0.2f;
-        private const float HandClearRadius = 0.3f;
-        private const float BodyClearRadius = 0.8f;
         private const float TrafficInterval = 1f;
         private const float MaximumTrafficWindow = 2f;
         private const float TrafficJoinGrace = 10f;
@@ -31,14 +25,6 @@ namespace Zetori.Cheats.Signals
         private const float DuplicateTagWindow = 0.5f;
         private const float TagLookback = 1f;
         private const float TagSkew = 0.25f;
-        private const int MaximumNameLength = 12;
-        private const float AirReachMaximumSpeed = 6f;
-        private const float DroppedHandSlope = 0.7f;
-        private const float WallMinimumMove = 0.3f;
-        private const float WallMaximumMove = 6f;
-        private const float WallThickness = 0.2f;
-        private const float MapProbeHeight = 150f;
-        private const float MapProbeDepth = 100f;
         private const int MinimumTimingPeers = 2;
         private const string GameModeKey = "gameMode";
         private const string ModdedMarker = "MODDED";
@@ -63,20 +49,17 @@ namespace Zetori.Cheats.Signals
             ("too many rpc calls! ", "RPC spam: ")
         };
 
-        private static readonly AccessTools.FieldRef<VRRig, bool>? CosmeticsReady = ReadyAccessor();
         private static readonly Dictionary<int, SignalRecord> records = new Dictionary<int, SignalRecord>();
         private static readonly Dictionary<int, RigTrail> trails = new Dictionary<int, RigTrail>();
         private static readonly Dictionary<int, int> counts = new Dictionary<int, int>();
         private static readonly Dictionary<int, float> rates = new Dictionary<int, float>();
         private static readonly Dictionary<int, float> offsets = new Dictionary<int, float>();
         private static readonly List<float> others = new List<float>();
-        private static readonly Dictionary<string, bool> bannedNames = new Dictionary<string, bool>(StringComparer.Ordinal);
 
         private static string room = string.Empty;
         private static float roomJoined;
         private static (int Tagged, int Tagging, float Time) lastTag = (-1, -1, float.NegativeInfinity);
         private static long syncs;
-        private static GorillaComputer? banListSource;
 
         private float nextSample;
         private float lastSample;
@@ -100,44 +83,14 @@ namespace Zetori.Cheats.Signals
             lastTag = (tagged.ActorNumber, tagging.ActorNumber, now);
             if (tagging.IsLocal) SessionStats.CountTag();
             if (!TryRig(tagging, out VRRig tagger) || !TryRig(tagged, out VRRig target) || tagger.isOfflineVRRig) return;
-            RecordOf(tagging.ActorNumber).ObserveTag(now, TagDistance(tagger, target, now) / Mathf.Max(ScaleOf(tagger), ScaleOf(target)));
+            RecordOf(tagging.ActorNumber).ObserveTag(TagDistance(tagger, target, now) / Mathf.Max(ScaleOf(tagger), ScaleOf(target)));
         }
 
-        internal static void ObserveSync(VRRig rig, bool flaggedTeleport, double serverTime, bool grounded)
+        internal static void ObserveSync(VRRig rig, bool flaggedTeleport, double serverTime)
         {
             if (!IsRemote(rig)) return;
-            float now = Time.unscaledTime;
-            float scale = ScaleOf(rig);
-            SignalRecord record = RecordOf(rig.Creator.ActorNumber);
-            record.Timing.ObserveSync(now, serverTime, PhotonNetwork.Time, rig.syncPos, scale, ++syncs, flaggedTeleport);
-            if (record.LastSync is Vector3 previous && !flaggedTeleport && record.MapLoadedAt(now) && !Carried(rig, record, now) && PassesThroughWall(previous, rig.syncPos, scale))
-                record.WallPasses.Add(now, 1f);
-            record.ObservePosition(rig.syncPos, now, scale, flaggedTeleport);
-            bool touched = record.TakeTouch(grounded, rig.LastTouchedGroundAtNetworkTime) || flaggedTeleport;
-            record.ObserveFlight(serverTime, rig.syncPos.y, touched, now, scale);
-            float? limit = record.AssistedAt(now) ? null : RoleSpeed.LimitOf(rig) * MovementAssists.SurfaceBoost;
-            record.ObservePush(now, Horizontal(rig.LatestVelocity()) / scale, limit, touched);
-            if (TrySyncedOffset(rig, rig.head, out Vector3 head) && TrySyncedOffset(rig, rig.leftHand, out Vector3 left) && TrySyncedOffset(rig, rig.rightHand, out Vector3 right))
-                record.ObserveHands(now, head, left, right);
+            RecordOf(rig.Creator.ActorNumber).Timing.ObserveSync(Time.unscaledTime, serverTime, PhotonNetwork.Time, rig.syncPos, ScaleOf(rig), ++syncs, flaggedTeleport);
         }
-
-        private static bool TrySyncedOffset(VRRig rig, VRMap? map, out Vector3 offset)
-        {
-            Transform? target = map?.rigTarget;
-            if (map == null || target == null)
-            {
-                offset = Vector3.zero;
-                return false;
-            }
-            Transform root = rig.transform;
-            Transform parent = target.parent != null ? target.parent : root;
-            offset = rig.syncRotation * root.InverseTransformPoint(parent.TransformPoint(map.syncPos));
-            return true;
-        }
-
-        internal static void ObserveProjectile(int actor) => RemoteRecord(actor)?.Projectiles.Observe(Time.unscaledTime);
-
-        internal static void ObserveColorChange(int actor) => RemoteRecord(actor)?.ColorChanges.Observe(Time.unscaledTime);
 
         internal static void ObserveMasterClaim(int actor) => RemoteRecord(actor)?.MasterTakeovers.Add(Time.unscaledTime, 1f);
 
@@ -165,14 +118,12 @@ namespace Zetori.Cheats.Signals
             catch (Exception e) { Log.Exception(e, "Listening for players' network messages failed; the network spam signal is off."); }
             try { PropertyChanges.Listen(); }
             catch (Exception e) { Log.Exception(e, "Listening for room property changes failed; the master and property signals are off."); }
-            MovementAssists.Watch();
         }
 
         protected override void OnDestroy()
         {
             NetworkTraffic.Stop();
             PropertyChanges.Stop();
-            MovementAssists.Stop();
             base.OnDestroy();
         }
 
@@ -182,7 +133,6 @@ namespace Zetori.Cheats.Signals
             try
             {
                 if (!TrackRoom()) return;
-                MovementAssists.Refresh(now);
                 if (now >= nextTraffic)
                 {
                     float window = now - lastTraffic;
@@ -216,7 +166,6 @@ namespace Zetori.Cheats.Signals
                 roomJoined = Time.unscaledTime;
                 records.Clear();
                 trails.Clear();
-                bannedNames.Clear();
                 NetworkTraffic.TakeCounts(counts);
             }
             return current.Length > 0;
@@ -225,27 +174,11 @@ namespace Zetori.Cheats.Signals
         private static void Sample(float deltaTime)
         {
             float now = Time.unscaledTime;
-            int layers = GTPlayer.LocomotionEnabledLayers;
-            int water = GTPlayer.Instance != null ? GTPlayer.Instance.waterLayer.value : 0;
             foreach (VRRig rig in VRRigCache.ActiveRigs)
             {
                 if (rig == null || rig.Creator == null) continue;
                 Track(rig, now);
-                if (!IsRemote(rig)) continue;
-                float scale = ScaleOf(rig);
-                Vector3 velocity = rig.LatestVelocity();
-                Vector3 body = rig.transform.position;
-                Vector3 left = PositionOf(rig.leftHand, body);
-                Vector3 right = PositionOf(rig.rightHand, body);
-                SignalRecord record = RecordOf(rig.Creator.ActorNumber);
-                record.ObserveMap(now, LoadedMap.Around(rig, layers));
-                bool mapLoaded = record.MapLoadedAt(now);
-                float speed = velocity.magnitude / scale;
-                float airReach = speed < AirReachMaximumSpeed && !record.AssistedAt(now) ? Reach(rig, scale, layers, false) / scale : 0f;
-                record.Observe(deltaTime, speed, Reach(rig, scale, layers, true) / scale, airReach);
-                record.ObserveSurroundings(now, MovementAssists.Assists(rig), mapLoaded && IsClear(body, left, right, scale, layers, water));
-                if (rig.head?.rigTarget is Transform head) record.Head.Observe(now, head.rotation);
-                if (mapLoaded && !record.AssistedAt(now) && IsUnderMap(body, scale, layers)) record.UnderMap.Add(now, deltaTime);
+                if (IsRemote(rig)) RecordOf(rig.Creator.ActorNumber).Watch(deltaTime);
             }
         }
 
@@ -297,9 +230,7 @@ namespace Zetori.Cheats.Signals
             {
                 if (!IsRemote(rig)) continue;
                 SignalRecord record = RecordOf(rig.Creator.ActorNumber);
-                record.ObserveProfile(ModKeys(rig.Creator.ActorNumber), NameIssueOf(rig.Creator.NickName), QuestOverrides(rig));
-                record.ObserveName(Time.unscaledTime, rig.Creator.NickName ?? string.Empty);
-                if (UnownedCosmetics(rig) is int unowned) record.ObserveCosmetics(unowned);
+                record.ObserveProfile(ModKeys(rig.Creator.ActorNumber), QuestOverrides(rig));
             }
         }
 
@@ -333,46 +264,6 @@ namespace Zetori.Cheats.Signals
         }
 
         private static float ScaleOf(VRRig rig) => Mathf.Max(MinimumScale, rig.scaleFactor);
-
-        private static bool IsClear(Vector3 body, Vector3 left, Vector3 right, float scale, int layers, int water) =>
-            !Touching(body, BodyClearRadius * scale, layers)
-            && !Touching(left, HandClearRadius * scale, layers)
-            && !Touching(right, HandClearRadius * scale, layers)
-            && (water == 0 || !Physics.CheckSphere(body, BodyClearRadius * scale, water, QueryTriggerInteraction.Collide));
-
-        private static float Horizontal(Vector3 velocity) => new Vector2(velocity.x, velocity.z).magnitude;
-
-        private static bool Touching(Vector3 point, float radius, int layers) =>
-            Physics.CheckSphere(point, radius, layers, QueryTriggerInteraction.Ignore);
-
-        private static float Reach(VRRig rig, float scale, int layers, bool grounded)
-        {
-            Vector3 head = PositionOf(rig.head, rig.transform.position);
-            return Mathf.Max(HandReach(head, PositionOf(rig.leftHand, head), scale, layers, grounded), HandReach(head, PositionOf(rig.rightHand, head), scale, layers, grounded));
-        }
-
-        private static float HandReach(Vector3 head, Vector3 hand, float scale, int layers, bool grounded) =>
-            !IsDropped(hand - head) && Touching(hand, HandContactRadius * scale, layers) == grounded ? Vector3.Distance(head, hand) : 0f;
-
-        private static bool IsDropped(Vector3 reach) => -reach.y >= reach.magnitude * DroppedHandSlope;
-
-        private static bool Carried(VRRig rig, SignalRecord record, float now) =>
-            record.AssistedAt(now) || rig.mountedMovingSurfaceId != -1 || rig.portalShenanigansBit;
-
-        private static bool PassesThroughWall(Vector3 from, Vector3 to, float scale)
-        {
-            float distance = Vector3.Distance(from, to);
-            if (distance < WallMinimumMove * scale || distance > WallMaximumMove * scale) return false;
-            int layers = GTPlayer.LocomotionEnabledLayers;
-            if (!Physics.Linecast(from, to, out RaycastHit entry, layers, QueryTriggerInteraction.Ignore)) return false;
-            if (!Physics.Linecast(to, from, out RaycastHit exit, layers, QueryTriggerInteraction.Ignore)) return false;
-            if (entry.rigidbody != null || exit.rigidbody != null) return false;
-            return Vector3.Distance(entry.point, exit.point) >= WallThickness * scale;
-        }
-
-        private static bool IsUnderMap(Vector3 body, float scale, int layers) =>
-            Physics.Raycast(body + Vector3.up * MapProbeHeight, Vector3.down, MapProbeHeight - BodyClearRadius * scale, layers, QueryTriggerInteraction.Ignore)
-            && !Physics.Raycast(body, Vector3.down, MapProbeDepth, layers, QueryTriggerInteraction.Ignore);
 
         private static float TagDistance(VRRig tagger, VRRig target, float now) =>
             Track(tagger, now).ClosestHandTo(Track(target, now), now - TagLookback, TagSkew);
@@ -417,69 +308,6 @@ namespace Zetori.Cheats.Signals
             foreach ((string prefix, string replacement) in ReadablePrefixes)
                 if (readable.StartsWith(prefix, StringComparison.Ordinal)) readable = replacement + readable.Substring(prefix.Length);
             return readable.Length > 0 ? char.ToUpperInvariant(readable[0]) + readable.Substring(1) : readable;
-        }
-
-        private static NameIssue NameIssueOf(string? name)
-        {
-            if (name == null || name.Length == 0) return NameIssue.None;
-            if (IsBannedName(name)) return NameIssue.Banned;
-            if (!name.All(IsTypeable)) return NameIssue.Symbols;
-            return name.Length > MaximumNameLength ? NameIssue.TooLong : NameIssue.None;
-        }
-
-        private static bool IsTypeable(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
-
-        private static bool IsBannedName(string name)
-        {
-            GorillaComputer? computer = GorillaComputer.instance;
-            if (computer == null) return false;
-            if (!ReferenceEquals(computer, banListSource))
-            {
-                banListSource = computer;
-                bannedNames.Clear();
-            }
-            if (bannedNames.TryGetValue(name, out bool known)) return known;
-            bool banned;
-            try
-            {
-                banned = !computer.CheckAutoBanListForName(name);
-            }
-            catch (Exception e)
-            {
-                Log.ExceptionOnce("cheat-signals-name", e, "Checking a player's name against the game's banned words failed");
-                return false;
-            }
-            bannedNames[name] = banned;
-            return banned;
-        }
-
-        private static int? UnownedCosmetics(VRRig rig)
-        {
-            if (CosmeticsReady == null || !CosmeticsReady(rig)) return null;
-            CosmeticsController.CosmeticItem[]? items = rig.cosmeticSet?.items;
-            if (items == null) return null;
-            try
-            {
-                int unowned = 0;
-                foreach (CosmeticsController.CosmeticItem item in items)
-                    if (!item.isNullItem && !string.IsNullOrEmpty(item.itemName) && !rig.IsItemAllowed(item.itemName)) unowned++;
-                return unowned;
-            }
-            catch (Exception e)
-            {
-                Log.ExceptionOnce("cheat-signals-cosmetics", e, "Checking a player's cosmetics failed");
-                return null;
-            }
-        }
-
-        private static AccessTools.FieldRef<VRRig, bool>? ReadyAccessor()
-        {
-            if (AccessTools.Field(typeof(VRRig), "initializedCosmetics") == null)
-            {
-                Log.Warning("Cosmetic ownership cannot be read in this game version; the cosmetics signal is off.");
-                return null;
-            }
-            return AccessTools.FieldRefAccess<VRRig, bool>("initializedCosmetics");
         }
     }
 }
