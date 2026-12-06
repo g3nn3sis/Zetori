@@ -74,7 +74,11 @@ namespace Zetori.Hud
             TMP_FontAsset? font = CurrentFont;
             if (font == null) return;
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
+            {
                 text.font = font;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.overflowMode = TextOverflowModes.Overflow;
+            }
         }
     }
 }
