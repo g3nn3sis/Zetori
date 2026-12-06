@@ -19,6 +19,7 @@ namespace Zetori.UI.Panels
         private const string NameSeparator = ", ";
         private const string ReadyToStart = "Ready to start a match.";
         private const string NoMatch = "No match yet.";
+        private const string WaitingForTeams = "Waiting for teams to use distinct color codes. Reminding players every 20 seconds.";
         private const string SetupLocked = "Teams and rules are locked until the match ends.";
         private const string TeamATitle = "Team A";
         private const string TeamBTitle = "Team B";
@@ -48,6 +49,7 @@ namespace Zetori.UI.Panels
 
         private static string LauncherStatus()
         {
+            if (AutoRefController.WaitingForTeams) return WaitingForTeams;
             Match? match = AutoRefController.Current;
             if (AutoRefController.IsRunning && match != null) return $"{PhaseText(match)}. {ScoreText(match)}";
             return AutoRefController.Blocker ?? ReadyToStart;
@@ -56,7 +58,7 @@ namespace Zetori.UI.Panels
         private static void DrawTeams(IPanelSurface panel)
         {
             bool running = AutoRefController.IsRunning;
-            if (running) panel.Label(SetupLocked);
+            if (running && !AutoRefController.WaitingForTeams) panel.Label(SetupLocked);
             else DrawDetection(panel, AutoRefController.Preview);
             bool teamAFirst = panel.Toggle("Runs First", AutoRefController.FirstRunner == TeamSide.A, RunsFirstName(TeamSide.A), RunsFirstName(TeamSide.B), !running);
             AutoRefController.FirstRunner = teamAFirst ? TeamSide.A : TeamSide.B;
@@ -116,6 +118,11 @@ namespace Zetori.UI.Panels
 
         private static void DrawLive(IPanelSurface panel)
         {
+            if (AutoRefController.WaitingForTeams)
+            {
+                panel.Label(WaitingForTeams);
+                return;
+            }
             Match? match = AutoRefController.Current;
             if (match == null)
             {
@@ -138,13 +145,13 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Start Match", AutoRefController.StartMatch, startable);
-                panel.Hint("Lock the teams and start round one.");
-                panel.Button("Pause", AutoRefController.PauseMatch, running && !held);
+                panel.Hint("Ask players to use distinct team color codes every 20 seconds, then automatically lock the teams and start round one when ready.");
+                panel.Button("Pause", AutoRefController.PauseMatch, running && match != null && !held);
                 panel.Hint("Hold the match. The half in play starts again from positions when you resume.");
                 panel.Button("Resume", AutoRefController.ResumeMatch, resumable);
                 panel.Hint("Carry on after a pause, starting the half again from positions.");
                 panel.Button("Stop", AutoRefController.StopMatch, running);
-                panel.Hint("End the match now and hand tagging back.");
+                panel.Hint("Cancel team setup or end the match now and hand tagging back.");
             });
             panel.Button("New Scrim", AutoRefController.NewScrim);
             panel.Hint("End any match and clear teams, rounds, scores and the scoreboard for a new scrim.");
