@@ -6,10 +6,10 @@ namespace Zetori.AutoRef.Rules
 {
     internal static class ForestZones
     {
-        private const float TableLeeway = 0.75f;
+        private const float TableLeeway = 1f;
 
         public static readonly SquareZone Table = SquareZone.FromDiagonal((-63.36f, 2.04f, -61.94f), (-63.92f, 4.41f, -64.95f));
-        public static readonly SquareZone Concrete = SquareZone.FromDiagonal((-66.33f, 2.60f, -66.16f), (-57.65f, 5.17f, -58.74f));
+        public static readonly SquareZone Concrete = SquareZone.FromDiagonal((-66.33f, 2.10f, -66.16f), (-57.65f, 5.17f, -58.74f));
 
         public static readonly SquareZone TableLimit = Table.Expanded(TableLeeway);
 

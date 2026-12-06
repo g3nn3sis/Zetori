@@ -390,7 +390,7 @@ namespace Zetori.AutoRef.Rules
             {
                 if (InPlace(player, field))
                     warned.Remove(player.Key);
-                else if (warned.Add(player.Key) && WarnForFalseStart(player))
+                else if (settings.WarningsEnabled && warned.Add(player.Key) && WarnForFalseStart(player))
                     return;
             }
 

@@ -213,6 +213,7 @@ namespace Zetori.AutoRef
             HeadStart = CasterConfig.AutoRefHeadStart.Value,
             Grace = CasterConfig.AutoRefGrace.Value,
             FirstTo = CasterConfig.AutoRefFirstTo.Value,
+            WarningsEnabled = CasterConfig.AutoRefWarningsEnabled.Value,
             Warnings = CasterConfig.AutoRefWarnings.Value
         };
 

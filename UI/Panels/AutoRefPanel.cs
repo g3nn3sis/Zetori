@@ -103,9 +103,16 @@ namespace Zetori.UI.Panels
                 DrawStepped(panel, "Head Start", CasterConfig.AutoRefHeadStart, WholeSecond, WholeSecond, "F0", " s");
                 DrawStepped(panel, "Grace Period", CasterConfig.AutoRefGrace, SecondsPerMinute, HalfMinute, "F1", " min");
                 DrawWhole(panel, "First To", CasterConfig.AutoRefFirstTo);
-                DrawWhole(panel, "Warnings", CasterConfig.AutoRefWarnings);
+                DrawWarnings(panel);
             }
             DrawRange(panel, "Color Tolerance", CasterConfig.AutoRefColorTolerance, "F2", string.Empty);
+        }
+
+        private static void DrawWarnings(IPanelSurface panel)
+        {
+            CasterConfig.AutoRefWarningsEnabled.Value = panel.Toggle("Warnings", CasterConfig.AutoRefWarningsEnabled.Value);
+            panel.Hint(CasterConfig.AutoRefWarningsEnabled);
+            if (CasterConfig.AutoRefWarningsEnabled.Value) DrawWhole(panel, "Warning Limit", CasterConfig.AutoRefWarnings);
         }
 
         private static void DrawVoice(IPanelSurface panel)

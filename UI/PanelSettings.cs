@@ -62,7 +62,7 @@ namespace Zetori.UI
             },
             PanelId.AutoRefMatch => new ConfigEntryBase[]
             {
-                CasterConfig.AutoRefTimecap, CasterConfig.AutoRefHeadStart, CasterConfig.AutoRefGrace, CasterConfig.AutoRefFirstTo, CasterConfig.AutoRefWarnings,
+                CasterConfig.AutoRefTimecap, CasterConfig.AutoRefHeadStart, CasterConfig.AutoRefGrace, CasterConfig.AutoRefFirstTo, CasterConfig.AutoRefWarningsEnabled, CasterConfig.AutoRefWarnings,
                 CasterConfig.AutoRefColorTolerance, CasterConfig.AutoRefShowBounds,
                 CasterConfig.AutoRefVoiceRate, CasterConfig.AutoRefVolume
             },

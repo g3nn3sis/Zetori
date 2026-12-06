@@ -14,6 +14,8 @@ namespace Zetori.AutoRef.Rules
 
         public int FirstTo { get; set; } = 3;
 
+        public bool WarningsEnabled { get; set; } = true;
+
         public int Warnings { get; set; } = 2;
     }
 }
