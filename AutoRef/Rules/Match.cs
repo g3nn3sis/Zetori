@@ -29,7 +29,9 @@ namespace Zetori.AutoRef.Rules
         private readonly List<string> outOfPlace = new List<string>();
         private readonly HashSet<string> droppedMidHalf = new HashSet<string>();
         private readonly HashSet<string> caught = new HashSet<string>();
+        private readonly HashSet<string> warned = new HashSet<string>();
         private readonly Dictionary<TeamSide, float> halfTimes = new Dictionary<TeamSide, float>();
+        private readonly Dictionary<TeamSide, int> warnings = new Dictionary<TeamSide, int>();
         private readonly AnnouncementThrottle placeCalls = new AnnouncementThrottle();
         private readonly AnnouncementThrottle freezes = new AnnouncementThrottle();
         private readonly Dictionary<string, string> directions = new Dictionary<string, string>();
@@ -126,6 +128,7 @@ namespace Zetori.AutoRef.Rules
             Winner = null;
             Running = firstRunner;
             halfTimes.Clear();
+            warnings.Clear();
             excused.Clear();
             awaited.Clear();
             lateJoiners.Clear();
@@ -383,13 +386,12 @@ namespace Zetori.AutoRef.Rules
 
         private void TickHeadStart(FieldSnapshot field)
         {
-            var falseStarters = Chasers.Where(player => field.Present.ContainsKey(player.Key) && !InPlace(player, field)).ToList();
-            if (falseStarters.Count > 0)
+            foreach (var player in Chasers.Where(player => field.Present.ContainsKey(player.Key)).ToList())
             {
-                foreach (var player in falseStarters)
-                    output.Say(RefLines.FalseStart(player.Name));
-                EnterPositioning(field);
-                return;
+                if (InPlace(player, field))
+                    warned.Remove(player.Key);
+                else if (warned.Add(player.Key) && WarnForFalseStart(player))
+                    return;
             }
 
             var elapsed = now - phaseStartedAt;
@@ -401,6 +403,28 @@ namespace Zetori.AutoRef.Rules
 
             CountDown(settings.HeadStart - elapsed);
             ShowClock(-(settings.HeadStart - elapsed));
+        }
+
+        private bool WarnForFalseStart(Contestant player)
+        {
+            var side = sides[player.Key];
+            warnings[side] = WarningsOf(side) + 1;
+            output.Say(RefLines.FalseStart(player.Name, TeamName(side), warnings[side], settings.Warnings));
+            if (warnings[side] <= settings.Warnings)
+                return false;
+
+            output.Say(RefLines.TooManyWarnings(TeamName(side)));
+            ForfeitTo(Other(side));
+            return true;
+        }
+
+        private int WarningsOf(TeamSide side) => warnings.TryGetValue(side, out var count) ? count : 0;
+
+        private void ForfeitTo(TeamSide winner)
+        {
+            Winner = winner;
+            output.Say(RefLines.Forfeit(TeamName(winner)));
+            Phase = MatchPhase.MatchOver;
         }
 
         private void CallTaggersTag()
@@ -587,6 +611,7 @@ namespace Zetori.AutoRef.Rules
             StopCountdown();
             droppedMidHalf.Clear();
             caught.Clear();
+            warned.Clear();
             Clock = 0f;
         }
 

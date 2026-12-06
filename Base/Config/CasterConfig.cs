@@ -177,6 +177,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> AutoRefHeadStart = null!;
         internal static ConfigEntry<float> AutoRefGrace = null!;
         internal static ConfigEntry<int> AutoRefFirstTo = null!;
+        internal static ConfigEntry<int> AutoRefWarnings = null!;
         internal static ConfigEntry<float> AutoRefColorTolerance = null!;
         internal static ConfigEntry<bool> AutoRefShowBounds = null!;
         internal static ConfigEntry<int> AutoRefVoiceRate = null!;
@@ -388,6 +389,7 @@ namespace Zetori.Base.Config
             AutoRefHeadStart = Range(config, "AutoRef", "Head Start", 10f, 0f, 30f, "Seconds between Runners Run and Taggers Tag.");
             AutoRefGrace = Range(config, "AutoRef", "Grace Period", 300f, 0f, 900f, "How long a player who left has to rejoin before their team plays short-handed, set in minutes.");
             AutoRefFirstTo = config.Bind("AutoRef", "First To", 3, new ConfigDescription("Round wins needed to win the match. The first team to reach it wins.", new AcceptableValueRange<int>(1, 10)));
+            AutoRefWarnings = config.Bind("AutoRef", "Warnings", 2, new ConfigDescription("False starts a team may commit as a warning. One more than this and the team forfeits the match.", new AcceptableValueRange<int>(0, 10)));
             AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
             AutoRefShowBounds = config.Bind("AutoRef", "Show Bounds", false, "Draw the Forest zones as boxes: the table in red, how far from it a tagger may be with a hand still in the red box in yellow and the Concrete in green. Only you see them.");
             AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));

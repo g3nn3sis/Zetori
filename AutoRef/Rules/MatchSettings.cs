@@ -13,5 +13,7 @@ namespace Zetori.AutoRef.Rules
         public float Grace { get; set; } = 300f;
 
         public int FirstTo { get; set; } = 3;
+
+        public int Warnings { get; set; } = 2;
     }
 }

@@ -24,7 +24,9 @@ namespace Zetori.AutoRef.Rules
 
         public static string JoinedLate(string name) => $"{name}, the match has already started, please leave";
 
-        public static string FalseStart(string name) => $"False start, {name}";
+        public static string FalseStart(string name, string team, int warnings, int allowed) => $"False start, {name}. Warning {warnings} of {allowed} for {team} team";
+
+        public static string TooManyWarnings(string team) => $"{team} team has too many warnings";
 
         public static string RanFor(string team, float seconds) => $"{team} team ran for {Duration(seconds)}";
 

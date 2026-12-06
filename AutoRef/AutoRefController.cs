@@ -183,7 +183,8 @@ namespace Zetori.AutoRef
             Timecap = CasterConfig.AutoRefTimecap.Value,
             HeadStart = CasterConfig.AutoRefHeadStart.Value,
             Grace = CasterConfig.AutoRefGrace.Value,
-            FirstTo = CasterConfig.AutoRefFirstTo.Value
+            FirstTo = CasterConfig.AutoRefFirstTo.Value,
+            Warnings = CasterConfig.AutoRefWarnings.Value
         };
 
         private static void WatchRoom()

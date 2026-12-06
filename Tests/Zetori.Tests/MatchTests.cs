@@ -183,19 +183,44 @@ namespace Zetori.Tests
             var strayed = new[] { Elsewhere("a1"), Elsewhere("a2"), Elsewhere("b1"), AtTable("b2") };
             match.Tick(Field(5f, true, strayed));
             match.Tick(Field(6.9f, true, strayed));
-            Assert.Equal(0, output.Count(RefLines.FalseStart("b1")));
+            Assert.Equal(0, output.Count(RefLines.FalseStart("b1", "blue", 1, 2)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
 
             match.Tick(Field(7f, true, strayed));
-            Assert.Equal(1, output.Count(RefLines.FalseStart("b1")));
-            Assert.Equal(MatchPhase.Positioning, match.Phase);
-
-            match.Tick(Field(8f, true, Placed(TeamSide.A)));
-            match.Tick(Field(10.9f, true, Placed(TeamSide.A)));
-            Assert.Equal(MatchPhase.Positioning, match.Phase);
-
-            match.Tick(Field(11.1f, true, Placed(TeamSide.A)));
+            match.Tick(Field(8f, true, strayed));
+            Assert.Equal(1, output.Count(RefLines.FalseStart("b1", "blue", 1, 2)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
+
+            match.Tick(Field(HeadStartOver, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.Live, match.Phase);
+        }
+
+        [Fact]
+        public void FalseStartsBeyondTheWarningsForfeitTheMatch()
+        {
+            Start();
+            match.Tick(Field(Settled, true, Placed(TeamSide.A)));
+            Assert.Equal(MatchPhase.HeadStart, match.Phase);
+            var strayed = new[] { Elsewhere("a1"), Elsewhere("a2"), Elsewhere("b1"), AtTable("b2") };
+            var time = 4f;
+            for (var warning = 1; warning <= 3; warning++)
+            {
+                match.Tick(Field(time, true, Placed(TeamSide.A)));
+                match.Tick(Field(time + 0.5f, true, strayed));
+                match.Tick(Field(time + 2.6f, true, strayed));
+                if (warning <= 2)
+                {
+                    Assert.Equal(MatchPhase.HeadStart, match.Phase);
+                    Assert.Equal(1, output.Count(RefLines.FalseStart("b1", "blue", warning, 2)));
+                }
+
+                time += 3f;
+            }
+
+            Assert.Equal(MatchPhase.MatchOver, match.Phase);
+            Assert.Equal(TeamSide.A, match.Winner);
+            Assert.Equal(1, output.Count(RefLines.TooManyWarnings("blue")));
+            Assert.Equal(1, output.Count(RefLines.Forfeit("white")));
         }
 
         [Fact]
@@ -210,7 +235,7 @@ namespace Zetori.Tests
             match.Tick(Field(7.4f, true, dropped));
 
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
-            Assert.Equal(0, output.Count(RefLines.FalseStart("b1")));
+            Assert.Equal(0, output.Count(RefLines.FalseStart("b1", "blue", 1, 2)));
         }
 
         [Fact]
@@ -520,7 +545,7 @@ namespace Zetori.Tests
             match.Tick(Field(HeadStartOver, true, Placed(TeamSide.A, "b2")));
 
             Assert.Equal(MatchPhase.Live, match.Phase);
-            Assert.Equal(0, output.Count(RefLines.FalseStart("b2")));
+            Assert.Equal(0, output.Count(RefLines.FalseStart("b2", "blue", 1, 2)));
         }
 
         [Fact]
