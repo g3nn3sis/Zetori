@@ -32,13 +32,15 @@ namespace Zetori.UI
         private readonly Vector2[] freePositions = new Vector2[PanelCount];
         private readonly Vector2[] velocities = new Vector2[PanelCount];
         private readonly bool[] shown = new bool[PanelCount];
-        private readonly List<(float Top, float Bottom)>[] blocked = new List<(float Top, float Bottom)>[PanelCount];
+        private readonly float[] stackedY = new float[PanelCount];
         private readonly HoverHelp hoverHelp = new HoverHelp();
         private readonly PanelSearch search;
         private PanelId? floating;
         private PanelId? raised;
         private int originColumn;
         private int originIndex;
+        private bool originBottom;
+        private bool slotBottom;
         private int slotColumn;
         private int slotIndex;
         private bool placed;
@@ -60,7 +62,6 @@ namespace Zetori.UI
                 panels[i] = new Panel(WidthOf(id), PanelCatalog.Title(id), PanelCatalog.Icon(id), accent);
                 drawContent[i] = content.For(id);
                 positions[i] = CasterConfig.PanelPosition(id);
-                blocked[i] = new List<(float Top, float Bottom)>();
                 if (PanelCatalog.IsWide(id)) layout.SetWide(id);
                 shown[i] = PanelVisibility.IsShown(id);
             }
@@ -85,6 +86,11 @@ namespace Zetori.UI
             }
             for (int i = 0; i < PanelCount; i++)
             {
+                if (PanelCatalog.OpensBottomLeft((PanelId)i))
+                {
+                    columnOf[i] = 0;
+                    rowOf[i] = PanelLayout.BottomRow;
+                }
                 if (!PositionFormat.TryParse(positions[i].Value, out Vector2 saved))
                 {
                     freePositions[i] = new Vector2(Margin + columnOf[i] * ColumnPitch, rowOf[i]);
@@ -111,9 +117,11 @@ namespace Zetori.UI
             }
             PanelId? leader = SyncReplayLayout() ? PanelId.Replay : (PanelId?)null;
             float top = leader != null && ReplayTimeline.DockedTop ? Mathf.Lerp(Margin, ReplayTimeline.Bottom + Gap, timelinePresence) : Margin;
+            float bottom = UiScale.Height - Margin;
+            if (leader != null && !ReplayTimeline.DockedTop) bottom = Mathf.Lerp(bottom, bottom - ReplayTimeline.Height - Gap, timelinePresence);
             SyncSnapping();
             SyncVisibility();
-            if (snapping) PlaceSnapped(leader, top);
+            if (snapping) PlaceSnapped(leader, top, bottom);
             else PlaceFree(leader != null ? top : 0f);
             if (!CoreUI.Visible) search.Close();
             search.Tick(dt);
@@ -159,12 +167,21 @@ namespace Zetori.UI
             positions[index].Value = PositionFormat.Format(freePositions[index]);
         }
 
-        private void PlaceSnapped(PanelId? leader, float top)
+        private void PlaceSnapped(PanelId? leader, float top, float bottom)
         {
             layout.Fit(Mathf.FloorToInt((UiScale.Width - Margin + Gap) / ColumnPitch));
-            TrackFloating(leader, top);
-            for (int column = 0; column < layout.ColumnCount; column++) blocked[column].Clear();
-            for (int column = 0; column < layout.ColumnCount; column++) PlaceColumn(column, leader, top);
+            TrackFloating(leader, top, bottom);
+            (int, int, bool, float)? opening = null;
+            if (floating is PanelId dragged) opening = (slotColumn, slotIndex, slotBottom, heights[(int)dragged]);
+            layout.Place(leader, heights, Gap, top, bottom, opening, stackedY);
+            for (int column = 0; column < layout.ColumnCount; column++) GlideColumn(column);
+        }
+
+        private void GlideColumn(int column)
+        {
+            float x = Margin + column * ColumnPitch;
+            foreach (PanelId id in layout.Stacked(column))
+                if (PanelVisibility.IsShown(id)) Glide((int)id, new Vector2(x, stackedY[(int)id]));
         }
 
         private void PlaceFree(float minimumY)
@@ -207,7 +224,7 @@ namespace Zetori.UI
             return replaying;
         }
 
-        private void TrackFloating(PanelId? leader, float top)
+        private void TrackFloating(PanelId? leader, float top, float bottom)
         {
             PanelId? dragged = DraggedPanel();
             if (floating is PanelId released && dragged != floating) Dock(released, leader);
@@ -218,7 +235,10 @@ namespace Zetori.UI
             float anchorX = wide ? rect.x + PanelWidth * 0.5f : rect.center.x;
             int lastColumn = wide ? Mathf.Max(0, layout.ColumnCount - 2) : layout.ColumnCount - 1;
             slotColumn = Mathf.Clamp(Mathf.FloorToInt((anchorX - Margin + Gap * 0.5f) / ColumnPitch), 0, lastColumn);
-            slotIndex = layout.SlotIndex(slotColumn, leader, heights, Gap, top, rect.y - Gap * 0.5f);
+            slotBottom = rect.center.y > UiScale.Height * 0.5f;
+            slotIndex = slotBottom
+                ? layout.SlotIndex(slotColumn, leader, heights, Gap, bottom, rect.yMax + Gap * 0.5f, true)
+                : layout.SlotIndex(slotColumn, leader, heights, Gap, top, rect.y - Gap * 0.5f);
         }
 
         private PanelId? DraggedPanel()
@@ -231,6 +251,7 @@ namespace Zetori.UI
         private void Lift(PanelId id)
         {
             layout.Find(id, out originColumn, out originIndex);
+            originBottom = layout.IsBottomDocked(id);
             layout.Lift(id);
             floating = id;
             velocities[(int)id] = Vector2.zero;
@@ -239,26 +260,9 @@ namespace Zetori.UI
         private void Dock(PanelId id, PanelId? leader)
         {
             floating = null;
-            layout.Dock(id, Mathf.Min(slotColumn, layout.ColumnCount - 1), slotIndex, leader);
+            layout.Dock(id, Mathf.Min(slotColumn, layout.ColumnCount - 1), slotIndex, leader, slotBottom);
             layout.Find(id, out int column, out int index);
-            if (column != originColumn || index != originIndex) SaveLayout();
-        }
-
-        private void PlaceColumn(int column, PanelId? leader, float top)
-        {
-            List<PanelId> order = layout.Order(column, leader);
-            bool opensSlot = floating != null && column == slotColumn;
-            float x = Margin + column * ColumnPitch;
-            float y = top;
-            for (int i = 0; i < order.Count; i++)
-            {
-                if (opensSlot && i == slotIndex) y += heights[(int)floating!.Value] + Gap;
-                int index = (int)order[i];
-                y = PanelLayout.ClearOf(blocked[column], y, heights[index], Gap);
-                Glide(index, new Vector2(x, y));
-                if (PanelCatalog.IsWide(order[i]) && column + 1 < layout.ColumnCount) blocked[column + 1].Add((y, y + heights[index]));
-                y += heights[index] + Gap;
-            }
+            if (column != originColumn || index != originIndex || slotBottom != originBottom) SaveLayout();
         }
 
         internal void Draw()
@@ -298,7 +302,10 @@ namespace Zetori.UI
             {
                 IReadOnlyList<PanelId> stacked = layout.Stacked(column);
                 for (int row = 0; row < stacked.Count; row++)
-                    positions[(int)stacked[row]].Value = PositionFormat.Format(new Vector2(Margin + column * ColumnPitch, Margin + row * RowPitch));
+                {
+                    float edge = layout.IsBottomDocked(stacked[row]) ? PanelLayout.BottomRow : 0f;
+                    positions[(int)stacked[row]].Value = PositionFormat.Format(new Vector2(Margin + column * ColumnPitch, edge + Margin + row * RowPitch));
+                }
             }
         }
 

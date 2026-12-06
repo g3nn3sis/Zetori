@@ -67,7 +67,7 @@ namespace Zetori.UI
             PanelId.CheatAlerts => "Warns you when a player shows signs of cheating.",
             PanelId.TagManager => "Run the tag game yourself in a private room you are master of.",
             PanelId.AutoRef => "Referee a scrim by voice: teams, positions, timing and score.",
-            PanelId.AutoRefMatch => "Teams, zones, rules and the live match for AutoRef.",
+            PanelId.AutoRefMatch => "Teams, rules and the live match for AutoRef in Forest.",
             PanelId.Time => "Time of day, rain, Stick Time and time presets.",
             PanelId.MapLoader => "Load any map.",
             PanelId.Player => "Your name, colour and microphone mode.",
@@ -114,6 +114,8 @@ namespace Zetori.UI
             PanelId.AutoRefMatch => true,
             _ => false
         };
+
+        internal static bool OpensBottomLeft(PanelId id) => id == PanelId.AutoRefMatch;
 
         internal static bool OpensHidden(PanelId id) => id switch
         {

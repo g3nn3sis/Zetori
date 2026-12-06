@@ -67,6 +67,53 @@ namespace Zetori.Tests
             Assert.Equal(0f, PanelLayout.ClearOf(new List<(float Top, float Bottom)>(), 0f, 20f, 6f));
         }
 
+        [Fact]
+        public void DockedPanelStacksFromTheBottom()
+        {
+            PanelLayout layout = Arranged(1, id => 0);
+            float[] heights = Enumerable.Repeat(20f, PanelCount).ToArray();
+            float[] placed = new float[PanelCount];
+            Move(layout, PanelId.Camera, 0, 0, true);
+            Move(layout, PanelId.Time, 0, 1, true);
+            layout.Place(null, heights, 6f, 0f, 2000f, null, placed);
+            Assert.Equal(0f, placed[(int)PanelId.Main]);
+            Assert.Equal(1980f, placed[(int)PanelId.Time]);
+            Assert.Equal(1954f, placed[(int)PanelId.Camera]);
+            Assert.Equal(0, layout.SlotIndex(0, null, heights, 6f, 2000f, 1000f, true));
+            Assert.Equal(2, layout.SlotIndex(0, null, heights, 6f, 2000f, 2000f, true));
+        }
+
+        [Fact]
+        public void BottomStackNeverOverlapsTopStack()
+        {
+            PanelLayout layout = Arranged(1, id => 0);
+            float[] heights = Enumerable.Repeat(20f, PanelCount).ToArray();
+            float[] placed = new float[PanelCount];
+            Move(layout, PanelId.Camera, 0, 0, true);
+            layout.Place(null, heights, 6f, 0f, 100f, null, placed);
+            Assert.Equal((PanelCount - 1) * 26f, placed[(int)PanelId.Camera]);
+        }
+
+        [Fact]
+        public void WideBottomPanelPushesNeighbourUpward()
+        {
+            PanelLayout layout = Arranged(2, id => id == PanelId.Time ? 1 : 0);
+            float[] heights = Enumerable.Repeat(20f, PanelCount).ToArray();
+            float[] placed = new float[PanelCount];
+            layout.SetWide(PanelId.Camera);
+            Move(layout, PanelId.Camera, 0, 0, true);
+            Move(layout, PanelId.Time, 1, 0, true);
+            layout.Place(null, heights, 6f, 0f, 2000f, null, placed);
+            Assert.Equal(1980f, placed[(int)PanelId.Camera]);
+            Assert.Equal(1954f, placed[(int)PanelId.Time]);
+        }
+
+        private static void Move(PanelLayout layout, PanelId id, int column, int slot, bool atBottom)
+        {
+            layout.Lift(id);
+            layout.Dock(id, column, slot, null, atBottom);
+        }
+
         private static PanelLayout Arranged(int columnCapacity, Func<PanelId, int> columnOf)
         {
             var layout = new PanelLayout(columnCapacity);
