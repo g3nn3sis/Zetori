@@ -335,10 +335,14 @@ namespace Zetori.AutoRef.Rules
 
             ApplySwap(incoming, outgoingKey);
             if (Phase == MatchPhase.Positioning)
-                BeginHalf(field);
+                Restart(field);
         }
 
-        public void CancelSwap(string incomingKey) => queuedSwaps.RemoveAll(swap => swap.Incoming.Key == incomingKey);
+        public void CancelSwap(string incomingKey)
+        {
+            foreach (var swap in queuedSwaps.Where(swap => swap.Incoming.Key == incomingKey).ToList())
+                CallOff(swap);
+        }
 
         public void ReturnPlayer(string key)
         {
@@ -470,7 +474,7 @@ namespace Zetori.AutoRef.Rules
 
         private void BeginHalf(FieldSnapshot field)
         {
-            ApplyQueuedSwaps();
+            ApplyQueuedSwaps(field);
             excused.RemoveWhere(field.Present.ContainsKey);
             var missing = Missing(field);
             if (missing.Count > 0)
@@ -1010,23 +1014,27 @@ namespace Zetori.AutoRef.Rules
         private void DropDepartedSubs(FieldSnapshot field)
         {
             foreach (var swap in queuedSwaps.Where(swap => !field.Present.ContainsKey(swap.Incoming.Key)).ToList())
-            {
-                queuedSwaps.Remove(swap);
-                output.Say(RefLines.SubOff(swap.Incoming.Name, swap.Outgoing.Name));
-            }
+                CallOff(swap);
         }
 
-        private void ApplyQueuedSwaps()
+        private void ApplyQueuedSwaps(FieldSnapshot field)
         {
-            foreach (var swap in queuedSwaps)
+            DropDepartedSubs(field);
+            foreach (var swap in queuedSwaps.ToList())
             {
                 if (IsHeld(swap.Outgoing.Key))
-                    output.Say(RefLines.SubOff(swap.Incoming.Name, swap.Outgoing.Name));
+                    CallOff(swap);
                 else
                     ApplySwap(swap.Incoming, swap.Outgoing.Key);
             }
 
             queuedSwaps.Clear();
+        }
+
+        private void CallOff(Substitution swap)
+        {
+            queuedSwaps.Remove(swap);
+            output.Say(RefLines.SubOff(swap.Incoming.Name, swap.Outgoing.Name));
         }
 
         private void ApplySwap(Contestant incoming, string outgoingKey)

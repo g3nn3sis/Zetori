@@ -1050,8 +1050,9 @@ namespace Zetori.Tests
             match.CancelSwap("c1");
 
             Assert.Empty(match.QueuedSwaps);
+            Assert.Equal(1, output.Count(RefLines.SubOff("c1", "a2")));
             match.Tick(Field(live + 180f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
-            Assert.Equal(0, output.Count(RefLines.SubOff("c1", "a2")));
+            Assert.Equal(1, output.Count(RefLines.SubOff("c1", "a2")));
             Assert.True(match.IsOnRoster("a2"));
             Assert.False(match.IsOnRoster("c1"));
         }
@@ -1064,6 +1065,29 @@ namespace Zetori.Tests
 
             Assert.Contains(RefLines.GoToTable("c1"), match.LinesToPrepare);
             Assert.Contains(RefLines.GoToConcrete("c1"), match.LinesToPrepare);
+        }
+
+        [Fact]
+        public void SubDuringPositioningWithoutMasterWaitsForMaster()
+        {
+            Start();
+            match.Substitute(Sub, "a2", Field(1f, false, With(Placed(TeamSide.A, "a2"), Elsewhere("c1"))));
+
+            Assert.True(match.IsOnRoster("c1"));
+            Assert.Equal(MatchPhase.NeedMaster, match.Phase);
+        }
+
+        [Fact]
+        public void QueuedSubIsDroppedWhenIncomingIsGoneAtHalfEnd()
+        {
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            match.EndHalfNow(Field(live + 5f, true, Placed(TeamSide.A)));
+
+            Assert.Equal(1, output.Count(RefLines.SubOff("c1", "a2")));
+            Assert.True(match.IsOnRoster("a2"));
+            Assert.False(match.IsOnRoster("c1"));
+            Assert.Empty(match.QueuedSwaps);
         }
 
         private Match NewMatch(MatchSettings settings, params Contestant[] spectators)
