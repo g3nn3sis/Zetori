@@ -146,6 +146,8 @@ namespace Zetori.AutoRef.Rules
 
         public TeamSide SideOf(string key) => sides[key];
 
+        public string NameOf(string key) => facts[key].Name;
+
         public float TimePenaltyAgainst(TeamSide side) => timePenalties.TryGetValue(side, out var seconds) ? seconds : 0f;
 
         public int WarningsAgainst(TeamSide side, string playerKey) => ledger.Count(settings.WarningScope, side, playerKey, settings.WarningsResetEachRound ? Round : (int?)null);
@@ -305,6 +307,23 @@ namespace Zetori.AutoRef.Rules
             var entry = ledger.Revoke(id);
             if (entry != null)
                 output.Say(RefLines.WarningRevoked(entry.PlayerName));
+        }
+
+        public bool IsOnRoster(string key) => sides.ContainsKey(key);
+
+        public bool CanSwapOut(string key) => !IsOver && IsOnRoster(key) && !IsHeld(key);
+
+        public bool CanSubstitute(string incomingKey, string outgoingKey) => CanSwapOut(outgoingKey) && !IsOnRoster(incomingKey);
+
+        public void Substitute(Contestant incoming, string outgoingKey, FieldSnapshot field)
+        {
+            now = field.Now;
+            if (!CanSubstitute(incoming.Key, outgoingKey) || IsChasing)
+                return;
+
+            ApplySwap(incoming, outgoingKey);
+            if (Phase == MatchPhase.Positioning)
+                BeginHalf(field);
         }
 
         public void ReturnPlayer(string key)
@@ -969,13 +988,29 @@ namespace Zetori.AutoRef.Rules
             nextMasterCall = now + MasterRepeat;
         }
 
+        private bool IsChasing => Phase == MatchPhase.HeadStart || Phase == MatchPhase.Live;
+
+        private void ApplySwap(Contestant incoming, string outgoingKey)
+        {
+            var outgoing = facts[outgoingKey];
+            var side = sides[outgoingKey];
+            roster[roster.FindIndex(player => player.Key == outgoingKey)] = incoming;
+            sides.Remove(outgoingKey);
+            sides[incoming.Key] = side;
+            facts[incoming.Key] = incoming;
+            spectators.Add(outgoingKey);
+            spectators.Remove(incoming.Key);
+            lateJoiners.Remove(incoming.Key);
+            excused.Remove(outgoingKey);
+            WithdrawDirection(outgoing);
+            output.Say(RefLines.SubIn(incoming.Name, outgoing.Name, TeamName(side)));
+        }
+
         private void DiscardHalf()
         {
             half = Half.Empty(sides);
             Clock = 0f;
         }
-
-        private string NameOf(string key) => roster.First(player => player.Key == key).Name;
 
         private List<Contestant> Missing(FieldSnapshot field)
         {

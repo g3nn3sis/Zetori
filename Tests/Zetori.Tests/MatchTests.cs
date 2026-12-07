@@ -904,6 +904,88 @@ namespace Zetori.Tests
             Assert.Equal(new[] { "3", "2", "1", RefLines.RunnersRun, "3", "2", "1", RefLines.TaggersTag }, output.Calls);
         }
 
+        [Fact]
+        public void SubFillsLeaversSpotAndEndsGracePause()
+        {
+            Start();
+            match.Tick(Field(1f, true, Placed(TeamSide.A, "a2")));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+
+            match.Substitute(Sub, "a2", Field(2f, true, With(Placed(TeamSide.A, "a2"), Elsewhere("c1"))));
+            Assert.Equal(1, output.Count(RefLines.SubIn("c1", "a2", "white")));
+            Assert.Contains(match.Roster, player => player.Key == "c1");
+            Assert.DoesNotContain(match.Roster, player => player.Key == "a2");
+            Assert.Equal(TeamSide.A, match.SideOf("c1"));
+
+            match.Tick(Field(3f, true, With(Placed(TeamSide.A, "a2"), OnConcrete("c1"))));
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
+            Assert.Equal(0f, match.GraceRemaining);
+            Assert.Equal(0, output.Count(RefLines.ShortHanded()));
+        }
+
+        [Fact]
+        public void SubDuringPositioningRestartsPositioning()
+        {
+            Start();
+            match.Substitute(Sub, "a2", Field(1f, true, With(Placed(TeamSide.A, "a2"), Elsewhere("c1"))));
+
+            Assert.Equal(MatchPhase.Positioning, match.Phase);
+            Assert.Equal(new[] { "c1" }, match.OutOfPlace);
+        }
+
+        [Fact]
+        public void SwappedOutPlayerBecomesSpectator()
+        {
+            Start();
+            match.Substitute(Sub, "a2", Field(1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            match.Tick(Field(2f, true, With(Placed(TeamSide.A), OnConcrete("c1"))));
+            match.Tick(Field(4f, true, With(Placed(TeamSide.A), OnConcrete("c1"))));
+
+            Assert.Equal(0, output.Count(RefLines.JoinedLate("a2")));
+            Assert.DoesNotContain("a2", output.ForcedTags);
+            Assert.DoesNotContain("a2", output.Frozen);
+        }
+
+        [Fact]
+        public void SubStartsWithoutPlayerWarnings()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player });
+            Start();
+            match.IssueWarning("a2");
+            match.Substitute(Sub, "a2", Field(1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+
+            Assert.Equal(0, match.WarningsAgainst(TeamSide.A, "c1"));
+            Assert.Equal(1, match.WarningsAgainst(TeamSide.A, "a2"));
+            Assert.Equal("a2", match.NameOf("a2"));
+        }
+
+        [Fact]
+        public void BenchedPlayerCannotBeSwappedOut()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player, Warnings = 0, WarningPenalty = WarningPenalty.SitOut });
+            Start();
+            match.IssueWarning("a2");
+            Assert.Contains("a2", match.Benched);
+            Assert.False(match.CanSwapOut("a2"));
+
+            match.Substitute(Sub, "a2", Field(1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            Assert.Contains(match.Roster, player => player.Key == "a2");
+            Assert.False(match.IsOnRoster("c1"));
+            Assert.Equal(0, output.Count(RefLines.SubIn("c1", "a2", "white")));
+        }
+
+        [Fact]
+        public void SubDuringGraceKeepsWaitingForOtherLeaver()
+        {
+            Start();
+            match.Tick(Field(1f, true, Placed(TeamSide.A, "a2", "b2")));
+            match.Substitute(Sub, "a2", Field(2f, true, With(Placed(TeamSide.A, "a2", "b2"), Elsewhere("c1"))));
+            match.Tick(Field(3f, true, With(Placed(TeamSide.A, "a2", "b2"), OnConcrete("c1"))));
+
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(298f, match.GraceRemaining);
+        }
+
         private Match NewMatch(MatchSettings settings, params Contestant[] spectators)
         {
             var players = new[]
@@ -976,6 +1058,10 @@ namespace Zetori.Tests
             yield return ("b1", running == TeamSide.B);
             yield return ("b2", running == TeamSide.B);
         }
+
+        private static Contestant Sub => new Contestant("c1", "c1", White);
+
+        private static PlayerSnapshot[] With(PlayerSnapshot[] players, PlayerSnapshot extra) => players.Append(extra).ToArray();
 
         private static PlayerSnapshot AtTable(string key) => new PlayerSnapshot(key, true, false, false);
 

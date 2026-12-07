@@ -104,6 +104,12 @@ namespace Zetori.AutoRef.Rules
 
         public static string ShortHanded() => "Grace period over, playing short-handed";
 
+        public static string SubIn(string incoming, string outgoing, string team) => $"{incoming} subs in for {outgoing}, {team} team";
+
+        public static string SubNextHalf(string incoming, string outgoing) => $"{incoming} subs in for {outgoing} next half";
+
+        public static string SubOff(string incoming, string outgoing) => $"{incoming} will not sub in for {outgoing}";
+
         public static string RejoinForMaster() => "Everyone leave and rejoin the room so the referee can control tagging";
 
         private static string Duration(float seconds)
