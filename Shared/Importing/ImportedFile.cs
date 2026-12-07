@@ -1,0 +1,27 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+namespace Zetori.Shared.Importing
+{
+    internal static class ImportedFile
+    {
+        internal static void RequireExtension(string path, string extension)
+        {
+            if (!string.Equals(Path.GetExtension(path), extension, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"Only {extension} files can be imported.");
+        }
+
+        internal static bool IsIn(string path, string folder) =>
+            string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase);
+
+        internal static string MoveInto(string source, string folder, string name, string extension, Func<string, int, string> numbered)
+        {
+            Directory.CreateDirectory(folder);
+            string candidate = name;
+            for (int copy = 2; File.Exists(Path.Combine(folder, candidate + extension)); copy++) candidate = numbered(name, copy);
+            File.Move(source, Path.Combine(folder, candidate + extension));
+            return candidate;
+        }
+    }
+}

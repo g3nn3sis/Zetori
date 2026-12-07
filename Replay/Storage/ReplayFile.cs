@@ -6,6 +6,7 @@ using Zetori.Base;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Cosmetics;
 using Zetori.Shared;
+using Zetori.Shared.Importing;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
@@ -102,13 +103,11 @@ namespace Zetori.Replay.Storage
 
         internal static string Import(string source)
         {
-            string name = Path.GetFileNameWithoutExtension(source);
-            if (!string.Equals(Path.GetExtension(source), Extension, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"Only {Extension} files can be imported.");
+            ImportedFile.RequireExtension(source, Extension);
             CheckReplay(source);
-            if (IsInReplaysFolder(source)) return name;
-            Directory.CreateDirectory(DataFolders.Replays);
-            name = FreeName(name);
-            File.Move(source, PathOf(name));
+            string name = Path.GetFileNameWithoutExtension(source);
+            if (ImportedFile.IsIn(source, DataFolders.Replays)) return name;
+            name = ImportedFile.MoveInto(source, DataFolders.Replays, name, Extension, (original, copy) => $"{original} ({copy})");
             Log.Info($"Imported replay '{name}' from '{source}'.");
             return name;
         }
@@ -122,16 +121,6 @@ namespace Zetori.Replay.Storage
             using var reader = new BinaryReader(zip, Encoding.UTF8);
             try { ReadVersion(reader); }
             catch (EndOfStreamException) { throw new InvalidDataException(NotAReplayMessage); }
-        }
-
-        private static bool IsInReplaysFolder(string path) =>
-            string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Path.GetFullPath(DataFolders.Replays), StringComparison.OrdinalIgnoreCase);
-
-        private static string FreeName(string name)
-        {
-            string candidate = name;
-            for (int copy = 2; File.Exists(PathOf(candidate)); copy++) candidate = $"{name} ({copy})";
-            return candidate;
         }
 
         private static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);

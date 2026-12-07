@@ -4,9 +4,9 @@
 
 using System.Runtime.InteropServices;
 
-namespace Zetori.Replay.Importing
+namespace Zetori.Shared.Importing
 {
-    internal static class ReplayFilePicker
+    internal static class FilePicker
     {
         private const int PathCapacity = 4096;
         private const int NoChangeDirectory = 0x00000008;
@@ -14,21 +14,20 @@ namespace Zetori.Replay.Importing
         private const int FileMustExist = 0x00001000;
         private const int ExplorerStyle = 0x00080000;
         private const int ApartmentThreaded = 0x2;
-        private const string Title = "Import Replay";
         private const string DownloadsFolderName = "Downloads";
 
         private static readonly Guid DownloadsFolder = new Guid("374DE290-123F-4565-9164-39C4925E467B");
 
         internal static IntPtr ActiveWindow() => GetActiveWindow();
 
-        internal static string? Pick(IntPtr owner, string description, string extension)
+        internal static string? Pick(IntPtr owner, string title, string description, string extension)
         {
             int com = CoInitializeEx(IntPtr.Zero, ApartmentThreaded);
             IntPtr file = Marshal.AllocHGlobal(PathCapacity * sizeof(char));
             try
             {
                 Marshal.WriteInt16(file, 0);
-                OpenFileName dialog = Describe(owner, file, description, extension);
+                OpenFileName dialog = Describe(owner, file, title, description, extension);
                 if (GetOpenFileName(ref dialog)) return Marshal.PtrToStringUni(file);
                 int error = CommDlgExtendedError();
                 if (error != 0) throw new InvalidOperationException($"The file picker failed with error 0x{error:X}.");
@@ -41,7 +40,7 @@ namespace Zetori.Replay.Importing
             }
         }
 
-        private static OpenFileName Describe(IntPtr owner, IntPtr file, string description, string extension) => new OpenFileName
+        private static OpenFileName Describe(IntPtr owner, IntPtr file, string title, string description, string extension) => new OpenFileName
         {
             StructSize = Marshal.SizeOf(typeof(OpenFileName)),
             Owner = owner,
@@ -55,7 +54,7 @@ namespace Zetori.Replay.Importing
             FileTitle = IntPtr.Zero,
             MaxFileTitle = 0,
             InitialDirectory = DownloadsPath(),
-            Title = Title,
+            Title = title,
             Flags = ExplorerStyle | FileMustExist | PathMustExist | NoChangeDirectory,
             FileOffset = 0,
             FileExtension = 0,

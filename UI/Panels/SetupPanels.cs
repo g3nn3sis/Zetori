@@ -195,6 +195,7 @@ namespace Zetori.UI.Panels
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Button("Save Preset", SaveCurrentPreset, presetName.Trim().Length > 0 && !Presets.IsReserved(presetName.Trim()));
             panel.Hint("Save every setting under the name above, to load again later.");
+            if (ImportControls.Draw(panel, Presets.Importer, "Import Preset", "Pick a .cfg preset, from Downloads by default, and move it into the Zetori Configs folder so it can be loaded.")) presetsDirty = true;
 
             if (presetNames.Length == 0)
             {

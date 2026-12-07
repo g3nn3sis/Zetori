@@ -22,6 +22,7 @@ namespace Zetori.Base.Config
 
         private static readonly ConfigEntry<string>[] panelPositions = new ConfigEntry<string>[(int)PanelId.Count];
         private static ConfigFile? file;
+        private static HashSet<(string Section, string Key)> boundKeys = new HashSet<(string Section, string Key)>();
         private static bool dirty;
         private static float lastChange;
 
@@ -442,7 +443,8 @@ namespace Zetori.Base.Config
             BindPanelPositions(config);
             SettingsHistory.Track(config);
 
-            try { ConfigCleanup.RemoveUnusedSettings(BoundKeys(config)); }
+            boundKeys = BoundKeys(config);
+            try { ConfigCleanup.RemoveUnusedSettings(boundKeys); }
             catch (Exception e) { Log.Exception(e, "Removing unused settings failed"); }
 
             try { Write(config); }
@@ -474,6 +476,8 @@ namespace Zetori.Base.Config
         }
 
         internal static string? ConfigFilePath => file?.ConfigFilePath;
+
+        internal static bool IsBound((string Section, string Key) key) => boundKeys.Contains(key);
 
         internal static void Tick()
         {

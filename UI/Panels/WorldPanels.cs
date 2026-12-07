@@ -71,6 +71,7 @@ namespace Zetori.UI.Panels
             string name = timePresetName.Trim();
             panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0);
             panel.Hint("Save the current time of day and rain under the name above.");
+            ImportControls.Draw(panel, TimePresets.Importer, "Import Time Presets", "Pick a TimePresets.txt file, from Downloads by default, and add its time presets to yours.");
             IReadOnlyList<TimePresets.TimePreset> saved = TimePresets.Saved;
             if (saved.Count == 0)
             {

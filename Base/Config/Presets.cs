@@ -2,13 +2,18 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared.Importing;
+
 namespace Zetori.Base.Config
 {
     internal static class Presets
     {
         private const string Extension = DataFolders.ConfigExtension;
+        private const string ImportedName = "Imported Preset";
 
         internal static string? Directory => DataFolders.Configs;
+
+        internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Preset", "Zetori presets", Extension, Import, name => $"preset '{name}'");
 
         internal static bool IsReserved(string name) => string.Equals(name, DataFolders.DefaultConfigName, StringComparison.OrdinalIgnoreCase);
 
@@ -124,6 +129,24 @@ namespace Zetori.Base.Config
             {
                 Log.Exception(e, $"Deleting preset '{name}' failed");
             }
+        }
+
+        private static string Import(string source)
+        {
+            ImportedFile.RequireExtension(source, Extension);
+            if (!ConfigFormat.StoredKeys(File.ReadAllText(source)).Any(CasterConfig.IsBound)) throw new InvalidDataException("Not a Zetori preset.");
+            string folder = DataFolders.Configs;
+            string name = Path.GetFileNameWithoutExtension(source);
+            if (ImportedFile.IsIn(source, folder))
+            {
+                if (IsReserved(name)) throw new InvalidDataException("The Default settings file is not a preset.");
+                return name;
+            }
+            string sanitized = Sanitize(name);
+            if (sanitized.Length == 0 || IsReserved(sanitized)) sanitized = ImportedName;
+            string imported = ImportedFile.MoveInto(source, folder, sanitized, Extension, (original, copy) => $"{original} {copy}");
+            Log.Info($"Imported preset '{imported}' from '{source}'.");
+            return imported;
         }
 
         internal static string Sanitize(string name)

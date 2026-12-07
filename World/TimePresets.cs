@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using Zetori.Base;
+using Zetori.Shared.Importing;
 
 namespace Zetori.World
 {
@@ -12,6 +13,7 @@ namespace Zetori.World
         private const string FileName = "TimePresets.txt";
         private const char Separator = '\t';
         private const int MaximumSaved = 30;
+        private const string ImportExtension = ".txt";
 
         internal readonly struct TimePreset
         {
@@ -33,6 +35,8 @@ namespace Zetori.World
 
         internal static IReadOnlyList<TimePreset> Saved => saved ??= LoadSaved();
 
+        internal static FileImport<List<TimePreset>> Importer { get; } = new FileImport<List<TimePreset>>("Import Time Presets", "Zetori time presets", ImportExtension, Read, Merge);
+
         internal static bool Save(string name)
         {
             if (name.Length == 0 || !TimeManager.TryReadClock(out double clock, out bool raining)) return false;
@@ -50,6 +54,28 @@ namespace Zetori.World
         {
             List<TimePreset> list = saved ??= LoadSaved();
             if (list.RemoveAll(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase)) > 0) WriteSaved(list);
+        }
+
+        private static List<TimePreset> Read(string source)
+        {
+            ImportedFile.RequireExtension(source, ImportExtension);
+            var presets = new List<TimePreset>();
+            foreach (string line in File.ReadAllLines(source))
+                if (TryParse(line, out TimePreset preset) && !presets.Any(existing => string.Equals(existing.Name, preset.Name, StringComparison.OrdinalIgnoreCase))) presets.Add(preset);
+            if (presets.Count == 0) throw new InvalidDataException("No Zetori time presets in this file.");
+            return presets;
+        }
+
+        private static string Merge(List<TimePreset> imported)
+        {
+            List<TimePreset> list = saved ??= LoadSaved();
+            foreach (TimePreset preset in imported)
+                list.RemoveAll(existing => string.Equals(existing.Name, preset.Name, StringComparison.OrdinalIgnoreCase));
+            list.InsertRange(0, imported.Take(MaximumSaved));
+            if (list.Count > MaximumSaved) list.RemoveRange(MaximumSaved, list.Count - MaximumSaved);
+            WriteSaved(list);
+            Log.Info($"Imported {imported.Count} time presets.");
+            return imported.Count == 1 ? $"time preset '{imported[0].Name}'" : $"{imported.Count} time presets";
         }
 
         private static List<TimePreset> LoadSaved()
