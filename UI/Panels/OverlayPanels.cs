@@ -29,6 +29,15 @@ namespace Zetori.UI.Panels
             NameTag.zetoriIndicator = panel.Toggle("Zetori Users", NameTag.zetoriIndicator);
             panel.Hint(CasterConfig.NameTagZetori);
             NameTag.currentFontIndex = FontPicker.Draw(panel, NameTag.currentFontIndex);
+            RangeSlider.Draw(panel, "Name Height", CasterConfig.NameTagNameHeight, "F2", "m");
+            RangeSlider.Draw(panel, "Name Text Size", CasterConfig.NameTagNameSize, "F2", "x");
+            RangeSlider.Draw(panel, "FPS Offset", CasterConfig.NameTagFpsOffset, "F2", "m");
+            RangeSlider.Draw(panel, "FPS Text Size", CasterConfig.NameTagFpsSize, "F2", "x");
+            CasterConfig.NameTagSwapLogos.Value = panel.Toggle("Swap Logo Sides", CasterConfig.NameTagSwapLogos.Value);
+            panel.Hint(CasterConfig.NameTagSwapLogos);
+            RangeSlider.Draw(panel, "Logo Gap", CasterConfig.NameTagLogoGap, "F2", "m");
+            RangeSlider.Draw(panel, "Platform Logo Size", CasterConfig.NameTagPlatformLogoSize, "F2", "x");
+            RangeSlider.Draw(panel, "Zetori Logo Size", CasterConfig.NameTagZetoriLogoSize, "F2", "x");
         }
 
         internal static void DrawLeaderboard(IPanelSurface panel)

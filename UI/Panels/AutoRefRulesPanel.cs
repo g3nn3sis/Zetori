@@ -24,7 +24,7 @@ namespace Zetori.UI.Panels
             CasterConfig.AutoRefShowBounds.Value = panel.Toggle("Show Bounds", CasterConfig.AutoRefShowBounds.Value);
             panel.Hint(CasterConfig.AutoRefShowBounds);
             AutoRefControls.Whole(panel, "Voice Rate", CasterConfig.AutoRefVoiceRate);
-            AutoRefControls.Range(panel, "Volume", CasterConfig.AutoRefVolume, "P0", string.Empty);
+            RangeSlider.Draw(panel, "Volume", CasterConfig.AutoRefVolume, "P0", string.Empty);
             panel.Button("Test Voice", AutoRefController.TestVoice);
             panel.Hint("Say a test line so you can check everyone hears AutoRef.");
         }

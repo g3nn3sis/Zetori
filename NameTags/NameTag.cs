@@ -26,12 +26,9 @@ namespace Zetori.NameTags
         internal static int currentFontIndex { get => CasterConfig.NameTagFont.Value; set => CasterConfig.NameTagFont.Value = value; }
         internal static float size { get => CasterConfig.NameTagSize.Value; set => CasterConfig.NameTagSize.Value = value; }
 
-        private const float NameHeight = 0.4f;
-        private const float FpsHeight = 0.55f;
         private const float NameFontSize = 2.5f;
         private const float FpsFontSize = 0.7f;
         private const float IconSize = 0.25f;
-        private const float IconGap = 0.05f;
         private const float IconLift = 0.003f;
         private const float LeftSide = -1f;
         private const float RightSide = 1f;
@@ -57,6 +54,49 @@ namespace Zetori.NameTags
             }
         }
 
+        private readonly struct TagStyle
+        {
+            internal readonly float NameHeight;
+            internal readonly float NameTextSize;
+            internal readonly float FpsOffset;
+            internal readonly float FpsTextSize;
+            internal readonly bool SwapLogos;
+            internal readonly float LogoGap;
+            internal readonly float PlatformLogoSize;
+            internal readonly float ZetoriLogoSize;
+
+            private TagStyle(float nameHeight, float nameTextSize, float fpsOffset, float fpsTextSize, bool swapLogos, float logoGap, float platformLogoSize, float zetoriLogoSize)
+            {
+                NameHeight = nameHeight;
+                NameTextSize = nameTextSize;
+                FpsOffset = fpsOffset;
+                FpsTextSize = fpsTextSize;
+                SwapLogos = swapLogos;
+                LogoGap = logoGap;
+                PlatformLogoSize = platformLogoSize;
+                ZetoriLogoSize = zetoriLogoSize;
+            }
+
+            internal static TagStyle Current => new TagStyle(
+                CasterConfig.NameTagNameHeight.Value,
+                CasterConfig.NameTagNameSize.Value,
+                CasterConfig.NameTagFpsOffset.Value,
+                CasterConfig.NameTagFpsSize.Value,
+                CasterConfig.NameTagSwapLogos.Value,
+                CasterConfig.NameTagLogoGap.Value,
+                CasterConfig.NameTagPlatformLogoSize.Value,
+                CasterConfig.NameTagZetoriLogoSize.Value);
+
+            internal float PlatformSide => SwapLogos ? RightSide : LeftSide;
+
+            internal float ZetoriSide => -PlatformSide;
+
+            internal bool Matches(in TagStyle other) =>
+                NameHeight == other.NameHeight && NameTextSize == other.NameTextSize && FpsOffset == other.FpsOffset
+                && FpsTextSize == other.FpsTextSize && SwapLogos == other.SwapLogos && LogoGap == other.LogoGap
+                && PlatformLogoSize == other.PlatformLogoSize && ZetoriLogoSize == other.ZetoriLogoSize;
+        }
+
         private sealed class Tag
         {
             internal readonly GameObject Root;
@@ -70,6 +110,7 @@ namespace Zetori.NameTags
             internal TMP_FontAsset? Font;
             internal Sprite? PlatformSprite;
             internal Sprite? ZetoriSprite;
+            internal TagStyle? Style;
             internal bool Seen;
             private float scale = 1f;
 
@@ -79,8 +120,8 @@ namespace Zetori.NameTags
                 rootTransform = Root.transform;
                 rootTransform.SetParent(anchor, false);
                 tagRoots.Add(rootTransform);
-                Name = CreateText(rootTransform, "name", NameHeight, NameFontSize);
-                Fps = CreateText(rootTransform, "fps", FpsHeight, FpsFontSize);
+                Name = CreateText(rootTransform, "name");
+                Fps = CreateText(rootTransform, "fps");
                 PlatformIcon = CreateIcon(Name.transform, "platform");
                 ZetoriIcon = CreateIcon(Name.transform, "zetori");
             }
@@ -98,13 +139,24 @@ namespace Zetori.NameTags
                 rootTransform.localScale = Vector3.one * tagScale;
             }
 
-            private static TextMeshPro CreateText(Transform parent, string name, float height, float fontSize)
+            internal bool ApplyStyle(in TagStyle style)
+            {
+                if (Style is TagStyle applied && applied.Matches(style)) return false;
+                Style = style;
+                Name.transform.localPosition = Vector3.up * style.NameHeight;
+                Name.fontSize = NameFontSize * style.NameTextSize;
+                Fps.transform.localPosition = Vector3.up * (style.NameHeight + style.FpsOffset);
+                Fps.fontSize = FpsFontSize * style.FpsTextSize;
+                PlatformIcon.transform.localScale = Vector3.one * (IconSize * style.PlatformLogoSize);
+                ZetoriIcon.transform.localScale = Vector3.one * (IconSize * style.ZetoriLogoSize);
+                return true;
+            }
+
+            private static TextMeshPro CreateText(Transform parent, string name)
             {
                 var go = new GameObject(name);
                 go.transform.SetParent(parent, false);
-                go.transform.localPosition = Vector3.up * height;
                 var text = go.AddComponent<TextMeshPro>();
-                text.fontSize = fontSize;
                 text.alignment = TextAlignmentOptions.Center;
                 text.richText = true;
                 return text;
@@ -114,7 +166,6 @@ namespace Zetori.NameTags
             {
                 var go = new GameObject(name);
                 go.transform.SetParent(parent, false);
-                go.transform.localScale = Vector3.one * IconSize;
                 var icon = go.AddComponent<SpriteRenderer>();
                 icon.enabled = false;
                 return icon;
@@ -156,30 +207,31 @@ namespace Zetori.NameTags
             {
                 Quaternion facing = Quaternion.LookRotation(view.transform.forward);
                 TMP_FontAsset? font = CurrentFont;
+                TagStyle style = TagStyle.Current;
                 foreach (Tag tag in tags.Values) tag.Seen = false;
-                if (replay != null) ShowReplay(replay, facing, font);
-                else ShowLive(facing, font);
+                if (replay != null) ShowReplay(replay, facing, font, style);
+                else ShowLive(facing, font, style);
                 RemoveUnseen();
             }
             catch (Exception e) { Log.ExceptionOnce("nametag-update", e, "Updating nametags failed"); }
         }
 
-        private void ShowLive(Quaternion facing, TMP_FontAsset? font)
+        private void ShowLive(Quaternion facing, TMP_FontAsset? font, in TagStyle style)
         {
             foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
             {
                 if (rig == null || rig.isOfflineVRRig || rig.Creator == null) continue;
-                Show(rig, rig.transform, LiveInfo(rig), facing, font);
+                Show(rig, rig.transform, LiveInfo(rig), facing, font, style);
             }
         }
 
-        private void ShowReplay(ReplayPlayer replay, Quaternion facing, TMP_FontAsset? font)
+        private void ShowReplay(ReplayPlayer replay, Quaternion facing, TMP_FontAsset? font, in TagStyle style)
         {
             foreach (ReplayPuppet puppet in replay.Puppets)
-                Show(puppet.Body, puppet.Body, ReplayInfo(replay, puppet), facing, font);
+                Show(puppet.Body, puppet.Body, ReplayInfo(replay, puppet), facing, font, style);
         }
 
-        private void Show(UnityEngine.Object key, Transform anchor, TagInfo info, Quaternion facing, TMP_FontAsset? font)
+        private void Show(UnityEngine.Object key, Transform anchor, TagInfo info, Quaternion facing, TMP_FontAsset? font, in TagStyle style)
         {
             if (!tags.TryGetValue(key, out Tag? tag) || tag == null)
             {
@@ -187,7 +239,7 @@ namespace Zetori.NameTags
                 tags[key] = tag;
             }
             tag.Seen = true;
-            UpdateTag(tag, info, facing, font);
+            UpdateTag(tag, info, facing, font, style);
         }
 
         private static TagInfo LiveInfo(VRRig rig)
@@ -217,14 +269,14 @@ namespace Zetori.NameTags
                 false);
         }
 
-        private static void UpdateTag(Tag tag, TagInfo info, Quaternion facing, TMP_FontAsset? font)
+        private static void UpdateTag(Tag tag, TagInfo info, Quaternion facing, TMP_FontAsset? font, in TagStyle style)
         {
             if (tag.Root.activeSelf != info.Visible) tag.Root.SetActive(info.Visible);
             if (!info.Visible) return;
             tag.Root.transform.rotation = facing;
             tag.Resize(size);
 
-            bool layoutChanged = false;
+            bool layoutChanged = tag.ApplyStyle(style);
             if (font != null && tag.Font != font)
             {
                 tag.Font = font;
@@ -252,7 +304,7 @@ namespace Zetori.NameTags
             Sprite? zetoriIcon = info.ZetoriUser ? AssetManager.smallZetoriSprite : null;
             layoutChanged |= SetIcon(tag.PlatformIcon, ref tag.PlatformSprite, platformIcon);
             layoutChanged |= SetIcon(tag.ZetoriIcon, ref tag.ZetoriSprite, zetoriIcon);
-            if (layoutChanged && (platformIcon != null || zetoriIcon != null)) PlaceIcons(tag, platformIcon, zetoriIcon);
+            if (layoutChanged && (platformIcon != null || zetoriIcon != null)) PlaceIcons(tag, platformIcon, zetoriIcon, style);
         }
 
         private static bool SetIcon(SpriteRenderer renderer, ref Sprite? current, Sprite? icon)
@@ -264,17 +316,19 @@ namespace Zetori.NameTags
             return true;
         }
 
-        private static void PlaceIcons(Tag tag, Sprite? platformIcon, Sprite? zetoriIcon)
+        private static void PlaceIcons(Tag tag, Sprite? platformIcon, Sprite? zetoriIcon, in TagStyle style)
         {
             float nameHalfWidth = tag.Name.GetPreferredValues(tag.NameText).x / 2f;
-            if (platformIcon != null) tag.PlatformIcon.transform.localPosition = BesideName(nameHalfWidth, platformIcon, LeftSide);
-            if (zetoriIcon != null) tag.ZetoriIcon.transform.localPosition = BesideName(nameHalfWidth, zetoriIcon, RightSide);
+            if (platformIcon != null)
+                tag.PlatformIcon.transform.localPosition = BesideName(nameHalfWidth + style.LogoGap, platformIcon, IconSize * style.PlatformLogoSize, style.PlatformSide);
+            if (zetoriIcon != null)
+                tag.ZetoriIcon.transform.localPosition = BesideName(nameHalfWidth + style.LogoGap, zetoriIcon, IconSize * style.ZetoriLogoSize, style.ZetoriSide);
         }
 
-        private static Vector3 BesideName(float nameHalfWidth, Sprite icon, float side)
+        private static Vector3 BesideName(float iconInnerEdge, Sprite icon, float iconScale, float side)
         {
-            float iconHalfWidth = icon.bounds.extents.x * IconSize;
-            return new Vector3(side * (nameHalfWidth + IconGap + iconHalfWidth), IconLift, 0f);
+            float iconHalfWidth = icon.bounds.extents.x * iconScale;
+            return new Vector3(side * (iconInnerEdge + iconHalfWidth), IconLift, 0f);
         }
 
         private static string FpsColor(int fps)

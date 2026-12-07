@@ -19,13 +19,6 @@ namespace Zetori.UI.Panels
         private const string TeamATitle = "Team A";
         private const string TeamBTitle = "Team B";
 
-        internal static void Range(IPanelSurface panel, string label, ConfigEntry<float> entry, string format, string unit)
-        {
-            var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            entry.Value = panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, format, unit);
-            panel.Hint(entry);
-        }
-
         internal static void Stepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit)
         {
             var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;

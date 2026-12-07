@@ -22,7 +22,9 @@ namespace Zetori.UI
             PanelId.Nametag => new ConfigEntryBase[]
             {
                 CasterConfig.NameTags, CasterConfig.NameTagSize, CasterConfig.NameTagPlayerColor, CasterConfig.NameTagFps,
-                CasterConfig.NameTagPlatform, CasterConfig.NameTagZetori, CasterConfig.NameTagFont
+                CasterConfig.NameTagPlatform, CasterConfig.NameTagZetori, CasterConfig.NameTagFont, CasterConfig.NameTagNameHeight,
+                CasterConfig.NameTagNameSize, CasterConfig.NameTagFpsOffset, CasterConfig.NameTagFpsSize, CasterConfig.NameTagSwapLogos,
+                CasterConfig.NameTagLogoGap, CasterConfig.NameTagPlatformLogoSize, CasterConfig.NameTagZetoriLogoSize
             },
             PanelId.Leaderboard => new ConfigEntryBase[]
             {

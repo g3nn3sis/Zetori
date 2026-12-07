@@ -80,7 +80,7 @@ namespace Zetori.UI.Panels
             switch (CasterConfig.AutoRefTeamSource.Value)
             {
                 case TeamSource.Colour:
-                    AutoRefControls.Range(panel, "Color Tolerance", CasterConfig.AutoRefColorTolerance, "F2", string.Empty);
+                    RangeSlider.Draw(panel, "Color Tolerance", CasterConfig.AutoRefColorTolerance, "F2", string.Empty);
                     break;
                 case TeamSource.Conditions:
                     DrawConditions(panel, TeamSide.A);

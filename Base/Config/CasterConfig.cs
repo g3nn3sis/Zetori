@@ -94,6 +94,14 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> NameTagZetori = null!;
         internal static ConfigEntry<int> NameTagFont = null!;
         internal static ConfigEntry<float> NameTagSize = null!;
+        internal static ConfigEntry<float> NameTagNameHeight = null!;
+        internal static ConfigEntry<float> NameTagNameSize = null!;
+        internal static ConfigEntry<float> NameTagFpsOffset = null!;
+        internal static ConfigEntry<float> NameTagFpsSize = null!;
+        internal static ConfigEntry<bool> NameTagSwapLogos = null!;
+        internal static ConfigEntry<float> NameTagLogoGap = null!;
+        internal static ConfigEntry<float> NameTagPlatformLogoSize = null!;
+        internal static ConfigEntry<float> NameTagZetoriLogoSize = null!;
         internal static ConfigEntry<bool> MiniMapEnabled = null!;
         internal static ConfigEntry<bool> MiniMapDraggable = null!;
         internal static ConfigEntry<float> MiniMapSize = null!;
@@ -321,6 +329,14 @@ namespace Zetori.Base.Config
             NameTagZetori = config.Bind("Nametags", "Zetori Users", false, "Mark players who are also running Zetori.");
             NameTagFont = config.Bind("Nametags", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game.", new AcceptableValueRange<int>(0, 255)));
             NameTagSize = Range(config, "Nametags", "Size", 1f, MinimumNameTagSize, MaximumNameTagSize, "Size multiplier on the nametags above players.");
+            NameTagNameHeight = Range(config, "Nametags", "Name Height", 0.4f, 0f, 1.5f, "How far above each player's body the name sits.");
+            NameTagNameSize = Range(config, "Nametags", "Name Text Size", 1f, 0.25f, 3f, "Size multiplier on the name text.");
+            NameTagFpsOffset = Range(config, "Nametags", "FPS Offset", 0.15f, -0.5f, 0.5f, "How far above the name the frame rate sits; negative puts it below.");
+            NameTagFpsSize = Range(config, "Nametags", "FPS Text Size", 1f, 0.25f, 3f, "Size multiplier on the frame rate text.");
+            NameTagSwapLogos = config.Bind("Nametags", "Swap Logo Sides", false, "Put the platform logo right of the name and the Zetori logo left of it.");
+            NameTagLogoGap = Range(config, "Nametags", "Logo Gap", 0.05f, 0f, 0.5f, "Space between the name and the logos beside it.");
+            NameTagPlatformLogoSize = Range(config, "Nametags", "Platform Logo Size", 1f, 0.25f, 3f, "Size multiplier on the Steam or Meta logo.");
+            NameTagZetoriLogoSize = Range(config, "Nametags", "Zetori Logo Size", 1f, 0.25f, 3f, "Size multiplier on the Zetori logo.");
 
             MiniMapEnabled = config.Bind("MiniMap", "Enabled", false, "Show a top-down map in a corner of the screen.");
             MiniMapDraggable = config.Bind("MiniMap", "Draggable", false, "Let the minimap be moved by dragging it with the mouse.");
