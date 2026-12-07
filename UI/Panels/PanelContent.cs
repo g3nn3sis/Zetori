@@ -54,6 +54,9 @@ namespace Zetori.UI.Panels
             PanelId.CheatAlerts => CheatAlertsPanel.Draw,
             PanelId.AutoRef => AutoRefPanel.DrawLauncher,
             PanelId.AutoRefMatch => AutoRefPanel.DrawMatch,
+            PanelId.AutoRefTeams => AutoRefTeamsPanel.Draw,
+            PanelId.AutoRefRules => AutoRefRulesPanel.Draw,
+            PanelId.AutoRefFlags => AutoRefFlagsPanel.Draw,
             _ => DrawNothing
         };
 

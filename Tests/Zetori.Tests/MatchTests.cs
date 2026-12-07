@@ -177,12 +177,12 @@ namespace Zetori.Tests
             var strayed = new[] { Elsewhere("a1"), Elsewhere("a2"), Elsewhere("b1"), AtTable("b2") };
             match.Tick(Field(5f, true, strayed));
             match.Tick(Field(6.9f, true, strayed));
-            Assert.Equal(0, output.Count(RefLines.FalseStart("b1", "yellow", 1, 2)));
+            Assert.Equal(0, output.Count(RefLines.TeamWarning(RefLines.FalseStartReason, "b1", "yellow", 1, 2)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
 
             match.Tick(Field(7f, true, strayed));
             match.Tick(Field(8f, true, strayed));
-            Assert.Equal(1, output.Count(RefLines.FalseStart("b1", "yellow", 1, 2)));
+            Assert.Equal(1, output.Count(RefLines.TeamWarning(RefLines.FalseStartReason, "b1", "yellow", 1, 2)));
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
 
             match.Tick(Field(HeadStartOver, true, Placed(TeamSide.A)));
@@ -205,7 +205,7 @@ namespace Zetori.Tests
                 if (warning <= 2)
                 {
                     Assert.Equal(MatchPhase.HeadStart, match.Phase);
-                    Assert.Equal(1, output.Count(RefLines.FalseStart("b1", "yellow", warning, 2)));
+                    Assert.Equal(1, output.Count(RefLines.TeamWarning(RefLines.FalseStartReason, "b1", "yellow", warning, 2)));
                 }
 
                 time += 3f;
@@ -229,7 +229,7 @@ namespace Zetori.Tests
             match.Tick(Field(7.4f, true, dropped));
 
             Assert.Equal(MatchPhase.HeadStart, match.Phase);
-            Assert.Equal(0, output.Count(RefLines.FalseStart("b1", "yellow", 1, 2)));
+            Assert.Equal(0, output.Count(RefLines.TeamWarning(RefLines.FalseStartReason, "b1", "yellow", 1, 2)));
         }
 
         [Fact]
@@ -539,7 +539,7 @@ namespace Zetori.Tests
             match.Tick(Field(HeadStartOver, true, Placed(TeamSide.A, "b2")));
 
             Assert.Equal(MatchPhase.Live, match.Phase);
-            Assert.Equal(0, output.Count(RefLines.FalseStart("b2", "yellow", 1, 2)));
+            Assert.Equal(0, output.Count(RefLines.TeamWarning(RefLines.FalseStartReason, "b2", "yellow", 1, 2)));
         }
 
         [Fact]
@@ -713,9 +713,9 @@ namespace Zetori.Tests
         public void HalfTimeIsTakenFromTheLastApprovedTag()
         {
             var live = GoLive(0f);
-            Assert.True(match.IsTagAllowed("a1", "b1", live + 40f));
-            Assert.True(match.IsTagAllowed("a2", "b2", live + 50.2f));
-            Assert.True(match.IsTagAllowed("a2", "b1", live + 51f));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", live + 40f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a2", "b2", live + 50.2f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a2", "b1", live + 51f)));
             match.Tick(Field(live + 51.9f, true, RunnersTagged(TeamSide.A)));
 
             Assert.Equal(1, output.Count(RefLines.RanFor("white", 50.2f)));
@@ -816,17 +816,17 @@ namespace Zetori.Tests
         }
 
         [Fact]
-        public void FirstRunnerAlternatesWhenSet()
+        public void FirstRunnerOpensEveryRound()
         {
-            match = NewMatch(new MatchSettings { AlternateFirstRunner = true });
             var time = PlayHalf(0f, 95f);
             time = PlayHalf(time, 60f);
-            Assert.Equal(TeamSide.B, match.Running);
+            Assert.Equal(2, match.Round);
+            Assert.Equal(TeamSide.A, match.Running);
 
             time = PlayHalf(time, 95f);
             PlayHalf(time, 96f);
             Assert.Equal(1, output.Count(RefLines.Replay(2, 2f)));
-            Assert.Equal(TeamSide.B, match.Running);
+            Assert.Equal(TeamSide.A, match.Running);
         }
 
         [Fact]
@@ -913,10 +913,10 @@ namespace Zetori.Tests
                 new Contestant("a2", "a2", White),
                 new Contestant("b2", "b2", Yellow)
             }.Concat(spectators).ToList();
-            return new Match(settings, TeamDetector.Detect(players, 0.15f), TeamSide.A, output);
+            return new Match(settings, TeamPicker.Pick(players, TeamRules.ByColour(0.15f)), TeamSide.A, output);
         }
 
-        private bool Allows(string tagged, string tagger) => match.IsTagAllowed(tagged, tagger, float.PositiveInfinity);
+        private bool Allows(string tagged, string tagger) => match.IsTagAllowed(new TagAttempt(tagged, tagger, float.PositiveInfinity));
 
         private IEnumerable<string> SpokenCalls() => output.Calls.Where(call => !char.IsDigit(call[0]));
 

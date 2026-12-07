@@ -35,6 +35,8 @@ namespace Zetori.UI.Icons
         Shield,
         Bell,
         Whistle,
-        Stopwatch
+        Stopwatch,
+        Checklist,
+        Alert
     }
 }

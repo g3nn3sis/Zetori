@@ -6,11 +6,12 @@ namespace Zetori.AutoRef.Rules
 {
     internal sealed class Contestant
     {
-        public Contestant(string key, string name, RefColor color)
+        public Contestant(string key, string name, RefColor color, PlayerTraits? traits = null)
         {
             Key = key;
             Name = name;
             Color = color;
+            Traits = traits ?? PlayerTraits.None;
         }
 
         public string Key { get; }
@@ -18,5 +19,7 @@ namespace Zetori.AutoRef.Rules
         public string Name { get; }
 
         public RefColor Color { get; }
+
+        public PlayerTraits Traits { get; }
     }
 }

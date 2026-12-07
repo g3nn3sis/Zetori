@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Zetori.AutoRef.Rules
 {
@@ -23,6 +24,8 @@ namespace Zetori.AutoRef.Rules
             new KeyValuePair<string, RefColor>("pink", new RefColor(1f, 0.4f, 0.7f)),
             new KeyValuePair<string, RefColor>("brown", new RefColor(0.5f, 0.25f, 0.1f))
         };
+
+        public static IReadOnlyList<string> All { get; } = Palette.Select(entry => entry.Key).ToArray();
 
         public static string Of(RefColor color)
         {

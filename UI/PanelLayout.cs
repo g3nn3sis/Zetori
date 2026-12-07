@@ -224,8 +224,9 @@ namespace Zetori.UI
                 moved = false;
                 for (int i = 0; i < blocked.Count; i++)
                 {
-                    if (y >= blocked[i].Bottom + gap || y + height + gap <= blocked[i].Top) continue;
-                    y = blocked[i].Top - gap - height;
+                    float above = (float)(blocked[i].Top - gap - height);
+                    if (!Overlaps(blocked[i], y, height, gap) || above >= y) continue;
+                    y = above;
                     moved = true;
                 }
             }
@@ -240,13 +241,17 @@ namespace Zetori.UI
                 moved = false;
                 for (int i = 0; i < blocked.Count; i++)
                 {
-                    if (y >= blocked[i].Bottom + gap || y + height + gap <= blocked[i].Top) continue;
-                    y = blocked[i].Bottom + gap;
+                    float below = (float)(blocked[i].Bottom + gap);
+                    if (!Overlaps(blocked[i], y, height, gap) || below <= y) continue;
+                    y = below;
                     moved = true;
                 }
             }
             return y;
         }
+
+        private static bool Overlaps((float Top, float Bottom) block, float y, float height, float gap) =>
+            y < block.Bottom + gap && y + height + gap > block.Top;
 
         private static int IndexOf(List<PanelId> list, PanelId id)
         {

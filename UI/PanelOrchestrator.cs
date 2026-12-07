@@ -86,9 +86,9 @@ namespace Zetori.UI
             }
             for (int i = 0; i < PanelCount; i++)
             {
-                if (PanelCatalog.OpensBottomLeft((PanelId)i))
+                if (PanelCatalog.BottomColumn((PanelId)i) is int bottomColumn)
                 {
-                    columnOf[i] = 0;
+                    columnOf[i] = bottomColumn;
                     rowOf[i] = PanelLayout.BottomRow;
                 }
                 if (!PositionFormat.TryParse(positions[i].Value, out Vector2 saved))

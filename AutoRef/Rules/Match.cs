@@ -10,53 +10,48 @@ namespace Zetori.AutoRef.Rules
 {
     internal sealed class Match
     {
-        private const float PlaceRepeat = 8f;
         private const int CountFrom = 3;
-        private const float GraceRepeat = 60f;
         private const float MasterRepeat = 30f;
         private const float FreezeRepeat = 2f;
+        private const float RefusalRepeat = 3f;
 
-        private readonly MatchSettings settings;
-        private readonly TeamDetection teams;
         private readonly TeamSide firstRunner;
         private readonly IRefereeOutput output;
         private readonly List<Contestant> roster;
         private readonly Dictionary<string, TeamSide> sides;
         private readonly HashSet<string> excused = new HashSet<string>();
-        private readonly HashSet<string> awaited = new HashSet<string>();
         private readonly HashSet<string> lateJoiners = new HashSet<string>();
         private readonly HashSet<string> spectators;
-        private readonly Dictionary<string, float> tagTimes = new Dictionary<string, float>();
         private readonly Stack<(int Round, int ScoreA, int ScoreB, TeamSide Opener)> awardedRounds = new Stack<(int Round, int ScoreA, int ScoreB, TeamSide Opener)>();
-        private readonly List<Contestant> lineup = new List<Contestant>();
-        private readonly List<string> outOfPlace = new List<string>();
-        private readonly HashSet<string> droppedMidHalf = new HashSet<string>();
-        private readonly HashSet<string> caught = new HashSet<string>();
-        private readonly HashSet<string> warned = new HashSet<string>();
         private readonly Dictionary<TeamSide, float> halfTimes = new Dictionary<TeamSide, float>();
-        private readonly Dictionary<TeamSide, int> warnings = new Dictionary<TeamSide, int>();
-        private readonly AnnouncementThrottle placeCalls = new AnnouncementThrottle();
         private readonly AnnouncementThrottle freezes = new AnnouncementThrottle();
+        private readonly AnnouncementThrottle refusals = new AnnouncementThrottle();
         private readonly Dictionary<string, string> directions = new Dictionary<string, string>();
-        private readonly PlaceHold placeHold = new PlaceHold();
+        private readonly GraceWait grace = new GraceWait();
+        private readonly WarningLedger ledger = new WarningLedger();
+        private readonly HashSet<string> benched = new HashSet<string>();
+        private readonly HashSet<string> benchedForHalf = new HashSet<string>();
+        private readonly Dictionary<TeamSide, float> timePenalties = new Dictionary<TeamSide, float>();
+        private readonly Dictionary<string, int> offences = new Dictionary<string, int>();
+        private readonly HashSet<string> heldByRule = new HashSet<string>();
+        private readonly HashSet<string> heldForMatch = new HashSet<string>();
+        private readonly HashSet<string> raisedFlags = new HashSet<string>();
+        private readonly Dictionary<string, Contestant> facts = new Dictionary<string, Contestant>();
         private readonly string nameA;
         private readonly string nameB;
+        private MatchSettings settings;
+        private Half half;
         private float now;
-        private float? countdownStartedAt;
-        private int lastCounted;
         private bool enteringPositioning;
-        private float phaseStartedAt;
-        private float graceDeadline;
-        private float nextGraceCall;
         private float nextMasterCall;
         private bool heldByReferee;
         private bool forfeited;
+        private bool replayPending;
         private TeamSide roundOpener;
 
         public Match(MatchSettings settings, TeamDetection teams, TeamSide firstRunner, IRefereeOutput output)
         {
             this.settings = settings;
-            this.teams = teams;
             this.firstRunner = firstRunner;
             this.output = output;
             roster = teams.A.Concat(teams.B).ToList();
@@ -65,9 +60,12 @@ namespace Zetori.AutoRef.Rules
                 sides[player.Key] = TeamSide.A;
             foreach (var player in teams.B)
                 sides[player.Key] = TeamSide.B;
+            foreach (var player in roster)
+                facts[player.Key] = player;
             spectators = new HashSet<string>(teams.Unassigned.Select(player => player.Key));
-            nameA = NameOr(settings.NameA, teams.ColorA);
-            nameB = NameOr(settings.NameB, teams.ColorB);
+            nameA = TeamPicker.Named(settings.NameA, teams.ColorA);
+            nameB = TeamPicker.Named(settings.NameB, teams.ColorB);
+            half = Half.Empty(sides);
             roundOpener = firstRunner;
             Running = firstRunner;
             Round = 1;
@@ -85,9 +83,9 @@ namespace Zetori.AutoRef.Rules
 
         public float Clock { get; private set; }
 
-        public float GraceRemaining => IsWaitingOutGrace ? GraceLeft : 0f;
+        public float GraceRemaining => IsWaitingOutGrace ? grace.Left(now) : 0f;
 
-        public IReadOnlyList<string> OutOfPlace => Phase == MatchPhase.Positioning ? outOfPlace : Array.Empty<string>();
+        public IReadOnlyList<string> OutOfPlace => Phase == MatchPhase.Positioning ? half.OutOfPlace : Array.Empty<string>();
 
         public TeamSide? Winner { get; private set; }
 
@@ -100,6 +98,18 @@ namespace Zetori.AutoRef.Rules
         public bool CanAdjustScore => !IsOver;
 
         public bool CanUndoRound => awardedRounds.Count > 0 && !forfeited && Phase != MatchPhase.Stopped;
+
+        public bool CanWarn => !IsOver && settings.WarningsEnabled;
+
+        public IReadOnlyList<Contestant> Roster => roster;
+
+        public IReadOnlyList<WarningEntry> Warnings => ledger.Entries;
+
+        public IReadOnlyCollection<string> Benched => benched.Union(benchedForHalf).ToList();
+
+        public WarningScope WarningScope => settings.WarningScope;
+
+        public int WarningLimit => settings.Warnings;
 
         public IReadOnlyList<string> LinesToPrepare
         {
@@ -128,17 +138,19 @@ namespace Zetori.AutoRef.Rules
 
         private bool IsOver => Phase == MatchPhase.MatchOver || Phase == MatchPhase.Stopped;
 
-        private bool IsWaitingOutGrace => Phase == MatchPhase.Paused && !heldByReferee && awaited.Count > 0;
+        private bool IsWaitingOutGrace => Phase == MatchPhase.Paused && !heldByReferee && grace.Active;
 
-        private float GraceLeft => Math.Max(0f, graceDeadline - now);
-
-        private float SpokenGraceLeft => (float)Math.Ceiling(GraceLeft);
-
-        private IEnumerable<Contestant> Runners => lineup.Where(Runs);
-
-        private IEnumerable<Contestant> Chasers => lineup.Where(player => !Runs(player));
+        private float SpokenGraceLeft => (float)Math.Ceiling(grace.Left(now));
 
         public string TeamName(TeamSide side) => side == TeamSide.A ? nameA : nameB;
+
+        public TeamSide SideOf(string key) => sides[key];
+
+        public float TimePenaltyAgainst(TeamSide side) => timePenalties.TryGetValue(side, out var seconds) ? seconds : 0f;
+
+        public int WarningsAgainst(TeamSide side, string playerKey) => ledger.Count(settings.WarningScope, side, playerKey, settings.WarningsResetEachRound ? Round : (int?)null);
+
+        public void UpdateSettings(MatchSettings latest) => settings = latest;
 
         public void Start(FieldSnapshot field)
         {
@@ -152,9 +164,17 @@ namespace Zetori.AutoRef.Rules
             Running = firstRunner;
             awardedRounds.Clear();
             halfTimes.Clear();
-            warnings.Clear();
+            ledger.Clear();
+            benched.Clear();
+            benchedForHalf.Clear();
+            timePenalties.Clear();
+            offences.Clear();
+            replayPending = false;
+            heldByRule.Clear();
+            heldForMatch.Clear();
+            raisedFlags.Clear();
             excused.Clear();
-            awaited.Clear();
+            grace.Clear();
             lateJoiners.Clear();
             freezes.Clear();
             heldByReferee = false;
@@ -174,7 +194,7 @@ namespace Zetori.AutoRef.Rules
                 return;
             }
 
-            HoldLateJoiners(field);
+            HoldSidelined(field);
             switch (Phase)
             {
                 case MatchPhase.NeedMaster:
@@ -219,17 +239,78 @@ namespace Zetori.AutoRef.Rules
             heldByReferee = false;
         }
 
-        public bool IsTagAllowed(string taggedKey, string taggerKey, float time)
+        public bool IsTagAllowed(TagAttempt attempt)
         {
-            if (Phase != MatchPhase.Live || !InLineup(taggedKey) || !InLineup(taggerKey))
+            if (Phase != MatchPhase.Live || !half.Contains(attempt.TaggedKey) || !half.Contains(attempt.TaggerKey))
                 return false;
 
-            if (sides[taggedKey] != Running || sides[taggerKey] == Running)
+            if (sides[attempt.TaggedKey] != Running || sides[attempt.TaggerKey] == Running || IsHeld(attempt.TaggedKey) || IsHeld(attempt.TaggerKey))
                 return false;
 
-            if (!tagTimes.ContainsKey(taggedKey))
-                tagTimes[taggedKey] = time;
+            if (half.WasTagged(attempt.TaggedKey))
+                return true;
+
+            var tagger = facts[attempt.TaggerKey];
+            var blocking = FlagRules.Blocking(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
+            if (blocking != null)
+            {
+                RefuseFlaggedTag(attempt, tagger, blocking);
+                return false;
+            }
+
+            half.RecordTag(attempt.TaggedKey, attempt.Time);
+            var flag = FlagRules.Flagging(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
+            if (flag != null)
+            {
+                var action = ActionFor(flag, tagger);
+                Offend(flag, tagger);
+                output.Mark(RefereeMark.TagFlagged, Round);
+                Call(tagger, action, flag.Reason(attempt.Distance));
+            }
+
             return true;
+        }
+
+        public void Observe(IReadOnlyList<Contestant> players)
+        {
+            foreach (var player in players.Where(player => sides.ContainsKey(player.Key)))
+                facts[player.Key] = player;
+            if (!IsOver)
+                UpdateHeldByRule(players);
+            if (!InHalf)
+                return;
+
+            foreach (var player in players.Where(player => sides.ContainsKey(player.Key) && !IsHeld(player.Key) && !excused.Contains(player.Key)))
+            {
+                foreach (var rule in FlagRules.Raised(settings.FlagRules, player).ToList())
+                {
+                    if (!raisedFlags.Add(rule.Title + "|" + player.Key))
+                        continue;
+
+                    output.Mark(RefereeMark.PlayerFlagged, Round);
+                    if (Call(player, rule.Action, rule.Title))
+                        return;
+                }
+            }
+        }
+
+        public void IssueWarning(string key)
+        {
+            if (CanWarn && sides.ContainsKey(key))
+                Warn(facts[key], RefLines.RefereeWarningReason, true);
+        }
+
+        public void RevokeWarning(int id)
+        {
+            var entry = ledger.Revoke(id);
+            if (entry != null)
+                output.Say(RefLines.WarningRevoked(entry.PlayerName));
+        }
+
+        public void ReturnPlayer(string key)
+        {
+            if (!IsOver && (benched.Remove(key) | benchedForHalf.Remove(key)))
+                output.Say(RefLines.PlayerReturns(NameOf(key)));
         }
 
         public void ReplayHalf(FieldSnapshot field)
@@ -249,7 +330,7 @@ namespace Zetori.AutoRef.Rules
                 return;
 
             output.Call(RefLines.HalfEnded());
-            EndHalf(now - phaseStartedAt, field);
+            EndHalf(half.StageTime(now), field);
         }
 
         public void SwapRunners(FieldSnapshot field)
@@ -292,17 +373,48 @@ namespace Zetori.AutoRef.Rules
             Winner = null;
             heldByReferee = false;
             halfTimes.Clear();
+            timePenalties.Clear();
+            benchedForHalf.Clear();
+            replayPending = false;
             output.SetScore(ScoreA, ScoreB);
             output.Say(RefLines.RoundUndone(Round));
             Restart(field);
         }
 
-        private void HoldLateJoiners(FieldSnapshot field)
+        private void UpdateHeldByRule(IReadOnlyList<Contestant> players)
+        {
+            foreach (var player in players.Where(player => sides.ContainsKey(player.Key)))
+            {
+                var rule = FlagRules.Holding(settings.FlagRules, player);
+                if (rule == null)
+                {
+                    if (heldByRule.Remove(player.Key) && !heldForMatch.Contains(player.Key) && !benched.Contains(player.Key) && !benchedForHalf.Contains(player.Key))
+                        output.Say(RefLines.PlayerReturns(player.Name));
+                }
+                else if (heldByRule.Add(player.Key) && !heldForMatch.Contains(player.Key))
+                {
+                    Hold(player, rule.Title);
+                }
+            }
+        }
+
+        private void Hold(Contestant player, string reason)
+        {
+            output.Mark(RefereeMark.PlayerBlocked, Round);
+            output.Say(RefLines.PlayerBlocked(reason, player.Name));
+            half.Remove(player.Key);
+        }
+
+        private bool IsHeld(string key) => IsHeldForMatch(key) || benchedForHalf.Contains(key);
+
+        private bool IsHeldForMatch(string key) => benched.Contains(key) || heldByRule.Contains(key) || heldForMatch.Contains(key);
+
+        private void HoldSidelined(FieldSnapshot field)
         {
             lateJoiners.RemoveWhere(key => !field.Present.ContainsKey(key));
-            foreach (var player in field.Present.Values.Where(player => !sides.ContainsKey(player.Key) && !spectators.Contains(player.Key)))
+            foreach (var player in field.Present.Values.Where(IsSidelined))
             {
-                if (lateJoiners.Add(player.Key))
+                if (!sides.ContainsKey(player.Key) && lateJoiners.Add(player.Key))
                     output.Say(RefLines.JoinedLate(player.Name));
                 if (!player.Tagged)
                     output.Tag(player.Key);
@@ -310,6 +422,10 @@ namespace Zetori.AutoRef.Rules
                     output.Freeze(player.Key);
             }
         }
+
+        private bool IsSidelined(PlayerSnapshot player) => IsHeld(player.Key) || (!sides.ContainsKey(player.Key) && !spectators.Contains(player.Key));
+
+        private IEnumerable<string> HeldTagged => lateJoiners.Concat(benched).Concat(benchedForHalf).Concat(heldByRule).Concat(heldForMatch);
 
         private void Restart(FieldSnapshot field)
         {
@@ -329,26 +445,45 @@ namespace Zetori.AutoRef.Rules
                 return;
             }
 
-            awaited.Clear();
+            grace.Clear();
             if (!HasPlayers(TeamSide.A) || !HasPlayers(TeamSide.B))
             {
                 EndByForfeit();
                 return;
             }
 
-            lineup.Clear();
-            lineup.AddRange(roster.Where(player => !excused.Contains(player.Key)));
-            DiscardHalf();
-            placeCalls.Clear();
-            placeHold.Clear();
+            replayPending = false;
+            half = new Half(roster.Where(IsPlaying), sides, Running);
+            Clock = 0f;
+            Phase = MatchPhase.Positioning;
+            if (ResolveShortHalf(field))
+                return;
+
             TagChasers();
             output.Direct(RefLines.Roles(TeamName(Running), TeamName(Other(Running))));
             EnterPositioning(field);
         }
 
-        private void TagChasers() => output.SetTagged(Chasers.Select(player => player.Key).Concat(lateJoiners).ToList());
+        private void TagChasers() => output.SetTagged(half.ChaserKeys.Concat(HeldTagged).Distinct().ToList());
 
-        private bool HasPlayers(TeamSide side) => roster.Any(player => sides[player.Key] == side && !excused.Contains(player.Key));
+        private bool IsPlaying(Contestant player) => !excused.Contains(player.Key) && !IsHeld(player.Key);
+
+        private bool IsInMatch(Contestant player) => !excused.Contains(player.Key) && !IsHeldForMatch(player.Key);
+
+        private bool HasPlayers(TeamSide side) => roster.Any(player => sides[player.Key] == side && IsInMatch(player));
+
+        private bool FieldsPlayers(TeamSide side) => roster.Any(player => sides[player.Key] == side && IsPlaying(player));
+
+        private bool ResolveShortHalf(FieldSnapshot field)
+        {
+            var runners = FieldsPlayers(Running);
+            if (runners && FieldsPlayers(Other(Running)))
+                return false;
+
+            output.Say(RefLines.NobodyLeftThisHalf(TeamName(runners ? Other(Running) : Running)));
+            EndHalf(runners ? settings.Timecap : Phase == MatchPhase.Live ? half.StageTime(now) : 0f, field);
+            return true;
+        }
 
         private void EndByForfeit()
         {
@@ -364,6 +499,17 @@ namespace Zetori.AutoRef.Rules
 
         private void TickHalf(FieldSnapshot field)
         {
+            if (replayPending)
+            {
+                replayPending = false;
+                output.Say(RefLines.HalfRestarted());
+                Restart(field);
+                return;
+            }
+
+            if (ResolveShortHalf(field))
+                return;
+
             switch (Phase)
             {
                 case MatchPhase.Positioning:
@@ -391,17 +537,14 @@ namespace Zetori.AutoRef.Rules
 
         private void RestoreReturned(FieldSnapshot field)
         {
-            caught.UnionWith(Runners.Where(player => field.Present.TryGetValue(player.Key, out var snapshot) && snapshot.Tagged).Select(player => player.Key));
-            var returned = droppedMidHalf.RemoveWhere(field.Present.ContainsKey) > 0;
-            droppedMidHalf.UnionWith(lineup.Where(player => !field.Present.ContainsKey(player.Key)).Select(player => player.Key));
-            if (returned)
-                output.SetTagged(Chasers.Select(player => player.Key).Concat(caught).ToList());
+            if (half.TrackReturns(field))
+                output.SetTagged(half.TaggedKeys.Concat(HeldTagged).Distinct().ToList());
         }
 
         private void EnterPositioning(FieldSnapshot field)
         {
             Phase = MatchPhase.Positioning;
-            StopCountdown();
+            half.Countdown.Stop();
             enteringPositioning = true;
             TickPositioning(field);
             enteringPositioning = false;
@@ -409,26 +552,22 @@ namespace Zetori.AutoRef.Rules
 
         private void UpdatePositioning(FieldSnapshot field)
         {
-            outOfPlace.Clear();
-            foreach (var player in lineup)
+            var misplaced = half.FindMisplaced(field);
+            foreach (var player in half.Lineup)
             {
-                if (InPlace(player, field))
-                {
+                if (misplaced.Contains(player))
+                    CallToPlace(player);
+                else
                     WithdrawDirection(player);
-                    continue;
-                }
-                outOfPlace.Add(player.Name);
-                CallToPlace(player);
             }
 
-            if (outOfPlace.Count > 0 || (countdownStartedAt == null && (enteringPositioning || field.VoiceBusy)))
+            if (misplaced.Count > 0 || (!half.Countdown.Started && (enteringPositioning || field.VoiceBusy)))
             {
-                StopCountdown();
+                half.Countdown.Stop();
                 return;
             }
 
-            countdownStartedAt ??= now;
-            var remaining = CountFrom - (now - countdownStartedAt.Value);
+            var remaining = half.Countdown.Remaining(CountFrom, now);
             if (remaining <= 0f)
                 CallRunnersRun();
             else
@@ -437,28 +576,14 @@ namespace Zetori.AutoRef.Rules
 
         private void CountDown(float remaining)
         {
-            var number = (int)Math.Ceiling(remaining);
-            if (number > CountFrom || number == lastCounted) return;
-            lastCounted = number;
-            output.Cue(RefLines.CountDown(number));
-        }
-
-        private void StopCountdown()
-        {
-            countdownStartedAt = null;
-            lastCounted = 0;
-        }
-
-        private bool InPlace(Contestant player, FieldSnapshot field)
-        {
-            var snapshot = field.Present[player.Key];
-            return placeHold.Holds(player.Key, Runs(player) ? snapshot.InRunnerZone : snapshot.InTaggerZone, now);
+            if (half.Countdown.TryCall(remaining, CountFrom, out var number))
+                output.Cue(RefLines.CountDown(number));
         }
 
         private void CallToPlace(Contestant player)
         {
-            if (!placeCalls.Ready(player.Key, now, PlaceRepeat)) return;
-            string direction = Runs(player) ? RefLines.GoToConcrete(player.Name) : RefLines.GoToTable(player.Name);
+            if (!half.PlaceCallDue(player, now)) return;
+            string direction = half.Runs(player) ? RefLines.GoToConcrete(player.Name) : RefLines.GoToTable(player.Name);
             directions[player.Key] = direction;
             output.Direct(direction);
         }
@@ -474,23 +599,23 @@ namespace Zetori.AutoRef.Rules
         {
             output.Cue(RefLines.RunnersRun);
             output.Mark(RefereeMark.RunnersRun, Round);
-            StopCountdown();
+            half.Countdown.Stop();
             Phase = MatchPhase.HeadStart;
-            phaseStartedAt = now;
+            half.StartStage(now);
             ShowClock(-settings.HeadStart);
         }
 
         private void TickHeadStart(FieldSnapshot field)
         {
-            foreach (var player in Chasers.Where(player => field.Present.ContainsKey(player.Key)).ToList())
+            foreach (var player in half.Chasers.Where(player => field.Present.ContainsKey(player.Key)).ToList())
             {
-                if (InPlace(player, field))
-                    warned.Remove(player.Key);
-                else if (settings.WarningsEnabled && warned.Add(player.Key) && WarnForFalseStart(player))
+                if (half.InPlace(player, field))
+                    half.ForgiveFalseStart(player.Key);
+                else if (settings.FalseStarts != FlagAction.Off && half.FirstFalseStart(player.Key) && Call(facts[player.Key], settings.FalseStarts, RefLines.FalseStartReason))
                     return;
             }
 
-            var elapsed = now - phaseStartedAt;
+            var elapsed = half.StageTime(now);
             if (elapsed >= settings.HeadStart)
             {
                 CallTaggersTag();
@@ -501,20 +626,168 @@ namespace Zetori.AutoRef.Rules
             ShowClock(-(settings.HeadStart - elapsed));
         }
 
-        private bool WarnForFalseStart(Contestant player)
+        private void RefuseTag(TagAttempt attempt, string reason)
         {
-            var side = sides[player.Key];
-            warnings[side] = WarningsOf(side) + 1;
-            output.Say(RefLines.FalseStart(player.Name, TeamName(side), warnings[side], settings.Warnings));
-            if (warnings[side] <= settings.Warnings)
+            if (!refusals.Ready(attempt.TaggerKey + "|" + attempt.TaggedKey, attempt.Time, RefusalRepeat))
+                return;
+
+            output.Mark(RefereeMark.TagBlocked, Round);
+            output.Say(RefLines.TagBlocked(reason, NameOf(attempt.TaggerKey), NameOf(attempt.TaggedKey)));
+        }
+
+        private void RefuseFlaggedTag(TagAttempt attempt, Contestant tagger, FlagRule rule)
+        {
+            var action = ActionFor(rule, tagger);
+            var reason = rule.Reason(attempt.Distance);
+            Offend(rule, tagger);
+            RefuseTag(attempt, reason);
+            if (action.Holds() && heldForMatch.Add(tagger.Key) && !heldByRule.Contains(tagger.Key))
+                Hold(tagger, reason);
+            else if (action == FlagAction.SitOut)
+                SitOut(tagger);
+            else if (action == FlagAction.SitOutHalf)
+                SitOutForHalf(tagger);
+        }
+
+        private FlagAction ActionFor(FlagRule rule, Contestant player) => rule.ActionAt(OffencesBy(rule, player) + 1);
+
+        private int OffencesBy(FlagRule rule, Contestant player) => offences.TryGetValue(OffenceKey(rule, player), out var count) ? count : 0;
+
+        private void Offend(FlagRule rule, Contestant player)
+        {
+            if (rule.Escalates)
+                offences[OffenceKey(rule, player)] = OffencesBy(rule, player) + 1;
+        }
+
+        private static string OffenceKey(FlagRule rule, Contestant player) => rule.Title + "|" + player.Key;
+
+        private bool Call(Contestant player, FlagAction action, string reason)
+        {
+            if (action == FlagAction.Warn && settings.WarningsEnabled)
+                return Warn(player, reason, false);
+
+            output.Say(RefLines.Noted(reason, player.Name));
+            switch (action)
+            {
+                case FlagAction.TimePenalty:
+                    output.Mark(RefereeMark.Penalty, Round);
+                    TakeTime(sides[player.Key]);
+                    return false;
+                case FlagAction.ReplayHalf:
+                    return QueueReplay();
+                case FlagAction.SitOutHalf:
+                    return SitOutForHalf(player);
+                case FlagAction.SitOut:
+                    return SitOut(player);
+                default:
+                    return false;
+            }
+        }
+
+        private void TakeTime(TeamSide side)
+        {
+            timePenalties[side] = TimePenaltyAgainst(side) + settings.PenaltySeconds;
+            output.Say(RefLines.TimePenalty(TeamName(side), settings.PenaltySeconds));
+        }
+
+        private bool QueueReplay()
+        {
+            if (!InHalf)
                 return false;
 
-            output.Say(RefLines.TooManyWarnings(TeamName(side)));
-            ForfeitTo(Other(side));
+            replayPending = true;
             return true;
         }
 
-        private int WarningsOf(TeamSide side) => warnings.TryGetValue(side, out var count) ? count : 0;
+        private bool SitOutForHalf(Contestant player)
+        {
+            if (IsHeld(player.Key))
+                return false;
+
+            benchedForHalf.Add(player.Key);
+            output.Say(RefLines.SitsOutHalf(player.Name));
+            half.Remove(player.Key);
+            return !FieldsPlayers(sides[player.Key]);
+        }
+
+        private void ReturnFromHalfBench()
+        {
+            foreach (var key in benchedForHalf.Where(key => !IsHeldForMatch(key)))
+                output.Say(RefLines.BackIn(NameOf(key)));
+            benchedForHalf.Clear();
+        }
+
+        private bool Warn(Contestant player, string reason, bool byReferee)
+        {
+            var side = sides[player.Key];
+            ledger.Add(Round, side, player.Key, player.Name, reason, byReferee);
+            output.Mark(RefereeMark.Warning, Round);
+            var count = WarningsAgainst(side, player.Key);
+            output.Say(settings.WarningScope == WarningScope.Team
+                ? RefLines.TeamWarning(reason, player.Name, TeamName(side), count, settings.Warnings)
+                : RefLines.PlayerWarning(reason, player.Name, count, settings.Warnings));
+            return count > settings.Warnings && Penalise(player, side);
+        }
+
+        private bool Penalise(Contestant player, TeamSide side)
+        {
+            output.Mark(RefereeMark.Penalty, Round);
+            output.Say(settings.WarningScope == WarningScope.Team ? RefLines.TooManyWarnings(TeamName(side)) : RefLines.PlayerTooManyWarnings(player.Name));
+            switch (settings.WarningPenalty)
+            {
+                case WarningPenalty.Forfeit:
+                    ForfeitTo(Other(side));
+                    return true;
+                case WarningPenalty.PenaltyRound:
+                    return GivePenaltyRound(Other(side));
+                case WarningPenalty.TimePenalty:
+                    TakeTime(side);
+                    return false;
+                case WarningPenalty.SitOut:
+                    return SitOut(player);
+                case WarningPenalty.SitOutHalf:
+                    return SitOutForHalf(player);
+                default:
+                    return false;
+            }
+        }
+
+        private bool GivePenaltyRound(TeamSide side)
+        {
+            AddPoint(side);
+            output.Say(RefLines.PenaltyRound(TeamName(side)));
+            SayScore();
+            if (ScoreOf(side) < settings.FirstTo)
+                return false;
+
+            Winner = side;
+            output.Say(RefLines.MatchWinner(TeamName(side)));
+            Phase = MatchPhase.MatchOver;
+            return true;
+        }
+
+        private bool SitOut(Contestant player)
+        {
+            if (!benched.Add(player.Key))
+                return false;
+
+            output.Say(RefLines.SitsOut(player.Name));
+            half.Remove(player.Key);
+            if (HasPlayers(sides[player.Key]))
+                return false;
+
+            EndByForfeit();
+            return true;
+        }
+
+        private void AddPoint(TeamSide side)
+        {
+            if (side == TeamSide.A)
+                ScoreA++;
+            else
+                ScoreB++;
+            output.SetScore(ScoreA, ScoreB);
+        }
 
         private void ForfeitTo(TeamSide winner)
         {
@@ -528,38 +801,29 @@ namespace Zetori.AutoRef.Rules
         {
             output.Cue(RefLines.TaggersTag);
             output.Mark(RefereeMark.TaggersTag, Round);
-            StopCountdown();
-            tagTimes.Clear();
+            half.Countdown.Stop();
             TagChasers();
             Phase = MatchPhase.Live;
-            phaseStartedAt = now;
+            half.StartStage(now);
             ShowClock(0f);
         }
 
         private void TickLive(FieldSnapshot field)
         {
-            var elapsed = now - phaseStartedAt;
+            var elapsed = half.StageTime(now);
             if (elapsed >= settings.Timecap)
             {
                 output.Call(RefLines.Timecap);
                 EndHalf(settings.Timecap, field);
             }
-            else if (Runners.All(player => !field.Present.TryGetValue(player.Key, out var snapshot) || snapshot.Tagged))
+            else if (half.RunnersAllOut(field))
             {
-                EndHalf(Math.Max(0f, Math.Min(elapsed, LastTagTime() - phaseStartedAt)), field);
+                EndHalf(Math.Max(0f, Math.Min(elapsed, half.StageTime(half.LastTagTime(now)))), field);
             }
             else
             {
                 ShowClock(elapsed);
             }
-        }
-
-        private float LastTagTime()
-        {
-            var last = float.NegativeInfinity;
-            foreach (var runner in Runners)
-                last = Math.Max(last, tagTimes.TryGetValue(runner.Key, out var at) ? at : now);
-            return last;
         }
 
         private void EndHalf(float seconds, FieldSnapshot field)
@@ -568,6 +832,7 @@ namespace Zetori.AutoRef.Rules
             ShowClock(seconds);
             output.Call(RefLines.RanFor(TeamName(Running), seconds));
             halfTimes[Running] = seconds;
+            ReturnFromHalfBench();
             if (halfTimes.Count < 2)
             {
                 Running = Other(Running);
@@ -580,8 +845,9 @@ namespace Zetori.AutoRef.Rules
 
         private void JudgeRound(FieldSnapshot field)
         {
-            var outcome = RoundJudge.Judge(halfTimes[TeamSide.A], halfTimes[TeamSide.B], settings.TieWindow);
+            var outcome = RoundJudge.Judge(PenalisedTime(TeamSide.A), PenalisedTime(TeamSide.B), settings.TieWindow);
             halfTimes.Clear();
+            timePenalties.Clear();
             if (outcome == RoundOutcome.Replay)
             {
                 output.Say(RefLines.Replay(Round, settings.TieWindow));
@@ -597,11 +863,7 @@ namespace Zetori.AutoRef.Rules
         {
             awardedRounds.Push((Round, ScoreA, ScoreB, roundOpener));
             output.Mark(RefereeMark.RoundOver, Round);
-            if (winner == TeamSide.A)
-                ScoreA++;
-            else
-                ScoreB++;
-            output.SetScore(ScoreA, ScoreB);
+            AddPoint(winner);
             output.Say(RefLines.RoundWinner(TeamName(winner), Round));
             SayScore();
 
@@ -615,10 +877,19 @@ namespace Zetori.AutoRef.Rules
 
             output.Say(ScoreA == ScoreB ? RefLines.Tied() : RefLines.Winning(TeamName(Leader)));
             Round++;
-            if (settings.AlternateFirstRunner)
-                roundOpener = Other(roundOpener);
             Running = roundOpener;
             BeginHalf(field);
+        }
+
+        private float PenalisedTime(TeamSide side)
+        {
+            var penalty = TimePenaltyAgainst(side);
+            if (penalty <= 0f)
+                return halfTimes[side];
+
+            var time = Math.Max(0f, halfTimes[side] - penalty);
+            output.Say(RefLines.AfterPenalties(TeamName(side), time));
+            return time;
         }
 
         private TeamSide Leader => ScoreB > ScoreA ? TeamSide.B : TeamSide.A;
@@ -648,44 +919,22 @@ namespace Zetori.AutoRef.Rules
             }
 
             WaitFor(missing);
-            if (now >= graceDeadline)
+            if (grace.Expired(now))
                 ContinueShortHanded(missing, field);
-            else
-                AnnounceGraceLeft();
+            else if (grace.CallDue(now))
+                output.Say(RefLines.GraceLeft(SpokenGraceLeft));
         }
 
         private void WaitFor(IReadOnlyList<Contestant> missing)
         {
-            awaited.RemoveWhere(key => missing.All(player => player.Key != key));
-            if (awaited.Count == 0)
-                graceDeadline = now + settings.Grace;
-
-            var newlyGone = missing.Where(player => !awaited.Contains(player.Key)).ToList();
-            foreach (var player in newlyGone)
-            {
-                awaited.Add(player.Key);
+            foreach (var player in grace.Await(missing, now, settings.Grace))
                 output.Say(RefLines.Left(player.Name, SpokenGraceLeft));
-            }
-
-            if (newlyGone.Count > 0)
-                nextGraceCall = GraceCallBelow(GraceLeft);
         }
-
-        private void AnnounceGraceLeft()
-        {
-            if (nextGraceCall <= 0f || GraceLeft > nextGraceCall)
-                return;
-
-            output.Say(RefLines.GraceLeft(SpokenGraceLeft));
-            nextGraceCall = GraceCallBelow(GraceLeft);
-        }
-
-        private static float GraceCallBelow(float remaining) => ((float)Math.Ceiling(remaining / GraceRepeat) - 1f) * GraceRepeat;
 
         private void ContinueShortHanded(IReadOnlyList<Contestant> missing, FieldSnapshot field)
         {
             excused.UnionWith(missing.Select(player => player.Key));
-            awaited.Clear();
+            grace.Clear();
             if (HasPlayers(TeamSide.A) && HasPlayers(TeamSide.B))
                 output.Say(RefLines.ShortHanded());
             BeginHalf(field);
@@ -722,30 +971,22 @@ namespace Zetori.AutoRef.Rules
 
         private void DiscardHalf()
         {
-            StopCountdown();
-            droppedMidHalf.Clear();
-            caught.Clear();
-            warned.Clear();
-            tagTimes.Clear();
+            half = Half.Empty(sides);
             Clock = 0f;
         }
 
+        private string NameOf(string key) => roster.First(player => player.Key == key).Name;
+
         private List<Contestant> Missing(FieldSnapshot field)
         {
-            return roster.Where(player => !excused.Contains(player.Key) && !field.Present.ContainsKey(player.Key)).ToList();
+            return roster.Where(player => IsPlaying(player) && !field.Present.ContainsKey(player.Key)).ToList();
         }
-
-        private bool InLineup(string key) => lineup.Any(player => player.Key == key);
-
-        private bool Runs(Contestant player) => sides[player.Key] == Running;
 
         private void ShowClock(float seconds)
         {
             Clock = seconds;
             output.ShowClock(seconds);
         }
-
-        private static string NameOr(string custom, RefColor color) => custom.Trim().Length > 0 ? custom.Trim() : ColorNames.Of(color);
 
         private static TeamSide Other(TeamSide side) => side == TeamSide.A ? TeamSide.B : TeamSide.A;
     }

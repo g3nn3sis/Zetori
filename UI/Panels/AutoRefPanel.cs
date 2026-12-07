@@ -2,30 +2,29 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.AutoRef;
 using Zetori.AutoRef.Rules;
-using Zetori.Base.Config;
 
 namespace Zetori.UI.Panels
 {
     internal static class AutoRefPanel
     {
-        private const float SecondsPerMinute = 60f;
-        private const float WholeSecond = 1f;
-        private const float HalfMinute = 0.5f;
-        private const float HalfSecond = 0.5f;
         private const int UnitStep = 1;
-        private const int TeamNameLength = 24;
-        private const string NameSeparator = ", ";
+        private const int PlayersPerRow = 2;
+        private const int RowsPerWarning = 2;
+        private const float WarningListHeight = 200f;
         private const string ReadyToStart = "Ready to start a match.";
         private const string NoMatch = "No match yet.";
-        private const string WaitingForTeams = "Waiting for two even teams in distinct color codes. Reminding players every 20 seconds.";
-        private const string WaitingForMaster = "Waiting for master: asking everyone to leave and rejoin every 20 seconds. Team colors are checked once you are master.";
-        private const string SetupLocked = "Teams and rules are locked until the match ends.";
-        private const string TeamATitle = "Team A";
-        private const string TeamBTitle = "Team B";
+        private const string NoWarnings = "No warnings yet.";
+        private const string WaitingForTeams = "Waiting for the teams to be ready. Reminding players every 20 seconds.";
+        private const string WaitingForMaster = "Waiting for master: asking everyone to leave and rejoin every 20 seconds. Teams are checked once you are master.";
+        private const string PrivateRoomOnly = "AutoRef only works in a private room.";
+        private const string WarnHint = "Give this player a referee warning. It counts and is penalised like any other warning.";
+        private const string ReturnHint = "Let this player back into the match after sitting out.";
+        private const string TakeBackHint = "Take this warning back. It no longer counts towards the limit.";
+
+        private static Vector2 warningScroll;
 
         internal static void DrawLauncher(IPanelSurface panel)
         {
@@ -33,21 +32,26 @@ namespace Zetori.UI.Panels
             if (AutoRefController.Enabled)
             {
                 panel.Button("Disable AutoRef", AutoRefController.Disable);
-                panel.Hint("Turn AutoRef off: end any match, hand tagging back and close the AutoRef Match panel.");
+                panel.Hint("Turn AutoRef off: end any match, hand tagging back and close the AutoRef panels.");
                 return;
             }
-            panel.Button("Enable AutoRef", AutoRefController.Enable);
-            panel.Hint("Turn AutoRef on and open the AutoRef Match panel.");
+            if (!AutoRefController.CanEnable) panel.Label(PrivateRoomOnly);
+            panel.Button("Enable AutoRef", AutoRefController.Enable, AutoRefController.CanEnable);
+            panel.Hint("Turn AutoRef on and open its Match, Teams, Rules and Flags & Warnings panels. Only works in a private room; joining a public room turns it off.");
         }
 
         internal static void DrawMatch(IPanelSurface panel)
         {
             DrawLive(panel);
             DrawControls(panel);
-            DrawTeams(panel);
-            DrawRules(panel);
-            DrawBounds(panel);
-            DrawVoice(panel);
+            Match? match = AutoRefController.Current;
+            if (match != null)
+            {
+                DrawCorrections(panel, match, AutoRefController.IsRunning);
+                DrawWarnings(panel, match);
+            }
+            panel.Button("New Scrim", AutoRefController.NewScrim);
+            panel.Hint("End any match and clear teams, picks, team names, rounds, scores, warnings and the scoreboard for a new scrim.");
         }
 
         private static string LauncherStatus()
@@ -58,102 +62,13 @@ namespace Zetori.UI.Panels
             return AutoRefController.Blocker ?? ReadyToStart;
         }
 
-        private static void DrawTeams(IPanelSurface panel)
-        {
-            bool running = AutoRefController.IsRunning;
-            if (running && !AutoRefController.WaitingForTeams) panel.Label(SetupLocked);
-            else DrawDetection(panel, AutoRefController.Preview);
-            if (!running) DrawTeamNames(panel);
-            bool teamAFirst = panel.Toggle("Runs First", AutoRefController.FirstRunner == TeamSide.A, RunsFirstName(TeamSide.A), RunsFirstName(TeamSide.B), !running);
-            AutoRefController.FirstRunner = teamAFirst ? TeamSide.A : TeamSide.B;
-            panel.Hint("Which team runs in the first half of round one.");
-        }
-
-        private static void DrawDetection(IPanelSurface panel, TeamDetection teams)
-        {
-            DrawTeam(panel, teams.ColorA, teams.A);
-            DrawTeam(panel, teams.ColorB, teams.B);
-            if (teams.Unassigned.Count > 0) panel.Label($"Unassigned: {Names(teams.Unassigned)}");
-            if (!teams.Ready) panel.Label(teams.Problem);
-        }
-
-        private static void DrawTeam(IPanelSurface panel, RefColor color, IReadOnlyList<Contestant> players)
-        {
-            if (players.Count == 0) return;
-            panel.Label($"{Capitalized(ColorNames.Of(color))}: {Names(players)}");
-            panel.ColorSwatch(new Color(color.R, color.G, color.B));
-        }
-
-        private static void DrawTeamNames(IPanelSurface panel)
-        {
-            DrawTeamName(panel, TeamSide.A, CasterConfig.AutoRefTeamAName);
-            DrawTeamName(panel, TeamSide.B, CasterConfig.AutoRefTeamBName);
-        }
-
-        private static void DrawTeamName(IPanelSurface panel, TeamSide side, ConfigEntry<string> name)
-        {
-            panel.Label($"{PreviewColourTitle(side)} name");
-            name.Value = panel.TextField(name.Value, TeamNameLength);
-            panel.Hint(name);
-        }
-
-        private static string RunsFirstName(TeamSide side)
-        {
-            Match? match = AutoRefController.Current;
-            if (AutoRefController.IsRunning && match != null) return TeamTitle(match, side);
-            string custom = (side == TeamSide.A ? CasterConfig.AutoRefTeamAName : CasterConfig.AutoRefTeamBName).Value.Trim();
-            return custom.Length > 0 ? custom : PreviewColourTitle(side);
-        }
-
-        private static string PreviewColourTitle(TeamSide side)
-        {
-            TeamDetection teams = AutoRefController.Preview;
-            if (!teams.Ready) return side == TeamSide.A ? TeamATitle : TeamBTitle;
-            return Capitalized(ColorNames.Of(side == TeamSide.A ? teams.ColorA : teams.ColorB));
-        }
-
-        private static void DrawBounds(IPanelSurface panel)
-        {
-            CasterConfig.AutoRefShowBounds.Value = panel.Toggle("Show Bounds", CasterConfig.AutoRefShowBounds.Value);
-            panel.Hint(CasterConfig.AutoRefShowBounds);
-        }
-
-        private static void DrawRules(IPanelSurface panel)
-        {
-            if (!AutoRefController.IsRunning)
-            {
-                DrawStepped(panel, "Timecap", CasterConfig.AutoRefTimecap, WholeSecond, WholeSecond, "F0", " s");
-                DrawStepped(panel, "Head Start", CasterConfig.AutoRefHeadStart, WholeSecond, WholeSecond, "F0", " s");
-                DrawStepped(panel, "Grace Period", CasterConfig.AutoRefGrace, SecondsPerMinute, HalfMinute, "F1", " min");
-                DrawWhole(panel, "First To", CasterConfig.AutoRefFirstTo);
-                DrawStepped(panel, "Tie Window", CasterConfig.AutoRefTieWindow, WholeSecond, HalfSecond, "F1", " s");
-                CasterConfig.AutoRefAlternateFirstRunner.Value = panel.Toggle("Alternate First Runner", CasterConfig.AutoRefAlternateFirstRunner.Value);
-                panel.Hint(CasterConfig.AutoRefAlternateFirstRunner);
-                DrawWarnings(panel);
-            }
-            DrawRange(panel, "Color Tolerance", CasterConfig.AutoRefColorTolerance, "F2", string.Empty);
-        }
-
-        private static void DrawWarnings(IPanelSurface panel)
-        {
-            CasterConfig.AutoRefWarningsEnabled.Value = panel.Toggle("Warnings", CasterConfig.AutoRefWarningsEnabled.Value);
-            panel.Hint(CasterConfig.AutoRefWarningsEnabled);
-            if (CasterConfig.AutoRefWarningsEnabled.Value) DrawWhole(panel, "Warning Limit", CasterConfig.AutoRefWarnings);
-        }
-
-        private static void DrawVoice(IPanelSurface panel)
-        {
-            DrawWhole(panel, "Voice Rate", CasterConfig.AutoRefVoiceRate);
-            DrawRange(panel, "Volume", CasterConfig.AutoRefVolume, "P0", string.Empty);
-            panel.Button("Test Voice", AutoRefController.TestVoice);
-            panel.Hint("Say a test line so you can check everyone hears AutoRef.");
-        }
-
         private static void DrawLive(IPanelSurface panel)
         {
             if (AutoRefController.WaitingForTeams)
             {
                 panel.Label(SetupStatus);
+                TeamDetection teams = AutoRefController.Preview;
+                if (!teams.Ready && !AutoRefController.WaitingForMaster) panel.Label(teams.Problem);
                 return;
             }
             Match? match = AutoRefController.Current;
@@ -164,8 +79,8 @@ namespace Zetori.UI.Panels
             }
             panel.Label(PhaseText(match));
             panel.Label($"Round {match.Round}   {ScoreText(match)}");
-            if (InHalf(match)) panel.Label($"{TeamTitle(match, match.Running)} running   Clock {SignedClock(match.Clock)}");
-            if (match.OutOfPlace.Count > 0) panel.Label($"Out of place: {string.Join(NameSeparator, match.OutOfPlace)}");
+            if (match.InHalf) panel.Label($"{AutoRefControls.TeamTitle(match, match.Running)} running   Clock {SignedClock(match.Clock)}");
+            if (match.OutOfPlace.Count > 0) panel.Label($"Out of place: {string.Join(AutoRefControls.NameSeparator, match.OutOfPlace)}");
         }
 
         private static void DrawControls(IPanelSurface panel)
@@ -178,7 +93,7 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Start Match", AutoRefController.StartMatch, startable);
-                panel.Hint("Ask everyone to leave and rejoin until you are master, then remind players every 20 seconds until there are two even teams in distinct color codes, then lock the teams and start round one.");
+                panel.Hint("Ask everyone to leave and rejoin until you are master, then remind players every 20 seconds until the teams are ready, then lock the teams and start round one.");
                 panel.Button("Pause", AutoRefController.PauseMatch, running && match != null && !held);
                 panel.Hint("Hold the match. The half in play starts again from positions when you resume.");
                 panel.Button("Resume", AutoRefController.ResumeMatch, resumable);
@@ -186,9 +101,6 @@ namespace Zetori.UI.Panels
                 panel.Button("Stop", AutoRefController.StopMatch, running);
                 panel.Hint("Cancel team setup or end the match now and hand tagging back.");
             });
-            if (match != null) DrawCorrections(panel, match, running);
-            panel.Button("New Scrim", AutoRefController.NewScrim);
-            panel.Hint("End any match and clear teams, team names, rounds, scores and the scoreboard for a new scrim.");
         }
 
         private static void DrawCorrections(IPanelSurface panel, Match match, bool running)
@@ -211,7 +123,7 @@ namespace Zetori.UI.Panels
         private static void DrawScoreCorrection(IPanelSurface panel, Match match, TeamSide side, bool running)
         {
             bool adjustable = running && match.CanAdjustScore;
-            string team = TeamTitle(match, side);
+            string team = AutoRefControls.TeamTitle(match, side);
             panel.HorizontalArea(() =>
             {
                 panel.Button($"{team} -1", () => AutoRefController.AdjustScore(side, -UnitStep), adjustable);
@@ -221,27 +133,67 @@ namespace Zetori.UI.Panels
             });
         }
 
-        private static void DrawRange(IPanelSurface panel, string label, ConfigEntry<float> entry, string format, string unit)
+        private static void DrawWarnings(IPanelSurface panel, Match match)
         {
-            var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            entry.Value = panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, format, unit);
-            panel.Hint(entry);
+            panel.Label(WarningSummary(match));
+            IReadOnlyList<WarningEntry> given = match.Warnings;
+            if (given.Count > 0)
+            {
+                warningScroll = panel.ScrollArea(warningScroll, WarningListHeight, given.Count * RowsPerWarning, () =>
+                {
+                    for (int i = given.Count - 1; i >= 0; i--) DrawWarning(panel, match, given[i]);
+                });
+            }
+            bool running = AutoRefController.IsRunning;
+            if (running && match.CanWarn) DrawPlayerButtons(panel, match.Roster.Where(player => !match.Benched.Contains(player.Key)).ToList(), "Warn", AutoRefController.IssueWarning, WarnHint);
+            if (running) DrawPlayerButtons(panel, match.Roster.Where(player => match.Benched.Contains(player.Key)).ToList(), "Return", AutoRefController.ReturnPlayer, ReturnHint);
         }
 
-        private static void DrawStepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit)
+        private static void DrawWarning(IPanelSurface panel, Match match, WarningEntry entry)
         {
-            var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit, step);
-            entry.Value = Mathf.Round(shown / step) * step * scale;
-            panel.Hint(entry);
+            string text = $"Round {entry.Round}, {AutoRefControls.TeamTitle(match, entry.Side)}: {entry.PlayerName}, {entry.Reason}";
+            if (entry.Revoked)
+            {
+                panel.Label($"{text} (taken back)");
+                return;
+            }
+            panel.Label(text);
+            panel.Button("Take Back", () => AutoRefController.RevokeWarning(entry.Id), AutoRefController.IsRunning);
+            panel.Hint(TakeBackHint);
         }
 
-        private static void DrawWhole(IPanelSurface panel, string label, ConfigEntry<int> entry)
+        private static void DrawPlayerButtons(IPanelSurface panel, IReadOnlyList<Contestant> players, string verb, Action<string> act, string hint)
         {
-            var range = (AcceptableValueRange<int>)entry.Description.AcceptableValues;
-            entry.Value = Mathf.RoundToInt(panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0", string.Empty, UnitStep));
-            panel.Hint(entry);
+            for (int first = 0; first < players.Count; first += PlayersPerRow)
+            {
+                int start = first;
+                panel.HorizontalArea(() =>
+                {
+                    for (int i = start; i < Math.Min(start + PlayersPerRow, players.Count); i++)
+                    {
+                        Contestant player = players[i];
+                        panel.Button($"{verb} {player.Name}", () => act(player.Key));
+                        panel.Hint(hint);
+                    }
+                });
+            }
         }
+
+        private static string WarningSummary(Match match)
+        {
+            if (!match.CanWarn && match.Warnings.Count == 0) return NoWarnings;
+            if (match.WarningScope == WarningScope.Team)
+                return $"Warnings: {SideCount(match, TeamSide.A)}, {SideCount(match, TeamSide.B)}";
+            List<string> warned = match.Roster
+                .Select(player => (player.Name, Count: match.WarningsAgainst(match.SideOf(player.Key), player.Key)))
+                .Where(player => player.Count > 0)
+                .Select(player => $"{player.Name} {player.Count} of {match.WarningLimit}")
+                .ToList();
+            return warned.Count == 0 ? NoWarnings : $"Warnings: {string.Join(AutoRefControls.NameSeparator, warned)}";
+        }
+
+        private static string SideCount(Match match, TeamSide side) =>
+            $"{AutoRefControls.TeamTitle(match, side)} {match.WarningsAgainst(side, string.Empty)} of {match.WarningLimit}";
 
         private static string SetupStatus => AutoRefController.WaitingForMaster ? WaitingForMaster : WaitingForTeams;
 
@@ -252,26 +204,17 @@ namespace Zetori.UI.Panels
             MatchPhase.Live => "Live: taggers tag",
             MatchPhase.Paused => match.GraceRemaining > 0f ? $"Paused: waiting for players to rejoin, {Countdown(match.GraceRemaining)} left" : "Paused",
             MatchPhase.NeedMaster => "Waiting for master: everyone leave and rejoin",
-            MatchPhase.MatchOver => match.Winner is TeamSide winner ? $"Match over: {TeamTitle(match, winner)} wins" : "Match over: nobody left",
+            MatchPhase.MatchOver => match.Winner is TeamSide winner ? $"Match over: {AutoRefControls.TeamTitle(match, winner)} wins" : "Match over: nobody left",
             _ => "Stopped"
         };
 
         private static string ScoreText(Match match) =>
-            $"{TeamTitle(match, TeamSide.A)} {match.ScoreA} : {match.ScoreB} {TeamTitle(match, TeamSide.B)}";
-
-        private static bool InHalf(Match match) =>
-            match.Phase == MatchPhase.Positioning || match.Phase == MatchPhase.HeadStart || match.Phase == MatchPhase.Live;
+            $"{AutoRefControls.TeamTitle(match, TeamSide.A)} {match.ScoreA} : {match.ScoreB} {AutoRefControls.TeamTitle(match, TeamSide.B)}";
 
         private static bool IsHeld(Match match) => match.Phase == MatchPhase.Paused && match.GraceRemaining <= 0f;
 
         private static string SignedClock(float seconds) => seconds < 0f ? "-" + Countdown(-seconds) : DisplayFormat.Clock(seconds);
 
         private static string Countdown(float seconds) => DisplayFormat.Clock(Mathf.Ceil(seconds));
-
-        private static string TeamTitle(Match match, TeamSide side) => Capitalized(match.TeamName(side));
-
-        private static string Capitalized(string name) => name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
-
-        private static string Names(IEnumerable<Contestant> players) => string.Join(NameSeparator, players.Select(player => player.Name));
     }
 }

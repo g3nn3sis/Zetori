@@ -60,12 +60,20 @@ namespace Zetori.UI
                 CasterConfig.TagManagerEnabled, CasterConfig.TagManagerLocalFirst, CasterConfig.TagManagerLocalAndRandom,
                 CasterConfig.TagManagerRefereeOnly, CasterConfig.TagManagerPlayerTags
             },
-            PanelId.AutoRefMatch => new ConfigEntryBase[]
+            PanelId.AutoRefTeams => new ConfigEntryBase[]
             {
-                CasterConfig.AutoRefTimecap, CasterConfig.AutoRefHeadStart, CasterConfig.AutoRefGrace, CasterConfig.AutoRefFirstTo, CasterConfig.AutoRefWarningsEnabled, CasterConfig.AutoRefWarnings,
-                CasterConfig.AutoRefTieWindow, CasterConfig.AutoRefAlternateFirstRunner, CasterConfig.AutoRefTeamAName, CasterConfig.AutoRefTeamBName,
-                CasterConfig.AutoRefColorTolerance, CasterConfig.AutoRefShowBounds,
-                CasterConfig.AutoRefVoiceRate, CasterConfig.AutoRefVolume
+                CasterConfig.AutoRefTeamSource, CasterConfig.AutoRefEvenTeams, CasterConfig.AutoRefTeamAPlayers, CasterConfig.AutoRefTeamBPlayers, CasterConfig.AutoRefColorTolerance, CasterConfig.AutoRefTeamAConditions,
+                CasterConfig.AutoRefTeamBConditions, CasterConfig.AutoRefTeamAName, CasterConfig.AutoRefTeamBName, CasterConfig.AutoRefCoinToss
+            },
+            PanelId.AutoRefRules => new ConfigEntryBase[]
+            {
+                CasterConfig.AutoRefTimecap, CasterConfig.AutoRefHeadStart, CasterConfig.AutoRefGrace, CasterConfig.AutoRefFirstTo, CasterConfig.AutoRefTieWindow,
+                CasterConfig.AutoRefShowBounds, CasterConfig.AutoRefVoiceRate, CasterConfig.AutoRefVolume
+            },
+            PanelId.AutoRefFlags => new ConfigEntryBase[]
+            {
+                CasterConfig.AutoRefWarningsEnabled, CasterConfig.AutoRefWarnings, CasterConfig.AutoRefWarningScope, CasterConfig.AutoRefWarningPenalty,
+                CasterConfig.AutoRefWarningsResetEachRound, CasterConfig.AutoRefFalseStarts, CasterConfig.AutoRefPenaltySeconds, CasterConfig.AutoRefFlagRules
             },
             PanelId.Time => new ConfigEntryBase[] { CasterConfig.StickTime },
             PanelId.Player => new ConfigEntryBase[]

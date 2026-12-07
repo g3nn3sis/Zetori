@@ -30,6 +30,9 @@ namespace Zetori.UI
         CheatAlerts,
         AutoRef,
         AutoRefMatch,
+        AutoRefTeams,
+        AutoRefRules,
+        AutoRefFlags,
         Count,
         Stats
     }

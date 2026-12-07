@@ -21,7 +21,7 @@ namespace Zetori.AutoRef
 
         internal void Update()
         {
-            bool wanted = CasterConfig.AutoRefShowBounds.Value && AutoRefController.Enabled && AutoRefController.InForest;
+            bool wanted = CasterConfig.AutoRefShowBounds.Value && AutoRefController.Enabled && GameRefereeHost.InForest;
             if (wanted && root == null) root = Build();
             if (root != null && root.activeSelf != wanted) root.SetActive(wanted);
         }

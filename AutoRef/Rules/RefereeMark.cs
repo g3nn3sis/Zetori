@@ -9,6 +9,12 @@ namespace Zetori.AutoRef.Rules
         RunnersRun,
         TaggersTag,
         HalfOver,
-        RoundOver
+        RoundOver,
+        TagFlagged,
+        TagBlocked,
+        PlayerFlagged,
+        Warning,
+        Penalty,
+        PlayerBlocked
     }
 }

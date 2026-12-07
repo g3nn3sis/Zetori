@@ -4,6 +4,7 @@
 
 using Photon.Voice;
 using Photon.Voice.Unity;
+using POpusCodec.Enums;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
@@ -15,6 +16,8 @@ namespace Zetori.AutoRef.Speech
     {
         private const int CacheLimit = 64;
         private const float Tail = 0.3f;
+        private const int SafeBitrate = 20000;
+        private const SamplingRate SafeSamplingRate = SamplingRate.Sampling16000;
         private const string ClipName = "AutoRef Call";
         private const string RecorderLogKey = "autoref-recorder";
         private const string RestoreLogKey = "autoref-recorder-restore";
@@ -39,7 +42,7 @@ namespace Zetori.AutoRef.Speech
         private AudioClip? playingClip;
         private AudioSource? fallbackSource;
         private readonly RefereeFeed feed = new RefereeFeed();
-        private (Recorder Recorder, Recorder.InputSourceType SourceType, Func<IAudioDesc> InputFactory)? savedRecorder;
+        private (Recorder Recorder, Recorder.InputSourceType SourceType, Func<IAudioDesc> InputFactory, SamplingRate SamplingRate, int Bitrate)? savedRecorder;
         private bool lineActive;
         private float lineEndsAt;
 
@@ -235,9 +238,11 @@ namespace Zetori.AutoRef.Speech
             if (savedRecorder is { } held && held.Recorder == recorder && recorder.SourceType == Recorder.InputSourceType.Factory) return true;
             try
             {
-                savedRecorder = (recorder, recorder.SourceType, recorder.InputFactory);
+                savedRecorder = (recorder, recorder.SourceType, recorder.InputFactory, recorder.SamplingRate, recorder.Bitrate);
                 recorder.InputFactory = OpenFeed;
                 recorder.SourceType = Recorder.InputSourceType.Factory;
+                recorder.SamplingRate = SafeSamplingRate;
+                if (recorder.Bitrate > SafeBitrate) recorder.Bitrate = SafeBitrate;
                 LocalPlayerManager.ForceOpenMic = true;
                 recorder.RestartRecording(true);
                 return true;
@@ -311,12 +316,14 @@ namespace Zetori.AutoRef.Speech
             savedRecorder = null;
             LocalPlayerManager.ForceOpenMic = false;
             if (saved == null) return;
-            var (recorder, sourceType, inputFactory) = saved.Value;
+            var (recorder, sourceType, inputFactory, samplingRate, bitrate) = saved.Value;
             if (recorder == null) return;
             try
             {
                 recorder.SourceType = sourceType;
                 recorder.InputFactory = inputFactory;
+                recorder.SamplingRate = samplingRate;
+                recorder.Bitrate = bitrate;
                 recorder.RestartRecording(true);
             }
             catch (Exception e) { Log.ExceptionOnce(RestoreLogKey, e, "Giving the microphone back after an AutoRef call failed"); }

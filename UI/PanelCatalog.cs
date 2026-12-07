@@ -13,11 +13,13 @@ namespace Zetori.UI
             new PanelGroup("Room", PanelId.Main, PanelId.Replay, PanelId.Capture),
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Wasd),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
-            new PanelGroup("Match & World", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.Time, PanelId.MapLoader),
+            new PanelGroup("Match & World", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.Time, PanelId.MapLoader),
             new PanelGroup("Setup", PanelId.Player, PanelId.PlayerSettings, PanelId.Keybinds, PanelId.Theme, PanelId.Presets)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
+
+        internal static readonly PanelId[] AutoRefParts = { PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags };
 
         internal static string Title(PanelId id) => id switch
         {
@@ -46,6 +48,9 @@ namespace Zetori.UI
             PanelId.CheatAlerts => "Cheat Alerts",
             PanelId.AutoRef => "AutoRef",
             PanelId.AutoRefMatch => "AutoRef Match",
+            PanelId.AutoRefTeams => "AutoRef Teams",
+            PanelId.AutoRefRules => "AutoRef Rules",
+            PanelId.AutoRefFlags => "AutoRef Flags & Warnings",
             _ => id.ToString()
         };
 
@@ -67,7 +72,10 @@ namespace Zetori.UI
             PanelId.CheatAlerts => "Warns you when a player shows signs of cheating.",
             PanelId.TagManager => "Run the tag game yourself in a private room you are master of.",
             PanelId.AutoRef => "Referee a scrim by voice: teams, positions, timing and score.",
-            PanelId.AutoRefMatch => "Teams, rules and the live match for AutoRef in Forest.",
+            PanelId.AutoRefMatch => "The live AutoRef match: status, controls, corrections and warnings.",
+            PanelId.AutoRefTeams => "How AutoRef picks teams: by colour, by conditions or by hand, with team names.",
+            PanelId.AutoRefRules => "Match timing, bounds and AutoRef's voice.",
+            PanelId.AutoRefFlags => "Warnings, penalties and the rules that flag players.",
             PanelId.Time => "Time of day, rain, Stick Time and time presets.",
             PanelId.MapLoader => "Load any map.",
             PanelId.Player => "Your name, colour and microphone mode.",
@@ -98,6 +106,9 @@ namespace Zetori.UI
             PanelId.TagManager => IconGlyph.Flag,
             PanelId.AutoRef => IconGlyph.Whistle,
             PanelId.AutoRefMatch => IconGlyph.Stopwatch,
+            PanelId.AutoRefTeams => IconGlyph.People,
+            PanelId.AutoRefRules => IconGlyph.Checklist,
+            PanelId.AutoRefFlags => IconGlyph.Alert,
             PanelId.Player => IconGlyph.Person,
             PanelId.PlayerSettings => IconGlyph.Gear,
             PanelId.Theme => IconGlyph.Sliders,
@@ -112,16 +123,23 @@ namespace Zetori.UI
         internal static bool IsWide(PanelId id) => id switch
         {
             PanelId.AutoRefMatch => true,
+            PanelId.AutoRefTeams => true,
+            PanelId.AutoRefFlags => true,
             _ => false
         };
 
-        internal static bool OpensBottomLeft(PanelId id) => id == PanelId.AutoRefMatch;
-
-        internal static bool OpensHidden(PanelId id) => id switch
+        internal static int? BottomColumn(PanelId id) => id switch
         {
-            PanelId.AutoRefMatch => true,
-            _ => false
+            PanelId.AutoRefMatch => 0,
+            PanelId.AutoRefTeams => 2,
+            PanelId.AutoRefRules => 4,
+            PanelId.AutoRefFlags => 5,
+            _ => null
         };
+
+        internal static bool OpensHidden(PanelId id) => IsAutoRefPart(id);
+
+        internal static bool IsAutoRefPart(PanelId id) => Array.IndexOf(AutoRefParts, id) >= 0;
 
         internal static string PositionKey(PanelId id) => id == PanelId.Wasd ? "Freecam" : id.ToString();
     }

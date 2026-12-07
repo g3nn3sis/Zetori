@@ -8,7 +8,7 @@ namespace Zetori.AutoRef.Speech
 {
     internal static class VoiceResampler
     {
-        internal const int OutputRate = 48000;
+        internal const int OutputRate = 16000;
 
         internal static float[] ToMono(float[] samples, int sampleRate, int channels, float volume)
         {

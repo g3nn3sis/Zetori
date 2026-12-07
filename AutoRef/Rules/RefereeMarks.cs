@@ -18,6 +18,12 @@ namespace Zetori.AutoRef.Rules
             RefereeMark.TaggersTag => RefLines.TaggersTag,
             RefereeMark.HalfOver => "Half over",
             RefereeMark.RoundOver => "Round over",
+            RefereeMark.TagFlagged => "Tag flagged",
+            RefereeMark.TagBlocked => "Tag blocked",
+            RefereeMark.PlayerFlagged => "Player flagged",
+            RefereeMark.Warning => "Warning",
+            RefereeMark.Penalty => "Penalty",
+            RefereeMark.PlayerBlocked => "Player blocked",
             _ => "AutoRef"
         };
     }

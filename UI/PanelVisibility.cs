@@ -12,7 +12,7 @@ namespace Zetori.UI
 
         internal static bool IsShown(PanelId id)
         {
-            if (id == PanelId.AutoRefMatch) return AutoRefController.Enabled;
+            if (PanelCatalog.IsAutoRefPart(id)) return AutoRefController.Enabled;
             return (int)id >= hidden.Length || !hidden[(int)id];
         }
 
@@ -22,7 +22,7 @@ namespace Zetori.UI
 
         private static void SetHidden(PanelId id, bool value)
         {
-            if (id == PanelId.AutoRefMatch)
+            if (PanelCatalog.IsAutoRefPart(id))
             {
                 if (value) AutoRefController.Disable();
                 else AutoRefController.Enable();

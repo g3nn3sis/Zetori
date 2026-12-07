@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using Zetori.AutoRef.Rules;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
@@ -181,13 +182,25 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> AutoRefWarningsEnabled = null!;
         internal static ConfigEntry<int> AutoRefWarnings = null!;
         internal static ConfigEntry<float> AutoRefTieWindow = null!;
-        internal static ConfigEntry<bool> AutoRefAlternateFirstRunner = null!;
         internal static ConfigEntry<string> AutoRefTeamAName = null!;
         internal static ConfigEntry<string> AutoRefTeamBName = null!;
         internal static ConfigEntry<float> AutoRefColorTolerance = null!;
         internal static ConfigEntry<bool> AutoRefShowBounds = null!;
         internal static ConfigEntry<int> AutoRefVoiceRate = null!;
         internal static ConfigEntry<float> AutoRefVolume = null!;
+        internal static ConfigEntry<TeamSource> AutoRefTeamSource = null!;
+        internal static ConfigEntry<bool> AutoRefEvenTeams = null!;
+        internal static ConfigEntry<bool> AutoRefCoinToss = null!;
+        internal static ConfigEntry<int> AutoRefTeamAPlayers = null!;
+        internal static ConfigEntry<int> AutoRefTeamBPlayers = null!;
+        internal static ConfigEntry<string> AutoRefTeamAConditions = null!;
+        internal static ConfigEntry<string> AutoRefTeamBConditions = null!;
+        internal static ConfigEntry<WarningScope> AutoRefWarningScope = null!;
+        internal static ConfigEntry<WarningPenalty> AutoRefWarningPenalty = null!;
+        internal static ConfigEntry<bool> AutoRefWarningsResetEachRound = null!;
+        internal static ConfigEntry<FlagAction> AutoRefFalseStarts = null!;
+        internal static ConfigEntry<float> AutoRefPenaltySeconds = null!;
+        internal static ConfigEntry<string> AutoRefFlagRules = null!;
 
         internal static ConfigEntry<string> PlayerName = null!;
         internal static ConfigEntry<float> PlayerRed = null!;
@@ -395,16 +408,28 @@ namespace Zetori.Base.Config
             AutoRefHeadStart = Range(config, "AutoRef", "Head Start", 10f, 0f, 30f, "Seconds between Runners Run and Taggers Tag.");
             AutoRefGrace = Range(config, "AutoRef", "Grace Period", 300f, 0f, 900f, "How long a player who left has to rejoin before their team plays short-handed, set in minutes.");
             AutoRefFirstTo = config.Bind("AutoRef", "First To", 3, new ConfigDescription("Round wins needed to win the match. The first team to reach it wins.", new AcceptableValueRange<int>(1, 10)));
-            AutoRefWarningsEnabled = config.Bind("AutoRef", "Warnings Enabled", true, "Give a team warnings for false starts. Off ignores false starts: no warning and no forfeit.");
-            AutoRefWarnings = config.Bind("AutoRef", "Warnings", 2, new ConfigDescription("False starts a team may commit as a warning. One more than this and the team forfeits the match.", new AcceptableValueRange<int>(0, 10)));
+            AutoRefWarningsEnabled = config.Bind("AutoRef", "Warnings Enabled", true, "Count warnings and give penalties. Off still calls out flags and false starts set to Warn, but nobody gets a warning.");
+            AutoRefWarnings = config.Bind("AutoRef", "Warnings", 2, new ConfigDescription("Warnings allowed before the penalty. The next warning after this many gets the penalty.", new AcceptableValueRange<int>(0, 10)));
             AutoRefTieWindow = Range(config, "AutoRef", "Tie Window", 2f, 0f, 10f, "Half times this close, in seconds, replay the round instead of awarding it.");
-            AutoRefAlternateFirstRunner = config.Bind("AutoRef", "Alternate First Runner", false, "Switch which team runs first every round. Off keeps the same team running first each round.");
             AutoRefTeamAName = config.Bind("AutoRef", "Team A Name", string.Empty, "Name AutoRef calls the first team by. Empty uses its colour.");
             AutoRefTeamBName = config.Bind("AutoRef", "Team B Name", string.Empty, "Name AutoRef calls the second team by. Empty uses its colour.");
             AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
             AutoRefShowBounds = config.Bind("AutoRef", "Show Bounds", false, "Draw the Forest zones as boxes: the table in red, how far from it a tagger may be with a hand still in the red box in yellow and the Concrete in green. Only you see them.");
             AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));
             AutoRefVolume = Range(config, "AutoRef", "Volume", 1f, 0f, 1f, "How loud AutoRef's voice is.");
+            AutoRefTeamSource = config.Bind("AutoRef", "Team Source", TeamSource.Colour, "How AutoRef sorts players into teams. Colour groups matching colours, Conditions uses each team's conditions, Manual uses only the players you pick. A player you pick always overrides.");
+            AutoRefEvenTeams = config.Bind("AutoRef", "Even Teams", true, "Wait for both teams to have the same number of players before starting.");
+            AutoRefCoinToss = config.Bind("AutoRef", "Coin Toss", false, "Pick at random which team runs first once the teams are set.");
+            AutoRefTeamAPlayers = config.Bind("AutoRef", "Team A Players", 0, new ConfigDescription("Players the first team plays with. AutoRef only picks teams once the room has enough players for both teams, not counting you or players sitting out. 0 allows any number.", new AcceptableValueRange<int>(0, 10)));
+            AutoRefTeamBPlayers = config.Bind("AutoRef", "Team B Players", 0, new ConfigDescription("Players the second team plays with. AutoRef only picks teams once the room has enough players for both teams, not counting you or players sitting out. 0 allows any number.", new AcceptableValueRange<int>(0, 10)));
+            AutoRefTeamAConditions = config.Bind("AutoRef", "Team A Conditions", string.Empty, "Conditions that put a player on the first team when Team Source is Conditions. A player who matches any of them joins.");
+            AutoRefTeamBConditions = config.Bind("AutoRef", "Team B Conditions", string.Empty, "Conditions that put a player on the second team when Team Source is Conditions. A player who matches any of them joins.");
+            AutoRefWarningScope = config.Bind("AutoRef", "Warning Scope", WarningScope.Team, "Count warnings for the whole team, or for each player on their own.");
+            AutoRefWarningPenalty = config.Bind("AutoRef", "Warning Penalty", WarningPenalty.Forfeit, "What a warning past the limit costs. Forfeit ends the match, Penalty Round gives the other team a round, Time Penalty takes Penalty Seconds off the team's run time for the round, Sit Out takes the warned player out for the rest of the match, Sit Out Half takes them out until the half ends, None only announces it. Every warning past the limit is penalised again.");
+            AutoRefWarningsResetEachRound = config.Bind("AutoRef", "Warnings Reset Each Round", false, "Start every round with no warnings. Off counts warnings across the whole match.");
+            AutoRefFalseStarts = config.Bind("AutoRef", "False Starts", FlagAction.Warn, "What AutoRef does when a tagger leaves the table during the head start. Off ignores it, Note calls it out, Warn gives a warning, Time Penalty takes Penalty Seconds off the tagger's team's run time, Replay Half restarts the half and Sit Out Half takes the tagger out until the half ends.");
+            AutoRefPenaltySeconds = Range(config, "AutoRef", "Penalty Seconds", 10f, 1f, 60f, "Seconds a Time Penalty takes off the offending team's run time for the round.");
+            AutoRefFlagRules = config.Bind("AutoRef", "Flag Rules", RuleCodec.Encode(new[] { FlagRule.FarTag }), "Rules that flag players. Each checks one player property and calls it out (Note), gives a warning (Warn), refuses that player's tags (Block Tag), keeps the player tagged and frozen (Block Player) or takes them out for the rest of the match (Sit Out). Tag distance is measured body to body in game units, like the game's own check.");
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");

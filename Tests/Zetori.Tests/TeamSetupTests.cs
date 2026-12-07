@@ -12,17 +12,17 @@ namespace Zetori.Tests
         private readonly TeamSetup setup = new TeamSetup();
         private readonly RecordingOutput output = new RecordingOutput();
 
-        private static TeamDetection Unready => TeamDetector.Detect(new[]
+        private static TeamDetection Unready => TeamPicker.Pick(new[]
         {
             new Contestant("a", "Alice", new RefColor(1f, 1f, 1f)),
             new Contestant("b", "Bob", new RefColor(1f, 1f, 1f))
-        }, 0.15f);
+        }, TeamRules.ByColour(0.15f));
 
-        private static TeamDetection Ready => TeamDetector.Detect(new[]
+        private static TeamDetection Ready => TeamPicker.Pick(new[]
         {
             new Contestant("a", "Alice", new RefColor(1f, 1f, 1f)),
             new Contestant("b", "Bob", new RefColor(0f, 0.2f, 1f))
-        }, 0.15f);
+        }, TeamRules.ByColour(0.15f));
 
         [Fact]
         public void RemindsImmediatelyAndEveryTwentySeconds()
@@ -42,14 +42,14 @@ namespace Zetori.Tests
             Assert.True(setup.Waiting);
         }
 
-        private static TeamDetection Uneven => TeamDetector.Detect(new[]
+        private static TeamDetection Uneven => TeamPicker.Pick(new[]
         {
             new Contestant("a", "Alice", new RefColor(1f, 1f, 1f)),
             new Contestant("b", "Bob", new RefColor(1f, 1f, 1f)),
             new Contestant("c", "Cara", new RefColor(1f, 1f, 1f)),
             new Contestant("d", "Dan", new RefColor(0f, 0.2f, 1f)),
             new Contestant("e", "Eve", new RefColor(0f, 0.2f, 1f))
-        }, 0.15f);
+        }, TeamRules.ByColour(0.15f));
 
         [Fact]
         public void UnevenTeamsAreToldAtOnceAndTheOldReminderIsWithdrawn()

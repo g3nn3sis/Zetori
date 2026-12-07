@@ -220,12 +220,20 @@ namespace Zetori.UI.InGame
         }
 
         private static Action<IPanelSurface> SectionContent(PanelContent content, PanelId id) =>
-            id == PanelId.AutoRef ? WithOpened(content.Described(id), PanelId.AutoRefMatch, content.For(PanelId.AutoRefMatch)) : content.Described(id);
+            id == PanelId.AutoRef ? WithOpened(content.Described(id), AutoRefParts(content)) : content.Described(id);
 
-        private static Action<IPanelSurface> WithOpened(Action<IPanelSurface> draw, PanelId opened, Action<IPanelSurface> drawOpened) => panel =>
+        private static (PanelId Id, Action<IPanelSurface> Draw)[] AutoRefParts(PanelContent content) =>
+            Array.ConvertAll(PanelCatalog.AutoRefParts, part => (part, content.For(part)));
+
+        private static Action<IPanelSurface> WithOpened(Action<IPanelSurface> draw, (PanelId Id, Action<IPanelSurface> Draw)[] parts) => panel =>
         {
             draw(panel);
-            if (PanelVisibility.IsShown(opened)) drawOpened(panel);
+            foreach ((PanelId id, Action<IPanelSurface> drawPart) in parts)
+            {
+                if (!PanelVisibility.IsShown(id)) continue;
+                panel.Label(PanelCatalog.Title(id));
+                drawPart(panel);
+            }
         };
 
         private static Section Featured(PanelContent content, PanelId id, Func<string> describe) =>
