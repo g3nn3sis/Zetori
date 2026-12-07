@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Zetori.AutoRef;
 using Zetori.AutoRef.Rules;
@@ -29,7 +30,7 @@ namespace Zetori.UI.Panels
         private const string CancelSubHint = "Call off this sub before the next half starts.";
 
         private static Vector2 warningScroll;
-        private static string? subIncoming;
+        private static readonly ConditionalWeakTable<IPanelSurface, SubPick> subPicks = new ConditionalWeakTable<IPanelSurface, SubPick>();
 
         internal static void DrawLauncher(IPanelSurface panel)
         {
@@ -171,15 +172,29 @@ namespace Zetori.UI.Panels
         private static void DrawSubs(IPanelSurface panel, Match match)
         {
             IReadOnlyList<Contestant> present = AutoRefController.Players;
-            if (subIncoming != null && !present.Any(player => player.Key == subIncoming)) subIncoming = null;
-            if (subIncoming == null)
-                DrawPlayerButtons(panel, present.Where(player => match.Roster.Any(onRoster => match.CanSubstitute(player.Key, onRoster.Key))).ToList(), "Sub in", PickSub, SubInHint);
+            string? incoming = PickedSub(panel, match, present);
+            if (incoming == null)
+                DrawPlayerButtons(panel, present.Where(player => CanComeIn(match, player.Key)).ToList(), "Sub in", key => PickSub(panel, match, key), SubInHint);
             else
-                DrawOutgoing(panel, match, present, subIncoming);
+                DrawOutgoing(panel, match, present, incoming);
             foreach (Substitution swap in match.QueuedSwaps) DrawQueuedSwap(panel, swap);
         }
 
-        private static void PickSub(string key) => subIncoming = key;
+        private static bool CanComeIn(Match match, string key) => match.Roster.Any(onRoster => match.CanSubstitute(key, onRoster.Key));
+
+        private static string? PickedSub(IPanelSurface panel, Match match, IReadOnlyList<Contestant> present)
+        {
+            if (!subPicks.TryGetValue(panel, out SubPick pick)) return null;
+            if (pick.Match == match && present.Any(player => player.Key == pick.IncomingKey) && CanComeIn(match, pick.IncomingKey)) return pick.IncomingKey;
+            StopPicking(panel);
+            return null;
+        }
+
+        private static void PickSub(IPanelSurface panel, Match match, string key)
+        {
+            StopPicking(panel);
+            subPicks.Add(panel, new SubPick(match, key));
+        }
 
         private static void DrawOutgoing(IPanelSurface panel, Match match, IReadOnlyList<Contestant> present, string incoming)
         {
@@ -188,18 +203,18 @@ namespace Zetori.UI.Panels
                 .OrderBy(player => present.Any(here => here.Key == player.Key))
                 .ToList();
             panel.Label($"Sub in {present.First(player => player.Key == incoming).Name} for:");
-            DrawPlayerButtons(panel, candidates, "For", outgoing => SwapIn(incoming, outgoing), SubForHint);
-            panel.Button("Cancel", StopPicking);
+            DrawPlayerButtons(panel, candidates, "For", outgoing => SwapIn(panel, incoming, outgoing), SubForHint);
+            panel.Button("Cancel", () => StopPicking(panel));
             panel.Hint(StopPickingHint);
         }
 
-        private static void SwapIn(string incoming, string outgoing)
+        private static void SwapIn(IPanelSurface panel, string incoming, string outgoing)
         {
             AutoRefController.Substitute(incoming, outgoing);
-            StopPicking();
+            StopPicking(panel);
         }
 
-        private static void StopPicking() => subIncoming = null;
+        private static void StopPicking(IPanelSurface panel) => subPicks.Remove(panel);
 
         private static void DrawQueuedSwap(IPanelSurface panel, Substitution swap)
         {
