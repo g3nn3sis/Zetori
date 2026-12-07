@@ -129,7 +129,7 @@ namespace Zetori.AutoRef.Rules
                     RefLines.Roles(TeamName(TeamSide.A), TeamName(TeamSide.B)),
                     RefLines.Roles(TeamName(TeamSide.B), TeamName(TeamSide.A))
                 };
-                foreach (var player in roster)
+                foreach (var player in roster.Concat(queuedSwaps.Select(swap => swap.Incoming)))
                 {
                     lines.Add(RefLines.GoToTable(player.Name));
                     lines.Add(RefLines.GoToConcrete(player.Name));

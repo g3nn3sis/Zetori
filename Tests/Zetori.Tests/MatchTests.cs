@@ -1056,6 +1056,16 @@ namespace Zetori.Tests
             Assert.False(match.IsOnRoster("c1"));
         }
 
+        [Fact]
+        public void QueuedSubsVoiceLinesArePrepared()
+        {
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+
+            Assert.Contains(RefLines.GoToTable("c1"), match.LinesToPrepare);
+            Assert.Contains(RefLines.GoToConcrete("c1"), match.LinesToPrepare);
+        }
+
         private Match NewMatch(MatchSettings settings, params Contestant[] spectators)
         {
             var players = new[]
