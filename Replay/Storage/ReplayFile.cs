@@ -15,12 +15,15 @@ namespace Zetori.Replay.Storage
 {
     internal static class ReplayFile
     {
-        private const string Extension = ".gcreplay";
+        internal const string Extension = ".gcreplay";
         private const string TemporaryExtension = ".tmp";
         private const uint Magic = 0x50524347;
         private const int FormatVersion = 10;
         private const int LastVersionWithoutHandTaps = 9;
         private const int LastVersionWithoutCosmetics = 7;
+        private const int GZipFirstByte = 0x1F;
+        private const int GZipSecondByte = 0x8B;
+        private const string NotAReplayMessage = "Not a Zetori replay.";
 
         internal static string NewName() => DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
 
@@ -97,6 +100,40 @@ namespace Zetori.Replay.Storage
             catch (Exception e) { Log.Exception(e, $"Deleting replay '{name}' failed"); }
         }
 
+        internal static string Import(string source)
+        {
+            string name = Path.GetFileNameWithoutExtension(source);
+            if (!string.Equals(Path.GetExtension(source), Extension, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"Only {Extension} files can be imported.");
+            CheckReplay(source);
+            if (IsInReplaysFolder(source)) return name;
+            Directory.CreateDirectory(DataFolders.Replays);
+            name = FreeName(name);
+            File.Move(source, PathOf(name));
+            Log.Info($"Imported replay '{name}' from '{source}'.");
+            return name;
+        }
+
+        private static void CheckReplay(string path)
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read);
+            if (file.ReadByte() != GZipFirstByte || file.ReadByte() != GZipSecondByte) throw new InvalidDataException(NotAReplayMessage);
+            file.Position = 0;
+            using var zip = new GZipStream(file, CompressionMode.Decompress);
+            using var reader = new BinaryReader(zip, Encoding.UTF8);
+            try { ReadVersion(reader); }
+            catch (EndOfStreamException) { throw new InvalidDataException(NotAReplayMessage); }
+        }
+
+        private static bool IsInReplaysFolder(string path) =>
+            string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Path.GetFullPath(DataFolders.Replays), StringComparison.OrdinalIgnoreCase);
+
+        private static string FreeName(string name)
+        {
+            string candidate = name;
+            for (int copy = 2; File.Exists(PathOf(candidate)); copy++) candidate = $"{name} ({copy})";
+            return candidate;
+        }
+
         private static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);
 
         private static void Write(BinaryWriter writer, ReplayRecording recording)
@@ -143,9 +180,7 @@ namespace Zetori.Replay.Storage
 
         private static ReplayRecording Read(BinaryReader reader)
         {
-            if (reader.ReadUInt32() != Magic) throw new InvalidDataException("Not a Zetori replay.");
-            int version = reader.ReadInt32();
-            if (version != FormatVersion && version != LastVersionWithoutHandTaps && version != LastVersionWithoutCosmetics) throw new InvalidDataException($"Replay format {version} is from another Zetori version and cannot be played; record it again.");
+            int version = ReadVersion(reader);
             var recording = new ReplayRecording { Duration = reader.ReadSingle() };
             int environments = BinaryIO.ReadCount(reader);
             for (int i = 0; i < environments; i++)
@@ -158,6 +193,14 @@ namespace Zetori.Replay.Storage
             bool hasHandTaps = version == FormatVersion;
             for (int i = 0; i < actors; i++) recording.Actors.Add(ReadActor(reader, i, hasCosmetics, hasHandTaps));
             return recording;
+        }
+
+        private static int ReadVersion(BinaryReader reader)
+        {
+            if (reader.ReadUInt32() != Magic) throw new InvalidDataException(NotAReplayMessage);
+            int version = reader.ReadInt32();
+            if (version != FormatVersion && version != LastVersionWithoutHandTaps && version != LastVersionWithoutCosmetics) throw new InvalidDataException($"Replay format {version} is from another Zetori version and cannot be played; record it again.");
+            return version;
         }
 
         private static ReplayActor ReadActor(BinaryReader reader, int id, bool hasCosmetics, bool hasHandTaps)

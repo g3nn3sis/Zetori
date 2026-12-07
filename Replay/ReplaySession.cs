@@ -6,6 +6,7 @@ using Zetori.AutoRef;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player;
+using Zetori.Replay.Importing;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Recording;
 using Zetori.Replay.Storage;
@@ -29,6 +30,7 @@ namespace Zetori.Replay
         private static string? savingName;
         private static Task<LoadedReplay>? loading;
         private static string? loadingName;
+        private static Task<string?>? importing;
         private static string[] savedReplays = Array.Empty<string>();
         private static bool listDirty = true;
 
@@ -39,6 +41,8 @@ namespace Zetori.Replay
         internal static bool IsSaving => saving != null;
         internal static bool IsLoading => loading != null;
         internal static string? LoadingName => loadingName;
+        internal static bool IsImporting => importing != null;
+        internal static string? ImportStatus { get; private set; }
         internal static ReplayPlayer? Player => player;
         internal static bool CanPlay => !IsRecording && !IsReplaying && !IsLoading && !AutoRefController.IsRunning;
         internal static float RecordedSeconds => recorder?.Elapsed ?? 0f;
@@ -116,6 +120,14 @@ namespace Zetori.Replay
             loading = Task.Run(() => LoadedReplay.Load(name));
         }
 
+        internal static void Import()
+        {
+            if (importing != null) return;
+            ImportStatus = null;
+            try { importing = ReplayImport.Start(); }
+            catch (Exception e) { Log.Exception(e, "Opening the replay file picker failed"); }
+        }
+
         internal static void Delete(string name)
         {
             if (name == loadingName || name == savingName) return;
@@ -144,6 +156,7 @@ namespace Zetori.Replay
         {
             PollSaving();
             PollLoading();
+            PollImporting();
             if (player == null)
             {
                 ReadCaptureKeys();
@@ -231,6 +244,23 @@ namespace Zetori.Replay
             }
             saving = null;
             savingName = null;
+            listDirty = true;
+        }
+
+        private static void PollImporting()
+        {
+            if (importing == null || !importing.IsCompleted) return;
+            Task<string?> finished = importing;
+            importing = null;
+            if (finished.IsFaulted)
+            {
+                Exception error = finished.Exception!.GetBaseException();
+                Log.Exception(error, "Importing a replay failed");
+                ImportStatus = $"Import failed: {error.Message}";
+                return;
+            }
+            if (finished.Result == null) return;
+            ImportStatus = $"Imported '{finished.Result}'.";
             listDirty = true;
         }
 
