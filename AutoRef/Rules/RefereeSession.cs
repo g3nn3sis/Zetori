@@ -179,6 +179,16 @@ namespace Zetori.AutoRef.Rules
 
         public void ReturnPlayer(string key) => Act((match, _) => match.ReturnPlayer(key), "Bringing back an AutoRef player failed");
 
+        public void Substitute(string incomingKey, string outgoingKey) => Act((match, field) =>
+        {
+            var incoming = host.Contestants().FirstOrDefault(player => player.Key == incomingKey);
+            if (incoming == null) return;
+            match.Substitute(incoming, outgoingKey, field);
+            PrepareLines(match);
+        }, "Subbing in an AutoRef player failed");
+
+        public void CancelSwap(string incomingKey) => Act((match, _) => match.CancelSwap(incomingKey), "Cancelling an AutoRef sub failed");
+
         public void UndoRound()
         {
             Match? match = Current;

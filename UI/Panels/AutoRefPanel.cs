@@ -23,8 +23,13 @@ namespace Zetori.UI.Panels
         private const string WarnHint = "Give this player a referee warning. It counts and is penalised like any other warning.";
         private const string ReturnHint = "Let this player back into the match after sitting out.";
         private const string TakeBackHint = "Take this warning back. It no longer counts towards the limit.";
+        private const string SubInHint = "Bring this player into the match. Pick who they replace next.";
+        private const string SubForHint = "Swap this player out. During a chase the swap waits for the next half.";
+        private const string StopPickingHint = "Stop picking a sub.";
+        private const string CancelSubHint = "Call off this sub before the next half starts.";
 
         private static Vector2 warningScroll;
+        private static string? subIncoming;
 
         internal static void DrawLauncher(IPanelSurface panel)
         {
@@ -49,6 +54,7 @@ namespace Zetori.UI.Panels
             {
                 DrawCorrections(panel, match, AutoRefController.IsRunning);
                 DrawWarnings(panel, match);
+                if (AutoRefController.IsRunning) DrawSubs(panel, match);
             }
             panel.Button("New Scrim", AutoRefController.NewScrim);
             panel.Hint("End any match and clear teams, picks, team names, rounds, scores, warnings and the scoreboard for a new scrim.");
@@ -160,6 +166,46 @@ namespace Zetori.UI.Panels
             panel.Label(text);
             panel.Button("Take Back", () => AutoRefController.RevokeWarning(entry.Id), AutoRefController.IsRunning);
             panel.Hint(TakeBackHint);
+        }
+
+        private static void DrawSubs(IPanelSurface panel, Match match)
+        {
+            IReadOnlyList<Contestant> present = AutoRefController.Players;
+            if (subIncoming != null && !present.Any(player => player.Key == subIncoming)) subIncoming = null;
+            if (subIncoming == null)
+                DrawPlayerButtons(panel, present.Where(player => match.Roster.Any(onRoster => match.CanSubstitute(player.Key, onRoster.Key))).ToList(), "Sub in", PickSub, SubInHint);
+            else
+                DrawOutgoing(panel, match, present, subIncoming);
+            foreach (Substitution swap in match.QueuedSwaps) DrawQueuedSwap(panel, swap);
+        }
+
+        private static void PickSub(string key) => subIncoming = key;
+
+        private static void DrawOutgoing(IPanelSurface panel, Match match, IReadOnlyList<Contestant> present, string incoming)
+        {
+            List<Contestant> candidates = match.Roster
+                .Where(player => match.CanSubstitute(incoming, player.Key))
+                .OrderBy(player => present.Any(here => here.Key == player.Key))
+                .ToList();
+            panel.Label($"Sub in {present.First(player => player.Key == incoming).Name} for:");
+            DrawPlayerButtons(panel, candidates, "For", outgoing => SwapIn(incoming, outgoing), SubForHint);
+            panel.Button("Cancel", StopPicking);
+            panel.Hint(StopPickingHint);
+        }
+
+        private static void SwapIn(string incoming, string outgoing)
+        {
+            AutoRefController.Substitute(incoming, outgoing);
+            StopPicking();
+        }
+
+        private static void StopPicking() => subIncoming = null;
+
+        private static void DrawQueuedSwap(IPanelSurface panel, Substitution swap)
+        {
+            panel.Label($"{swap.Incoming.Name} for {swap.Outgoing.Name} next half");
+            panel.Button("Cancel Sub", () => AutoRefController.CancelSwap(swap.Incoming.Key));
+            panel.Hint(CancelSubHint);
         }
 
         private static void DrawPlayerButtons(IPanelSurface panel, IReadOnlyList<Contestant> players, string verb, Action<string> act, string hint)

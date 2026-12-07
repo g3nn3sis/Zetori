@@ -301,6 +301,19 @@ namespace Zetori.Tests
             Advance(21.2f, Out("a1"), Out("a2"), Out("b1", true), Out("b2", true));
         }
 
+        [Fact]
+        public void SubPreparesTheSubsVoiceLines()
+        {
+            Begin();
+            host.Players.Add(Player("c1", White));
+            host.Field = Positions(TeamSide.A).Append(new PlayerSnapshot("c1", false, false, false, "c1")).ToArray();
+
+            session.Substitute("c1", "a2");
+
+            Assert.True(session.Current!.IsOnRoster("c1"));
+            Assert.Contains(RefLines.GoToTable("c1"), host.Prepared);
+        }
+
         private void Begin()
         {
             session.Enable();

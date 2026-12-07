@@ -81,6 +81,10 @@ namespace Zetori.AutoRef
 
         internal static void ReturnPlayer(string key) => session.ReturnPlayer(key);
 
+        internal static void Substitute(string incomingKey, string outgoingKey) => session.Substitute(incomingKey, outgoingKey);
+
+        internal static void CancelSwap(string incomingKey) => session.CancelSwap(incomingKey);
+
         internal static void TestVoice() => RefereeVoice.Say(TestLine);
 
         protected override void OnDestroy()
