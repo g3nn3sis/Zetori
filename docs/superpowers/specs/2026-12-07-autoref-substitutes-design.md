@@ -42,13 +42,14 @@ for the rest of the match. The caster needs to bring subs in, and to swap out pl
     the half begins as it does when a leaver rejoins.
   - Positioning: applied at once and positioning restarts with the new roster *(my call)*.
   - Head start or live: queued and applied when the next half begins. If the outgoing player leaves while queued,
-    the swap applies at once *(my call)*. If the incoming player leaves before it applies, the swap is dropped
+    the swap still applies when the half ends, since a live departure already waits for the half to end *(my call)*. If the incoming player leaves before it applies, the swap is dropped
     *(my call)*.
 - **Announcement:** "Kai subs in for Rex, red team". A queued swap is announced when queued and again when it applies
   *(my call)*.
 - **Warnings:** a sub starts with no warnings of their own; team-scope counts are untouched; the leaver's entries
   stay on the ledger under their name. Falls out of the key-based ledger with no change.
-- **Leaver returning:** held as a late joiner like anyone else; the caster can sub them back in for anyone.
+- **Leaver returning:** a leaver whose spot was filled is a spectator, like any swapped-out player, and the caster
+  can sub them back in for anyone. A leaver whose spot was not filled rejoins their team as today.
 
 ## Panel
 
