@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using Zetori.Shared.Importing;
 
 namespace Zetori.Base.Config
@@ -11,9 +12,13 @@ namespace Zetori.Base.Config
         private const string Extension = DataFolders.ConfigExtension;
         private const string ImportedName = "Imported Preset";
 
+        private static readonly DiskChangeCheck folder = new DiskChangeCheck(() => DataFolders.Configs);
+
         internal static string? Directory => DataFolders.Configs;
 
         internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Preset", "Zetori presets", Extension, Import, name => $"preset '{name}'");
+
+        internal static bool ChangedOnDisk() => folder.Changed();
 
         internal static bool IsReserved(string name) => string.Equals(name, DataFolders.DefaultConfigName, StringComparison.OrdinalIgnoreCase);
 

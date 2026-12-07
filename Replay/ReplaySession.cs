@@ -9,6 +9,7 @@ using Zetori.Player;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Recording;
 using Zetori.Replay.Storage;
+using Zetori.Shared;
 using Zetori.Shared.Importing;
 using UnityEngine;
 
@@ -32,6 +33,7 @@ namespace Zetori.Replay
         private static string? loadingName;
         private static string[] savedReplays = Array.Empty<string>();
         private static bool listDirty = true;
+        private static readonly DiskChangeCheck replaysFolder = new DiskChangeCheck(() => DataFolders.Replays);
 
         internal static bool IsRecording => recorder != null;
         internal static bool IsBuffering => buffer != null;
@@ -54,7 +56,7 @@ namespace Zetori.Replay
         {
             get
             {
-                if (!listDirty) return savedReplays;
+                if (!listDirty && !replaysFolder.Changed()) return savedReplays;
                 listDirty = false;
                 savedReplays = ReplayFile.Names();
                 return savedReplays;

@@ -180,7 +180,7 @@ namespace Zetori.UI.Panels
 
         internal void DrawPresets(IPanelSurface panel)
         {
-            if (presetsDirty) RefreshPresets();
+            if (presetsDirty || Presets.ChangedOnDisk()) RefreshPresets();
 
             bool autoSave = panel.Toggle("Autosave", CasterConfig.AutoSave.Value);
             panel.Hint(CasterConfig.AutoSave);

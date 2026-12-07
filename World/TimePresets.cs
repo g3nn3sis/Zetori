@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using Zetori.Base;
+using Zetori.Shared;
 using Zetori.Shared.Importing;
 
 namespace Zetori.World
@@ -29,18 +30,26 @@ namespace Zetori.World
             internal bool Raining { get; }
         }
 
+        private static readonly DiskChangeCheck savedFile = new DiskChangeCheck(() => SavedPath);
         private static List<TimePreset>? saved;
 
         private static string SavedPath => Path.Combine(DataFolders.Root, FileName);
 
-        internal static IReadOnlyList<TimePreset> Saved => saved ??= LoadSaved();
+        internal static IReadOnlyList<TimePreset> Saved
+        {
+            get
+            {
+                if (saved == null || savedFile.Changed()) saved = LoadSaved();
+                return saved;
+            }
+        }
 
         internal static FileImport<List<TimePreset>> Importer { get; } = new FileImport<List<TimePreset>>("Import Time Presets", "Zetori time presets", ImportExtension, Read, Merge);
 
         internal static bool Save(string name)
         {
             if (name.Length == 0 || !TimeManager.TryReadClock(out double clock, out bool raining)) return false;
-            List<TimePreset> list = saved ??= LoadSaved();
+            List<TimePreset> list = saved = LoadSaved();
             list.RemoveAll(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase));
             if (list.Count >= MaximumSaved) list.RemoveAt(list.Count - 1);
             list.Insert(0, new TimePreset(name, clock, raining));
@@ -52,7 +61,7 @@ namespace Zetori.World
 
         internal static void Delete(string name)
         {
-            List<TimePreset> list = saved ??= LoadSaved();
+            List<TimePreset> list = saved = LoadSaved();
             if (list.RemoveAll(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase)) > 0) WriteSaved(list);
         }
 
@@ -68,7 +77,7 @@ namespace Zetori.World
 
         private static string Merge(List<TimePreset> imported)
         {
-            List<TimePreset> list = saved ??= LoadSaved();
+            List<TimePreset> list = saved = LoadSaved();
             foreach (TimePreset preset in imported)
                 list.RemoveAll(existing => string.Equals(existing.Name, preset.Name, StringComparison.OrdinalIgnoreCase));
             list.InsertRange(0, imported.Take(MaximumSaved));
