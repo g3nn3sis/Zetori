@@ -986,6 +986,76 @@ namespace Zetori.Tests
             Assert.Equal(298f, match.GraceRemaining);
         }
 
+        [Fact]
+        public void SubDuringLiveHalfWaitsForNextHalf()
+        {
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+
+            Assert.Equal(1, output.Count(RefLines.SubNextHalf("c1", "a2")));
+            Assert.Single(match.QueuedSwaps);
+            Assert.True(match.IsOnRoster("a2"));
+            Assert.True(Allows("a2", "b1"));
+
+            match.Tick(Field(live + 180f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            Assert.Equal(1, output.Count(RefLines.SubIn("c1", "a2", "white")));
+            Assert.True(match.IsOnRoster("c1"));
+            Assert.False(match.IsOnRoster("a2"));
+            Assert.Empty(match.QueuedSwaps);
+        }
+
+        [Fact]
+        public void QueuedSubIsDroppedWhenIncomingLeaves()
+        {
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            match.Tick(Field(live + 2f, true, Placed(TeamSide.A)));
+
+            Assert.Equal(1, output.Count(RefLines.SubOff("c1", "a2")));
+            Assert.Empty(match.QueuedSwaps);
+            Assert.True(match.IsOnRoster("a2"));
+        }
+
+        [Fact]
+        public void QueuedSubIsDroppedWhenOutgoingIsBenched()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player, Warnings = 0, WarningPenalty = WarningPenalty.SitOut });
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            match.IssueWarning("a2");
+            match.Tick(Field(live + 180f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+
+            Assert.Equal(1, output.Count(RefLines.SubOff("c1", "a2")));
+            Assert.True(match.IsOnRoster("a2"));
+            Assert.False(match.IsOnRoster("c1"));
+            Assert.Empty(match.QueuedSwaps);
+        }
+
+        [Fact]
+        public void SecondSubForSamePlayerIsRefused()
+        {
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+
+            Assert.False(match.CanSubstitute("d1", "a2"));
+            Assert.False(match.CanSubstitute("c1", "b2"));
+            Assert.False(match.CanSwapOut("a2"));
+        }
+
+        [Fact]
+        public void CancelledSubIsForgotten()
+        {
+            var live = GoLive(0f);
+            match.Substitute(Sub, "a2", Field(live + 1f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            match.CancelSwap("c1");
+
+            Assert.Empty(match.QueuedSwaps);
+            match.Tick(Field(live + 180f, true, With(Placed(TeamSide.A), Elsewhere("c1"))));
+            Assert.Equal(0, output.Count(RefLines.SubOff("c1", "a2")));
+            Assert.True(match.IsOnRoster("a2"));
+            Assert.False(match.IsOnRoster("c1"));
+        }
+
         private Match NewMatch(MatchSettings settings, params Contestant[] spectators)
         {
             var players = new[]

@@ -37,6 +37,7 @@ namespace Zetori.AutoRef.Rules
         private readonly HashSet<string> heldForMatch = new HashSet<string>();
         private readonly HashSet<string> raisedFlags = new HashSet<string>();
         private readonly Dictionary<string, Contestant> facts = new Dictionary<string, Contestant>();
+        private readonly List<Substitution> queuedSwaps = new List<Substitution>();
         private readonly string nameA;
         private readonly string nameB;
         private MatchSettings settings;
@@ -104,6 +105,8 @@ namespace Zetori.AutoRef.Rules
         public IReadOnlyList<Contestant> Roster => roster;
 
         public IReadOnlyList<WarningEntry> Warnings => ledger.Entries;
+
+        public IReadOnlyList<Substitution> QueuedSwaps => queuedSwaps;
 
         public IReadOnlyCollection<string> Benched => benched.Union(benchedForHalf).ToList();
 
@@ -178,6 +181,7 @@ namespace Zetori.AutoRef.Rules
             excused.Clear();
             grace.Clear();
             lateJoiners.Clear();
+            queuedSwaps.Clear();
             freezes.Clear();
             heldByReferee = false;
             output.SetScore(0, 0);
@@ -196,6 +200,7 @@ namespace Zetori.AutoRef.Rules
                 return;
             }
 
+            DropDepartedSubs(field);
             HoldSidelined(field);
             switch (Phase)
             {
@@ -311,20 +316,29 @@ namespace Zetori.AutoRef.Rules
 
         public bool IsOnRoster(string key) => sides.ContainsKey(key);
 
-        public bool CanSwapOut(string key) => !IsOver && IsOnRoster(key) && !IsHeld(key);
+        public bool CanSwapOut(string key) => !IsOver && IsOnRoster(key) && !IsHeld(key) && !IsQueued(key);
 
-        public bool CanSubstitute(string incomingKey, string outgoingKey) => CanSwapOut(outgoingKey) && !IsOnRoster(incomingKey);
+        public bool CanSubstitute(string incomingKey, string outgoingKey) => CanSwapOut(outgoingKey) && !IsOnRoster(incomingKey) && !IsQueued(incomingKey);
 
         public void Substitute(Contestant incoming, string outgoingKey, FieldSnapshot field)
         {
             now = field.Now;
-            if (!CanSubstitute(incoming.Key, outgoingKey) || IsChasing)
+            if (!CanSubstitute(incoming.Key, outgoingKey))
                 return;
+
+            if (IsChasing)
+            {
+                queuedSwaps.Add(new Substitution(incoming, facts[outgoingKey]));
+                output.Say(RefLines.SubNextHalf(incoming.Name, facts[outgoingKey].Name));
+                return;
+            }
 
             ApplySwap(incoming, outgoingKey);
             if (Phase == MatchPhase.Positioning)
                 BeginHalf(field);
         }
+
+        public void CancelSwap(string incomingKey) => queuedSwaps.RemoveAll(swap => swap.Incoming.Key == incomingKey);
 
         public void ReturnPlayer(string key)
         {
@@ -456,6 +470,7 @@ namespace Zetori.AutoRef.Rules
 
         private void BeginHalf(FieldSnapshot field)
         {
+            ApplyQueuedSwaps();
             excused.RemoveWhere(field.Present.ContainsKey);
             var missing = Missing(field);
             if (missing.Count > 0)
@@ -989,6 +1004,30 @@ namespace Zetori.AutoRef.Rules
         }
 
         private bool IsChasing => Phase == MatchPhase.HeadStart || Phase == MatchPhase.Live;
+
+        private bool IsQueued(string key) => queuedSwaps.Exists(swap => swap.Incoming.Key == key || swap.Outgoing.Key == key);
+
+        private void DropDepartedSubs(FieldSnapshot field)
+        {
+            foreach (var swap in queuedSwaps.Where(swap => !field.Present.ContainsKey(swap.Incoming.Key)).ToList())
+            {
+                queuedSwaps.Remove(swap);
+                output.Say(RefLines.SubOff(swap.Incoming.Name, swap.Outgoing.Name));
+            }
+        }
+
+        private void ApplyQueuedSwaps()
+        {
+            foreach (var swap in queuedSwaps)
+            {
+                if (IsHeld(swap.Outgoing.Key))
+                    output.Say(RefLines.SubOff(swap.Incoming.Name, swap.Outgoing.Name));
+                else
+                    ApplySwap(swap.Incoming, swap.Outgoing.Key);
+            }
+
+            queuedSwaps.Clear();
+        }
 
         private void ApplySwap(Contestant incoming, string outgoingKey)
         {
