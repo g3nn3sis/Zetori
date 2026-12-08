@@ -70,7 +70,7 @@ namespace Zetori.UI
             PanelId.ClosestLava => "How far the spectated player is from the nearest tagger.",
             PanelId.MiniMap => "Top-down map in a corner of the screen.",
             PanelId.CheatAlerts => "Warns you when a player shows signs of cheating.",
-            PanelId.TagManager => "Run the tag game yourself in a private room you are master of.",
+            PanelId.TagManager => "Run the tag game yourself in any infection room you are master of.",
             PanelId.AutoRef => "Referee a scrim by voice: teams, positions, timing and score.",
             PanelId.AutoRefMatch => "The live AutoRef match: status, controls, corrections and warnings.",
             PanelId.AutoRefTeams => "How AutoRef picks teams: by colour, by conditions or by hand, with team names.",

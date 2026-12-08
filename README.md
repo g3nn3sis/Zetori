@@ -21,7 +21,7 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **Replays:** record players, cosmetics, voices and world state; scrub, change speed, jump to highlights and create camera paths. Save recent moments as clips.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
-- **Room tools:** saved rooms, player details, mute/report controls, voice volume, session stats, and tag management for private rooms you host.
+- **Room tools:** saved rooms, player details, mute/report controls, voice volume, session stats, and tag management for any infection room you host.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
 
 Optional cheat alerts flag unusual behaviour; signals are hints, not proof of cheating.
@@ -56,7 +56,7 @@ Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and came
 
 - **No panels:** check `BepInEx\LogOutput.log` for `Zetori` and confirm the DLL is under `BepInEx\plugins\`.
 - **Camera does not move:** check the log for `The game's shoulder camera was not found`; a game update may require a newer release.
-- **No Discord presence:** start Discord before the game and enable Rich Presence in General.
+- **No Discord presence:** keep Discord running and turn on Discord Presence in General; presence appears within about 30 seconds.
 - **Other problems:** [open an issue](https://github.com/g3nn3sis/Zetori/issues/new/choose) with `LogOutput.log`.
 
 ## Build from source
