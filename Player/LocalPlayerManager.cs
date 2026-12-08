@@ -16,7 +16,6 @@ namespace Zetori.Player
         private const int UncappedFrameRate = -1;
         private const string PublicJoinTriggerName = "JoinPublicRoom - Forest, Tree Exit";
 
-
         private int gameVSyncCount;
         private int gameFrameRate;
         private bool afkKickPending = true;
@@ -26,7 +25,6 @@ namespace Zetori.Player
         internal static float Blue { get => CasterConfig.PlayerBlue.Value; set => CasterConfig.PlayerBlue.Value = value; }
         internal static bool microphoneStatus { get => CasterConfig.Microphone.Value; set => CasterConfig.Microphone.Value = value; }
         internal static bool ForceOpenMic { get; set; }
-
 
         internal void Start()
         {
