@@ -1,0 +1,46 @@
+name: Zetori bug report
+description: Report a problem with the Zetori casting mod.
+body:
+  - type: input
+    id: zetori-version
+    attributes:
+      label: Zetori version
+      description: Check the version in your Zetori DLL filename or on the release you downloaded.
+      placeholder: "Example: 2.0.7"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: play-mode
+    attributes:
+      label: Where did it happen?
+      options:
+        - Desktop mode
+        - PCVR
+        - Both
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: bug-details
+    attributes:
+      label: What went wrong?
+      description: Tell us what you did just before the bug, what you expected, and what happened instead. If it only happened once, that's fine.
+      placeholder: |
+        What I did:
+        What I expected:
+        What happened:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines (optional)
+      description: >-
+        If there's a Zetori error in BepInEx/LogOutput.log, paste just the
+        lines around it, not the whole file. This issue is public.
+        Remove usernames, player or room IDs, personal file paths, and
+        any tokens or keys before posting.
+      render: text
