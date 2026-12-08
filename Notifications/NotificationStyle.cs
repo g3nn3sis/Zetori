@@ -16,8 +16,6 @@ namespace Zetori.Notifications
         private const float PixelsPerUnit = 2400f;
         private const float BackgroundOpacity = 0.85f;
 
-        private static readonly Vector4 SliceBorders = new Vector4(SliceBorder, SliceBorder, SliceBorder, SliceBorder);
-
         private static Sprite? roundedSprite;
         private static Sprite? squareSprite;
 
@@ -61,14 +59,6 @@ namespace Zetori.Notifications
             }
         }
 
-        private static Sprite CreateSprite(int cornerRadius)
-        {
-            Texture2D texture = UI.Textures.CreateTexture(TextureSize, TextureSize, Color.white, Color.white, 0, cornerRadius);
-            texture.hideFlags = HideFlags.HideAndDontSave;
-            var rect = new Rect(0f, 0f, TextureSize, TextureSize);
-            Sprite sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit, 0, SpriteMeshType.FullRect, SliceBorders);
-            sprite.hideFlags = HideFlags.HideAndDontSave;
-            return sprite;
-        }
+        private static Sprite CreateSprite(int cornerRadius) => RoundedSprite.Create(TextureSize, cornerRadius, SliceBorder, PixelsPerUnit);
     }
 }
