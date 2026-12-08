@@ -199,6 +199,20 @@ essential controls, troubleshooting and the build entry point. Put detailed sett
 in in-game help or linked documentation. Avoid exhaustive panel lists, implementation details,
 repeated explanations and release-by-release additions.
 
+## Working with agents
+
+The main session (Opus) designs, writes briefs and reviews; it does not do bulk coding itself.
+
+- **Implementation** goes to the `implementer` agent (Sonnet) with a complete brief: the files and
+  types to touch, the exact behaviour, what must not change, and what done looks like. Independent
+  changes that touch different files can go to several implementers at once.
+- **Builds** go to the `build-checker` agent (Haiku), which returns only errors and warnings.
+- **Broad searches** go to an `Explore` agent, which returns only its conclusion.
+- **Review** stays in the main session: read the diff (`git diff`) against the brief before
+  committing, since the game cannot be launched to check it.
+- Small edits (a rename, a one-line fix) are done directly; briefing an agent costs more than the
+  edit.
+
 ## Also see
 
 - [AGENTS.md](AGENTS.md) — entry point / map of these docs
