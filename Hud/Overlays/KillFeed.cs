@@ -24,17 +24,20 @@ namespace Zetori.Hud.Overlays
         private const float FadeOut = 0.6f;
         private const float RowSpacing = 6f;
         private const float Inset = 12f;
+        private const int TagFrameSearch = 4;
 
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
 
         private readonly struct Entry
         {
             internal readonly string Name;
+            internal readonly RigSkin? Skin;
             internal readonly float Born;
 
-            internal Entry(string name, float born)
+            internal Entry(string name, RigSkin? skin, float born)
             {
                 Name = name;
+                Skin = skin;
                 Born = born;
             }
         }
@@ -116,8 +119,21 @@ namespace Zetori.Hud.Overlays
                 float age = replay.Cursor - replayEvent.Time;
                 if (age >= Lifetime) break;
                 if (replayEvent.Kind != ReplayEventKind.Tagged) continue;
-                entries.Add(new Entry(recording.Actor(replayEvent.ActorId)?.Name ?? "Player", now - age));
+                ReplayActor? actor = recording.Actor(replayEvent.ActorId);
+                entries.Add(new Entry(actor?.Name ?? "Player", actor != null ? TaggedSkin(actor, replayEvent.Time) : null, now - age));
             }
+        }
+
+        private static RigSkin? TaggedSkin(ReplayActor actor, float time)
+        {
+            if (!actor.TryFindSpan(time, ReplayRecording.SampleInterval, out int index, out _)) return null;
+            int last = Mathf.Min(actor.Frames.Count - 1, index + TagFrameSearch);
+            for (int i = index; i <= last; i++)
+            {
+                ActorFrame frame = actor.Frames[i];
+                if (frame.Tag != ReplayTagState.None) return RigSkin.Of(NetworkedPlayerManager.LocalRig?.materialsToChangeTo, frame.Material, actor.Color);
+            }
+            return null;
         }
 
         private void Detect()
@@ -129,7 +145,7 @@ namespace Zetori.Hud.Overlays
                 bool tagged = RigTagState.IsTagged(rig);
                 if (taggedState.TryGetValue(rig, out bool was))
                 {
-                    if (tagged && !was) Push(rig.Creator?.NickName ?? "Player");
+                    if (tagged && !was) Push(rig.Creator?.NickName ?? "Player", RigSkin.Of(rig));
                 }
                 taggedState[rig] = tagged;
             }
@@ -146,9 +162,9 @@ namespace Zetori.Hud.Overlays
             foreach (VRRig rig in stale) taggedState.Remove(rig);
         }
 
-        private void Push(string name)
+        private void Push(string name, RigSkin skin)
         {
-            entries.Insert(0, new Entry(name, Time.unscaledTime));
+            entries.Insert(0, new Entry(name, skin, Time.unscaledTime));
             if (entries.Count > MaxEntries) entries.RemoveRange(MaxEntries, entries.Count - MaxEntries);
         }
 
@@ -174,6 +190,7 @@ namespace Zetori.Hud.Overlays
                 Align(row.Root, corner);
                 SetAnchoredPosition(row.Root, new Vector2(0f, direction * i * (row.Height + RowSpacing)));
                 row.Show(entry.Name);
+                row.Paint(entry.Skin);
 
                 float age = now - entry.Born;
                 float fadeIn = Mathf.Clamp01(age / FadeIn);

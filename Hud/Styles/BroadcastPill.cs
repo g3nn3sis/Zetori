@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Player;
 using TMPro;
 using UnityEngine;
 
@@ -22,6 +23,7 @@ namespace Zetori.Hud.Styles
         private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
 
         private readonly TextMeshProUGUI value;
+        private Slant? slash;
 
         internal BroadcastPill(PillKind kind, Transform parent, HudFlow flow) : base(HudBuild.Child(parent, "Pill"))
         {
@@ -40,6 +42,14 @@ namespace Zetori.Hud.Styles
 
         internal override float Height => PillHeight;
 
+        internal override void Paint(RigSkin? skin)
+        {
+            if (slash == null) return;
+            slash.Texture = skin?.Texture;
+            Color tint = skin?.Tint ?? HudColors.Tagged;
+            if (slash.color != tint) slash.color = tint;
+        }
+
         protected override void Write(string text) => value.text = text;
 
         private void AddBand(HudFlow flow)
@@ -55,7 +65,8 @@ namespace Zetori.Hud.Styles
         private void AddSlash(PillKind kind)
         {
             RectTransform rect = HudBuild.Child(Root, "Slash");
-            rect.gameObject.AddComponent<Slant>().color = kind == PillKind.CheatAlert ? HudColors.CheatAmber : HudColors.Tagged;
+            slash = rect.gameObject.AddComponent<Slant>();
+            slash.color = kind == PillKind.CheatAlert ? HudColors.CheatAmber : HudColors.Tagged;
             HudBuild.Size(rect.gameObject, SlashWidth, SlashHeight, SlashWidth, SlashHeight);
         }
 

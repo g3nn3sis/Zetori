@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Player;
 using UnityEngine;
 
 namespace Zetori.Hud.Styles
@@ -36,6 +37,10 @@ namespace Zetori.Hud.Styles
         internal void SetActive(bool active)
         {
             if (Root.gameObject.activeSelf != active) Root.gameObject.SetActive(active);
+        }
+
+        internal virtual void Paint(RigSkin? skin)
+        {
         }
 
         protected abstract void Write(string value);
