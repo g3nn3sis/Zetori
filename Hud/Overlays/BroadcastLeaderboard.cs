@@ -55,6 +55,8 @@ namespace Zetori.Hud.Overlays
 
         internal override RectTransform Root => root;
 
+        internal override int RowCount => rows.Count;
+
         internal override void Set(int index, in LeaderboardRow row)
         {
             Row target = RowAt(index);

@@ -18,25 +18,31 @@ namespace Zetori.Hud
 
         private static readonly List<HudOverlay> live = new List<HudOverlay>();
 
-        private GameObject? instance;
+        private RectTransform? instance;
         private int appliedFont = -1;
         private bool failed;
+        private HudStyle builtStyle;
+        private HudFlow builtFlow;
 
         protected abstract bool Active { get; }
 
-        protected abstract GameObject? Prefab { get; }
-
         protected abstract bool ShownWhileEditing { get; }
+
+        protected abstract int SortingOrder { get; }
+
+        protected abstract ConfigEntry<HudStyle> Style { get; }
+
+        protected virtual HudFlow Flow => HudFlow.Centered;
 
         internal static IReadOnlyList<HudOverlay> Live => live;
 
         internal HudPlacement? Placement { get; private protected set; }
 
-        internal bool Shown => instance != null && instance.activeSelf;
+        internal bool Shown => instance != null && instance.gameObject.activeSelf;
 
         private string OverlayName => GetType().Name;
 
-        protected abstract bool Bind(GameObject canvas);
+        protected abstract bool Build(RectTransform canvas, HudStyle style, HudFlow flow);
 
         protected abstract void Arrange();
 
@@ -52,16 +58,23 @@ namespace Zetori.Hud
 
         internal void LateUpdate()
         {
+            HudStyle style = Style.Value;
+            HudFlow flow = Flow;
+            if (style != builtStyle || flow != builtFlow)
+            {
+                Teardown();
+                failed = false;
+            }
             if (failed) return;
             bool active = Active;
             if (!active) Idle();
             if (!active && !(HudEditor.Editing && ShownWhileEditing))
             {
-                if (instance != null && instance.activeSelf) instance.SetActive(false);
+                if (instance != null && instance.gameObject.activeSelf) instance.gameObject.SetActive(false);
                 return;
             }
-            if (instance == null && !Build()) return;
-            if (!instance!.activeSelf) instance.SetActive(true);
+            if (instance == null && !Construct(style, flow)) return;
+            if (!instance!.gameObject.activeSelf) instance.gameObject.SetActive(true);
             try
             {
                 Arrange();
@@ -70,26 +83,36 @@ namespace Zetori.Hud
             catch (Exception e) { Log.ExceptionOnce($"hud-{OverlayName}", e, $"Updating the {OverlayName} overlay failed"); }
         }
 
-        private bool Build()
+        private bool Construct(HudStyle style, HudFlow flow)
         {
-            GameObject? prefab = HudAssets.Ready ? Prefab : null;
-            if (prefab == null)
+            builtStyle = style;
+            builtFlow = flow;
+            RectTransform canvas = HudCanvas.Create($"_{PluginInfo.Name} {OverlayName}", SortingOrder);
+            bool built;
+            try { built = Build(canvas, style, flow); }
+            catch (Exception e)
             {
-                failed = true;
-                return false;
+                Log.Exception(e, $"Building the {OverlayName} overlay threw");
+                built = false;
             }
-            GameObject canvas = Instantiate(prefab);
-            canvas.name = $"_{PluginInfo.Name} {OverlayName}";
-            DontDestroyOnLoad(canvas);
-            if (!Bind(canvas))
+            if (!built)
             {
-                Log.Error($"The {OverlayName} prefab layout is not as expected.");
+                Log.Error($"Building the {OverlayName} overlay failed.");
                 failed = true;
-                Destroy(canvas);
+                Placement = null;
+                Destroy(canvas.gameObject);
                 return false;
             }
             instance = canvas;
             return true;
+        }
+
+        private void Teardown()
+        {
+            if (instance != null) Destroy(instance.gameObject);
+            instance = null;
+            Placement = null;
+            appliedFont = -1;
         }
 
         protected static void Place(RectTransform target, Vector2 origin, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
@@ -130,7 +153,7 @@ namespace Zetori.Hud
             int font = CasterConfig.HudFont.Value;
             if (font == appliedFont) return;
             appliedFont = font;
-            HudAssets.ApplyFont(instance!);
+            HudFonts.ApplyFont(instance!.gameObject);
         }
 
         protected void InvalidateFont() => appliedFont = -1;
@@ -138,7 +161,7 @@ namespace Zetori.Hud
         protected override void OnDestroy()
         {
             live.Remove(this);
-            if (instance != null) Destroy(instance);
+            if (instance != null) Destroy(instance.gameObject);
             instance = null;
             base.OnDestroy();
         }

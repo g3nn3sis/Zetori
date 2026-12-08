@@ -12,6 +12,8 @@ namespace Zetori.Hud.Overlays
     {
         internal abstract RectTransform Root { get; }
 
+        internal abstract int RowCount { get; }
+
         internal static LeaderboardView Create(HudStyle style, RectTransform canvas, HudFlow flow) => style == HudStyle.Classic
             ? new ClassicLeaderboard(canvas)
             : new BroadcastLeaderboard(canvas, flow);

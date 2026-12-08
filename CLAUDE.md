@@ -59,7 +59,8 @@ History/               Players met, saved rooms, session stats
 Cheats/                Cheat alerts: on-screen feed, headset toast
 Cheats/Signals/        Cheat and mod signal detection and the patches that feed them
 Notifications/         Headset notification style: placement, background, font and colours
-Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, slots, positions, HUD asset bundle, headset-only text
+Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, slots, positions, styles, colours, build helpers, headset-only text
+Hud/Styles/            Classic and Broadcast building blocks: pills, rounded box, fade band, slash
 Hud/Editing/           HUD layout editor: drag, scroll and reset overlays with the mouse
 Hud/Overlays/          Leaderboard, Scoreboard, Closest Lava, Kill Feed, MiniMap
 NameTags/              Nametags
@@ -89,7 +90,7 @@ UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), t
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
 Tests/                 Zetori.Tests: xunit project for the pure-logic code (AutoRef/Rules); run with `dotnet test Tests/Zetori.Tests -c Release`
-Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts, models and HUD asset bundle are hosted on R2
+Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts and models are hosted on R2
 Tools/                 DiscordRPC/ project: the vendored client plus PresenceClient, built as the downloaded DiscordRPC.dll
 ```
 
@@ -177,9 +178,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - A panel icon is an SVG on a 24-unit viewBox in `Resources/Icons/Panels/`, named after its `IconGlyph` member in lower case.
   `SvgReader` reads `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon` and `g` with `fill`, `stroke` and `stroke-width`;
   strokes always get round caps and joins. Desktop panels rasterize it to a texture, the in-game panel tessellates it into a mesh.
-- A canvas HUD overlay subclasses `HudOverlay` in `Hud/` (`Active`, `ShownWhileEditing`, `Prefab`, `Bind`, `Arrange`,
-  `Refresh`); the base owns building, showing, hiding, font and teardown. `Arrange` only places it, so the HUD editor
-  can show it with nothing to display; `Bind` sets `Placement` to make it editable. The overlay itself goes in `Hud/Overlays/`.
+- A canvas HUD overlay subclasses `HudOverlay` in `Hud/` (`Active`, `ShownWhileEditing`, `SortingOrder`, `Style`, `Build`,
+  `Arrange`, `Refresh`); the base owns the canvas, showing, hiding, font and teardown, and rebuilds the overlay when its
+  `Style` or `Flow` changes. The HUD is built in code, with no asset bundle: `Build` creates the Classic or Broadcast view
+  and sets `Placement` to make it editable. `Arrange` only places it, so the HUD editor can show it with nothing to display.
+  The overlay itself goes in `Hud/Overlays/`.
 - Features are auto-discovered by reflection — a new `ObjectComponent` subclass runs with no
   registration, so an incomplete one still loads. Guard with `enabled`.
 - The order the components are created in, and so the order their `Awake` runs, is pinned in

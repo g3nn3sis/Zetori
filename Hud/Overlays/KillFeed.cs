@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Hud.Styles;
 using Zetori.Player;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Photon.Pun;
-using TMPro;
 using UnityEngine;
 
 namespace Zetori.Hud.Overlays
@@ -22,11 +23,9 @@ namespace Zetori.Hud.Overlays
         private const float FadeIn = 0.18f;
         private const float FadeOut = 0.6f;
         private const float RowSpacing = 6f;
-        private const float FallbackRowHeight = 48f;
         private const float Inset = 12f;
 
-        private static readonly Color TaggedColor = new Color(1f, 0.33f, 0.05f, 1f);
-        private static readonly string TaggedHex = ColorUtility.ToHtmlStringRGB(TaggedColor);
+        private static readonly Vector2 TopRight = new Vector2(1f, 1f);
 
         private readonly struct Entry
         {
@@ -40,22 +39,13 @@ namespace Zetori.Hud.Overlays
             }
         }
 
-        private sealed class Row
-        {
-            internal GameObject Go = null!;
-            internal RectTransform Rt = null!;
-            internal TMP_Text Value = null!;
-            internal CanvasGroup Group = null!;
-            internal string? Name;
-        }
-
         private readonly List<Entry> entries = new List<Entry>();
-        private readonly List<Row> rows = new List<Row>();
+        private readonly List<Pill> rows = new List<Pill>();
         private readonly Dictionary<VRRig, bool> taggedState = new Dictionary<VRRig, bool>();
 
-        private RectTransform? template;
         private RectTransform? feed;
-        private float rowHeight = FallbackRowHeight;
+        private HudStyle rowStyle;
+        private HudFlow rowFlow;
         private bool showingReplay;
 
         protected override bool Active => enabled && (PhotonNetwork.InRoom || ReplaySession.IsReplaying);
@@ -65,21 +55,21 @@ namespace Zetori.Hud.Overlays
         protected override void Arrange() =>
             Place(feed!, HudLayout.PositionOf(HudSlot.KillFeed), Inset, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
 
-        protected override GameObject? Prefab => HudAssets.ClosestLavaPrefab;
+        protected override int SortingOrder => 5001;
 
-        protected override bool Bind(GameObject canvas)
+        protected override ConfigEntry<HudStyle> Style => CasterConfig.KillFeedStyle;
+
+        protected override HudFlow Flow => HudFlow.For(HudLayout.PositionOf(HudSlot.KillFeed));
+
+        protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)
         {
-            template = canvas.transform.Find("ClosestLava") as RectTransform;
-            TMP_Text? probe = template != null ? template.Find("Value")?.GetComponent<TMP_Text>() : null;
-            if (template == null || probe == null) return false;
-
-            rowHeight = template.rect.height > 1f ? template.rect.height : FallbackRowHeight;
-            template.gameObject.SetActive(false);
-
-            var feedGo = new GameObject("Feed", typeof(RectTransform));
-            feed = (RectTransform)feedGo.transform;
-            feed.SetParent(canvas.transform, false);
-            feed.anchorMin = feed.anchorMax = feed.pivot = new Vector2(1f, 1f);
+            rows.Clear();
+            rowStyle = style;
+            rowFlow = flow;
+            feed = HudBuild.Child(canvas, "Feed");
+            feed.anchorMin = TopRight;
+            feed.anchorMax = TopRight;
+            feed.pivot = TopRight;
             feed.sizeDelta = Vector2.zero;
             Placement = new HudPlacement("Kill Feed", feed, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY, EmptySize);
             return true;
@@ -173,16 +163,15 @@ namespace Zetori.Hud.Overlays
             ApplyFontIfChanged();
             Vector2 corner = AnchorOf(position);
             float direction = HudPositions.IsTop(position) ? -1f : 1f;
-            TextAlignmentOptions alignment = HudPositions.IsLeft(position) ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
 
             float now = Time.unscaledTime;
             for (int i = 0; i < entries.Count; i++)
             {
                 Entry entry = entries[i];
-                Row row = GetRow(i);
-                Align(row, corner, alignment);
-                SetAnchoredPosition(row.Rt, new Vector2(0f, direction * i * (rowHeight + RowSpacing)));
-                ShowName(row, entry.Name);
+                Pill row = GetRow(i);
+                Align(row.Root, corner);
+                SetAnchoredPosition(row.Root, new Vector2(0f, direction * i * (row.Height + RowSpacing)));
+                row.Show(entry.Name);
 
                 float age = now - entry.Born;
                 float fadeIn = Mathf.Clamp01(age / FadeIn);
@@ -190,54 +179,29 @@ namespace Zetori.Hud.Overlays
                 float alpha = Mathf.Min(fadeIn, fadeOut);
                 if (row.Group.alpha != alpha) row.Group.alpha = alpha;
             }
-            for (int i = entries.Count; i < rows.Count; i++)
-                if (rows[i].Go.activeSelf) rows[i].Go.SetActive(false);
+            for (int i = entries.Count; i < rows.Count; i++) rows[i].SetActive(false);
         }
 
-        private static void ShowName(Row row, string name)
+        private static void Align(RectTransform row, Vector2 corner)
         {
-            if (row.Name == name) return;
-            row.Name = name;
-            row.Value.text = $"<color=#{TaggedHex}>{name}</color>  TAGGED";
+            if (row.pivot == corner) return;
+            row.anchorMin = corner;
+            row.anchorMax = corner;
+            row.pivot = corner;
         }
 
-        private static void Align(Row row, Vector2 corner, TextAlignmentOptions alignment)
-        {
-            if (row.Rt.pivot != corner)
-            {
-                row.Rt.anchorMin = corner;
-                row.Rt.anchorMax = corner;
-                row.Rt.pivot = corner;
-            }
-            if (row.Value.alignment != alignment) row.Value.alignment = alignment;
-        }
-
-        private Row GetRow(int index)
+        private Pill GetRow(int index)
         {
             while (rows.Count <= index)
             {
-                GameObject go = Instantiate(template!.gameObject, feed);
-                go.name = $"Entry{rows.Count}";
-                var rt = (RectTransform)go.transform;
-                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
-                TMP_Text value = go.transform.Find("Value").GetComponent<TMP_Text>();
-                value.alignment = TextAlignmentOptions.MidlineRight;
-                value.textWrappingMode = TextWrappingModes.NoWrap;
-                value.overflowMode = TextOverflowModes.Overflow;
-                value.color = Color.white;
-                var row = new Row
-                {
-                    Go = go,
-                    Rt = rt,
-                    Value = value,
-                    Group = go.GetComponent<CanvasGroup>() ?? go.AddComponent<CanvasGroup>(),
-                };
-                rows.Add(row);
+                Pill pill = Pill.Create(rowStyle, PillKind.KillFeed, feed!, rowFlow);
+                pill.Root.name = $"Entry{rows.Count}";
+                rows.Add(pill);
                 InvalidateFont();
             }
-            Row r = rows[index];
-            if (!r.Go.activeSelf) r.Go.SetActive(true);
-            return r;
+            Pill row = rows[index];
+            row.SetActive(true);
+            return row;
         }
     }
 }

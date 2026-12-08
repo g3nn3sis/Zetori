@@ -107,7 +107,6 @@
 		<RemoteAsset Include="Resources\Models\vr_camera.zmdl" LogicalName="Zetori.Models.vr_camera.zmdl" />
 		<RemoteAsset Include="Resources\Models\vr_camera.png" LogicalName="Zetori.Models.vr_camera.png" />
 		<RemoteAsset Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
-		<RemoteAsset Include="Resources\Bundles\zetori.bundle" LogicalName="Zetori.Bundles.zetori.bundle" />
 	</ItemGroup>
 
 </Project>

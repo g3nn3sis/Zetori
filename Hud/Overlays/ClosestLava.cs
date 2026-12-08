@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.Hud.Styles;
 using Zetori.Player;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Photon.Pun;
-using TMPro;
 using UnityEngine;
 
 namespace Zetori.Hud.Overlays
@@ -19,9 +20,10 @@ namespace Zetori.Hud.Overlays
         private const decimal NoDistance = -1m;
         private const float LargestRoundedDistance = 1e9f;
 
-        private RectTransform? root;
-        private TMP_Text? value;
-        private Vector2 basePos;
+        private static readonly Vector2 BottomCenter = new Vector2(0.5f, 0f);
+        private static readonly Vector2 Origin = new Vector2(0f, EdgeInset);
+
+        private Pill? pill;
         private decimal? shownTenths;
 
         protected override bool ShownWhileEditing => enabled;
@@ -30,19 +32,24 @@ namespace Zetori.Hud.Overlays
             ? replay.Spectated != null
             : PhotonNetwork.InRoom && NetworkedPlayerManager.selectedPlayer != null);
 
-        protected override GameObject? Prefab => HudAssets.ClosestLavaPrefab;
+        protected override int SortingOrder => 5001;
 
-        protected override bool Bind(GameObject canvas)
+        protected override ConfigEntry<HudStyle> Style => CasterConfig.ClosestLavaStyle;
+
+        protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)
         {
-            root = canvas.transform.Find("ClosestLava") as RectTransform;
-            value = root != null ? root.Find("Value")?.GetComponent<TMP_Text>() : null;
-            if (root == null || value == null) return false;
-            basePos = root.anchoredPosition;
+            pill = Pill.Create(style, PillKind.ClosestLava, canvas, flow);
+            RectTransform root = pill.Root;
+            root.anchorMin = BottomCenter;
+            root.anchorMax = BottomCenter;
+            root.pivot = BottomCenter;
+            root.anchoredPosition = Origin;
+            shownTenths = null;
             Placement = new HudPlacement("Closest Lava", root, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY, EmptySize);
             return true;
         }
 
-        protected override void Arrange() => Place(root!, basePos, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
+        protected override void Arrange() => Place(pill!.Root, Origin, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
 
         protected override void Refresh()
         {
@@ -57,8 +64,7 @@ namespace Zetori.Hud.Overlays
             decimal? tenths = Tenths(distance);
             if (tenths != null && tenths == shownTenths) return;
             shownTenths = tenths;
-            string text = float.IsPositiveInfinity(distance) ? "--" : $"{distance:0.0}m";
-            value!.text = $"CLOSEST LAVA  <color=#FFFFFF>{text}</color>";
+            pill!.Show(float.IsPositiveInfinity(distance) ? "--" : $"{distance:0.0}m");
         }
 
         private static decimal? Tenths(float distance)

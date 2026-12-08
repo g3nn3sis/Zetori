@@ -4,7 +4,6 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
-using TMPro;
 using UnityEngine;
 
 namespace Zetori.Hud.Overlays
@@ -16,7 +15,6 @@ namespace Zetori.Hud.Overlays
         private const float StartSeconds = -10f;
         private const float StopSeconds = 180f;
         private const int MaxScore = 999;
-        private static readonly Color PreRollColor = new Color(1f, 0.55f, 0.15f, 1f);
 
         internal enum Team { A, B }
 
@@ -68,17 +66,17 @@ namespace Zetori.Hud.Overlays
             SetNames((string)CasterConfig.ScoreboardTeamAName.DefaultValue, (string)CasterConfig.ScoreboardTeamBName.DefaultValue);
         }
 
-        private RectTransform? root;
-        private TMP_Text? teamAName, teamAScore, teamBName, teamBScore, timerText;
-        private string aName = "", bName = "";
-        private int aScore = -1, bScore = -1;
-        private int? shownSecond;
+        private ScoreboardView? view;
 
         protected override bool Active => enabled;
 
         protected override bool ShownWhileEditing => enabled;
 
-        protected override GameObject? Prefab => HudAssets.ScoreboardPrefab;
+        protected override int SortingOrder => 5002;
+
+        protected override ConfigEntry<HudStyle> Style => CasterConfig.ScoreboardStyle;
+
+        protected override HudFlow Flow => HudFlow.For(HudLayout.PositionOf(HudSlot.Scoreboard));
 
         internal void Update()
         {
@@ -100,47 +98,25 @@ namespace Zetori.Hud.Overlays
             if (CasterConfig.KeyPressed(CasterConfig.ScoreboardTeamBDownKey)) AddScore(Team.B, -1);
         }
 
-        protected override bool Bind(GameObject canvas)
+        protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)
         {
-            root = canvas.transform.Find("Scoreboard") as RectTransform;
-            teamAName = FindText(canvas, "TeamAName");
-            teamAScore = FindText(canvas, "TeamAScore");
-            teamBName = FindText(canvas, "TeamBName");
-            teamBScore = FindText(canvas, "TeamBScore");
-            timerText = FindText(canvas, "TimerText");
-            if (root == null || teamAName == null || teamAScore == null || teamBName == null || teamBScore == null || timerText == null) return false;
-            Placement = new HudPlacement("Scoreboard", root, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY, EmptySize);
+            view = ScoreboardView.Create(style, canvas, flow);
+            Placement = new HudPlacement("Scoreboard", view.Root, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY, EmptySize);
             return true;
         }
 
-        private static TMP_Text? FindText(GameObject canvas, string name)
-        {
-            foreach (TMP_Text text in canvas.GetComponentsInChildren<TMP_Text>(true))
-                if (text.name == name) return text;
-            return null;
-        }
-
         protected override void Arrange() =>
-            Place(root!, HudLayout.PositionOf(HudSlot.Scoreboard), EdgeInset, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
+            Place(view!.Root, HudLayout.PositionOf(HudSlot.Scoreboard), EdgeInset, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
 
         protected override void Refresh()
         {
             ApplyFontIfChanged();
-
-            string a = CasterConfig.ScoreboardTeamAName.Value;
-            if (a != aName) { aName = a; teamAName!.text = a; }
-            string b = CasterConfig.ScoreboardTeamBName.Value;
-            if (b != bName) { bName = b; teamBName!.text = b; }
-
-            int sa = CasterConfig.ScoreboardTeamAScore.Value;
-            if (sa != aScore) { aScore = sa; teamAScore!.text = sa.ToString(); }
-            int sb = CasterConfig.ScoreboardTeamBScore.Value;
-            if (sb != bScore) { bScore = sb; teamBScore!.text = sb.ToString(); }
-
-            int second = WholeSeconds(display);
-            if (second != shownSecond) { shownSecond = second; timerText!.text = FormatTime(display); }
-            Color tcol = display < 0f ? PreRollColor : Color.white;
-            if (timerText!.color != tcol) timerText.color = tcol;
+            view!.Show(new ScoreboardState(
+                CasterConfig.ScoreboardTeamAName.Value,
+                CasterConfig.ScoreboardTeamBName.Value,
+                CasterConfig.ScoreboardTeamAScore.Value,
+                CasterConfig.ScoreboardTeamBScore.Value,
+                display));
         }
 
         internal static int WholeSeconds(float seconds) => seconds < 0f ? -Mathf.CeilToInt(-seconds) : Mathf.FloorToInt(seconds);

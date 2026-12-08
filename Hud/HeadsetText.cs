@@ -104,7 +104,7 @@ namespace Zetori.Hud
             }
         }
 
-        internal void ApplyFont() => ApplyFont(HudAssets.CurrentFont);
+        internal void ApplyFont() => ApplyFont(HudFonts.CurrentFont);
 
         internal void ApplyFont(TMP_FontAsset? font)
         {
