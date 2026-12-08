@@ -59,6 +59,8 @@ namespace Zetori.Hud.Overlays
 
         protected override ConfigEntry<HudStyle> Style => CasterConfig.KillFeedStyle;
 
+        protected override ConfigEntry<int> Font => CasterConfig.KillFeedFont;
+
         protected override HudFlow Flow => HudFlow.For(HudLayout.PositionOf(HudSlot.KillFeed));
 
         protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)

@@ -33,6 +33,8 @@ namespace Zetori.Cheats
 
         protected override ConfigEntry<HudStyle> Style => CasterConfig.CheatAlertsStyle;
 
+        protected override ConfigEntry<int> Font => CasterConfig.CheatAlertsFont;
+
         protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)
         {
             rows.Clear();

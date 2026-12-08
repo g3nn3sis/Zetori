@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using Zetori.Shared.Assets;
 using UnityEngine;
 
@@ -10,6 +11,18 @@ namespace Zetori.UI.Panels
     internal static class FontPicker
     {
         private const string Help = "Step through the fonts found in the game.";
+
+        internal static void Draw(IPanelSurface panel, ConfigEntry<int> entry)
+        {
+            panel.Label($"Font: {AssetManager.FontName(entry.Value)}");
+            panel.HorizontalArea(() =>
+            {
+                panel.Button("Previous Font", () => entry.Value = Shift(entry.Value, -1));
+                panel.Hint(entry);
+                panel.Button("Next Font", () => entry.Value = Shift(entry.Value, 1));
+                panel.Hint(entry);
+            });
+        }
 
         internal static int Draw(IPanelSurface panel, int fontIndex)
         {

@@ -17,6 +17,7 @@ namespace Zetori.UI.Panels
             CasterConfig.CheatAlertsOnScreen.Value = panel.Toggle("On Screen", CasterConfig.CheatAlertsOnScreen.Value);
             panel.Hint(CasterConfig.CheatAlertsOnScreen);
             StylePicker.Draw(panel, CasterConfig.CheatAlertsStyle);
+            FontPicker.Draw(panel, CasterConfig.CheatAlertsFont);
             CasterConfig.CheatAlertsScale.Value = panel.Slider("Screen Scale", CasterConfig.CheatAlertsScale.Value, 0.5f, 2f, "F2", "x");
             panel.Hint(CasterConfig.CheatAlertsScale);
             CasterConfig.CheatAlertsOffsetX.Value = panel.Slider("Screen X", CasterConfig.CheatAlertsOffsetX.Value, -800f, 800f, "F0", "px");

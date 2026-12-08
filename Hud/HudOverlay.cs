@@ -32,6 +32,8 @@ namespace Zetori.Hud
 
         protected abstract ConfigEntry<HudStyle> Style { get; }
 
+        protected abstract ConfigEntry<int> Font { get; }
+
         protected virtual HudFlow Flow => HudFlow.Centered;
 
         internal static IReadOnlyList<HudOverlay> Live => live;
@@ -150,10 +152,10 @@ namespace Zetori.Hud
 
         protected void ApplyFontIfChanged()
         {
-            int font = CasterConfig.HudFont.Value;
+            int font = Font.Value;
             if (font == appliedFont) return;
             appliedFont = font;
-            HudFonts.ApplyFont(instance!.gameObject);
+            HudFonts.ApplyFont(instance!.gameObject, font);
         }
 
         protected void InvalidateFont() => appliedFont = -1;

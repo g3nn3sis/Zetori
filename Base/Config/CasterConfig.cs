@@ -114,6 +114,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> CheatAlerts = null!;
         internal static ConfigEntry<bool> CheatAlertsOnScreen = null!;
         internal static ConfigEntry<HudStyle> CheatAlertsStyle = null!;
+        internal static ConfigEntry<int> CheatAlertsFont = null!;
         internal static ConfigEntry<float> CheatAlertsScale = null!;
         internal static ConfigEntry<float> CheatAlertsOffsetX = null!;
         internal static ConfigEntry<float> CheatAlertsOffsetY = null!;
@@ -144,6 +145,7 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<bool> LeaderboardEnabled = null!;
         internal static ConfigEntry<HudStyle> LeaderboardStyle = null!;
+        internal static ConfigEntry<int> LeaderboardFont = null!;
         internal static ConfigEntry<float> LeaderboardScale = null!;
         internal static ConfigEntry<bool> LeaderboardPlatformIcons = null!;
         internal static ConfigEntry<bool> LeaderboardFps = null!;
@@ -153,12 +155,14 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<bool> ClosestLavaEnabled = null!;
         internal static ConfigEntry<HudStyle> ClosestLavaStyle = null!;
+        internal static ConfigEntry<int> ClosestLavaFont = null!;
         internal static ConfigEntry<float> ClosestLavaScale = null!;
         internal static ConfigEntry<float> ClosestLavaOffsetX = null!;
         internal static ConfigEntry<float> ClosestLavaOffsetY = null!;
 
         internal static ConfigEntry<bool> ScoreboardEnabled = null!;
         internal static ConfigEntry<HudStyle> ScoreboardStyle = null!;
+        internal static ConfigEntry<int> ScoreboardFont = null!;
         internal static ConfigEntry<float> ScoreboardScale = null!;
         internal static ConfigEntry<float> ScoreboardOffsetX = null!;
         internal static ConfigEntry<float> ScoreboardOffsetY = null!;
@@ -177,6 +181,7 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<bool> KillFeedEnabled = null!;
         internal static ConfigEntry<HudStyle> KillFeedStyle = null!;
+        internal static ConfigEntry<int> KillFeedFont = null!;
         internal static ConfigEntry<float> KillFeedScale = null!;
         internal static ConfigEntry<float> KillFeedOffsetX = null!;
         internal static ConfigEntry<float> KillFeedOffsetY = null!;
@@ -265,6 +270,7 @@ namespace Zetori.Base.Config
         internal static void Bind(ConfigFile config)
         {
             file = config;
+            HashSet<(string Section, string Key)> stored = StoredKeys(config);
             config.SaveOnConfigSet = false;
 
             ActiveCameraMode = config.Bind("Camera", "Mode", CameraMode.Spectator, "Default shows your own first person view, Spectator follows the selected player, Freecam flies the camera on its own (not in VR), Web watches the action from placed nodes, Camera uses the in-game VR camera tablet.");
@@ -355,6 +361,7 @@ namespace Zetori.Base.Config
             CheatAlerts = config.Bind("Cheat Alerts", "Enabled", false, "Show a short notice below the centre of the screen and of your headset view when another player raises a cheat or mod signal.");
             CheatAlertsOnScreen = config.Bind("Cheat Alerts", "On Screen", true, "Show the alerts on the game window.");
             CheatAlertsStyle = config.Bind("Cheat Alerts", "Style", HudStyle.Broadcast, "Look of the on-screen alerts: Classic rounded boxes or Broadcast fading bands with slanted accents.");
+            CheatAlertsFont = config.Bind("Cheat Alerts", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the on-screen alerts.", new AcceptableValueRange<int>(0, 255)));
             CheatAlertsScale = Range(config, "Cheat Alerts", "Scale", 1f, 0.5f, 2f, "Size multiplier of the on-screen alerts on top of automatic resolution scaling.");
             CheatAlertsOffsetX = Range(config, "Cheat Alerts", "Offset X", 0f, -800f, 800f, "Where the top of the on-screen alerts sits left (negative) or right (positive) of the screen centre, in 1080p pixels.");
             CheatAlertsOffsetY = Range(config, "Cheat Alerts", "Offset Y", -150f, -500f, 500f, "Where the top of the on-screen alerts sits below (negative) or above (positive) the screen centre, in 1080p pixels.");
@@ -382,10 +389,11 @@ namespace Zetori.Base.Config
             NotificationTextBlue = Range(config, "Notifications", "Text Blue", 1f, 0f, 1f, "Blue part of the notification text colour.");
             HideRoomCodes = config.Bind("Streamer", "Hide Room Codes", false, "Show Hidden instead of room codes in every panel, the in-game panel and its keyboard, so they never appear on stream or in a recording.");
 
-            HudFont = config.Bind("HUD", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, shared by the leaderboard and closest-lava overlays.", new AcceptableValueRange<int>(0, 255)));
+            HudFont = config.Bind("HUD", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the in-game panel, the VR camera and text in your headset view.", new AcceptableValueRange<int>(0, 255)));
 
             LeaderboardEnabled = config.Bind("Leaderboard", "Enabled", false, "Show the player leaderboard.");
             LeaderboardStyle = config.Bind("Leaderboard", "Style", HudStyle.Broadcast, "Look of the leaderboard: Classic rounded boxes or Broadcast fading bands with slanted accents.");
+            LeaderboardFont = config.Bind("Leaderboard", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the leaderboard.", new AcceptableValueRange<int>(0, 255)));
             LeaderboardScale = Range(config, "Leaderboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             LeaderboardPlatformIcons = config.Bind("Leaderboard", "Platform Icons", true, "Show each player's Steam or Meta icon.");
             LeaderboardFps = config.Bind("Leaderboard", "Show FPS", false, "Show each player's frame rate next to their name.");
@@ -395,12 +403,14 @@ namespace Zetori.Base.Config
 
             ClosestLavaEnabled = config.Bind("ClosestLava", "Enabled", false, "Show the bottom-center distance to the nearest tagged (lava) player from the spectated player.");
             ClosestLavaStyle = config.Bind("ClosestLava", "Style", HudStyle.Broadcast, "Look of the closest-lava readout: Classic rounded box or Broadcast fading band with a slanted accent.");
+            ClosestLavaFont = config.Bind("ClosestLava", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the closest-lava readout.", new AcceptableValueRange<int>(0, 255)));
             ClosestLavaScale = Range(config, "ClosestLava", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             ClosestLavaOffsetX = Range(config, "ClosestLava", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             ClosestLavaOffsetY = Range(config, "ClosestLava", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
 
             ScoreboardEnabled = config.Bind("Scoreboard", "Enabled", false, "Show the two-team scoreboard with a timer.");
             ScoreboardStyle = config.Bind("Scoreboard", "Style", HudStyle.Broadcast, "Look of the scoreboard: Classic rounded boxes or Broadcast fading band with slanted accents.");
+            ScoreboardFont = config.Bind("Scoreboard", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the scoreboard.", new AcceptableValueRange<int>(0, 255)));
             ScoreboardScale = Range(config, "Scoreboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             ScoreboardOffsetX = Range(config, "Scoreboard", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             ScoreboardOffsetY = Range(config, "Scoreboard", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
@@ -419,6 +429,7 @@ namespace Zetori.Base.Config
 
             KillFeedEnabled = config.Bind("KillFeed", "Enabled", false, "Show the feed of players as they get tagged.");
             KillFeedStyle = config.Bind("KillFeed", "Style", HudStyle.Broadcast, "Look of the kill feed: Classic rounded boxes or Broadcast fading bands with slanted accents.");
+            KillFeedFont = config.Bind("KillFeed", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the kill feed.", new AcceptableValueRange<int>(0, 255)));
             KillFeedScale = Range(config, "KillFeed", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             KillFeedOffsetX = Range(config, "KillFeed", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             KillFeedOffsetY = Range(config, "KillFeed", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
@@ -491,6 +502,7 @@ namespace Zetori.Base.Config
 
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 
+            SeedOverlayFonts(stored);
             BindPanelPositions(config);
             SettingsHistory.Track(config);
 
@@ -510,6 +522,15 @@ namespace Zetori.Base.Config
 
         private static ConfigEntry<float> Range(ConfigFile config, string section, string key, float value, float min, float max, string description = "") =>
             config.Bind(section, key, value, new ConfigDescription(description, new AcceptableValueRange<float>(min, max)));
+
+        private static HashSet<(string Section, string Key)> StoredKeys(ConfigFile config) =>
+            File.Exists(config.ConfigFilePath) ? ConfigFormat.StoredKeys(File.ReadAllText(config.ConfigFilePath)) : new HashSet<(string Section, string Key)>();
+
+        private static void SeedOverlayFonts(HashSet<(string Section, string Key)> stored)
+        {
+            foreach (ConfigEntry<int> font in new[] { CheatAlertsFont, LeaderboardFont, ClosestLavaFont, ScoreboardFont, KillFeedFont })
+                if (!stored.Contains((font.Definition.Section, font.Definition.Key))) font.Value = HudFont.Value;
+        }
 
         private static void BindPanelPositions(ConfigFile config)
         {

@@ -30,6 +30,8 @@ namespace Zetori.Hud.Overlays
 
         protected override ConfigEntry<HudStyle> Style => CasterConfig.LeaderboardStyle;
 
+        protected override ConfigEntry<int> Font => CasterConfig.LeaderboardFont;
+
         protected override HudFlow Flow => HudFlow.For(HudLayout.PositionOf(HudSlot.Leaderboard));
 
         protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)

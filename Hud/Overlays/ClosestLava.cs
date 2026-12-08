@@ -36,6 +36,8 @@ namespace Zetori.Hud.Overlays
 
         protected override ConfigEntry<HudStyle> Style => CasterConfig.ClosestLavaStyle;
 
+        protected override ConfigEntry<int> Font => CasterConfig.ClosestLavaFont;
+
         protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)
         {
             pill = Pill.Create(style, PillKind.ClosestLava, canvas, flow);

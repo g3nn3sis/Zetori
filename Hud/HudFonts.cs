@@ -11,19 +11,18 @@ namespace Zetori.Hud
 {
     internal static class HudFonts
     {
-        internal static TMP_FontAsset? CurrentFont
+        internal static TMP_FontAsset? CurrentFont => FontAt(CasterConfig.HudFont.Value);
+
+        internal static TMP_FontAsset? FontAt(int index)
         {
-            get
-            {
-                TMP_FontAsset[] fonts = AssetManager.discoveredFonts;
-                if (fonts.Length == 0) return null;
-                return fonts[Mathf.Clamp(CasterConfig.HudFont.Value, 0, fonts.Length - 1)];
-            }
+            TMP_FontAsset[] fonts = AssetManager.discoveredFonts;
+            if (fonts.Length == 0) return null;
+            return fonts[Mathf.Clamp(index, 0, fonts.Length - 1)];
         }
 
-        internal static void ApplyFont(GameObject root)
+        internal static void ApplyFont(GameObject root, int index)
         {
-            TMP_FontAsset? font = CurrentFont;
+            TMP_FontAsset? font = FontAt(index);
             if (font == null) return;
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
             {

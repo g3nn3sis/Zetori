@@ -76,6 +76,8 @@ namespace Zetori.Hud.Overlays
 
         protected override ConfigEntry<HudStyle> Style => CasterConfig.ScoreboardStyle;
 
+        protected override ConfigEntry<int> Font => CasterConfig.ScoreboardFont;
+
         protected override HudFlow Flow => HudFlow.For(HudLayout.PositionOf(HudSlot.Scoreboard));
 
         internal void Update()

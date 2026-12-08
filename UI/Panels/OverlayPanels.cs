@@ -51,7 +51,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.LeaderboardFps);
             PositionPicker.Draw(panel, HudSlot.Leaderboard);
             DrawPlacement(panel, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
-            DrawHudFont(panel);
+            FontPicker.Draw(panel, CasterConfig.LeaderboardFont);
         }
 
         internal static void DrawScoreboard(IPanelSurface panel)
@@ -71,7 +71,7 @@ namespace Zetori.UI.Panels
             });
             panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardResetKey.Value} reset");
             panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
-            DrawHudFont(panel);
+            FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
         }
 
         internal static void DrawClosestLava(IPanelSurface panel)
@@ -80,7 +80,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.ClosestLavaEnabled);
             StylePicker.Draw(panel, CasterConfig.ClosestLavaStyle);
             DrawPlacement(panel, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
-            DrawHudFont(panel);
+            FontPicker.Draw(panel, CasterConfig.ClosestLavaFont);
         }
 
         internal static void DrawKillFeed(IPanelSurface panel)
@@ -90,7 +90,7 @@ namespace Zetori.UI.Panels
             StylePicker.Draw(panel, CasterConfig.KillFeedStyle);
             PositionPicker.Draw(panel, HudSlot.KillFeed);
             DrawPlacement(panel, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
-            DrawHudFont(panel);
+            FontPicker.Draw(panel, CasterConfig.KillFeedFont);
         }
 
         private static void DrawTeam(IPanelSurface panel, Scoreboard.Team team, ConfigEntry<string> name, ConfigEntry<int> score)
@@ -113,7 +113,5 @@ namespace Zetori.UI.Panels
             panel.Hint(offsetY);
             HudEditButton.Draw(panel);
         }
-
-        private static void DrawHudFont(IPanelSurface panel) => CasterConfig.HudFont.Value = FontPicker.Draw(panel, CasterConfig.HudFont.Value);
     }
 }
