@@ -27,9 +27,9 @@ namespace Zetori.Hud.Overlays
 
         protected abstract TMP_Text TimerText { get; }
 
-        internal static ScoreboardView Create(HudStyle style, RectTransform canvas, HudFlow flow) => style == HudStyle.Classic
+        internal static ScoreboardView Create(HudStyle style, RectTransform canvas) => style == HudStyle.Classic
             ? new ClassicScoreboard(canvas)
-            : new BroadcastScoreboard(canvas, flow);
+            : new BroadcastScoreboard(canvas);
 
         internal void Show(in ScoreboardState state)
         {

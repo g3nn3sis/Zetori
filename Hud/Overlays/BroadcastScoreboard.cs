@@ -10,17 +10,16 @@ namespace Zetori.Hud.Overlays
 {
     internal sealed class BroadcastScoreboard : ScoreboardView
     {
-        private const float Height = 48f;
-        private const float Spacing = 12f;
-        private const float FadeLength = 120f;
-        private const float NameSize = 18f;
-        private const float ScoreSize = 40f;
-        private const float TimerSize = 34f;
-        private const float NameWidth = 120f;
-        private const float ScoreWidth = 60f;
-        private const float TimerWidth = 110f;
-        private const float SlashWidth = 12f;
-        private const float SlashHeight = 36f;
+        private const float Height = 44f;
+        private const float BlockSpacing = 4f;
+        private const int EdgePadding = 28;
+        private const int ChipGap = 14;
+        private const float NameSize = 20f;
+        private const float ScoreSize = 30f;
+        private const float TimerSize = 28f;
+        private const float NameWidth = 96f;
+        private const float ChipWidth = 64f;
+        private const float TimerWidth = 96f;
         private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
 
         private static readonly Vector2 TopCentre = new Vector2(0.5f, 1f);
@@ -32,24 +31,27 @@ namespace Zetori.Hud.Overlays
         private readonly TMP_Text teamBName;
         private readonly TMP_Text teamBScore;
 
-        internal BroadcastScoreboard(RectTransform canvas, HudFlow flow)
+        internal BroadcastScoreboard(RectTransform canvas)
         {
             root = HudBuild.Child(canvas, "Scoreboard");
             root.anchorMin = TopCentre;
             root.anchorMax = TopCentre;
             root.pivot = TopCentre;
-            HudBuild.Row(root.gameObject, new RectOffset(24, 24, 0, 0), Spacing, TextAnchor.MiddleCenter, false);
-            HudBuild.Size(root.gameObject, -1f, Height, -1f, Height);
+            HudBuild.Row(root.gameObject, new RectOffset(0, 0, 0, 0), BlockSpacing, TextAnchor.MiddleCenter, false);
             HudBuild.Fit(root.gameObject, true, true);
-            AddBand(flow);
 
-            teamAName = Text("TeamAName", NameSize, HudColors.Dim, TextAlignmentOptions.MidlineRight, NameWidth);
-            teamAScore = Text("TeamAScore", ScoreSize, Color.white, TextAlignmentOptions.Midline, ScoreWidth);
-            AddSlash();
-            timerText = Text("TimerText", TimerSize, Color.white, TextAlignmentOptions.Midline, TimerWidth);
-            AddSlash();
-            teamBScore = Text("TeamBScore", ScoreSize, Color.white, TextAlignmentOptions.Midline, ScoreWidth);
-            teamBName = Text("TeamBName", NameSize, HudColors.Dim, TextAlignmentOptions.MidlineLeft, NameWidth);
+            RectTransform teamA = Block("TeamA", new RectOffset(EdgePadding, 0, 0, 0));
+            teamAName = Text(teamA, "TeamAName", NameSize, TextAlignmentOptions.MidlineRight, NameWidth);
+            Gap(teamA);
+            teamAScore = Chip(teamA, "TeamAScore");
+
+            RectTransform timer = Block("Timer", new RectOffset(EdgePadding, EdgePadding, 0, 0));
+            timerText = Text(timer, "TimerText", TimerSize, TextAlignmentOptions.Midline, TimerWidth);
+
+            RectTransform teamB = Block("TeamB", new RectOffset(0, EdgePadding, 0, 0));
+            teamBScore = Chip(teamB, "TeamBScore");
+            Gap(teamB);
+            teamBName = Text(teamB, "TeamBName", NameSize, TextAlignmentOptions.MidlineLeft, NameWidth);
         }
 
         internal override RectTransform Root => root;
@@ -64,26 +66,31 @@ namespace Zetori.Hud.Overlays
 
         protected override TMP_Text TimerText => timerText;
 
-        private void AddBand(HudFlow flow)
+        private RectTransform Block(string name, RectOffset padding)
         {
-            float left = flow.Fade == BandFade.TowardRight ? 0f : FadeLength;
-            float right = flow.Fade == BandFade.TowardLeft ? 0f : FadeLength;
-            FadeBand band = HudBuild.Overlay(root, "Band", left, right).gameObject.AddComponent<FadeBand>();
-            band.Fade = flow.Fade;
-            band.FadeLength = FadeLength;
-            band.color = HudColors.Band;
+            RectTransform block = HudBuild.Child(root, name);
+            block.gameObject.AddComponent<Slant>().color = HudColors.Band;
+            HudBuild.Row(block.gameObject, padding, 0f, TextAnchor.MiddleCenter, false);
+            HudBuild.Size(block.gameObject, -1f, Height, -1f, Height);
+            return block;
         }
 
-        private void AddSlash()
+        private static TMP_Text Chip(RectTransform block, string name)
         {
-            RectTransform rect = HudBuild.Child(root, "Slash");
-            rect.gameObject.AddComponent<Slash>().color = HudColors.Accent;
-            HudBuild.Size(rect.gameObject, SlashWidth, SlashHeight, SlashWidth, SlashHeight);
+            RectTransform chip = HudBuild.Child(block, $"{name}Chip");
+            chip.gameObject.AddComponent<Slant>().color = HudColors.Tagged;
+            HudBuild.Size(chip.gameObject, ChipWidth, Height, ChipWidth, Height);
+            TMP_Text score = HudBuild.Text(HudBuild.Overlay(chip, name, 0f, 0f), name, ScoreSize, Color.white, TextAlignmentOptions.Center, Emphasis);
+            score.text = "0";
+            return score;
         }
 
-        private TMP_Text Text(string name, float size, Color color, TextAlignmentOptions alignment, float minWidth)
+        private static void Gap(RectTransform block) =>
+            HudBuild.Size(HudBuild.Child(block, "Gap").gameObject, ChipGap, -1f, ChipGap, -1f);
+
+        private static TMP_Text Text(RectTransform block, string name, float size, TextAlignmentOptions alignment, float minWidth)
         {
-            TMP_Text text = HudBuild.Text(root, name, size, color, alignment, Emphasis);
+            TMP_Text text = HudBuild.Text(block, name, size, Color.white, alignment, Emphasis);
             HudBuild.Size(text.gameObject, minWidth, -1f, -1f, -1f);
             return text;
         }

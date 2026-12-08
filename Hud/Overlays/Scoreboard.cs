@@ -100,7 +100,7 @@ namespace Zetori.Hud.Overlays
 
         protected override bool Build(RectTransform canvas, HudStyle style, HudFlow flow)
         {
-            view = ScoreboardView.Create(style, canvas, flow);
+            view = ScoreboardView.Create(style, canvas);
             Placement = new HudPlacement("Scoreboard", view.Root, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY, EmptySize);
             return true;
         }

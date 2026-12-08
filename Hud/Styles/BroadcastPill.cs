@@ -12,10 +12,12 @@ namespace Zetori.Hud.Styles
         private const float PillHeight = 36f;
         private const float FadeLength = 48f;
         private const float Spacing = 8f;
-        private const float SlashWidth = 10f;
+        private const float LabelGap = 16f;
+        private const float SlashWidth = 36f;
         private const float SlashHeight = 24f;
         private const float LabelSize = 14f;
         private const float ValueSize = 22f;
+        private const float DistanceSize = 17f;
         private const float AlertSize = 20f;
         private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
 
@@ -24,16 +26,16 @@ namespace Zetori.Hud.Styles
         internal BroadcastPill(PillKind kind, Transform parent, HudFlow flow) : base(HudBuild.Child(parent, "Pill"))
         {
             GameObject root = Root.gameObject;
-            HudBuild.Row(root, new RectOffset(14, 14, 4, 4), Spacing, Alignment(flow), false);
+            HudBuild.Row(root, new RectOffset(14, 14, 4, 4), kind == PillKind.ClosestLava ? LabelGap : Spacing, Alignment(flow), false);
             HudBuild.Fit(root, true, true);
             HudBuild.Size(root, -1f, PillHeight, -1f, PillHeight);
             AddBand(flow);
-            if (!flow.Mirrored) AddSlash(kind);
+            if (!flow.Mirrored && HasSlash(kind)) AddSlash(kind);
             if (kind == PillKind.ClosestLava) AddLabel("CLOSEST LAVA");
-            value = HudBuild.Text(Root, "Value", kind == PillKind.CheatAlert ? AlertSize : ValueSize, Color.white, TextAlignmentOptions.MidlineLeft, Emphasis);
+            value = HudBuild.Text(Root, "Value", ValueSizeOf(kind), Color.white, TextAlignmentOptions.MidlineLeft, Emphasis);
             if (kind == PillKind.ClosestLava) value.text = "0.0m";
             if (kind == PillKind.KillFeed) AddLabel("TAGGED");
-            if (flow.Mirrored) AddSlash(kind);
+            if (flow.Mirrored && HasSlash(kind)) AddSlash(kind);
         }
 
         internal override float Height => PillHeight;
@@ -53,9 +55,18 @@ namespace Zetori.Hud.Styles
         private void AddSlash(PillKind kind)
         {
             RectTransform rect = HudBuild.Child(Root, "Slash");
-            rect.gameObject.AddComponent<Slash>().color = kind == PillKind.CheatAlert ? HudColors.CheatAmber : HudColors.Tagged;
+            rect.gameObject.AddComponent<Slant>().color = kind == PillKind.CheatAlert ? HudColors.CheatAmber : HudColors.Tagged;
             HudBuild.Size(rect.gameObject, SlashWidth, SlashHeight, SlashWidth, SlashHeight);
         }
+
+        private static float ValueSizeOf(PillKind kind) => kind switch
+        {
+            PillKind.ClosestLava => DistanceSize,
+            PillKind.CheatAlert => AlertSize,
+            _ => ValueSize
+        };
+
+        private static bool HasSlash(PillKind kind) => kind != PillKind.ClosestLava;
 
         private void AddLabel(string text) =>
             HudBuild.Text(Root, "Label", LabelSize, HudColors.Dim, TextAlignmentOptions.MidlineLeft, Emphasis).text = text;

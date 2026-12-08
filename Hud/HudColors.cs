@@ -9,12 +9,11 @@ namespace Zetori.Hud
 {
     internal static class HudColors
     {
-        internal static readonly Color Box = new Color(0.05f, 0.05f, 0.06f, 0.74f);
+        internal static readonly Color Box = new Color(0.02f, 0.02f, 0.025f, 0.66f);
         internal static readonly Color Accent = new Color(1f, 0.55f, 0.15f, 1f);
         internal static readonly Color Tagged = new Color(1f, 0.33f, 0.05f, 1f);
         internal static readonly Color Dim = new Color(1f, 1f, 1f, 0.6f);
-        internal static readonly Color Band = new Color(0.04f, 0.04f, 0.05f, 0.8f);
-        internal static readonly Color UntaggedSlash = new Color(1f, 1f, 1f, 0.35f);
+        internal static readonly Color Band = new Color(0.01f, 0.01f, 0.015f, 0.7f);
         internal static readonly Color CheatAmber = new Color(0.95f, 0.75f, 0.2f, 1f);
         internal static readonly Color FpsGood = new Color(0.3f, 0.9f, 0.3f);
         internal static readonly Color FpsWarn = new Color(0.95f, 0.85f, 0.3f);

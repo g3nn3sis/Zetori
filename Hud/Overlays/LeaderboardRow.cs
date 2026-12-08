@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Player;
 using UnityEngine;
 
 namespace Zetori.Hud.Overlays
 {
     internal readonly struct LeaderboardRow
     {
-        internal LeaderboardRow(string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcon, Sprite? icon)
+        internal LeaderboardRow(string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcon, Sprite? icon, RigSkin skin)
         {
             Number = number;
             Name = name;
@@ -18,6 +19,7 @@ namespace Zetori.Hud.Overlays
             Fps = fps;
             ShowIcon = showIcon;
             Icon = icon;
+            Skin = skin;
         }
 
         internal string Number { get; }
@@ -35,5 +37,7 @@ namespace Zetori.Hud.Overlays
         internal bool ShowIcon { get; }
 
         internal Sprite? Icon { get; }
+
+        internal RigSkin Skin { get; }
     }
 }
