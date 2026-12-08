@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+
+namespace Zetori.Hud.Styles
+{
+    internal abstract class Pill
+    {
+        private string? shown;
+
+        protected Pill(RectTransform root)
+        {
+            Root = root;
+            Group = root.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        internal RectTransform Root { get; }
+
+        internal CanvasGroup Group { get; }
+
+        internal abstract float Height { get; }
+
+        internal static Pill Create(HudStyle style, PillKind kind, Transform parent, HudFlow flow) => style == HudStyle.Classic
+            ? new ClassicPill(kind, parent, flow)
+            : new BroadcastPill(kind, parent, flow);
+
+        internal void Show(string value)
+        {
+            if (value == shown) return;
+            shown = value;
+            Write(value);
+        }
+
+        internal void SetActive(bool active)
+        {
+            if (Root.gameObject.activeSelf != active) Root.gameObject.SetActive(active);
+        }
+
+        protected abstract void Write(string value);
+    }
+}
