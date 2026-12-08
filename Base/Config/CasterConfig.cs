@@ -574,6 +574,14 @@ namespace Zetori.Base.Config
             catch (Exception e) { Log.Exception(e, "Reloading the config failed"); }
         }
 
+        internal static void RestoreDefaults()
+        {
+            if (file == null) return;
+            foreach (KeyValuePair<ConfigDefinition, ConfigEntryBase> entry in file)
+                if (SettingsHistory.Tracked(entry.Value)) entry.Value.BoxedValue = entry.Value.DefaultValue;
+            Log.Info("Restored the default settings.");
+        }
+
         private static void ResetUnstored(ConfigFile config, HashSet<(string Section, string Key)> stored)
         {
             foreach (KeyValuePair<ConfigDefinition, ConfigEntryBase> entry in config)

@@ -7,6 +7,7 @@ using Zetori.Base.Config;
 using Zetori.Hud.Editing;
 using Zetori.Player;
 using Zetori.Replay;
+using Zetori.Replay.Playback;
 using Photon.Pun;
 using UnityEngine;
 
@@ -35,7 +36,17 @@ namespace Zetori.Hud.Overlays
             CasterConfig.MiniMapOffsetY.Value = (float)CasterConfig.MiniMapOffsetY.DefaultValue;
         }
 
-        private static bool Active => enabled && PhotonNetwork.InRoom && NetworkedPlayerManager.selectedPlayer != null && !ReplaySession.IsReplaying;
+        private static bool Active => enabled && Target != null;
+
+        private static Transform? Target
+        {
+            get
+            {
+                if (ReplaySession.Player is ReplayPlayer replay) return replay.Spectated?.Body;
+                VRRig? selected = NetworkedPlayerManager.selectedPlayer;
+                return PhotonNetwork.InRoom && selected != null ? selected.transform : null;
+            }
+        }
 
         internal void Start()
         {
@@ -55,11 +66,11 @@ namespace Zetori.Hud.Overlays
         internal void LateUpdate()
         {
             if (topViewCamera == null) return;
-            bool active = Active;
+            Transform? target = enabled ? Target : null;
+            bool active = target != null;
             if (topViewCamera.enabled != active) topViewCamera.enabled = active;
-            if (!active) return;
+            if (target == null) return;
             EnsureTexture(Mathf.RoundToInt(miniMapSize * UI.UiScale.Factor));
-            Transform target = NetworkedPlayerManager.selectedPlayer!.transform;
             topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, target.eulerAngles.y, 0f));
         }
 

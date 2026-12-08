@@ -191,6 +191,8 @@ namespace Zetori.UI.Panels
             }
             panel.Button("Save Settings", CasterConfig.ForceSave);
             panel.Hint("Write the current settings to disk now.");
+            panel.Button("Restore Defaults", RestoreDefaults);
+            panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
 
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Button("Save Preset", SaveCurrentPreset, presetName.Trim().Length > 0 && !Presets.IsReserved(presetName.Trim()));
@@ -283,6 +285,12 @@ namespace Zetori.UI.Panels
             if (!Presets.Rename(name, renameText.Trim())) return;
             renaming = null;
             presetsDirty = true;
+        }
+
+        private void RestoreDefaults()
+        {
+            CasterConfig.RestoreDefaults();
+            owner.ReapplyFromConfig();
         }
 
         private void SaveCurrentPreset()

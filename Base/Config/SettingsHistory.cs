@@ -51,7 +51,7 @@ namespace Zetori.Base.Config
             finally { undoing = false; }
         }
 
-        private static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section);
+        internal static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section);
 
         private static void Record(ConfigEntryBase entry)
         {
