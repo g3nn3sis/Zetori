@@ -113,6 +113,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> HideRoomCodes = null!;
         internal static ConfigEntry<bool> CheatAlerts = null!;
         internal static ConfigEntry<bool> CheatAlertsOnScreen = null!;
+        internal static ConfigEntry<HudStyle> CheatAlertsStyle = null!;
         internal static ConfigEntry<float> CheatAlertsScale = null!;
         internal static ConfigEntry<float> CheatAlertsOffsetX = null!;
         internal static ConfigEntry<float> CheatAlertsOffsetY = null!;
@@ -142,6 +143,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<int> HudFont = null!;
 
         internal static ConfigEntry<bool> LeaderboardEnabled = null!;
+        internal static ConfigEntry<HudStyle> LeaderboardStyle = null!;
         internal static ConfigEntry<float> LeaderboardScale = null!;
         internal static ConfigEntry<bool> LeaderboardPlatformIcons = null!;
         internal static ConfigEntry<bool> LeaderboardFps = null!;
@@ -150,11 +152,13 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<HudPosition> LeaderboardPosition = null!;
 
         internal static ConfigEntry<bool> ClosestLavaEnabled = null!;
+        internal static ConfigEntry<HudStyle> ClosestLavaStyle = null!;
         internal static ConfigEntry<float> ClosestLavaScale = null!;
         internal static ConfigEntry<float> ClosestLavaOffsetX = null!;
         internal static ConfigEntry<float> ClosestLavaOffsetY = null!;
 
         internal static ConfigEntry<bool> ScoreboardEnabled = null!;
+        internal static ConfigEntry<HudStyle> ScoreboardStyle = null!;
         internal static ConfigEntry<float> ScoreboardScale = null!;
         internal static ConfigEntry<float> ScoreboardOffsetX = null!;
         internal static ConfigEntry<float> ScoreboardOffsetY = null!;
@@ -172,6 +176,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> ScoreboardTeamBDownKey = null!;
 
         internal static ConfigEntry<bool> KillFeedEnabled = null!;
+        internal static ConfigEntry<HudStyle> KillFeedStyle = null!;
         internal static ConfigEntry<float> KillFeedScale = null!;
         internal static ConfigEntry<float> KillFeedOffsetX = null!;
         internal static ConfigEntry<float> KillFeedOffsetY = null!;
@@ -349,6 +354,7 @@ namespace Zetori.Base.Config
             DiscordPresence = config.Bind("Discord", "Rich Presence", true, "Show what you are doing on your Discord profile.");
             CheatAlerts = config.Bind("Cheat Alerts", "Enabled", false, "Show a short notice below the centre of the screen and of your headset view when another player raises a cheat or mod signal.");
             CheatAlertsOnScreen = config.Bind("Cheat Alerts", "On Screen", true, "Show the alerts on the game window.");
+            CheatAlertsStyle = config.Bind("Cheat Alerts", "Style", HudStyle.Broadcast, "Look of the on-screen alerts: Classic rounded boxes or Broadcast fading bands with slanted accents.");
             CheatAlertsScale = Range(config, "Cheat Alerts", "Scale", 1f, 0.5f, 2f, "Size multiplier of the on-screen alerts on top of automatic resolution scaling.");
             CheatAlertsOffsetX = Range(config, "Cheat Alerts", "Offset X", 0f, -800f, 800f, "Where the top of the on-screen alerts sits left (negative) or right (positive) of the screen centre, in 1080p pixels.");
             CheatAlertsOffsetY = Range(config, "Cheat Alerts", "Offset Y", -150f, -500f, 500f, "Where the top of the on-screen alerts sits below (negative) or above (positive) the screen centre, in 1080p pixels.");
@@ -379,6 +385,7 @@ namespace Zetori.Base.Config
             HudFont = config.Bind("HUD", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, shared by the leaderboard and closest-lava overlays.", new AcceptableValueRange<int>(0, 255)));
 
             LeaderboardEnabled = config.Bind("Leaderboard", "Enabled", false, "Show the player leaderboard.");
+            LeaderboardStyle = config.Bind("Leaderboard", "Style", HudStyle.Broadcast, "Look of the leaderboard: Classic rounded boxes or Broadcast fading bands with slanted accents.");
             LeaderboardScale = Range(config, "Leaderboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             LeaderboardPlatformIcons = config.Bind("Leaderboard", "Platform Icons", true, "Show each player's Steam or Meta icon.");
             LeaderboardFps = config.Bind("Leaderboard", "Show FPS", false, "Show each player's frame rate next to their name.");
@@ -387,11 +394,13 @@ namespace Zetori.Base.Config
             LeaderboardPosition = config.Bind("Leaderboard", "Position", HudPosition.BottomLeft, "Corner the leaderboard sits in: BottomLeft, BottomRight or TopRight. Only one overlay can use a corner.");
 
             ClosestLavaEnabled = config.Bind("ClosestLava", "Enabled", false, "Show the bottom-center distance to the nearest tagged (lava) player from the spectated player.");
+            ClosestLavaStyle = config.Bind("ClosestLava", "Style", HudStyle.Broadcast, "Look of the closest-lava readout: Classic rounded box or Broadcast fading band with a slanted accent.");
             ClosestLavaScale = Range(config, "ClosestLava", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             ClosestLavaOffsetX = Range(config, "ClosestLava", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             ClosestLavaOffsetY = Range(config, "ClosestLava", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
 
             ScoreboardEnabled = config.Bind("Scoreboard", "Enabled", false, "Show the two-team scoreboard with a timer.");
+            ScoreboardStyle = config.Bind("Scoreboard", "Style", HudStyle.Broadcast, "Look of the scoreboard: Classic rounded boxes or Broadcast fading band with slanted accents.");
             ScoreboardScale = Range(config, "Scoreboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             ScoreboardOffsetX = Range(config, "Scoreboard", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             ScoreboardOffsetY = Range(config, "Scoreboard", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
@@ -409,6 +418,7 @@ namespace Zetori.Base.Config
             ScoreboardTeamBDownKey = config.Bind("Scoreboard", "Team B Score Down Key", Key.L, "Remove a point from team B.");
 
             KillFeedEnabled = config.Bind("KillFeed", "Enabled", false, "Show the feed of players as they get tagged.");
+            KillFeedStyle = config.Bind("KillFeed", "Style", HudStyle.Broadcast, "Look of the kill feed: Classic rounded boxes or Broadcast fading bands with slanted accents.");
             KillFeedScale = Range(config, "KillFeed", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             KillFeedOffsetX = Range(config, "KillFeed", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             KillFeedOffsetY = Range(config, "KillFeed", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");

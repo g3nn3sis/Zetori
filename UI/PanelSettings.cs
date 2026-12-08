@@ -28,22 +28,22 @@ namespace Zetori.UI
             },
             PanelId.Leaderboard => new ConfigEntryBase[]
             {
-                CasterConfig.LeaderboardEnabled, CasterConfig.LeaderboardPlatformIcons, CasterConfig.LeaderboardFps, CasterConfig.LeaderboardPosition,
+                CasterConfig.LeaderboardEnabled, CasterConfig.LeaderboardStyle, CasterConfig.LeaderboardPlatformIcons, CasterConfig.LeaderboardFps, CasterConfig.LeaderboardPosition,
                 CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY
             },
             PanelId.Scoreboard => new ConfigEntryBase[]
             {
-                CasterConfig.ScoreboardEnabled, CasterConfig.ScoreboardPosition, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX,
+                CasterConfig.ScoreboardEnabled, CasterConfig.ScoreboardStyle, CasterConfig.ScoreboardPosition, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX,
                 CasterConfig.ScoreboardOffsetY, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamBName,
                 CasterConfig.ScoreboardTeamAScore, CasterConfig.ScoreboardTeamBScore
             },
             PanelId.KillFeed => new ConfigEntryBase[]
             {
-                CasterConfig.KillFeedEnabled, CasterConfig.KillFeedPosition, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY
+                CasterConfig.KillFeedEnabled, CasterConfig.KillFeedStyle, CasterConfig.KillFeedPosition, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY
             },
             PanelId.ClosestLava => new ConfigEntryBase[]
             {
-                CasterConfig.ClosestLavaEnabled, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY
+                CasterConfig.ClosestLavaEnabled, CasterConfig.ClosestLavaStyle, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY
             },
             PanelId.MiniMap => new ConfigEntryBase[]
             {
@@ -52,7 +52,7 @@ namespace Zetori.UI
             },
             PanelId.CheatAlerts => new ConfigEntryBase[]
             {
-                CasterConfig.CheatAlerts, CasterConfig.CheatAlertsOnScreen, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX,
+                CasterConfig.CheatAlerts, CasterConfig.CheatAlertsOnScreen, CasterConfig.CheatAlertsStyle, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX,
                 CasterConfig.CheatAlertsOffsetY, CasterConfig.CheatAlertsInHeadset, CasterConfig.CheatAlertGameReports, CasterConfig.CheatAlertModData,
                 CasterConfig.CheatAlertQuestTweaks, CasterConfig.CheatAlertTagReach, CasterConfig.CheatAlertNetworkSpam, CasterConfig.CheatAlertMasterTheft,
                 CasterConfig.CheatAlertPropertyTampering, CasterConfig.CheatAlertLagTricks

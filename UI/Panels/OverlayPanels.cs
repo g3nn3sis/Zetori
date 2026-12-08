@@ -44,6 +44,7 @@ namespace Zetori.UI.Panels
         {
             Leaderboard.enabled = panel.Toggle("Leaderboard", Leaderboard.enabled);
             panel.Hint(CasterConfig.LeaderboardEnabled);
+            StylePicker.Draw(panel, CasterConfig.LeaderboardStyle);
             CasterConfig.LeaderboardPlatformIcons.Value = panel.Toggle("Platform Icons", CasterConfig.LeaderboardPlatformIcons.Value);
             panel.Hint(CasterConfig.LeaderboardPlatformIcons);
             CasterConfig.LeaderboardFps.Value = panel.Toggle("Show FPS", CasterConfig.LeaderboardFps.Value);
@@ -57,6 +58,7 @@ namespace Zetori.UI.Panels
         {
             Scoreboard.enabled = panel.Toggle("Scoreboard", Scoreboard.enabled);
             panel.Hint(CasterConfig.ScoreboardEnabled);
+            StylePicker.Draw(panel, CasterConfig.ScoreboardStyle);
             PositionPicker.Draw(panel, HudSlot.Scoreboard);
             DrawPlacement(panel, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
             DrawTeam(panel, Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamAScore);
@@ -76,6 +78,7 @@ namespace Zetori.UI.Panels
         {
             ClosestLava.enabled = panel.Toggle("Closest Lava", ClosestLava.enabled);
             panel.Hint(CasterConfig.ClosestLavaEnabled);
+            StylePicker.Draw(panel, CasterConfig.ClosestLavaStyle);
             DrawPlacement(panel, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
             DrawHudFont(panel);
         }
@@ -84,6 +87,7 @@ namespace Zetori.UI.Panels
         {
             KillFeed.enabled = panel.Toggle("Kill Feed", KillFeed.enabled);
             panel.Hint(CasterConfig.KillFeedEnabled);
+            StylePicker.Draw(panel, CasterConfig.KillFeedStyle);
             PositionPicker.Draw(panel, HudSlot.KillFeed);
             DrawPlacement(panel, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
             DrawHudFont(panel);
