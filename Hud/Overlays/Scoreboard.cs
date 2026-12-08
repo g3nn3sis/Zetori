@@ -143,9 +143,9 @@ namespace Zetori.Hud.Overlays
             if (timerText!.color != tcol) timerText.color = tcol;
         }
 
-        private static int WholeSeconds(float seconds) => seconds < 0f ? -Mathf.CeilToInt(-seconds) : Mathf.FloorToInt(seconds);
+        internal static int WholeSeconds(float seconds) => seconds < 0f ? -Mathf.CeilToInt(-seconds) : Mathf.FloorToInt(seconds);
 
-        private static string FormatTime(float seconds)
+        internal static string FormatTime(float seconds)
         {
             if (seconds < 0f)
             {
