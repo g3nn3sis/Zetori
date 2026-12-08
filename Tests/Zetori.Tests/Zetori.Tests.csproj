@@ -21,6 +21,8 @@
 		<Compile Include="..\\..\\AutoRef\\Speech\\VoiceResampler.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelLayout.cs" />
+		<Compile Include="..\..\UI\PanelPress.cs" />
+		<Compile Include="..\..\UI\PanelPressOutcome.cs" />
 		<Compile Include="..\..\Hud\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />

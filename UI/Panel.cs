@@ -44,8 +44,6 @@ namespace Zetori.UI
         private const float HeightSmoothTime = 0.085f;
         private const float HeightSnap = 0.5f;
         private const float SettledSpeed = 1f;
-        private const float DragThreshold = 4f;
-        private const float StalePressTimeout = 0.5f;
         private const int MeasureCacheLimit = 256;
         private const char MaskCharacter = '*';
         private const float WheelStep = 0.02f;
@@ -68,11 +66,7 @@ namespace Zetori.UI
         private float contentHeight = HeaderHeight;
         private float shownHeight = HeaderHeight;
         private float heightVelocity;
-        private bool pressed;
-        private bool inputSawPress;
-        private bool dragging;
-        private Vector2 dragged;
-        private float releasedFor;
+        private readonly PanelPress press = new PanelPress();
         private float builtScale;
         private float builtOpacity;
         private bool compact;
@@ -100,7 +94,7 @@ namespace Zetori.UI
 
         internal string Title { get; }
         internal bool Expanded { get; set; }
-        internal bool IsDragging => dragging;
+        internal bool IsDragging => press.IsDragging;
         internal Rect Rect => rect;
         private float ContentWidth => rect.width - Inset * 2f;
         private float RowGap => compact ? CompactRowGap : RegularRowGap;
@@ -252,24 +246,17 @@ namespace Zetori.UI
 
         private void BeginPress()
         {
-            pressed = true;
-            dragged = Vector2.zero;
-            releasedFor = 0f;
             Mouse? mouse = Mouse.current;
-            inputSawPress = mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame);
+            press.Begin(mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame));
         }
 
         private void TrackPress(Vector2 moved)
         {
-            if (!pressed) return;
-            if (moved != Vector2.zero)
-            {
-                dragging = true;
-                dragged += moved;
-            }
+            if (!press.IsPressed) return;
+            if (moved != Vector2.zero) press.Move(moved.x, moved.y);
             Event current = Event.current;
             bool released = current.rawType == EventType.MouseUp && current.button == 0;
-            if (released || (current.type == EventType.Repaint && InputReleasedPress)) EndPress(true);
+            if (released || (current.type == EventType.Repaint && InputReleasedPress)) ApplyPressOutcome(press.End(true));
         }
 
         private bool InputReleasedPress
@@ -277,31 +264,22 @@ namespace Zetori.UI
             get
             {
                 Mouse? mouse = Mouse.current;
-                return inputSawPress && mouse != null && !mouse.leftButton.isPressed;
+                return press.ReleasedByInput(mouse != null, mouse != null && mouse.leftButton.isPressed);
             }
-        }
-
-        private void EndPress(bool togglesOnClick)
-        {
-            pressed = false;
-            dragging = false;
-            if (dragged.magnitude >= DragThreshold) return;
-            rect.position -= dragged;
-            if (togglesOnClick) Expanded = !Expanded;
         }
 
         private void FollowPress(float dt)
         {
-            if (!pressed) return;
+            if (!press.IsPressed) return;
             Mouse? mouse = Mouse.current;
-            if (mouse == null || mouse.leftButton.isPressed)
-            {
-                inputSawPress |= mouse != null;
-                releasedFor = 0f;
-                return;
-            }
-            releasedFor += dt;
-            if (releasedFor >= StalePressTimeout) EndPress(false);
+            ApplyPressOutcome(press.Follow(dt, mouse != null, mouse != null && mouse.leftButton.isPressed));
+        }
+
+        private void ApplyPressOutcome(PanelPressOutcome outcome)
+        {
+            if (outcome != PanelPressOutcome.Clicked && outcome != PanelPressOutcome.Cancelled) return;
+            rect.position -= new Vector2(press.DraggedX, press.DraggedY);
+            if (outcome == PanelPressOutcome.Clicked) Expanded = !Expanded;
         }
 
         private void DrawNineSlice(Texture2D texture, Rect area)
