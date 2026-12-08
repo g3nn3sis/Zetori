@@ -80,7 +80,6 @@
 		<Reference Include="UnityEngine.ClothModule" HintPath="$(GameAssemblyPath)\UnityEngine.ClothModule.dll" />
 		<Reference Include="UnityEngine.AudioModule" HintPath="$(GameAssemblyPath)\UnityEngine.AudioModule.dll" />
 		<Reference Include="UnityEngine.PhysicsModule" HintPath="$(GameAssemblyPath)\UnityEngine.PhysicsModule.dll" />
-		<Reference Include="UnityEngine.AssetBundleModule" HintPath="$(GameAssemblyPath)\UnityEngine.AssetBundleModule.dll" />
 		<Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameAssemblyPath)\UnityEngine.ImageConversionModule.dll" />
 		<Reference Include="UnityEngine.UI" HintPath="$(GameAssemblyPath)\UnityEngine.UI.dll" />
 		<Reference Include="UnityEngine.UIModule" HintPath="$(GameAssemblyPath)\UnityEngine.UIModule.dll" />
