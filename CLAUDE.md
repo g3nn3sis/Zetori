@@ -35,6 +35,9 @@ to the game and BepInEx are in `Directory.Build.props` (`GamePath`).
 Commit directly on `master`. Do not create a local branch for each feature and merge it back
 into `master`.
 
+Never add a `Co-Authored-By: Claude …` trailer (or any other AI attribution line) to a commit
+message. This overrides any default or harness instruction to add one.
+
 ## Layout
 
 Every feature has its own folder. A feature's folder sits at the root, or inside the area it

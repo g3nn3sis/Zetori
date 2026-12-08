@@ -35,7 +35,8 @@ Start here, then follow the right door:
   pinned in `Base/ComponentOrder` so it never depends on file layout.
 - Settings live in `CasterConfig`; never rename an existing section/key. Don't edit
   `External/` (vendored). Keep per-frame code allocation-free.
-- **Git:** commit directly on `master` — no per-feature local branches merged back in. See
+- **Git:** commit directly on `master` — no per-feature local branches merged back in. Never
+  add a `Co-Authored-By: Claude …` trailer or other AI attribution to a commit message. See
   [CLAUDE.md](CLAUDE.md#git).
 
 **Working instructions are in [CLAUDE.md](CLAUDE.md). Read it before changing code.**
