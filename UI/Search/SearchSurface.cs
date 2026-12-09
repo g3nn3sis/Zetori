@@ -10,6 +10,7 @@ namespace Zetori.UI.Search
     internal sealed class SearchSurface : IPanelSurface
     {
         private const string ValueSeparator = ": ";
+        private const string ColorPickerLabel = "Color Wheel";
 
         private readonly List<SearchEntry> entries;
         private readonly HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -58,6 +59,12 @@ namespace Zetori.UI.Search
         }
 
         public void ColorSwatch(Color color) => last = null;
+
+        public Color ColorPicker(Color color)
+        {
+            Record(ColorPickerLabel);
+            return color;
+        }
 
         public void HorizontalArea(Action draw) => draw();
 

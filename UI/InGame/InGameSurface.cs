@@ -16,6 +16,9 @@ namespace Zetori.UI.InGame
         private const string StepDown = "-";
         private const string StepUp = "+";
         private const float SliderStep = 0.02f;
+        private const string RedLabel = "Red";
+        private const string GreenLabel = "Green";
+        private const string BlueLabel = "Blue";
         private const float StepWeight = 1f;
         private const float TrackWeight = 5f;
         private const float DefaultWeight = 1f;
@@ -246,6 +249,18 @@ namespace Zetori.UI.InGame
         {
             controlStart = Count;
             Add(InGameElementKind.Swatch, string.Empty, InGameMetrics.SwatchHeight, false).Color = color;
+        }
+
+        public Color ColorPicker(Color color)
+        {
+            int start = Count;
+            float red = Slider(RedLabel, color.r, 0f, 1f);
+            float green = Slider(GreenLabel, color.g, 0f, 1f);
+            float blue = Slider(BlueLabel, color.b, 0f, 1f);
+            Color picked = red == color.r && green == color.g && blue == color.b ? color : new Color(red, green, blue);
+            ColorSwatch(picked);
+            controlStart = start;
+            return picked;
         }
 
         public void HorizontalArea(Action draw)

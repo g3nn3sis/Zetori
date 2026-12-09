@@ -20,13 +20,8 @@ namespace Zetori.UI.Panels
             DrawPlacement(panel);
             DrawBackground(panel);
             CasterConfig.NotificationFont.Value = FontPicker.Draw(panel, CasterConfig.NotificationFont.Value);
-            CasterConfig.NotificationTextRed.Value = panel.Slider("Text Red", CasterConfig.NotificationTextRed.Value, 0f, 1f);
-            panel.Hint(CasterConfig.NotificationTextRed);
-            CasterConfig.NotificationTextGreen.Value = panel.Slider("Text Green", CasterConfig.NotificationTextGreen.Value, 0f, 1f);
-            panel.Hint(CasterConfig.NotificationTextGreen);
-            CasterConfig.NotificationTextBlue.Value = panel.Slider("Text Blue", CasterConfig.NotificationTextBlue.Value, 0f, 1f);
-            panel.Hint(CasterConfig.NotificationTextBlue);
-            panel.ColorSwatch(NotificationStyle.TextColor);
+            panel.Label("Text Color");
+            ColorControls.Draw(panel, CasterConfig.NotificationTextRed, CasterConfig.NotificationTextGreen, CasterConfig.NotificationTextBlue, "Colour of the notification text. Drag on the wheel for the shade and along the bar for brightness.");
             drawing = panel;
             try { panel.HorizontalArea(DrawActions); }
             finally { drawing = null; }
@@ -53,13 +48,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.NotificationTheme);
             CasterConfig.NotificationTheme.Value = custom ? NotificationTheme.Custom : NotificationTheme.Interface;
             if (!custom) return;
-            CasterConfig.NotificationRed.Value = panel.Slider("Red", CasterConfig.NotificationRed.Value, 0f, 1f);
-            panel.Hint(CasterConfig.NotificationRed);
-            CasterConfig.NotificationGreen.Value = panel.Slider("Green", CasterConfig.NotificationGreen.Value, 0f, 1f);
-            panel.Hint(CasterConfig.NotificationGreen);
-            CasterConfig.NotificationBlue.Value = panel.Slider("Blue", CasterConfig.NotificationBlue.Value, 0f, 1f);
-            panel.Hint(CasterConfig.NotificationBlue);
-            panel.ColorSwatch(NotificationStyle.CustomColor);
+            ColorControls.Draw(panel, CasterConfig.NotificationRed, CasterConfig.NotificationGreen, CasterConfig.NotificationBlue, "Custom colour of the notification background. Drag on the wheel for the shade and along the bar for brightness.");
         }
 
         private static void DrawActions()

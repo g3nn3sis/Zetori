@@ -19,6 +19,7 @@ namespace Zetori.UI.Panels
         private const string PresetRowHelp = "Load this preset. Right click to rename it.";
 
         private readonly PanelOrchestrator owner;
+        private readonly GradientControls gradient = new GradientControls();
         private readonly Action[] themeButtons;
         private readonly Action nextDesktopDefault;
         private readonly Action previousDesktopDefault;
@@ -69,13 +70,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.PlayerName);
             panel.Button("Set Name", () => LocalPlayerManager.ChangeName(playerName), playerName.Length > 0);
             panel.Hint("Send the name to the game.");
-            LocalPlayerManager.Red = panel.Slider("Red", LocalPlayerManager.Red, 0f, 1f);
-            panel.Hint(CasterConfig.PlayerRed);
-            LocalPlayerManager.Green = panel.Slider("Green", LocalPlayerManager.Green, 0f, 1f);
-            panel.Hint(CasterConfig.PlayerGreen);
-            LocalPlayerManager.Blue = panel.Slider("Blue", LocalPlayerManager.Blue, 0f, 1f);
-            panel.Hint(CasterConfig.PlayerBlue);
-            panel.ColorSwatch(new Color(LocalPlayerManager.Red, LocalPlayerManager.Green, LocalPlayerManager.Blue));
+            ColorControls.Draw(panel, CasterConfig.PlayerRed, CasterConfig.PlayerGreen, CasterConfig.PlayerBlue, "Your player colour. Drag on the wheel for the shade and along the bar for brightness, then Apply Color.");
             panel.Button("Apply Color", LocalPlayerManager.ChangeColor);
             panel.Hint("Send the colour to the game.");
             LocalPlayerManager.microphoneStatus = panel.Toggle("Microphone", LocalPlayerManager.microphoneStatus, "All Chat", "Push To Talk");
@@ -158,24 +153,14 @@ namespace Zetori.UI.Panels
         {
             panel.Label($"Current: {ColorSpace.Current.Name}");
             panel.Button(ColorSpace.CustomName, () => CasterConfig.Theme.Value = ColorSpace.CustomName, !ColorSpace.IsCustom);
-            panel.Hint("Pick your own colour with the sliders that appear.");
-            if (ColorSpace.IsCustom) DrawCustomTheme(panel);
+            panel.Hint("Pick your own colour with the colour wheel that appears.");
+            if (ColorSpace.IsCustom) ColorControls.Draw(panel, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue, "The Custom theme colour. Drag on the wheel for the shade and along the bar for brightness.");
+            gradient.Draw(panel);
             themeScroll = panel.ScrollArea(themeScroll, Panel.ListHeight, ColorSpace.Themes.Length, () =>
             {
                 for (int i = 0; i < ColorSpace.Themes.Length; i++)
                     panel.Button(ColorSpace.Themes[i].Name, themeButtons[i]);
             });
-        }
-
-        private static void DrawCustomTheme(IPanelSurface panel)
-        {
-            CasterConfig.CustomThemeRed.Value = panel.Slider("Red", CasterConfig.CustomThemeRed.Value, 0f, 1f);
-            panel.Hint(CasterConfig.CustomThemeRed);
-            CasterConfig.CustomThemeGreen.Value = panel.Slider("Green", CasterConfig.CustomThemeGreen.Value, 0f, 1f);
-            panel.Hint(CasterConfig.CustomThemeGreen);
-            CasterConfig.CustomThemeBlue.Value = panel.Slider("Blue", CasterConfig.CustomThemeBlue.Value, 0f, 1f);
-            panel.Hint(CasterConfig.CustomThemeBlue);
-            panel.ColorSwatch(ColorSpace.Current.Color);
         }
 
         internal void DrawPresets(IPanelSurface panel)

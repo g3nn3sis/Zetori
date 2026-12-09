@@ -27,23 +27,56 @@ namespace Zetori.UI
         private const float RegularLabelHeight = 16f;
         private const float RegularSliderHeight = 14f;
         private const int RegularFontSize = 11;
+        private const float RegularSwatchHeight = 14f;
         private const float CompactRowGap = 1f;
         private const float CompactButtonHeight = 17f;
         private const float CompactLabelHeight = 14f;
         private const float CompactSliderHeight = 12f;
         private const int CompactFontSize = 10;
-        private const byte BackgroundShade = 10;
+        private const float CompactSwatchHeight = 12f;
         internal const float ListHeight = 160f;
         private const int TitleFontSize = 12;
         private const int MinimumFontSize = 8;
-        private const int BorderThickness = 2;
         private const float ProgressTrackAlpha = 0.25f;
-        private const int CornerRadius = 12;
         private const int ArrowTextureWidth = 32;
         private const int ArrowTextureHeight = 20;
-        private const float HeightSmoothTime = 0.085f;
+        private const float HeightStiffness = 420f;
+        private const float HeightDamping = 27f;
+        private const float SpringStep = 1f / 240f;
+        private const int MaximumSpringSteps = 32;
         private const float HeightSnap = 0.5f;
         private const float SettledSpeed = 1f;
+        private const float ContentSlide = 10f;
+        private const float UnderlineAlpha = 0.7f;
+        private const float UnderlineHeight = 1f;
+        private const float MinimumArrowHeight = 0.5f;
+        private const float RevealMinimumScale = 0.86f;
+        private const float RevealRise = 14f;
+        private const float RevealFadeSpeed = 1.6f;
+        private const float BackOvershoot = 1.70158f;
+        private const float HoverAlpha = 0.16f;
+        private const float PressedAlpha = 0.32f;
+        private const float DisabledAlpha = 0.5f;
+        private const float TrackThickness = 4f;
+        private const float ValueBarThickness = 8f;
+        private const float TrackAlpha = 0.16f;
+        private const float KnobInset = 3f;
+        private const float KnobRim = 3f;
+        private const float KnobHoverGrowth = 0.15f;
+        private const float KnobDragGrowth = 0.3f;
+        private const float KnobGrowthSpeed = 6f;
+        private const float KnobGlowSize = 1.9f;
+        private const float KnobGlowAlpha = 0.28f;
+        private const float WheelSize = 120f;
+        private const float WheelGrabMargin = 2f;
+        private const float MarkerSize = 11f;
+        private const float MarkerCore = 7f;
+        private const float ColorTolerance = 0.003f;
+        private static readonly Rect UprightCoordinates = new Rect(0f, 0f, 1f, 1f);
+        private static readonly Rect FlippedCoordinates = new Rect(0f, 1f, 1f, -1f);
+        private static readonly Vector2 OpenKick = new Vector2(-0.45f, 1.1f);
+        private static readonly Vector2 CloseKick = new Vector2(0.55f, -1.3f);
+        private static readonly Vector2 GrabKick = new Vector2(0.25f, -0.5f);
         private const int MeasureCacheLimit = 256;
         private const char MaskCharacter = '*';
         private const float WheelStep = 0.02f;
@@ -56,21 +89,20 @@ namespace Zetori.UI
         private readonly GUIContent measured = new GUIContent();
         private readonly Dictionary<(string Text, float Width), int> fittedFontSizes = new Dictionary<(string Text, float Width), int>();
         private readonly Dictionary<(string Text, float Width), float> wrappedHeights = new Dictionary<(string Text, float Width), float>();
-        private readonly float[] sliceX = new float[4];
-        private readonly float[] sliceY = new float[4];
-        private readonly float[] sliceU = new float[4];
-        private readonly float[] sliceV = new float[4];
+        private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
+        private readonly List<float> knobGrowth = new List<float>();
+        private readonly PanelSkin skin = new PanelSkin();
+        private readonly PanelMotion motion = new PanelMotion();
         private readonly IconGlyph glyph;
         private Rect rect;
         private Vector2 drawnSize;
         private float contentHeight = HeaderHeight;
         private float shownHeight = HeaderHeight;
         private float heightVelocity;
+        private Vector2 lastPosition;
         private readonly PanelPress press = new PanelPress();
         private float builtScale;
-        private float builtOpacity;
         private bool compact;
-        private int cornerPixels;
         private Action<IPanelSurface>? content;
         private Rect lastControl;
         private Rect scrollViewport;
@@ -78,6 +110,7 @@ namespace Zetori.UI
         private bool pointerInside;
         private string? focusTarget;
         private int sliderIndex;
+        private int pickerIndex;
         private int editingSlider = NotEditing;
         private string sliderText = string.Empty;
         private bool commitSlider;
@@ -87,9 +120,7 @@ namespace Zetori.UI
         private bool disposed;
 
         private Color32 accent;
-        private static readonly Color32 ButtonColor = new Color32(20, 5, 8, 190);
-        private static readonly Color32 FieldColor = new Color32(20, 20, 20, 230);
-        private Texture2D? background, button, field, arrowDown, arrowUp, icon;
+        private Texture2D? arrow, icon;
         private GUIStyle? buttonStyle, fieldStyle, titleStyle, labelStyle;
 
         internal string Title { get; }
@@ -101,8 +132,8 @@ namespace Zetori.UI
         private float ButtonHeight => compact ? CompactButtonHeight : RegularButtonHeight;
         private float LabelHeight => compact ? CompactLabelHeight : RegularLabelHeight;
         private float SliderHeight => compact ? CompactSliderHeight : RegularSliderHeight;
+        private float SwatchHeight => compact ? CompactSwatchHeight : RegularSwatchHeight;
         private int ControlFontSize => compact ? CompactFontSize : RegularFontSize;
-        private static Color32 BackgroundColor => new Color32(BackgroundShade, BackgroundShade, BackgroundShade, (byte)Mathf.RoundToInt(255f * CasterConfig.PanelOpacity.Value));
         private bool ShowsContent => Expanded || shownHeight > HeaderHeight;
         private float Openness => contentHeight > HeaderHeight ? Mathf.Clamp01((shownHeight - HeaderHeight) / (contentHeight - HeaderHeight)) : 0f;
 
@@ -112,6 +143,7 @@ namespace Zetori.UI
             this.glyph = glyph;
             accent = accentColor;
             rect = new Rect(0f, 0f, width, shownHeight);
+            lastPosition = rect.position;
         }
 
         internal static int NextWindowId() => System.Threading.Interlocked.Increment(ref nextWindowId);
@@ -128,43 +160,94 @@ namespace Zetori.UI
 
         private string SliderFieldName => $"slider-{windowId}";
 
-        internal void SetAccent(Color32 color)
-        {
-            if (accent.Equals(color)) return;
-            accent = color;
-            DestroyTextures();
-        }
+        internal void SetAccent(Color32 color) => accent = color;
 
         internal void Animate(float dt)
         {
             FollowPress(dt);
             WatchSliderEdit();
-            shownHeight = EaseHeight(Expanded ? contentHeight : HeaderHeight, dt);
+            shownHeight = SpringHeight(Expanded ? contentHeight : HeaderHeight, dt);
             rect.height = shownHeight;
+            motion.Tick(dt, rect.position - lastPosition, press.IsDragging);
+            lastPosition = rect.position;
         }
 
-        private float EaseHeight(float target, float dt)
+        private void Toggle()
         {
-            float next = Mathf.SmoothDamp(shownHeight, target, ref heightVelocity, HeightSmoothTime, Mathf.Infinity, dt);
-            if (Mathf.Abs(next - target) >= HeightSnap || Mathf.Abs(heightVelocity) >= SettledSpeed) return next;
+            Expanded = !Expanded;
+            motion.Kick(Expanded ? OpenKick : CloseKick);
+        }
+
+        private float SpringHeight(float target, float dt)
+        {
+            if (dt <= 0f) return shownHeight;
+            float height = shownHeight;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(dt / SpringStep), 1, MaximumSpringSteps);
+            float step = dt / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                heightVelocity += (HeightStiffness * (target - height) - HeightDamping * heightVelocity) * step;
+                height += heightVelocity * step;
+            }
+            if (height < HeaderHeight)
+            {
+                height = HeaderHeight;
+                heightVelocity = Mathf.Max(0f, heightVelocity);
+            }
+            if (Mathf.Abs(height - target) >= HeightSnap || Mathf.Abs(heightVelocity) >= SettledSpeed) return height;
             heightVelocity = 0f;
             return target;
         }
 
-        internal void Draw(Action<IPanelSurface> drawContent)
+        internal void Draw(Action<IPanelSurface> drawContent, float reveal = 1f)
         {
-            if (disposed) return;
+            if (disposed || reveal <= 0f) return;
             content = drawContent;
-            layerColor = GUI.color;
+            Color outerColor = GUI.color;
+            layerColor = new Color(outerColor.r, outerColor.g, outerColor.b, outerColor.a * RevealAlpha(reveal));
             layerEnabled = GUI.enabled;
             EnsureTextures();
             SyncDensity();
             Vector2 before = rect.position;
             Rect window = PixelAligned(rect);
             drawnSize = window.size;
-            rect.position += GUI.Window(windowId, window, DrawWindow, GUIContent.none, GUIStyle.none).position - window.position;
+            Vector2 scale = motion.Scale * RevealScale(reveal);
+            float rise = (1f - EaseOutCubic(reveal)) * RevealRise;
+            Matrix4x4 baseMatrix = GUI.matrix;
+            if (scale != Vector2.one || rise != 0f) GUI.matrix = baseMatrix * Deformation(window.center, scale, rise);
+            GUI.color = layerColor;
+            skin.DrawShadow(window, 1f);
+            GUI.color = outerColor;
+            Vector2 moved = GUI.Window(windowId, window, DrawWindow, GUIContent.none, GUIStyle.none).position - window.position;
+            GUI.matrix = baseMatrix;
+            rect.position += Vector2.Scale(moved, scale);
             if (focusTarget != null) GUI.FocusWindow(windowId);
             TrackPress(rect.position - before);
+        }
+
+        private static Matrix4x4 Deformation(Vector2 pivot, Vector2 scale, float rise) =>
+            Matrix4x4.Translate(new Vector3(pivot.x, pivot.y + rise, 0f))
+            * Matrix4x4.Scale(new Vector3(scale.x, scale.y, 1f))
+            * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0f));
+
+        private static float RevealScale(float reveal) => reveal >= 1f ? 1f : Mathf.LerpUnclamped(RevealMinimumScale, 1f, EaseOutBack(reveal));
+
+        private static float RevealAlpha(float reveal)
+        {
+            float t = Mathf.Clamp01(reveal * RevealFadeSpeed);
+            return t * t * (3f - 2f * t);
+        }
+
+        private static float EaseOutCubic(float t)
+        {
+            float inverse = 1f - Mathf.Clamp01(t);
+            return 1f - inverse * inverse * inverse;
+        }
+
+        private static float EaseOutBack(float t)
+        {
+            float shifted = Mathf.Clamp01(t) - 1f;
+            return 1f + (BackOvershoot + 1f) * shifted * shifted * shifted + BackOvershoot * shifted * shifted;
         }
 
         private void DrawWindow(int id)
@@ -185,7 +268,7 @@ namespace Zetori.UI
         {
             EnsureStyles();
             bool showsContent = ShowsContent;
-            DrawNineSlice(background!, new Rect(Vector2.zero, drawnSize));
+            skin.DrawFrame(new Rect(Vector2.zero, drawnSize));
             float arrowX = rect.width - ArrowAreaWidth;
             float titleX = Inset + TitleIndent;
             if (icon != null)
@@ -195,9 +278,13 @@ namespace Zetori.UI
             }
             GUI.Label(new Rect(titleX, 0f, arrowX - titleX, HeaderHeight), Title, titleStyle);
             var arrowArea = new Rect(arrowX, 0f, ArrowAreaWidth, HeaderHeight);
-            if (GUI.Button(arrowArea, GUIContent.none, GUIStyle.none)) Expanded = !Expanded;
+            if (GUI.Button(arrowArea, GUIContent.none, GUIStyle.none)) Toggle();
             DrawArrow(arrowArea);
-            if (showsContent) DrawContent();
+            if (showsContent)
+            {
+                DrawUnderline();
+                DrawContent();
+            }
 
             var grip = new Rect(0f, 0f, arrowX, HeaderHeight);
             Event current = Event.current;
@@ -217,23 +304,36 @@ namespace Zetori.UI
         private void DrawArrow(Rect area)
         {
             if (Event.current.type != EventType.Repaint) return;
-            float flip = 1f - 2f * Openness;
+            float turn = Openness * Openness * (3f - 2f * Openness);
+            float flip = Mathf.Cos(turn * Mathf.PI);
             float height = ArrowHeight * Mathf.Abs(flip);
-            if (height < 0.5f) return;
-            Texture2D arrow = flip > 0f ? arrowDown! : arrowUp!;
-            GUI.DrawTexture(new Rect(area.center.x - ArrowWidth * 0.5f, area.center.y - height * 0.5f, ArrowWidth, height), arrow);
+            if (height < MinimumArrowHeight) return;
+            var target = new Rect(area.center.x - ArrowWidth * 0.5f, area.center.y - height * 0.5f, ArrowWidth, height);
+            GUI.DrawTextureWithTexCoords(target, arrow, flip > 0f ? UprightCoordinates : FlippedCoordinates);
+        }
+
+        private void DrawUnderline()
+        {
+            float width = (rect.width - Inset * 2f) * EaseOutCubic(Openness);
+            if (width < 1f) return;
+            Color previous = PanelSkin.Tint(new Color(1f, 1f, 1f, UnderlineAlpha * Openness));
+            skin.DrawAccentLine(new Rect((rect.width - width) * 0.5f, HeaderHeight - UnderlineHeight, width, UnderlineHeight));
+            GUI.color = previous;
         }
 
         private void DrawContent()
         {
             float top = HeaderHeight + RowGap;
+            float slide = (1f - EaseOutCubic(Openness)) * ContentSlide;
+            float fade = Openness * Openness * (3f - 2f * Openness);
             Color previousColor = GUI.color;
             bool previousEnabled = GUI.enabled;
-            GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, previousColor.a * Openness);
+            GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, previousColor.a * fade);
             GUI.enabled = previousEnabled && Expanded;
             pointerInside = new Rect(0f, top, rect.width, rect.height - top).Contains(Event.current.mousePosition);
             sliderIndex = 0;
-            GUILayout.BeginArea(new Rect(Inset, top, ContentWidth, Mathf.Max(1f, rect.height - top - Inset)));
+            pickerIndex = 0;
+            GUILayout.BeginArea(new Rect(Inset, top - slide, ContentWidth, Mathf.Max(1f, rect.height - top - Inset + slide)));
             GUILayout.BeginVertical();
             try { content?.Invoke(this); }
             catch (Exception e) when (!(e is ExitGUIException)) { Log.ExceptionOnce($"panel-{Title}", e, $"Drawing the {Title} panel failed"); }
@@ -248,6 +348,7 @@ namespace Zetori.UI
         {
             Mouse? mouse = Mouse.current;
             press.Begin(mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame));
+            motion.Kick(GrabKick);
         }
 
         private void TrackPress(Vector2 moved)
@@ -279,40 +380,13 @@ namespace Zetori.UI
         {
             if (outcome != PanelPressOutcome.Clicked && outcome != PanelPressOutcome.Cancelled) return;
             rect.position -= new Vector2(press.DraggedX, press.DraggedY);
-            if (outcome == PanelPressOutcome.Clicked) Expanded = !Expanded;
-        }
-
-        private void DrawNineSlice(Texture2D texture, Rect area)
-        {
-            float corner = Mathf.Floor(Mathf.Min(cornerPixels, area.width * builtScale * 0.5f, area.height * builtScale * 0.5f)) / builtScale;
-            float uv = corner * builtScale / texture.width;
-            SetSlices(sliceX, area.x, area.x + corner, area.xMax - corner, area.xMax);
-            SetSlices(sliceY, area.y, area.y + corner, area.yMax - corner, area.yMax);
-            SetSlices(sliceU, 0f, uv, 1f - uv, 1f);
-            SetSlices(sliceV, 1f, 1f - uv, uv, 0f);
-            for (int row = 0; row < 3; row++)
-            {
-                for (int column = 0; column < 3; column++)
-                {
-                    var target = new Rect(sliceX[column], sliceY[row], sliceX[column + 1] - sliceX[column], sliceY[row + 1] - sliceY[row]);
-                    var coordinates = new Rect(sliceU[column], sliceV[row + 1], sliceU[column + 1] - sliceU[column], sliceV[row] - sliceV[row + 1]);
-                    GUI.DrawTextureWithTexCoords(target, texture, coordinates);
-                }
-            }
+            if (outcome == PanelPressOutcome.Clicked) Toggle();
         }
 
         private Rect PixelAligned(Rect area) =>
             Rect.MinMaxRect(ToPixel(area.xMin), ToPixel(area.yMin), ToPixel(area.xMax), ToPixel(area.yMax));
 
         private float ToPixel(float units) => Mathf.Round(units * builtScale) / builtScale;
-
-        private static void SetSlices(float[] slices, float a, float b, float c, float d)
-        {
-            slices[0] = a;
-            slices[1] = b;
-            slices[2] = c;
-            slices[3] = d;
-        }
 
         private Rect NextRect(float height)
         {
@@ -356,10 +430,37 @@ namespace Zetori.UI
                 current.Use();
                 onRightClick();
             }
+            DrawControlBackground(area, false, HighlightOf(area));
             bool clicked = GUI.Button(area, text, style);
             if (clicked) onClick?.Invoke();
             GUI.enabled = wasEnabled;
             return clicked;
+        }
+
+        private float HighlightOf(Rect area)
+        {
+            if (!GUI.enabled || Event.current.type != EventType.Repaint) return 0f;
+            Vector2 mouse = Event.current.mousePosition;
+            if (!area.Contains(mouse) || !InViewport(mouse)) return 0f;
+            Mouse? device = Mouse.current;
+            return device != null && device.leftButton.isPressed ? PressedAlpha : HoverAlpha;
+        }
+
+        private bool InViewport(Vector2 point) => !inScroll || scrollViewport.Contains(point);
+
+        private void DrawControlBackground(Rect area, bool isField, float highlight)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color previous = DimWhenDisabled();
+            skin.DrawControl(area, isField, highlight);
+            GUI.color = previous;
+        }
+
+        private static Color DimWhenDisabled()
+        {
+            Color previous = GUI.color;
+            if (!GUI.enabled) GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * DisabledAlpha);
+            return previous;
         }
 
         public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true) =>
@@ -401,14 +502,92 @@ namespace Zetori.UI
             lastControl = whole;
             if (editing) return EditValue(whole, value, min, max);
             value = SliderInput(index, whole, value, min, max);
-            return GUI.HorizontalSlider(new Rect(track.x + 2f, track.y + 2f, track.width - 4f, track.height - 4f), value, min, max);
+            return SlideTrack(track, value, min, max, index, null, TrackThickness);
         }
+
+        private float SlideTrack(Rect track, float value, float min, float max, int index, Color? ramp, float thickness)
+        {
+            int id = GUIUtility.GetControlID(FocusType.Passive, track);
+            float knob = SliderHeight - KnobInset;
+            var bar = new Rect(track.x + knob * 0.5f, track.center.y - thickness * 0.5f, Mathf.Max(1f, track.width - knob), thickness);
+            Event current = Event.current;
+            switch (current.GetTypeForControl(id))
+            {
+                case EventType.MouseDown:
+                    if (!GUI.enabled || current.button != 0 || !track.Contains(current.mousePosition) || !InViewport(current.mousePosition)) break;
+                    GUIUtility.hotControl = id;
+                    value = ValueAt(bar, current.mousePosition.x, min, max);
+                    GUI.changed = true;
+                    current.Use();
+                    break;
+                case EventType.MouseDrag:
+                    if (GUIUtility.hotControl != id) break;
+                    value = ValueAt(bar, current.mousePosition.x, min, max);
+                    GUI.changed = true;
+                    current.Use();
+                    break;
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl != id) break;
+                    GUIUtility.hotControl = 0;
+                    current.Use();
+                    break;
+                case EventType.Repaint:
+                    PaintTrack(track, bar, Mathf.InverseLerp(min, max, value), index, GUIUtility.hotControl == id, ramp);
+                    break;
+            }
+            return value;
+        }
+
+        private static float ValueAt(Rect bar, float x, float min, float max) => Mathf.Lerp(min, max, Mathf.InverseLerp(bar.xMin, bar.xMax, x));
+
+        private void PaintTrack(Rect track, Rect bar, float fraction, int index, bool dragging, Color? ramp)
+        {
+            Vector2 mouse = Event.current.mousePosition;
+            bool hovering = GUI.enabled && track.Contains(mouse) && InViewport(mouse);
+            float growth = GrowKnob(index, dragging ? KnobDragGrowth : hovering ? KnobHoverGrowth : 0f);
+            Color previous = DimWhenDisabled();
+            Color fill = ramp is Color rampColor ? Color.HSVToRGB(0f, 0f, fraction) * rampColor : FillColor(fraction);
+            fill.a = 1f;
+            if (ramp is Color full) PaintRamp(bar, full);
+            else
+            {
+                skin.DrawPill(bar, new Color(1f, 1f, 1f, TrackAlpha));
+                skin.DrawPill(new Rect(bar.x, bar.y, bar.width * fraction, bar.height), fill);
+            }
+            float size = (SliderHeight - KnobInset) * (1f + growth);
+            var center = new Vector2(bar.x + bar.width * fraction, bar.center.y);
+            if (growth > 0f) skin.DrawDisc(Centered(center, size * KnobGlowSize), PanelSkin.WithAlpha(fill, KnobGlowAlpha * growth / KnobDragGrowth));
+            skin.DrawDisc(Centered(center, size), Color.white);
+            skin.DrawDisc(Centered(center, Mathf.Max(1f, size - KnobRim)), fill);
+            GUI.color = previous;
+        }
+
+        private void PaintRamp(Rect bar, Color full)
+        {
+            skin.DrawPill(bar, Color.black);
+            var inner = new Rect(bar.x + bar.height * 0.5f, bar.y, Mathf.Max(0f, bar.width - bar.height), bar.height);
+            Color previous = PanelSkin.Tint(full);
+            GUI.DrawTexture(inner, ColorWheel.Ramp);
+            GUI.color = previous;
+            skin.DrawPill(new Rect(inner.xMax - bar.height * 0.5f, bar.y, bar.height, bar.height), full);
+        }
+
+        private Color FillColor(float fraction) => PanelGradient.Active ? PanelGradient.Sample(fraction) : (Color)accent;
+
+        private float GrowKnob(int index, float target)
+        {
+            while (knobGrowth.Count <= index) knobGrowth.Add(0f);
+            knobGrowth[index] = Mathf.MoveTowards(knobGrowth[index], target, Time.unscaledDeltaTime * KnobGrowthSpeed);
+            return knobGrowth[index];
+        }
+
+        private static Rect Centered(Vector2 center, float size) => new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
 
         private float SliderInput(int index, Rect area, float value, float min, float max)
         {
             Event current = Event.current;
             Vector2 mouse = current.mousePosition;
-            if (!GUI.enabled || !area.Contains(mouse) || (inScroll && !scrollViewport.Contains(mouse))) return value;
+            if (!GUI.enabled || !area.Contains(mouse) || !InViewport(mouse)) return value;
             if (current.type == EventType.ScrollWheel && current.delta.y != 0f)
             {
                 current.Use();
@@ -449,6 +628,7 @@ namespace Zetori.UI
                 return value;
             }
             fieldStyle!.fontSize = ControlFontSize;
+            DrawControlBackground(area, true, 0f);
             GUI.SetNextControlName(SliderFieldName);
             sliderText = GUI.TextField(area, sliderText, ValueLength, fieldStyle);
             if (focusTarget == SliderFieldName) TakeFocus(SliderFieldName);
@@ -490,21 +670,19 @@ namespace Zetori.UI
         public void ProgressBar(float fraction)
         {
             Rect area = NextRect(SliderHeight);
-            Color previous = GUI.color;
-            Color fill = accent;
-            GUI.color = new Color(fill.r, fill.g, fill.b, previous.a * ProgressTrackAlpha);
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = new Color(fill.r, fill.g, fill.b, previous.a);
-            GUI.DrawTexture(new Rect(area.x, area.y, area.width * Mathf.Clamp01(fraction), area.height), Texture2D.whiteTexture);
-            GUI.color = previous;
+            Color fill = FillColor(Mathf.Clamp01(fraction));
+            skin.DrawPill(area, PanelSkin.WithAlpha(fill, ProgressTrackAlpha));
+            if (fraction > 0f) skin.DrawPill(new Rect(area.x, area.y, Mathf.Max(area.height, area.width * Mathf.Clamp01(fraction)), area.height), fill);
         }
 
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)
         {
             fieldStyle!.fontSize = ControlFontSize;
             bool focus = focusTarget == FieldName;
+            Rect area = NextRect(ButtonHeight);
+            DrawControlBackground(area, true, 0f);
             if (focus) GUI.SetNextControlName(FieldName);
-            string value = GUI.TextField(NextRect(ButtonHeight), text ?? string.Empty, maxLength, fieldStyle);
+            string value = GUI.TextField(area, text ?? string.Empty, maxLength, fieldStyle);
             if (focus) TakeFocus(FieldName);
             return normalize != null ? normalize(value) : value;
         }
@@ -518,18 +696,97 @@ namespace Zetori.UI
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null)
         {
             fieldStyle!.fontSize = ControlFontSize;
-            string value = GUI.PasswordField(NextRect(ButtonHeight), text ?? string.Empty, MaskCharacter, maxLength, fieldStyle);
+            Rect area = NextRect(ButtonHeight);
+            DrawControlBackground(area, true, 0f);
+            string value = GUI.PasswordField(area, text ?? string.Empty, MaskCharacter, maxLength, fieldStyle);
             return normalize != null ? normalize(value) : value;
         }
 
-        public void ColorSwatch(Color color)
+        public void ColorSwatch(Color color) => DrawSwatch(NextRect(ButtonHeight), color);
+
+        private void DrawSwatch(Rect area, Color color)
         {
-            Rect area = NextRect(ButtonHeight);
-            Color previous = GUI.color;
-            GUI.color = accent;
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = new Color(color.r, color.g, color.b, previous.a);
-            GUI.DrawTexture(new Rect(area.x + 1f, area.y + 1f, area.width - 2f, area.height - 2f), Texture2D.whiteTexture);
+            if (Event.current.type != EventType.Repaint) return;
+            skin.DrawPill(area, accent);
+            skin.DrawPill(new Rect(area.x + 1f, area.y + 1f, area.width - 2f, area.height - 2f), new Color(color.r, color.g, color.b, 1f));
+        }
+
+        public Color ColorPicker(Color color)
+        {
+            int index = pickerIndex++;
+            Vector3 hsv = RememberedHsv(index, color);
+            float size = Mathf.Min(ContentWidth - 2f, WheelSize);
+            Rect row = NextRect(size);
+            var wheel = new Rect(row.center.x - size * 0.5f, row.y, size, size);
+            bool changed = PickOnWheel(wheel, ref hsv);
+            float brightness = SlideTrack(NextRect(SliderHeight), hsv.z, 0f, 1f, sliderIndex++, Color.HSVToRGB(hsv.x, hsv.y, 1f), ValueBarThickness);
+            if (!Mathf.Approximately(brightness, hsv.z))
+            {
+                hsv.z = brightness;
+                changed = true;
+            }
+            Color picked = changed ? Color.HSVToRGB(hsv.x, hsv.y, hsv.z) : color;
+            Rect swatch = NextRect(SwatchHeight);
+            DrawSwatch(swatch, picked);
+            lastControl = Rect.MinMaxRect(row.xMin, row.yMin, swatch.xMax, swatch.yMax);
+            pickedColors[index] = (picked, hsv);
+            return picked;
+        }
+
+        private Vector3 RememberedHsv(int index, Color color)
+        {
+            if (pickedColors.TryGetValue(index, out (Color Color, Vector3 Hsv) remembered) && SameColor(remembered.Color, color)) return remembered.Hsv;
+            Color.RGBToHSV(color, out float hue, out float saturation, out float brightness);
+            return new Vector3(hue, saturation, brightness);
+        }
+
+        private static bool SameColor(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) <= ColorTolerance && Mathf.Abs(a.g - b.g) <= ColorTolerance && Mathf.Abs(a.b - b.b) <= ColorTolerance;
+
+        private bool PickOnWheel(Rect wheel, ref Vector3 hsv)
+        {
+            int id = GUIUtility.GetControlID(FocusType.Passive, wheel);
+            Event current = Event.current;
+            Vector2 mouse = current.mousePosition;
+            switch (current.GetTypeForControl(id))
+            {
+                case EventType.MouseDown:
+                    if (!GUI.enabled || current.button != 0 || Vector2.Distance(mouse, wheel.center) > wheel.width * 0.5f + WheelGrabMargin || !InViewport(mouse)) return false;
+                    GUIUtility.hotControl = id;
+                    return PickAt(wheel, mouse, current, ref hsv);
+                case EventType.MouseDrag:
+                    return GUIUtility.hotControl == id && PickAt(wheel, mouse, current, ref hsv);
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl != id) return false;
+                    GUIUtility.hotControl = 0;
+                    current.Use();
+                    return false;
+                case EventType.Repaint:
+                    PaintWheel(wheel, hsv);
+                    return false;
+                default:
+                    return false;
+            }
+        }
+
+        private static bool PickAt(Rect wheel, Vector2 mouse, Event current, ref Vector3 hsv)
+        {
+            Vector2 picked = ColorWheel.HueSaturationAt(wheel, mouse);
+            hsv.x = picked.x;
+            hsv.y = picked.y;
+            GUI.changed = true;
+            current.Use();
+            return true;
+        }
+
+        private void PaintWheel(Rect wheel, Vector3 hsv)
+        {
+            Color previous = DimWhenDisabled();
+            GUI.DrawTexture(wheel, ColorWheel.Wheel);
+            Vector2 marker = ColorWheel.PointOf(wheel, hsv.x, hsv.y);
+            skin.DrawDisc(Centered(marker, MarkerSize + 2f), new Color(0f, 0f, 0f, 0.45f));
+            skin.DrawDisc(Centered(marker, MarkerSize), Color.white);
+            skin.DrawDisc(Centered(marker, MarkerCore), Color.HSVToRGB(hsv.x, hsv.y, 1f));
             GUI.color = previous;
         }
 
@@ -585,29 +842,11 @@ namespace Zetori.UI
         private void EnsureTextures()
         {
             float scale = UiScale.Factor;
-            float opacity = CasterConfig.PanelOpacity.Value;
-            if (!Mathf.Approximately(scale, builtScale))
-            {
-                DestroyBackground();
-                DestroyIcon();
-            }
-            if (!Mathf.Approximately(opacity, builtOpacity)) DestroyBackground();
+            if (!Mathf.Approximately(scale, builtScale)) DestroyIcon();
             builtScale = scale;
-            builtOpacity = opacity;
-            int Px(float units) => Mathf.Max(1, Mathf.RoundToInt(units * scale));
-            if (background == null)
-            {
-                cornerPixels = Px(CornerRadius);
-                int size = cornerPixels * 2 + 2;
-                background = Textures.CreateTexture(size, size, BackgroundColor, accent, Px(BorderThickness), cornerPixels);
-            }
-            if (icon == null) icon = IconLibrary.CreateTexture(glyph, Px(IconSize));
-            if (button != null) return;
-            button = Textures.CreateTexture(64, (int)ButtonHeight, ButtonColor, accent, 1, 4);
-            field = Textures.CreateTexture(64, (int)ButtonHeight, FieldColor, accent, 1, 4);
-            arrowDown = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, true);
-            arrowUp = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, false);
-            if (buttonStyle != null) ApplyTextures();
+            skin.Ensure(scale, CasterConfig.PanelOpacity.Value, accent);
+            if (icon == null) icon = IconLibrary.CreateTexture(glyph, Mathf.Max(1, Mathf.RoundToInt(IconSize * scale)));
+            if (arrow == null) arrow = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, true);
         }
 
         private void SyncDensity()
@@ -630,13 +869,8 @@ namespace Zetori.UI
             titleStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontSize = TitleFontSize, fontStyle = FontStyle.Bold, padding = none, margin = none, clipping = TextClipping.Clip };
             labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontSize = ControlFontSize, padding = new RectOffset(2, 2, 0, 0), margin = none, wordWrap = true, clipping = TextClipping.Clip };
             foreach (GUIStyle style in new[] { buttonStyle, fieldStyle, titleStyle, labelStyle }) SetTextColor(style, Color.white);
-            ApplyTextures();
-        }
-
-        private void ApplyTextures()
-        {
-            SetBackground(buttonStyle!, button);
-            SetBackground(fieldStyle!, field);
+            SetBackground(buttonStyle, null);
+            SetBackground(fieldStyle, null);
         }
 
         private static void SetBackground(GUIStyle style, Texture2D? texture)
@@ -651,12 +885,6 @@ namespace Zetori.UI
             style.onNormal.textColor = style.onHover.textColor = style.onActive.textColor = style.onFocused.textColor = color;
         }
 
-        private void DestroyBackground()
-        {
-            if (background != null) UnityEngine.Object.Destroy(background);
-            background = null;
-        }
-
         private void DestroyIcon()
         {
             if (icon != null) UnityEngine.Object.Destroy(icon);
@@ -665,10 +893,9 @@ namespace Zetori.UI
 
         private void DestroyTextures()
         {
-            DestroyBackground();
-            foreach (Texture2D? texture in new[] { button, field, arrowDown, arrowUp })
-                if (texture != null) UnityEngine.Object.Destroy(texture);
-            button = field = arrowDown = arrowUp = null;
+            skin.Dispose();
+            if (arrow != null) UnityEngine.Object.Destroy(arrow);
+            arrow = null;
         }
 
         public void Dispose()

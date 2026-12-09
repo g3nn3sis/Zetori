@@ -21,6 +21,10 @@ namespace Zetori.UI
         private const float ColumnPitch = PanelWidth + Gap;
         private const float RowPitch = Panel.HeaderHeight + Gap;
         private const float PositionSmoothTime = 0.1f;
+        private const float PanelRevealSeconds = 0.34f;
+        private const float MaximumStagger = 0.22f;
+        private const float HideSpeed = 1.7f;
+        private const float RevealSpan = PanelRevealSeconds + MaximumStagger;
 
         private readonly Panel[] panels = new Panel[PanelCount];
         private readonly ConfigEntry<string>[] positions = new ConfigEntry<string>[PanelCount];
@@ -49,6 +53,9 @@ namespace Zetori.UI
         private bool placeInstantly;
         private Color32 appliedAccent;
         private float stepTime;
+        private float revealClock;
+
+        internal bool Present => revealClock > 0f;
 
         internal PanelOrchestrator()
         {
@@ -102,6 +109,25 @@ namespace Zetori.UI
             }
             layout.Arrange(columnOf, rowOf);
             floating = null;
+        }
+
+        internal void Reveal(bool shown, float dt) =>
+            revealClock = Mathf.MoveTowards(revealClock, shown ? RevealSpan : 0f, shown ? dt : dt * HideSpeed);
+
+        private float RevealOf(int index)
+        {
+            Rect area = panels[index].Rect;
+            float spread = Mathf.Clamp01((area.x / Mathf.Max(1f, UiScale.Width) + area.y / Mathf.Max(1f, UiScale.Height)) * 0.5f);
+            return Mathf.Clamp01((revealClock - spread * MaximumStagger) / PanelRevealSeconds);
+        }
+
+        private float Presence
+        {
+            get
+            {
+                float t = Mathf.Clamp01(revealClock / PanelRevealSeconds);
+                return t * t * (3f - 2f * t);
+            }
         }
 
         internal void Tick(float dt, float timelinePresence)
@@ -270,16 +296,22 @@ namespace Zetori.UI
             for (int i = 0; i < PanelCount; i++)
             {
                 if (!PanelVisibility.IsShown((PanelId)i)) continue;
-                panels[i].Draw(drawContent[i]);
+                panels[i].Draw(drawContent[i], RevealOf(i));
                 if (panels[i].IsDragging) panels[i].ClampToScreen();
             }
-            search.Draw();
-            if (raised is PanelId front)
+            Color previous = GUI.color;
+            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * Presence);
+            try
             {
-                panels[(int)front].BringToFront();
-                raised = null;
+                search.Draw();
+                if (raised is PanelId front)
+                {
+                    panels[(int)front].BringToFront();
+                    raised = null;
+                }
+                hoverHelp.Draw();
             }
-            hoverHelp.Draw();
+            finally { GUI.color = previous; }
         }
 
         internal void OpenSearch()

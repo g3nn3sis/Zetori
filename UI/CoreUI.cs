@@ -27,7 +27,6 @@ namespace Zetori.UI
         private PanelOrchestrator? panels;
         private InGamePanel? inGamePanel;
         private ReplayTimeline? timeline;
-        private float panelProgress;
         private float timelineProgress;
         private bool panelsShown = true;
         private bool wasReplaying;
@@ -71,10 +70,9 @@ namespace Zetori.UI
             timeline?.Tick(Time.unscaledDeltaTime);
             idle.Tick();
             panelsShown = Visible && !idle.Hidden;
-            float step = Time.unscaledDeltaTime / FadeDuration;
-            panelProgress = Mathf.MoveTowards(panelProgress, panelsShown ? 1f : 0f, step);
-            timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, step);
-            if (panelProgress > 0f) panels.Tick(Time.unscaledDeltaTime, Fade(timelineProgress));
+            panels.Reveal(panelsShown, Time.unscaledDeltaTime);
+            timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, Time.unscaledDeltaTime / FadeDuration);
+            if (panels.Present) panels.Tick(Time.unscaledDeltaTime, Fade(timelineProgress));
         }
 
         private void TickUpdatePrompt()
@@ -169,7 +167,8 @@ namespace Zetori.UI
             if (CasterConfig.PhotoThirdsGrid.Value) ThirdsGrid.Draw();
             ReplayPlayer? replay = ReplaySession.Player;
             bool showTimeline = replay != null && timelineProgress > 0f;
-            if (!showTimeline && panelProgress <= 0f) return;
+            bool showPanels = orchestrator.Present;
+            if (!showTimeline && !showPanels) return;
             Matrix4x4 previousMatrix = GUI.matrix;
             Color previousColor = GUI.color;
             bool previousEnabled = GUI.enabled;
@@ -181,9 +180,9 @@ namespace Zetori.UI
                     BeginLayer(previousColor, previousEnabled, timelineProgress, TimelineVisible);
                     (timeline ??= new ReplayTimeline()).Draw(replay!);
                 }
-                if (panelProgress > 0f)
+                if (showPanels)
                 {
-                    BeginLayer(previousColor, previousEnabled, panelProgress, panelsShown);
+                    BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
                     orchestrator.Draw();
                 }
             }

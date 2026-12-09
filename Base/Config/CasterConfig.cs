@@ -256,6 +256,9 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> CustomThemeRed = null!;
         internal static ConfigEntry<float> CustomThemeGreen = null!;
         internal static ConfigEntry<float> CustomThemeBlue = null!;
+        internal static ConfigEntry<bool> PanelGradient = null!;
+        internal static ConfigEntry<string> PanelGradientColors = null!;
+        internal static ConfigEntry<GradientDirection> PanelGradientDirection = null!;
         internal static ConfigEntry<bool> AutoSave = null!;
 
         internal const float MinimumInGamePanelSize = 0.75f;
@@ -494,6 +497,9 @@ namespace Zetori.Base.Config
             CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");
             CustomThemeGreen = Range(config, "Interface", "Custom Green", 0f, 0f, 1f, "Green part of the Custom theme colour.");
             CustomThemeBlue = Range(config, "Interface", "Custom Blue", 0f, 0f, 1f, "Blue part of the Custom theme colour.");
+            PanelGradient = config.Bind("Interface", "Panel Gradient", false, "Colour the panel borders with a gradient of up to 10 colours instead of the single theme colour.");
+            PanelGradientColors = config.Bind("Interface", "Gradient Colors", "FF0000,7B03FC", "The panel gradient's colours from start to end, as hex codes separated by commas.");
+            PanelGradientDirection = config.Bind("Interface", "Gradient Direction", GradientDirection.Horizontal, "Which way the panel gradient runs across each panel.");
             AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, save with the Presets panel's Save Settings button or by saving a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");
