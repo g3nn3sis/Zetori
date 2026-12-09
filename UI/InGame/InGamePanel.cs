@@ -19,6 +19,7 @@ namespace Zetori.UI.InGame
     internal sealed class InGamePanel : IDisposable
     {
         private const float SummonWindow = 0.4f;
+        private const float RimGradientPosition = 0.5f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
         private const float OpenSeconds = 0.25f;
@@ -92,7 +93,7 @@ namespace Zetori.UI.InGame
             else grip.Release();
             model.SetScale(player.scale * Size * Pop(openness));
             Color32 accent = ColorSpace.Current.Color;
-            model.SetAccent(accent);
+            model.SetAccent(PanelGradient.Active ? (Color32)PanelGradient.Sample(RimGradientPosition) : accent);
             UpdateContent(tagger, model, visuals, accent, now);
         }
 

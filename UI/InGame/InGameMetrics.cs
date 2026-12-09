@@ -20,6 +20,7 @@ namespace Zetori.UI.InGame
         internal const float TitleHeight = 0.025f;
         internal const float SliderHeight = 0.022f;
         internal const float SwatchHeight = 0.02f;
+        internal const float WheelHeight = 0.09f;
         internal const float BrandHeight = 0.034f;
         internal const float CardHeight = 0.058f;
         internal const float TileHeight = 0.043f;

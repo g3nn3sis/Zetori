@@ -15,6 +15,7 @@ namespace Zetori.UI.InGame
         Slider,
         Progress,
         Swatch,
+        Wheel,
         Image,
         Block,
         Brand,

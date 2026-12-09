@@ -90,6 +90,9 @@ namespace Zetori.UI.InGame
                 case InGameElementKind.Slider:
                     surface.QueueSlide(element, Fraction(element, point));
                     break;
+                case InGameElementKind.Wheel:
+                    surface.QueuePick(element, WheelPick(element, point));
+                    break;
                 case InGameElementKind.Button when element.HasAlternate:
                     clickOnRelease = true;
                     break;
@@ -105,6 +108,11 @@ namespace Zetori.UI.InGame
             if (element.Kind == InGameElementKind.Slider)
             {
                 surface.QueueSlide(element, Fraction(element, point));
+                return InGamePress.None;
+            }
+            if (element.Kind == InGameElementKind.Wheel)
+            {
+                surface.QueuePick(element, WheelPick(element, point));
                 return InGamePress.None;
             }
             if (!clickOnRelease || now - pressedAt < HoldSeconds) return InGamePress.None;
@@ -142,6 +150,9 @@ namespace Zetori.UI.InGame
             }
             return Nothing;
         }
+
+        private static Vector2 WheelPick(InGameElement element, Vector2 point) =>
+            ColorWheel.HueSaturationAround(point - element.Center, element.WheelRadius);
 
         private static float Fraction(InGameElement element, Vector2 point) =>
             Mathf.Clamp01((point.x - (element.Center.x - element.Size.x * 0.5f)) / Mathf.Max(element.Size.x, Mathf.Epsilon));

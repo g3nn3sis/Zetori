@@ -23,6 +23,7 @@ namespace Zetori.UI.InGame
         internal bool HasAlternate { get; set; }
         internal float Fraction { get; set; }
         internal Color Color { get; set; }
+        internal Vector2 Pick { get; set; }
         internal IconGlyph? Icon { get; set; }
         internal Texture? Texture { get; set; }
         internal Vector2 Center { get; set; }
@@ -34,7 +35,7 @@ namespace Zetori.UI.InGame
 
         internal bool Pressable =>
             Interactable && Visible && Kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Field or InGameElementKind.Slider
-                or InGameElementKind.Card or InGameElementKind.Tile;
+                or InGameElementKind.Wheel or InGameElementKind.Card or InGameElementKind.Tile;
 
         internal void Reset(int index, InGameElementKind kind, InGameRegion region, int group, float weight, float height, string text, bool interactable)
         {
@@ -52,11 +53,14 @@ namespace Zetori.UI.InGame
             HasAlternate = false;
             Fraction = 0f;
             Color = Color.white;
+            Pick = Vector2.zero;
             Icon = null;
             Texture = null;
             Visible = false;
             Clip = InGameClip.None;
         }
+
+        internal float WheelRadius => Mathf.Min(Size.x, Size.y) * 0.5f;
 
         internal bool Contains(Vector2 point) =>
             Mathf.Abs(point.x - Center.x) <= Size.x * 0.5f && Mathf.Abs(point.y - Center.y) <= Size.y * 0.5f && Clip.Contains(point.y);

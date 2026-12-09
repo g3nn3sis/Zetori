@@ -16,9 +16,8 @@ namespace Zetori.UI.InGame
         private const string StepDown = "-";
         private const string StepUp = "+";
         private const float SliderStep = 0.02f;
-        private const string RedLabel = "Red";
-        private const string GreenLabel = "Green";
-        private const string BlueLabel = "Blue";
+        private const string BrightnessLabel = "Brightness";
+        private const float ColorTolerance = 0.003f;
         private const float StepWeight = 1f;
         private const float TrackWeight = 5f;
         private const float DefaultWeight = 1f;
@@ -30,7 +29,8 @@ namespace Zetori.UI.InGame
             Click,
             Hold,
             Focus,
-            Slide
+            Slide,
+            Pick
         }
 
         private readonly struct Interaction
@@ -40,14 +40,16 @@ namespace Zetori.UI.InGame
             internal readonly InGameElementKind Kind;
             internal readonly string Text;
             internal readonly float Fraction;
+            internal readonly Vector2 Point;
 
-            internal Interaction(InteractionType type, InGameElement element, float fraction)
+            internal Interaction(InteractionType type, InGameElement element, float fraction, Vector2 point = default)
             {
                 Type = type;
                 Index = element.Index;
                 Kind = element.Kind;
                 Text = element.Text;
                 Fraction = fraction;
+                Point = point;
             }
 
             internal bool Targets(InteractionType type, InGameElement element) =>
@@ -55,6 +57,7 @@ namespace Zetori.UI.InGame
         }
 
         private readonly List<InGameElement> elements = new List<InGameElement>();
+        private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
         private readonly List<Interaction> queued = new List<Interaction>();
         private readonly List<Interaction> pending = new List<Interaction>();
         private InGameRegion region;
@@ -145,6 +148,8 @@ namespace Zetori.UI.InGame
         internal void QueueFocus(InGameElement element) => queued.Add(new Interaction(InteractionType.Focus, element, 0f));
 
         internal void QueueSlide(InGameElement element, float fraction) => queued.Add(new Interaction(InteractionType.Slide, element, fraction));
+
+        internal void QueuePick(InGameElement element, Vector2 hueSaturation) => queued.Add(new Interaction(InteractionType.Pick, element, 0f, hueSaturation));
 
         internal void Type(char character)
         {
@@ -254,14 +259,39 @@ namespace Zetori.UI.InGame
         public Color ColorPicker(Color color)
         {
             int start = Count;
-            float red = Slider(RedLabel, color.r, 0f, 1f);
-            float green = Slider(GreenLabel, color.g, 0f, 1f);
-            float blue = Slider(BlueLabel, color.b, 0f, 1f);
-            Color picked = red == color.r && green == color.g && blue == color.b ? color : new Color(red, green, blue);
+            Vector3 hsv = RememberedHsv(start, color);
+            InGameElement wheel = Add(InGameElementKind.Wheel, string.Empty, InGameMetrics.WheelHeight, true);
+            bool changed = false;
+            if (TakeInteraction(InteractionType.Pick, wheel, out Interaction pick))
+            {
+                hsv.x = pick.Point.x;
+                hsv.y = pick.Point.y;
+                changed = true;
+            }
+            wheel.Pick = new Vector2(hsv.x, hsv.y);
+            wheel.Color = Color.HSVToRGB(hsv.x, hsv.y, 1f);
+            float brightness = Slider(BrightnessLabel, hsv.z, 0f, 1f, "P0");
+            if (brightness != hsv.z)
+            {
+                hsv.z = brightness;
+                changed = true;
+            }
+            Color picked = changed ? Color.HSVToRGB(hsv.x, hsv.y, hsv.z) : color;
             ColorSwatch(picked);
+            pickedColors[start] = (picked, hsv);
             controlStart = start;
             return picked;
         }
+
+        private Vector3 RememberedHsv(int index, Color color)
+        {
+            if (pickedColors.TryGetValue(index, out (Color Color, Vector3 Hsv) remembered) && SameColor(remembered.Color, color)) return remembered.Hsv;
+            Color.RGBToHSV(color, out float hue, out float saturation, out float brightness);
+            return new Vector3(hue, saturation, brightness);
+        }
+
+        private static bool SameColor(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) <= ColorTolerance && Mathf.Abs(a.g - b.g) <= ColorTolerance && Mathf.Abs(a.b - b.b) <= ColorTolerance;
 
         public void HorizontalArea(Action draw)
         {
@@ -358,16 +388,23 @@ namespace Zetori.UI.InGame
 
         private bool Take(InteractionType type, InGameElement element, out float fraction)
         {
+            bool taken = TakeInteraction(type, element, out Interaction interaction);
+            fraction = taken ? interaction.Fraction : 0f;
+            return taken;
+        }
+
+        private bool TakeInteraction(InteractionType type, InGameElement element, out Interaction taken)
+        {
             for (int i = 0; i < pending.Count; i++)
             {
                 Interaction interaction = pending[i];
                 if (!interaction.Targets(type, element)) continue;
-                fraction = interaction.Fraction;
+                taken = interaction;
                 pending.RemoveAt(i);
                 if (element.Region == InGameRegion.Menu) menuChosen = true;
                 return true;
             }
-            fraction = 0f;
+            taken = default;
             return false;
         }
 

@@ -95,7 +95,9 @@ namespace Zetori.UI
             return Finish(texture, pixels);
         }
 
-        internal static Texture2D CreateColorWheel(int size)
+        internal static Texture2D CreateColorWheel(int size) => CreateColorWheel(size, Color.clear);
+
+        internal static Texture2D CreateColorWheel(int size, Color background)
         {
             var texture = NewTexture(size, size);
             var pixels = new Color32[size * size];
@@ -109,11 +111,14 @@ namespace Zetori.UI
                     float dy = y + 0.5f - center;
                     float distance = Mathf.Sqrt(dx * dx + dy * dy);
                     float edge = Mathf.Clamp01(radius - distance + 0.5f);
-                    if (edge <= 0f) continue;
+                    if (edge <= 0f)
+                    {
+                        pixels[y * size + x] = background;
+                        continue;
+                    }
                     float hue = Mathf.Repeat(Mathf.Atan2(dy, dx) / (Mathf.PI * 2f), 1f);
                     Color color = Color.HSVToRGB(hue, Mathf.Clamp01(distance / radius), 1f);
-                    color.a = edge;
-                    pixels[y * size + x] = color;
+                    pixels[y * size + x] = background.a > 0f ? Color.Lerp(background, color, edge) : new Color(color.r, color.g, color.b, edge);
                 }
             }
             return Finish(texture, pixels);
