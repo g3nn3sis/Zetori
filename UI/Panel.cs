@@ -37,7 +37,6 @@ namespace Zetori.UI
         internal const float ListHeight = 160f;
         private const int TitleFontSize = 12;
         private const int MinimumFontSize = 8;
-        private const float ProgressTrackAlpha = 0.25f;
         private const int ArrowTextureWidth = 32;
         private const int ArrowTextureHeight = 20;
         private const float HeightStiffness = 420f;
@@ -57,16 +56,16 @@ namespace Zetori.UI
         private const float HoverAlpha = 0.16f;
         private const float PressedAlpha = 0.32f;
         private const float DisabledAlpha = 0.5f;
-        private const float TrackThickness = 4f;
-        private const float ValueBarThickness = 8f;
-        private const float TrackAlpha = 0.16f;
-        private const float KnobInset = 3f;
-        private const float KnobRim = 3f;
-        private const float KnobHoverGrowth = 0.15f;
-        private const float KnobDragGrowth = 0.3f;
+        private const float TrackThickness = 8f;
+        private const float ValueBarThickness = 10f;
+        private const float TrackInset = 2f;
+        private const float FillAlpha = 0.8f;
+        private const float KnobWidth = 8f;
+        private const float KnobInset = 1f;
+        private const float KnobRestHighlight = 0.45f;
+        private const float KnobHoverGrowth = 0.5f;
+        private const float KnobDragGrowth = 1f;
         private const float KnobGrowthSpeed = 6f;
-        private const float KnobGlowSize = 1.9f;
-        private const float KnobGlowAlpha = 0.28f;
         private const float WheelSize = 120f;
         private const float WheelGrabMargin = 2f;
         private const float MarkerSize = 11f;
@@ -508,8 +507,7 @@ namespace Zetori.UI
         private float SlideTrack(Rect track, float value, float min, float max, int index, Color? ramp, float thickness)
         {
             int id = GUIUtility.GetControlID(FocusType.Passive, track);
-            float knob = SliderHeight - KnobInset;
-            var bar = new Rect(track.x + knob * 0.5f, track.center.y - thickness * 0.5f, Mathf.Max(1f, track.width - knob), thickness);
+            var bar = new Rect(track.x + KnobWidth * 0.5f, track.center.y - thickness * 0.5f, Mathf.Max(1f, track.width - KnobWidth), thickness);
             Event current = Event.current;
             switch (current.GetTypeForControl(id))
             {
@@ -546,30 +544,24 @@ namespace Zetori.UI
             bool hovering = GUI.enabled && track.Contains(mouse) && InViewport(mouse);
             float growth = GrowKnob(index, dragging ? KnobDragGrowth : hovering ? KnobHoverGrowth : 0f);
             Color previous = DimWhenDisabled();
-            Color fill = ramp is Color rampColor ? Color.HSVToRGB(0f, 0f, fraction) * rampColor : FillColor(fraction);
-            fill.a = 1f;
-            if (ramp is Color full) PaintRamp(bar, full);
-            else
-            {
-                skin.DrawPill(bar, new Color(1f, 1f, 1f, TrackAlpha));
-                skin.DrawPill(new Rect(bar.x, bar.y, bar.width * fraction, bar.height), fill);
-            }
-            float size = (SliderHeight - KnobInset) * (1f + growth);
-            var center = new Vector2(bar.x + bar.width * fraction, bar.center.y);
-            if (growth > 0f) skin.DrawDisc(Centered(center, size * KnobGlowSize), PanelSkin.WithAlpha(fill, KnobGlowAlpha * growth / KnobDragGrowth));
-            skin.DrawDisc(Centered(center, size), Color.white);
-            skin.DrawDisc(Centered(center, Mathf.Max(1f, size - KnobRim)), fill);
+            var groove = new Rect(track.x, bar.y, track.width, bar.height);
+            float knobX = bar.x + bar.width * fraction;
+            skin.DrawControl(groove, false, hovering || dragging ? HoverAlpha : 0f);
+            var inside = new Rect(groove.x + TrackInset, groove.y + TrackInset, groove.width - TrackInset * 2f, groove.height - TrackInset * 2f);
+            if (ramp is Color full) PaintRamp(inside, full);
+            else if (knobX > inside.x) skin.DrawPill(new Rect(inside.x, inside.y, knobX - inside.x, inside.height), PanelSkin.WithAlpha(FillColor(fraction), FillAlpha));
+            var knob = new Rect(knobX - KnobWidth * 0.5f, track.y + KnobInset, KnobWidth, track.height - KnobInset * 2f);
+            skin.DrawControl(knob, false, Mathf.Lerp(KnobRestHighlight, PressedAlpha + KnobRestHighlight, growth));
             GUI.color = previous;
         }
 
-        private void PaintRamp(Rect bar, Color full)
+        private static void PaintRamp(Rect inside, Color full)
         {
-            skin.DrawPill(bar, Color.black);
-            var inner = new Rect(bar.x + bar.height * 0.5f, bar.y, Mathf.Max(0f, bar.width - bar.height), bar.height);
-            Color previous = PanelSkin.Tint(full);
-            GUI.DrawTexture(inner, ColorWheel.Ramp);
+            Color previous = PanelSkin.Tint(Color.black);
+            GUI.DrawTexture(inside, Texture2D.whiteTexture);
+            GUI.color = previous * full;
+            GUI.DrawTexture(inside, ColorWheel.Ramp);
             GUI.color = previous;
-            skin.DrawPill(new Rect(inner.xMax - bar.height * 0.5f, bar.y, bar.height, bar.height), full);
         }
 
         private Color FillColor(float fraction) => PanelGradient.Active ? PanelGradient.Sample(fraction) : (Color)accent;
@@ -670,9 +662,11 @@ namespace Zetori.UI
         public void ProgressBar(float fraction)
         {
             Rect area = NextRect(SliderHeight);
-            Color fill = FillColor(Mathf.Clamp01(fraction));
-            skin.DrawPill(area, PanelSkin.WithAlpha(fill, ProgressTrackAlpha));
-            if (fraction > 0f) skin.DrawPill(new Rect(area.x, area.y, Mathf.Max(area.height, area.width * Mathf.Clamp01(fraction)), area.height), fill);
+            float filled = Mathf.Clamp01(fraction);
+            var groove = new Rect(area.x, area.center.y - TrackThickness * 0.5f, area.width, TrackThickness);
+            skin.DrawControl(groove, false, 0f);
+            var inside = new Rect(groove.x + TrackInset, groove.y + TrackInset, (groove.width - TrackInset * 2f) * filled, groove.height - TrackInset * 2f);
+            if (filled > 0f) skin.DrawPill(inside, PanelSkin.WithAlpha(FillColor(filled), FillAlpha));
         }
 
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)
