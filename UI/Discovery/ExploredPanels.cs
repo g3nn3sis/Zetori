@@ -4,6 +4,8 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
+using Zetori.Replay.Storage;
 using Zetori.UI.Tips;
 
 namespace Zetori.UI.Discovery
@@ -57,7 +59,32 @@ namespace Zetori.UI.Discovery
         }
 
         private static bool WasUsedBefore(PanelId id) =>
-            id == PanelId.Main || HasChangedSetting(id);
+            id == PanelId.Main || HasChangedSetting(id) || id switch
+            {
+                PanelId.AutoRef => HasChangedAutoRefSetting(),
+                PanelId.Keybinds => HasChangedKeyBind(),
+                PanelId.Presets => HasSavedPreset(),
+                PanelId.Replay => HasSavedReplay(),
+                _ => false
+            };
+
+        private static bool HasChangedAutoRefSetting()
+        {
+            foreach (PanelId part in PanelCatalog.AutoRefParts)
+                if (HasChangedSetting(part)) return true;
+            return false;
+        }
+
+        private static bool HasChangedKeyBind()
+        {
+            foreach (KeyBind bind in KeyBinds.All)
+                if (!Equals(bind.Entry.BoxedValue, bind.Entry.DefaultValue)) return true;
+            return false;
+        }
+
+        private static bool HasSavedPreset() => Presets.Names().Length > 0;
+
+        private static bool HasSavedReplay() => ReplayFile.Names().Length > 0;
 
         private static bool HasChangedSetting(PanelId id)
         {
