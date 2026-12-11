@@ -57,7 +57,7 @@ namespace Zetori.UI.Discovery
         }
 
         private static bool WasUsedBefore(PanelId id) =>
-            id == PanelId.Main || HasChangedSetting(id) || CasterConfig.PanelPosition(id).Value.Length > 0;
+            id == PanelId.Main || HasChangedSetting(id);
 
         private static bool HasChangedSetting(PanelId id)
         {

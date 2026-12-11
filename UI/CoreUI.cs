@@ -71,7 +71,7 @@ namespace Zetori.UI
             if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
-            idle.Tick();
+            idle.Tick(hints != null && hints.CardHovered);
             panelsShown = Visible && !idle.Hidden;
             (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
             panels.Reveal(panelsShown, Time.unscaledDeltaTime);

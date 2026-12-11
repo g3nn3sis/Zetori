@@ -160,7 +160,7 @@ namespace Zetori.UI
         private void SyncMarker(int index)
         {
             var id = (PanelId)index;
-            if (panels[index].Expanded) ExploredPanels.MarkExplored(id);
+            if (panels[index].Expanded && !(id == PanelId.Replay && replayLayout)) ExploredPanels.MarkExplored(id);
             panels[index].Marked = ExploredPanels.ShowsMarker(id);
         }
 

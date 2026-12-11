@@ -31,6 +31,8 @@ namespace Zetori.UI.Discovery
 
         internal bool Open { get; private set; }
 
+        internal float ShownSeconds => age;
+
         internal void Show(string hint)
         {
             lines = HintLines.Split(hint, LineLength);

@@ -15,10 +15,10 @@ namespace Zetori.UI
 
         internal bool Hidden { get; private set; }
 
-        internal void Tick()
+        internal void Tick(bool keepAwake)
         {
             float now = Time.unscaledTime;
-            if (!CasterConfig.AutoHidePanels.Value || KeyBinds.Capturing || MouseActive()) lastActivity = now;
+            if (!CasterConfig.AutoHidePanels.Value || KeyBinds.Capturing || keepAwake || MouseActive()) lastActivity = now;
             Hidden = now - lastActivity >= CasterConfig.AutoHideSeconds.Value;
         }
 

@@ -24,10 +24,15 @@ namespace Zetori.UI.Discovery
         private string text = string.Empty;
         private PanelId? target;
         private float age;
+        private float shown;
         private bool closeRequested;
         private bool revealRequested;
 
         internal bool Open => prompt != null;
+
+        internal bool Hovered { get; private set; }
+
+        internal float ShownSeconds => shown;
 
         internal HintCard(PanelOrchestrator panels)
         {
@@ -52,6 +57,7 @@ namespace Zetori.UI.Discovery
             this.text = text;
             this.target = target;
             age = 0f;
+            shown = 0f;
             closeRequested = false;
             revealRequested = false;
             prompt = new PromptPanel(Title, true);
@@ -61,11 +67,16 @@ namespace Zetori.UI.Discovery
         {
             prompt?.Dispose();
             prompt = null;
+            Hovered = false;
         }
 
         internal void Tick(float dt)
         {
-            if (prompt == null) return;
+            if (prompt == null)
+            {
+                Hovered = false;
+                return;
+            }
             if (closeRequested || !prompt.Expanded)
             {
                 if (revealRequested && target is PanelId id) panels.Reveal(id);
@@ -73,7 +84,9 @@ namespace Zetori.UI.Discovery
                 return;
             }
             prompt.Tick(dt);
-            if (!MouseOverCard(prompt)) age += dt;
+            Hovered = MouseOverCard(prompt);
+            shown += dt;
+            if (!Hovered) age += dt;
             if (age >= LifeSeconds) Close();
         }
 
@@ -86,7 +99,7 @@ namespace Zetori.UI.Discovery
             finally { GUI.color = previous; }
         }
 
-        private float Opacity() => Mathf.Clamp01(Mathf.Min(age / FadeInSeconds, (LifeSeconds - age) / FadeOutSeconds));
+        private float Opacity() => Mathf.Clamp01(Mathf.Min(shown / FadeInSeconds, (LifeSeconds - age) / FadeOutSeconds));
 
         private static bool MouseOverCard(PromptPanel card)
         {

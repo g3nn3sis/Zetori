@@ -30,7 +30,7 @@ namespace Zetori.UI.Discovery
                 ClipNeedsInstantReplay,
                 () => $"{KeyText(CasterConfig.ClipKey)} saves the last moments only while Instant Replay is on. Turn it on in Capture to keep them ready to save.",
                 PanelId.Capture,
-                () => signals.ClipPressedWithoutSource,
+                () => signals.ClipPressedRecently,
                 () => CasterConfig.InstantReplay.Value,
                 0f, true),
             new FeatureHint(
@@ -65,16 +65,16 @@ namespace Zetori.UI.Discovery
                 "WatchClip",
                 () => "Saved. Open Replay to watch it back from any angle and jump between highlights.",
                 PanelId.Replay,
-                () => signals.ReplaySavedThisLaunch,
+                () => signals.ReplaySavedRecently,
                 () => signals.PlayedReplay,
-                2f),
+                2f, true),
             new FeatureHint(
                 "PhotoBackground",
                 () => "Photos can also show just the spectated player on a transparent or green-screen background, ready for a thumbnail.",
                 PanelId.Capture,
-                () => signals.PhotoSavedThisLaunch && CasterConfig.PhotoBackground.Value == PhotoBackground.Scene,
+                () => signals.PhotoSavedRecently && CasterConfig.PhotoBackground.Value == PhotoBackground.Scene,
                 () => CasterConfig.PhotoBackground.Value != PhotoBackground.Scene,
-                2f),
+                2f, true),
             new FeatureHint(
                 "Search",
                 () => $"Looking for a setting? Press {KeyText(CasterConfig.SearchKey)} to search every panel.",
@@ -122,7 +122,7 @@ namespace Zetori.UI.Discovery
                 () => $"Press {KeyText(CasterConfig.MenuKey)} to hide the panels for a clean view, and again to bring them back.",
                 null,
                 () => InRoom,
-                () => signals.HidPanels,
+                () => signals.UsedMenuKey,
                 600f)
         };
 

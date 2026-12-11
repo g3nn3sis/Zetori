@@ -8,7 +8,6 @@ using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
-using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 using Zetori.Player;
 using Zetori.Replay;
@@ -18,38 +17,55 @@ namespace Zetori.UI.Discovery
     internal sealed class HintSignals
     {
         private const float PresetRefreshSeconds = 5f;
+        private const float RecentSeconds = 30f;
 
-        private readonly string? launchReplay = ReplaySession.LastSaved;
-        private readonly string? launchPhoto = PhotoCapture.LastSaved;
+        private string? lastReplay = ReplaySession.LastSaved;
+        private string? lastPhoto = PhotoCapture.LastSaved;
+        private float clipPressedAt = float.NegativeInfinity;
+        private float replaySavedAt = float.NegativeInfinity;
+        private float photoSavedAt = float.NegativeInfinity;
         private float nextPresetRefresh;
 
-        internal bool ClipPressedWithoutSource { get; private set; }
         internal bool SwitchedPlayerByKey { get; private set; }
         internal bool FlewFreecam { get; private set; }
         internal bool UsedWebCamera { get; private set; }
         internal bool EditedHud { get; private set; }
         internal bool PlayedReplay { get; private set; }
-        internal bool HidPanels { get; private set; }
+        internal bool UsedMenuKey { get; private set; }
         internal bool EnabledAutoRef { get; private set; }
         internal bool OpenedSearch { get; private set; }
         internal int PresetCount { get; private set; }
 
-        internal bool ReplaySavedThisLaunch => !string.IsNullOrEmpty(ReplaySession.LastSaved) && ReplaySession.LastSaved != launchReplay;
+        internal bool ClipPressedRecently => Recent(clipPressedAt);
 
-        internal bool PhotoSavedThisLaunch => !string.IsNullOrEmpty(PhotoCapture.LastSaved) && PhotoCapture.LastSaved != launchPhoto;
+        internal bool ReplaySavedRecently => Recent(replaySavedAt);
+
+        internal bool PhotoSavedRecently => Recent(photoSavedAt);
 
         internal void Update(PanelOrchestrator panels)
         {
-            ClipPressedWithoutSource |= ClipPressedNow();
+            float now = Time.unscaledTime;
+            if (ClipPressedNow()) clipPressedAt = now;
+            if (TakeNewSave(ReplaySession.LastSaved, ref lastReplay)) replaySavedAt = now;
+            if (TakeNewSave(PhotoCapture.LastSaved, ref lastPhoto)) photoSavedAt = now;
             SwitchedPlayerByKey |= SwitchPlayerKeyPressed();
             FlewFreecam |= CameraManager.ActiveMode == CameraMode.Freecam && Mouse.current is Mouse mouse && mouse.rightButton.isPressed;
             UsedWebCamera |= CameraManager.ActiveMode == CameraMode.Web;
             EditedHud |= HudEditor.Editing;
             PlayedReplay |= ReplaySession.IsReplaying;
-            HidPanels |= !CoreUI.Visible && !VrCameraRig.HeadsetActive;
+            UsedMenuKey |= CasterConfig.KeyPressed(CasterConfig.MenuKey);
             EnabledAutoRef |= AutoRefController.Enabled;
             OpenedSearch |= panels.SearchOpen;
             RefreshPresetCount();
+        }
+
+        private static bool Recent(float at) => Time.unscaledTime - at <= RecentSeconds;
+
+        private static bool TakeNewSave(string? current, ref string? last)
+        {
+            if (string.IsNullOrEmpty(current) || current == last) return false;
+            last = current;
+            return true;
         }
 
         private static bool SwitchPlayerKeyPressed() =>

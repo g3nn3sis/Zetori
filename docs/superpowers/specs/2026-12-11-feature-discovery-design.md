@@ -46,7 +46,8 @@ questions (the goal was set with instructions not to stop and ask).
 ### Unexplored markers
 
 - A panel counts as explored once it has been expanded, by its arrow, by search, by the tour or by
-  a hint's Show Me. The Zetori panel starts expanded, so it is explored on first run.
+  a hint's Show Me. The Zetori panel starts expanded, so it is explored on first run. The Replay
+  panel opening itself when playback starts does not count.
 - Desktop: an unexplored panel draws a small accent dot in its title bar, just left of the arrow.
 - In-game panel: the home page's panel tiles draw the same dot in a corner. Opening the tile
   explores the panel on both surfaces, and opening it on the desktop clears the tile's dot.
@@ -64,12 +65,14 @@ questions (the goal was set with instructions not to stop and ask).
   - nothing in the first 45 seconds after the panels first show;
   - one hint at a time, at least 4 minutes between hints, at most 3 per launch;
   - a hint's condition must hold, while hints are allowed, for its hold time without a break;
-  - a hint is saved as seen the moment it shows, so it never shows again;
+  - a hint is saved as seen once the player has had a chance to read it: a button pressed, the
+    card timing out, or at least 4 seconds on screen before something else closed it; a hint
+    closed sooner (panels hidden, headset on) comes back later;
   - a hint can be retired without showing when the player uses the feature on their own.
 - The card sits bottom-centre, above the replay timeline when it is docked at the bottom, in the
   panel style, with the hint text and two buttons: Show Me (only when there is a panel) and Got It.
-  It fades out after 20 seconds, and the timer waits while the mouse is over it. It never takes
-  keyboard focus.
+  It fades out after 20 seconds, and the timer waits while the mouse is over it; a hovered card
+  also keeps Auto Hide from hiding the panels. It never takes keyboard focus.
 
 ### Setting
 
@@ -81,17 +84,18 @@ something would help." It also covers the markers.
 
 Checked in this order; the first one ready shows. "Retire" means the hint is marked seen without
 showing because the player found the feature on their own. "Immediate" hints answer something
-the player just did, so they skip the startup quiet, the gap and the per-launch cap.
+the player just did, so they skip the startup quiet, the gap and the per-launch cap, and stay
+ready only for 30 seconds after it.
 
 | Id | Shows when (held for) | Opens | Retires when |
 | --- | --- | --- | --- |
 | ClipNeedsInstantReplay (immediate) | Clip key pressed with no recording and Instant Replay off (0 s) | Capture | Instant Replay on |
-| SpectateKeys | Spectating in a room of 3+ players (30 s) | Leaderboard | Spectating someone other than yourself |
+| SpectateKeys | Spectating in a room of 3+ players (30 s) | Leaderboard | A player picked with the number, next or previous keys |
 | FreecamFly | In Freecam on the desktop (6 s) | Freecam | Right mouse held in Freecam |
 | Overlays | In a room of 3+ players with every overlay off (90 s) | NameTags | Any overlay on |
 | TagManager | Hosting an infection room where Tag Manager works (20 s) | Tag Manager | Tag Manager panel explored |
-| WatchClip | A clip or recording saved this launch (2 s) | Replay | A replay played |
-| PhotoBackground | A photo taken this launch with the Scene background (2 s) | Capture | Background not Scene |
+| WatchClip (immediate) | A clip or recording just saved (2 s) | Replay | A replay played |
+| PhotoBackground (immediate) | A photo just taken with the Scene background (2 s) | Capture | Background not Scene |
 | Search | 4 panels opened this launch (3 s) | none | Search opened |
 | InstantReplay | In a room of 3+ players, Instant Replay off, not recording (300 s) | Capture | Instant Replay on, or ClipNeedsInstantReplay seen |
 | EditHud | An overlay on, in a room (60 s) | none | HUD editor used |
