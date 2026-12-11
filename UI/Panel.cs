@@ -23,6 +23,7 @@ namespace Zetori.UI
         private const float ArrowWidth = 8f;
         private const float ArrowHeight = 5f;
         private const float IconSize = 14f;
+        private const float IconGradientRefreshSeconds = 0.1f;
         private const float IconGap = 5f;
         private const float TitleIndent = 3f;
         private const float MarkerDotSize = 6f;
@@ -104,6 +105,7 @@ namespace Zetori.UI
         private float builtScale;
         private bool iconGradient;
         private int iconGradientVersion;
+        private float iconBuiltTime;
         private GradientDirection iconGradientDirection;
         private bool compact;
         private Action<IPanelSurface>? content;
@@ -853,7 +855,8 @@ namespace Zetori.UI
         {
             bool baked = BakesIconGradient;
             if (baked != iconGradient) return true;
-            return baked && (PanelGradient.Version != iconGradientVersion || PanelGradient.Direction != iconGradientDirection);
+            if (!baked || (PanelGradient.Version == iconGradientVersion && PanelGradient.Direction == iconGradientDirection)) return false;
+            return Time.unscaledTime - iconBuiltTime >= IconGradientRefreshSeconds;
         }
 
         private Texture2D? CreateIcon(float scale)
@@ -861,6 +864,7 @@ namespace Zetori.UI
             iconGradient = BakesIconGradient;
             iconGradientVersion = PanelGradient.Version;
             iconGradientDirection = PanelGradient.Direction;
+            iconBuiltTime = Time.unscaledTime;
             return IconLibrary.CreateTexture(glyph, Mathf.Max(1, Mathf.RoundToInt(IconSize * scale)), iconGradient ? GradientTint : null);
         }
 
