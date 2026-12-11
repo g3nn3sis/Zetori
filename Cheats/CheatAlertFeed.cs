@@ -27,6 +27,8 @@ namespace Zetori.Cheats
         protected override bool Active =>
             CheatAlerts.Enabled && CasterConfig.CheatAlertsOnScreen.Value && CheatAlerts.Active.Count > 0 && !ReplaySession.IsReplaying;
 
+        protected override bool Broadcast => false;
+
         protected override bool ShownWhileEditing => CheatAlerts.Enabled && CasterConfig.CheatAlertsOnScreen.Value;
 
         protected override int SortingOrder => 5001;

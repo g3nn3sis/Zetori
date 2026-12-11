@@ -8,6 +8,7 @@ using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
+using Zetori.Hud;
 using Zetori.Hud.Editing;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
@@ -66,6 +67,7 @@ namespace Zetori.UI
                 else Visible = !Visible;
             }
             if (CasterConfig.KeyPressed(CasterConfig.EditHudKey)) HudEditor.Toggle();
+            if (CasterConfig.KeyPressed(CasterConfig.HideBroadcastHudKey)) BroadcastHud.Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.SearchKey)) panels.OpenSearch();
             if (CasterConfig.KeyPressed(CasterConfig.UndoKey) && CtrlHeld) SettingsHistory.Undo();
             if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();

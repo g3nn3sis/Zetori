@@ -36,6 +36,8 @@ namespace Zetori.Hud
 
         protected virtual HudFlow Flow => HudFlow.Centered;
 
+        protected virtual bool Broadcast => true;
+
         internal static IReadOnlyList<HudOverlay> Live => live;
 
         internal HudPlacement? Placement { get; private protected set; }
@@ -76,7 +78,8 @@ namespace Zetori.Hud
                 return;
             }
             if (instance == null && !Construct(style, flow)) return;
-            if (!instance!.gameObject.activeSelf) instance.gameObject.SetActive(true);
+            bool visible = BroadcastHud.Shows(Broadcast, HudEditor.Editing);
+            if (instance!.gameObject.activeSelf != visible) instance.gameObject.SetActive(visible);
             try
             {
                 Arrange();

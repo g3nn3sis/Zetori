@@ -258,6 +258,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> SearchKey = null!;
         internal static ConfigEntry<Key> UndoKey = null!;
         internal static ConfigEntry<Key> EditHudKey = null!;
+        internal static ConfigEntry<Key> HideBroadcastHudKey = null!;
         internal static ConfigEntry<float> PanelOpacity = null!;
         internal static ConfigEntry<bool> CompactPanels = null!;
         internal static ConfigEntry<bool> AutoHidePanels = null!;
@@ -505,6 +506,7 @@ namespace Zetori.Base.Config
             SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any panel or setting.");
             UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");
             EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
+            HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
             PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
             AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the panels out when the mouse has not moved for a while, and back in as soon as it moves.");

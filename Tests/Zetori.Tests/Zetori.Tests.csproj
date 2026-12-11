@@ -31,6 +31,11 @@
 		<Compile Include="..\..\Hud\HudStyles.cs" />
 		<Compile Include="..\..\Hud\BandFade.cs" />
 		<Compile Include="..\..\Hud\HudFlow.cs" />
+		<Compile Include="..\..\Hud\BroadcastHud.cs" />
+		<Compile Include="..\..\Hud\Layout\HudSlot.cs" />
+		<Compile Include="..\..\Hud\Layout\HudPositions.cs" />
+		<Compile Include="..\..\Hud\Layout\HudArrangement.cs" />
+		<Compile Include="..\..\Hud\Looks\*.cs" Exclude="..\..\Hud\Looks\HudLookApplier.cs" />
 		<Compile Include="..\..\Shared\Dynamics\*.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPower.cs" />

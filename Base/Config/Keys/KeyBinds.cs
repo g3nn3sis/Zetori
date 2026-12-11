@@ -22,6 +22,7 @@ namespace Zetori.Base.Config.Keys
             new KeyBind("Search", CasterConfig.SearchKey),
             new KeyBind("Undo (with Ctrl)", CasterConfig.UndoKey),
             new KeyBind("Edit HUD", CasterConfig.EditHudKey),
+            new KeyBind("Hide Broadcast HUD", CasterConfig.HideBroadcastHudKey),
             new KeyBind("Next Player", CasterConfig.NextPlayerKey),
             new KeyBind("Previous Player", CasterConfig.PreviousPlayerKey),
             new KeyBind("Hold To Talk", CasterConfig.PushToTalkKey),

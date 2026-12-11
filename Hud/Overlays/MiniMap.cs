@@ -37,7 +37,7 @@ namespace Zetori.Hud.Overlays
             CasterConfig.MiniMapOffsetY.Value = (float)CasterConfig.MiniMapOffsetY.DefaultValue;
         }
 
-        private static bool Active => enabled && Target != null;
+        private static bool Active => enabled && Target != null && BroadcastHud.Shows(true, HudEditor.Editing);
 
         private static Transform? Target
         {
@@ -67,7 +67,7 @@ namespace Zetori.Hud.Overlays
         internal void LateUpdate()
         {
             if (topViewCamera == null) return;
-            Transform? target = enabled ? Target : null;
+            Transform? target = Active ? Target : null;
             bool active = target != null;
             if (topViewCamera.enabled != active) topViewCamera.enabled = active;
             if (target == null) return;

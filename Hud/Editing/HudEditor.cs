@@ -5,6 +5,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.Hud.Looks;
 using Zetori.UI;
 
 namespace Zetori.Hud.Editing
@@ -17,6 +19,8 @@ namespace Zetori.Hud.Editing
         private const float MinimumScale = 0.5f;
         private const float MaximumScale = 2f;
 
+        private static readonly Action[] applyLook = HudLooks.All.Select(look => (Action)(() => HudLookApplier.Apply(look))).ToArray();
+
         private static PromptPanel? prompt;
         private static bool panelsWereVisible;
 
@@ -24,6 +28,8 @@ namespace Zetori.Hud.Editing
         private readonly List<(HudPlacement Placement, Rect Area)> boxes = new List<(HudPlacement Placement, Rect Area)>();
         private readonly Vector3[] corners = new Vector3[4];
         private Action<IPanelSurface>? drawPrompt;
+        private Action? drawLooks;
+        private IPanelSurface? looksSurface;
         private HudPlacement? dragging;
         private Vector2 dragStart;
         private Vector2 offsetsAtStart;
@@ -35,6 +41,7 @@ namespace Zetori.Hud.Editing
         {
             base.Awake();
             drawPrompt = DrawPrompt;
+            drawLooks = DrawLooks;
         }
 
         internal static void Begin()
@@ -87,7 +94,17 @@ namespace Zetori.Hud.Editing
         private void DrawPrompt(IPanelSurface surface)
         {
             surface.Label(Instructions);
+            surface.Label("Apply Look");
+            looksSurface = surface;
+            surface.HorizontalArea(drawLooks!);
+            surface.Hint($"Set which overlays show, where they sit and their style in one click. Every setting stays editable afterwards. Hold Ctrl and press {CasterConfig.UndoKey.Value} to undo.");
             surface.Button("Done", End);
+        }
+
+        private void DrawLooks()
+        {
+            for (int i = 0; i < HudLooks.All.Count; i++)
+                looksSurface!.Button(HudLooks.All[i].Name, applyLook[i]);
         }
 
         private void HandleInput()
