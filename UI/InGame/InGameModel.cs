@@ -26,6 +26,9 @@ namespace Zetori.UI.InGame
         private const int GradientTextureSize = 64;
         private const string TextureKeyword = "_USE_TEXTURE";
 
+        private static readonly Color32[] GradientPixels = new Color32[GradientTextureSize * GradientTextureSize];
+        private static readonly Color32[] GradientLookup = new Color32[GradientTextureSize * 2 - 1];
+        private static readonly bool[] GradientLookupFilled = new bool[GradientTextureSize * 2 - 1];
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly int BaseMapProperty = Shader.PropertyToID("_BaseMap");
         private static readonly Color BodyColor = new Color(0.12f, 0.12f, 0.14f);
@@ -207,16 +210,33 @@ namespace Zetori.UI.InGame
 
         private static void BakeGradient(Texture2D texture)
         {
-            var pixels = new Color32[GradientTextureSize * GradientTextureSize];
+            GradientDirection direction = PanelGradient.Direction;
+            Array.Clear(GradientLookupFilled, 0, GradientLookupFilled.Length);
             for (int row = 0; row < GradientTextureSize; row++)
             {
                 float v = 1f - (row + 0.5f) / GradientTextureSize;
                 for (int column = 0; column < GradientTextureSize; column++)
-                    pixels[row * GradientTextureSize + column] = PanelGradient.SampleAt((column + 0.5f) / GradientTextureSize, v);
+                {
+                    int key = GradientKey(direction, column, row);
+                    if (!GradientLookupFilled[key])
+                    {
+                        GradientLookup[key] = PanelGradient.SampleAt((column + 0.5f) / GradientTextureSize, v);
+                        GradientLookupFilled[key] = true;
+                    }
+                    GradientPixels[row * GradientTextureSize + column] = GradientLookup[key];
+                }
             }
-            texture.SetPixels32(pixels);
+            texture.SetPixels32(GradientPixels);
             texture.Apply(false);
         }
+
+        private static int GradientKey(GradientDirection direction, int column, int row) => direction switch
+        {
+            GradientDirection.Vertical => row,
+            GradientDirection.DiagonalDown => column - row + GradientTextureSize - 1,
+            GradientDirection.DiagonalUp => column + row,
+            _ => column
+        };
 
         private static Bounds PanelBounds(ModelPart part)
         {
