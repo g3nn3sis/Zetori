@@ -32,7 +32,7 @@ namespace Zetori.UI.Panels
             {
                 for (int i = 0; i < binds.Length; i++)
                 {
-                    panel.Button(KeyBinds.IsListening(binds[i].Label) ? $"{binds[i].Label}: press a key" : $"{binds[i].Label}: {binds[i].Entry.Value}", rebind[i]);
+                    panel.Button(KeyBinds.IsListening(binds[i].Label) ? $"{binds[i].Label}: press a key" : $"{binds[i].Label}: {KeyNames.Of(binds[i].Entry.Value)}", rebind[i]);
                     panel.Hint(binds[i].Entry);
                 }
             });

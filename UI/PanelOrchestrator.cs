@@ -58,6 +58,8 @@ namespace Zetori.UI
 
         internal bool Present => revealClock > 0f;
 
+        internal bool SearchOpen => search.Open;
+
         internal PanelOrchestrator()
         {
             snapping = CasterConfig.SnapPanels.Value;

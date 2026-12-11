@@ -12,6 +12,7 @@ using Zetori.Hud.Editing;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
+using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
 using Zetori.UI.Tips;
 using Zetori.Updates;
@@ -40,6 +41,7 @@ namespace Zetori.UI
         private bool whatsNewOffered;
         private GuidedTour? tour;
         private bool tourOffered;
+        private FeatureHints? hints;
         internal static bool Visible = true;
         internal static bool TimelineVisible = true;
 
@@ -71,6 +73,7 @@ namespace Zetori.UI
             timeline?.Tick(Time.unscaledDeltaTime);
             idle.Tick();
             panelsShown = Visible && !idle.Hidden;
+            (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null);
             panels.Reveal(panelsShown, Time.unscaledDeltaTime);
             timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, Time.unscaledDeltaTime / FadeDuration);
             if (panels.Present) panels.Tick(Time.unscaledDeltaTime, Fade(timelineProgress));
@@ -158,6 +161,7 @@ namespace Zetori.UI
         internal void OnGUI()
         {
             if (panels != null) DrawLayers(panels);
+            hints?.Draw();
             tour?.Draw();
             whatsNew?.Draw();
             updatePrompt?.Draw();
@@ -215,6 +219,8 @@ namespace Zetori.UI
             whatsNew = null;
             tour?.Dispose();
             tour = null;
+            hints?.Dispose();
+            hints = null;
             base.OnDestroy();
         }
     }

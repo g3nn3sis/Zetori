@@ -107,6 +107,7 @@ UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
+UI/Discovery/          Feature discovery: dots on panels never opened, one-off contextual tip cards and their schedule
 UI/Panels/             What each panel draws, one class per column group (Main, View, Overlays, World, Setup, Replay)
 UI/Panels/AutoRef/     The AutoRef panels, their controls, the condition editor and the substitution picker
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit

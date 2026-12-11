@@ -18,12 +18,18 @@ namespace Zetori.UI.Search
         private const int MaximumResults = 8;
         private const string Title = "Search";
 
+        private static readonly string[] Suggestions = { "Replay", "Photo", "Webs", "Scoreboard" };
+
         private readonly Action<PanelId> reveal;
         private readonly PanelContent content;
         private readonly Panel panel;
         private readonly Action<IPanelSurface> drawContent;
         private readonly Action close;
         private readonly Action[] choose = new Action[MaximumResults];
+        private readonly Action[] suggest = new Action[Suggestions.Length];
+        private readonly string[] suggestHints = Array.ConvertAll(Suggestions, word => $"Search for {word}.");
+        private readonly Action drawSuggestions;
+        private IPanelSurface? suggestSurface;
         private SearchIndex? index;
         private SearchEntry[] results = Array.Empty<SearchEntry>();
         private string query = string.Empty;
@@ -38,6 +44,12 @@ namespace Zetori.UI.Search
             panel = new Panel(Width, Title, IconGlyph.Zetori, ColorSpace.Current.Color);
             drawContent = DrawContent;
             close = Close;
+            drawSuggestions = DrawSuggestions;
+            for (int i = 0; i < Suggestions.Length; i++)
+            {
+                string word = Suggestions[i];
+                suggest[i] = () => query = word;
+            }
             for (int i = 0; i < MaximumResults; i++)
             {
                 int slot = i;
@@ -90,7 +102,12 @@ namespace Zetori.UI.Search
             if (HandleKeys()) return;
             query = surface.TextField(query, QueryLength, Normalize);
             Refresh();
-            if (query.Trim().Length == 0) surface.Label("Type a panel or setting name.");
+            if (query.Trim().Length == 0)
+            {
+                surface.Label("Type a panel or setting name.");
+                suggestSurface = surface;
+                surface.HorizontalArea(drawSuggestions);
+            }
             else if (results.Length == 0) surface.Label("Nothing matches.");
             for (int i = 0; i < results.Length; i++)
             {
@@ -98,6 +115,17 @@ namespace Zetori.UI.Search
                 surface.Hint(results[i].Help);
             }
             surface.Button("Close", close);
+        }
+
+        private void DrawSuggestions()
+        {
+            IPanelSurface? surface = suggestSurface;
+            if (surface == null) return;
+            for (int i = 0; i < Suggestions.Length; i++)
+            {
+                surface.Button(Suggestions[i], suggest[i]);
+                surface.Hint(suggestHints[i]);
+            }
         }
 
         private bool HandleKeys()

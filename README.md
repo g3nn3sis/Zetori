@@ -25,8 +25,10 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
 
 Optional cheat alerts flag unusual behaviour; signals are hints, not proof of cheating.
-Hover over desktop settings or point at VR controls for help. Use the Keybinds panel for the full
-control list and the Presets panel to save a setup.
+Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't
+opened yet, and one-off tips point out features when they would help; turn both off with
+Feature Hints in the Interface panel. Use the Keybinds panel for the full control list and the
+Presets panel to save a setup.
 
 ## Essential controls
 

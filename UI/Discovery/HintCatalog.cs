@@ -1,0 +1,141 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using BepInEx.Configuration;
+using Photon.Pun;
+using UnityEngine.InputSystem;
+using Zetori.AutoRef;
+using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
+using Zetori.GameCamera;
+using Zetori.GameCamera.Photo;
+using Zetori.GameCamera.Vr;
+using Zetori.Replay;
+using Zetori.TagManager;
+using Zetori.UI.Tips;
+
+namespace Zetori.UI.Discovery
+{
+    internal static class HintCatalog
+    {
+        private const int CrowdSize = 3;
+        private const string ClipNeedsInstantReplay = "ClipNeedsInstantReplay";
+
+        private static readonly string ClipNeedsInstantReplayLine = SeenLine(ClipNeedsInstantReplay);
+
+        internal static FeatureHint[] Build(HintSignals signals) => new[]
+        {
+            new FeatureHint(
+                ClipNeedsInstantReplay,
+                () => $"{KeyText(CasterConfig.ClipKey)} saves the last moments only while Instant Replay is on. Turn it on in Capture to keep them ready to save.",
+                PanelId.Capture,
+                () => signals.ClipPressedWithoutSource,
+                () => CasterConfig.InstantReplay.Value,
+                0f, true),
+            new FeatureHint(
+                "SpectateKeys",
+                () => $"Press 1 to 9 to watch another player, 0 to watch yourself, or {KeyText(CasterConfig.PreviousPlayerKey)} and {KeyText(CasterConfig.NextPlayerKey)} to step through everyone. The Leaderboard shows each player's number.",
+                PanelId.Leaderboard,
+                () => InCrowdedRoom && CameraManager.ActiveMode == CameraMode.Spectator,
+                () => signals.SwitchedPlayerByKey,
+                30f),
+            new FeatureHint(
+                "FreecamFly",
+                () => $"Hold the right mouse button to look around, and fly with {KeyText(CasterConfig.FlyForwardKey)}, {KeyText(CasterConfig.FlyLeftKey)}, {KeyText(CasterConfig.FlyBackKey)} and {KeyText(CasterConfig.FlyRightKey)}. {KeyText(CasterConfig.FlyUpKey)} and {KeyText(CasterConfig.FlyDownKey)} go up and down.",
+                PanelId.FreecamCamera,
+                () => CameraManager.ActiveMode == CameraMode.Freecam && !VrCameraRig.HeadsetActive,
+                () => signals.FlewFreecam,
+                6f),
+            new FeatureHint(
+                "Overlays",
+                () => "Viewers can't tell who's who yet. Turn on NameTags, the Leaderboard or the MiniMap.",
+                PanelId.Nametag,
+                () => InCrowdedRoom && !AnyOverlayOn,
+                () => AnyOverlayOn,
+                90f),
+            new FeatureHint(
+                "TagManager",
+                () => "You're the host of this infection room. Tag Manager lets you run the tag game yourself.",
+                PanelId.TagManager,
+                () => TagManagerControl.CanControl,
+                () => ExploredPanels.IsExplored(PanelId.TagManager),
+                20f),
+            new FeatureHint(
+                "WatchClip",
+                () => "Saved. Open Replay to watch it back from any angle and jump between highlights.",
+                PanelId.Replay,
+                () => signals.ReplaySavedThisLaunch,
+                () => signals.PlayedReplay,
+                2f),
+            new FeatureHint(
+                "PhotoBackground",
+                () => "Photos can also show just the spectated player on a transparent or green-screen background, ready for a thumbnail.",
+                PanelId.Capture,
+                () => signals.PhotoSavedThisLaunch && CasterConfig.PhotoBackground.Value == PhotoBackground.Scene,
+                () => CasterConfig.PhotoBackground.Value != PhotoBackground.Scene,
+                2f),
+            new FeatureHint(
+                "Search",
+                () => $"Looking for a setting? Press {KeyText(CasterConfig.SearchKey)} to search every panel.",
+                null,
+                () => ExploredPanels.ExploredThisLaunch >= 4,
+                () => signals.OpenedSearch,
+                3f),
+            new FeatureHint(
+                "InstantReplay",
+                () => $"Turn on Instant Replay in Capture and {KeyText(CasterConfig.ClipKey)} saves the last moments whenever something great happens.",
+                PanelId.Capture,
+                () => InCrowdedRoom && !CasterConfig.InstantReplay.Value && !ReplaySession.IsRecording && !ReplaySession.IsReplaying,
+                () => CasterConfig.InstantReplay.Value || TipsSeen.Contains(ClipNeedsInstantReplayLine),
+                300f),
+            new FeatureHint(
+                "EditHud",
+                () => $"Press {KeyText(CasterConfig.EditHudKey)} to drag and resize the overlays with the mouse.",
+                null,
+                () => InRoom && AnyOverlayOn,
+                () => signals.EditedHud,
+                60f),
+            new FeatureHint(
+                "CameraWeb",
+                () => "Camera Webs are fixed camera spots around the map that turn to follow the action by themselves.",
+                PanelId.Web,
+                () => InRoom && CameraManager.ActiveMode == CameraMode.Freecam,
+                () => signals.UsedWebCamera,
+                180f),
+            new FeatureHint(
+                "AutoRef",
+                () => "Running a scrim? AutoRef can referee it by voice: teams, positions, timing and score.",
+                PanelId.AutoRef,
+                () => InRoom && CasterConfig.ScoreboardEnabled.Value && !AutoRefController.Enabled,
+                () => signals.EnabledAutoRef || ExploredPanels.IsExplored(PanelId.AutoRef),
+                120f),
+            new FeatureHint(
+                "Presets",
+                () => "Save this setup as a preset, then set it as the default so it loads every time you start.",
+                PanelId.Presets,
+                () => SettingsHistory.CanUndo && signals.PresetCount == 0,
+                () => signals.PresetCount > 0,
+                300f),
+            new FeatureHint(
+                "HidePanels",
+                () => $"Press {KeyText(CasterConfig.MenuKey)} to hide the panels for a clean view, and again to bring them back.",
+                null,
+                () => InRoom,
+                () => signals.HidPanels,
+                600f)
+        };
+
+        internal static string SeenLine(string id) => "Hint:" + id;
+
+        private static bool InRoom => PhotonNetwork.InRoom;
+
+        private static bool InCrowdedRoom => PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null && PhotonNetwork.CurrentRoom.PlayerCount >= CrowdSize;
+
+        private static bool AnyOverlayOn =>
+            CasterConfig.NameTags.Value || CasterConfig.LeaderboardEnabled.Value || CasterConfig.ScoreboardEnabled.Value
+            || CasterConfig.KillFeedEnabled.Value || CasterConfig.ClosestLavaEnabled.Value || CasterConfig.MiniMapEnabled.Value;
+
+        private static string KeyText(ConfigEntry<Key> entry) => KeyNames.Of(entry.Value);
+    }
+}

@@ -152,7 +152,7 @@ namespace Zetori.UI.Panels
         {
             bool canUndo = SettingsHistory.CanUndo;
             panel.Button(canUndo ? $"Undo: {SettingsHistory.NextUndo}" : "Nothing To Undo", SettingsHistory.Undo, canUndo);
-            panel.Hint($"Put back the last setting change. Ctrl+{CasterConfig.UndoKey.Value} does the same.");
+            panel.Hint($"Put back the last setting change. Ctrl+{KeyNames.Of(CasterConfig.UndoKey.Value)} does the same.");
         }
 
         private void DrawThemes(IPanelSurface panel)

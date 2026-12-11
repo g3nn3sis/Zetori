@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using UnityEngine;
@@ -42,7 +43,7 @@ namespace Zetori.UI.Tips
             steps = new[]
             {
                 new TourStep(
-                    () => $"Welcome to {PluginInfo.Name}. Press {CasterConfig.MenuKey.Value} to hide the panels, then press it again to bring them back.",
+                    () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the panels, then press it again to bring them back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
                 new TourStep(
                     () => "Pick a camera mode in the Camera panel. Spectator follows a player and Freecam flies on its own.",
@@ -54,7 +55,7 @@ namespace Zetori.UI.Tips
                     () => "Save your setup as a preset in the Presets panel, then pick it as the default so it loads every time.",
                     PanelId.Presets, BeginPresetStep, PresetSaved),
                 new TourStep(
-                    () => $"That's it. Press {CasterConfig.SearchKey.Value} to search for any setting, and rest the mouse on a setting to see what it does.",
+                    () => $"That's it. Press {KeyNames.Of(CasterConfig.SearchKey.Value)} to search for any setting, and rest the mouse on a setting to see what it does.",
                     null, () => { }, () => false)
             };
             TipsSeen.MarkTourPending();

@@ -23,6 +23,8 @@
 		<Compile Include="..\..\UI\PanelLayout.cs" />
 		<Compile Include="..\..\UI\PanelPress.cs" />
 		<Compile Include="..\..\UI\PanelPressOutcome.cs" />
+		<Compile Include="..\..\UI\Discovery\HintState.cs" />
+		<Compile Include="..\..\UI\Discovery\HintSchedule.cs" />
 		<Compile Include="..\..\Hud\Layout\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />
