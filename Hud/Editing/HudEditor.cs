@@ -3,9 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.Hud.Looks;
 using Zetori.UI;
 
@@ -15,12 +17,15 @@ namespace Zetori.Hud.Editing
     {
         private const string Title = "Edit HUD Layout";
         private const string Instructions = "Drag an overlay to move it, scroll over it to resize it and right-click it to put it back. Drag the minimap itself the same way.";
+        private const string LooksStaySentence = "Every setting stays editable afterwards.";
         private const float ScaleStep = 0.05f;
         private const float MinimumScale = 0.5f;
         private const float MaximumScale = 2f;
 
         private static readonly Action[] applyLook = HudLooks.All.Select(look => (Action)(() => HudLookApplier.Apply(look))).ToArray();
 
+        private static string[]? lookHints;
+        private static Key lookHintsKey;
         private static PromptPanel? prompt;
         private static bool panelsWereVisible;
 
@@ -97,14 +102,27 @@ namespace Zetori.Hud.Editing
             surface.Label("Apply Look");
             looksSurface = surface;
             surface.HorizontalArea(drawLooks!);
-            surface.Hint($"Set which overlays show, where they sit and their style in one click. Every setting stays editable afterwards. Hold Ctrl and press {CasterConfig.UndoKey.Value} to undo.");
             surface.Button("Done", End);
         }
 
         private void DrawLooks()
         {
+            string[] hints = LookHints();
             for (int i = 0; i < HudLooks.All.Count; i++)
+            {
                 looksSurface!.Button(HudLooks.All[i].Name, applyLook[i]);
+                looksSurface.Hint(hints[i]);
+            }
+        }
+
+        private static string[] LookHints()
+        {
+            Key undoKey = CasterConfig.UndoKey.Value;
+            if (lookHints != null && lookHintsKey == undoKey) return lookHints;
+            string undoSentence = $"Ctrl+{KeyNames.Of(undoKey)} puts the previous layout back.";
+            lookHints = HudLooks.All.Select(look => $"{look.Description} {LooksStaySentence} {undoSentence}").ToArray();
+            lookHintsKey = undoKey;
+            return lookHints;
         }
 
         private void HandleInput()
