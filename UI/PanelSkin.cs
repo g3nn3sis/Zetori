@@ -38,11 +38,16 @@ namespace Zetori.UI
 
         internal void Ensure(float uiScale, float panelOpacity, Color32 accentColor)
         {
-            if (!Mathf.Approximately(uiScale, scale) || !Mathf.Approximately(panelOpacity, opacity) || !accent.Equals(accentColor)) DestroyTextures();
+            if (!Mathf.Approximately(uiScale, scale) || !Mathf.Approximately(panelOpacity, opacity)) DestroyTextures();
+            bool accentChanged = !accent.Equals(accentColor);
             scale = uiScale;
             opacity = panelOpacity;
             accent = accentColor;
-            if (fill != null) return;
+            if (fill != null)
+            {
+                if (accentChanged) RebuildAccentTextures();
+                return;
+            }
             frameCorner = Px(CornerRadius);
             borderPixels = Px(BorderThickness);
             int frameSize = frameCorner * 2 + 2;
@@ -54,8 +59,7 @@ namespace Zetori.UI
             controlCorner = Px(ControlCorner);
             controlBorderPixels = Px(ControlBorder);
             int controlSize = controlCorner * 2 + 2;
-            button = Textures.CreateTexture(controlSize, controlSize, ButtonColor, accent, controlBorderPixels, controlCorner);
-            field = Textures.CreateTexture(controlSize, controlSize, FieldColor, accent, controlBorderPixels, controlCorner);
+            CreateAccentTextures();
             buttonBody = Textures.CreateTexture(controlSize, controlSize, ButtonColor, ButtonColor, 0, controlCorner);
             fieldBody = Textures.CreateTexture(controlSize, controlSize, FieldColor, FieldColor, 0, controlCorner);
             controlRing = Textures.CreateRing(controlSize, controlBorderPixels, controlCorner);
@@ -64,6 +68,20 @@ namespace Zetori.UI
             int pillSize = pillCorner * 2 + 2;
             pill = Textures.CreateTexture(pillSize, pillSize, Color.white, Color.white, 0, pillCorner);
             disc = Textures.CreateDisc(Px(DiscDiameter));
+        }
+
+        private void RebuildAccentTextures()
+        {
+            if (button != null) UnityEngine.Object.Destroy(button);
+            if (field != null) UnityEngine.Object.Destroy(field);
+            CreateAccentTextures();
+        }
+
+        private void CreateAccentTextures()
+        {
+            int controlSize = controlCorner * 2 + 2;
+            button = Textures.CreateTexture(controlSize, controlSize, ButtonColor, accent, controlBorderPixels, controlCorner);
+            field = Textures.CreateTexture(controlSize, controlSize, FieldColor, accent, controlBorderPixels, controlCorner);
         }
 
         private int Px(float units) => Mathf.Max(1, Mathf.RoundToInt(units * scale));
