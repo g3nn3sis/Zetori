@@ -133,7 +133,7 @@ namespace Zetori.UI.Discovery
                 () => "Double-press A on your right controller to bring up the camera tablet.",
                 null,
                 () => CameraManager.ActiveMode == CameraMode.Camera,
-                () => signals.SawTablet,
+                () => signals.ToggledTablet,
                 60f),
             new FeatureHint(
                 "VrMovePanel",

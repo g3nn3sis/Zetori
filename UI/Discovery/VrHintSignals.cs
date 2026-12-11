@@ -16,6 +16,7 @@ namespace Zetori.UI.Discovery
         internal bool VisitedPlayers { get; private set; }
         internal bool VisitedVrCamera { get; private set; }
         internal bool SawTablet { get; private set; }
+        internal bool ToggledTablet { get; private set; }
 
         internal void Update(InGamePanel? panel)
         {
@@ -26,6 +27,7 @@ namespace Zetori.UI.Discovery
             VisitedPlayers |= panel != null && panel.ShowsPlayers;
             VisitedVrCamera |= panel != null && panel.ShowsVrCamera;
             SawTablet |= VrCameraDirector.TabletPose != null;
+            ToggledTablet |= VrCameraRig.TabletToggled;
         }
     }
 }

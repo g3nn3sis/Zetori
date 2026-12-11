@@ -64,6 +64,8 @@ namespace Zetori.GameCamera.Vr
 
         internal static bool HeadsetActive => XRSettings.isDeviceActive;
 
+        internal static bool TabletToggled { get; private set; }
+
         private static VrCameraMode Mode
         {
             get => CasterConfig.VrMode.Value;
@@ -171,6 +173,7 @@ namespace Zetori.GameCamera.Vr
         private void ToggleTablet(GorillaTagger tagger, CameraWrapper output, Pose head, float scale)
         {
             arrivalSummonHandled = true;
+            TabletToggled = true;
             if (TabletVisible) Dismiss(tagger);
             else Summon(tagger, output, head, scale);
         }
