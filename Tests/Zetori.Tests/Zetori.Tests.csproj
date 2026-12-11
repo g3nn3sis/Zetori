@@ -13,6 +13,8 @@
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 	<ItemGroup>
+		<Reference Include="BepInEx" HintPath="$(BepInExAssemblyPath)\BepInEx.dll" />
+		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
 		<Compile Include="..\..\AutoRef\Speech\WavPcm.cs" />
 		<Compile Include="..\..\AutoRef\Speech\SpeechScript.cs" />
