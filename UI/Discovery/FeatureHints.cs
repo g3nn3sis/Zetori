@@ -5,6 +5,7 @@
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Cheats;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 using Zetori.Replay;
@@ -37,14 +38,15 @@ namespace Zetori.UI.Discovery
             card = new HintCard(panels);
         }
 
-        internal bool CardHovered => card.Hovered;
+        internal bool KeepsPanelsAwake => card.Hovered || (card.Open && card.ShownSeconds < ReadSeconds);
 
         internal void Tick(float dt, bool panelsShown, bool otherPromptOpen, InGamePanel? inGamePanel)
         {
             float now = Time.unscaledTime;
             if (!CasterConfig.FeatureHints.Value)
             {
-                if (desktop.Showing) CloseCard(now);
+                signals.SyncSaveBaselines();
+                if (desktop.Showing) CloseWhileOff(now);
                 if (vr.Showing) CloseHeadsetHint(now);
                 return;
             }
@@ -55,7 +57,7 @@ namespace Zetori.UI.Discovery
             if (desktop.Showing && !allowed) CloseCard(now);
             if (vr.Showing && !vrAllowed) CloseHeadsetHint(now);
             card.Tick(dt);
-            headsetHint.Tick(dt);
+            TickHeadsetHint(dt);
             if (desktop.Showing && !card.Open) CloseFinished(desktop, ref onCard, now);
             if (vr.Showing && !headsetHint.Open) CloseFinished(vr, ref inHeadset, now);
             if (now < nextEvaluation) return;
@@ -66,13 +68,33 @@ namespace Zetori.UI.Discovery
 
         internal void Draw() => card.Draw();
 
+        private void TickHeadsetHint(float dt)
+        {
+            try { headsetHint.Tick(dt); }
+            catch (Exception e) { Log.ExceptionOnce("headset-hint", e, "Showing a headset hint failed"); }
+        }
+
+        private void CloseWhileOff(float now)
+        {
+            if (!card.CloseRequested)
+            {
+                CloseCard(now);
+                return;
+            }
+            card.Close();
+            CloseFinished(desktop, ref onCard, now);
+        }
+
         private static bool Allowed(bool panelsShown, bool otherPromptOpen) =>
             CasterConfig.FeatureHints.Value && panelsShown && !otherPromptOpen
             && !VrCameraRig.HeadsetActive && !HudEditor.Editing && !ReplaySession.IsReplaying;
 
         private static bool VrAllowed(InGamePanel? inGamePanel) =>
             CasterConfig.FeatureHints.Value && VrCameraRig.HeadsetActive && !ReplaySession.IsReplaying
-            && TipsSeen.InGamePanelOpened && (inGamePanel == null || !inGamePanel.IsOpen);
+            && TipsSeen.InGamePanelOpened && (inGamePanel == null || !inGamePanel.IsOpen) && !CheatAlertShownInHeadset;
+
+        private static bool CheatAlertShownInHeadset =>
+            CheatAlerts.Enabled && CasterConfig.CheatAlertsInHeadset.Value && CheatAlerts.Active.Count > 0;
 
         private static void CloseFinished(HintFlow flow, ref FeatureHint? shownHint, float now)
         {

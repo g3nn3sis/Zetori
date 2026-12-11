@@ -32,6 +32,8 @@ namespace Zetori.UI.Discovery
 
         internal bool Hovered { get; private set; }
 
+        internal bool CloseRequested => prompt != null && closeRequested;
+
         internal float ShownSeconds => shown;
 
         internal HintCard(PanelOrchestrator panels)

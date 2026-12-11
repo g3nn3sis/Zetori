@@ -320,9 +320,21 @@ namespace Zetori.UI
                     panels[(int)front].BringToFront();
                     raised = null;
                 }
-                hoverHelp.Draw();
             }
             finally { GUI.color = previous; }
+        }
+
+        internal void DrawHoverHelp()
+        {
+            Matrix4x4 previousMatrix = UiScale.Begin();
+            Color previous = GUI.color;
+            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * Presence);
+            try { hoverHelp.Draw(); }
+            finally
+            {
+                GUI.color = previous;
+                GUI.matrix = previousMatrix;
+            }
         }
 
         internal void OpenSearch()

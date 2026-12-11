@@ -73,7 +73,7 @@ namespace Zetori.UI
             if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
-            idle.Tick(hints != null && hints.CardHovered);
+            idle.Tick(hints != null && hints.KeepsPanelsAwake);
             panelsShown = Visible && !idle.Hidden;
             (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
             panels.Reveal(panelsShown, Time.unscaledDeltaTime);
@@ -167,6 +167,7 @@ namespace Zetori.UI
             tour?.Draw();
             whatsNew?.Draw();
             updatePrompt?.Draw();
+            panels?.DrawHoverHelp();
         }
 
         private void DrawLayers(PanelOrchestrator orchestrator)

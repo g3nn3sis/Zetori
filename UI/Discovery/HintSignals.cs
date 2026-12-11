@@ -11,6 +11,7 @@ using Zetori.GameCamera.Photo;
 using Zetori.Hud.Editing;
 using Zetori.Player;
 using Zetori.Replay;
+using Zetori.UI.Tips;
 
 namespace Zetori.UI.Discovery
 {
@@ -18,6 +19,8 @@ namespace Zetori.UI.Discovery
     {
         private const float PresetRefreshSeconds = 5f;
         private const float RecentSeconds = 30f;
+
+        private static readonly string PresetsSeenLine = HintCatalog.SeenLine("Presets");
 
         private string? lastReplay = ReplaySession.LastSaved;
         private string? lastPhoto = PhotoCapture.LastSaved;
@@ -59,6 +62,12 @@ namespace Zetori.UI.Discovery
             RefreshPresetCount();
         }
 
+        internal void SyncSaveBaselines()
+        {
+            lastReplay = ReplaySession.LastSaved;
+            lastPhoto = PhotoCapture.LastSaved;
+        }
+
         private static bool Recent(float at) => Time.unscaledTime - at <= RecentSeconds;
 
         private static bool TakeNewSave(string? current, ref string? last)
@@ -82,7 +91,7 @@ namespace Zetori.UI.Discovery
 
         private void RefreshPresetCount()
         {
-            if (Time.unscaledTime < nextPresetRefresh) return;
+            if (Time.unscaledTime < nextPresetRefresh || TipsSeen.Contains(PresetsSeenLine)) return;
             nextPresetRefresh = Time.unscaledTime + PresetRefreshSeconds;
             PresetCount = Presets.Names().Length;
         }
