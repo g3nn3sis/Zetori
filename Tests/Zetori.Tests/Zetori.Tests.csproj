@@ -25,6 +25,7 @@
 		<Compile Include="..\..\UI\PanelPressOutcome.cs" />
 		<Compile Include="..\..\UI\Discovery\HintState.cs" />
 		<Compile Include="..\..\UI\Discovery\HintSchedule.cs" />
+		<Compile Include="..\..\UI\Discovery\HintLines.cs" />
 		<Compile Include="..\..\Hud\Layout\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />

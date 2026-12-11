@@ -126,11 +126,60 @@ namespace Zetori.UI.Discovery
                 600f)
         };
 
+        internal static FeatureHint[] BuildVr(VrHintSignals signals) => new[]
+        {
+            new FeatureHint(
+                "VrCameraTablet",
+                () => "Double-press A on your right controller to bring up the camera tablet.",
+                null,
+                () => CameraManager.ActiveMode == CameraMode.Camera,
+                () => signals.SawTablet,
+                60f),
+            new FeatureHint(
+                "VrMovePanel",
+                () => "Grip a handle on the Zetori panel to move it wherever you like.",
+                null,
+                () => signals.PanelOpenings >= 2,
+                () => signals.HeldPanel,
+                2f),
+            new FeatureHint(
+                "VrPlayers",
+                () => "Double-press X and open Players to change anyone's volume, spectate or film them, or mute and report them.",
+                null,
+                () => InCrowdedRoom,
+                () => signals.VisitedPlayers,
+                120f),
+            new FeatureHint(
+                "VrCameraShots",
+                () => "The VR Camera page switches between first person, third person, follow and handheld shots, and saves camera spots.",
+                null,
+                () => signals.SawTablet && InRoom,
+                () => signals.VisitedVrCamera,
+                180f),
+            new FeatureHint(
+                "VrUnopened",
+                () => "Panels you haven't opened yet have a dot on the Zetori panel's home page.",
+                null,
+                () => signals.PanelOpenings >= 1 && AnyUnopenedPanel,
+                () => ExploredPanels.ExploredThisLaunch >= 3,
+                300f)
+        };
+
         internal static string SeenLine(string id) => "Hint:" + id;
 
         private static bool InRoom => PhotonNetwork.InRoom;
 
         private static bool InCrowdedRoom => PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null && PhotonNetwork.CurrentRoom.PlayerCount >= CrowdSize;
+
+        private static bool AnyUnopenedPanel
+        {
+            get
+            {
+                for (int i = 0; i < (int)PanelId.Count; i++)
+                    if (ExploredPanels.ShowsMarker((PanelId)i)) return true;
+                return false;
+            }
+        }
 
         private static bool AnyOverlayOn =>
             CasterConfig.NameTags.Value || CasterConfig.LeaderboardEnabled.Value || CasterConfig.ScoreboardEnabled.Value

@@ -26,9 +26,9 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 
 Optional cheat alerts flag unusual behaviour; signals are hints, not proof of cheating.
 Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't
-opened yet, and one-off tips point out features when they would help; turn both off with
-Feature Hints in the Interface panel. Use the Keybinds panel for the full control list and the
-Presets panel to save a setup.
+opened yet, and one-off tips, on screen or in your headset, point out features when they would
+help; turn both off with Feature Hints in the Interface panel. Use the Keybinds panel for the
+full control list and the Presets panel to save a setup.
 
 ## Essential controls
 

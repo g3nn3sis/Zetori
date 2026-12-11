@@ -72,6 +72,14 @@ namespace Zetori.UI.InGame
 
         private static float Size => CasterConfig.InGamePanelSize.Value;
 
+        internal bool IsOpen => open;
+
+        internal bool IsHeld => grip.Holder != null;
+
+        internal bool ShowsPlayers => open && pages.ShowsPlayers;
+
+        internal bool ShowsVrCamera => open && pages.ShowsVrCamera;
+
         private bool Interactive => open && openness >= 1f;
 
         private static bool ShownOffHeadset => CasterConfig.InGamePanelOnStream.Value || CameraManager.ActiveMode == CameraMode.Camera;

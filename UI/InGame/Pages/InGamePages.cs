@@ -25,7 +25,8 @@ namespace Zetori.UI.InGame.Pages
         private const int GridColumns = 5;
         private const string BrandVersion = "v" + PluginInfo.Version;
         private const string RoomTitle = "Room";
-        private const string PlayersTitle = "Players";
+        internal const string PlayersTitle = "Players";
+        internal const string VrCameraTitle = "VR Camera";
         private const string HomeLabel = "Home";
         private const string BackLabel = "Back";
         private const string PanelTitle = "Panel";
@@ -129,6 +130,10 @@ namespace Zetori.UI.InGame.Pages
             headerRow = DrawHeaderRow;
         }
 
+        internal bool ShowsPlayers => page == PlayerPage || (page >= 0 && sections[page].Title == PlayersTitle);
+
+        internal bool ShowsVrCamera => page >= 0 && sections[page].Title == VrCameraTitle;
+
         internal bool ApplyRequestedPage()
         {
             if (requestedPage is not int next) return false;
@@ -204,7 +209,7 @@ namespace Zetori.UI.InGame.Pages
             {
                 new Section(RoomTitle, PanelCatalog.Icon(PanelId.Main), content.Described(PanelId.Main), RoomSummary, PanelId.Main),
                 new Section(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersSummary),
-                new Section("VR Camera", IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraPanel.Summary),
+                new Section(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraPanel.Summary),
                 Featured(content, PanelId.Capture, CapturePanel.Summary),
                 Featured(content, PanelId.Stats, StatsPanel.Summary),
                 new Section("Host", IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostPanel.Summary)

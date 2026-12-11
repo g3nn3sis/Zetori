@@ -17,7 +17,7 @@ left to explore, without interrupting anyone and without putting anything on a s
 ## Non-goals
 
 - No change to the Getting Started tour, the headset tip or the What's New prompt.
-- No hints in the headset for now. The in-game panel gets the unexplored markers only.
+- No Show Me button in the headset: a headset tip only says where to go.
 - No analytics or anything sent off the machine.
 
 ## Anti-goals
@@ -102,6 +102,20 @@ the player just did, so they skip the startup quiet, the gap and the per-launch 
 
 Hints are not shown while a replay plays, so the card never sits on the replay timeline.
 
+### Headset tips
+
+VR players get their own catalogue, shown as headset-only text a little below eye level (never on
+the stream), with its own copy of the same schedule. They show only after the player has opened
+the in-game panel once (the headset reminder covers that) and never while the panel is open.
+
+| Id | Shows when (held for) | Retires when |
+| --- | --- | --- |
+| VrCameraTablet | In the VR camera mode (60 s) | The camera tablet has been out |
+| VrMovePanel | The in-game panel opened twice this launch (2 s) | The panel has been gripped |
+| VrPlayers | In a room of 3+ players (120 s) | The Players page has been opened |
+| VrCameraShots | The tablet has been out, in a room (180 s) | The VR Camera page has been opened |
+| VrUnopened | The panel opened and some panel still has a dot (300 s) | 3 panels opened this launch |
+
 ### Also
 
 The search box's empty state suggests a few searches ("Try replay, photo, webs or scoreboard"),
@@ -111,7 +125,7 @@ so a player who opens it without knowing names still finds something.
 
 - Approach 1, the schedule numbers (45 s, 4 min, 3 per launch, 20 s card) and the catalogue.
 - One setting for markers and hints, default on, with a Stop Tips button on the card.
-- Desktop only for hints; markers on both surfaces.
+- Separate desktop and headset catalogues sharing one schedule design.
 
 ## Left to the builder
 

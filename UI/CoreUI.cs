@@ -73,7 +73,7 @@ namespace Zetori.UI
             timeline?.Tick(Time.unscaledDeltaTime);
             idle.Tick();
             panelsShown = Visible && !idle.Hidden;
-            (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null);
+            (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
             panels.Reveal(panelsShown, Time.unscaledDeltaTime);
             timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, Time.unscaledDeltaTime / FadeDuration);
             if (panels.Present) panels.Tick(Time.unscaledDeltaTime, Fade(timelineProgress));

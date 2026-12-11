@@ -20,9 +20,6 @@ namespace Zetori.Cheats
         private const float RowPitch = 0.04f;
         private const float FontSize = 0.2f;
         private const float CentimetresToMetres = 0.01f;
-        private const float BackdropPaddingX = 0.012f;
-        private const float BackdropPaddingY = 0.006f;
-        private const float BackdropGap = 0.004f;
 
         private static readonly Vector2 RowSize = new Vector2(1.2f, RowPitch);
 
@@ -63,22 +60,11 @@ namespace Zetori.Cheats
                 if (row.text != alerts[i].Text) row.text = alerts[i].Text;
                 textColor.a = alerts[i].Opacity(now);
                 if (row.color != textColor) row.color = textColor;
-                if (backdrops) Frame(text.BackdropAt(i), row, textColor.a);
+                if (backdrops) NotificationStyle.FrameBackdrop(text.BackdropAt(i), row, textColor.a, RowPitch);
             }
             text.HideRowsFrom(alerts.Count);
             text.HideBackdropsFrom(backdrops ? alerts.Count : 0);
             text.Show();
-        }
-
-        private static void Frame(SpriteRenderer backdrop, TextMeshPro row, float opacity)
-        {
-            Sprite sprite = NotificationStyle.BackgroundSprite;
-            if (backdrop.sprite != sprite) backdrop.sprite = sprite;
-            var size = new Vector2(row.preferredWidth + BackdropPaddingX * 2f, Mathf.Min(row.preferredHeight + BackdropPaddingY * 2f, RowPitch - BackdropGap));
-            if (backdrop.size != size) backdrop.size = size;
-            Color color = NotificationStyle.BackgroundColor;
-            color.a *= opacity;
-            if (backdrop.color != color) backdrop.color = color;
         }
 
         private static void Place(Transform target)
