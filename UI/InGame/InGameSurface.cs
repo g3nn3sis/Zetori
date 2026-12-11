@@ -131,8 +131,12 @@ namespace Zetori.UI.InGame
         internal void Card(string title, string detail, IconGlyph icon, Action onClick) =>
             Decorate(Launcher(InGameElementKind.Card, title, InGameMetrics.CardHeight, onClick), detail, icon);
 
-        internal void Tile(string title, IconGlyph icon, Action onClick) =>
-            Decorate(Launcher(InGameElementKind.Tile, title, InGameMetrics.TileHeight, onClick), string.Empty, icon);
+        internal void Tile(string title, IconGlyph icon, Action onClick, bool marked = false)
+        {
+            InGameElement element = Launcher(InGameElementKind.Tile, title, InGameMetrics.TileHeight, onClick);
+            element.Marked = marked;
+            Decorate(element, string.Empty, icon);
+        }
 
         internal void ResetInteraction()
         {

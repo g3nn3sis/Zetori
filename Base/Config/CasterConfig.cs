@@ -252,6 +252,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> UiScale = null!;
         internal static ConfigEntry<bool> SnapPanels = null!;
         internal static ConfigEntry<bool> ShowTips = null!;
+        internal static ConfigEntry<bool> FeatureHints = null!;
         internal static ConfigEntry<bool> HoverHelp = null!;
         internal static ConfigEntry<Key> MenuKey = null!;
         internal static ConfigEntry<Key> SearchKey = null!;
@@ -499,6 +500,7 @@ namespace Zetori.Base.Config
             SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
             ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, and remind you in the headset how to open the in-game panel until you have opened it.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
+            FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on panels you have never opened, and a short tip when something would help.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");
             SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any panel or setting.");
             UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");

@@ -90,7 +90,7 @@ namespace Zetori.UI
             },
             PanelId.Theme => new ConfigEntryBase[]
             {
-                CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
+                CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.FeatureHints, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
                 CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds,
                 CasterConfig.Theme, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue,
                 CasterConfig.PanelGradient, CasterConfig.PanelGradientColors, CasterConfig.PanelGradientDirection, CasterConfig.PanelGradientAnimated

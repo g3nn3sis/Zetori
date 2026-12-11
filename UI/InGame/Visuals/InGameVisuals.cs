@@ -48,6 +48,7 @@ namespace Zetori.UI.InGame.Visuals
         private const float TileLabelRatio = 0.32f;
         private const float TileStripHeight = 0.0016f;
         private const float TileStripTint = 0.35f;
+        private const float TileMarkerRatio = 0.09f;
         private const float MarkerSize = 0.009f;
         private const float MarkerCore = 0.0055f;
         private const float PressSquash = 0.06f;
@@ -379,6 +380,14 @@ namespace Zetori.UI.InGame.Visuals
                 var iconCenter = new Vector2(center.x, center.y + size.y * TileIconRise);
                 NextIcon().Show(icon, iconCenter, size.y * TileIconRatio, depth, Color.Lerp(IconTint(iconCenter), TextColor, state.PressMix));
             }
+            if (element.Marked) DrawTileMarker(center, size, lift);
+        }
+
+        private void DrawTileMarker(Vector2 center, Vector2 size, float lift)
+        {
+            float side = size.y * TileMarkerRatio;
+            var markerCenter = new Vector2(center.x + size.x * 0.5f - side * 1.5f, center.y + size.y * 0.5f - side * 1.5f);
+            Next().ShowQuad(markerCenter, new Vector2(side, side), InGameMetrics.FillDepth - lift, AccentAt(markerCenter));
         }
 
         private void DrawRules(InGameLayout layout)

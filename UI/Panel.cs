@@ -25,6 +25,8 @@ namespace Zetori.UI
         private const float IconSize = 14f;
         private const float IconGap = 5f;
         private const float TitleIndent = 3f;
+        private const float MarkerDotSize = 6f;
+        private const float MarkerDotGap = 4f;
         private const float RegularRowGap = 2f;
         private const float RegularButtonHeight = 20f;
         private const float RegularLabelHeight = 16f;
@@ -126,6 +128,7 @@ namespace Zetori.UI
 
         internal string Title { get; }
         internal bool Expanded { get; set; }
+        internal bool Marked { get; set; }
         internal bool IsDragging => press.IsDragging;
         internal Rect Rect => rect;
         private float ContentWidth => rect.width - Inset * 2f;
@@ -265,7 +268,14 @@ namespace Zetori.UI
                 DrawIcon(new Rect(titleX, (HeaderHeight - IconSize) * 0.5f, IconSize, IconSize));
                 titleX += IconSize + IconGap;
             }
-            GUI.Label(new Rect(titleX, 0f, arrowX - titleX, HeaderHeight), Title, titleStyle);
+            float titleRight = arrowX;
+            if (Marked)
+            {
+                titleRight -= MarkerDotSize + MarkerDotGap;
+                var dot = new Rect(titleRight + MarkerDotGap * 0.5f, (HeaderHeight - MarkerDotSize) * 0.5f, MarkerDotSize, MarkerDotSize);
+                skin.DrawDisc(dot, IconAccent(dot));
+            }
+            GUI.Label(new Rect(titleX, 0f, titleRight - titleX, HeaderHeight), Title, titleStyle);
             var arrowArea = new Rect(arrowX, 0f, ArrowAreaWidth, HeaderHeight);
             if (GUI.Button(arrowArea, GUIContent.none, GUIStyle.none)) Toggle();
             DrawArrow(arrowArea);

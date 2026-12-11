@@ -24,6 +24,18 @@ namespace Zetori.UI.Tips
 
         internal static void MarkTourFinished() => Set(TourPendingLine, false);
 
+        internal static bool Contains(string line) => Has(line);
+
+        internal static void Add(string line) => Set(line, true);
+
+        internal static void AddAll(IEnumerable<string> newLines)
+        {
+            EnsureLoaded();
+            bool changed = false;
+            foreach (string line in newLines) changed |= lines.Add(line);
+            if (changed) Save();
+        }
+
         private static bool Has(string line)
         {
             EnsureLoaded();

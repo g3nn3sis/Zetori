@@ -22,6 +22,7 @@ namespace Zetori.UI.InGame
         internal bool Interactable { get; private set; }
         internal bool Active { get; set; }
         internal bool HasAlternate { get; set; }
+        internal bool Marked { get; set; }
         internal float Fraction { get; set; }
         internal Color Color { get; set; }
         internal Vector2 Pick { get; set; }
@@ -52,6 +53,7 @@ namespace Zetori.UI.InGame
             Interactable = interactable;
             Active = false;
             HasAlternate = false;
+            Marked = false;
             Fraction = 0f;
             Color = Color.white;
             Pick = Vector2.zero;

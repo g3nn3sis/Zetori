@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
+using Zetori.UI.Discovery;
 using Zetori.UI.Panels;
 using Zetori.UI.Search;
 using UnityEngine;
@@ -140,6 +141,7 @@ namespace Zetori.UI
             {
                 panels[i].Animate(dt);
                 heights[i] = panels[i].Rect.height;
+                SyncMarker(i);
             }
             PanelId? leader = SyncReplayLayout() ? PanelId.Replay : (PanelId?)null;
             float top = leader != null && ReplayTimeline.DockedTop ? Mathf.Lerp(Margin, ReplayTimeline.Bottom + Gap, timelinePresence) : Margin;
@@ -151,6 +153,13 @@ namespace Zetori.UI
             else PlaceFree(leader != null ? top : 0f);
             if (!CoreUI.Visible) search.Close();
             search.Tick(dt);
+        }
+
+        private void SyncMarker(int index)
+        {
+            var id = (PanelId)index;
+            if (panels[index].Expanded) ExploredPanels.MarkExplored(id);
+            panels[index].Marked = ExploredPanels.ShowsMarker(id);
         }
 
         private void SyncSnapping()

@@ -119,6 +119,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.SnapPanels);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
+            CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);
+            panel.Hint(CasterConfig.FeatureHints);
             CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
             panel.Hint(CasterConfig.CompactPanels);
             CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");

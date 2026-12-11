@@ -8,6 +8,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
+using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame.Interaction;
 using Zetori.UI.Panels;
@@ -64,13 +65,15 @@ namespace Zetori.UI.InGame.Pages
             internal readonly IconGlyph Icon;
             internal readonly Action<IPanelSurface> Draw;
             internal readonly Func<string>? Describe;
+            internal readonly PanelId? Panel;
 
-            internal Section(string title, IconGlyph icon, Action<IPanelSurface> draw, Func<string>? describe = null)
+            internal Section(string title, IconGlyph icon, Action<IPanelSurface> draw, Func<string>? describe = null, PanelId? panel = null)
             {
                 Title = title;
                 Icon = icon;
                 Draw = draw;
                 Describe = describe;
+                Panel = panel;
             }
         }
 
@@ -111,7 +114,7 @@ namespace Zetori.UI.InGame.Pages
             for (int i = 0; i < sections.Length; i++)
             {
                 int index = i;
-                openSection[i] = () => requestedPage = index;
+                openSection[i] = () => Open(index);
             }
             for (int i = 0; i < FeaturedCount; i++) featuredDetails[i] = string.Empty;
             featuredRows = new Action[(FeaturedCount + FeaturedColumns - 1) / FeaturedColumns];
@@ -199,7 +202,7 @@ namespace Zetori.UI.InGame.Pages
         {
             var list = new List<Section>
             {
-                new Section(RoomTitle, PanelCatalog.Icon(PanelId.Main), content.Described(PanelId.Main), RoomSummary),
+                new Section(RoomTitle, PanelCatalog.Icon(PanelId.Main), content.Described(PanelId.Main), RoomSummary, PanelId.Main),
                 new Section(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersSummary),
                 new Section("VR Camera", IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraPanel.Summary),
                 Featured(content, PanelId.Capture, CapturePanel.Summary),
@@ -210,7 +213,7 @@ namespace Zetori.UI.InGame.Pages
             {
                 int first = list.Count;
                 foreach (PanelId id in group.Panels)
-                    if (!PanelCatalog.OpensHidden(id) && !Array.Exists(FeaturedPanels, featured => featured == id)) list.Add(new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), SectionContent(content, id)));
+                    if (!PanelCatalog.OpensHidden(id) && !Array.Exists(FeaturedPanels, featured => featured == id)) list.Add(new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), SectionContent(content, id), null, id));
                 groups.Add(new HomeGroup(group.Title, first, list.Count));
             }
             list.Add(new Section(NotificationsTitle, IconGlyph.Bell, PanelContent.WithTip(NotificationsTip, NotificationsPanel.Draw)));
@@ -238,7 +241,13 @@ namespace Zetori.UI.InGame.Pages
         };
 
         private static Section Featured(PanelContent content, PanelId id, Func<string> describe) =>
-            new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), content.Described(id), describe);
+            new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), content.Described(id), describe, id);
+
+        private void Open(int index)
+        {
+            requestedPage = index;
+            if (sections[index].Panel is PanelId id) ExploredPanels.MarkExplored(id);
+        }
 
         private Action[] BuildHomeRows(List<HomeGroup> groups)
         {
@@ -301,7 +310,7 @@ namespace Zetori.UI.InGame.Pages
         {
             for (int i = first; i < first + GridColumns; i++)
             {
-                if (i < end) surface.Tile(sections[i].Title, sections[i].Icon, openSection[i]);
+                if (i < end) surface.Tile(sections[i].Title, sections[i].Icon, openSection[i], sections[i].Panel is PanelId id && ExploredPanels.ShowsMarker(id));
                 else surface.Spacer();
             }
         }
