@@ -5,6 +5,7 @@
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Hud.Editing;
+using Zetori.Hud.Layout;
 using Zetori.Player;
 using Zetori.Replay;
 using Zetori.Replay.Playback;

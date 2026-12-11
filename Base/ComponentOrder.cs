@@ -13,6 +13,7 @@ using Zetori.History;
 using Zetori.Hud.Overlays;
 using Zetori.NameTags;
 using Zetori.Player;
+using Zetori.Player.Local;
 using Zetori.Player.Movement;
 using Zetori.Player.Voice;
 using Zetori.Replay;

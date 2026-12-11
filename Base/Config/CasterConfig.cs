@@ -3,14 +3,20 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
-using Zetori.AutoRef.Rules;
+using Zetori.AutoRef.Rules.Flagging;
+using Zetori.AutoRef.Rules.Teams;
+using Zetori.AutoRef.Rules.Warnings;
+using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
+using Zetori.Hud.Layout;
+using Zetori.Hud.Overlays.League;
 using Zetori.Notifications;
 using Zetori.Replay.Timeline;
 using Zetori.UI;
+using Zetori.UI.Gradients;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -162,6 +168,7 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<bool> ScoreboardEnabled = null!;
         internal static ConfigEntry<HudStyle> ScoreboardStyle = null!;
+        internal static ConfigEntry<LeagueColors> ScoreboardLeagueColors = null!;
         internal static ConfigEntry<int> ScoreboardFont = null!;
         internal static ConfigEntry<float> ScoreboardScale = null!;
         internal static ConfigEntry<float> ScoreboardOffsetX = null!;
@@ -174,6 +181,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> ScoreboardStartKey = null!;
         internal static ConfigEntry<Key> ScoreboardPauseKey = null!;
         internal static ConfigEntry<Key> ScoreboardResetKey = null!;
+        internal static ConfigEntry<Key> ScoreboardHalfKey = null!;
         internal static ConfigEntry<Key> ScoreboardTeamAUpKey = null!;
         internal static ConfigEntry<Key> ScoreboardTeamADownKey = null!;
         internal static ConfigEntry<Key> ScoreboardTeamBUpKey = null!;
@@ -256,9 +264,12 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> CustomThemeRed = null!;
         internal static ConfigEntry<float> CustomThemeGreen = null!;
         internal static ConfigEntry<float> CustomThemeBlue = null!;
+        internal static ConfigEntry<string> SavedCustomColors = null!;
         internal static ConfigEntry<bool> PanelGradient = null!;
         internal static ConfigEntry<string> PanelGradientColors = null!;
         internal static ConfigEntry<GradientDirection> PanelGradientDirection = null!;
+        internal static ConfigEntry<bool> PanelGradientAnimated = null!;
+        internal static ConfigEntry<string> SavedGradients = null!;
         internal static ConfigEntry<bool> AutoSave = null!;
 
         internal const float MinimumInGamePanelSize = 0.75f;
@@ -412,7 +423,8 @@ namespace Zetori.Base.Config
             ClosestLavaOffsetY = Range(config, "ClosestLava", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
 
             ScoreboardEnabled = config.Bind("Scoreboard", "Enabled", false, "Show the two-team scoreboard with a timer.");
-            ScoreboardStyle = config.Bind("Scoreboard", "Style", HudStyle.Broadcast, "Look of the scoreboard: Classic rounded boxes or Broadcast fading band with slanted accents.");
+            ScoreboardStyle = config.Bind("Scoreboard", "Style", HudStyle.Broadcast, "Look of the scoreboard: Classic rounded boxes, Broadcast fading band with slanted accents, or League solid blocks with a clock for each half.");
+            ScoreboardLeagueColors = config.Bind("Scoreboard", "League Colors", LeagueColors.Sky, "Colour set of the League scoreboard.");
             ScoreboardFont = config.Bind("Scoreboard", "Font Index", 0, new ConfigDescription("Index into the fonts found in the game, used by the scoreboard.", new AcceptableValueRange<int>(0, 255)));
             ScoreboardScale = Range(config, "Scoreboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             ScoreboardOffsetX = Range(config, "Scoreboard", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
@@ -425,6 +437,7 @@ namespace Zetori.Base.Config
             ScoreboardStartKey = config.Bind("Scoreboard", "Start Key", Key.B, "Start the match timer.");
             ScoreboardPauseKey = config.Bind("Scoreboard", "Pause Key", Key.N, "Pause the match timer.");
             ScoreboardResetKey = config.Bind("Scoreboard", "Reset Key", Key.M, "Reset the match timer to the pre-roll.");
+            ScoreboardHalfKey = config.Bind("Scoreboard", "Switch Half Key", Key.G, "Pause the timer and switch it to the other half of the round, when the teams swap who runs.");
             ScoreboardTeamAUpKey = config.Bind("Scoreboard", "Team A Score Up Key", Key.H, "Add a point to team A.");
             ScoreboardTeamADownKey = config.Bind("Scoreboard", "Team A Score Down Key", Key.J, "Remove a point from team A.");
             ScoreboardTeamBUpKey = config.Bind("Scoreboard", "Team B Score Up Key", Key.K, "Add a point to team B.");
@@ -497,9 +510,12 @@ namespace Zetori.Base.Config
             CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");
             CustomThemeGreen = Range(config, "Interface", "Custom Green", 0f, 0f, 1f, "Green part of the Custom theme colour.");
             CustomThemeBlue = Range(config, "Interface", "Custom Blue", 0f, 0f, 1f, "Blue part of the Custom theme colour.");
+            SavedCustomColors = config.Bind("Interface", "Saved Colors", "", "Custom theme colours saved from the Interface panel, as hex codes separated by commas.");
             PanelGradient = config.Bind("Interface", "Panel Gradient", false, "Colour the panel borders with a gradient of up to 10 colours instead of the single theme colour.");
             PanelGradientColors = config.Bind("Interface", "Gradient Colors", "FF0000,7B03FC", "The panel gradient's colours from start to end, as hex codes separated by commas.");
             PanelGradientDirection = config.Bind("Interface", "Gradient Direction", GradientDirection.Horizontal, "Which way the panel gradient runs across each panel.");
+            PanelGradientAnimated = config.Bind("Interface", "Animate Gradient", false, "Move the panel gradient across each panel along its direction.");
+            SavedGradients = config.Bind("Interface", "Saved Gradients", "", "Gradients saved from the Interface panel, separated by semicolons; each is its hex colours separated by commas.");
             AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, save with the Presets panel's Save Settings button or by saving a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");

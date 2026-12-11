@@ -6,6 +6,7 @@ using Zetori.Base;
 using Zetori.Cheats.Signals;
 using Zetori.GameCamera.Modes;
 using Zetori.Player;
+using Zetori.Player.Rig;
 using Zetori.Replay.Cosmetics;
 using Zetori.Replay.Storage;
 using Zetori.Replay.Voice;
@@ -41,7 +42,6 @@ namespace Zetori.Replay.Recording
         private readonly HashSet<string> seen = new HashSet<string>();
         private readonly List<string> departed = new List<string>();
         private readonly float startTime = Time.unscaledTime;
-        private readonly double dspStart = AudioSettings.dspTime;
         private float[] voiceBuffer = Array.Empty<float>();
         private float nextSample;
         private int markers;
@@ -219,7 +219,7 @@ namespace Zetori.Replay.Recording
             };
             CaptureJoints(binding, skeleton, root, rootRotation, rootScale, frame);
             binding.Actor.Frames.Add(frame);
-            if (!rig.isOfflineVRRig && binding.Actor.Platform == 0) binding.Actor.Platform = NetworkedPlayerManager.GetPlatform(rig);
+            if (binding.Actor.Platform == 0) binding.Actor.Platform = NetworkedPlayerManager.GetPlatform(rig);
             DetectTag(binding, frame.Tag, now);
             DetectSignals(binding, now);
         }
@@ -301,48 +301,48 @@ namespace Zetori.Replay.Recording
 
         private void DrainVoices()
         {
-            float audioNow = (float)(AudioSettings.dspTime - dspStart);
+            float now = Elapsed;
             int sampleRate = AudioSettings.outputSampleRate;
             foreach (Binding binding in bindings.Values)
             {
                 if (binding.Tap != null)
                 {
                     int count = binding.Tap.Drain(ref voiceBuffer);
-                    binding.Actor.Voice.Append(audioNow, voiceBuffer, count, sampleRate);
+                    binding.Actor.Voice.Append(now, voiceBuffer, count, sampleRate);
                 }
-                if (binding.Rig.isOfflineVRRig) DrainLocalVoice(binding, audioNow);
-                DrainCosmeticSounds(binding, audioNow, sampleRate);
+                if (binding.Rig.isOfflineVRRig) DrainLocalVoice(binding, now);
+                DrainCosmeticSounds(binding, now, sampleRate);
             }
         }
 
-        private void DrainLocalVoice(Binding binding, float audioNow)
+        private void DrainLocalVoice(Binding binding, float now)
         {
             try
             {
                 LocalVoice? current = LocalVoiceTap.CurrentVoice();
                 if (binding.LocalTap != null && !binding.LocalTap.IsAttachedTo(current))
                 {
-                    FlushLocalVoice(binding, audioNow);
+                    FlushLocalVoice(binding, now);
                     binding.LocalTap.Detach();
                     binding.LocalTap = null;
                     binding.Actor.Voice.Close();
                 }
                 binding.LocalTap ??= LocalVoiceTap.AttachTo(current);
-                FlushLocalVoice(binding, audioNow);
+                FlushLocalVoice(binding, now);
             }
             catch (Exception e) { Log.ExceptionOnce("replay-local-voice", e, "Recording the local microphone failed"); }
         }
 
-        private void FlushLocalVoice(Binding binding, float audioNow)
+        private void FlushLocalVoice(Binding binding, float now)
         {
             if (binding.LocalTap == null) return;
             int count = binding.LocalTap.Drain(ref voiceBuffer);
-            binding.Actor.Voice.Append(audioNow, voiceBuffer, count, binding.LocalTap.SampleRate);
+            binding.Actor.Voice.Append(now, voiceBuffer, count, binding.LocalTap.SampleRate);
         }
 
-        private void DrainCosmeticSounds(Binding binding, float audioNow, int sampleRate)
+        private void DrainCosmeticSounds(Binding binding, float now, int sampleRate)
         {
-            try { binding.Cosmetics.Drain(audioNow, ref voiceBuffer, sampleRate); }
+            try { binding.Cosmetics.Drain(now, ref voiceBuffer, sampleRate); }
             catch (Exception e) { Log.ExceptionOnce($"replay-cosmetic-sound-{binding.Actor.Id}", e, "Recording a player's cosmetic sounds failed"); }
         }
 

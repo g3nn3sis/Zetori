@@ -4,8 +4,8 @@
 
 using BepInEx.Configuration;
 using Zetori.Base;
-using Zetori.Base.Config;
 using Zetori.Hud.Editing;
+using Zetori.Hud.Layout;
 using UnityEngine;
 
 namespace Zetori.Hud

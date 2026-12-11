@@ -5,8 +5,10 @@
 using BepInEx.Configuration;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Hud.Layout;
 using Zetori.Hud.Styles;
 using Zetori.Player;
+using Zetori.Player.Rig;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Photon.Pun;

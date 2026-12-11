@@ -25,7 +25,7 @@ Start here, then follow the right door:
   consistent: four-space indent, one blank line between members, no trailing whitespace, single
   trailing newline. The vendored `External/` tree is exempt (left as upstream). See
   [CLAUDE.md](CLAUDE.md#code-standard).
-- **Every feature has its own folder** (`Cheats/`, `Hud/Overlays/`, `Replay/Render/`, …) holding all
+- **Every feature has its own folder** (`Cheats/`, `Hud/Overlays/`, `Replay/Highlights/`, …) holding all
   of its code, Harmony patches included; the namespace mirrors the folder. Code several features of
   one area share goes at the area's root, helpers no single feature owns go in `Shared/`, and panel
   draw code stays in `UI/Panels/`. Reuse a shared helper instead of copying it. See

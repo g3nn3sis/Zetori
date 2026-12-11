@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.History;
-using Zetori.Player;
+using Zetori.Player.Local;
 using GorillaNetworking;
 using Photon.Pun;
 using UnityEngine;

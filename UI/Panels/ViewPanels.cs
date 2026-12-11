@@ -6,9 +6,10 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
-using Zetori.Hud;
+using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays;
 using Zetori.Player.Movement;
+using Zetori.UI.Panels.Controls;
 using UnityEngine;
 
 namespace Zetori.UI.Panels

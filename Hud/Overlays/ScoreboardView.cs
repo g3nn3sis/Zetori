@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Hud.Overlays.Broadcast;
+using Zetori.Hud.Overlays.Classic;
+using Zetori.Hud.Overlays.League;
 using TMPro;
 using UnityEngine;
 
@@ -27,9 +30,12 @@ namespace Zetori.Hud.Overlays
 
         protected abstract TMP_Text TimerText { get; }
 
-        internal static ScoreboardView Create(HudStyle style, RectTransform canvas) => style == HudStyle.Classic
-            ? new ClassicScoreboard(canvas)
-            : new BroadcastScoreboard(canvas);
+        internal static ScoreboardView Create(HudStyle style, RectTransform canvas) => style switch
+        {
+            HudStyle.Classic => new ClassicScoreboard(canvas),
+            HudStyle.League => new LeagueScoreboard(canvas),
+            _ => new BroadcastScoreboard(canvas)
+        };
 
         internal void Show(in ScoreboardState state)
         {
@@ -37,11 +43,18 @@ namespace Zetori.Hud.Overlays
             if (state.TeamB != teamB) { teamB = state.TeamB; TeamBName.text = state.TeamB; }
             if (state.ScoreA != scoreA) { scoreA = state.ScoreA; TeamAScore.text = state.ScoreA.ToString(); }
             if (state.ScoreB != scoreB) { scoreB = state.ScoreB; TeamBScore.text = state.ScoreB.ToString(); }
+            ShowClock(state);
+            Restyle();
+        }
 
+        protected virtual void ShowClock(in ScoreboardState state)
+        {
             int second = Scoreboard.WholeSeconds(state.Seconds);
             if (second != shownSecond) { shownSecond = second; TimerText.text = Scoreboard.FormatTime(state.Seconds); }
             Color color = state.Seconds < 0f ? HudColors.Accent : Color.white;
             if (TimerText.color != color) TimerText.color = color;
         }
+
+        protected virtual void Restyle() { }
     }
 }

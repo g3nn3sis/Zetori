@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;

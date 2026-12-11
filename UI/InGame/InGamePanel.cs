@@ -11,7 +11,12 @@ using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Replay;
+using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
+using Zetori.UI.Gradients;
+using Zetori.UI.InGame.Interaction;
+using Zetori.UI.InGame.Pages;
+using Zetori.UI.InGame.Visuals;
 using Zetori.UI.Tips;
 
 namespace Zetori.UI.InGame
@@ -19,18 +24,22 @@ namespace Zetori.UI.InGame
     internal sealed class InGamePanel : IDisposable
     {
         private const float SummonWindow = 0.4f;
-        private const float RimGradientPosition = 0.5f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
         private const float OpenSeconds = 0.25f;
         private const float CloseSeconds = 0.15f;
-        private const float Overshoot = 1.70158f;
+        private const float MotionPerMetre = 900f;
+        private const float RimFlashSeconds = 0.6f;
+        private const float HoldGlowRate = 12f;
+        private const float HoldGlowStrength = 0.5f;
         private const float TapStrength = 0.15f;
         private const float TapSeconds = 0.03f;
         private const float HoldStrength = 0.35f;
         private const float HoldSeconds = 0.08f;
         private const float SummonStrength = 0.2f;
         private const float SummonSeconds = 0.05f;
+
+        private static readonly Vector2 PageKick = new Vector2(0.12f, -0.25f);
 
         private readonly DoublePressDetector summonPress = new DoublePressDetector(SummonWindow);
         private readonly HandGrip grip = new HandGrip();
@@ -43,13 +52,17 @@ namespace Zetori.UI.InGame
         };
         private readonly InGameSurface surface = new InGameSurface();
         private readonly InGameLayout layout = new InGameLayout();
+        private readonly PanelMotion motion = new PanelMotion();
         private readonly InGamePages pages;
         private InGameModel? model;
         private InGameVisuals? visuals;
         private InGameHands? hands;
         private InGameWireframe? wireframe;
+        private Vector3 lastRootPosition;
         private bool open;
         private float openness;
+        private float rimFlash;
+        private float holdGlow;
 
         internal InGamePanel(PanelOrchestrator owner)
         {
@@ -91,9 +104,13 @@ namespace Zetori.UI.InGame
             model.Show();
             if (Interactive) UpdateGrab(tagger, model);
             else grip.Release();
-            model.SetScale(player.scale * Size * Pop(openness));
+            float deltaTime = Time.unscaledDeltaTime;
+            motion.Tick(deltaTime, TakeRootMovement(model.Root, player.scale), grip.Holder != null);
+            model.SetScale(player.scale * Size * Easing.OutBack(openness), motion.Scale);
+            UpdateRim(model, deltaTime);
             Color32 accent = ColorSpace.Current.Color;
-            model.SetAccent(PanelGradient.Active ? (Color32)PanelGradient.Sample(RimGradientPosition) : accent);
+            if (PanelGradient.Active) model.SetRimGradient();
+            else model.SetAccent(accent);
             UpdateContent(tagger, model, visuals, accent, now);
         }
 
@@ -123,18 +140,38 @@ namespace Zetori.UI.InGame
 
         private void UpdateContent(GorillaTagger tagger, InGameModel panel, InGameVisuals drawn, Color32 accent, float now)
         {
-            if (pages.ApplyRequestedPage()) ResetInteraction();
+            if (pages.ApplyRequestedPage())
+            {
+                ResetInteraction();
+                drawn.RestartReveal();
+                motion.Kick(PageKick);
+            }
             surface.Begin();
             pages.Draw();
             surface.End();
-            layout.Arrange(surface);
+            layout.Arrange(surface, Time.unscaledDeltaTime);
             foreach (InGamePointer pointer in pointers)
             {
                 if (Interactive) Point(tagger, panel, pointer, now);
                 else pointer.Reset();
             }
             pages.ShowHint(HoveredHint());
-            drawn.Render(surface, layout, pointers, accent);
+            drawn.Render(surface, layout, pointers, accent, open, Time.unscaledDeltaTime);
+        }
+
+        private Vector2 TakeRootMovement(Transform root, float playerScale)
+        {
+            Vector3 delta = root.position - lastRootPosition;
+            lastRootPosition = root.position;
+            Vector3 local = root.InverseTransformDirection(delta);
+            return new Vector2(local.x, local.y) * (MotionPerMetre / playerScale);
+        }
+
+        private void UpdateRim(InGameModel panel, float deltaTime)
+        {
+            rimFlash = Mathf.MoveTowards(rimFlash, 0f, deltaTime / RimFlashSeconds);
+            holdGlow = Easing.Approach(holdGlow, grip.Holder != null ? 1f : 0f, HoldGlowRate, deltaTime);
+            panel.SetRimBoost(Mathf.Max(rimFlash, holdGlow * HoldGlowStrength));
         }
 
         private void Point(GorillaTagger tagger, InGameModel panel, InGamePointer pointer, float now)
@@ -190,7 +227,14 @@ namespace Zetori.UI.InGame
                 + VrCameraShots.FlatForward(head.rotation) * (SummonDistance * scale)
                 + Vector3.down * (SummonDrop * scale);
             model.Root.SetPositionAndRotation(position, VrCameraShots.LookAt(head.position, position, head.rotation));
-            if (!open) openness = 0f;
+            lastRootPosition = position;
+            if (!open)
+            {
+                openness = 0f;
+                motion.Kick(PanelMotion.OpenKick);
+                rimFlash = 1f;
+                visuals?.RestartReveal();
+            }
             open = true;
             grip.Release();
         }
@@ -208,6 +252,7 @@ namespace Zetori.UI.InGame
             open = false;
             grip.Release();
             surface.StopEditing();
+            motion.Kick(PanelMotion.CloseKick);
         }
 
         private void HideNow()
@@ -222,13 +267,9 @@ namespace Zetori.UI.InGame
         private void UpdateGrab(GorillaTagger tagger, InGameModel panel)
         {
             VrHand? tookHold = grip.Hold(panel);
-            if (tookHold != null && CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(tookHold.IsLeft, TapStrength, TapSeconds);
-        }
-
-        private static float Pop(float progress)
-        {
-            float t = progress - 1f;
-            return 1f + (Overshoot + 1f) * t * t * t + Overshoot * t * t;
+            if (tookHold == null) return;
+            motion.Kick(PanelMotion.GrabKick);
+            if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(tookHold.IsLeft, TapStrength, TapSeconds);
         }
 
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)

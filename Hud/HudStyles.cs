@@ -6,15 +6,27 @@ namespace Zetori.Hud
 {
     internal static class HudStyles
     {
-        private static readonly HudStyle[] All = (HudStyle[])Enum.GetValues(typeof(HudStyle));
+        internal static readonly IReadOnlyList<HudStyle> Shared = new[] { HudStyle.Classic, HudStyle.Broadcast };
 
-        internal static HudStyle Next(HudStyle style, int step)
+        internal static readonly IReadOnlyList<HudStyle> ForScoreboard = new[] { HudStyle.Classic, HudStyle.Broadcast, HudStyle.League };
+
+        internal static HudStyle Next(HudStyle style, int step) => Next(style, step, Shared);
+
+        internal static HudStyle Next(HudStyle style, int step, IReadOnlyList<HudStyle> styles)
         {
-            int index = Array.IndexOf(All, style);
-            int count = All.Length;
-            return All[((index + step) % count + count) % count];
+            int count = styles.Count;
+            int index = IndexOf(styles, style);
+            if (index < 0) return styles[0];
+            return styles[((index + step) % count + count) % count];
         }
 
         internal static string Name(HudStyle style) => style.ToString();
+
+        private static int IndexOf(IReadOnlyList<HudStyle> styles, HudStyle style)
+        {
+            for (int i = 0; i < styles.Count; i++)
+                if (styles[i] == style) return i;
+            return -1;
+        }
     }
 }

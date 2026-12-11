@@ -33,7 +33,7 @@ namespace Zetori.UI
             },
             PanelId.Scoreboard => new ConfigEntryBase[]
             {
-                CasterConfig.ScoreboardEnabled, CasterConfig.ScoreboardStyle, CasterConfig.ScoreboardFont, CasterConfig.ScoreboardPosition, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX,
+                CasterConfig.ScoreboardEnabled, CasterConfig.ScoreboardStyle, CasterConfig.ScoreboardLeagueColors, CasterConfig.ScoreboardFont, CasterConfig.ScoreboardPosition, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX,
                 CasterConfig.ScoreboardOffsetY, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamBName,
                 CasterConfig.ScoreboardTeamAScore, CasterConfig.ScoreboardTeamBScore
             },
@@ -93,7 +93,7 @@ namespace Zetori.UI
                 CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
                 CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds,
                 CasterConfig.Theme, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue,
-                CasterConfig.PanelGradient, CasterConfig.PanelGradientColors, CasterConfig.PanelGradientDirection
+                CasterConfig.PanelGradient, CasterConfig.PanelGradientColors, CasterConfig.PanelGradientDirection, CasterConfig.PanelGradientAnimated
             },
             PanelId.Capture => new ConfigEntryBase[]
             {

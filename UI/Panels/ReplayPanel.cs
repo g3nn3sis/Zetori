@@ -11,6 +11,7 @@ using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
+using Zetori.UI.Panels.Controls;
 using UnityEngine;
 
 namespace Zetori.UI.Panels

@@ -4,6 +4,10 @@
 
 using BepInEx.Configuration;
 using Zetori.AutoRef.Rules;
+using Zetori.AutoRef.Rules.Conditions;
+using Zetori.AutoRef.Rules.Flagging;
+using Zetori.AutoRef.Rules.Teams;
+using Zetori.AutoRef.Rules.Warnings;
 using Zetori.Base.Config;
 
 namespace Zetori.AutoRef

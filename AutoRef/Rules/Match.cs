@@ -5,6 +5,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Zetori.AutoRef.Rules.Flagging;
+using Zetori.AutoRef.Rules.Rounds;
+using Zetori.AutoRef.Rules.Teams;
+using Zetori.AutoRef.Rules.Warnings;
 
 namespace Zetori.AutoRef.Rules
 {

@@ -41,7 +41,6 @@ namespace Zetori.Player
         internal static int selectedPlayerIndex;
         internal static bool registerNewRigs { get => CasterConfig.RegisterNewRigs.Value; set => CasterConfig.RegisterNewRigs.Value = value; }
         internal static float bodyLerping { get => CasterConfig.BodyLerping.Value; set => CasterConfig.BodyLerping.Value = value; }
-        private const float RawLerp = 1f;
 
         internal void Start()
         {
@@ -102,15 +101,6 @@ namespace Zetori.Player
                 ApplyBodyLerping();
             }
             catch (Exception e) { Log.ExceptionOnce("poll-rigs", e, "Reading the active rigs failed"); }
-        }
-
-        internal static float LiveRigLerp
-        {
-            get
-            {
-                VRRig? local = LocalRig;
-                return local != null ? local.lerpValueBody * bodyLerping : RawLerp;
-            }
         }
 
         private static void ApplyBodyLerping()

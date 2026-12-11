@@ -21,6 +21,10 @@ namespace Zetori.UI
         private const float RestSpeed = 0.01f;
         private const float RestVelocity = 4f;
 
+        internal static readonly Vector2 OpenKick = new Vector2(-0.45f, 1.1f);
+        internal static readonly Vector2 CloseKick = new Vector2(0.55f, -1.3f);
+        internal static readonly Vector2 GrabKick = new Vector2(0.25f, -0.5f);
+
         private Vector2 deformation;
         private Vector2 deformationSpeed;
         private Vector2 velocity;

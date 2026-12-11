@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.UI.InGame.Feedback;
+using Zetori.UI.InGame.Visuals;
 using UnityEngine;
 
 namespace Zetori.UI.InGame
@@ -11,9 +13,10 @@ namespace Zetori.UI.InGame
         private const float ScrollbarReach = 0.006f;
         private const float CullTolerance = 0.0005f;
 
+        private readonly InGameScrollGlide glide = new InGameScrollGlide();
+
         internal float BodyTop { get; private set; }
         internal float BodyBottom { get; private set; }
-        internal float Scroll { get; private set; }
         internal float ContentHeight { get; private set; }
         internal bool HasMenu { get; private set; }
         internal Vector2 MenuCenter { get; private set; }
@@ -21,6 +24,7 @@ namespace Zetori.UI.InGame
         internal bool HasKeyboard { get; private set; }
         internal float KeyboardHeight { get; private set; }
 
+        internal float Scroll => glide.Value;
         internal float ViewportHeight => BodyTop - BodyBottom;
         internal bool Scrollable => ContentHeight > ViewportHeight + CullTolerance;
         internal float TrackX => InGameMetrics.Right - InGameMetrics.ScrollbarWidth * 0.5f;
@@ -28,9 +32,9 @@ namespace Zetori.UI.InGame
         internal float ThumbCenterY => BodyTop - ThumbHeight * 0.5f - (ViewportHeight - ThumbHeight) * ScrollFraction;
 
         private float MaximumScroll => Mathf.Max(0f, ContentHeight - ViewportHeight);
-        private float ScrollFraction => MaximumScroll > 0f ? Scroll / MaximumScroll : 0f;
+        private float ScrollFraction => MaximumScroll > 0f ? glide.Target / MaximumScroll : 0f;
 
-        internal void ResetScroll() => Scroll = 0f;
+        internal void ResetScroll() => glide.Snap(0f);
 
         internal bool OnScrollbar(Vector2 point) =>
             Scrollable
@@ -52,10 +56,10 @@ namespace Zetori.UI.InGame
             float travel = ViewportHeight - ThumbHeight;
             if (travel <= 0f) return;
             float fraction = Mathf.Clamp01((BodyTop - ThumbHeight * 0.5f - pointerY) / travel);
-            Scroll = fraction * MaximumScroll;
+            glide.Aim(fraction * MaximumScroll);
         }
 
-        internal void Arrange(InGameSurface surface)
+        internal void Arrange(InGameSurface surface, float deltaTime)
         {
             float headerHeight = Place(surface, InGameRegion.Header, InGameMetrics.Right, InGameMetrics.Top);
             float footerHeight = Place(surface, InGameRegion.Footer, InGameMetrics.Right, 0f);
@@ -66,7 +70,7 @@ namespace Zetori.UI.InGame
             BodyBottom = lowerEdge + InGameMetrics.RegionGap;
             ContentHeight = Place(surface, InGameRegion.Body, InGameMetrics.Right, 0f);
             float bodyRight = Scrollable ? InGameMetrics.Right - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap : InGameMetrics.Right;
-            Scroll = Mathf.Clamp(Scroll, 0f, MaximumScroll);
+            glide.Step(deltaTime, MaximumScroll);
             Place(surface, InGameRegion.Body, bodyRight, BodyTop + Scroll);
             if (KeepEditedFieldInView(surface)) Place(surface, InGameRegion.Body, bodyRight, BodyTop + Scroll);
             ClipBody(surface);
@@ -122,7 +126,7 @@ namespace Zetori.UI.InGame
             float bottom = field.Center.y - field.Size.y * 0.5f;
             float shift = bottom < BodyBottom ? BodyBottom - bottom : top > BodyTop ? BodyTop - top : 0f;
             if (Mathf.Approximately(shift, 0f)) return false;
-            Scroll = Mathf.Clamp(Scroll + shift, 0f, MaximumScroll);
+            glide.Snap(Mathf.Clamp(glide.Value + shift, 0f, MaximumScroll));
             return true;
         }
 

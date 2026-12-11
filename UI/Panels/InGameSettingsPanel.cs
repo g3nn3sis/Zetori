@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
 {

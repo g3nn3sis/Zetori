@@ -5,6 +5,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.UI
 {

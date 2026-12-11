@@ -5,6 +5,7 @@
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Shared;
+using Zetori.UI.Panels.Controls;
 using Zetori.World;
 using UnityEngine;
 

@@ -3,10 +3,13 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.Player;
 using Zetori.Player.Exaggeration;
+using Zetori.Player.Local;
 using Zetori.Replay;
+using Zetori.UI.Panels.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,6 +23,7 @@ namespace Zetori.UI.Panels
 
         private readonly PanelOrchestrator owner;
         private readonly GradientControls gradient = new GradientControls();
+        private readonly CustomColorControls customColors = new CustomColorControls();
         private readonly Action[] themeButtons;
         private readonly Action nextDesktopDefault;
         private readonly Action previousDesktopDefault;
@@ -154,7 +158,7 @@ namespace Zetori.UI.Panels
             panel.Label($"Current: {ColorSpace.Current.Name}");
             panel.Button(ColorSpace.CustomName, () => CasterConfig.Theme.Value = ColorSpace.CustomName, !ColorSpace.IsCustom);
             panel.Hint("Pick your own colour with the colour wheel that appears.");
-            if (ColorSpace.IsCustom) ColorControls.Draw(panel, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue, "The Custom theme colour. Drag on the wheel for the shade and along the bar for brightness.");
+            if (ColorSpace.IsCustom) customColors.Draw(panel);
             gradient.Draw(panel);
             themeScroll = panel.ScrollArea(themeScroll, Panel.ListHeight, ColorSpace.Themes.Length, () =>
             {

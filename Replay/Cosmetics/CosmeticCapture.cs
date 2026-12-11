@@ -91,10 +91,10 @@ namespace Zetori.Replay.Cosmetics
             return actor.SkinIndex(recorded);
         }
 
-        internal void Drain(float audioNow, ref float[] buffer, int sampleRate)
+        internal void Drain(float now, ref float[] buffer, int sampleRate)
         {
             ForgetDestroyed();
-            foreach (LiveCosmetic live in lives) live.Drain(audioNow, ref buffer, sampleRate);
+            foreach (LiveCosmetic live in lives) live.Drain(now, ref buffer, sampleRate);
         }
 
         private void Collect(List<GameObject>? items, bool overrides, Transform[] bones)

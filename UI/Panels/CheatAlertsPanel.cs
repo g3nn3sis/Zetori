@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.Cheats;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
 {

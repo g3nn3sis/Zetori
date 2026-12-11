@@ -4,6 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+using Zetori.AutoRef.Rules.Flagging;
+using Zetori.AutoRef.Rules.Rounds;
+using Zetori.AutoRef.Rules.Warnings;
 
 namespace Zetori.AutoRef.Rules
 {

@@ -5,8 +5,12 @@
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.Hud;
+using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays;
+using Zetori.Hud.Overlays.League;
 using Zetori.NameTags;
+using Zetori.UI.Panels.AutoRef;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
 {
@@ -58,18 +62,21 @@ namespace Zetori.UI.Panels
         {
             Scoreboard.enabled = panel.Toggle("Scoreboard", Scoreboard.enabled);
             panel.Hint(CasterConfig.ScoreboardEnabled);
-            StylePicker.Draw(panel, CasterConfig.ScoreboardStyle);
+            StylePicker.Draw(panel, CasterConfig.ScoreboardStyle, HudStyles.ForScoreboard);
+            if (CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
             PositionPicker.Draw(panel, HudSlot.Scoreboard);
             DrawPlacement(panel, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
             DrawTeam(panel, Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamAScore);
             DrawTeam(panel, Scoreboard.Team.B, CasterConfig.ScoreboardTeamBName, CasterConfig.ScoreboardTeamBScore);
-            panel.Label($"Timer: {Scoreboard.TimeString}");
+            panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
             panel.HorizontalArea(() =>
             {
                 panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
+                panel.Button("Switch Half", Scoreboard.SwitchHalf);
+                panel.Hint(CasterConfig.ScoreboardHalfKey);
                 panel.Button("Reset", Scoreboard.ResetTimer);
             });
-            panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardResetKey.Value} reset");
+            panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
             panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
             FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
         }
@@ -91,6 +98,20 @@ namespace Zetori.UI.Panels
             PositionPicker.Draw(panel, HudSlot.KillFeed);
             DrawPlacement(panel, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
             FontPicker.Draw(panel, CasterConfig.KillFeedFont);
+        }
+
+        private static void DrawLeagueColors(IPanelSurface panel)
+        {
+            ConfigEntry<LeagueColors> entry = CasterConfig.ScoreboardLeagueColors;
+            IReadOnlyList<LeagueColors> all = AutoRefControls.All<LeagueColors>();
+            panel.Label($"League Colors: {entry.Value}");
+            panel.HorizontalArea(() =>
+            {
+                panel.Button("Previous Colors", () => entry.Value = AutoRefControls.Step(all, entry.Value, -1));
+                panel.Hint(entry);
+                panel.Button("Next Colors", () => entry.Value = AutoRefControls.Step(all, entry.Value, 1));
+                panel.Hint(entry);
+            });
         }
 
         private static void DrawTeam(IPanelSurface panel, Scoreboard.Team team, ConfigEntry<string> name, ConfigEntry<int> score)

@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
-using Zetori.Player;
+using Zetori.Player.Local;
 
 namespace Zetori.History
 {

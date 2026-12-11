@@ -8,7 +8,7 @@ using POpusCodec.Enums;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Player;
+using Zetori.Player.Local;
 
 namespace Zetori.AutoRef.Speech
 {

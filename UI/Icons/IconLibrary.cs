@@ -15,7 +15,7 @@ namespace Zetori.UI.Icons
 
         private static readonly Dictionary<IconGlyph, IconGraphic?> graphics = new Dictionary<IconGlyph, IconGraphic?>();
 
-        internal static Texture2D? CreateTexture(IconGlyph glyph, int size)
+        internal static Texture2D? CreateTexture(IconGlyph glyph, int size, Func<float, float, Color>? tint = null)
         {
             IconGraphic? graphic = Graphic(glyph);
             if (graphic == null || size <= 0) return null;
@@ -24,8 +24,13 @@ namespace Zetori.UI.Icons
             for (int y = 0; y < size; y++)
             {
                 int sourceRow = (size - 1 - y) * size;
+                float v = (size - 1 - y + 0.5f) / size;
                 for (int x = 0; x < size; x++)
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(coverage[sourceRow + x] * 255f));
+                {
+                    Color32 color = tint == null ? new Color32(255, 255, 255, 255) : (Color32)tint((x + 0.5f) / size, v);
+                    color.a = (byte)Mathf.RoundToInt(coverage[sourceRow + x] * 255f);
+                    pixels[y * size + x] = color;
+                }
             }
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {

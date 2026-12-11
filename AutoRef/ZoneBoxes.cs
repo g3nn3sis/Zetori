@@ -4,7 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.AutoRef.Rules;
+using Zetori.AutoRef.Rules.Zones;
 using Zetori.Base;
 using Zetori.Base.Config;
 

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.AutoRef.Rules.Colors;
+
 namespace Zetori.AutoRef.Rules
 {
     internal sealed class Contestant

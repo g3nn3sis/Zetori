@@ -71,13 +71,13 @@ namespace Zetori.Replay.Cosmetics
             }
         }
 
-        internal void Drain(float audioNow, ref float[] buffer, int sampleRate)
+        internal void Drain(float now, ref float[] buffer, int sampleRate)
         {
             foreach ((VoiceTap tap, CosmeticSoundTrack sound) in taps)
             {
                 if (tap == null) continue;
                 int count = tap.Drain(ref buffer);
-                sound.Track.Append(audioNow, buffer, count, sampleRate);
+                sound.Track.Append(now, buffer, count, sampleRate);
             }
         }
 

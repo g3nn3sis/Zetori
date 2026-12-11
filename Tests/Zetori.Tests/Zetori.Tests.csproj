@@ -18,15 +18,19 @@
 		<Compile Include="..\..\AutoRef\Speech\SpeechScript.cs" />
 		<Compile Include="..\..\AutoRef\Speech\VoiceLoudness.cs" />
 		<Compile Include="..\..\AutoRef\Speech\VoicePadding.cs" />
-		<Compile Include="..\\..\\AutoRef\\Speech\\VoiceResampler.cs" />
+		<Compile Include="..\..\AutoRef\Speech\VoiceResampler.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelLayout.cs" />
 		<Compile Include="..\..\UI\PanelPress.cs" />
 		<Compile Include="..\..\UI\PanelPressOutcome.cs" />
-		<Compile Include="..\..\Hud\HudPosition.cs" />
+		<Compile Include="..\..\Hud\Layout\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />
 		<Compile Include="..\..\Hud\BandFade.cs" />
 		<Compile Include="..\..\Hud\HudFlow.cs" />
+		<Compile Include="..\..\Shared\Dynamics\*.cs" />
+		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
+		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPower.cs" />
+		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
 	</ItemGroup>
 </Project>

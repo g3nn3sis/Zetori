@@ -132,14 +132,14 @@ namespace Zetori.UI
             return Finish(texture, pixels);
         }
 
-        internal static Texture2D CreateGradient(IReadOnlyList<Color> stops, int length, bool vertical)
+        internal static Texture2D CreateGradient(Func<float, Color> sampler, int length, bool vertical)
         {
             var texture = vertical ? NewTexture(1, length) : NewTexture(length, 1);
             var pixels = new Color32[length];
             for (int i = 0; i < length; i++)
             {
                 float t = (i + 0.5f) / length;
-                pixels[i] = Sample(stops, vertical ? 1f - t : t);
+                pixels[i] = sampler(vertical ? 1f - t : t);
             }
             return Finish(texture, pixels);
         }

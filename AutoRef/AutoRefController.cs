@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.AutoRef.Rules;
+using Zetori.AutoRef.Rules.Teams;
 using Zetori.AutoRef.Speech;
 using Zetori.Base;
 

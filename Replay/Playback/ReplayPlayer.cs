@@ -7,7 +7,7 @@ using Zetori.GameCamera;
 using Zetori.Player;
 using Zetori.Player.Exaggeration;
 using Zetori.Replay.CameraPaths;
-using Zetori.Replay.Cosmetics;
+using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Replay.Highlights;
 using Zetori.World;
 using UnityEngine;
@@ -20,6 +20,7 @@ namespace Zetori.Replay.Playback
         internal const float MaxRigLerp = 1f;
         internal const float NormalSpeed = 1f;
 
+        private const float DefaultRigLerp = 0.45f;
         private const float HighlightLeadIn = 3f;
         private const float HighlightRepeatWindow = 0.5f;
         private const float HighlightStep = 0.05f;
@@ -68,9 +69,20 @@ namespace Zetori.Replay.Playback
             Recording = loaded.Recording;
             Highlights = loaded.Highlights;
             Path = loaded.Path;
+            RecallLocalPlatform(Recording);
             puppets = BuildPuppets(Recording, cosmetics);
-            RigLerp = NetworkedPlayerManager.LiveRigLerp;
+            RigLerp = DefaultRigLerp;
             liveEnvironment = TimeManager.Capture();
+        }
+
+        private static void RecallLocalPlatform(ReplayRecording recording)
+        {
+            VRRig? local = NetworkedPlayerManager.LocalRig;
+            if (local == null) return;
+            string name = local.Creator?.NickName ?? local.playerNameVisible ?? string.Empty;
+            foreach (ReplayActor actor in recording.Actors)
+                if (actor.IsLocal && actor.Platform == Platform.Unknown && actor.Name == name)
+                    actor.Platform = NetworkedPlayerManager.GetPlatform(local);
         }
 
         private static List<ReplayPuppet> BuildPuppets(ReplayRecording recording, CosmeticLibrary cosmetics)

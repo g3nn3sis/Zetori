@@ -5,6 +5,7 @@
 using Zetori.Base;
 using Zetori.Player.Exaggeration;
 using Zetori.Replay.Cosmetics;
+using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Replay.Storage;
 using Zetori.Replay.Voice;
 using Zetori.Shared;

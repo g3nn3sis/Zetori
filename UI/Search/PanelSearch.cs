@@ -4,7 +4,7 @@
 
 using System.Text;
 using UnityEngine;
-using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
 

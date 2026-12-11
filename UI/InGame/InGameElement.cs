@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.UI.Icons;
+using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.UI.InGame
 {

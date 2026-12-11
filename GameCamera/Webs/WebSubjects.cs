@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Player;
+using Zetori.Player.Rig;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using UnityEngine;

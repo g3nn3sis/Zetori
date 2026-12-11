@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 using Zetori.Base.Remote;
 using Zetori.Hud;
 using Zetori.Shared.Assets;
+using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
 
 namespace Zetori.GameCamera.Vr
@@ -18,6 +19,7 @@ namespace Zetori.GameCamera.Vr
         private const string MeshResource = "Zetori.Models.vr_camera.zmdl";
         private const string TextureResource = "Zetori.Models.vr_camera.png";
         private const string TextureKeyword = "_USE_TEXTURE";
+        private const float GradientPhaseStep = 0.01f;
         private const int PreviewWidth = 640;
         private const int PreviewHeight = 360;
         private const int PreviewDepthBits = 16;
@@ -35,7 +37,12 @@ namespace Zetori.GameCamera.Vr
         private const float BarOffset = 0.247f;
         private const float BarHalfLength = 0.1075f;
         private const float GrabReach = 0.11f;
+        private const string CosmeticsPart = "button_cosmetics";
+        private const float TintThreshold = 0.01f;
+        private const float ButtonGlowMix = 0.55f;
+        private const float ScreenBlinkRate = 9f;
 
+        private static readonly string[] ModeButtonParts = { "button_first", "button_third", "button_follow", "button_hand" };
         private static readonly Vector3 RearLensPosition = new Vector3(-0.028f, 0.022f, 0.014f);
         private static readonly Vector3 ScreenLensPosition = new Vector3(-0.028f, 0.022f, -0.016f);
         private static readonly Quaternion ScreenLensRotation = Quaternion.Euler(0f, 180f, 0f);
@@ -43,6 +50,7 @@ namespace Zetori.GameCamera.Vr
         private static readonly Vector2 LabelSize = new Vector2(0.05f, 0.03f);
         private static readonly Color ButtonColor = new Color(0.2f, 0.22f, 0.26f);
         private static readonly Color FlipUnavailableColor = new Color(0.38f, 0.4f, 0.44f);
+        private static readonly Color ScreenBlinkColor = new Color(0.2f, 0.2f, 0.2f);
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly int BaseMapProperty = Shader.PropertyToID("_BaseMap");
         private static readonly int SourceBlendProperty = Shader.PropertyToID("_SrcBlend");
@@ -53,9 +61,13 @@ namespace Zetori.GameCamera.Vr
 
         private readonly List<Material> materials = new List<Material>();
         private readonly List<Color> materialColors = new List<Color>();
+        private readonly List<Material> activeMaterials = new List<Material>();
+        private readonly List<Vector2> activePositions = new List<Vector2>();
         private readonly List<int> materialDrawOrders = new List<int>();
         private readonly List<TextMeshPro> labels = new List<TextMeshPro>();
         private readonly List<Mesh> meshes = new List<Mesh>();
+        private readonly List<VrCameraButton> buttons = new List<VrCameraButton>();
+        private readonly MaterialPropertyBlock tintBlock = new MaterialPropertyBlock();
         private readonly GameObject root;
         private readonly GameObject previewObject;
         private readonly Camera previewCamera;
@@ -63,9 +75,14 @@ namespace Zetori.GameCamera.Vr
         private Texture2D? bodyTexture;
         private VrCameraBodyTint bodyTint = null!;
         private Color32? shownAccent;
+        private bool? shownGradient;
+        private int shownGradientVersion;
+        private UI.Gradients.GradientDirection shownGradientDirection;
+        private bool shownGradientAnimated;
+        private float shownGradientPhase;
         private Renderer screenRenderer = null!;
         private Material idleButton = null!;
-        private Material activeButton = null!;
+        private Material cosmeticsActive = null!;
         private Renderer flipIcon = null!;
         private Material flipAvailable = null!;
         private Material flipUnavailable = null!;
@@ -75,6 +92,12 @@ namespace Zetori.GameCamera.Vr
         private bool lensFlipped;
         private bool screenHidden;
         private bool blending;
+        private bool screenTinted;
+        private Spring screenPunch = default;
+        private Vector3 screenRestPosition;
+        private Vector3 screenCenter;
+        private float screenPower = 1f;
+        private float screenBlink;
         private float shownFade = 1f;
         private float opaqueSourceBlend;
         private float opaqueDestinationBlend;
@@ -123,9 +146,9 @@ namespace Zetori.GameCamera.Vr
             }
         }
 
-        internal void SetScale(float scale)
+        internal void SetScale(float scale, Vector2 deformation)
         {
-            Vector3 size = Vector3.one * scale;
+            Vector3 size = new Vector3(scale * deformation.x, scale * deformation.y, scale);
             if (!root.transform.localScale.Equals(size)) root.transform.localScale = size;
         }
 
@@ -179,31 +202,60 @@ namespace Zetori.GameCamera.Vr
         internal void SetMode(VrCameraMode mode)
         {
             if (shownMode == mode) return;
+            bool modeChanged = shownMode != null;
             shownMode = mode;
             for (int i = 0; i < ModeButtons.Length; i++)
-                ModeButtons[i].Renderer.sharedMaterial = i == (int)mode ? activeButton : idleButton;
+                ModeButtons[i].Renderer.sharedMaterial = i == (int)mode ? activeMaterials[i] : idleButton;
             flipIcon.sharedMaterial = mode == VrCameraMode.Handheld ? flipAvailable : flipUnavailable;
             ApplyLens();
             ApplyCosmeticsLabel();
+            if (!modeChanged) return;
+            ModeButtons[(int)mode].Flash();
+            BlinkScreen();
         }
 
         internal void SetAccent(Color32 accent)
         {
-            if (shownAccent is Color32 shown && shown.r == accent.r && shown.g == accent.g && shown.b == accent.b) return;
-            shownAccent = accent;
-            int index = materials.IndexOf(activeButton);
-            Color color = accent;
-            materialColors[index] = color;
+            bool gradient = UI.Gradients.PanelGradient.Active;
+            UI.Gradients.GradientDirection direction = UI.Gradients.PanelGradient.Direction;
+            int version = UI.Gradients.PanelGradient.Version;
+            bool animated = UI.Gradients.PanelGradient.Animated;
+            float phase = UI.Gradients.PanelGradient.Phase;
+            if (gradient)
+            {
+                if (shownGradient == true && shownGradientVersion == version && shownGradientDirection == direction && GradientPhaseUnchanged(animated, phase)) return;
+                shownGradientVersion = version;
+                shownGradientDirection = direction;
+                shownGradientAnimated = animated;
+                shownGradientPhase = phase;
+            }
+            else
+            {
+                if (shownGradient == false && shownAccent is Color32 shown && shown.r == accent.r && shown.g == accent.g && shown.b == accent.b) return;
+                shownAccent = accent;
+            }
+            shownGradient = gradient;
+            for (int i = 0; i < activeMaterials.Count; i++)
+                SetMaterialColor(activeMaterials[i], gradient ? UI.Gradients.PanelGradient.SampleAt(activePositions[i].x, activePositions[i].y) : (Color)accent);
+            if (gradient) bodyTint.ApplyGradient();
+            else bodyTint.Apply(accent);
+        }
+
+        private bool GradientPhaseUnchanged(bool animated, float phase) =>
+            animated == shownGradientAnimated && (!animated || Mathf.Abs(phase - shownGradientPhase) < GradientPhaseStep);
+
+        private void SetMaterialColor(Material material, Color color)
+        {
+            materialColors[materials.IndexOf(material)] = color;
             color.a = shownFade;
-            activeButton.SetColor(BaseColorProperty, color);
-            bodyTint.Apply(accent);
+            material.SetColor(BaseColorProperty, color);
         }
 
         internal void SetCosmeticsShown(bool shown)
         {
             if (shownCosmetics == shown) return;
             shownCosmetics = shown;
-            CosmeticsButton.Renderer.sharedMaterial = shown ? activeButton : idleButton;
+            CosmeticsButton.Renderer.sharedMaterial = shown ? cosmeticsActive : idleButton;
         }
 
         private void ApplyCosmeticsLabel()
@@ -217,6 +269,80 @@ namespace Zetori.GameCamera.Vr
         {
             lensFlipped = !lensFlipped;
             ApplyLens();
+            BlinkScreen();
+            FlipButton.Flash();
+        }
+
+        internal void BlinkScreen() => screenBlink = 1f;
+
+        internal void PunchScreen(float direction) => VrCameraScreenPunch.Kick(ref screenPunch, direction);
+
+        internal void SetScreenPower(float power)
+        {
+            screenPower = power;
+            ApplyScreenShape();
+        }
+
+        internal void RelaxButtons(float deltaTime)
+        {
+            for (int i = 0; i < buttons.Count; i++) buttons[i].Relax(deltaTime);
+        }
+
+        internal void UpdateEffects(float deltaTime)
+        {
+            for (int i = 0; i < buttons.Count; i++) ApplyButtonGlow(buttons[i]);
+            VrCameraScreenPunch.Step(ref screenPunch, deltaTime);
+            ApplyScreenShape();
+            screenBlink = Easing.Approach(screenBlink, 0f, ScreenBlinkRate, deltaTime);
+            ApplyScreenBlink();
+        }
+
+        private void ApplyButtonGlow(VrCameraButton button)
+        {
+            Renderer renderer = button.Renderer;
+            if (button.Glow > TintThreshold)
+            {
+                Color color = renderer.sharedMaterial.GetColor(BaseColorProperty);
+                Color tinted = Color.Lerp(color, Color.white, button.Glow * ButtonGlowMix);
+                tinted.a = color.a;
+                tintBlock.SetColor(BaseColorProperty, tinted);
+                renderer.SetPropertyBlock(tintBlock);
+                button.Tinted = true;
+            }
+            else if (button.Tinted)
+            {
+                renderer.SetPropertyBlock(null);
+                button.Tinted = false;
+            }
+        }
+
+        private void ApplyScreenBlink()
+        {
+            if (screenBlink <= TintThreshold)
+            {
+                screenBlink = 0f;
+                if (!screenTinted) return;
+                screenRenderer.SetPropertyBlock(null);
+                screenTinted = false;
+                return;
+            }
+            Color color = Color.Lerp(Color.white, ScreenBlinkColor, screenBlink);
+            color.a = shownFade;
+            tintBlock.SetColor(BaseColorProperty, color);
+            screenRenderer.SetPropertyBlock(tintBlock);
+            screenTinted = true;
+        }
+
+        private void ApplyScreenShape()
+        {
+            float punch = VrCameraScreenPunch.Scale(screenPunch);
+            Vector3 scale = screenPower >= 1f && punch == 1f
+                ? Vector3.one
+                : new Vector3(VrCameraScreenPower.Width(screenPower) * punch, VrCameraScreenPower.Height(screenPower) * punch, 1f);
+            Transform screen = screenRenderer.transform;
+            if (screen.localScale.Equals(scale)) return;
+            screen.localScale = scale;
+            screen.localPosition = screenRestPosition + Vector3.Scale(Vector3.one - scale, screenCenter);
         }
 
         private void ApplyLens()
@@ -241,11 +367,16 @@ namespace Zetori.GameCamera.Vr
             foreach (ModelPart part in parts.Values) meshes.Add(part.Mesh);
             bodyTexture = AssetManager.LoadTexture(TextureResource, true) ?? throw new FileNotFoundException("The VR camera texture is missing.", TextureResource);
 
-            bodyTint = new VrCameraBodyTint(bodyTexture);
+            var projection = new VrCameraProjection(parts["body"], parts["screen"]);
+            bodyTint = new VrCameraBodyTint(bodyTexture, parts["body"], projection);
             idleButton = CreateMaterial(ButtonColor, ButtonDrawOrder);
-            activeButton = CreateMaterial(UI.ColorSpace.Current.Color, ButtonDrawOrder);
+            foreach (string partName in ModeButtonParts) AddActiveMaterial(parts[partName], projection);
+            cosmeticsActive = AddActiveMaterial(parts[CosmeticsPart], projection);
             Place(parts["body"], "body", CreateTexturedMaterial(bodyTexture, 0), root.transform);
-            screenRenderer = Place(parts["screen"], "screen", CreateTexturedMaterial(previewTexture, ScreenDrawOrder), root.transform);
+            ModelPart screenPart = parts["screen"];
+            screenRenderer = Place(screenPart, "screen", CreateTexturedMaterial(previewTexture, ScreenDrawOrder), root.transform);
+            screenRestPosition = screenPart.Pivot;
+            screenCenter = screenPart.Mesh.bounds.center;
 
             ModeButtons = new[]
             {
@@ -285,13 +416,24 @@ namespace Zetori.GameCamera.Vr
             Material iconLens = CreateMaterial(ButtonColor, IconLensDrawOrder);
             Place(parts["flip_dot"], "lens", iconLens, root.transform).transform.SetParent(cap.transform, true);
             FlipButton = new VrCameraButton(cap.transform, cap);
+            buttons.Add(FlipButton);
+        }
+
+        private Material AddActiveMaterial(ModelPart part, VrCameraProjection projection)
+        {
+            Material material = CreateMaterial(UI.ColorSpace.Current.Color, ButtonDrawOrder);
+            activeMaterials.Add(material);
+            activePositions.Add(projection.Position(part));
+            return material;
         }
 
         private VrCameraButton Button(Dictionary<string, ModelPart> parts, string partName, string label)
         {
             MeshRenderer renderer = Place(parts[partName], partName, idleButton, root.transform);
             Text("label", renderer.transform, LabelOffset, LabelSize, LabelFontSize, TextAlignmentOptions.Center).text = label;
-            return new VrCameraButton(renderer.transform, renderer);
+            var button = new VrCameraButton(renderer.transform, renderer);
+            buttons.Add(button);
+            return button;
         }
 
         private static MeshRenderer Place(ModelPart part, string name, Material material, Transform parent)

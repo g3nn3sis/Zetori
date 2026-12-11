@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.UI.Gradients;
 using UnityEngine;
 
 namespace Zetori.UI
@@ -18,6 +19,7 @@ namespace Zetori.UI
         private const int PillRadius = 8;
         private const int DiscDiameter = 18;
         private const byte BackgroundShade = 10;
+        private const float DiagonalRowHeight = 2f;
 
         private static readonly Color32 ButtonColor = new Color32(20, 5, 8, 190);
         private static readonly Color32 FieldColor = new Color32(20, 20, 20, 230);
@@ -29,8 +31,8 @@ namespace Zetori.UI
         private float scale;
         private float opacity;
         private Color32 accent;
-        private Texture2D? fill, ring, shadow, button, field, highlight, pill, disc;
-        private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels;
+        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc;
+        private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels, controlBorderPixels;
 
         internal float Scale => scale;
 
@@ -50,9 +52,13 @@ namespace Zetori.UI
             shadowCorner = Px(CornerRadius + ShadowBlur);
             shadow = Textures.CreateShadow(shadowCorner * 2 + 2, frameCorner, Px(ShadowBlur));
             controlCorner = Px(ControlCorner);
+            controlBorderPixels = Px(ControlBorder);
             int controlSize = controlCorner * 2 + 2;
-            button = Textures.CreateTexture(controlSize, controlSize, ButtonColor, accent, Px(ControlBorder), controlCorner);
-            field = Textures.CreateTexture(controlSize, controlSize, FieldColor, accent, Px(ControlBorder), controlCorner);
+            button = Textures.CreateTexture(controlSize, controlSize, ButtonColor, accent, controlBorderPixels, controlCorner);
+            field = Textures.CreateTexture(controlSize, controlSize, FieldColor, accent, controlBorderPixels, controlCorner);
+            buttonBody = Textures.CreateTexture(controlSize, controlSize, ButtonColor, ButtonColor, 0, controlCorner);
+            fieldBody = Textures.CreateTexture(controlSize, controlSize, FieldColor, FieldColor, 0, controlCorner);
+            controlRing = Textures.CreateRing(controlSize, controlBorderPixels, controlCorner);
             highlight = Textures.CreateTexture(controlSize, controlSize, Color.white, Color.white, 0, controlCorner);
             pillCorner = Px(PillRadius);
             int pillSize = pillCorner * 2 + 2;
@@ -85,9 +91,18 @@ namespace Zetori.UI
             GUI.color = previous;
         }
 
-        internal void DrawControl(Rect area, bool isField, float highlightAlpha)
+        internal void DrawControl(Rect area, bool isField, float highlightAlpha) => DrawControl(area, isField, highlightAlpha, area);
+
+        internal void DrawControl(Rect area, bool isField, float highlightAlpha, Rect gradientSpan)
         {
             if (Event.current.type != EventType.Repaint) return;
+            if (PanelGradient.Active)
+            {
+                DrawNineSlice(isField ? fieldBody! : buttonBody!, area, controlCorner);
+                DrawGradientShape(controlRing!, area, gradientSpan, controlCorner, controlBorderPixels / scale, 1f);
+                if (highlightAlpha > 0f) DrawGradientShape(highlight!, area, gradientSpan, controlCorner, 0f, highlightAlpha);
+                return;
+            }
             DrawNineSlice(isField ? field! : button!, area, controlCorner);
             if (highlightAlpha <= 0f) return;
             Color previous = Tint(WithAlpha(accent, highlightAlpha));
@@ -100,6 +115,25 @@ namespace Zetori.UI
             if (Event.current.type != EventType.Repaint) return;
             Color previous = Tint(color);
             DrawNineSlice(pill!, area, pillCorner);
+            GUI.color = previous;
+        }
+
+        internal void DrawAccentPill(Rect area)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (!PanelGradient.Active)
+            {
+                DrawPill(area, accent);
+                return;
+            }
+            DrawGradientShape(pill!, area, area, pillCorner, 0f, 1f);
+        }
+
+        internal void DrawSolid(Rect area, Color color)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color previous = Tint(color);
+            GUI.DrawTexture(area, Texture2D.whiteTexture);
             GUI.color = previous;
         }
 
@@ -121,8 +155,7 @@ namespace Zetori.UI
                 GUI.color = previous;
                 return;
             }
-            float start = PanelGradient.HorizontalCoordinate(0f);
-            GUI.DrawTextureWithTexCoords(area, PanelGradient.Horizontal, new Rect(start, 0f, PanelGradient.HorizontalCoordinate(1f) - start, 1f));
+            GUI.DrawTextureWithTexCoords(area, PanelGradient.Horizontal, PanelGradient.HorizontalRange(0f, 1f));
         }
 
         internal static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
@@ -134,46 +167,79 @@ namespace Zetori.UI
             return previous;
         }
 
-        private void DrawGradientBorder(Rect area)
+        private void DrawGradientBorder(Rect area) => DrawGradientShape(ring!, area, area, frameCorner, borderPixels / scale, 1f);
+
+        private void DrawGradientShape(Texture2D texture, Rect area, Rect span, int cornerPixels, float thickness, float alpha)
         {
-            float corner = CornerUnits(frameCorner, area);
-            float border = borderPixels / scale;
-            float u = corner / area.width;
-            float v = corner / area.height;
-            DrawRingCorner(area, 0, 0);
-            DrawRingCorner(area, 2, 0);
-            DrawRingCorner(area, 0, 2);
-            DrawRingCorner(area, 2, 2);
-            DrawHorizontalEdge(new Rect(area.x + corner, area.y, area.width - corner * 2f, border), PanelGradient.Position(u, 0f), PanelGradient.Position(1f - u, 0f));
-            DrawHorizontalEdge(new Rect(area.x + corner, area.yMax - border, area.width - corner * 2f, border), PanelGradient.Position(u, 1f), PanelGradient.Position(1f - u, 1f));
-            DrawVerticalEdge(new Rect(area.x, area.y + corner, border, area.height - corner * 2f), PanelGradient.Position(0f, v), PanelGradient.Position(0f, 1f - v));
-            DrawVerticalEdge(new Rect(area.xMax - border, area.y + corner, border, area.height - corner * 2f), PanelGradient.Position(1f, v), PanelGradient.Position(1f, 1f - v));
+            for (int row = 0; row <= 2; row += 2)
+                for (int column = 0; column <= 2; column += 2)
+                    DrawGradientCorner(texture, area, span, cornerPixels, column, row, alpha);
+            float corner = CornerUnits(cornerPixels, area);
+            float middleWidth = area.width - corner * 2f;
+            float middleHeight = area.height - corner * 2f;
+            if (thickness > 0f)
+            {
+                DrawGradientRect(new Rect(area.x + corner, area.y, middleWidth, thickness), span, alpha);
+                DrawGradientRect(new Rect(area.x + corner, area.yMax - thickness, middleWidth, thickness), span, alpha);
+                DrawGradientRect(new Rect(area.x, area.y + corner, thickness, middleHeight), span, alpha);
+                DrawGradientRect(new Rect(area.xMax - thickness, area.y + corner, thickness, middleHeight), span, alpha);
+                return;
+            }
+            DrawGradientRect(new Rect(area.x + corner, area.y, middleWidth, area.height), span, alpha);
+            DrawGradientRect(new Rect(area.x, area.y + corner, corner, middleHeight), span, alpha);
+            DrawGradientRect(new Rect(area.xMax - corner, area.y + corner, corner, middleHeight), span, alpha);
         }
 
-        private void DrawRingCorner(Rect area, int column, int row)
+        private void DrawGradientCorner(Texture2D texture, Rect area, Rect span, int cornerPixels, int column, int row, float alpha)
         {
-            SetSlices(area, frameCorner, ring!.width);
+            SetSlices(area, cornerPixels, texture.width);
             var target = new Rect(sliceX[column], sliceY[row], sliceX[column + 1] - sliceX[column], sliceY[row + 1] - sliceY[row]);
+            if (target.width <= 0f || target.height <= 0f) return;
             var coordinates = new Rect(sliceU[column], sliceV[row + 1], sliceU[column + 1] - sliceU[column], sliceV[row] - sliceV[row + 1]);
-            float u = (target.center.x - area.x) / area.width;
-            float v = (target.center.y - area.y) / area.height;
-            Color previous = Tint(PanelGradient.Sample(PanelGradient.Position(u, v)));
-            GUI.DrawTextureWithTexCoords(target, ring, coordinates);
+            Color previous = Tint(WithAlpha(GradientAt(span, target.center), alpha));
+            GUI.DrawTextureWithTexCoords(target, texture, coordinates);
             GUI.color = previous;
         }
+
+        private static void DrawGradientRect(Rect target, Rect span, float alpha)
+        {
+            if (target.width <= 0f || target.height <= 0f) return;
+            Color previous = Tint(new Color(1f, 1f, 1f, alpha));
+            GradientDirection direction = PanelGradient.Direction;
+            if (direction == GradientDirection.Vertical || (direction != GradientDirection.Horizontal && target.height > target.width))
+            {
+                float u = RelativeX(span, target.center.x);
+                DrawVerticalEdge(target, PanelGradient.Position(u, RelativeY(span, target.yMin)), PanelGradient.Position(u, RelativeY(span, target.yMax)));
+                GUI.color = previous;
+                return;
+            }
+            int rows = direction == GradientDirection.Horizontal ? 1 : Mathf.Max(1, Mathf.CeilToInt(target.height / DiagonalRowHeight));
+            float rowHeight = target.height / rows;
+            for (int i = 0; i < rows; i++)
+            {
+                var strip = new Rect(target.x, target.y + rowHeight * i, target.width, rowHeight);
+                float v = RelativeY(span, strip.center.y);
+                DrawHorizontalEdge(strip, PanelGradient.Position(RelativeX(span, strip.xMin), v), PanelGradient.Position(RelativeX(span, strip.xMax), v));
+            }
+            GUI.color = previous;
+        }
+
+        private static Color GradientAt(Rect span, Vector2 point) => PanelGradient.SampleAt(RelativeX(span, point.x), RelativeY(span, point.y));
+
+        private static float RelativeX(Rect span, float x) => span.width > 0f ? Mathf.Clamp01((x - span.x) / span.width) : 0f;
+
+        private static float RelativeY(Rect span, float y) => span.height > 0f ? Mathf.Clamp01((y - span.y) / span.height) : 0f;
 
         private static void DrawHorizontalEdge(Rect area, float start, float end)
         {
             if (area.width <= 0f) return;
-            float from = PanelGradient.HorizontalCoordinate(start);
-            GUI.DrawTextureWithTexCoords(area, PanelGradient.Horizontal, new Rect(from, 0f, PanelGradient.HorizontalCoordinate(end) - from, 1f));
+            GUI.DrawTextureWithTexCoords(area, PanelGradient.Horizontal, PanelGradient.HorizontalRange(start, end));
         }
 
         private static void DrawVerticalEdge(Rect area, float top, float bottom)
         {
             if (area.height <= 0f) return;
-            float from = PanelGradient.VerticalCoordinate(bottom);
-            GUI.DrawTextureWithTexCoords(area, PanelGradient.Vertical, new Rect(0f, from, 1f, PanelGradient.VerticalCoordinate(top) - from));
+            GUI.DrawTextureWithTexCoords(area, PanelGradient.Vertical, PanelGradient.VerticalRange(top, bottom));
         }
 
         private float CornerUnits(int cornerPixels, Rect area) =>
@@ -214,9 +280,9 @@ namespace Zetori.UI
 
         private void DestroyTextures()
         {
-            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, highlight, pill, disc })
+            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc })
                 if (texture != null) UnityEngine.Object.Destroy(texture);
-            fill = ring = shadow = button = field = highlight = pill = disc = null;
+            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = null;
         }
 
         public void Dispose() => DestroyTextures();

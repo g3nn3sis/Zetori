@@ -38,6 +38,7 @@ namespace Zetori.UI.InGame
         internal const float MenuBorderDepth = -0.0134f;
         internal const float MenuDepth = -0.0137f;
         internal const float MenuLift = 0.0035f;
+        internal const float CursorDepth = -0.0176f;
 
         internal const float MenuGap = 0.002f;
         internal const float MenuPadding = 0.003f;

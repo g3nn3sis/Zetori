@@ -6,6 +6,9 @@ using System.Globalization;
 using BepInEx.Configuration;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
+using Zetori.Shared.Dynamics;
+using Zetori.UI.Gradients;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.UI.Icons;
@@ -52,14 +55,12 @@ namespace Zetori.UI
         private const float RevealMinimumScale = 0.86f;
         private const float RevealRise = 14f;
         private const float RevealFadeSpeed = 1.6f;
-        private const float BackOvershoot = 1.70158f;
         private const float HoverAlpha = 0.16f;
         private const float PressedAlpha = 0.32f;
         private const float DisabledAlpha = 0.5f;
         private const float TrackThickness = 8f;
         private const float ValueBarThickness = 10f;
         private const float TrackInset = 2f;
-        private const float FillAlpha = 0.8f;
         private const float KnobWidth = 8f;
         private const float KnobInset = 1f;
         private const float KnobRestHighlight = 0.45f;
@@ -73,9 +74,7 @@ namespace Zetori.UI
         private const float ColorTolerance = 0.003f;
         private static readonly Rect UprightCoordinates = new Rect(0f, 0f, 1f, 1f);
         private static readonly Rect FlippedCoordinates = new Rect(0f, 1f, 1f, -1f);
-        private static readonly Vector2 OpenKick = new Vector2(-0.45f, 1.1f);
-        private static readonly Vector2 CloseKick = new Vector2(0.55f, -1.3f);
-        private static readonly Vector2 GrabKick = new Vector2(0.25f, -0.5f);
+        private static readonly Func<float, float, Color> GradientTint = PanelGradient.SampleAt;
         private const int MeasureCacheLimit = 256;
         private const char MaskCharacter = '*';
         private const float WheelStep = 0.02f;
@@ -101,6 +100,9 @@ namespace Zetori.UI
         private Vector2 lastPosition;
         private readonly PanelPress press = new PanelPress();
         private float builtScale;
+        private bool iconGradient;
+        private int iconGradientVersion;
+        private GradientDirection iconGradientDirection;
         private bool compact;
         private Action<IPanelSurface>? content;
         private Rect lastControl;
@@ -174,7 +176,7 @@ namespace Zetori.UI
         private void Toggle()
         {
             Expanded = !Expanded;
-            motion.Kick(Expanded ? OpenKick : CloseKick);
+            motion.Kick(Expanded ? PanelMotion.OpenKick : PanelMotion.CloseKick);
         }
 
         private float SpringHeight(float target, float dt)
@@ -211,7 +213,7 @@ namespace Zetori.UI
             Rect window = PixelAligned(rect);
             drawnSize = window.size;
             Vector2 scale = motion.Scale * RevealScale(reveal);
-            float rise = (1f - EaseOutCubic(reveal)) * RevealRise;
+            float rise = (1f - Easing.OutCubic(reveal)) * RevealRise;
             Matrix4x4 baseMatrix = GUI.matrix;
             if (scale != Vector2.one || rise != 0f) GUI.matrix = baseMatrix * Deformation(window.center, scale, rise);
             GUI.color = layerColor;
@@ -229,24 +231,12 @@ namespace Zetori.UI
             * Matrix4x4.Scale(new Vector3(scale.x, scale.y, 1f))
             * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0f));
 
-        private static float RevealScale(float reveal) => reveal >= 1f ? 1f : Mathf.LerpUnclamped(RevealMinimumScale, 1f, EaseOutBack(reveal));
+        private static float RevealScale(float reveal) => reveal >= 1f ? 1f : Mathf.LerpUnclamped(RevealMinimumScale, 1f, Easing.OutBack(reveal));
 
         private static float RevealAlpha(float reveal)
         {
             float t = Mathf.Clamp01(reveal * RevealFadeSpeed);
             return t * t * (3f - 2f * t);
-        }
-
-        private static float EaseOutCubic(float t)
-        {
-            float inverse = 1f - Mathf.Clamp01(t);
-            return 1f - inverse * inverse * inverse;
-        }
-
-        private static float EaseOutBack(float t)
-        {
-            float shifted = Mathf.Clamp01(t) - 1f;
-            return 1f + (BackOvershoot + 1f) * shifted * shifted * shifted + BackOvershoot * shifted * shifted;
         }
 
         private void DrawWindow(int id)
@@ -295,10 +285,14 @@ namespace Zetori.UI
         {
             if (Event.current.type != EventType.Repaint) return;
             Color previous = GUI.color;
-            GUI.color = previous * (Color)accent;
+            GUI.color = iconGradient ? previous : previous * IconAccent(area);
             GUI.DrawTexture(area, icon);
             GUI.color = previous;
         }
+
+        private Color IconAccent(Rect area) => PanelGradient.Animated
+            ? PanelGradient.SampleAt(area.center.x / Mathf.Max(1f, drawnSize.x), area.center.y / Mathf.Max(1f, drawnSize.y))
+            : (Color)accent;
 
         private void DrawArrow(Rect area)
         {
@@ -313,7 +307,7 @@ namespace Zetori.UI
 
         private void DrawUnderline()
         {
-            float width = (rect.width - Inset * 2f) * EaseOutCubic(Openness);
+            float width = (rect.width - Inset * 2f) * Easing.OutCubic(Openness);
             if (width < 1f) return;
             Color previous = PanelSkin.Tint(new Color(1f, 1f, 1f, UnderlineAlpha * Openness));
             skin.DrawAccentLine(new Rect((rect.width - width) * 0.5f, HeaderHeight - UnderlineHeight, width, UnderlineHeight));
@@ -323,7 +317,7 @@ namespace Zetori.UI
         private void DrawContent()
         {
             float top = HeaderHeight + RowGap;
-            float slide = (1f - EaseOutCubic(Openness)) * ContentSlide;
+            float slide = (1f - Easing.OutCubic(Openness)) * ContentSlide;
             float fade = Openness * Openness * (3f - 2f * Openness);
             Color previousColor = GUI.color;
             bool previousEnabled = GUI.enabled;
@@ -347,7 +341,7 @@ namespace Zetori.UI
         {
             Mouse? mouse = Mouse.current;
             press.Begin(mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame));
-            motion.Kick(GrabKick);
+            motion.Kick(PanelMotion.GrabKick);
         }
 
         private void TrackPress(Vector2 moved)
@@ -549,9 +543,9 @@ namespace Zetori.UI
             skin.DrawControl(groove, false, hovering || dragging ? HoverAlpha : 0f);
             var inside = new Rect(groove.x + TrackInset, groove.y + TrackInset, groove.width - TrackInset * 2f, groove.height - TrackInset * 2f);
             if (ramp is Color full) PaintRamp(inside, full);
-            else if (knobX > inside.x) skin.DrawPill(new Rect(inside.x, inside.y, knobX - inside.x, inside.height), PanelSkin.WithAlpha(FillColor(fraction), FillAlpha));
+            else if (knobX > inside.x) skin.DrawSolid(new Rect(inside.x, inside.y, Mathf.Min(knobX, inside.xMax) - inside.x, inside.height), FillColor(fraction));
             var knob = new Rect(knobX - KnobWidth * 0.5f, track.y + KnobInset, KnobWidth, track.height - KnobInset * 2f);
-            skin.DrawControl(knob, false, Mathf.Lerp(KnobRestHighlight, PressedAlpha + KnobRestHighlight, growth));
+            skin.DrawControl(knob, false, Mathf.Lerp(KnobRestHighlight, PressedAlpha + KnobRestHighlight, growth), groove);
             GUI.color = previous;
         }
 
@@ -666,7 +660,7 @@ namespace Zetori.UI
             var groove = new Rect(area.x, area.center.y - TrackThickness * 0.5f, area.width, TrackThickness);
             skin.DrawControl(groove, false, 0f);
             var inside = new Rect(groove.x + TrackInset, groove.y + TrackInset, (groove.width - TrackInset * 2f) * filled, groove.height - TrackInset * 2f);
-            if (filled > 0f) skin.DrawPill(inside, PanelSkin.WithAlpha(FillColor(filled), FillAlpha));
+            if (filled > 0f) skin.DrawSolid(inside, FillColor(filled));
         }
 
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)
@@ -701,7 +695,7 @@ namespace Zetori.UI
         private void DrawSwatch(Rect area, Color color)
         {
             if (Event.current.type != EventType.Repaint) return;
-            skin.DrawPill(area, accent);
+            skin.DrawAccentPill(area);
             skin.DrawPill(new Rect(area.x + 1f, area.y + 1f, area.width - 2f, area.height - 2f), new Color(color.r, color.g, color.b, 1f));
         }
 
@@ -836,11 +830,28 @@ namespace Zetori.UI
         private void EnsureTextures()
         {
             float scale = UiScale.Factor;
-            if (!Mathf.Approximately(scale, builtScale)) DestroyIcon();
+            if (!Mathf.Approximately(scale, builtScale) || IconGradientChanged()) DestroyIcon();
             builtScale = scale;
             skin.Ensure(scale, CasterConfig.PanelOpacity.Value, accent);
-            if (icon == null) icon = IconLibrary.CreateTexture(glyph, Mathf.Max(1, Mathf.RoundToInt(IconSize * scale)));
+            if (icon == null) icon = CreateIcon(scale);
             if (arrow == null) arrow = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, true);
+        }
+
+        private static bool BakesIconGradient => PanelGradient.Active && !PanelGradient.Animated;
+
+        private bool IconGradientChanged()
+        {
+            bool baked = BakesIconGradient;
+            if (baked != iconGradient) return true;
+            return baked && (PanelGradient.Version != iconGradientVersion || PanelGradient.Direction != iconGradientDirection);
+        }
+
+        private Texture2D? CreateIcon(float scale)
+        {
+            iconGradient = BakesIconGradient;
+            iconGradientVersion = PanelGradient.Version;
+            iconGradientDirection = PanelGradient.Direction;
+            return IconLibrary.CreateTexture(glyph, Mathf.Max(1, Mathf.RoundToInt(IconSize * scale)), iconGradient ? GradientTint : null);
         }
 
         private void SyncDensity()

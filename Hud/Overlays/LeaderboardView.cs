@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Hud.Overlays.Broadcast;
+using Zetori.Hud.Overlays.Classic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +32,15 @@ namespace Zetori.Hud.Overlays
         protected static void SetText(TMP_Text text, string value)
         {
             if (text.text != value) text.text = value;
+        }
+
+        protected static void ShowFps(TMP_Text label, ref int shownValue, in LeaderboardRow row)
+        {
+            SetActive(label.gameObject, row.ShowFps);
+            if (!row.ShowFps || row.Fps == shownValue) return;
+            shownValue = row.Fps;
+            label.text = $"{row.Fps} FPS";
+            label.color = HudColors.Fps(row.Fps);
         }
 
         protected static void ShowIcon(Image image, bool show, Sprite? icon)

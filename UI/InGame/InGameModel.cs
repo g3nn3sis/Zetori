@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 using Zetori.Base.Remote;
 using Zetori.Shared.Assets;
 using Zetori.Shared.Vr;
+using Zetori.UI.Gradients;
 
 namespace Zetori.UI.InGame
 {
@@ -21,8 +22,12 @@ namespace Zetori.UI.InGame
         private const float KeyboardHingeHeight = -0.185f;
         private const float KeyboardHingeDepth = -0.03f;
         private const float KeyboardTilt = 40f;
+        private const float RimBoostLift = 0.65f;
+        private const int GradientTextureSize = 64;
+        private const string TextureKeyword = "_USE_TEXTURE";
 
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
+        private static readonly int BaseMapProperty = Shader.PropertyToID("_BaseMap");
         private static readonly Color BodyColor = new Color(0.12f, 0.12f, 0.14f);
         internal static readonly Color FaceColor = new Color(0.03f, 0.03f, 0.04f);
         private static readonly Color HandleColor = new Color(0.2f, 0.22f, 0.26f);
@@ -31,8 +36,18 @@ namespace Zetori.UI.InGame
         private readonly List<Material> materials = new List<Material>();
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly List<Renderer> renderers = new List<Renderer>();
+        private readonly List<Renderer> rimRenderers = new List<Renderer>();
         private Material rimMaterial = null!;
+        private Material gradientMaterial = null!;
+        private Texture2D? gradientTexture;
+        private Material? shownRimMaterial;
         private Color32? shownAccent;
+        private float shownBoost;
+        private float rimBoost;
+        private float shownKeyboardOpen = 1f;
+        private int bakedVersion = -1;
+        private GradientDirection bakedDirection;
+        private float bakedPhase;
         private bool hiddenFromView;
 
         public Transform Root => root.transform;
@@ -103,15 +118,38 @@ namespace Zetori.UI.InGame
 
         internal void SetAccent(Color32 accent)
         {
-            if (shownAccent is Color32 shown && shown.r == accent.r && shown.g == accent.g && shown.b == accent.b) return;
+            UseRimMaterial(rimMaterial);
+            if (shownAccent is Color32 shown && shown.r == accent.r && shown.g == accent.g && shown.b == accent.b && shownBoost == rimBoost) return;
             shownAccent = accent;
-            rimMaterial.SetColor(BaseColorProperty, accent);
+            shownBoost = rimBoost;
+            rimMaterial.SetColor(BaseColorProperty, Color.Lerp(accent, Color.white, rimBoost * RimBoostLift));
         }
 
-        internal void SetScale(float scale)
+        internal void SetRimBoost(float boost) => rimBoost = Mathf.Clamp01(boost);
+
+        internal void SetRimGradient()
         {
-            Vector3 size = Vector3.one * Mathf.Max(MinimumScale, scale);
+            UseRimMaterial(gradientMaterial);
+            float phase = PanelGradient.Phase;
+            if (gradientTexture == null || (bakedVersion == PanelGradient.Version && bakedDirection == PanelGradient.Direction && Mathf.Approximately(bakedPhase, phase))) return;
+            bakedVersion = PanelGradient.Version;
+            bakedDirection = PanelGradient.Direction;
+            bakedPhase = phase;
+            BakeGradient(gradientTexture);
+        }
+
+        internal void SetScale(float scale, Vector2 deformation)
+        {
+            float uniform = Mathf.Max(MinimumScale, scale);
+            var size = new Vector3(uniform * deformation.x, uniform * deformation.y, uniform);
             if (root.transform.localScale != size) root.transform.localScale = size;
+        }
+
+        internal void SetKeyboardOpen(float amount)
+        {
+            if (amount == shownKeyboardOpen) return;
+            shownKeyboardOpen = amount;
+            Keyboard.localRotation = Quaternion.Euler(KeyboardTilt * amount, 0f, 0f);
         }
 
         internal void Show()
@@ -140,15 +178,75 @@ namespace Zetori.UI.InGame
             Material body = CreateMaterial(BodyColor);
             Material handle = CreateMaterial(HandleColor);
             rimMaterial = CreateMaterial(ColorSpace.Current.Color);
+            gradientMaterial = CreateGradientMaterial();
+            Bounds rimBounds = PanelBounds(parts["rim"]);
+            ApplyPlanarUvs(parts["rim"], rimBounds);
+            ApplyPlanarUvs(parts["logo"], rimBounds);
             Place(parts["body"], "body", body);
             Place(parts["face"], "face", CreateMaterial(FaceColor));
-            Place(parts["rim"], "rim", rimMaterial);
-            Place(parts["logo"], "logo", rimMaterial);
+            rimRenderers.Add(Place(parts["rim"], "rim", rimMaterial));
+            rimRenderers.Add(Place(parts["logo"], "logo", rimMaterial));
+            shownRimMaterial = rimMaterial;
             Place(parts["handle_left"], "handle_left", handle);
             Place(parts["handle_right"], "handle_right", handle);
         }
 
-        private void Place(ModelPart part, string name, Material material)
+        private Material CreateGradientMaterial()
+        {
+            Material material = CreateMaterial(Color.white);
+            material.EnableKeyword(TextureKeyword);
+            gradientTexture = new Texture2D(GradientTextureSize, GradientTextureSize, TextureFormat.ARGB32, false)
+            {
+                name = "_Zetori In-Game Panel Gradient",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            material.SetTexture(BaseMapProperty, gradientTexture);
+            return material;
+        }
+
+        private static void BakeGradient(Texture2D texture)
+        {
+            var pixels = new Color32[GradientTextureSize * GradientTextureSize];
+            for (int row = 0; row < GradientTextureSize; row++)
+            {
+                float v = 1f - (row + 0.5f) / GradientTextureSize;
+                for (int column = 0; column < GradientTextureSize; column++)
+                    pixels[row * GradientTextureSize + column] = PanelGradient.SampleAt((column + 0.5f) / GradientTextureSize, v);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false);
+        }
+
+        private static Bounds PanelBounds(ModelPart part)
+        {
+            Vector3[] vertices = part.Mesh.vertices;
+            var bounds = new Bounds(part.Pivot + vertices[0], Vector3.zero);
+            for (int i = 1; i < vertices.Length; i++) bounds.Encapsulate(part.Pivot + vertices[i]);
+            return bounds;
+        }
+
+        private static void ApplyPlanarUvs(ModelPart part, Bounds bounds)
+        {
+            Vector3[] vertices = part.Mesh.vertices;
+            var uvs = new Vector2[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 local = part.Pivot + vertices[i];
+                uvs[i] = new Vector2(Mathf.InverseLerp(bounds.min.x, bounds.max.x, local.x), Mathf.InverseLerp(bounds.min.y, bounds.max.y, local.y));
+            }
+            part.Mesh.uv = uvs;
+        }
+
+        private void UseRimMaterial(Material material)
+        {
+            if (shownRimMaterial == material) return;
+            shownRimMaterial = material;
+            foreach (Renderer renderer in rimRenderers)
+                if (renderer != null) renderer.sharedMaterial = material;
+        }
+
+        private Renderer Place(ModelPart part, string name, Material material)
         {
             var partObject = new GameObject(name);
             partObject.transform.SetParent(root.transform, false);
@@ -157,6 +255,7 @@ namespace Zetori.UI.InGame
             var renderer = partObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             Register(renderer);
+            return renderer;
         }
 
         private static Transform CreateKeyboardPlane(Transform parent)
@@ -191,6 +290,8 @@ namespace Zetori.UI.InGame
                 if (mesh != null) UnityEngine.Object.Destroy(mesh);
             meshes.Clear();
             renderers.Clear();
+            rimRenderers.Clear();
+            if (gradientTexture != null) UnityEngine.Object.Destroy(gradientTexture);
             if (root != null) UnityEngine.Object.Destroy(root);
         }
     }

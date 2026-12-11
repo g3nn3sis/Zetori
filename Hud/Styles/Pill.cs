@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Player;
+using Zetori.Hud.Styles.Broadcast;
+using Zetori.Hud.Styles.Classic;
+using Zetori.Player.Rig;
 using UnityEngine;
 
 namespace Zetori.Hud.Styles

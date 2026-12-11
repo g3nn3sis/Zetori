@@ -45,15 +45,27 @@ belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 
 ```
 Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
-Base/Config/           CasterConfig, presets and preset keys, key binds, undo history, the config file format and cleanup
+Base/Config/           CasterConfig, presets and preset keys, undo history, the config file format and cleanup
+Base/Config/Keys/      Key binds, key scopes and conflict detection
 Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
 AutoRef/               AutoRef, the automatic scrim referee: its component, settings and panel state
-AutoRef/Rules/         Pure referee rules (team detection, scoring) with no Unity types, compiled into the test project
+AutoRef/Rules/         Pure referee rules with no Unity types, compiled into the test project: Match, RefereeSession, the host and output interfaces and the model they share
+AutoRef/Rules/Colors/      Referee colours and colour naming
+AutoRef/Rules/Conditions/  Player properties, comparisons and conditions
+AutoRef/Rules/Flagging/    Flag rules, flag actions and their codec
+AutoRef/Rules/Rounds/      Halves, countdowns, grace waits, place holds, substitutions and round judging
+AutoRef/Rules/Teams/       Team detection, rules, setup, picking and splitting
+AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
+AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee announcements: speech and sound output
 Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
+Shared/Dynamics/       Motion maths with no Unity types: Easing curves and the Spring
+Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
-Player/                Local and networked players: rig list, local rig, platform, tag state, PlayerKey, Zetori users
+Player/                Networked players: rig list, platform, PlayerKey, Zetori users, frame-rate thresholds
+Player/Local/          Local player manager, local rig patches, head movement
+Player/Rig/            Rig skin and swatch textures, tag state
 Player/Movement/       WASD flight, Teleport Here
 Player/Exaggeration/   Rig Exaggeration and its patch
 Player/Voice/          Microphone device, per-player volume
@@ -62,10 +74,16 @@ History/               Players met, saved rooms, session stats
 Cheats/                Cheat alerts: on-screen feed, headset toast
 Cheats/Signals/        Cheat and mod signal detection and the patches that feed them
 Notifications/         Headset notification style: placement, background, font and colours
-Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, slots, positions, styles, colours, build helpers, headset-only text
-Hud/Styles/            Classic and Broadcast building blocks: pills, rounded box, fade band, slash
+Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, HudFlow, styles, colours, build helpers, headset-only text
+Hud/Layout/            Where an overlay sits: slots, positions, arrangements
+Hud/Styles/            Pill base and kinds shared by every style
+Hud/Styles/Classic/    Classic building blocks: pill, rounded box
+Hud/Styles/Broadcast/  Broadcast building blocks: pill, fade band, slash
 Hud/Editing/           HUD layout editor: drag, scroll and reset overlays with the mouse
-Hud/Overlays/          Leaderboard, Scoreboard, Closest Lava, Kill Feed, MiniMap
+Hud/Overlays/          Leaderboard, Scoreboard, Closest Lava, Kill Feed, MiniMap, and the views shared by every style
+Hud/Overlays/Classic/  Classic leaderboard and scoreboard views
+Hud/Overlays/Broadcast/ Broadcast leaderboard and scoreboard views
+Hud/Overlays/League/   League scoreboard view and its drawing
 NameTags/              Nametags
 TagManager/            Tag Manager and its patches
 World/                 Time of day and weather
@@ -77,22 +95,30 @@ GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen mark
 Replay/                ReplaySession and the recording model the recorder and player share
 Replay/Recording/      Recorder and the hand-tap patch
 Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and its patches
-Replay/Cosmetics/      Cosmetic capture, library, and puppet cosmetics and skins
+Replay/Cosmetics/      Cosmetic capture and the cosmetic model the recorder and player share
+Replay/Cosmetics/Puppets/  Playback side: cosmetic library, followers, templates, stripper, puppet cosmetics and skins
 Replay/Voice/          Voice capture and voice tracks
 Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths
 Replay/Timeline/       Replay timeline bar
 UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, Panel, HoverHelp, theme, scaling, DisplayFormat
-UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
-UI/Panels/             What each panel draws, one class per column group (Main, View, Overlays, World, Setup, Replay)
-UI/InGame/             In-game VR panel: world-space surface, layout, finger input, keyboard, pages, model
-UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
-Updates/               Update check and install, What's New release notes
+UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
+UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
+UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
+UI/Panels/             What each panel draws, one class per column group (Main, View, Overlays, World, Setup, Replay)
+UI/Panels/AutoRef/     The AutoRef panels, their controls, the condition editor and the substitution picker
+UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
+UI/InGame/             In-game VR panel: world-space surface, layout, model
+UI/InGame/Feedback/    Per-element hover, press, reveal and scroll-glide state for the in-game panel
+UI/InGame/Interaction/ Finger pointer, hands, press, keyboard
+UI/InGame/Pages/       Player, players, recorded-player and report pages
+UI/InGame/Visuals/     Drawing of icons, images, clips, text styles and the wireframe
+Updates/               Update check and install, What's New release notes
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
-Tests/                 Zetori.Tests: xunit project for the pure-logic code (AutoRef/Rules); run with `dotnet test Tests/Zetori.Tests -c Release`
+Tests/                 Zetori.Tests: xunit project for the pure-logic code (AutoRef/Rules); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
 Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts and models are hosted on R2
 Tools/                 DiscordRPC/ project: the vendored client plus PresenceClient, built as the downloaded DiscordRPC.dll
 ```
@@ -111,6 +137,11 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 - **Code several features of one area share goes at that area's root**: `Replay/` holds the
   recording model the recorder and player both use; `UI/` holds `UiScale`, `Textures` and
   `DisplayFormat` for the desktop and in-game panels.
+- **A folder that outgrows a flat list splits by sub-feature, one folder per variant or option** (`AutoRef/Rules/Teams/`,
+  `UI/InGame/Pages/`, `Hud/Overlays/Classic/`, `GameCamera/Modes/`). A style, mode or option that has its own classes gets its
+  own folder, whatever it is called in code (`Classic`, `Broadcast`, `League`). Types every sub-folder needs stay at the parent's root. Name a sub-folder after what it holds,
+  never after a type in the same namespace (`Match/`, `Leaderboard/`) or a .NET or Unity namespace or attribute
+  (`Flags/`, `Rendering/`, `Input/`): the new namespace would shadow it. Tests mirror the folders of the code they test.
 - **Helpers that several areas use and no single feature owns go in `Shared/`.** Before writing a
   helper, look in `Shared/` and the area root, and reuse or extend what is there instead of
   copying it into another class.
@@ -185,7 +216,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `Arrange`, `Refresh`); the base owns the canvas, showing, hiding, font and teardown, and rebuilds the overlay when its
   `Style` or `Flow` changes. The HUD is built in code, with no asset bundle: `Build` creates the Classic or Broadcast view
   and sets `Placement` to make it editable. `Arrange` only places it, so the HUD editor can show it with nothing to display.
-  The overlay itself goes in `Hud/Overlays/`.
+  The overlay itself goes in `Hud/Overlays/`; each style's view of it goes in that style's folder
+  (`Hud/Overlays/Classic/`, `Hud/Overlays/Broadcast/`, `Hud/Overlays/League/`), and a style's shared building
+  blocks in `Hud/Styles/<Style>/`. A new style is a new folder in each, never more files in a flat list.
 - Features are auto-discovered by reflection — a new `ObjectComponent` subclass runs with no
   registration, so an incomplete one still loads. Guard with `enabled`.
 - The order the components are created in, and so the order their `Awake` runs, is pinned in
