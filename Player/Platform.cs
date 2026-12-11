@@ -31,11 +31,10 @@ namespace Zetori.Player
             }
         }
 
-        internal static int FromCosmetics(string? cosmetics)
+        internal static int FromOwnedCosmetics(ICollection<string>? owned)
         {
-            if (string.IsNullOrEmpty(cosmetics)) return Unknown;
-            if (cosmetics!.Contains(SteamCosmetic)) return Steam;
-            return Meta;
+            if (owned == null || owned.Count == 0) return Unknown;
+            return owned.Contains(SteamCosmetic) ? Steam : Meta;
         }
     }
 }

@@ -26,7 +26,7 @@ namespace Zetori.Player
 
         private static readonly FieldInfo? FpsField = AccessTools.Field(typeof(VRRig), "fps");
         private static readonly AccessTools.FieldRef<VRRig, int>? FpsCounter = FpsField?.FieldType == typeof(int) ? AccessTools.FieldRefAccess<VRRig, int>(FpsField) : null;
-        private static readonly FieldInfo? CosmeticsField = AccessTools.Field(typeof(VRRig), "concatStringOfCosmeticsAllowed");
+        private static readonly FieldInfo? OwnedCosmeticsField = AccessTools.Field(typeof(VRRig), "_playerOwnedCosmetics");
         private static readonly MemberInfo? CosmeticsReadyMember =
             (MemberInfo?)typeof(VRRig).GetField("initializedCosmetics", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
             ?? typeof(VRRig).GetProperty("InitializedCosmetics", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -203,7 +203,8 @@ namespace Zetori.Player
                     return declared;
                 }
             }
-            return Platform.FromCosmetics(CosmeticsField?.GetValue(rig) as string ?? string.Empty);
+            if (!CosmeticsInitialized(rig)) return Platform.Unknown;
+            return Platform.FromOwnedCosmetics(OwnedCosmeticsField?.GetValue(rig) as ICollection<string>);
         }
 
         private static Photon.Realtime.Player? FindPlayer(int actorNumber)
@@ -213,7 +214,7 @@ namespace Zetori.Player
             return null;
         }
 
-        private static bool CosmeticsLoaded(VRRig rig, string key)
+        private static bool CosmeticsInitialized(VRRig rig)
         {
             object? ready = CosmeticsReadyMember switch
             {
@@ -221,7 +222,12 @@ namespace Zetori.Player
                 PropertyInfo property => property.GetValue(rig),
                 _ => null
             };
-            if (ready is bool loaded && loaded) return true;
+            return ready is bool initialized && initialized;
+        }
+
+        private static bool CosmeticsLoaded(VRRig rig, string key)
+        {
+            if (CosmeticsInitialized(rig)) return true;
             if (!firstSeen.TryGetValue(key, out float seen))
             {
                 firstSeen[key] = Time.unscaledTime;
