@@ -55,6 +55,20 @@ namespace Zetori.Tests.Base.Config
         }
 
         [Fact]
+        public void ChangesInTheFrameOfAMergedDragJoinTheSameStep()
+        {
+            scale.Value = 0.8f;
+            Time.frameCount++;
+            Time.unscaledTime += 0.1f;
+            scale.Value = 0.7f;
+            offsetY.Value = 40f;
+            SettingsHistory.Undo();
+            Assert.Equal(1f, scale.Value);
+            Assert.Equal(0f, offsetY.Value);
+            Assert.False(SettingsHistory.CanUndo);
+        }
+
+        [Fact]
         public void AWholeLookUndoesInOneStep()
         {
             ApplyLook(true, HudStyle.Classic, 0.65f, -64f);

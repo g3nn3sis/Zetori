@@ -68,7 +68,12 @@ namespace Zetori.Base.Config
         private static Step StepFor(ConfigEntryBase entry)
         {
             Step? last = steps.Count > 0 ? steps[steps.Count - 1] : null;
-            if (last != null && (last.Frame == Time.frameCount || IsSameDrag(last, entry))) return last;
+            if (last != null && last.Frame == Time.frameCount) return last;
+            if (last != null && IsSameDrag(last, entry))
+            {
+                last.Frame = Time.frameCount;
+                return last;
+            }
             var step = new Step { Frame = Time.frameCount };
             steps.Add(step);
             if (steps.Count > MaximumSteps) steps.RemoveAt(0);
