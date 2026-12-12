@@ -71,7 +71,11 @@ namespace Zetori.Hud
             }
             if (failed) return;
             bool active = Active;
-            if (!active) Idle();
+            if (!active && instance != null)
+            {
+                try { Idle(); }
+                catch (Exception e) { Log.ExceptionOnce($"hud-idle-{OverlayName}", e, $"Clearing the {OverlayName} overlay failed"); }
+            }
             if (!active && !(HudEditor.Editing && ShownWhileEditing))
             {
                 if (instance != null && instance.gameObject.activeSelf) instance.gameObject.SetActive(false);

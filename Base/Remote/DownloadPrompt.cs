@@ -17,6 +17,7 @@ namespace Zetori.Base.Remote
         private static PromptPanel? panel;
         private static float waited;
         private static float failureShown;
+        private static bool showingFailure;
 
         internal static void Tick(float dt)
         {
@@ -42,7 +43,12 @@ namespace Zetori.Base.Remote
                 Close();
                 return;
             }
-            panel ??= new PromptPanel(FailureTitle);
+            if (!showingFailure || panel == null)
+            {
+                panel?.Dispose();
+                panel = new PromptPanel(FailureTitle);
+                showingFailure = true;
+            }
             panel.Tick(dt);
         }
 

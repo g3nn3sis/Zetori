@@ -18,6 +18,7 @@ namespace Zetori.AutoRef.Rules.Rounds
         private readonly HashSet<string> dropped = new HashSet<string>();
         private readonly HashSet<string> warned = new HashSet<string>();
         private readonly Dictionary<string, float> tagTimes = new Dictionary<string, float>();
+        private readonly HashSet<string> reportedTags = new HashSet<string>();
         private readonly PlaceHold placeHold = new PlaceHold();
         private readonly AnnouncementThrottle placeCalls = new AnnouncementThrottle();
         private readonly List<string> outOfPlace = new List<string>();
@@ -80,7 +81,7 @@ namespace Zetori.AutoRef.Rules.Rounds
 
         public bool IsCaught(string key) => caught.Contains(key);
 
-        public bool WasReported(string key) => tagTimes.ContainsKey(key);
+        public bool FirstReport(string taggerKey, string taggedKey) => reportedTags.Add(taggerKey + "|" + taggedKey);
 
         public void RecordTag(string key, float time) => tagTimes[key] = time;
 

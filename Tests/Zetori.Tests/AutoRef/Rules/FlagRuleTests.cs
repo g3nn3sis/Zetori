@@ -226,6 +226,28 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
+        public void RepeatedReportOfOneFlaggedTagFlagsOnce()
+        {
+            var match = Live(new MatchSettings { FlagRules = new[] { FarTagWarn } });
+
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 20.1f, 6f)));
+
+            Assert.Single(output.Marks, RefereeMarks.Encode(RefereeMark.TagFlagged, 1));
+        }
+
+        [Fact]
+        public void AnotherTaggersFlaggedTagOnTheSameRunnerIsFlagged()
+        {
+            var match = Live(new MatchSettings { FlagRules = new[] { FarTagWarn } });
+
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b2", 20.5f, 6f)));
+
+            Assert.Equal(2, output.Marks.Count(mark => mark == RefereeMarks.Encode(RefereeMark.TagFlagged, 1)));
+        }
+
+        [Fact]
         public void FlaggedTagCountsAndWarnsTheTaggersTeam()
         {
             var match = Live(new MatchSettings { FlagRules = new[] { FarTagWarn } });

@@ -270,7 +270,7 @@ namespace Zetori.AutoRef.Rules
                 return false;
             }
 
-            var firstReport = !half.WasReported(attempt.TaggedKey);
+            var firstReport = half.FirstReport(attempt.TaggerKey, attempt.TaggedKey);
             half.RecordTag(attempt.TaggedKey, attempt.Time);
             var flag = !firstReport ? null : FlagRules.Flagging(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
             if (flag != null)
@@ -399,8 +399,11 @@ namespace Zetori.AutoRef.Rules
             output.SetScore(ScoreA, ScoreB);
             output.Say(RefLines.ScoreCorrected());
             SayScore();
-            if (ScoreOf(side) >= settings.FirstTo)
-                EndMatch(side);
+            if (ScoreOf(side) < settings.FirstTo)
+                return;
+
+            WithdrawAllDirections();
+            EndMatch(side);
         }
 
         public void UndoRound(FieldSnapshot field)

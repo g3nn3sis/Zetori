@@ -2,34 +2,30 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Runtime.CompilerServices;
 using Photon.Voice;
 using Photon.Voice.Unity;
 using UnityEngine;
 
 namespace Zetori.Replay.Voice
 {
-    internal sealed class LocalVoiceTap : IProcessor<float>, IProcessor<short>
+    internal sealed class LocalVoiceTap
     {
         private const float BufferSeconds = 2f;
-        private const float ShortRange = short.MaxValue;
-
-        private static readonly ConditionalWeakTable<LocalVoice, LocalVoiceTap> taps = new ConditionalWeakTable<LocalVoice, LocalVoiceTap>();
 
         private readonly object gate = new object();
         private readonly LocalVoice voice;
-        private readonly int channels;
+        private readonly LocalVoiceFeed feed;
         private readonly float[] pending;
         private int count;
-        private volatile bool detached;
+        private bool detached;
 
         internal int SampleRate { get; }
 
-        private LocalVoiceTap(LocalVoice voice)
+        private LocalVoiceTap(LocalVoice voice, LocalVoiceFeed feed)
         {
             this.voice = voice;
+            this.feed = feed;
             SampleRate = Mathf.Max(1, voice.Info.SamplingRate);
-            channels = Mathf.Max(1, voice.Info.Channels);
             pending = new float[Mathf.CeilToInt(SampleRate * BufferSeconds)];
         }
 
@@ -43,49 +39,27 @@ namespace Zetori.Replay.Voice
 
         internal static LocalVoiceTap? AttachTo(LocalVoice? voice)
         {
-            if (voice == null) return null;
-            if (taps.TryGetValue(voice, out LocalVoiceTap? existing))
-            {
-                existing.Rearm();
-                return existing;
-            }
-            var tap = new LocalVoiceTap(voice);
-            switch (voice)
-            {
-                case LocalVoiceFramed<float> floats:
-                    floats.AddPostProcessor(tap);
-                    break;
-                case LocalVoiceFramed<short> shorts:
-                    shorts.AddPostProcessor(tap);
-                    break;
-                default:
-                    return null;
-            }
-            taps.Add(voice, tap);
+            if (voice == null || !(LocalVoiceFeed.For(voice) is LocalVoiceFeed feed)) return null;
+            var tap = new LocalVoiceTap(voice, feed);
+            feed.Subscribe(tap);
             return tap;
         }
 
-        private void Rearm()
+        internal void Detach()
         {
-            lock (gate) count = 0;
-            detached = false;
+            detached = true;
+            feed.Unsubscribe(this);
         }
 
-        internal void Detach() => detached = true;
-
-        public float[] Process(float[] buf)
+        internal void Capture(float[] samples, int length)
         {
-            if (Audible()) Capture(buf.Length, i => buf[i]);
-            return buf;
+            lock (gate)
+            {
+                int copied = Math.Min(length, pending.Length - count);
+                Array.Copy(samples, 0, pending, count, copied);
+                count += copied;
+            }
         }
-
-        public short[] Process(short[] buf)
-        {
-            if (Audible()) Capture(buf.Length, i => buf[i] / ShortRange);
-            return buf;
-        }
-
-        public void Dispose() => detached = true;
 
         internal int Drain(ref float[] into)
         {
@@ -96,21 +70,6 @@ namespace Zetori.Replay.Voice
                 int drained = count;
                 count = 0;
                 return drained;
-            }
-        }
-
-        private bool Audible() => !detached && voice.TransmitEnabled && voice.IsCurrentlyTransmitting;
-
-        private void Capture(int length, Func<int, float> sample)
-        {
-            lock (gate)
-            {
-                for (int i = 0; i + channels <= length && count < pending.Length; i += channels)
-                {
-                    float sum = 0f;
-                    for (int c = 0; c < channels; c++) sum += sample(i + c);
-                    pending[count++] = sum / channels;
-                }
             }
         }
     }
