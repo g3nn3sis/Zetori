@@ -38,6 +38,12 @@ namespace Zetori.UI.Search
             return value;
         }
 
+        public int Choice(string label, int selected, IReadOnlyList<string> options, bool interactable = true)
+        {
+            Record(label);
+            return selected;
+        }
+
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             Record(label);

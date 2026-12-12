@@ -18,6 +18,8 @@ namespace Zetori.UI.Panels
     {
         private const int TeamNameLength = 16;
 
+        private static string[] leagueColorNames = Array.Empty<string>();
+
         internal static void DrawNameTags(IPanelSurface panel)
         {
             NameTag.enabled = panel.Toggle("NameTags", NameTag.enabled);
@@ -106,14 +108,25 @@ namespace Zetori.UI.Panels
         {
             ConfigEntry<LeagueColors> entry = CasterConfig.ScoreboardLeagueColors;
             IReadOnlyList<LeagueColors> all = AutoRefControls.All<LeagueColors>();
-            panel.Label($"League Colors: {entry.Value}");
-            panel.HorizontalArea(() =>
-            {
-                panel.Button("Previous Colors", () => entry.Value = AutoRefControls.Step(all, entry.Value, -1));
-                panel.Hint(entry);
-                panel.Button("Next Colors", () => entry.Value = AutoRefControls.Step(all, entry.Value, 1));
-                panel.Hint(entry);
-            });
+            int current = IndexOf(all, entry.Value);
+            int chosen = panel.Choice("League Colors", current, LeagueColorNames(all));
+            panel.Hint(entry);
+            if (chosen != current && chosen >= 0 && chosen < all.Count) entry.Value = all[chosen];
+        }
+
+        private static string[] LeagueColorNames(IReadOnlyList<LeagueColors> all)
+        {
+            if (leagueColorNames.Length == all.Count) return leagueColorNames;
+            leagueColorNames = new string[all.Count];
+            for (int i = 0; i < all.Count; i++) leagueColorNames[i] = all[i].ToString();
+            return leagueColorNames;
+        }
+
+        private static int IndexOf(IReadOnlyList<LeagueColors> all, LeagueColors value)
+        {
+            for (int i = 0; i < all.Count; i++)
+                if (all[i] == value) return i;
+            return -1;
         }
 
         private static void DrawTeam(IPanelSurface panel, Scoreboard.Team team, ConfigEntry<string> name, ConfigEntry<int> score)

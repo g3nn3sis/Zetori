@@ -16,6 +16,9 @@ namespace Zetori.UI.InGame
         private const string EmptyField = "Tap to type";
         private const string StepDown = "-";
         private const string StepUp = "+";
+        private const string PreviousText = "Previous";
+        private const string NextText = "Next";
+        private const string NoChoiceText = "None";
         private const float SliderStep = 0.02f;
         private const string BrightnessLabel = "Brightness";
         private const float ColorTolerance = 0.003f;
@@ -205,6 +208,32 @@ namespace Zetori.UI.InGame
             element.Active = value;
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
         }
+
+        public int Choice(string label, int selected, IReadOnlyList<string> options, bool interactable = true)
+        {
+            int start = Count;
+            int count = options.Count;
+            bool steppable = interactable && count > 0;
+            Label($"{label}: {(selected >= 0 && selected < count ? options[selected] : NoChoiceText)}");
+            int result = selected;
+            BeginRow();
+            try
+            {
+                if (Clicked(PreviousText, steppable)) result = Wrapped(selected, -1, count);
+                if (Clicked(NextText, steppable)) result = Wrapped(selected, 1, count);
+            }
+            finally { EndRow(); }
+            controlStart = start;
+            return result;
+        }
+
+        private bool Clicked(string text, bool interactable)
+        {
+            InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.ButtonHeight, interactable);
+            return interactable && Take(InteractionType.Click, element, out _);
+        }
+
+        private static int Wrapped(int selected, int step, int count) => (Mathf.Clamp(selected, 0, count - 1) + step + count) % count;
 
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {

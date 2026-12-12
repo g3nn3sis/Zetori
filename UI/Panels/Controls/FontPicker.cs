@@ -12,38 +12,35 @@ namespace Zetori.UI.Panels.Controls
     {
         private const string Help = "Step through the fonts found in the game.";
 
+        private static string[] names = Array.Empty<string>();
+
         internal static void Draw(IPanelSurface panel, ConfigEntry<int> entry)
         {
-            panel.Label($"Font: {AssetManager.FontName(entry.Value)}");
-            panel.HorizontalArea(() =>
-            {
-                panel.Button("Previous Font", () => entry.Value = Shift(entry.Value, -1));
-                panel.Hint(entry);
-                panel.Button("Next Font", () => entry.Value = Shift(entry.Value, 1));
-                panel.Hint(entry);
-            });
+            int chosen = panel.Choice("Font", Selected(entry.Value), FontNames());
+            panel.Hint(entry);
+            if (chosen != Selected(entry.Value)) entry.Value = chosen;
         }
 
         internal static int Draw(IPanelSurface panel, int fontIndex)
         {
-            int result = fontIndex;
-            panel.Label($"Font: {AssetManager.FontName(fontIndex)}");
-            panel.HorizontalArea(() =>
-            {
-                panel.Button("Previous Font", () => result = Shift(fontIndex, -1));
-                panel.Hint(Help);
-                panel.Button("Next Font", () => result = Shift(fontIndex, 1));
-                panel.Hint(Help);
-            });
-            return result;
+            int chosen = panel.Choice("Font", Selected(fontIndex), FontNames());
+            panel.Hint(Help);
+            return chosen != Selected(fontIndex) ? chosen : fontIndex;
         }
 
-        private static int Shift(int fontIndex, int amount)
+        private static int Selected(int fontIndex)
         {
             int count = AssetManager.discoveredFonts.Length;
-            if (count == 0) return fontIndex;
-            int current = Mathf.Clamp(fontIndex, 0, count - 1);
-            return (current + count + amount) % count;
+            return count == 0 ? -1 : Mathf.Clamp(fontIndex, 0, count - 1);
+        }
+
+        private static string[] FontNames()
+        {
+            int count = AssetManager.discoveredFonts.Length;
+            if (names.Length == count) return names;
+            names = new string[count];
+            for (int i = 0; i < count; i++) names[i] = AssetManager.FontName(i);
+            return names;
         }
     }
 }

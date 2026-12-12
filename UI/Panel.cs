@@ -98,6 +98,17 @@ namespace Zetori.UI
         private const float SliderLabelAlpha = 0.8f;
         private const float ValueGap = 6f;
         private const float MinimumLabelShare = 0.4f;
+        private const int NoChoice = -1;
+        private const int NoChoiceRequest = -2;
+        private const string NoChoiceText = "None";
+        private const int VisibleChoices = 8;
+        private const float ChoiceRevealSeconds = 0.1f;
+        private const float ChevronInset = 7f;
+        private const float ChevronAreaWidth = ChevronInset + ArrowWidth + 4f;
+        private const float OptionIdleAlpha = 0.8f;
+        private const float OptionDiscSize = 6f;
+        private const float OptionDiscInset = 6f;
+        private const float OptionTextIndent = 14f;
 
         private static readonly Color SwitchOffColor = new Color(0.32f, 0.33f, 0.38f, 0.6f);
 
@@ -111,6 +122,7 @@ namespace Zetori.UI
         private readonly Dictionary<(string Text, float Width), float> valueWidths = new Dictionary<(string Text, float Width), float>();
         private readonly List<float> knobGrowth = new List<float>();
         private readonly List<float> toggleSlide = new List<float>();
+        private readonly List<Vector2> choiceScroll = new List<Vector2>();
         private readonly PanelSkin skin = new PanelSkin();
         private readonly PanelMotion motion = new PanelMotion();
         private readonly IconGlyph glyph;
@@ -136,6 +148,11 @@ namespace Zetori.UI
         private int sliderIndex;
         private int toggleIndex;
         private int pickerIndex;
+        private int choiceIndex;
+        private int openChoice = NoChoice;
+        private int requestedChoice = NoChoiceRequest;
+        private float choiceOpenedAt;
+        private Rect choiceExtent;
         private int editingSlider = NotEditing;
         private string sliderText = string.Empty;
         private bool commitSlider;
@@ -193,6 +210,7 @@ namespace Zetori.UI
         {
             FollowPress(dt);
             WatchSliderEdit();
+            WatchChoice();
             shownHeight = SpringHeight(Expanded ? contentHeight : HeaderHeight, dt);
             rect.height = shownHeight;
             motion.Tick(dt, rect.position - lastPosition, press.IsDragging);
@@ -357,9 +375,11 @@ namespace Zetori.UI
             GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, previousColor.a * fade);
             GUI.enabled = previousEnabled && Expanded;
             pointerInside = new Rect(0f, top, rect.width, rect.height - top).Contains(Event.current.mousePosition);
+            ApplyChoiceRequest();
             sliderIndex = 0;
             toggleIndex = 0;
             pickerIndex = 0;
+            choiceIndex = 0;
             GUILayout.BeginArea(new Rect(Inset, top - slide, ContentWidth, Mathf.Max(1f, rect.height - top - Inset + slide)));
             GUILayout.BeginVertical();
             try { content?.Invoke(this); }
@@ -788,11 +808,16 @@ namespace Zetori.UI
                 StopEditingSlider();
                 return;
             }
+            if (ClickedOutside()) commitSlider = true;
+        }
+
+        private bool ClickedOutside()
+        {
             Mouse? mouse = Mouse.current;
-            if (mouse == null || !(mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return;
+            if (mouse == null || !(mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return false;
             Vector2 pixels = mouse.position.ReadValue();
             var pointer = new Vector2(pixels.x / UiScale.Factor, (Screen.height - pixels.y) / UiScale.Factor);
-            if (!rect.Contains(pointer)) commitSlider = true;
+            return !rect.Contains(pointer);
         }
 
         public void ProgressBar(float fraction)
@@ -929,17 +954,159 @@ namespace Zetori.UI
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
         {
-            float height = Mathf.Min(maximumHeight, buttonRows * (ButtonHeight + RowGap));
+            scroll = BeginScroll(scroll, Mathf.Min(maximumHeight, buttonRows * (ButtonHeight + RowGap)));
+            try { draw(); }
+            finally { EndScroll(); }
+            return scroll;
+        }
+
+        private Vector2 BeginScroll(Vector2 scroll, float height)
+        {
             scroll = GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUIStyle.none, GUILayout.Height(height));
             scrollViewport = new Rect(scroll.x, scroll.y, ContentWidth, height);
             inScroll = true;
-            try { draw(); }
-            finally
-            {
-                inScroll = false;
-                GUILayout.EndScrollView();
-            }
             return scroll;
+        }
+
+        private void EndScroll()
+        {
+            inScroll = false;
+            GUILayout.EndScrollView();
+        }
+
+        public int Choice(string label, int selected, IReadOnlyList<string> options, bool interactable = true)
+        {
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && interactable && options.Count > 0;
+            try { return DrawChoice(label, selected, options); }
+            finally { GUI.enabled = wasEnabled; }
+        }
+
+        private int DrawChoice(string label, int selected, IReadOnlyList<string> options)
+        {
+            int index = choiceIndex++;
+            bool open = ChoiceOpen(index);
+            Rect caption = NextRect(Mathf.Max(LabelHeight, WrappedHeight(label, ContentWidth - 2f)));
+            Rect combo = NextRect(ButtonHeight);
+            Rect extent = Span(caption, combo);
+            int result = ChoiceInput(index, combo, selected, options.Count, open);
+            if (Event.current.type == EventType.Repaint) PaintCombo(caption, label, combo, ChoiceText(options, selected), open);
+            if (open) extent = Span(extent, DrawChoiceList(index, options, selected, ref result));
+            lastControl = extent;
+            if (open && Event.current.type != EventType.Layout) choiceExtent = extent;
+            return result;
+        }
+
+        private bool ChoiceOpen(int index)
+        {
+            if (openChoice != index) return false;
+            if (GUI.enabled) return true;
+            requestedChoice = NoChoice;
+            return false;
+        }
+
+        private static string ChoiceText(IReadOnlyList<string> options, int selected) =>
+            selected >= 0 && selected < options.Count ? options[selected] : NoChoiceText;
+
+        private int ChoiceInput(int index, Rect combo, int selected, int count, bool open)
+        {
+            if (!GUI.enabled) return selected;
+            Event current = Event.current;
+            Vector2 mouse = current.mousePosition;
+            if (open && current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
+            {
+                current.Use();
+                requestedChoice = NoChoice;
+                return selected;
+            }
+            if (open && current.type == EventType.MouseDown && !choiceExtent.Contains(mouse)) requestedChoice = NoChoice;
+            if (GUI.Button(combo, GUIContent.none, GUIStyle.none)) requestedChoice = open ? NoChoice : index;
+            if (open || current.type != EventType.ScrollWheel || current.delta.y == 0f || !combo.Contains(mouse) || !InViewport(mouse)) return selected;
+            current.Use();
+            return Mathf.Clamp(selected + (current.delta.y > 0f ? 1 : -1), 0, count - 1);
+        }
+
+        private void PaintCombo(Rect caption, string label, Rect combo, string valueText, bool open)
+        {
+            Color previous = DimWhenDisabled();
+            FadeBy(CaptionAlpha);
+            GUI.Label(caption, label, labelStyle);
+            GUI.color = previous;
+            DrawControlBackground(combo, true, HighlightOf(combo));
+            DimWhenDisabled();
+            var textArea = new Rect(combo.x, combo.y, combo.width - ChevronAreaWidth, combo.height);
+            rowLabelStyle!.fontSize = FittingFontSize(valueText, textArea.width - rowLabelStyle.padding.horizontal, rowLabelStyle);
+            GUI.Label(textArea, valueText, rowLabelStyle);
+            var chevron = new Rect(combo.xMax - ChevronInset - ArrowWidth, combo.center.y - ArrowHeight * 0.5f, ArrowWidth, ArrowHeight);
+            GUI.DrawTextureWithTexCoords(chevron, arrow, open ? FlippedCoordinates : UprightCoordinates);
+            GUI.color = previous;
+        }
+
+        private Rect DrawChoiceList(int index, IReadOnlyList<string> options, int selected, ref int result)
+        {
+            Color previous = GUI.color;
+            FadeBy(Mathf.Clamp01((Time.unscaledTime - choiceOpenedAt) / ChoiceRevealSeconds));
+            Rect span;
+            if (options.Count <= VisibleChoices) span = DrawOptions(options, selected, ref result);
+            else
+            {
+                while (choiceScroll.Count <= index) choiceScroll.Add(Vector2.zero);
+                choiceScroll[index] = BeginScroll(choiceScroll[index], VisibleChoices * (ButtonHeight + RowGap));
+                try { DrawOptions(options, selected, ref result); }
+                finally { EndScroll(); }
+                span = GUILayoutUtility.GetLastRect();
+            }
+            GUI.color = previous;
+            return span;
+        }
+
+        private Rect DrawOptions(IReadOnlyList<string> options, int selected, ref int result)
+        {
+            Rect span = default;
+            for (int i = 0; i < options.Count; i++)
+            {
+                Rect row = NextRect(ButtonHeight);
+                span = i == 0 ? row : Span(span, row);
+                if (GUI.Button(row, GUIContent.none, GUIStyle.none))
+                {
+                    result = i;
+                    requestedChoice = NoChoice;
+                }
+                if (Event.current.type == EventType.Repaint) PaintOption(row, options[i], i == selected);
+            }
+            return span;
+        }
+
+        private void PaintOption(Rect row, string text, bool chosen)
+        {
+            float highlight = HighlightOf(row);
+            if (highlight > 0f) skin.DrawPill(row, PanelSkin.WithAlpha(FillColor(0.5f), highlight));
+            if (chosen) skin.DrawDisc(new Rect(row.x + OptionDiscInset, row.center.y - OptionDiscSize * 0.5f, OptionDiscSize, OptionDiscSize), FillColor(0.5f));
+            var textArea = new Rect(row.x + OptionTextIndent, row.y, row.width - OptionTextIndent, row.height);
+            rowLabelStyle!.fontSize = FittingFontSize(text, textArea.width - rowLabelStyle.padding.horizontal, rowLabelStyle);
+            Color previous = GUI.color;
+            if (!chosen) FadeBy(OptionIdleAlpha);
+            GUI.Label(textArea, text, rowLabelStyle);
+            GUI.color = previous;
+        }
+
+        private static Rect Span(Rect a, Rect b) =>
+            Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+
+        private void ApplyChoiceRequest()
+        {
+            if (Event.current.type != EventType.Layout || requestedChoice == NoChoiceRequest) return;
+            if (requestedChoice != openChoice) choiceOpenedAt = Time.unscaledTime;
+            openChoice = requestedChoice;
+            requestedChoice = NoChoiceRequest;
+        }
+
+        private void WatchChoice()
+        {
+            if (openChoice == NoChoice) return;
+            if (Expanded && !ClickedOutside()) return;
+            openChoice = NoChoice;
+            requestedChoice = NoChoiceRequest;
         }
 
         private int FittingFontSize(string text, float availableWidth, GUIStyle style)
