@@ -13,6 +13,7 @@ namespace Zetori.Cheats.Signals
         internal const float BackwardsSeconds = 0.25f;
         internal const float SkewSeconds = 1f;
         private const float LatencyToleranceSeconds = 0.5f;
+        private const int SkewStreakBeforeCounting = 3;
         private const double WrapSeconds = 1000d;
         private const float FreshSeconds = 1f;
         private const long OthersDuringGap = 3;
@@ -24,6 +25,7 @@ namespace Zetori.Cheats.Signals
         private Vector3 lastPosition;
         private long lastSyncs;
         private float updated = float.NegativeInfinity;
+        private int skewStreak;
 
         internal float Offset { get; private set; }
         internal int Gaps { get; private set; }
@@ -58,8 +60,13 @@ namespace Zetori.Cheats.Signals
 
         internal void ObserveRoomOffset(float now, float roomOffset)
         {
-            if (Mathf.Abs(Offset - roomOffset) < SkewSeconds + LatencyToleranceSeconds) return;
+            if (Mathf.Abs(Offset - roomOffset) < SkewSeconds + LatencyToleranceSeconds)
+            {
+                skewStreak = 0;
+                return;
+            }
             SkewedSeconds++;
+            if (++skewStreak <= SkewStreakBeforeCounting) return;
             tricks.Add(now, 1f);
         }
     }
