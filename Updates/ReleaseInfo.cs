@@ -15,9 +15,11 @@ namespace Zetori.Updates
         internal string AssetName { get; }
         internal string AssetUrl { get; }
         internal string? HashUrl { get; }
+        internal bool HashIsOwn { get; }
 
-        private ReleaseInfo(Version version, string notes, string assetName, string assetUrl, string? hashUrl)
+        private ReleaseInfo(Version version, string notes, string assetName, string assetUrl, string? hashUrl, bool hashIsOwn)
         {
+            HashIsOwn = hashIsOwn;
             Version = version;
             Notes = notes;
             AssetName = assetName;
@@ -34,9 +36,9 @@ namespace Zetori.Updates
             string? assetUrl = (string?)plugin?["browser_download_url"];
             if (plugin == null || string.IsNullOrEmpty(assetUrl)) return null;
             string assetName = NameOf(plugin);
-            JToken? hash = assets.FirstOrDefault(asset => string.Equals(NameOf(asset), assetName + HashExtension, StringComparison.OrdinalIgnoreCase))
-                ?? assets.FirstOrDefault(asset => NameOf(asset).EndsWith(HashExtension, StringComparison.OrdinalIgnoreCase));
-            return new ReleaseInfo(version, ((string?)release["body"] ?? string.Empty).Trim(), assetName, assetUrl!, (string?)hash?["browser_download_url"]);
+            JToken? ownHash = assets.FirstOrDefault(asset => string.Equals(NameOf(asset), assetName + HashExtension, StringComparison.OrdinalIgnoreCase));
+            JToken? hash = ownHash ?? assets.FirstOrDefault(asset => NameOf(asset).EndsWith(HashExtension, StringComparison.OrdinalIgnoreCase));
+            return new ReleaseInfo(version, ((string?)release["body"] ?? string.Empty).Trim(), assetName, assetUrl!, (string?)hash?["browser_download_url"], ownHash != null);
         }
 
         internal static Version? VersionOf(JToken release)

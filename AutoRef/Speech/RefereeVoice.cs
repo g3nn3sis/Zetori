@@ -201,7 +201,7 @@ namespace Zetori.AutoRef.Speech
         {
             while (cache.Count >= CacheLimit)
             {
-                int oldest = cacheOrder.FindIndex(key => !pinned.Contains(key.Text));
+                int oldest = cacheOrder.FindIndex(key => !pinned.Contains(key.Text) || key.Rate != CasterConfig.AutoRefVoiceRate.Value);
                 if (oldest < 0) return;
                 cache.Remove(cacheOrder[oldest]);
                 cacheOrder.RemoveAt(oldest);

@@ -54,20 +54,29 @@ namespace Zetori.Replay.Playback
             RigSkeleton skeleton = actor.Skeleton;
             root = new GameObject($"_Zetori Replay {actor.Name}");
             UnityEngine.Object.DontDestroyOnLoad(root);
-            joints = BuildJoints(skeleton, root.transform);
-            jointScales = (float[])skeleton.RestScales.Clone();
-            bodyMaterials = (Material[])appearance.BodyMaterials.Clone();
-            body = BuildBody(skeleton, appearance, root.transform, joints, bodyMaterials);
-            headMaterials = (Material[])appearance.HeadMaterials.Clone();
-            head = skeleton.HeadMeshVisible && appearance.HeadMesh != null
-                ? Attach("Head", skeleton.HeadJoint, skeleton.Layer, appearance.HeadMesh, headMaterials)
-                : null;
-            if (appearance.FaceMesh != null) Attach("Face", skeleton.FaceJoint, skeleton.Layer, appearance.FaceMesh, appearance.FaceMaterials);
-            voice = new TrackPlayer(BuildVoice(skeleton, appearance, root.transform), $"Replay {actor.Name}");
-            cosmetics = new PuppetCosmetics(actor, root.transform, joints, skeleton.Layer, library);
-            skins = new PuppetSkins(actor, library);
-            handTaps = new PuppetHandTaps(actor.HandTaps, BuildHandSound("Left Hand Sound", appearance, root.transform), BuildHandSound("Right Hand Sound", appearance, root.transform));
-            root.SetActive(false);
+            try
+            {
+                joints = BuildJoints(skeleton, root.transform);
+                jointScales = (float[])skeleton.RestScales.Clone();
+                bodyMaterials = (Material[])appearance.BodyMaterials.Clone();
+                body = BuildBody(skeleton, appearance, root.transform, joints, bodyMaterials);
+                headMaterials = (Material[])appearance.HeadMaterials.Clone();
+                head = skeleton.HeadMeshVisible && appearance.HeadMesh != null
+                    ? Attach("Head", skeleton.HeadJoint, skeleton.Layer, appearance.HeadMesh, headMaterials)
+                    : null;
+                if (appearance.FaceMesh != null) Attach("Face", skeleton.FaceJoint, skeleton.Layer, appearance.FaceMesh, appearance.FaceMaterials);
+                voice = new TrackPlayer(BuildVoice(skeleton, appearance, root.transform), $"Replay {actor.Name}");
+                cosmetics = new PuppetCosmetics(actor, root.transform, joints, skeleton.Layer, library);
+                skins = new PuppetSkins(actor, library);
+                handTaps = new PuppetHandTaps(actor.HandTaps, BuildHandSound("Left Hand Sound", appearance, root.transform), BuildHandSound("Right Hand Sound", appearance, root.transform));
+                root.SetActive(false);
+            }
+            catch
+            {
+                UnityEngine.Object.Destroy(root);
+                appearance.Dispose();
+                throw;
+            }
         }
 
         internal void Pose(float time, float step, float rigLerp, bool exaggerateArms, bool playing)
@@ -80,6 +89,7 @@ namespace Zetori.Replay.Playback
             }
             bool appeared = !root.activeSelf;
             if (appeared) root.SetActive(true);
+            bool snapped = IsTeleport(step, appeared);
             float follow = Follow(step, rigLerp, appeared, playing);
             ActorFrame from = Actor.Frames[index];
             ActorFrame to = blend > 0f ? Actor.Frames[index + 1] : from;
@@ -98,15 +108,15 @@ namespace Zetori.Replay.Playback
                 transform.rotation * PackedRotation.Blend(from.EyeRotation, to.EyeRotation, blend));
             Eyes = CorrectLimbs(from, to, blend, follow, eyes);
             handTaps.Place(filteredLimbs[LimbSample.LeftHand].position, filteredLimbs[LimbSample.RightHand].position);
-            DressCosmetics(from, to, blend, playing);
+            DressCosmetics(from, to, blend, playing, snapped);
             voice.Transform.position = Eyes.position;
             Current = blend < 0.5f ? from : to;
             ApplyMaterial(Current.Material, Current.Skin);
         }
 
-        private void DressCosmetics(ActorFrame from, ActorFrame to, float blend, bool playing)
+        private void DressCosmetics(ActorFrame from, ActorFrame to, float blend, bool playing, bool snapped)
         {
-            try { cosmetics.Pose(from, to, blend, playing); }
+            try { cosmetics.Pose(from, to, blend, playing, snapped); }
             catch (Exception e) { Log.ExceptionOnce($"replay-dress-{Actor.Id}", e, "Showing a replay player's cosmetics failed"); }
         }
 
@@ -203,9 +213,11 @@ namespace Zetori.Replay.Playback
             catch (Exception e) { Log.ExceptionOnce($"replay-hand-taps-{Actor.Id}", e, "Playing a replay player's hand taps failed"); }
         }
 
+        private static bool IsTeleport(float step, bool appeared) => appeared || step < 0f || step > SnapStep;
+
         private static float Follow(float step, float rigLerp, bool appeared, bool playing)
         {
-            if (appeared || !playing || rigLerp >= 1f || step < 0f || step > SnapStep) return 1f;
+            if (!playing || rigLerp >= 1f || IsTeleport(step, appeared)) return 1f;
             return 1f - Mathf.Pow(1f - rigLerp, step * Smoothing.ReferenceFrameRate);
         }
 
@@ -226,9 +238,10 @@ namespace Zetori.Replay.Playback
         private void ApplyMaterial(int index, int skin)
         {
             if ((index == appliedMaterial && skin == appliedSkin) || bodyMaterials.Length == 0) return;
-            if (!skins.TryResolve(skin, out PuppetSkins.Look? look)) return;
+            bool resolved = skins.TryResolve(skin, out PuppetSkins.Look? look);
+            if (!resolved && (index == appliedMaterial || !HasTagMaterial(index))) return;
+            if (resolved) appliedSkin = skin;
             appliedMaterial = index;
-            appliedSkin = skin;
             Material? skinBody = look?.Body;
             Material[] tags = appearance.TagMaterials;
             Material shown = index > 0 && index < tags.Length && tags[index] != null ? tags[index] : skinBody ?? appearance.BodyMaterials[0];
@@ -238,6 +251,8 @@ namespace Zetori.Replay.Playback
             headMaterials[0] = shown;
             head.sharedMaterials = headMaterials;
         }
+
+        private bool HasTagMaterial(int index) => index > 0 && index < appearance.TagMaterials.Length && appearance.TagMaterials[index] != null;
 
         private Material[] DefaultMaterials(Material shown)
         {

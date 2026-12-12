@@ -37,7 +37,11 @@ namespace Zetori.Hud.Overlays
             CasterConfig.MiniMapOffsetY.Value = (float)CasterConfig.MiniMapOffsetY.DefaultValue;
         }
 
-        private static bool Active => enabled && Target != null && BroadcastHud.Shows(true, HudEditor.Editing);
+        private static bool Shown => enabled && BroadcastHud.Shows(true, HudEditor.Editing);
+
+        private static bool Active => Shown && Target != null;
+
+        private bool HasView => Active && renderTexture != null;
 
         private static Transform? Target
         {
@@ -95,7 +99,7 @@ namespace Zetori.Hud.Overlays
 
         internal void OnGUI()
         {
-            if (!Active || renderTexture == null) return;
+            if (!Shown || (!HudEditor.Editing && !HasView)) return;
             Matrix4x4 previous = UI.UiScale.Begin();
             try
             {
@@ -118,8 +122,8 @@ namespace Zetori.Hud.Overlays
 
         private void DrawWindow(int id)
         {
-            if (renderTexture != null)
-                GUI.DrawTexture(new Rect(0f, 0f, miniMapSize, miniMapSize), renderTexture, ScaleMode.ScaleAndCrop, false);
+            if (HasView)
+                GUI.DrawTexture(new Rect(0f, 0f, miniMapSize, miniMapSize), renderTexture!, ScaleMode.ScaleAndCrop, false);
             if (HudEditor.Editing) Edit();
             if (draggable || HudEditor.Editing) GUI.DragWindow();
         }

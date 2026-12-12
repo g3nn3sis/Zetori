@@ -48,7 +48,14 @@ namespace Zetori.Player
         internal void Start()
         {
             InvokeRepeating(nameof(PollNewRigs), 0f, PollInterval);
+            VRRigCache.OnActiveRigsChanged += PollNewRigs;
             CasterConfig.BodyLerping.SettingChanged += (_, _) => ApplyBodyLerping();
+        }
+
+        protected override void OnDestroy()
+        {
+            VRRigCache.OnActiveRigsChanged -= PollNewRigs;
+            base.OnDestroy();
         }
 
         internal void LateUpdate()

@@ -78,7 +78,9 @@ namespace Zetori.AutoRef.Rules.Rounds
 
         public void ForgiveFalseStart(string key) => warned.Remove(key);
 
-        public bool WasTagged(string key) => tagTimes.ContainsKey(key);
+        public bool IsCaught(string key) => caught.Contains(key);
+
+        public bool WasReported(string key) => tagTimes.ContainsKey(key);
 
         public void RecordTag(string key, float time) => tagTimes[key] = time;
 

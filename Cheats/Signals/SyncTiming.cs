@@ -12,6 +12,7 @@ namespace Zetori.Cheats.Signals
         internal const float JumpDistance = 3f;
         internal const float BackwardsSeconds = 0.25f;
         internal const float SkewSeconds = 1f;
+        private const float LatencyToleranceSeconds = 0.5f;
         private const double WrapSeconds = 1000d;
         private const float FreshSeconds = 1f;
         private const long OthersDuringGap = 3;
@@ -57,7 +58,7 @@ namespace Zetori.Cheats.Signals
 
         internal void ObserveRoomOffset(float now, float roomOffset)
         {
-            if (Mathf.Abs(Offset - roomOffset) < SkewSeconds) return;
+            if (Mathf.Abs(Offset - roomOffset) < SkewSeconds + LatencyToleranceSeconds) return;
             SkewedSeconds++;
             tricks.Add(now, 1f);
         }

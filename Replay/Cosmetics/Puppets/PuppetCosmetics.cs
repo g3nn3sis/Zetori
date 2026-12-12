@@ -32,7 +32,7 @@ namespace Zetori.Replay.Cosmetics.Puppets
             foreach (CosmeticSoundTrack sound in actor.Sounds) sounds.Add((sound, BuildSound(sound)));
         }
 
-        internal void Pose(ActorFrame from, ActorFrame to, float blend, bool playing)
+        internal void Pose(ActorFrame from, ActorFrame to, float blend, bool playing, bool snapped)
         {
             bool fromLeads = blend < LeadSwitch;
             CosmeticPose[] lead = fromLeads ? from.Cosmetics : to.Cosmetics;
@@ -50,12 +50,12 @@ namespace Zetori.Replay.Cosmetics.Puppets
                     CosmeticPose start = fromLeads ? pose : partner;
                     CosmeticPose end = fromLeads ? partner : pose;
                     CosmeticPose.Apply(visual.Root, start, end, blend);
-                    visual.Pose(start, end, blend, playing);
+                    visual.Pose(start, end, blend, playing, snapped);
                 }
                 else
                 {
                     CosmeticPose.Apply(visual.Root, pose, pose, 0f);
-                    visual.Pose(pose, pose, 0f, playing);
+                    visual.Pose(pose, pose, 0f, playing, snapped);
                 }
             }
             HideUnshown();

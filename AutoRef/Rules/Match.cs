@@ -259,7 +259,7 @@ namespace Zetori.AutoRef.Rules
             if (sides[attempt.TaggedKey] != Running || sides[attempt.TaggerKey] == Running || IsHeld(attempt.TaggedKey) || IsHeld(attempt.TaggerKey))
                 return false;
 
-            if (half.WasTagged(attempt.TaggedKey))
+            if (half.IsCaught(attempt.TaggedKey))
                 return true;
 
             var tagger = facts[attempt.TaggerKey];
@@ -270,8 +270,9 @@ namespace Zetori.AutoRef.Rules
                 return false;
             }
 
+            var firstReport = !half.WasReported(attempt.TaggedKey);
             half.RecordTag(attempt.TaggedKey, attempt.Time);
-            var flag = FlagRules.Flagging(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
+            var flag = !firstReport ? null : FlagRules.Flagging(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
             if (flag != null)
             {
                 var action = ActionFor(flag, tagger);
@@ -398,6 +399,8 @@ namespace Zetori.AutoRef.Rules
             output.SetScore(ScoreA, ScoreB);
             output.Say(RefLines.ScoreCorrected());
             SayScore();
+            if (ScoreOf(side) >= settings.FirstTo)
+                EndMatch(side);
         }
 
         public void UndoRound(FieldSnapshot field)
@@ -807,10 +810,15 @@ namespace Zetori.AutoRef.Rules
             if (ScoreOf(side) < settings.FirstTo)
                 return false;
 
-            Winner = side;
-            output.Say(RefLines.MatchWinner(TeamName(side)));
-            Phase = MatchPhase.MatchOver;
+            EndMatch(side);
             return true;
+        }
+
+        private void EndMatch(TeamSide winner)
+        {
+            Winner = winner;
+            output.Say(RefLines.MatchWinner(TeamName(winner)));
+            Phase = MatchPhase.MatchOver;
         }
 
         private bool SitOut(Contestant player)
@@ -917,9 +925,7 @@ namespace Zetori.AutoRef.Rules
 
             if (ScoreOf(winner) >= settings.FirstTo)
             {
-                Winner = winner;
-                output.Say(RefLines.MatchWinner(TeamName(winner)));
-                Phase = MatchPhase.MatchOver;
+                EndMatch(winner);
                 return;
             }
 

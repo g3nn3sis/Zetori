@@ -15,10 +15,15 @@ namespace Zetori.Base.Remote
         private const int TimeoutMilliseconds = 15000;
 
         private static readonly ConcurrentDictionary<string, byte[]> downloaded = new ConcurrentDictionary<string, byte[]>(StringComparer.Ordinal);
+        private static readonly int[] RetryDelaysMilliseconds = { 1000, 3000 };
+
+        private static readonly ConcurrentQueue<string> failed = new ConcurrentQueue<string>();
         private static Task? launch;
         private static long receivedBytes;
 
         internal static bool Settled => launch is { IsCompleted: true };
+
+        internal static string[] FailedNames => failed.ToArray();
 
         internal static long TotalBytes => RemoteManifest.Assets.Sum(asset => asset.Length);
 
@@ -42,8 +47,21 @@ namespace Zetori.Base.Remote
 
         private static void Keep(RemoteAsset asset)
         {
-            try { downloaded[asset.Name] = Download(asset); }
-            catch (Exception e) { Log.Error($"Downloading {asset.Name} failed: {e.Message}"); }
+            for (int attempt = 1; attempt <= RetryDelaysMilliseconds.Length + 1; attempt++)
+            {
+                try
+                {
+                    downloaded[asset.Name] = Download(asset);
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"Downloading {asset.Name} failed (attempt {attempt}): {e.Message}");
+                }
+                if (attempt <= RetryDelaysMilliseconds.Length) Thread.Sleep(RetryDelaysMilliseconds[attempt - 1]);
+            }
+            failed.Enqueue(asset.Name);
+            Log.Warning($"Giving up on {asset.Name}; Zetori starts without it.");
         }
 
         private static byte[] Download(RemoteAsset asset)

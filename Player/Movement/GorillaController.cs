@@ -6,6 +6,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.Replay;
+using Zetori.UI;
 using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,6 +26,8 @@ namespace Zetori.Player.Movement
 
         private float yaw, pitch;
         private bool flying;
+        private bool clickBlocked;
+        private bool clickHeld;
         private bool noClipActive;
         private Rigidbody? heldBody;
         private readonly List<MeshCollider> disabledColliders = new List<MeshCollider>();
@@ -133,9 +136,12 @@ namespace Zetori.Player.Movement
             disabledColliders.Clear();
         }
 
-        private static void Click(GorillaTagger tagger, Mouse mouse)
+        private void Click(GorillaTagger tagger, Mouse mouse)
         {
-            if (!mouse.leftButton.isPressed) return;
+            bool pressed = mouse.leftButton.isPressed;
+            if (pressed && !clickHeld) clickBlocked = PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
+            clickHeld = pressed;
+            if (!pressed || clickBlocked) return;
             Camera? view = CameraManager.camera?.Camera ?? Camera.main;
             if (view == null) return;
             Ray ray = view.ScreenPointToRay(mouse.position.ReadValue());

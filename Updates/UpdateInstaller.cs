@@ -47,10 +47,10 @@ namespace Zetori.Updates
         {
             if (release.HashUrl != null)
             {
-                string? published = ReleaseHash.Find(Http.GetText(release.HashUrl, Http.BinaryContent, TimeoutMilliseconds), release.AssetName);
+                string? published = ReleaseHash.Find(Http.GetText(release.HashUrl, Http.BinaryContent, TimeoutMilliseconds), release.AssetName, release.HashIsOwn);
                 if (published != null) return published;
             }
-            return ReleaseHash.Find(release.Notes, release.AssetName);
+            return ReleaseHash.Find(release.Notes, release.AssetName, true);
         }
 
         private static void DeletePartial(string partial)

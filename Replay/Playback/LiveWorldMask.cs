@@ -9,7 +9,7 @@ namespace Zetori.Replay.Playback
 {
     internal sealed class LiveWorldMask : IDisposable
     {
-        private const float RescanInterval = 1f;
+        private const float RescanInterval = 0.25f;
 
         private readonly HashSet<Renderer> hidden = new HashSet<Renderer>();
         private readonly HashSet<AudioSource> muted = new HashSet<AudioSource>();
@@ -18,12 +18,14 @@ namespace Zetori.Replay.Playback
         private readonly List<Renderer> rendererScratch = new List<Renderer>();
         private readonly List<AudioSource> sourceScratch = new List<AudioSource>();
         private float nextScan;
+        private int rigSignature;
 
         internal LiveWorldMask() => Application.onBeforeRender += Hide;
 
         internal void Enforce()
         {
-            if (Time.unscaledTime >= nextScan) Rescan();
+            int signature = RigSignature();
+            if (Time.unscaledTime >= nextScan || signature != rigSignature) Rescan(signature);
             Hide();
         }
 
@@ -43,8 +45,18 @@ namespace Zetori.Replay.Playback
             }
         }
 
-        private void Rescan()
+        private static int RigSignature()
         {
+            VRRig? local = NetworkedPlayerManager.LocalRig;
+            int signature = local != null ? local.GetInstanceID() : 0;
+            foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
+                if (rig != null) signature = unchecked(signature * 31 + rig.GetInstanceID());
+            return signature;
+        }
+
+        private void Rescan(int signature)
+        {
+            rigSignature = signature;
             nextScan = Time.unscaledTime + RescanInterval;
             renderers.Clear();
             sources.Clear();

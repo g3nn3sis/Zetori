@@ -43,12 +43,14 @@ namespace Zetori.UI.Icons
             float scale = 1f / graphic.Extent;
             foreach (IconShape shape in graphic.Shapes)
             {
+                var filled = new List<List<float>>();
                 foreach (IconContour contour in shape.Contours)
                 {
                     List<float> points = Normalize(contour, graphic, scale);
-                    if (shape.Filled) Fill(builder, points);
+                    if (shape.Filled) filled.Add(points);
                     if (shape.Stroked) Stroke(builder, points, contour.Closed, shape.StrokeWidth * scale * 0.5f);
                 }
+                if (filled.Count > 0) FillShape(builder, filled);
             }
             return builder.Build();
         }
@@ -108,13 +110,163 @@ namespace Zetori.UI.Icons
             for (int i = 0; i < RoundSegments; i++) builder.Triangle(center, first + i, first + (i + 1) % RoundSegments);
         }
 
-        private static void Fill(Builder builder, List<float> points)
+        private static void FillShape(Builder builder, List<List<float>> contours)
+        {
+            var polygons = new List<List<int>>();
+            foreach (List<float> points in contours)
+            {
+                List<int>? polygon = Polygon(builder, points);
+                if (polygon != null) polygons.Add(polygon);
+            }
+            int count = polygons.Count;
+            var areas = new float[count];
+            var order = new List<int>(count);
+            for (int i = 0; i < count; i++)
+            {
+                areas[i] = SignedArea(builder, polygons[i]);
+                order.Add(i);
+            }
+            order.Sort((a, b) => Math.Abs(areas[b]).CompareTo(Math.Abs(areas[a])));
+            var holes = new List<int>?[count];
+            var isHole = new bool[count];
+            foreach (int index in order)
+            {
+                int container = SmallestContainer(builder, polygons, areas, order, index);
+                if (container < 0 || isHole[container] || (areas[container] > 0f) == (areas[index] > 0f)) continue;
+                isHole[index] = true;
+                (holes[container] ??= new List<int>()).Add(index);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                if (isHole[i]) continue;
+                var holePolygons = new List<List<int>>();
+                if (holes[i] is List<int> holeIndices)
+                    foreach (int hole in holeIndices) holePolygons.Add(polygons[hole]);
+                Fill(builder, BridgeHoles(builder, polygons[i], areas[i], holePolygons));
+            }
+        }
+
+        private static List<int>? Polygon(Builder builder, List<float> points)
         {
             int count = points.Count / 2;
             if (count >= 2 && Math.Abs(points[0] - points[count * 2 - 2]) < Epsilon && Math.Abs(points[1] - points[count * 2 - 1]) < Epsilon) count--;
-            if (count < 3) return;
-            var remaining = new List<int>(count);
-            for (int i = 0; i < count; i++) remaining.Add(builder.Vertex(points[i * 2], points[i * 2 + 1]));
+            if (count < 3) return null;
+            var polygon = new List<int>(count);
+            for (int i = 0; i < count; i++) polygon.Add(builder.Vertex(points[i * 2], points[i * 2 + 1]));
+            return polygon;
+        }
+
+        private static int SmallestContainer(Builder builder, List<List<int>> polygons, float[] areas, List<int> order, int index)
+        {
+            int first = polygons[index][0];
+            int container = -1;
+            foreach (int other in order)
+            {
+                if (other == index || Math.Abs(areas[other]) <= Math.Abs(areas[index])) continue;
+                if (!Contains(builder, polygons[other], builder.X(first), builder.Y(first))) continue;
+                if (container < 0 || Math.Abs(areas[other]) < Math.Abs(areas[container])) container = other;
+            }
+            return container;
+        }
+
+        private static List<int> BridgeHoles(Builder builder, List<int> outer, float outerArea, List<List<int>> holes)
+        {
+            var merged = new List<int>(outer);
+            var ordered = new List<List<int>>(holes);
+            foreach (List<int> hole in ordered)
+                if ((SignedArea(builder, hole) > 0f) == (outerArea > 0f)) hole.Reverse();
+            ordered.Sort((a, b) => builder.X(RightmostVertex(builder, b)).CompareTo(builder.X(RightmostVertex(builder, a))));
+            foreach (List<int> hole in ordered)
+            {
+                int start = hole.IndexOf(RightmostVertex(builder, hole));
+                int bridge = VisibleVertex(builder, merged, outer, ordered, hole[start]);
+                if (bridge < 0) continue;
+                var combined = new List<int>(merged.Count + hole.Count + 2);
+                for (int i = 0; i <= bridge; i++) combined.Add(merged[i]);
+                for (int i = 0; i < hole.Count; i++) combined.Add(hole[(start + i) % hole.Count]);
+                combined.Add(hole[start]);
+                for (int i = bridge; i < merged.Count; i++) combined.Add(merged[i]);
+                merged = combined;
+            }
+            return merged;
+        }
+
+        private static int RightmostVertex(Builder builder, List<int> polygon)
+        {
+            int best = polygon[0];
+            foreach (int vertex in polygon)
+                if (builder.X(vertex) > builder.X(best)) best = vertex;
+            return best;
+        }
+
+        private static int VisibleVertex(Builder builder, List<int> merged, List<int> outer, List<List<int>> holes, int from)
+        {
+            float fx = builder.X(from);
+            float fy = builder.Y(from);
+            int best = -1;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < merged.Count; i++)
+            {
+                int candidate = merged[i];
+                float dx = builder.X(candidate) - fx;
+                float dy = builder.Y(candidate) - fy;
+                float distance = dx * dx + dy * dy;
+                if (distance >= nearest || !BridgeIsClear(builder, merged, outer, holes, from, candidate)) continue;
+                nearest = distance;
+                best = i;
+            }
+            return best;
+        }
+
+        private static bool BridgeIsClear(Builder builder, List<int> merged, List<int> outer, List<List<int>> holes, int from, int to)
+        {
+            float middleX = (builder.X(from) + builder.X(to)) * 0.5f;
+            float middleY = (builder.Y(from) + builder.Y(to)) * 0.5f;
+            if (!Contains(builder, outer, middleX, middleY)) return false;
+            foreach (List<int> hole in holes)
+                if (Contains(builder, hole, middleX, middleY)) return false;
+            if (Crosses(builder, merged, from, to)) return false;
+            foreach (List<int> hole in holes)
+                if (Crosses(builder, hole, from, to)) return false;
+            return true;
+        }
+
+        private static bool Crosses(Builder builder, List<int> polygon, int from, int to)
+        {
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                int a = polygon[i];
+                int b = polygon[(i + 1) % polygon.Count];
+                if (Touches(builder, a, from) || Touches(builder, a, to) || Touches(builder, b, from) || Touches(builder, b, to)) continue;
+                float d1 = Cross(builder, from, to, a);
+                float d2 = Cross(builder, from, to, b);
+                float d3 = Cross(builder, a, b, from);
+                float d4 = Cross(builder, a, b, to);
+                if (d1 * d2 < 0f && d3 * d4 < 0f) return true;
+            }
+            return false;
+        }
+
+        private static bool Touches(Builder builder, int a, int b) =>
+            Math.Abs(builder.X(a) - builder.X(b)) < Epsilon && Math.Abs(builder.Y(a) - builder.Y(b)) < Epsilon;
+
+        private static bool Contains(Builder builder, List<int> polygon, float px, float py)
+        {
+            bool inside = false;
+            for (int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++)
+            {
+                float ax = builder.X(polygon[i]);
+                float ay = builder.Y(polygon[i]);
+                float bx = builder.X(polygon[j]);
+                float by = builder.Y(polygon[j]);
+                if ((ay > py) != (by > py) && px < (bx - ax) * (py - ay) / (by - ay) + ax) inside = !inside;
+            }
+            return inside;
+        }
+
+        private static void Fill(Builder builder, List<int> remaining)
+        {
+            if (remaining.Count < 3) return;
             float orientation = SignedArea(builder, remaining) >= 0f ? 1f : -1f;
             while (remaining.Count > 3)
             {

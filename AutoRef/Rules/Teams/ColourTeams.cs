@@ -21,7 +21,10 @@ namespace Zetori.AutoRef.Rules.Teams
             var groups = Group(free, tolerance);
             var teams = Teams(groups, 2);
             if (teams.Count == 2)
-                return new TeamSplit(teams[0], teams[1], Outside(free, teams));
+            {
+                var (first, second) = Ordered(teams, pinnedA, pinnedB);
+                return new TeamSplit(first, second, Outside(free, teams));
+            }
 
             if (pinnedA.Count > 0 && pinnedB.Count > 0)
                 return Anchored(free, tolerance, ColorOf(pinnedA), ColorOf(pinnedB));
@@ -43,6 +46,16 @@ namespace Zetori.AutoRef.Rules.Teams
             (groups.Count == slots ? groups : groups.Where(group => group.Count >= SmallestTeam))
                 .OrderBy(group => ColorNames.Of(ColorOf(group)), StringComparer.Ordinal)
                 .ToList();
+
+        private static (List<Contestant> A, List<Contestant> B) Ordered(List<List<Contestant>> teams, IReadOnlyList<Contestant> pinnedA, IReadOnlyList<Contestant> pinnedB)
+        {
+            var straight = Mismatch(teams[0], pinnedA) + Mismatch(teams[1], pinnedB);
+            var swapped = Mismatch(teams[1], pinnedA) + Mismatch(teams[0], pinnedB);
+            return swapped < straight ? (teams[1], teams[0]) : (teams[0], teams[1]);
+        }
+
+        private static float Mismatch(IReadOnlyList<Contestant> team, IReadOnlyList<Contestant> pinned) =>
+            pinned.Count > 0 ? ColorOf(team).DistanceTo(ColorOf(pinned)) : 0f;
 
         private static List<Contestant> Outside(IReadOnlyList<Contestant> free, List<List<Contestant>> teams) =>
             free.Where(player => !teams.Any(team => team.Contains(player))).ToList();

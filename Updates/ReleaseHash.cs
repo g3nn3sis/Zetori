@@ -11,7 +11,7 @@ namespace Zetori.Updates
     {
         private static readonly Regex Sha256Hex = new Regex(@"\b[0-9a-fA-F]{64}\b");
 
-        internal static string? Find(string text, string fileName)
+        internal static string? Find(string text, string fileName, bool acceptUnnamed)
         {
             string? first = null;
             foreach (string line in text.Split('\n'))
@@ -21,7 +21,7 @@ namespace Zetori.Updates
                 if (line.IndexOf(fileName, StringComparison.OrdinalIgnoreCase) >= 0) return match.Value;
                 first ??= match.Value;
             }
-            return first;
+            return acceptUnnamed ? first : null;
         }
 
         internal static string Of(string path)

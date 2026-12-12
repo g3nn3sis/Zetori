@@ -10,6 +10,7 @@ namespace Zetori.Base.Config
     internal static class SettingsHistory
     {
         private const int MaximumSteps = 50;
+        private const string FontNameKey = "Font Name";
         private const float MergeSeconds = 0.75f;
 
         private static readonly HashSet<string> UntrackedSections = new HashSet<string>(StringComparer.Ordinal) { "Layout", "Updates" };
@@ -51,7 +52,7 @@ namespace Zetori.Base.Config
             finally { undoing = false; }
         }
 
-        internal static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section);
+        internal static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section) && entry.Definition.Key != FontNameKey;
 
         private static void Record(ConfigEntryBase entry)
         {

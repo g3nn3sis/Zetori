@@ -20,8 +20,7 @@ namespace Zetori.GameCamera.Photo
     {
         private const string ObjectName = "_Zetori Photo Camera";
         private const string Extension = ".png";
-        private const int Width = 3840;
-        private const int Height = 2160;
+        private const int LongSide = 3840;
         private const int DepthBits = 24;
         private const int MaximumWaitFrames = 5;
         private const float NotCounting = -1f;
@@ -41,9 +40,9 @@ namespace Zetori.GameCamera.Photo
             internal RenderTexture Texture { get; }
             internal bool Rendered { get; set; }
 
-            internal Shot(Camera source, Color? background)
+            internal Shot(Camera source, Color? background, Vector2Int size)
             {
-                Texture = new RenderTexture(Width, Height, DepthBits, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = ObjectName };
+                Texture = new RenderTexture(size.x, size.y, DepthBits, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = ObjectName };
                 holder = new GameObject(ObjectName);
                 DontDestroyOnLoad(holder);
                 Camera = holder.AddComponent<Camera>();
@@ -143,13 +142,24 @@ namespace Zetori.GameCamera.Photo
                 return;
             }
             PhotoBackground background = CasterConfig.PhotoBackground.Value;
+            Vector2Int size = ShotSize();
             transparent = false;
-            if (background == PhotoBackground.Scene || !TryIsolate(output, background)) shots.Add(new Shot(output.Camera, null));
+            if (background == PhotoBackground.Scene || !TryIsolate(output, background, size)) shots.Add(new Shot(output.Camera, null, size));
             shotFrame = Time.frameCount;
             Vibrate(ShutterStrength, ShutterSeconds);
         }
 
-        private static bool TryIsolate(CameraWrapper output, PhotoBackground background)
+        private static Vector2Int ShotSize()
+        {
+            float windowWidth = Mathf.Max(1, Screen.width);
+            float windowHeight = Mathf.Max(1, Screen.height);
+            float scale = LongSide / Mathf.Max(windowWidth, windowHeight);
+            return new Vector2Int(EvenSize(windowWidth * scale), EvenSize(windowHeight * scale));
+        }
+
+        private static int EvenSize(float value) => Mathf.Max(2, Mathf.RoundToInt(value * 0.5f) * 2);
+
+        private static bool TryIsolate(CameraWrapper output, PhotoBackground background, Vector2Int size)
         {
             Transform? target = CutoutTarget();
             if (target == null)
@@ -158,8 +168,8 @@ namespace Zetori.GameCamera.Photo
                 return false;
             }
             Shot[] taken = background == PhotoBackground.Transparent
-                ? new[] { new Shot(output.Camera, Color.black), new Shot(output.Camera, Color.white) }
-                : new[] { new Shot(output.Camera, background == PhotoBackground.Green ? GreenScreen : BlueScreen) };
+                ? new[] { new Shot(output.Camera, Color.black, size), new Shot(output.Camera, Color.white, size) }
+                : new[] { new Shot(output.Camera, background == PhotoBackground.Green ? GreenScreen : BlueScreen, size) };
             isolation = PlayerIsolation.TryCreate(target, taken.Select(shot => shot.Camera).ToArray());
             if (isolation == null)
             {
@@ -184,19 +194,21 @@ namespace Zetori.GameCamera.Photo
             bool rendered = shots.TrueForAll(shot => shot.Rendered);
             if (!rendered && Time.frameCount - shotFrame < MaximumWaitFrames) return;
             if (!rendered) Log.Warning("The photo camera did not render, so no photo was saved.");
-            else if (transparent) SaveCutout(Read(shots[0].Texture), Read(shots[1].Texture));
-            else SavePhoto(Read(shots[0].Texture));
+            else if (transparent) SaveCutout(Read(shots[0].Texture), Read(shots[1].Texture), shots[0].Texture.width, shots[0].Texture.height);
+            else SavePhoto(Read(shots[0].Texture), shots[0].Texture.width, shots[0].Texture.height);
             Release();
         }
 
         private static byte[] Read(RenderTexture source)
         {
             RenderTexture previous = RenderTexture.active;
-            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            int width = source.width;
+            int height = source.height;
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {
                 RenderTexture.active = source;
-                image.ReadPixels(new Rect(0f, 0f, Width, Height), 0, 0);
+                image.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
                 return image.GetRawTextureData();
             }
             finally
@@ -206,11 +218,11 @@ namespace Zetori.GameCamera.Photo
             }
         }
 
-        private static void SavePhoto(byte[] pixels) =>
-            Save(() => ImageConversion.EncodeArrayToPNG(pixels, GraphicsFormat.R8G8B8_SRGB, Width, Height));
+        private static void SavePhoto(byte[] pixels, int width, int height) =>
+            Save(() => ImageConversion.EncodeArrayToPNG(pixels, GraphicsFormat.R8G8B8_SRGB, (uint)width, (uint)height));
 
-        private static void SaveCutout(byte[] overBlack, byte[] overWhite) =>
-            Save(() => ImageConversion.EncodeArrayToPNG(CutoutMatte.Extract(overBlack, overWhite), GraphicsFormat.R8G8B8A8_SRGB, Width, Height));
+        private static void SaveCutout(byte[] overBlack, byte[] overWhite, int width, int height) =>
+            Save(() => ImageConversion.EncodeArrayToPNG(CutoutMatte.Extract(overBlack, overWhite), GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height));
 
         private static void Save(Func<byte[]> encode)
         {

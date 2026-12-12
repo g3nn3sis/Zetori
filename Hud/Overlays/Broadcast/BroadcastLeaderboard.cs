@@ -57,6 +57,8 @@ namespace Zetori.Hud.Overlays.Broadcast
             Row target = RowAt(index);
             SetText(target.Number, row.Number);
             SetText(target.Name, row.Name);
+            Color nameColor = row.Selected ? HudColors.Accent : Color.white;
+            if (target.Name.color != nameColor) target.Name.color = nameColor;
             target.Slash.Texture = row.Skin.Texture;
             if (target.Slash.color != row.Skin.Tint) target.Slash.color = row.Skin.Tint;
 

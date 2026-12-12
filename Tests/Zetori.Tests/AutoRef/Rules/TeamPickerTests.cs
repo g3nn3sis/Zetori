@@ -124,6 +124,19 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
+        public void PinnedColoursDecideWhichGroupIsTeamA()
+        {
+            var players = new[] { P("p1", 1, 0, 0), P("p2", 0, 0.2f, 1), P("r1", 1, 0, 0), P("r2", 1, 0, 0), P("b1", 0, 0.2f, 1), P("b2", 0, 0.2f, 1) };
+            var pins = new Dictionary<string, TeamPin> { ["p1"] = TeamPin.A, ["p2"] = TeamPin.B };
+
+            var detection = TeamPicker.Pick(players, TeamRules.ByColour(0.15f).WithPins(pins));
+
+            Assert.True(detection.Ready);
+            Assert.Equal(new[] { "p1", "r1", "r2" }, detection.A.Select(c => c.Key));
+            Assert.Equal(new[] { "p2", "b1", "b2" }, detection.B.Select(c => c.Key));
+        }
+
+        [Fact]
         public void PlayerPinnedOutSpectates()
         {
             var players = new[] { P("a", 1, 1, 1), P("b", 1, 1, 1), P("c", 0, 0.2f, 1), P("d", 0, 0.2f, 1), P("e", 1, 1, 1) };

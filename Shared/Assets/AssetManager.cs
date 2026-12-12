@@ -25,8 +25,12 @@ namespace Zetori.Shared.Assets
             base.Awake();
             try { discoveredFonts = DiscoverFonts(); }
             catch (Exception e) { Log.Exception(e, "Font discovery failed"); }
+            int gameFontCount = discoveredFonts.Length;
             try { discoveredFonts = discoveredFonts.Concat(BundledFonts.Load()).ToArray(); }
             catch (Exception e) { Log.Exception(e, "Loading bundled fonts failed"); }
+            FontChoices.Resolve();
+            discoveredFonts = GameFontsByName(discoveredFonts, gameFontCount);
+            FontChoices.Resolve();
             smallSteamSprite = LoadIconSprite("Zetori.Icons.steam.png");
             smallMetaSprite = LoadIconSprite("Zetori.Icons.meta.png");
             smallZetoriSprite = LoadIconSprite("Zetori.Icons.zetori.png");
@@ -53,6 +57,9 @@ namespace Zetori.Shared.Assets
             Log.Debug($"Discovered {clones.Count} fonts.");
             return clones.ToArray();
         }
+
+        private static TMP_FontAsset[] GameFontsByName(TMP_FontAsset[] fonts, int gameFonts) =>
+            fonts.Take(gameFonts).OrderBy(font => font.name, StringComparer.Ordinal).Concat(fonts.Skip(gameFonts)).ToArray();
 
         internal static Texture2D? LoadTexture(string resourceName, bool mipmaps = false)
         {

@@ -86,8 +86,9 @@ namespace Zetori.Replay.Cosmetics.Puppets
                 if (followers[i] != null) followers[i].gameObject.SetActive(shown && followerActive[i]);
         }
 
-        internal void Pose(CosmeticPose from, CosmeticPose to, float blend, bool playing)
+        internal void Pose(CosmeticPose from, CosmeticPose to, float blend, bool playing, bool snapped)
         {
+            if (snapped) ClearTrails();
             Decode(from.Changes, ref decodedFrom, fromChanges);
             Decode(to.Changes, ref decodedTo, toChanges);
             for (int i = 0; i < fromChanges.Count; i++) Mark(fromChanges[i].Node, fromSlots, i);
@@ -109,6 +110,17 @@ namespace Zetori.Replay.Cosmetics.Puppets
             (touchedBefore, touching) = (touching, touchedBefore);
             touching.Clear();
             foreach (int node in particleNodes) Drive(particles[node]!, (shownFlags[node] & CosmeticNodeFlags.Emitting) != 0, playing);
+        }
+
+        private void ClearTrails()
+        {
+            for (int i = 0; i < renderers.Length; i++)
+                if (renderers[i] is TrailRenderer trail) trail.Clear();
+            foreach (int node in particleNodes)
+            {
+                ParticleSystem system = particles[node]!;
+                if (system.main.simulationSpace != ParticleSystemSimulationSpace.Local) system.Clear(false);
+            }
         }
 
         private void Decode(byte[] encoded, ref byte[]? decoded, List<CosmeticNodeChange> into)

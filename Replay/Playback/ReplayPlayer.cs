@@ -70,10 +70,19 @@ namespace Zetori.Replay.Playback
             Recording = loaded.Recording;
             Highlights = loaded.Highlights;
             Path = loaded.Path;
-            RecallLocalPlatform(Recording);
-            puppets = BuildPuppets(Recording, cosmetics);
-            RigLerp = DefaultRigLerp;
-            liveEnvironment = TimeManager.Capture();
+            try
+            {
+                RecallLocalPlatform(Recording);
+                puppets = BuildPuppets(Recording, cosmetics);
+                RigLerp = DefaultRigLerp;
+                liveEnvironment = TimeManager.Capture();
+            }
+            catch
+            {
+                cosmetics.Dispose();
+                mask.Dispose();
+                throw;
+            }
         }
 
         private static void RecallLocalPlatform(ReplayRecording recording)
@@ -89,15 +98,23 @@ namespace Zetori.Replay.Playback
         private static List<ReplayPuppet> BuildPuppets(ReplayRecording recording, CosmeticLibrary cosmetics)
         {
             var built = new List<ReplayPuppet>(recording.Actors.Count);
-            foreach (ReplayActor actor in recording.Actors)
+            try
             {
-                RigAppearance? appearance = RigAppearance.Resolve(actor.Skeleton, actor.Color);
-                if (appearance == null)
+                foreach (ReplayActor actor in recording.Actors)
                 {
-                    Log.Warning($"Replay: {actor.Name}'s body could not be rebuilt and is skipped.");
-                    continue;
+                    RigAppearance? appearance = RigAppearance.Resolve(actor.Skeleton, actor.Color);
+                    if (appearance == null)
+                    {
+                        Log.Warning($"Replay: {actor.Name}'s body could not be rebuilt and is skipped.");
+                        continue;
+                    }
+                    built.Add(new ReplayPuppet(actor, appearance, cosmetics));
                 }
-                built.Add(new ReplayPuppet(actor, appearance, cosmetics));
+            }
+            catch
+            {
+                foreach (ReplayPuppet puppet in built) puppet.Dispose();
+                throw;
             }
             return built;
         }

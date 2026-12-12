@@ -11,7 +11,7 @@ namespace Zetori.Replay
 {
     internal sealed class ReplayActor
     {
-        internal const float MaxFrameGapFactor = 3f;
+        internal const float MaxFrameGapFactor = 10f;
         private const float EdgeToleranceFactor = 2f;
 
         private readonly List<RecordedCosmetic> cosmetics = new List<RecordedCosmetic>();

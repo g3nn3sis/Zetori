@@ -58,7 +58,21 @@ namespace Zetori.UI
         private float stepTime;
         private float revealClock;
 
+        private static readonly List<Rect> coveredAreas = new List<Rect>();
+
         internal bool Present => revealClock > 0f;
+
+        internal static void ClearCoveredAreas() => coveredAreas.Clear();
+
+        internal static bool IsPointerOverPanel(Vector2 screenPosition)
+        {
+            if (coveredAreas.Count == 0) return false;
+            float factor = UiScale.Factor;
+            var guiPoint = new Vector2(screenPosition.x / factor, (Screen.height - screenPosition.y) / factor);
+            foreach (Rect area in coveredAreas)
+                if (area.Contains(guiPoint)) return true;
+            return false;
+        }
 
         internal bool SearchOpen => search.Open;
 
@@ -307,8 +321,16 @@ namespace Zetori.UI
             if (column != originColumn || index != originIndex || slotBottom != originBottom) SaveLayout();
         }
 
+        private void RecordCoveredAreas()
+        {
+            coveredAreas.Clear();
+            for (int i = 0; i < PanelCount; i++)
+                if (PanelVisibility.IsShown((PanelId)i)) coveredAreas.Add(panels[i].Rect);
+        }
+
         internal void Draw()
         {
+            if (Event.current.type == EventType.Repaint) RecordCoveredAreas();
             for (int i = 0; i < PanelCount; i++)
             {
                 if (!PanelVisibility.IsShown((PanelId)i)) continue;

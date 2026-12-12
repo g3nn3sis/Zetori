@@ -718,11 +718,42 @@ namespace Zetori.Tests.AutoRef.Rules
             var live = GoLive(0f);
             Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", live + 40f)));
             Assert.True(match.IsTagAllowed(new TagAttempt("a2", "b2", live + 50.2f)));
+            match.Tick(Field(live + 50.5f, true, OnConcrete("a1"), Elsewhere("a2", true), AtTable("b1"), AtTable("b2")));
             Assert.True(match.IsTagAllowed(new TagAttempt("a2", "b1", live + 51f)));
             match.Tick(Field(live + 51.9f, true, RunnersTagged(TeamSide.A)));
 
             Assert.Equal(1, output.Count(RefLines.RanFor("white", 50.2f)));
             Assert.Equal(50.2f, output.Clocks.Last(), 3);
+        }
+
+        [Fact]
+        public void HalfTimeFollowsTheTagTheGameActuallyApplied()
+        {
+            var live = GoLive(0f);
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", live + 40f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", live + 70f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a2", "b2", live + 50f)));
+            match.Tick(Field(live + 70.5f, true, RunnersTagged(TeamSide.A)));
+
+            Assert.Equal(1, output.Count(RefLines.RanFor("white", 70f)));
+        }
+
+        [Fact]
+        public void ScoreCorrectionReachingFirstToEndsTheMatch()
+        {
+            match = NewMatch(new MatchSettings { FirstTo = 2 });
+            Start();
+
+            match.AdjustScore(TeamSide.A, 1);
+            Assert.Null(match.Winner);
+            Assert.NotEqual(MatchPhase.MatchOver, match.Phase);
+
+            match.AdjustScore(TeamSide.A, 1);
+
+            Assert.Equal(TeamSide.A, match.Winner);
+            Assert.Equal(MatchPhase.MatchOver, match.Phase);
+            Assert.Equal(1, output.Count(RefLines.MatchWinner("white")));
+            Assert.False(match.CanAdjustScore);
         }
 
         [Fact]
