@@ -8,10 +8,13 @@ namespace Zetori.Cheats.Signals
 {
     internal sealed class TalliedSignal
     {
+        private const float ReleaseFraction = 0.25f;
+
         private readonly float fadeSeconds;
         private readonly float toFlag;
         private float score;
         private float updated = float.NaN;
+        private bool raised;
 
         internal TalliedSignal(float fadeSeconds, float toFlag)
         {
@@ -20,14 +23,21 @@ namespace Zetori.Cheats.Signals
         }
 
         internal float Total { get; private set; }
-        internal bool Raised { get; private set; }
+        internal bool Raised
+        {
+            get
+            {
+                if (raised && ScoreAt(Time.unscaledTime) < toFlag * ReleaseFraction) raised = false;
+                return raised;
+            }
+        }
 
         internal void Add(float now, float amount)
         {
             score = ScoreAt(now) + amount;
             updated = now;
             Total += amount;
-            if (score >= toFlag) Raised = true;
+            if (score >= toFlag) raised = true;
         }
 
         private float ScoreAt(float now) =>

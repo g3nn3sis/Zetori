@@ -74,7 +74,9 @@ namespace Zetori.Cheats.Signals
 
         internal SignalKind TakeNewlyRaised(SignalKind mask)
         {
-            SignalKind raised = Raised & mask & ~announced;
+            SignalKind current = Raised;
+            announced &= current;
+            SignalKind raised = current & mask & ~announced;
             announced |= raised;
             return raised;
         }

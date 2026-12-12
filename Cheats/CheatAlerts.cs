@@ -22,6 +22,8 @@ namespace Zetori.Cheats
 
         private static readonly List<CheatAlert> alerts = new List<CheatAlert>();
         private static readonly StringBuilder builder = new StringBuilder();
+        private static readonly List<string> caughtUp = new List<string>();
+        private static SignalKind lastShown;
 
         private float nextScan;
 
@@ -42,15 +44,34 @@ namespace Zetori.Cheats
 
         private static void Scan(float now)
         {
-            if (!Enabled) return;
+            if (!Enabled)
+            {
+                lastShown = SignalKind.None;
+                return;
+            }
             SignalKind shown = Shown();
             if (CheatSignals.ModdedLobby) shown &= ~SignalKind.ModData;
+            SignalKind newlyShown = shown & ~lastShown;
+            lastShown = shown;
+            caughtUp.Clear();
             foreach (VRRig? rig in VRRigCache.ActiveRigs)
             {
                 if (rig == null || !(CheatSignals.For(rig) is SignalRecord record)) continue;
                 SignalKind raised = record.TakeNewlyRaised(shown);
-                if (raised != SignalKind.None) Push(new CheatAlert(Compose(TagManagerControl.NameOf(rig.Creator), raised), now));
+                string name = TagManagerControl.NameOf(rig.Creator);
+                SignalKind fresh = raised & ~newlyShown;
+                if (fresh != SignalKind.None) Push(new CheatAlert(Compose(name, fresh), now));
+                if ((raised & newlyShown) != SignalKind.None) caughtUp.Add(name);
             }
+            if (caughtUp.Count > 0) Push(new CheatAlert(ComposeCatchUp(caughtUp), now));
+        }
+
+        private static string ComposeCatchUp(List<string> players)
+        {
+            builder.Clear();
+            builder.Append("<b>Already flagged:</b>  <color=#").Append(SignalColor).Append("><noparse>");
+            builder.Append(string.Join(", ", players));
+            return builder.Append("</noparse></color>").ToString();
         }
 
         internal static void ShowTest()

@@ -10,6 +10,7 @@ namespace Zetori.Cheats.Signals
     {
         private const float FadeSeconds = 30f;
         private const float SpamSecondsToFlag = 2.5f;
+        private const float ReleaseFraction = 0.25f;
 
         private float score;
 
@@ -21,6 +22,7 @@ namespace Zetori.Cheats.Signals
         {
             score *= Mathf.Exp(-1f / FadeSeconds);
             TopRate = Mathf.Max(TopRate, rate);
+            if (Spamming && score < SpamSecondsToFlag * ReleaseFraction) Spamming = false;
             if (rate < spamRate) return;
             score += 1f;
             SpamSeconds++;
