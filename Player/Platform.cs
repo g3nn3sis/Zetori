@@ -23,7 +23,8 @@ namespace Zetori.Player
         {
             switch ((value ?? string.Empty).ToLowerInvariant())
             {
-                case "steam": return Steam;
+                case "steam":
+                case "pc": return Steam;
                 case "meta":
                 case "quest":
                 case "oculus": return Meta;

@@ -214,7 +214,7 @@ namespace Zetori.Player
             }
             knownPlatforms[key] = platform;
             platformGuesses.Remove(key);
-            Log.Info($"Platform for {rig.Creator.NickName}: {(platform == Platform.Steam ? "Steam" : "Meta")} (from {source}).");
+            Log.Info($"Platform for {rig.Creator.NickName}: {Platform.Name(platform)} (from {source}).");
             return platform;
         }
 
@@ -236,6 +236,11 @@ namespace Zetori.Player
 
         private static int ReadPlatform(VRRig rig, out string source)
         {
+            if (rig.Creator.IsLocal && Application.platform != RuntimePlatform.Android)
+            {
+                source = "local PC build";
+                return Platform.Steam;
+            }
             source = "cosmetics";
             Photon.Realtime.Player? player = FindPlayer(rig.Creator.ActorNumber);
             if (player != null && player.CustomProperties.TryGetValue("platform", out object platformField))
