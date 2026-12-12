@@ -18,6 +18,8 @@ namespace Zetori.History
 
         internal static int MetThisSession => metThisSession.Count;
 
+        internal static void ResetSession() => metThisSession.Clear();
+
         internal static string CurrentRoom => PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : string.Empty;
 
         internal void Update()

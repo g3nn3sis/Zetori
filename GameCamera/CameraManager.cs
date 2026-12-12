@@ -24,12 +24,15 @@ namespace Zetori.GameCamera
         internal static float nearClipPlane { get => CasterConfig.NearClipPlane.Value; set => CasterConfig.NearClipPlane.Value = value; }
         internal static CameraMode mode { get => CasterConfig.ActiveCameraMode.Value; set => CasterConfig.ActiveCameraMode.Value = value; }
 
+        internal static bool RunsSpectator { get; private set; }
+
         private float nextAttempt;
         private CameraMode? runningMode;
         private VrCameraRig? vrRig;
 
         internal void LateUpdate()
         {
+            RunsSpectator = false;
             LimitDesktopControls();
             if (!EnsureCamera()) return;
             bool listens = audioListener && !HeadsetHearsGame;
@@ -126,6 +129,7 @@ namespace Zetori.GameCamera
 
         private static void RunSpectator(CameraWrapper camera)
         {
+            RunsSpectator = true;
             if (ReplaySession.Player is ReplayPlayer replay)
             {
                 RunReplaySpectator(camera, replay);

@@ -19,8 +19,9 @@ namespace Zetori.History
         private string room = string.Empty;
         private bool? wasTagged;
         private Vector3? lastPosition;
-        private float windowDistance;
-        private float windowTime;
+        private bool anyoneWasTagged;
+        private static float windowDistance;
+        private static float windowTime;
 
         internal static float RoomSeconds { get; private set; }
         internal static int RoomsJoined { get; private set; }
@@ -36,13 +37,16 @@ namespace Zetori.History
         internal static void Reset()
         {
             RoomSeconds = 0f;
-            RoomsJoined = 0;
+            RoomsJoined = PhotonNetwork.InRoom ? 1 : 0;
             TagsMade = 0;
             TimesTagged = 0;
             CurrentRun = 0f;
             LongestRun = 0f;
             Distance = 0f;
             TopSpeed = 0f;
+            PlayerHistory.ResetSession();
+            windowDistance = 0f;
+            windowTime = 0f;
         }
 
         internal void Update()
@@ -67,6 +71,7 @@ namespace Zetori.History
                 CurrentRun = 0f;
                 lastPosition = null;
                 wasTagged = null;
+                anyoneWasTagged = false;
             }
             if (current.Length == 0) return false;
             RoomSeconds += deltaTime;
@@ -103,7 +108,10 @@ namespace Zetori.History
             bool tagged = TagManagerControl.IsTagged(local);
             if (tagged && wasTagged == false) BecomeTagged();
             wasTagged = tagged;
-            if (!tagged && TagManagerControl.AnyoneTagged) Run(deltaTime);
+            bool anyoneTagged = TagManagerControl.AnyoneTagged;
+            if (anyoneTagged && !anyoneWasTagged) CurrentRun = 0f;
+            anyoneWasTagged = anyoneTagged;
+            if (!tagged && anyoneTagged) Run(deltaTime);
         }
 
         private static void BecomeTagged()

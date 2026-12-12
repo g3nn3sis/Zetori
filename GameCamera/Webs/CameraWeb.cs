@@ -14,6 +14,7 @@ namespace Zetori.GameCamera.Webs
         private static readonly List<Vector3> nodes = new List<Vector3>();
         private static string? loadedName;
 
+        internal static int Version { get; private set; }
         internal static IReadOnlyList<Vector3> Nodes => nodes;
         internal static string Name => CasterConfig.WebName.Value;
 
@@ -24,6 +25,7 @@ namespace Zetori.GameCamera.Webs
             loadedName = name;
             nodes.Clear();
             if (name.Length > 0) nodes.AddRange(CameraWebFile.Load(name));
+            Version++;
         }
 
         internal static void Load(string name)
@@ -42,15 +44,25 @@ namespace Zetori.GameCamera.Webs
             return true;
         }
 
-        internal static void Add(Vector3 position) => nodes.Add(position);
+        internal static void Add(Vector3 position)
+        {
+            nodes.Add(position);
+            Version++;
+        }
 
         internal static void RemoveNearest(Vector3 position)
         {
             int nearest = NearestIndex(position);
-            if (nearest != NoNode) nodes.RemoveAt(nearest);
+            if (nearest == NoNode) return;
+            nodes.RemoveAt(nearest);
+            Version++;
         }
 
-        internal static void Clear() => nodes.Clear();
+        internal static void Clear()
+        {
+            nodes.Clear();
+            Version++;
+        }
 
         internal static int NearestIndex(Vector3 position)
         {

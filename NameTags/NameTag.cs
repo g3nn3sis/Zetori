@@ -245,7 +245,7 @@ namespace Zetori.NameTags
 
         private static TagInfo LiveInfo(VRRig rig)
         {
-            bool visible = !(CameraManager.mode == CameraMode.Spectator && NetworkedPlayerManager.selectedPlayer == rig && SpectatorCamera.IsFirstPerson);
+            bool visible = !(CameraManager.RunsSpectator &&NetworkedPlayerManager.selectedPlayer == rig && SpectatorCamera.IsFirstPerson);
             if (!visible) return default;
             return new TagInfo(
                 true,

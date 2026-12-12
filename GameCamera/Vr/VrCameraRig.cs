@@ -59,6 +59,7 @@ namespace Zetori.GameCamera.Vr
         private float sinkApplied;
         private Vector3 riseStart;
         private Vector3 riseEnd;
+        private VrCameraMode? previousMode;
         private AudioListener? headsetListener;
         private bool listenerSearched;
 
@@ -112,6 +113,7 @@ namespace Zetori.GameCamera.Vr
             if (summonPress.Update(input.rightControllerPrimaryButton, now)) ToggleTablet(tagger, output, head, scale);
             else SummonOnArrival(tagger, output, head, scale, now);
             if (VrCameraDirector.TryTakePlacement(out Pose spot)) Place(tagger, output, spot);
+            DeployFollowerOnSelection(tagger, output, head, scale);
             if (model != null) UpdateTablet(tagger, model, head, scale, now, deltaTime);
             VrCameraDirector.TabletPose = model != null && TabletInteractive ? new Pose(model.Root.position, model.Root.rotation) : (Pose?)null;
 
@@ -204,6 +206,7 @@ namespace Zetori.GameCamera.Vr
             if (!visible) grip.Release();
             if (visible && AdvanceRise(camera, deltaTime)) Land(tagger);
             if (visible) FilmSubject(camera, deltaTime);
+            if (deployed && !visible) FinishRise();
             MoveFollower(camera, head, scale, deltaTime);
             StepFade(camera, visible, deltaTime);
             StepEffects(camera, visible, scale, deltaTime);
@@ -269,11 +272,26 @@ namespace Zetori.GameCamera.Vr
 
         private void Summon(GorillaTagger tagger, CameraWrapper output, Pose head, float scale)
         {
+            if (Mode == VrCameraMode.Follower) Mode = VrCameraMode.Handheld;
+            Deploy(tagger, output, head, scale);
+        }
+
+        private void DeployFollowerOnSelection(GorillaTagger tagger, CameraWrapper output, Pose head, float scale)
+        {
+            VrCameraMode mode = Mode;
+            bool chosen = mode == VrCameraMode.Follower && previousMode != VrCameraMode.Follower;
+            previousMode = mode;
+            if (!chosen || deployed) return;
+            arrivalSummonHandled = true;
+            Deploy(tagger, output, head, scale);
+        }
+
+        private void Deploy(GorillaTagger tagger, CameraWrapper output, Pose head, float scale)
+        {
             model ??= VrCameraModel.Create(output.Camera);
             bool wasVisible = TabletVisible;
             deployed = true;
             grip.Release();
-            if (Mode == VrCameraMode.Follower) Mode = VrCameraMode.Handheld;
             Vector3 position = head.position
                 + VrCameraShots.FlatForward(head.rotation) * (SummonDistance * scale)
                 + Vector3.down * (SummonDrop * scale);

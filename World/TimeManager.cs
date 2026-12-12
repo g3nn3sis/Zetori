@@ -184,6 +184,11 @@ namespace Zetori.World
             double wrapped = Wrap(clock, DayLength(manager));
             if (holding) heldClock = wrapped;
             if (holding || manager.currentSetting == TimeSettings.Static) CurrentTime(manager) = wrapped;
+            else if (BaseSeconds == null)
+            {
+                SetTime(SlotAt(manager, wrapped));
+                return;
+            }
             else AlignNormalClock(manager, wrapped);
             manager.UpdateTimeOfDay(true);
         }

@@ -18,6 +18,7 @@ namespace Zetori.GameCamera.Modes
         private static readonly List<WebSubject> subjects = new List<WebSubject>();
         private static int activeNode;
         private static int shownNode = CameraWeb.NoNode;
+        private static int shownVersion = -1;
         private static float heldSince;
         private static Transform? subject;
         private static bool flying;
@@ -109,8 +110,9 @@ namespace Zetori.GameCamera.Modes
             subject = WebDirector.ChooseSubject(node, subjects, subject);
             Quaternion current = camera.Transform.rotation;
             Quaternion look = subject != null ? LookFrom(node, subject.position, current) : current;
-            bool cut = shownNode != activeNode;
+            bool cut = shownNode != activeNode || shownVersion != CameraWeb.Version;
             shownNode = activeNode;
+            shownVersion = CameraWeb.Version;
             float step = cut ? 1f : Smoothing.Step(TrackingSmoothing, Time.deltaTime);
             camera.SetPose(node, Quaternion.Slerp(current, look, step));
         }
