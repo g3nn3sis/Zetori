@@ -24,8 +24,8 @@ namespace Zetori.Base.Config.Keys
             internal bool Clashes(KeyUse other) => Key != Key.None && Key == other.Key && ActiveTogether(Scope, other.Scope);
         }
 
-        private static readonly List<Key> current = new List<Key>();
-        private static Key[] checkedKeys = Array.Empty<Key>();
+        private static readonly List<string> current = new List<string>();
+        private static string[] checkedState = Array.Empty<string>();
         private static string[] conflicts = Array.Empty<string>();
 
         internal static IReadOnlyList<string> Current
@@ -33,10 +33,11 @@ namespace Zetori.Base.Config.Keys
             get
             {
                 current.Clear();
-                foreach (KeyBind bind in KeyBinds.All) current.Add(bind.Entry.Value);
-                for (int slot = 0; slot < PresetKeys.SlotCount; slot++) current.Add(PresetKeys.KeyOf(slot));
-                if (current.SequenceEqual(checkedKeys)) return conflicts;
-                checkedKeys = current.ToArray();
+                foreach (KeyBind bind in KeyBinds.All) current.Add(bind.Entry.Value.ToString());
+                for (int slot = 0; slot < PresetKeys.SlotCount; slot++)
+                    current.Add($"{PresetKeys.KeyOf(slot)}/{PresetKeys.PresetOf(slot) != null}");
+                if (current.SequenceEqual(checkedState)) return conflicts;
+                checkedState = current.ToArray();
                 conflicts = Find(Uses());
                 return conflicts;
             }
@@ -57,7 +58,7 @@ namespace Zetori.Base.Config.Keys
             for (int i = 0; i < uses.Count; i++)
             {
                 Key key = uses[i].Key;
-                if (reported.Contains(key)) continue;
+                if (key == Key.None || reported.Contains(key)) continue;
                 List<string> sharing = Sharing(uses, i);
                 if (sharing.Count < 2) continue;
                 reported.Add(key);
@@ -69,11 +70,13 @@ namespace Zetori.Base.Config.Keys
         private static List<string> Sharing(List<KeyUse> uses, int first)
         {
             var labels = new List<string>();
+            Key key = uses[first].Key;
             for (int i = first; i < uses.Count; i++)
             {
+                if (uses[i].Key != key) continue;
                 bool clashes = false;
                 for (int j = first; j < uses.Count && !clashes; j++)
-                    clashes = i != j && uses[i].Clashes(uses[j]);
+                    clashes = i != j && uses[j].Key == key && uses[i].Clashes(uses[j]);
                 if (clashes) labels.Add(uses[i].Label);
             }
             return labels;

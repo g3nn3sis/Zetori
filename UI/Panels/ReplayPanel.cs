@@ -42,11 +42,14 @@ namespace Zetori.UI.Panels
                 panel.HorizontalArea(() =>
                 {
                     panel.Button("Stop Recording", ReplaySession.StopRecording);
+                    panel.Hint("Stop recording and save the replay.");
                     panel.Button("Add Marker", ReplaySession.AddMarker);
+                    panel.Hint(CasterConfig.MarkerKey);
                 });
                 return;
             }
             panel.Button("Record", ReplaySession.StartRecording, !ReplaySession.IsLoading);
+            panel.Hint("Record the match into a replay until you stop it.");
             ImportControls.Draw(panel, ReplaySession.Importer, "Import Replay", "Pick a .gcreplay file, from Downloads by default, and move it into the Zetori Replays folder so it can be played.");
             if (ReplaySession.IsSaving) panel.Label("Saving replay...");
             if (ReplaySession.IsLoading) panel.Label($"Loading {ReplaySession.LoadingName}...");
@@ -79,6 +82,7 @@ namespace Zetori.UI.Panels
                 panel.Button(name, () => ReplaySession.Play(name), () => BeginRename(name), ReplaySession.CanPlay);
                 panel.Hint(AutoRefController.IsRunning ? ReplayBlockedByAutoRef : PlayReplayHint);
                 panel.Button("x", () => ReplaySession.Delete(name));
+                panel.Hint("Delete this replay.");
             });
         }
 
@@ -87,8 +91,11 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 renameText = panel.TextField(renameText, RenameLength, Presets.Sanitize);
+                panel.Hint("Type a new name for this replay.");
                 panel.Button("Save", () => CommitRename(name), renameText.Trim().Length > 0);
+                panel.Hint("Save the new replay name.");
                 panel.Button("x", () => renaming = null);
+                panel.Hint("Cancel renaming.");
             });
         }
 
@@ -109,20 +116,28 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button(replay.Playing ? "Pause" : "Play", replay.TogglePlaying);
+                panel.Hint("Pause or resume the replay.");
                 panel.Button("Stop", ReplaySession.ExitReplay);
+                panel.Hint("Leave the replay and return to the live game.");
             });
             DrawSpeed(panel, replay);
             panel.HorizontalArea(() =>
             {
                 panel.Button("Spectate", () => replay.Camera = CameraMode.Spectator, replay.Camera != CameraMode.Spectator);
+                panel.Hint("Watch the replay from a player's view.");
                 panel.Button("FreeCam", () => replay.Camera = CameraMode.Freecam, replay.Camera != CameraMode.Freecam && !VrCameraRig.HeadsetActive);
+                panel.Hint("Fly freely around the replay.");
                 panel.Button("Web", () => replay.Camera = CameraMode.Web, replay.Camera != CameraMode.Web);
+                panel.Hint("Watch the replay from the camera web.");
                 panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && !replay.Path.IsEmpty);
+                panel.Hint("Fly the replay camera along the camera path.");
             });
             panel.HorizontalArea(() =>
             {
                 panel.Button("Previous", () => replay.SpectateNext(-1));
+                panel.Hint("Spectate the previous player.");
                 panel.Button("Next", () => replay.SpectateNext(1));
+                panel.Hint("Spectate the next player.");
             });
             replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
             panel.Hint("How smoothly recorded players move between recorded frames.");
@@ -136,6 +151,7 @@ namespace Zetori.UI.Panels
                 {
                     int index = i;
                     panel.Button(puppets[i].Actor.Name, () => replay.Spectate(index), puppets[i].Visible && !replay.IsSpectating(puppets[i]));
+                    panel.Hint("Spectate this player.");
                 }
             });
         }
@@ -151,12 +167,17 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Previous Highlight", () => replay.JumpToHighlight(-1));
+                panel.Hint("Jump to the previous highlight.");
                 panel.Button("Next Highlight", () => replay.JumpToHighlight(1));
+                panel.Hint("Jump to the next highlight.");
             });
             highlightScroll = panel.ScrollArea(highlightScroll, Panel.ListHeight, highlights.Count, () =>
             {
                 foreach (ReplayHighlight highlight in highlights)
+                {
                     panel.Button($"{ReplayTimeline.Format(highlight.Time)} {replay.Recording.Describe(highlight)}", () => replay.JumpTo(highlight));
+                    panel.Hint("Jump to this highlight.");
+                }
             });
         }
 
@@ -166,7 +187,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Add Keyframe", replay.AddKeyframe);
+                panel.Hint("Add the current camera view to the camera path.");
                 panel.Button("Clear Path", replay.ClearPath, keyframes.Count > 0);
+                panel.Hint("Remove every keyframe from the camera path.");
             });
             if (keyframes.Count == 0) return;
             keyframeScroll = panel.ScrollArea(keyframeScroll, Panel.ListHeight, keyframes.Count, () =>
@@ -178,7 +201,9 @@ namespace Zetori.UI.Panels
                     panel.HorizontalArea(() =>
                     {
                         panel.Button($"Keyframe {index + 1} at {ReplayTimeline.FormatPrecise(time)}", () => replay.Seek(time));
+                        panel.Hint("Jump to this camera keyframe.");
                         panel.Button("x", () => replay.RemoveKeyframe(index));
+                        panel.Hint("Remove this camera keyframe.");
                     });
                 }
             });
@@ -189,11 +214,14 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 foreach (float speed in ReplayPlayer.Speeds) panel.Button(ReplayTimeline.FormatSpeed(speed), () => replay.Speed = speed, replay.Speed != speed);
+                panel.Hint("Set the replay playback speed.");
             });
             panel.HorizontalArea(() =>
             {
                 panel.Button("Frame Back", () => replay.StepFrame(-1));
+                panel.Hint("Step the replay back one frame.");
                 panel.Button("Frame Forward", () => replay.StepFrame(1));
+                panel.Hint("Step the replay forward one frame.");
             });
         }
 

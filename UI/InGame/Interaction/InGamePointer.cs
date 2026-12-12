@@ -21,6 +21,7 @@ namespace Zetori.UI.InGame.Interaction
         private bool scrolling;
         private bool clickOnRelease;
         private InGameElementKind targetKind;
+        private string targetText = string.Empty;
         private float pressedAt;
 
         internal bool IsLeft { get; }
@@ -71,7 +72,7 @@ namespace Zetori.UI.InGame.Interaction
         }
 
         private bool StillTargeted(InGameSurface surface) =>
-            Target < surface.Count && surface[Target].Kind == targetKind && surface[Target].Plane == Plane;
+            Target < surface.Count && surface[Target].Kind == targetKind && surface[Target].Plane == Plane && surface[Target].Text == targetText;
 
         private InGamePress Begin(InGameSurface surface, InGameLayout layout, Vector2 point, float now)
         {
@@ -86,6 +87,7 @@ namespace Zetori.UI.InGame.Interaction
             InGameElement element = surface[hit];
             Target = hit;
             targetKind = element.Kind;
+            targetText = element.Text;
             pressedAt = now;
             switch (element.Kind)
             {

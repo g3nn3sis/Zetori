@@ -20,10 +20,13 @@ namespace Zetori.UI
 
         private static readonly Color32 BackgroundColor = new Color32(10, 10, 10, 235);
         private static string? reported;
+        private static bool reportedByPrompt;
 
         private readonly int windowId = Panel.NextWindowId();
         private readonly GUIContent content = new GUIContent();
         private string? hovered;
+        private bool hoveredByPrompt;
+        private bool repainted;
         private float hoveredSince;
         private float height;
         private Color32 builtAccent;
@@ -32,14 +35,24 @@ namespace Zetori.UI
 
         private bool Showing => hovered != null && CasterConfig.HoverHelp.Value && Time.unscaledTime - hoveredSince >= Delay;
 
-        internal static void Report(string text)
+        internal bool FromPrompt => hovered != null && hoveredByPrompt;
+
+        internal static void Report(string text, bool fromPrompt = false)
         {
-            if (text.Length > 0) reported = text;
+            if (text.Length == 0) return;
+            reported = text;
+            reportedByPrompt = fromPrompt;
         }
 
         internal void Draw()
         {
-            if (Event.current.type == EventType.Layout) Advance();
+            EventType type = Event.current.type;
+            if (type == EventType.Repaint) repainted = true;
+            else if (type == EventType.Layout && repainted)
+            {
+                repainted = false;
+                Advance();
+            }
             if (!Showing) return;
             EnsureStyle();
             GUI.Window(windowId, Place(Event.current.mousePosition), DrawWindow, GUIContent.none, GUIStyle.none);
@@ -49,7 +62,10 @@ namespace Zetori.UI
         private void Advance()
         {
             string? next = reported;
+            bool nextByPrompt = reportedByPrompt;
             reported = null;
+            reportedByPrompt = false;
+            hoveredByPrompt = nextByPrompt;
             if (next == hovered) return;
             hovered = next;
             hoveredSince = Time.unscaledTime;

@@ -268,6 +268,8 @@ namespace Zetori.UI.InGame
             open = false;
             openness = 0f;
             grip.Release();
+            surface.ResetInteraction();
+            foreach (InGamePointer pointer in pointers) pointer.Reset();
             model?.Hide();
             pages.Conceal();
         }

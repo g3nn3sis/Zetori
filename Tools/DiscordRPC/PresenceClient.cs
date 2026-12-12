@@ -85,9 +85,13 @@ namespace Zetori.Tools.DiscordRPC
 
         public void ClearPresence()
         {
-            if (!IsConnected || client == null) return;
-            try { client.ClearPresence(); }
-            catch (Exception ex) { error(ex.Message); }
+            while (presenceQueue.TryDequeue(out _)) { }
+            presenceQueue.Enqueue(() =>
+            {
+                if (!IsConnected || client == null) return;
+                try { client.ClearPresence(); }
+                catch (Exception ex) { error(ex.Message); }
+            });
         }
 
         public void Dispose()

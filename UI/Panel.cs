@@ -131,6 +131,7 @@ namespace Zetori.UI
         internal string Title { get; }
         internal bool Expanded { get; set; }
         internal bool Marked { get; set; }
+        internal bool IsPrompt { get; set; }
         internal bool IsDragging => press.IsDragging;
         internal Rect Rect => rect;
         private float ContentWidth => rect.width - Inset * 2f;
@@ -416,7 +417,7 @@ namespace Zetori.UI
             if (text.Length == 0 || !GUI.enabled || !Expanded || !pointerInside || Event.current.type != EventType.Repaint) return;
             Vector2 mouse = Event.current.mousePosition;
             if (!lastControl.Contains(mouse) || (inScroll && !scrollViewport.Contains(mouse))) return;
-            HoverHelp.Report(text);
+            HoverHelp.Report(text, IsPrompt);
         }
 
         public void Button(string text, Action? onClick, bool interactable = true) => DrawButton(text, onClick, null, interactable, buttonStyle!);
@@ -490,11 +491,11 @@ namespace Zetori.UI
         {
             bool wasEnabled = GUI.enabled;
             GUI.enabled = wasEnabled && interactable;
-            try { return DrawSlider(label, value, min, max, format, unit); }
+            try { return DrawSlider(label, value, min, max, format, unit, step); }
             finally { GUI.enabled = wasEnabled; }
         }
 
-        private float DrawSlider(string label, float value, float min, float max, string format, string unit)
+        private float DrawSlider(string label, float value, float min, float max, string format, string unit, float step)
         {
             string caption = $"{label}: {value.ToString(format)}{unit}";
             int index = sliderIndex++;
@@ -506,7 +507,7 @@ namespace Zetori.UI
             Rect whole = Rect.MinMaxRect(top.xMin, top.yMin, track.xMax, track.yMax);
             lastControl = whole;
             if (editing) return EditValue(whole, value, min, max);
-            value = SliderInput(index, whole, value, min, max);
+            value = SliderInput(index, whole, value, min, max, step);
             return SlideTrack(track, value, min, max, index, null, TrackThickness);
         }
 
@@ -581,7 +582,7 @@ namespace Zetori.UI
 
         private static Rect Centered(Vector2 center, float size) => new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
 
-        private float SliderInput(int index, Rect area, float value, float min, float max)
+        private float SliderInput(int index, Rect area, float value, float min, float max, float step = 0f)
         {
             Event current = Event.current;
             Vector2 mouse = current.mousePosition;
@@ -589,7 +590,7 @@ namespace Zetori.UI
             if (current.type == EventType.ScrollWheel && current.delta.y != 0f)
             {
                 current.Use();
-                return Mathf.Clamp(value - Mathf.Sign(current.delta.y) * (max - min) * WheelStep, min, max);
+                return Mathf.Clamp(value - Mathf.Sign(current.delta.y) * Mathf.Max(step, (max - min) * WheelStep), min, max);
             }
             if (current.type != EventType.MouseDown) return value;
             if (current.button == 1)

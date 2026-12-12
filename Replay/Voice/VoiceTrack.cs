@@ -57,7 +57,11 @@ namespace Zetori.Replay.Voice
             return slice;
         }
 
-        internal void ForgetBefore(float time) => segments.RemoveAll(segment => segment != open && segment.End <= time);
+        internal void ForgetBefore(float time)
+        {
+            if (open != null && open.Start < time) Close();
+            segments.RemoveAll(segment => segment.End <= time);
+        }
 
         internal void Write(BinaryWriter writer)
         {

@@ -72,9 +72,9 @@ namespace Zetori.Cheats.Signals
             if (reasons.Count < MaximumReasons && !reasons.Contains(reason)) reasons.Add(reason);
         }
 
-        internal SignalKind TakeNewlyRaised()
+        internal SignalKind TakeNewlyRaised(SignalKind mask)
         {
-            SignalKind raised = Raised & ~announced;
+            SignalKind raised = Raised & mask & ~announced;
             announced |= raised;
             return raised;
         }

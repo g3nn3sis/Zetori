@@ -24,6 +24,7 @@ namespace Zetori.UI.Panels
             panel.Label($"Top speed: {DisplayFormat.Decimal(SessionStats.TopSpeed)} m/s");
             panel.Label("Counted since the game started. A run is time spent untagged while someone is tagged.");
             panel.Button("Reset", SessionStats.Reset);
+            panel.Hint("Zero every session stat.");
         }
 
         internal static string Summary() => $"{SessionStats.TagsMade} tags, best run {DisplayFormat.Clock(SessionStats.LongestRun)}";

@@ -128,7 +128,11 @@ namespace Zetori.Hud.Overlays.League
 
         internal static string Clock(float seconds)
         {
-            if (seconds < 0f) return $"00:-{Mathf.CeilToInt(-seconds):00}";
+            if (seconds < 0f)
+            {
+                int remaining = Mathf.CeilToInt(-seconds);
+                return $"-{remaining / 60:00}:{remaining % 60:00}";
+            }
             int total = Mathf.FloorToInt(seconds);
             return $"{total / 60:00}:{total % 60:00}";
         }

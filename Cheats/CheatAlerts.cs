@@ -42,13 +42,14 @@ namespace Zetori.Cheats
 
         private static void Scan(float now)
         {
+            if (!Enabled) return;
             SignalKind shown = Shown();
+            if (CheatSignals.ModdedLobby) shown &= ~SignalKind.ModData;
             foreach (VRRig? rig in VRRigCache.ActiveRigs)
             {
                 if (rig == null || !(CheatSignals.For(rig) is SignalRecord record)) continue;
-                SignalKind raised = record.TakeNewlyRaised() & shown;
-                if (CheatSignals.ModdedLobby) raised &= ~SignalKind.ModData;
-                if (raised != SignalKind.None && Enabled) Push(new CheatAlert(Compose(TagManagerControl.NameOf(rig.Creator), raised), now));
+                SignalKind raised = record.TakeNewlyRaised(shown);
+                if (raised != SignalKind.None) Push(new CheatAlert(Compose(TagManagerControl.NameOf(rig.Creator), raised), now));
             }
         }
 

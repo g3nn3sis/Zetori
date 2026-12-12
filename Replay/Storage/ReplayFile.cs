@@ -28,6 +28,8 @@ namespace Zetori.Replay.Storage
 
         internal static string NewName() => DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
 
+        internal static bool Exists(string name) => File.Exists(PathOf(name));
+
         internal static string[] Names()
         {
             string folder = DataFolders.Replays;

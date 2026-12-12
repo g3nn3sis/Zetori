@@ -39,7 +39,9 @@ namespace Zetori.World
         internal sealed class Snapshot
         {
             internal int TimeIndex;
-            internal BetterDayNightManager.WeatherType[] WeatherCycle = Array.Empty<BetterDayNightManager.WeatherType>();
+            internal TimeSettings Setting;
+            internal bool WeatherOverridden;
+            internal BetterDayNightManager.WeatherType OverriddenWeather;
         }
 
         internal static bool TryReadEnvironment(out int timeIndex, out bool raining)
@@ -49,14 +51,7 @@ namespace Zetori.World
             raining = false;
             if (manager == null) return false;
             timeIndex = manager.currentTimeIndex;
-            if (manager.overrideWeather)
-            {
-                raining = manager.overrideWeatherType == BetterDayNightManager.WeatherType.Raining;
-                return true;
-            }
-            BetterDayNightManager.WeatherType[]? cycle = manager.weatherCycle;
-            int weather = manager.currentWeatherIndex;
-            raining = cycle != null && weather >= 0 && weather < cycle.Length && cycle[weather] == BetterDayNightManager.WeatherType.Raining;
+            raining = IsRaining(manager);
             return true;
         }
 
@@ -96,35 +91,35 @@ namespace Zetori.World
             return new Snapshot
             {
                 TimeIndex = manager.currentTimeIndex,
-                WeatherCycle = manager.weatherCycle != null ? (BetterDayNightManager.WeatherType[])manager.weatherCycle.Clone() : Array.Empty<BetterDayNightManager.WeatherType>(),
+                Setting = manager.currentSetting,
+                WeatherOverridden = manager.overrideWeather,
+                OverriddenWeather = manager.overrideWeatherType,
             };
         }
 
         internal static void Apply(int timeIndex, bool raining)
         {
-            if (BetterDayNightManager.instance == null) return;
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null) return;
             SetTime(timeIndex);
-            SetWeather(raining ? BetterDayNightManager.WeatherType.Raining : BetterDayNightManager.WeatherType.None);
+            manager.SetFixedWeather(WeatherFor(raining), true);
         }
 
         internal static void Restore(Snapshot snapshot)
         {
             BetterDayNightManager? manager = BetterDayNightManager.instance;
             if (manager == null) return;
-            SetTime(snapshot.TimeIndex);
-            if (manager.weatherCycle == null || manager.weatherCycle.Length != snapshot.WeatherCycle.Length) return;
-            Array.Copy(snapshot.WeatherCycle, manager.weatherCycle, snapshot.WeatherCycle.Length);
+            if (snapshot.Setting == TimeSettings.Normal) manager.ClearTimeOfDay(true);
+            else SetTime(snapshot.TimeIndex);
+            if (snapshot.WeatherOverridden) manager.SetFixedWeather(snapshot.OverriddenWeather, true);
+            else manager.ClearFixedWeather(true);
         }
 
         internal static void Maintain()
         {
             BetterDayNightManager? manager = BetterDayNightManager.instance;
             if (manager == null || CurrentTime == null) return;
-            if (ReplaySession.IsReplaying)
-            {
-                if (holding && manager.overrideWeather) manager.ClearFixedWeather(true);
-                return;
-            }
+            if (ReplaySession.IsReplaying) return;
             if (CasterConfig.StickTime.Value) Hold(manager);
             else if (holding) Release(manager);
         }
@@ -281,18 +276,6 @@ namespace Zetori.World
                 return;
             }
             if (manager.currentTimeIndex != index) manager.SetTimeOfDay(index);
-        }
-
-        private static void SetWeather(BetterDayNightManager.WeatherType weather)
-        {
-            BetterDayNightManager? manager = BetterDayNightManager.instance;
-            if (manager == null || manager.weatherCycle == null)
-            {
-                Log.Warning("The day/night manager is not loaded yet.");
-                return;
-            }
-            for (int i = 1; i < manager.weatherCycle.Length; i++)
-                manager.weatherCycle[i] = weather;
         }
 
         private static AccessTools.FieldRef<BetterDayNightManager, double>? FieldAccessor(string name)

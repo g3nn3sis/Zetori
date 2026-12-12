@@ -177,7 +177,9 @@ namespace Zetori.Replay.Highlights
             if (frames.Count == 0) return false;
             while (cursor + 1 < frames.Count && frames[cursor + 1].Time <= time) cursor++;
             frame = frames[cursor];
-            return Mathf.Abs(frame.Time - time) <= ReplayRecording.SampleInterval;
+            if (Mathf.Abs(frame.Time - time) <= ReplayRecording.SampleInterval) return true;
+            return frame.Time < time && cursor + 1 < frames.Count
+                && frames[cursor + 1].Time - frame.Time <= ReplayRecording.SampleInterval * ReplayActor.MaxFrameGapFactor;
         }
 
         private static bool TryFrameAt(ReplayActor actor, float time, out ActorFrame frame)

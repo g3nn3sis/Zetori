@@ -80,7 +80,7 @@ namespace Zetori.Replay.Playback
             }
             bool appeared = !root.activeSelf;
             if (appeared) root.SetActive(true);
-            float follow = Follow(step, rigLerp, appeared);
+            float follow = Follow(step, rigLerp, appeared, playing);
             ActorFrame from = Actor.Frames[index];
             ActorFrame to = blend > 0f ? Actor.Frames[index + 1] : from;
             Transform transform = root.transform;
@@ -203,9 +203,9 @@ namespace Zetori.Replay.Playback
             catch (Exception e) { Log.ExceptionOnce($"replay-hand-taps-{Actor.Id}", e, "Playing a replay player's hand taps failed"); }
         }
 
-        private static float Follow(float step, float rigLerp, bool appeared)
+        private static float Follow(float step, float rigLerp, bool appeared, bool playing)
         {
-            if (appeared || rigLerp >= 1f || step < 0f || step > SnapStep) return 1f;
+            if (appeared || !playing || rigLerp >= 1f || step < 0f || step > SnapStep) return 1f;
             return 1f - Mathf.Pow(1f - rigLerp, step * Smoothing.ReferenceFrameRate);
         }
 

@@ -90,7 +90,11 @@ namespace Zetori.UI.Panels
         {
             if (VrCameraRig.HeadsetActive) panel.Label("WASD is off in VR");
             else if (CameraManager.mode == CameraMode.Freecam) panel.Label("WASD is off in Freecam mode");
-            else GorillaController.wasd = panel.Toggle("WASD", GorillaController.wasd);
+            else
+            {
+                GorillaController.wasd = panel.Toggle("WASD", GorillaController.wasd);
+                panel.Hint(CasterConfig.Wasd);
+            }
             GorillaController.mouseClick = panel.Toggle("Mouse Click", GorillaController.mouseClick);
             panel.Hint(CasterConfig.MouseClick);
             DrawFlightSpeeds(panel);

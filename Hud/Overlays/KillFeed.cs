@@ -86,6 +86,7 @@ namespace Zetori.Hud.Overlays
         {
             taggedState.Clear();
             entries.Clear();
+            foreach (Pill row in rows) row.SetActive(false);
         }
 
         protected override void Refresh()

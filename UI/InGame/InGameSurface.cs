@@ -53,7 +53,10 @@ namespace Zetori.UI.InGame
             }
 
             internal bool Targets(InteractionType type, InGameElement element) =>
-                Type == type && Index == element.Index && Kind == element.Kind && (Kind != InGameElementKind.Toggle || Text == element.Text);
+                Type == type && Index == element.Index && Kind == element.Kind && (!MatchesByText(Kind) || Text == element.Text);
+
+            private static bool MatchesByText(InGameElementKind kind) =>
+                kind == InGameElementKind.Toggle || kind == InGameElementKind.Button || kind == InGameElementKind.Card || kind == InGameElementKind.Tile;
         }
 
         private readonly List<InGameElement> elements = new List<InGameElement>();

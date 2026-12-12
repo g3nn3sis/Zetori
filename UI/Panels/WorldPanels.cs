@@ -48,17 +48,23 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Morning", TimeManager.SetMorning);
+                panel.Hint("Set the time of day to morning.");
                 panel.Button("Day", TimeManager.SetDay);
+                panel.Hint("Set the time of day to day.");
             });
             panel.HorizontalArea(() =>
             {
                 panel.Button("Evening", TimeManager.SetEvening);
+                panel.Hint("Set the time of day to evening.");
                 panel.Button("Night", TimeManager.SetNight);
+                panel.Hint("Set the time of day to night.");
             });
             panel.HorizontalArea(() =>
             {
                 panel.Button("Start Rain", TimeManager.StartRain);
+                panel.Hint("Make it rain.");
                 panel.Button("Stop Rain", TimeManager.StopRain);
+                panel.Hint("Stop the rain.");
             });
             bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
             panel.Hint(CasterConfig.StickTime);
@@ -86,7 +92,9 @@ namespace Zetori.UI.Panels
                     panel.HorizontalArea(() =>
                     {
                         panel.Button(preset.Raining ? $"{preset.Name} (Rain)" : preset.Name, () => TimePresets.Load(preset));
+                        panel.Hint("Apply this time preset.");
                         panel.Button("x", () => TimePresets.Delete(preset.Name));
+                        panel.Hint("Delete this time preset.");
                     });
                 }
             });
@@ -97,7 +105,10 @@ namespace Zetori.UI.Panels
             mapScroll = panel.ScrollArea(mapScroll, Panel.ListHeight, zoneButtons.Length, () =>
             {
                 for (int i = 0; i < zoneButtons.Length; i++)
+                {
                     panel.Button(zoneNames[i], zoneButtons[i]);
+                    panel.Hint("Load this map.");
+                }
             });
         }
 

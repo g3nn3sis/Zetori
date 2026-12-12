@@ -29,6 +29,7 @@ namespace Zetori.Replay
         private static ReplayPlayer? player;
         private static Task? saving;
         private static string? savingName;
+        private static readonly HashSet<string> queuedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static Task<LoadedReplay>? loading;
         private static string? loadingName;
         private static string[] savedReplays = Array.Empty<string>();
@@ -108,9 +109,23 @@ namespace Zetori.Replay
 
         private static void QueueSave(ReplayRecording recording, string name)
         {
+            name = UnusedName(name);
+            queuedNames.Add(name);
             Task previous = saving ?? Task.CompletedTask;
+            string? previousName = savingName;
             savingName = name;
-            saving = previous.ContinueWith(_ => ReplayFile.Save(recording, name), TaskScheduler.Default);
+            saving = previous.ContinueWith(prior =>
+            {
+                if (prior.IsFaulted) Log.Exception(prior.Exception!.GetBaseException(), $"Saving replay '{previousName}' failed");
+                ReplayFile.Save(recording, name);
+            }, TaskScheduler.Default);
+        }
+
+        private static string UnusedName(string name)
+        {
+            string candidate = name;
+            for (int copy = 2; queuedNames.Contains(candidate) || ReplayFile.Exists(candidate); copy++) candidate = $"{name} ({copy})";
+            return candidate;
         }
 
         internal static void Play(string name)
@@ -235,6 +250,7 @@ namespace Zetori.Replay
             }
             saving = null;
             savingName = null;
+            queuedNames.Clear();
             listDirty = true;
         }
 

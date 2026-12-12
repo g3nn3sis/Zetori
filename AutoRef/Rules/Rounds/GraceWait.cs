@@ -15,12 +15,14 @@ namespace Zetori.AutoRef.Rules.Rounds
         private readonly HashSet<string> awaited = new HashSet<string>();
         private float deadline;
         private float nextCall;
+        private float frozenLeft;
+        private bool frozen;
 
         public bool Active => awaited.Count > 0;
 
-        public float Left(float now) => Math.Max(0f, deadline - now);
+        public float Left(float now) => frozen ? frozenLeft : Math.Max(0f, deadline - now);
 
-        public bool Expired(float now) => now >= deadline;
+        public bool Expired(float now) => !frozen && now >= deadline;
 
         public IReadOnlyList<Contestant> Await(IReadOnlyList<Contestant> missing, float now, float grace)
         {
@@ -49,7 +51,29 @@ namespace Zetori.AutoRef.Rules.Rounds
             return true;
         }
 
-        public void Clear() => awaited.Clear();
+        public void Freeze(float now)
+        {
+            if (frozen || !Active)
+                return;
+
+            frozenLeft = Left(now);
+            frozen = true;
+        }
+
+        public void Thaw(float now)
+        {
+            if (!frozen)
+                return;
+
+            frozen = false;
+            deadline = now + frozenLeft;
+        }
+
+        public void Clear()
+        {
+            awaited.Clear();
+            frozen = false;
+        }
 
         private static float CallBelow(float remaining) => ((float)Math.Ceiling(remaining / CallEvery) - 1f) * CallEvery;
     }

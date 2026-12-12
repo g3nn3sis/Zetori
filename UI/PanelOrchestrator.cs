@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
@@ -42,6 +43,7 @@ namespace Zetori.UI
         private readonly PanelSearch search;
         private PanelId? floating;
         private PanelId? raised;
+        private int fittedColumns = int.MaxValue;
         private int originColumn;
         private int originIndex;
         private bool originBottom;
@@ -206,7 +208,10 @@ namespace Zetori.UI
 
         private void PlaceSnapped(PanelId? leader, float top, float bottom)
         {
-            layout.Fit(Mathf.FloorToInt((UiScale.Width - Margin + Gap) / ColumnPitch));
+            int usableColumns = Mathf.FloorToInt((UiScale.Width - Margin + Gap) / ColumnPitch);
+            if (usableColumns > fittedColumns && floating == null) ArrangeFromConfig();
+            fittedColumns = usableColumns;
+            layout.Fit(usableColumns);
             TrackFloating(leader, top, bottom);
             (int, int, bool, float)? opening = null;
             if (floating is PanelId dragged) opening = (slotColumn, slotIndex, slotBottom, heights[(int)dragged]);
@@ -328,7 +333,8 @@ namespace Zetori.UI
         {
             Matrix4x4 previousMatrix = UiScale.Begin();
             Color previous = GUI.color;
-            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * Presence);
+            float alpha = hoverHelp.FromPrompt ? 1f : Presence;
+            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * alpha);
             try { hoverHelp.Draw(); }
             finally
             {
@@ -345,6 +351,7 @@ namespace Zetori.UI
 
         internal void Reveal(PanelId id)
         {
+            if (PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled) id = PanelId.AutoRef;
             PanelVisibility.Show(id);
             panels[(int)id].Expanded = true;
             raised = id;

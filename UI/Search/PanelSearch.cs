@@ -86,6 +86,7 @@ namespace Zetori.UI.Search
                 Close();
                 return;
             }
+            panel.SetAccent(ColorSpace.Current.Color);
             panel.Animate(dt);
             panel.SetPosition(new Vector2((UiScale.Width - Width) * 0.5f, Top));
         }

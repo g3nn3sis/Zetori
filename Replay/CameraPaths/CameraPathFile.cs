@@ -54,7 +54,12 @@ namespace Zetori.Replay.CameraPaths
         {
             string source = PathOf(name);
             if (!File.Exists(source)) return;
-            try { File.Move(source, PathOf(newName)); }
+            string target = PathOf(newName);
+            try
+            {
+                if (!string.Equals(source, target, StringComparison.OrdinalIgnoreCase) && File.Exists(target)) File.Delete(target);
+                File.Move(source, target);
+            }
             catch (Exception e) { Log.Exception(e, $"Renaming the camera path of replay '{name}' failed"); }
         }
 

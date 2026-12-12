@@ -66,7 +66,9 @@ namespace Zetori.UI.Panels
                 panel.HorizontalArea(() =>
                 {
                     panel.Button("Stop Recording", ReplaySession.StopRecording);
+                    panel.Hint("Stop recording and save the replay.");
                     panel.Button("Add Marker", ReplaySession.AddMarker);
+                    panel.Hint(CasterConfig.MarkerKey);
                 });
             }
             else
@@ -89,7 +91,7 @@ namespace Zetori.UI.Panels
             if (PhotoCapture.CountingDown) panel.Button($"Cancel Photo ({PhotoCapture.SecondsLeft})", PhotoCapture.Cancel);
             else panel.Button("Take Photo", PhotoCapture.Take, !PhotoCapture.Busy);
             panel.Hint(CasterConfig.PhotoKey);
-            float timer = panel.Slider("Photo Timer", CasterConfig.PhotoTimer.Value, 0f, CasterConfig.MaximumPhotoTimer, "F0", " s");
+            float timer = panel.Slider("Photo Timer", CasterConfig.PhotoTimer.Value, 0f, CasterConfig.MaximumPhotoTimer, "F0", " s", 1f);
             panel.Hint(CasterConfig.PhotoTimer);
             CasterConfig.PhotoTimer.Value = Mathf.Round(timer);
             panel.HorizontalArea(() =>

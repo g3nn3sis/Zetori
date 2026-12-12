@@ -11,7 +11,7 @@ namespace Zetori.Updates
     {
         private static readonly Regex VersionedName = new Regex($@"^{Regex.Escape(PluginInfo.Name)}-(\d+(?:\.\d+){{1,3}})\.dll$", RegexOptions.IgnoreCase);
 
-        internal static Version Running { get; } = new Version(PluginInfo.Version);
+        internal static Version Running { get; } = Normalized(new Version(PluginInfo.Version));
 
         internal static string SearchPattern => PluginInfo.Name + "-*.dll";
 
@@ -19,10 +19,16 @@ namespace Zetori.Updates
 
         internal static string? Folder => string.IsNullOrEmpty(RunningPath) ? null : Path.GetDirectoryName(RunningPath);
 
+        internal static Version Normalized(Version version)
+        {
+            int build = Math.Max(version.Build, 0);
+            return version.Revision > 0 ? new Version(version.Major, version.Minor, build, version.Revision) : new Version(version.Major, version.Minor, build);
+        }
+
         internal static Version? VersionOf(string fileName)
         {
             Match match = VersionedName.Match(fileName);
-            return match.Success && Version.TryParse(match.Groups[1].Value, out Version version) ? version : null;
+            return match.Success && Version.TryParse(match.Groups[1].Value, out Version version) ? Normalized(version) : null;
         }
 
         internal static bool IsRunning(string path) =>

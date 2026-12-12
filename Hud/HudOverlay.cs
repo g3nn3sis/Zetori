@@ -84,6 +84,7 @@ namespace Zetori.Hud
             {
                 Arrange();
                 if (active) Refresh();
+                ApplyFontIfChanged();
             }
             catch (Exception e) { Log.ExceptionOnce($"hud-{OverlayName}", e, $"Updating the {OverlayName} overlay failed"); }
         }

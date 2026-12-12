@@ -46,8 +46,11 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Tag Me", TagManagerControl.TagLocal, canTag && !TagManagerControl.IsTagged(TagManagerControl.LocalPlayer));
+                panel.Hint("Tag yourself.");
                 panel.Button("Tag Random", TagManagerControl.TagRandom, canTag && TagManagerControl.AnyoneUntagged);
+                panel.Hint("Tag a random untagged player.");
                 panel.Button("Clear Tags", TagManagerControl.ClearTags, canTag && TagManagerControl.AnyoneTagged);
+                panel.Hint("Make everyone a runner again.");
             });
             DrawPlayers(panel, canTag);
         }
@@ -66,6 +69,7 @@ namespace Zetori.UI.Panels
                 {
                     bool tagged = TagManagerControl.IsTagged(rig);
                     if (panel.Toggle(TagManagerControl.NameOf(rig.Creator), tagged, "Tagged", "Runner", interactable) != tagged) TagManagerControl.Toggle(rig);
+                    panel.Hint("Tag this player or make them a runner.");
                 }
             });
         }

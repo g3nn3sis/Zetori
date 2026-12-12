@@ -42,7 +42,7 @@ namespace Zetori.Updates
         internal static Version? VersionOf(JToken release)
         {
             string tag = ((string?)release["tag_name"] ?? string.Empty).Trim().TrimStart('v', 'V');
-            return Version.TryParse(tag, out Version version) ? version : null;
+            return Version.TryParse(tag, out Version version) ? PluginFiles.Normalized(version) : null;
         }
 
         private static string NameOf(JToken asset) => (string?)asset["name"] ?? string.Empty;

@@ -31,6 +31,8 @@ namespace Zetori.AutoRef.Rules.Warnings
         public int Count(WarningScope scope, TeamSide side, string playerKey, int? round) =>
             entries.Count(entry => !entry.Revoked && (round == null || entry.Round == round) && (scope == WarningScope.Team ? entry.Side == side : entry.PlayerKey == playerKey));
 
+        public void RemoveFrom(int round) => entries.RemoveAll(entry => entry.Round >= round);
+
         public void Clear() => entries.Clear();
     }
 }

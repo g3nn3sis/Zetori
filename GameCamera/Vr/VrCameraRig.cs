@@ -26,7 +26,7 @@ namespace Zetori.GameCamera.Vr
         private const float BuriedDepth = 0.16f;
         private const float RiseWithoutGround = 1.2f;
         private const float FieldOfViewStep = 5f;
-        private const float MinimumFieldOfView = 30f;
+        private const float MinimumFieldOfView = 10f;
         private const float MaximumFieldOfView = 130f;
         private const float HapticStrength = 0.2f;
         private const float HapticSeconds = 0.04f;

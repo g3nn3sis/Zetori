@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.History;
 using Zetori.Replay;
 using GorillaLocomotion;
 using HarmonyLib;
@@ -33,6 +34,8 @@ namespace Zetori.Player
         private static readonly Dictionary<string, int> knownPlatforms = new Dictionary<string, int>();
         private static readonly Dictionary<string, float> firstSeen = new Dictionary<string, float>();
         private static readonly Dictionary<string, (int Value, float RetryAt)> platformGuesses = new Dictionary<string, (int Value, float RetryAt)>();
+        private const string ActorKeyPrefix = "actor:";
+        private static string platformRoom = string.Empty;
         private const float CosmeticsLoadGrace = 5f;
         private const float PlatformRetryInterval = 1f;
 
@@ -58,7 +61,12 @@ namespace Zetori.Player
                 return;
             }
             if (selectedPlayer == null) SwitchPlayerIndex(0);
-            else if (!rigs.Contains(selectedPlayer)) SwitchPlayerIndex(selectedPlayerIndex - 1);
+            else
+            {
+                int position = Array.IndexOf(rigs, selectedPlayer);
+                if (position >= 0) selectedPlayerIndex = position;
+                else SwitchPlayerIndex(selectedPlayerIndex);
+            }
             if (ReplaySession.IsReplaying) return;
 
             if (TryReadPlayerKey(out int otherIndex))
@@ -171,7 +179,8 @@ namespace Zetori.Player
         {
             if (rig == null || rig.Creator == null) return Platform.Unknown;
             string userId = rig.Creator.UserId ?? string.Empty;
-            string key = userId.Length > 0 ? userId : $"actor:{rig.Creator.ActorNumber}";
+            DropActorKeysOnRoomChange();
+            string key = userId.Length > 0 ? userId : $"{ActorKeyPrefix}{rig.Creator.ActorNumber}";
             if (knownPlatforms.TryGetValue(key, out int known)) return known;
             float now = Time.unscaledTime;
             if (platformGuesses.TryGetValue(key, out (int Value, float RetryAt) guess) && now < guess.RetryAt) return guess.Value;
@@ -187,6 +196,22 @@ namespace Zetori.Player
             platformGuesses.Remove(key);
             Log.Info($"Platform for {rig.Creator.NickName}: {(platform == Platform.Steam ? "Steam" : "Meta")} (from {source}).");
             return platform;
+        }
+
+        private static void DropActorKeysOnRoomChange()
+        {
+            string current = PlayerHistory.CurrentRoom;
+            if (current == platformRoom) return;
+            platformRoom = current;
+            RemoveActorKeys(knownPlatforms);
+            RemoveActorKeys(firstSeen);
+            RemoveActorKeys(platformGuesses);
+        }
+
+        private static void RemoveActorKeys<T>(Dictionary<string, T> cache)
+        {
+            foreach (string key in cache.Keys.Where(key => key.StartsWith(ActorKeyPrefix, StringComparison.Ordinal)).ToList())
+                cache.Remove(key);
         }
 
         private static int ReadPlatform(VRRig rig, out string source)

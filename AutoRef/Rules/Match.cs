@@ -112,7 +112,7 @@ namespace Zetori.AutoRef.Rules
 
         public IReadOnlyList<Substitution> QueuedSwaps => queuedSwaps;
 
-        public IReadOnlyCollection<string> Benched => benched.Union(benchedForHalf).ToList();
+        public IReadOnlyCollection<string> Benched => benched.Union(benchedForHalf).Union(heldForMatch).ToList();
 
         public WarningScope WarningScope => settings.WarningScope;
 
@@ -226,6 +226,7 @@ namespace Zetori.AutoRef.Rules
                 return;
 
             heldByReferee = true;
+            grace.Freeze(now);
             if (Phase == MatchPhase.NeedMaster)
                 return;
 
@@ -350,7 +351,7 @@ namespace Zetori.AutoRef.Rules
 
         public void ReturnPlayer(string key)
         {
-            if (!IsOver && (benched.Remove(key) | benchedForHalf.Remove(key)))
+            if (!IsOver && (benched.Remove(key) | benchedForHalf.Remove(key) | heldForMatch.Remove(key)))
                 output.Say(RefLines.PlayerReturns(NameOf(key)));
         }
 
@@ -413,6 +414,7 @@ namespace Zetori.AutoRef.Rules
             Running = roundOpener;
             Winner = null;
             heldByReferee = false;
+            ledger.RemoveFrom(Round);
             halfTimes.Clear();
             timePenalties.Clear();
             benchedForHalf.Clear();
@@ -442,6 +444,7 @@ namespace Zetori.AutoRef.Rules
         private void Hold(Contestant player, string reason)
         {
             output.Mark(RefereeMark.PlayerBlocked, Round);
+            WithdrawDirection(player);
             output.Say(RefLines.PlayerBlocked(reason, player.Name));
             half.Remove(player.Key);
         }
@@ -478,6 +481,7 @@ namespace Zetori.AutoRef.Rules
 
         private void BeginHalf(FieldSnapshot field)
         {
+            grace.Thaw(now);
             ApplyQueuedSwaps(field);
             excused.RemoveWhere(field.Present.ContainsKey);
             var missing = Missing(field);
@@ -670,15 +674,15 @@ namespace Zetori.AutoRef.Rules
 
         private void RefuseTag(TagAttempt attempt, string reason)
         {
-            if (!refusals.Ready(attempt.TaggerKey + "|" + attempt.TaggedKey, attempt.Time, RefusalRepeat))
-                return;
-
             output.Mark(RefereeMark.TagBlocked, Round);
             output.Say(RefLines.TagBlocked(reason, NameOf(attempt.TaggerKey), NameOf(attempt.TaggedKey)));
         }
 
         private void RefuseFlaggedTag(TagAttempt attempt, Contestant tagger, FlagRule rule)
         {
+            if (!refusals.Ready(attempt.TaggerKey + "|" + attempt.TaggedKey, attempt.Time, RefusalRepeat))
+                return;
+
             var action = ActionFor(rule, tagger);
             var reason = rule.Reason(attempt.Distance);
             Offend(rule, tagger);
@@ -747,6 +751,7 @@ namespace Zetori.AutoRef.Rules
                 return false;
 
             benchedForHalf.Add(player.Key);
+            WithdrawDirection(player);
             output.Say(RefLines.SitsOutHalf(player.Name));
             half.Remove(player.Key);
             return !FieldsPlayers(sides[player.Key]);
@@ -813,6 +818,7 @@ namespace Zetori.AutoRef.Rules
             if (!benched.Add(player.Key))
                 return false;
 
+            WithdrawDirection(player);
             output.Say(RefLines.SitsOut(player.Name));
             half.Remove(player.Key);
             if (HasPlayers(sides[player.Key]))
@@ -992,6 +998,7 @@ namespace Zetori.AutoRef.Rules
 
         private void EnterNeedMaster()
         {
+            grace.Freeze(now);
             DiscardHalf();
             Phase = MatchPhase.NeedMaster;
             CallForMaster();
@@ -1057,8 +1064,16 @@ namespace Zetori.AutoRef.Rules
             output.Say(RefLines.SubIn(incoming.Name, outgoing.Name, TeamName(side)));
         }
 
+        private void WithdrawAllDirections()
+        {
+            foreach (var direction in directions.Values)
+                output.Withdraw(direction);
+            directions.Clear();
+        }
+
         private void DiscardHalf()
         {
+            WithdrawAllDirections();
             half = Half.Empty(sides);
             Clock = 0f;
         }

@@ -63,6 +63,9 @@ namespace Zetori.Base.Config
             Step step = StepFor(entry);
             if (!step.Before.ContainsKey(entry)) step.Before[entry] = before;
             step.LastChange = Time.unscaledTime;
+            if (!Equals(step.Before[entry], now)) return;
+            step.Before.Remove(entry);
+            if (step.Before.Count == 0) steps.Remove(step);
         }
 
         private static Step StepFor(ConfigEntryBase entry)

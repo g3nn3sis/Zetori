@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Runtime.CompilerServices;
 using Photon.Voice;
 using Photon.Voice.Unity;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace Zetori.Replay.Voice
     {
         private const float BufferSeconds = 2f;
         private const float ShortRange = short.MaxValue;
+
+        private static readonly ConditionalWeakTable<LocalVoice, LocalVoiceTap> taps = new ConditionalWeakTable<LocalVoice, LocalVoiceTap>();
 
         private readonly object gate = new object();
         private readonly LocalVoice voice;
@@ -41,18 +44,31 @@ namespace Zetori.Replay.Voice
         internal static LocalVoiceTap? AttachTo(LocalVoice? voice)
         {
             if (voice == null) return null;
+            if (taps.TryGetValue(voice, out LocalVoiceTap? existing))
+            {
+                existing.Rearm();
+                return existing;
+            }
             var tap = new LocalVoiceTap(voice);
             switch (voice)
             {
                 case LocalVoiceFramed<float> floats:
                     floats.AddPostProcessor(tap);
-                    return tap;
+                    break;
                 case LocalVoiceFramed<short> shorts:
                     shorts.AddPostProcessor(tap);
-                    return tap;
+                    break;
                 default:
                     return null;
             }
+            taps.Add(voice, tap);
+            return tap;
+        }
+
+        private void Rearm()
+        {
+            lock (gate) count = 0;
+            detached = false;
         }
 
         internal void Detach() => detached = true;

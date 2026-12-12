@@ -185,30 +185,8 @@ namespace Zetori.GameCamera.Photo
             if (!rendered && Time.frameCount - shotFrame < MaximumWaitFrames) return;
             if (!rendered) Log.Warning("The photo camera did not render, so no photo was saved.");
             else if (transparent) SaveCutout(Read(shots[0].Texture), Read(shots[1].Texture));
-            else
-            {
-                byte[] png = Encode(shots[0].Texture);
-                Save(() => png);
-            }
+            else SavePhoto(Read(shots[0].Texture));
             Release();
-        }
-
-        private static byte[] Encode(RenderTexture source)
-        {
-            RenderTexture previous = RenderTexture.active;
-            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-            try
-            {
-                RenderTexture.active = source;
-                image.ReadPixels(new Rect(0f, 0f, Width, Height), 0, 0);
-                image.Apply(false);
-                return image.EncodeToPNG();
-            }
-            finally
-            {
-                RenderTexture.active = previous;
-                Destroy(image);
-            }
         }
 
         private static byte[] Read(RenderTexture source)
@@ -227,6 +205,9 @@ namespace Zetori.GameCamera.Photo
                 Destroy(image);
             }
         }
+
+        private static void SavePhoto(byte[] pixels) =>
+            Save(() => ImageConversion.EncodeArrayToPNG(pixels, GraphicsFormat.R8G8B8_SRGB, Width, Height));
 
         private static void SaveCutout(byte[] overBlack, byte[] overWhite) =>
             Save(() => ImageConversion.EncodeArrayToPNG(CutoutMatte.Extract(overBlack, overWhite), GraphicsFormat.R8G8B8A8_SRGB, Width, Height));

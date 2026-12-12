@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Globalization;
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.Hud.Styles;
@@ -67,7 +68,7 @@ namespace Zetori.Hud.Overlays
             decimal? tenths = Tenths(distance);
             if (tenths != null && tenths == shownTenths) return;
             shownTenths = tenths;
-            pill!.Show(float.IsPositiveInfinity(distance) ? "--" : $"{distance:0.0}m");
+            pill!.Show(float.IsPositiveInfinity(distance) ? "--" : distance.ToString("0.0", CultureInfo.InvariantCulture) + "m");
         }
 
         private static decimal? Tenths(float distance)
@@ -85,7 +86,7 @@ namespace Zetori.Hud.Overlays
             Vector3 from = target.transform.position;
             foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
             {
-                if (rig == null || !RigTagState.IsLava(rig)) continue;
+                if (rig == null || rig == target || !RigTagState.IsLava(rig)) continue;
                 float distance = Vector3.Distance(from, rig.transform.position);
                 if (distance < best) best = distance;
             }
@@ -100,7 +101,7 @@ namespace Zetori.Hud.Overlays
             Vector3 from = target.Body.position;
             foreach (ReplayPuppet puppet in replay.Puppets)
             {
-                if (!puppet.Visible || puppet.Current.Tag != ReplayTagState.Lava) continue;
+                if (puppet == target || !puppet.Visible || puppet.Current.Tag != ReplayTagState.Lava) continue;
                 float distance = Vector3.Distance(from, puppet.Body.position);
                 if (distance < best) best = distance;
             }

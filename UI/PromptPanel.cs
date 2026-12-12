@@ -29,12 +29,13 @@ namespace Zetori.UI
 
         internal PromptPanel(string title, bool docksBottom = false)
         {
-            panel = new Panel(Width, title, IconGlyph.Zetori, ColorSpace.Current.Color) { Expanded = true };
+            panel = new Panel(Width, title, IconGlyph.Zetori, ColorSpace.Current.Color) { Expanded = true, IsPrompt = true };
             this.docksBottom = docksBottom;
         }
 
         internal void Tick(float dt)
         {
+            panel.SetAccent(ColorSpace.Current.Color);
             panel.Animate(dt);
             if (TrackDrag()) return;
             if (moved)

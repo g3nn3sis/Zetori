@@ -10,7 +10,7 @@ namespace Zetori.UI.InGame.Pages
 {
     internal static class InGameSignalReport
     {
-        internal const int Lines = 9;
+        internal const int Lines = 8;
         private const int ShownModKeys = 3;
         private const int ReasonLength = 36;
         private const string Ellipsis = "...";

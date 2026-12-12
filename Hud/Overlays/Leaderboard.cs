@@ -46,6 +46,8 @@ namespace Zetori.Hud.Overlays
         protected override void Arrange() =>
             Place(view!.Root, HudLayout.PositionOf(HudSlot.Leaderboard), EdgeInset, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
 
+        protected override void Idle() => view?.HideFrom(0);
+
         protected override void Refresh()
         {
             ApplyFontIfChanged();

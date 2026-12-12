@@ -31,8 +31,8 @@ namespace Zetori.Replay.Playback
         {
             foreach (Renderer renderer in renderers)
             {
-                if (renderer == null || !renderer.enabled) continue;
-                renderer.enabled = false;
+                if (renderer == null || renderer.forceRenderingOff) continue;
+                renderer.forceRenderingOff = true;
                 hidden.Add(renderer);
             }
             foreach (AudioSource source in sources)
@@ -66,7 +66,7 @@ namespace Zetori.Replay.Playback
         {
             Application.onBeforeRender -= Hide;
             foreach (Renderer renderer in hidden)
-                if (renderer != null) renderer.enabled = true;
+                if (renderer != null) renderer.forceRenderingOff = false;
             foreach (AudioSource source in muted)
                 if (source != null) source.mute = false;
             hidden.Clear();

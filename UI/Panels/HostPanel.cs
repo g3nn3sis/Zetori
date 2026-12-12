@@ -44,17 +44,23 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("A -", () => Scoreboard.AddScore(Scoreboard.Team.A, -1));
+                panel.Hint(CasterConfig.ScoreboardTeamAScore);
                 panel.Button("A +", () => Scoreboard.AddScore(Scoreboard.Team.A, 1));
+                panel.Hint(CasterConfig.ScoreboardTeamAScore);
                 panel.Button("B -", () => Scoreboard.AddScore(Scoreboard.Team.B, -1));
+                panel.Hint(CasterConfig.ScoreboardTeamBScore);
                 panel.Button("B +", () => Scoreboard.AddScore(Scoreboard.Team.B, 1));
+                panel.Hint(CasterConfig.ScoreboardTeamBScore);
             });
             panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
             panel.HorizontalArea(() =>
             {
                 panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
+                panel.Hint("Start or pause the scoreboard timer.");
                 panel.Button("Switch Half", Scoreboard.SwitchHalf);
                 panel.Hint(CasterConfig.ScoreboardHalfKey);
                 panel.Button("Reset", Scoreboard.ResetTimer);
+                panel.Hint("Reset the scoreboard timer.");
             });
         }
     }

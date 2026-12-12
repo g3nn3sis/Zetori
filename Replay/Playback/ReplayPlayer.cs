@@ -24,6 +24,7 @@ namespace Zetori.Replay.Playback
         private const float HighlightLeadIn = 3f;
         private const float HighlightRepeatWindow = 0.5f;
         private const float HighlightStep = 0.05f;
+        private const float FrameEpsilon = 0.001f;
 
         internal static readonly float[] Speeds = { 0.25f, 0.5f, NormalSpeed, 2f };
 
@@ -136,7 +137,8 @@ namespace Zetori.Replay.Playback
         internal void StepFrame(int direction)
         {
             Playing = false;
-            float frame = Mathf.Round(Cursor / ReplayRecording.SampleInterval) + direction;
+            float position = Cursor / ReplayRecording.SampleInterval;
+            float frame = direction > 0 ? Mathf.Floor(position + FrameEpsilon) + 1f : Mathf.Ceil(position - FrameEpsilon) - 1f;
             Seek(frame * ReplayRecording.SampleInterval);
         }
 

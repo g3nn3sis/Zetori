@@ -149,7 +149,7 @@ namespace Zetori.UI.Panels.AutoRef
             IReadOnlyList<WarningEntry> given = match.Warnings;
             if (given.Count > 0)
             {
-                warningScroll = panel.ScrollArea(warningScroll, WarningListHeight, given.Count * RowsPerWarning, () =>
+                warningScroll = panel.ScrollArea(warningScroll, WarningListHeight, given.Sum(entry => entry.Revoked ? 1 : RowsPerWarning), () =>
                 {
                     for (int i = given.Count - 1; i >= 0; i--) DrawWarning(panel, match, given[i]);
                 });

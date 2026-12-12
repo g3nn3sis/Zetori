@@ -20,7 +20,7 @@ namespace Zetori.UI.Panels
         {
             DrawPlacement(panel);
             DrawBackground(panel);
-            CasterConfig.NotificationFont.Value = FontPicker.Draw(panel, CasterConfig.NotificationFont.Value);
+            FontPicker.Draw(panel, CasterConfig.NotificationFont);
             panel.Label("Text Color");
             ColorControls.Draw(panel, CasterConfig.NotificationTextRed, CasterConfig.NotificationTextGreen, CasterConfig.NotificationTextBlue, "Colour of the notification text. Drag on the wheel for the shade and along the bar for brightness.");
             drawing = panel;
@@ -55,7 +55,9 @@ namespace Zetori.UI.Panels
         private static void DrawActions()
         {
             drawing!.Button("Show Test", showTest, CasterConfig.CheatAlerts.Value && CasterConfig.CheatAlertsInHeadset.Value);
+            drawing.Hint("Show a test notification in your headset view.");
             drawing.Button("Reset", resetAll);
+            drawing.Hint("Put every notification setting back to its default.");
         }
 
         private static void ResetAll()

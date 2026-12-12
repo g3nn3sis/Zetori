@@ -165,7 +165,10 @@ namespace Zetori.UI.Panels
             themeScroll = panel.ScrollArea(themeScroll, Panel.ListHeight, ColorSpace.Themes.Length, () =>
             {
                 for (int i = 0; i < ColorSpace.Themes.Length; i++)
+                {
                     panel.Button(ColorSpace.Themes[i].Name, themeButtons[i]);
+                    panel.Hint("Use this colour theme for the panels.");
+                }
             });
         }
 
@@ -215,6 +218,7 @@ namespace Zetori.UI.Panels
                         panel.Button(presetNames[index], presetLoad[index], presetRename[index]);
                         panel.Hint(PresetRowHelp);
                         panel.Button("x", presetDelete[index]);
+                        panel.Hint("Delete this preset.");
                     });
                 }
             });
@@ -223,7 +227,7 @@ namespace Zetori.UI.Panels
         private void DrawPresetKey(IPanelSurface panel, int slot)
         {
             string id = PresetKeyId(slot);
-            string key = KeyBinds.IsListening(id) ? "Press a key" : PresetKeys.KeyOf(slot).ToString();
+            string key = KeyBinds.IsListening(id) ? "Press a key" : KeyNames.Of(PresetKeys.KeyOf(slot));
             panel.HorizontalArea(() =>
             {
                 panel.Button($"Key {slot + 1}: {PresetKeys.PresetOf(slot) ?? NoDefaultPreset}", presetKeyNext[slot], presetKeyPrevious[slot]);
@@ -260,8 +264,11 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 renameText = panel.TextField(renameText, PresetNameLength, Presets.Sanitize);
+                panel.Hint("Type a new name for this preset.");
                 panel.Button("Save", () => CommitRename(name), renameText.Trim().Length > 0 && !Presets.IsReserved(renameText.Trim()));
+                panel.Hint("Save the new preset name.");
                 panel.Button("x", () => renaming = null);
+                panel.Hint("Cancel renaming.");
             });
         }
 

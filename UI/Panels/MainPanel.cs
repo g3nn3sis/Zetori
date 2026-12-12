@@ -27,6 +27,7 @@ namespace Zetori.UI.Panels
                 : panel.TextField(roomToJoin, LocalPlayerManager.MaxNameLength, LocalPlayerManager.NormalizeName);
             if (PhotonNetwork.InRoom) panel.Button("Leave Room", LocalPlayerManager.LeaveRoom);
             else panel.Button("Join Room", () => Join(roomToJoin), roomToJoin.Length > 0);
+            panel.Hint(PhotonNetwork.InRoom ? "Leave the current room." : "Join the room with the code above.");
             panel.Button("Join Public", () => LocalPlayerManager.AttemptPublicRoomJoin(JoinType.Solo, true), !PhotonNetwork.InRoom);
             panel.Hint("Join a random public room.");
             DrawSavedRooms(panel);
@@ -39,6 +40,7 @@ namespace Zetori.UI.Panels
             string current = PlayerHistory.CurrentRoom;
             string candidate = current.Length > 0 ? current : roomToJoin;
             panel.Button(current.Length > 0 ? "Save This Room" : "Save Code", () => RoomBook.Save(candidate), candidate.Length > 0 && !RoomBook.IsSaved(candidate));
+            panel.Hint("Remember this room code in the list below.");
             IReadOnlyList<string> saved = RoomBook.Saved;
             if (saved.Count == 0) return;
             savedScroll = panel.ScrollArea(savedScroll, Panel.ListHeight, saved.Count, () =>
@@ -53,7 +55,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button(label, () => Join(code), !string.Equals(code, current, StringComparison.OrdinalIgnoreCase));
+                panel.Hint("Join this saved room.");
                 panel.Button("x", () => RoomBook.Remove(code));
+                panel.Hint("Remove this saved room.");
             });
         }
 

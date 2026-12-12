@@ -28,6 +28,7 @@ namespace Zetori.UI.Panels
             int nodes = CameraWeb.Nodes.Count;
             panel.Label(Status(nodes));
             panel.Button("Use Web Camera", CameraManager.UseWeb, CameraManager.ActiveMode != CameraMode.Web);
+            panel.Hint("Switch the spectator camera to the camera web.");
             DrawSelection(panel, nodes);
             DrawEditing(panel, nodes);
             DrawFiles(panel, nodes);
@@ -48,7 +49,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Previous", WebCamera.PreviousNode, nodes > 1);
+                panel.Hint("Switch to the previous camera node.");
                 panel.Button("Next", WebCamera.NextNode, nodes > 1);
+                panel.Hint("Switch to the next camera node.");
             });
         }
 
@@ -60,14 +63,19 @@ namespace Zetori.UI.Panels
             if (!editing) return;
             panel.Label($"Hold right mouse to fly. {CasterConfig.WebPlaceNodeKey.Value} adds a node, {CasterConfig.WebRemoveNodeKey.Value} removes the nearest.");
             panel.Button("Add Node Here", AddNodeAtCamera);
+            panel.Hint("Place a node at the camera.");
             panel.Button("Remove Nearest", RemoveNodeNearestCamera, nodes > 0);
+            panel.Hint("Remove the node nearest the camera.");
             panel.Button("Clear Nodes", CameraWeb.Clear, nodes > 0);
+            panel.Hint("Remove every node from the web.");
         }
 
         private void DrawFiles(IPanelSurface panel, int nodes)
         {
             webName = panel.TextField(webName, WebNameLength, Presets.Sanitize);
+            panel.Hint("Type a name for the web.");
             panel.Button("Save Web", SaveWeb, webName.Trim().Length > 0 && nodes > 0);
+            panel.Hint("Save the nodes under this name.");
             if (webNames.Length == 0)
             {
                 panel.Label("No webs saved.");
@@ -81,7 +89,9 @@ namespace Zetori.UI.Panels
                     panel.HorizontalArea(() =>
                     {
                         panel.Button(webNames[index], webLoad[index]);
+                        panel.Hint("Load this web.");
                         panel.Button("x", webDelete[index]);
+                        panel.Hint("Delete this web.");
                     });
                 }
             });

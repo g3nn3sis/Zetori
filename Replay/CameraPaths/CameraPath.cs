@@ -69,26 +69,36 @@ namespace Zetori.Replay.CameraPaths
 
         private Quaternion Rotate(int segment, float span, float progress)
         {
-            Quaternion reference = keyframes[segment].Rotation;
             Vector4 turned = Hermite(
-                Aligned(segment, reference), Aligned(segment + 1, reference),
-                RotationSlope(segment, reference) * span, RotationSlope(segment + 1, reference) * span, progress);
-            if (turned.sqrMagnitude < MinimumQuaternionLength) return Quaternion.Slerp(reference, keyframes[segment + 1].Rotation, progress);
+                Aligned(segment, segment), Aligned(segment + 1, segment),
+                RotationSlope(segment, segment) * span, RotationSlope(segment + 1, segment) * span, progress);
+            if (turned.sqrMagnitude < MinimumQuaternionLength) return Quaternion.Slerp(keyframes[segment].Rotation, keyframes[segment + 1].Rotation, progress);
             turned.Normalize();
             return new Quaternion(turned.x, turned.y, turned.z, turned.w);
         }
 
-        private Vector4 RotationSlope(int index, Quaternion reference)
+        private Vector4 RotationSlope(int index, int segment)
         {
             if (index <= 0 || index >= keyframes.Count - 1) return Vector4.zero;
-            return (Aligned(index + 1, reference) - Aligned(index - 1, reference)) / (keyframes[index + 1].Time - keyframes[index - 1].Time);
+            return (Aligned(index + 1, segment) - Aligned(index - 1, segment)) / (keyframes[index + 1].Time - keyframes[index - 1].Time);
         }
 
-        private Vector4 Aligned(int index, Quaternion reference)
+        private Vector4 Aligned(int index, int segment)
+        {
+            Vector4 value = Components(segment);
+            int step = index > segment ? 1 : -1;
+            for (int i = segment; i != index; i += step)
+            {
+                Vector4 next = Components(i + step);
+                value = Vector4.Dot(next, value) < 0f ? -next : next;
+            }
+            return value;
+        }
+
+        private Vector4 Components(int index)
         {
             Quaternion rotation = keyframes[index].Rotation;
-            var value = new Vector4(rotation.x, rotation.y, rotation.z, rotation.w);
-            return Quaternion.Dot(rotation, reference) < 0f ? -value : value;
+            return new Vector4(rotation.x, rotation.y, rotation.z, rotation.w);
         }
 
         private static Vector4 Hermite(Vector4 from, Vector4 to, Vector4 fromSlope, Vector4 toSlope, float progress)

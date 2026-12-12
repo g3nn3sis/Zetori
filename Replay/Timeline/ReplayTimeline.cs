@@ -78,9 +78,9 @@ namespace Zetori.Replay.Timeline
 
         internal static string FormatPrecise(float seconds)
         {
-            float clamped = Mathf.Max(0f, seconds);
-            int minutes = Mathf.FloorToInt(clamped / 60f);
-            return $"{minutes}:{(clamped - minutes * 60f).ToString("00.0", CultureInfo.InvariantCulture)}";
+            int tenths = Mathf.RoundToInt(Mathf.Max(0f, seconds) * 10f);
+            int minutes = tenths / 600;
+            return $"{minutes}:{(tenths % 600 / 10f).ToString("00.0", CultureInfo.InvariantCulture)}";
         }
 
         internal static string FormatSpeed(float speed) => speed.ToString("0.##", CultureInfo.InvariantCulture) + "x";

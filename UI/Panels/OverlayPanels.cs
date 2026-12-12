@@ -72,9 +72,11 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
+                panel.Hint("Start or pause the scoreboard timer.");
                 panel.Button("Switch Half", Scoreboard.SwitchHalf);
                 panel.Hint(CasterConfig.ScoreboardHalfKey);
                 panel.Button("Reset", Scoreboard.ResetTimer);
+                panel.Hint("Reset the scoreboard timer.");
             });
             panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
             panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
@@ -117,10 +119,13 @@ namespace Zetori.UI.Panels
         private static void DrawTeam(IPanelSurface panel, Scoreboard.Team team, ConfigEntry<string> name, ConfigEntry<int> score)
         {
             name.Value = panel.TextField(name.Value, TeamNameLength);
+            panel.Hint(name);
             panel.HorizontalArea(() =>
             {
                 panel.Button($"- {score.Value}", () => Scoreboard.AddScore(team, -1));
+                panel.Hint(score);
                 panel.Button("+", () => Scoreboard.AddScore(team, 1));
+                panel.Hint(score);
             });
         }
 

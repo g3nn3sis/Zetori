@@ -14,13 +14,14 @@ namespace Zetori.UI.Panels
 {
     internal static class VrCameraPanel
     {
-        private const float MinimumFieldOfView = 30f;
+        private const float MinimumFieldOfView = 10f;
         private const float MaximumFieldOfView = 130f;
 
         internal static void Draw(IPanelSurface panel)
         {
             bool streaming = CameraManager.mode == CameraMode.Camera;
             if (panel.Toggle("Stream From Camera", streaming) != streaming) CameraManager.mode = streaming ? CameraMode.Default : CameraMode.Camera;
+            panel.Hint("Show the VR camera tablet's view as the spectator camera.");
             panel.Label($"Shot: {DisplayNames.Humanize(CasterConfig.VrMode.Value.ToString())}");
             panel.HorizontalArea(() =>
             {
@@ -48,7 +49,9 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Film Me", FilmLocal, !VrCameraDirector.IsFilming(NetworkedPlayerManager.LocalRig));
+                panel.Hint("Point the tablet camera at yourself.");
                 panel.Button("Stop Filming", VrCameraDirector.StopFilming, subject != null);
+                panel.Hint("Stop pointing the tablet camera at a player.");
             });
             panel.Label("A Hand shot tablet you let go of turns to keep the filmed player in frame. Film other players from their player page.");
         }
@@ -56,6 +59,7 @@ namespace Zetori.UI.Panels
         private static void DrawSpots(IPanelSurface panel)
         {
             panel.Button("Save Spot", SaveSpot, VrCameraDirector.TabletPose.HasValue);
+            panel.Hint("Remember where the tablet is.");
             IReadOnlyList<(string Name, Pose Pose)> spots = CameraSpots.All;
             if (spots.Count == 0)
             {
@@ -69,7 +73,9 @@ namespace Zetori.UI.Panels
                 panel.HorizontalArea(() =>
                 {
                     panel.Button(name, () => VrCameraDirector.PlaceTablet(pose));
+                    panel.Hint("Put the tablet back at this spot.");
                     panel.Button("x", () => CameraSpots.Remove(index));
+                    panel.Hint("Remove this saved spot.");
                 });
             }
         }

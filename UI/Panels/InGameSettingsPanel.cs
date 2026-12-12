@@ -43,7 +43,9 @@ namespace Zetori.UI.Panels
         private void DrawPlacementRow()
         {
             drawing!.Button("Bring Here", recenter);
+            drawing.Hint("Move this panel in front of you.");
             drawing.Button("Close", close);
+            drawing.Hint("Close this panel.");
         }
     }
 }

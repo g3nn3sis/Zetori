@@ -1093,6 +1093,85 @@ namespace Zetori.Tests.AutoRef.Rules
             Assert.Empty(match.QueuedSwaps);
         }
 
+        [Fact]
+        public void GraceDoesNotRunDownWhilePausedByTheReferee()
+        {
+            Start();
+            var absent = Placed(TeamSide.A, "a2");
+            match.Tick(Field(1f, true, absent));
+            match.Pause();
+
+            match.Resume(Field(1000f, true, absent));
+            Assert.Equal(300f, match.GraceRemaining);
+
+            match.Tick(Field(1001f, true, absent));
+            Assert.Equal(0, output.Count(RefLines.ShortHanded()));
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+        }
+
+        [Fact]
+        public void GraceDoesNotRunDownWhileWaitingForTheMaster()
+        {
+            Start();
+            var absent = Placed(TeamSide.A, "a2");
+            match.Tick(Field(1f, true, absent));
+            match.Tick(Field(100f, false, absent));
+            Assert.Equal(MatchPhase.NeedMaster, match.Phase);
+
+            match.Tick(Field(1000f, true, absent));
+
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(0, output.Count(RefLines.ShortHanded()));
+            Assert.True(match.GraceRemaining > 0f);
+        }
+
+        [Fact]
+        public void UndoingARoundDropsItsWarnings()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player, Warnings = 5 });
+            var time = PlayHalf(0f, 95f);
+            match.IssueWarning("a1");
+            Assert.Single(match.Warnings);
+            PlayHalf(time, 60f);
+
+            match.UndoRound(Field(500f, true, Placed(TeamSide.A)));
+
+            Assert.Empty(match.Warnings);
+        }
+
+        [Fact]
+        public void PausingWithdrawsPositioningDirections()
+        {
+            match.Start(Field(0f, true, OnConcrete("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));
+            Assert.Contains(RefLines.GoToConcrete("a2"), output.Directions);
+
+            match.Pause();
+
+            Assert.Equal(new[] { RefLines.GoToConcrete("a2") }, output.Withdrawn);
+        }
+
+        [Fact]
+        public void DepartureWithdrawsPositioningDirections()
+        {
+            match.Start(Field(0f, true, OnConcrete("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));
+
+            match.Tick(Field(1f, true, OnConcrete("a1"), AtTable("b1"), AtTable("b2")));
+
+            Assert.Equal(MatchPhase.Paused, match.Phase);
+            Assert.Equal(new[] { RefLines.GoToConcrete("a2") }, output.Withdrawn);
+        }
+
+        [Fact]
+        public void SittingAPlayerOutWithdrawsTheirDirection()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player, Warnings = 0, WarningPenalty = WarningPenalty.SitOut });
+            match.Start(Field(0f, true, OnConcrete("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));
+
+            match.IssueWarning("a2");
+
+            Assert.Contains(RefLines.GoToConcrete("a2"), output.Withdrawn);
+        }
+
         private Match NewMatch(MatchSettings settings, params Contestant[] spectators)
         {
             var players = new[]

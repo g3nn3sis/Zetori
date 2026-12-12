@@ -33,8 +33,8 @@ namespace Zetori.Player.Movement
         {
             GTPlayer? player = GTPlayer.Instance;
             if (player == null || player.playerRigidBody == null) return;
-            if (XRSettings.isDeviceActive) ReleaseHeight();
-            else Float(player.playerRigidBody);
+            if (flying || !XRSettings.isDeviceActive) Float(player.playerRigidBody);
+            else ReleaseHeight();
             Mouse? mouse = Mouse.current;
             if (mouseClick && !flying && mouse != null && GorillaTagger.Instance != null)
             {
@@ -104,7 +104,7 @@ namespace Zetori.Player.Movement
             if (CasterConfig.KeyHeld(CasterConfig.FlyLeftKey)) direction -= rig.right;
             if (CasterConfig.KeyHeld(CasterConfig.FlyUpKey)) direction += rig.up;
             if (CasterConfig.KeyHeld(CasterConfig.FlyDownKey)) direction -= rig.up;
-            player.transform.position += direction * (MovementSpeed * Time.deltaTime);
+            player.transform.position += Vector3.ClampMagnitude(direction, 1f) * (MovementSpeed * Time.deltaTime);
 
             Vector2 delta = mouse.delta.ReadValue();
             yaw += delta.x * MouseSensitivity;

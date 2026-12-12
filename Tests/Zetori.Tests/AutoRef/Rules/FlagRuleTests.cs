@@ -163,6 +163,32 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
+        public void PlayerHeldForTheMatchByATagRuleCanBeReturned()
+        {
+            var match = Live(new MatchSettings { FlagRules = new[] { FlagRule.FarTag.WithAction(FlagAction.BlockPlayer) } });
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.Contains("b1", match.Benched);
+
+            match.ReturnPlayer("b1");
+
+            Assert.DoesNotContain("b1", match.Benched);
+            Assert.Contains(RefLines.PlayerReturns("b1"), output.Said);
+        }
+
+        [Fact]
+        public void RepeatedReportsOfOneRefusedTagCountAsOneOffence()
+        {
+            var steps = new[] { FlagAction.BlockTag, FlagAction.BlockTag, FlagAction.SitOut };
+            var match = Live(new MatchSettings { FlagRules = new[] { new FlagRule(FlagRule.FarTagName, steps, PlayerCondition.For(PlayerProperty.TagDistance)) } });
+
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20.5f, 6f)));
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 21f, 6f)));
+
+            Assert.Empty(match.Benched);
+        }
+
+        [Fact]
         public void SitOutRuleBenchesThePlayerOnce()
         {
             var steam = new FlagRule("Steam player", FlagAction.SitOut, new PlayerCondition(PlayerProperty.Platform, Comparison.Is, "Steam"));

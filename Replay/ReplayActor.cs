@@ -11,7 +11,8 @@ namespace Zetori.Replay
 {
     internal sealed class ReplayActor
     {
-        private const float MaxFrameGapFactor = 3f;
+        internal const float MaxFrameGapFactor = 3f;
+        private const float EdgeToleranceFactor = 2f;
 
         private readonly List<RecordedCosmetic> cosmetics = new List<RecordedCosmetic>();
         private readonly Dictionary<CosmeticKey, int> cosmeticIndices = new Dictionary<CosmeticKey, int>();
@@ -169,8 +170,16 @@ namespace Zetori.Replay
         {
             index = 0;
             blend = 0f;
-            if (Frames.Count == 0 || time < Frames[0].Time || time > Frames[Frames.Count - 1].Time) return false;
-            int low = 0, high = Frames.Count - 1;
+            if (Frames.Count == 0) return false;
+            int last = Frames.Count - 1;
+            float edgeTolerance = sampleInterval * EdgeToleranceFactor;
+            if (time < Frames[0].Time) return Frames[0].Time - time <= edgeTolerance;
+            if (time >= Frames[last].Time)
+            {
+                index = last;
+                return time - Frames[last].Time <= edgeTolerance;
+            }
+            int low = 0, high = last;
             while (low < high)
             {
                 int mid = (low + high + 1) / 2;
@@ -178,7 +187,6 @@ namespace Zetori.Replay
                 else high = mid - 1;
             }
             index = low;
-            if (index == Frames.Count - 1) return true;
             float gap = Frames[index + 1].Time - Frames[index].Time;
             if (gap > sampleInterval * MaxFrameGapFactor) return time - Frames[index].Time <= sampleInterval;
             blend = gap > 0f ? (time - Frames[index].Time) / gap : 0f;
