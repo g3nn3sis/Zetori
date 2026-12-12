@@ -326,6 +326,7 @@ namespace Zetori.UI
             coveredAreas.Clear();
             for (int i = 0; i < PanelCount; i++)
                 if (PanelVisibility.IsShown((PanelId)i)) coveredAreas.Add(panels[i].Rect);
+            if (search.Open) coveredAreas.Add(search.Area);
         }
 
         internal void Draw()

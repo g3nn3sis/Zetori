@@ -37,6 +37,8 @@ namespace Zetori.UI.Search
 
         internal bool Open { get; private set; }
 
+        internal Rect Area => panel.Rect;
+
         internal PanelSearch(PanelOrchestrator owner, Action<PanelId> reveal)
         {
             this.reveal = reveal;
