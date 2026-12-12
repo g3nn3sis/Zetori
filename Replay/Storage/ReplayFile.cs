@@ -19,8 +19,9 @@ namespace Zetori.Replay.Storage
         internal const string Extension = ".gcreplay";
         private const string TemporaryExtension = ".tmp";
         private const uint Magic = 0x50524347;
-        private const int FormatVersion = 10;
+        private const int FormatVersion = 11;
         private const int LastVersionWithoutHandTaps = 9;
+        private const int LastVersionWithoutHandTapSounds = 10;
         private const int LastVersionWithoutCosmetics = 7;
         private const int GZipFirstByte = 0x1F;
         private const int GZipSecondByte = 0x8B;
@@ -53,12 +54,20 @@ namespace Zetori.Replay.Storage
             Directory.CreateDirectory(DataFolders.Replays);
             string path = PathOf(name);
             string temporary = path + TemporaryExtension;
-            using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write))
-            using (var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.Fastest))
-            using (var writer = new BinaryWriter(zip, Encoding.UTF8))
-                Write(writer, recording);
-            if (File.Exists(path)) File.Delete(path);
-            File.Move(temporary, path);
+            try
+            {
+                using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write))
+                using (var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.Fastest))
+                using (var writer = new BinaryWriter(zip, Encoding.UTF8))
+                    Write(writer, recording);
+            }
+            catch
+            {
+                File.Delete(temporary);
+                throw;
+            }
+            if (File.Exists(path)) File.Replace(temporary, path, null);
+            else File.Move(temporary, path);
         }
 
         internal static ReplayRecording Load(string name)
@@ -181,8 +190,9 @@ namespace Zetori.Replay.Storage
                 recording.Events.Add(new ReplayEvent(reader.ReadSingle(), (ReplayEventKind)reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
             int actors = BinaryIO.ReadCount(reader);
             bool hasCosmetics = version != LastVersionWithoutCosmetics;
-            bool hasHandTaps = version == FormatVersion;
-            for (int i = 0; i < actors; i++) recording.Actors.Add(ReadActor(reader, i, hasCosmetics, hasHandTaps));
+            bool hasHandTaps = version == FormatVersion || version == LastVersionWithoutHandTapSounds;
+            bool hasHandTapSounds = version == FormatVersion;
+            for (int i = 0; i < actors; i++) recording.Actors.Add(ReadActor(reader, i, hasCosmetics, hasHandTaps, hasHandTapSounds));
             return recording;
         }
 
@@ -190,11 +200,11 @@ namespace Zetori.Replay.Storage
         {
             if (reader.ReadUInt32() != Magic) throw new InvalidDataException(NotAReplayMessage);
             int version = reader.ReadInt32();
-            if (version != FormatVersion && version != LastVersionWithoutHandTaps && version != LastVersionWithoutCosmetics) throw new InvalidDataException($"Replay format {version} is from another Zetori version and cannot be played; record it again.");
+            if (version != FormatVersion && version != LastVersionWithoutHandTapSounds && version != LastVersionWithoutHandTaps && version != LastVersionWithoutCosmetics) throw new InvalidDataException($"Replay format {version} is from another Zetori version and cannot be played; record it again.");
             return version;
         }
 
-        private static ReplayActor ReadActor(BinaryReader reader, int id, bool hasCosmetics, bool hasHandTaps)
+        private static ReplayActor ReadActor(BinaryReader reader, int id, bool hasCosmetics, bool hasHandTaps, bool hasHandTapSounds)
         {
             string name = reader.ReadString();
             var color = new Color(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
@@ -208,7 +218,7 @@ namespace Zetori.Replay.Storage
             for (int i = 0; i < frames; i++) actor.Frames.Add(ActorFrame.Read(reader, actor, hasCosmetics, scratch));
             actor.Voice.Read(reader);
             if (hasCosmetics) actor.ReadSounds(reader);
-            if (hasHandTaps) actor.ReadHandTaps(reader);
+            if (hasHandTaps) actor.ReadHandTaps(reader, hasHandTapSounds);
             return actor;
         }
     }

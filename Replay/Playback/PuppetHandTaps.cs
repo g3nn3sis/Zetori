@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using GorillaLocomotion;
 using UnityEngine;
 
 namespace Zetori.Replay.Playback
@@ -45,19 +44,11 @@ namespace Zetori.Replay.Playback
 
         private void Play(HandTap tap)
         {
-            AudioClip? clip = SurfaceClip(tap.Surface);
+            AudioClip? clip = HandTapSounds.Resolve(tap);
             if (clip == null) return;
             AudioSource source = tap.IsLeftHand ? left : right;
             source.volume = tap.Volume;
             source.PlayOneShot(clip);
-        }
-
-        private static AudioClip? SurfaceClip(int surface)
-        {
-            List<GTPlayer.MaterialData>? surfaces = GTPlayer.Instance != null ? GTPlayer.Instance.materialData : null;
-            if (surfaces == null || surfaces.Count == 0) return null;
-            GTPlayer.MaterialData data = surface >= 0 && surface < surfaces.Count ? surfaces[surface] : surfaces[0];
-            return data.overrideAudio ? data.audio : surfaces[0].audio;
         }
 
         private int FirstAfter(float time)

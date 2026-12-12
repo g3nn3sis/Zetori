@@ -111,11 +111,11 @@ namespace Zetori.Replay
             foreach (HandTap tap in HandTaps) tap.Write(writer);
         }
 
-        internal void ReadHandTaps(BinaryReader reader)
+        internal void ReadHandTaps(BinaryReader reader, bool hasSounds)
         {
             int count = BinaryIO.ReadCount(reader);
             HandTaps.Capacity = count;
-            for (int i = 0; i < count; i++) HandTaps.Add(HandTap.Read(reader));
+            for (int i = 0; i < count; i++) HandTaps.Add(HandTap.Read(reader, hasSounds));
         }
 
         internal ReplayActor? Slice(int id, float from, float to)
@@ -141,7 +141,7 @@ namespace Zetori.Replay
                 slice.Frames.Add(frame);
             }
             foreach (HandTap tap in HandTaps)
-                if (tap.Time >= from && tap.Time <= to) slice.HandTaps.Add(new HandTap(tap.Time - from, tap.IsLeftHand, tap.Surface, tap.Volume));
+                if (tap.Time >= from && tap.Time <= to) slice.HandTaps.Add(tap.Shifted(from));
             slice.Voice = Voice.Slice(from, to);
             return slice;
         }

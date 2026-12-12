@@ -33,6 +33,7 @@ namespace Zetori.Replay.Recording
             internal VoiceTap? Tap;
             internal LocalVoiceTap? LocalTap;
             internal bool Tagged;
+            internal bool PlatformConfirmed;
             internal RecordedSignal Signals;
         }
 
@@ -60,11 +61,11 @@ namespace Zetori.Replay.Recording
             SampleRigs(now);
         }
 
-        internal void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume)
+        internal void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume, bool isDownTap, bool overridesSound, string overrideClip)
         {
             string? key = KeyOf(rig);
             if (key == null || !bindings.TryGetValue(key, out Binding binding) || binding.Rig != rig) return;
-            binding.Actor.HandTaps.Add(new HandTap(Elapsed, isLeftHand, surface, volume));
+            binding.Actor.HandTaps.Add(new HandTap(Elapsed, isLeftHand, surface, volume, isDownTap, overridesSound, overrideClip));
         }
 
         internal ReplayRecording Snapshot(float seconds)
@@ -111,7 +112,7 @@ namespace Zetori.Replay.Recording
         private void SampleRigs(float now)
         {
             seen.Clear();
-            foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
+            foreach (VRRig rig in VRRigCache.ActiveRigs)
             {
                 if (rig == null) continue;
                 string? key = KeyOf(rig);
@@ -154,7 +155,7 @@ namespace Zetori.Replay.Recording
                 JointScales = new float[joints.Length],
                 Actor = actor,
                 Cosmetics = new CosmeticCapture(rig, actor, joints),
-                Tap = voice != null ? voice.gameObject.AddComponent<VoiceTap>() : null,
+                Tap = voice != null ? VoiceTap.Attach(voice) : null,
                 Tagged = RigTagState.Of(rig) != ReplayTagState.None,
                 Signals = RecordedSignals.Of(CheatSignals.For(rig)),
             };
@@ -219,7 +220,7 @@ namespace Zetori.Replay.Recording
             };
             CaptureJoints(binding, skeleton, root, rootRotation, rootScale, frame);
             binding.Actor.Frames.Add(frame);
-            if (binding.Actor.Platform == 0) binding.Actor.Platform = NetworkedPlayerManager.GetPlatform(rig);
+            CapturePlatform(binding);
             DetectTag(binding, frame.Tag, now);
             DetectSignals(binding, now);
         }
@@ -247,6 +248,18 @@ namespace Zetori.Replay.Recording
                 frame.JointPositions[i] = new PackedPosition(parentTransform.InverseTransformPoint(positions[i]));
                 frame.JointScales[i] = Mathf.FloatToHalf(RigSkeleton.RelativeScale(scales[i], parentScale));
             }
+        }
+
+        private static void CapturePlatform(Binding binding)
+        {
+            if (binding.PlatformConfirmed) return;
+            if (NetworkedPlayerManager.TryGetKnownPlatform(binding.Rig, out int known))
+            {
+                binding.Actor.Platform = known;
+                binding.PlatformConfirmed = true;
+                return;
+            }
+            NetworkedPlayerManager.GetPlatform(binding.Rig);
         }
 
         private static CosmeticPose[] CaptureCosmetics(Binding binding)
@@ -346,11 +359,18 @@ namespace Zetori.Replay.Recording
             catch (Exception e) { Log.ExceptionOnce($"replay-cosmetic-sound-{binding.Actor.Id}", e, "Recording a player's cosmetic sounds failed"); }
         }
 
+        private static void SettlePlatform(Binding binding)
+        {
+            if (binding.PlatformConfirmed || binding.Actor.Platform != 0) return;
+            binding.Actor.Platform = NetworkedPlayerManager.GetPlatform(binding.Rig);
+        }
+
         private void Release(string key, float now, bool announce)
         {
             if (!bindings.TryGetValue(key, out Binding binding)) return;
             bindings.Remove(key);
             binding.Actor.Voice.Close();
+            SettlePlatform(binding);
             if (binding.Tap != null) UnityEngine.Object.Destroy(binding.Tap);
             binding.LocalTap?.Detach();
             binding.Cosmetics.Dispose();

@@ -3,7 +3,9 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using HarmonyLib;
+using UnityEngine;
 using Zetori.Base;
+using Zetori.Replay.Playback;
 
 namespace Zetori.Replay.Recording
 {
@@ -19,13 +21,15 @@ namespace Zetori.Replay.Recording
             return false;
         }
 
-        static void Postfix(VRRig __instance, object effectContext, int audioClipIndex, bool isLeftHand)
+        static void Postfix(VRRig __instance, object effectContext, int audioClipIndex, bool isDownTap, bool isLeftHand)
         {
             if (!ReplaySession.IsCapturing) return;
             try
             {
-                if (HandEffectReader.TryReadSound(effectContext, out float volume))
-                    ReplaySession.RecordHandTap(__instance, isLeftHand, audioClipIndex, volume);
+                if (!HandEffectReader.TryReadSound(effectContext, out AudioClip? clip, out float volume)) return;
+                AudioClip? surface = HandTapSounds.Surface(audioClipIndex);
+                bool overridesSound = surface == null || clip != surface;
+                ReplaySession.RecordHandTap(__instance, isLeftHand, audioClipIndex, volume, isDownTap, overridesSound, overridesSound ? clip!.name : string.Empty);
             }
             catch (Exception e) { Log.ExceptionOnce("replay-hand-tap", e, "Recording a hand tap failed"); }
         }

@@ -182,12 +182,25 @@ namespace Zetori.Player
             return value is IConvertible convertible ? convertible.ToSingle(CultureInfo.InvariantCulture) : 0f;
         }
 
+        internal static bool TryGetKnownPlatform(VRRig rig, out int platform)
+        {
+            platform = Platform.Unknown;
+            if (rig == null || rig.Creator == null) return false;
+            DropActorKeysOnRoomChange();
+            return knownPlatforms.TryGetValue(PlatformKey(rig), out platform);
+        }
+
+        private static string PlatformKey(VRRig rig)
+        {
+            string userId = rig.Creator.UserId ?? string.Empty;
+            return userId.Length > 0 ? userId : $"{ActorKeyPrefix}{rig.Creator.ActorNumber}";
+        }
+
         internal static int GetPlatform(VRRig rig)
         {
             if (rig == null || rig.Creator == null) return Platform.Unknown;
-            string userId = rig.Creator.UserId ?? string.Empty;
             DropActorKeysOnRoomChange();
-            string key = userId.Length > 0 ? userId : $"{ActorKeyPrefix}{rig.Creator.ActorNumber}";
+            string key = PlatformKey(rig);
             if (knownPlatforms.TryGetValue(key, out int known)) return known;
             float now = Time.unscaledTime;
             if (platformGuesses.TryGetValue(key, out (int Value, float RetryAt) guess) && now < guess.RetryAt) return guess.Value;

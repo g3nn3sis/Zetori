@@ -35,9 +35,17 @@ namespace Zetori.DiscordRichPresence
             if (assembly == null) return null;
             Type type = assembly.GetType(ClientType, true);
             var client = (IDisposable)Activator.CreateInstance(type, applicationId, ready, error, (Action<string>)Log.Debug, (Action<string, string>)Log.WarningOnce);
-            var wrapper = new DiscordRPCWrapper(client);
-            wrapper.Bind<Action>("Initialize")();
-            return wrapper;
+            try
+            {
+                var wrapper = new DiscordRPCWrapper(client);
+                wrapper.Bind<Action>("Initialize")();
+                return wrapper;
+            }
+            catch
+            {
+                client.Dispose();
+                throw;
+            }
         }
 
         internal void SetPresence(string details, string state, string largeImageKey, string largeImageText, string? partyId, int partySize, int partyMax, string[] buttonLabels, string[] buttonUrls) =>

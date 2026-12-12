@@ -15,10 +15,13 @@ namespace Zetori.Replay.Recording
 
         internal static bool Available => SoundField != null && VolumeField != null;
 
-        internal static bool TryReadSound(object context, out float volume)
+        internal static bool TryReadSound(object context, out AudioClip? clip, out float volume)
         {
+            clip = null;
             volume = 0f;
-            if (SoundField == null || VolumeField == null || SoundField(context) == null) return false;
+            if (SoundField == null || VolumeField == null) return false;
+            clip = SoundField(context);
+            if (clip == null) return false;
             volume = VolumeField(context);
             return true;
         }

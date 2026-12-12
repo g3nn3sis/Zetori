@@ -73,8 +73,8 @@ namespace Zetori.Replay
             Log.Info("Replay recording started.");
         }
 
-        internal static void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume) =>
-            (recorder ?? buffer)?.RecordHandTap(rig, isLeftHand, surface, volume);
+        internal static void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume, bool isDownTap, bool overridesSound, string overrideClip) =>
+            (recorder ?? buffer)?.RecordHandTap(rig, isLeftHand, surface, volume, isDownTap, overridesSound, overrideClip);
 
         internal static void StopRecording()
         {

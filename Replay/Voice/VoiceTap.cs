@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Player.Voice;
 
 namespace Zetori.Replay.Voice
 {
@@ -13,16 +14,26 @@ namespace Zetori.Replay.Voice
         private readonly object gate = new object();
         private float[] pending = Array.Empty<float>();
         private int count;
+        private VoiceGain? precedingGain;
+
+        internal static VoiceTap Attach(AudioSource voice)
+        {
+            VoiceGain? gain = voice.GetComponent<VoiceGain>();
+            var tap = voice.gameObject.AddComponent<VoiceTap>();
+            tap.precedingGain = gain != null ? gain : null;
+            return tap;
+        }
 
         internal void Awake() => pending = new float[Mathf.CeilToInt(AudioSettings.outputSampleRate * BufferSeconds)];
 
         internal void OnAudioFilterRead(float[] data, int channels)
         {
             if (channels <= 0) return;
+            float undo = precedingGain is VoiceGain gain && gain.Gain > 0f ? 1f / gain.Gain : 1f;
             lock (gate)
             {
                 for (int i = 0; i + channels <= data.Length && count < pending.Length; i += channels)
-                    pending[count++] = Downmix(data, i, channels);
+                    pending[count++] = Downmix(data, i, channels) * undo;
             }
         }
 
