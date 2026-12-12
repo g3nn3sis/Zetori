@@ -21,6 +21,7 @@ namespace Zetori.Hud.Overlays.Broadcast
         private const float IconSize = 22f;
         private const float FpsWidth = 64f;
         private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
+        private const FontStyles Resting = FontStyles.Italic;
 
         private sealed class Row
         {
@@ -57,8 +58,8 @@ namespace Zetori.Hud.Overlays.Broadcast
             Row target = RowAt(index);
             SetText(target.Number, row.Number);
             SetText(target.Name, row.Name);
-            Color nameColor = row.Selected ? HudColors.Accent : Color.white;
-            if (target.Name.color != nameColor) target.Name.color = nameColor;
+            FontStyles style = row.Selected ? Emphasis : Resting;
+            if (target.Name.fontStyle != style) target.Name.fontStyle = style;
             target.Slash.Texture = row.Skin.Texture;
             if (target.Slash.color != row.Skin.Tint) target.Slash.color = row.Skin.Tint;
 
@@ -124,7 +125,7 @@ namespace Zetori.Hud.Overlays.Broadcast
 
         private static TMP_Text Name(RectTransform row, TextAlignmentOptions alignment)
         {
-            TMP_Text name = HudBuild.Text(row, "Name", 24f, Color.white, alignment, Emphasis);
+            TMP_Text name = HudBuild.Text(row, "Name", 24f, Color.white, alignment, Resting);
             HudBuild.Size(name.gameObject, -1f, -1f, -1f, -1f, 1f);
             return name;
         }
