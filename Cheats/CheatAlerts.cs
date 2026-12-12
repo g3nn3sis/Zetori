@@ -9,6 +9,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Cheats.Signals;
 using Zetori.TagManager;
+using Zetori.UI;
 
 namespace Zetori.Cheats
 {
@@ -69,9 +70,9 @@ namespace Zetori.Cheats
         private static string ComposeCatchUp(List<string> players)
         {
             builder.Clear();
-            builder.Append("<b>Already flagged:</b>  <color=#").Append(SignalColor).Append("><noparse>");
-            builder.Append(string.Join(", ", players));
-            return builder.Append("</noparse></color>").ToString();
+            builder.Append("<b>Already flagged:</b>  <color=#").Append(SignalColor).Append('>');
+            builder.Append(string.Join(", ", players.Select(DisplayFormat.NoParse)));
+            return builder.Append("</color>").ToString();
         }
 
         internal static void ShowTest()
@@ -103,7 +104,7 @@ namespace Zetori.Cheats
         private static string Compose(string player, SignalKind raised)
         {
             builder.Clear();
-            builder.Append("<b><noparse>").Append(player).Append("</noparse></b>  flagged: <color=#").Append(SignalColor).Append('>');
+            builder.Append("<b>").Append(DisplayFormat.NoParse(player)).Append("</b>  flagged: <color=#").Append(SignalColor).Append('>');
             bool first = true;
             foreach ((SignalKind kind, string name) in SignalNames.All)
             {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Globalization;
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
@@ -96,6 +97,7 @@ namespace Zetori.UI.InGame.Pages
         private int page = Home;
         private int? requestedPage;
         private string status = string.Empty;
+        private readonly InGamePlayersPage playersPage;
         private string hint = string.Empty;
         private float nextReadout;
         private float smoothedFrameTime;
@@ -107,9 +109,9 @@ namespace Zetori.UI.InGame.Pages
             keyboard = new InGameKeyboard(surface);
             playerPage = new InGamePlayerPage(surface);
             recordedPlayerPage = new InGameRecordedPlayerPage(surface);
-            var players = new InGamePlayersPage(surface, OpenPlayer, OpenRecordedPlayer);
+            playersPage = new InGamePlayersPage(surface, OpenPlayer, OpenRecordedPlayer);
             var groups = new List<HomeGroup>();
-            sections = BuildSections(new PanelContent(owner), _ => players.Draw(), recenter, close, groups);
+            sections = BuildSections(new PanelContent(owner), _ => playersPage.Draw(), recenter, close, groups);
             playersSection = Array.FindIndex(sections, section => section.Title == PlayersTitle);
             openSection = new Action[sections.Length];
             for (int i = 0; i < sections.Length; i++)
@@ -140,6 +142,7 @@ namespace Zetori.UI.InGame.Pages
             requestedPage = null;
             if (next == page) return false;
             page = next;
+            ResetReports();
             return true;
         }
 
@@ -169,8 +172,15 @@ namespace Zetori.UI.InGame.Pages
 
         internal void Conceal()
         {
+            ResetReports();
             playerPage.Conceal();
             recordedPlayerPage.Conceal();
+        }
+
+        private void ResetReports()
+        {
+            playerPage.ResetReport();
+            playersPage.ResetReport();
         }
 
         private void OpenPlayer(VRRig rig)
@@ -328,7 +338,7 @@ namespace Zetori.UI.InGame.Pages
             if (now < nextReadout) return;
             nextReadout = now + ReadoutInterval;
             int frameRate = smoothedFrameTime > 0f ? Mathf.RoundToInt(1f / smoothedFrameTime) : 0;
-            status = $"{RoomStatus()}   {frameRate} FPS   {DateTime.Now:HH:mm}";
+            status = $"{RoomStatus()}   {frameRate} FPS   {DateTime.Now.ToString("HH\\:mm", CultureInfo.InvariantCulture)}";
             RefreshFeaturedDetails();
         }
 

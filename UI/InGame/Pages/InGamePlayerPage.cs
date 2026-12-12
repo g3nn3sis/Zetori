@@ -66,7 +66,7 @@ namespace Zetori.UI.InGame.Pages
             film = Film;
         }
 
-        internal string Title => Present ? TagManagerControl.NameOf(rig!.Creator) : DefaultTitle;
+        internal string Title => Present ? DisplayFormat.NoParse(TagManagerControl.NameOf(rig!.Creator)) : DefaultTitle;
 
         internal Color TitleColor => Present ? NameColor(rig!) : Color.white;
 
@@ -97,6 +97,7 @@ namespace Zetori.UI.InGame.Pages
                 nextLineLookup = now + LineLookupInterval;
                 line = PlayerMute.FindLine(current.Creator);
             }
+            if (line != null && line.linePlayer != current.Creator) line = null;
             if (now >= nextDetails)
             {
                 nextDetails = now + DetailsInterval;
@@ -133,6 +134,8 @@ namespace Zetori.UI.InGame.Pages
 
         internal void Conceal() => mirror.Conceal();
 
+        internal void ResetReport() => report.Reset();
+
         private void DrawViewRow()
         {
             surface.Image(view!, ViewHeight);
@@ -166,7 +169,7 @@ namespace Zetori.UI.InGame.Pages
             Color color = target.playerColor;
             string nameHex = ColorUtility.ToHtmlStringRGB(NameColor(target));
             builder.Clear();
-            AddDetail("Name", $"<noparse>{TagManagerControl.NameOf(player)}</noparse>", nameHex);
+            AddDetail("Name", DisplayFormat.NoParse(TagManagerControl.NameOf(player)), nameHex);
             AddDetail("Platform", InGameDetails.PlatformText(NetworkedPlayerManager.GetPlatform(target)));
             AddDetail("FPS", FrameRateText(target));
             AddDetail("Ping", PingText());

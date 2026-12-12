@@ -41,7 +41,7 @@ namespace Zetori.UI.InGame.Pages
             spectate = Spectate;
         }
 
-        internal string Title => puppet != null ? puppet.Actor.Name : DefaultTitle;
+        internal string Title => puppet != null ? DisplayFormat.NoParse(puppet.Actor.Name) : DefaultTitle;
 
         internal Color TitleColor => puppet != null ? InGameDetails.Legible(puppet.Actor.Color) : Color.white;
 
@@ -106,7 +106,7 @@ namespace Zetori.UI.InGame.Pages
             ActorFrame frame = target.Current;
             string nameHex = ColorUtility.ToHtmlStringRGB(InGameDetails.Legible(actor.Color));
             builder.Clear();
-            AddDetail("Name", $"<noparse>{actor.Name}</noparse>", nameHex);
+            AddDetail("Name", DisplayFormat.NoParse(actor.Name), nameHex);
             AddDetail("Platform", InGameDetails.PlatformText(actor.Platform));
             AddDetail("FPS", frame.Fps > 0 ? frame.Fps.ToString(CultureInfo.InvariantCulture) : InGameDetails.Unknown);
             AddDetail("Color", InGameDetails.ColorCode(actor.Color), nameHex);

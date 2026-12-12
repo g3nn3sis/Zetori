@@ -56,7 +56,7 @@ namespace Zetori.UI.InGame.Pages
             Line(builder, "Tag reach", TagText(record), record.FarTagging);
             Line(builder, "Network", NetworkText(record.Messages), record.Spamming);
             Line(builder, "Master client", record.TookMaster ? "Made themselves master" : "No", record.TookMaster);
-            Line(builder, "Properties", CountText(record.Tampering, "changed without being master", "change", "changes"), record.Tampered);
+            Line(builder, "Properties", CountText(record.Tampering, "while not master", "property change", "property changes"), record.Tampered);
             Line(builder, "Timing", TimingText(record.Timing), record.LagTricks);
             return builder.ToString();
         }
@@ -68,11 +68,11 @@ namespace Zetori.UI.InGame.Pages
         }
 
         private static void Line(StringBuilder builder, string label, string value, bool raised) =>
-            InGameDetails.Append(builder, label, $"<noparse>{value}</noparse>", raised ? RaisedColor : ClearColor);
+            InGameDetails.Append(builder, label, DisplayFormat.NoParse(value), raised ? RaisedColor : ClearColor);
 
         private static string ModText(string[] keys)
         {
-            string shown = string.Join(", ", keys.Take(ShownModKeys));
+            string shown = Shorten(string.Join(", ", keys.Take(ShownModKeys)));
             return keys.Length > ShownModKeys ? $"{shown} +{keys.Length - ShownModKeys} more" : shown;
         }
 
@@ -80,14 +80,16 @@ namespace Zetori.UI.InGame.Pages
         {
             IReadOnlyList<string> reasons = record.ReportReasons;
             if (reasons.Count == 0) return "None";
-            string first = reasons[0].Length > ReasonLength ? reasons[0].Substring(0, ReasonLength - Ellipsis.Length) + Ellipsis : reasons[0];
+            string first = Shorten(reasons[0]);
             return reasons.Count > 1 ? $"{first} +{reasons.Count - 1} more" : first;
         }
+
+        private static string Shorten(string text) => text.Length > ReasonLength ? text.Substring(0, ReasonLength - Ellipsis.Length) + Ellipsis : text;
 
         private static string OverrideText(SystemProperties overrides)
         {
             string[] names = OverrideNames.Where(entry => (overrides & entry.Flag) != 0).Select(entry => entry.Name).ToArray();
-            string shown = string.Join(", ", names.Take(ShownOverrides));
+            string shown = Shorten(string.Join(", ", names.Take(ShownOverrides)));
             return names.Length > ShownOverrides ? $"{shown} +{names.Length - ShownOverrides} more" : shown;
         }
 
@@ -117,7 +119,8 @@ namespace Zetori.UI.InGame.Pages
         private static string TimingText(SyncTiming timing)
         {
             if (timing.Gaps == 0 && timing.Backwards == 0 && timing.SkewedSeconds == 0) return "Normal";
-            return $"{timing.Gaps} stall jumps, {timing.Backwards} backwards, {timing.SkewedSeconds} s out of step";
+            string gaps = timing.Gaps == 1 ? "1 stall jump" : $"{timing.Gaps} stall jumps";
+            return $"{gaps}, {timing.Backwards} backwards, {timing.SkewedSeconds} s out of step";
         }
     }
 }

@@ -43,6 +43,7 @@ namespace Zetori.UI.InGame.Pages
         {
             if (!PlayerReport.CanReport(line))
             {
+                openFor = null;
                 surface.Dropdown(ReportLabel, false, options, interactable: false);
                 return;
             }
@@ -57,6 +58,8 @@ namespace Zetori.UI.InGame.Pages
             }
             finally { drawingLine = null; }
         }
+
+        internal void Reset() => openFor = null;
 
         private void DrawOptions()
         {

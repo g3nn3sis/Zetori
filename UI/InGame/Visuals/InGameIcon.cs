@@ -50,7 +50,7 @@ namespace Zetori.UI.InGame.Visuals
 
         internal void Show(Mesh mesh, Vector2 center, float size, float depth, Color color)
         {
-            if (!clip.CoversBox(center.y, size)) return;
+            if (!clip.Contains(center.y)) return;
             used = true;
             if (!iconObject.activeSelf) iconObject.SetActive(true);
             if (filter.sharedMesh != mesh) filter.sharedMesh = mesh;

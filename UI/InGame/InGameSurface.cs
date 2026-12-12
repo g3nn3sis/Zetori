@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Globalization;
 using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.UI.Icons;
@@ -208,7 +209,7 @@ namespace Zetori.UI.InGame
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             int start = Count;
-            Label($"{label}: {value.ToString(format)}{unit}");
+            Label($"{label}: {value.ToString(format, CultureInfo.InvariantCulture)}{unit}");
             float increment = Mathf.Max(step, (max - min) * SliderStep);
             BeginRow();
             try

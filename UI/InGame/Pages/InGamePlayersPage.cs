@@ -18,6 +18,8 @@ namespace Zetori.UI.InGame.Pages
         private const float RefreshInterval = 0.5f;
         private const string SpectateLabel = "Spectate";
         private const string SpectatingLabel = "Spectating";
+        private const float NameWeight = 1f;
+        private const float DetailWeight = 1.5f;
 
         private sealed class Row
         {
@@ -70,6 +72,8 @@ namespace Zetori.UI.InGame.Pages
 
         internal static int RecordedCount(ReplayPlayer replay) => replay.Puppets.Count(puppet => puppet.Visible);
 
+        internal void ResetReport() => report.Reset();
+
         internal void Draw()
         {
             if (ReplaySession.Player is ReplayPlayer replay)
@@ -92,16 +96,20 @@ namespace Zetori.UI.InGame.Pages
         {
             VRRig rig = row.Rig;
             if (rig == null) return;
-            surface.Button(Describe(rig), row.Open);
-            MuteToggle.Draw(surface, row.Line);
-            report.Draw(row.Line);
+            GorillaPlayerScoreboardLine? line = row.Line;
+            if (line != null && line.linePlayer != rig.Creator) line = PlayerMute.FindLine(rig.Creator);
+            surface.Weighted(NameWeight);
+            surface.Button(DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator)), row.Open);
+            surface.Weighted(DetailWeight);
+            surface.Label(Describe(rig));
+            MuteToggle.Draw(surface, line);
+            report.Draw(line);
         }
 
         private static string Describe(VRRig rig)
         {
-            string name = TagManagerControl.NameOf(rig.Creator);
             string tagged = TagManagerControl.IsTagged(rig) ? "  [tagged]" : string.Empty;
-            return $"{name}  {Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig))} FPS  {Platform.Name(NetworkedPlayerManager.GetPlatform(rig))}{tagged}{InGameSignalReport.RowSuffix(CheatSignals.For(rig))}";
+            return $"{Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig))} FPS  {InGameDetails.PlatformText(NetworkedPlayerManager.GetPlatform(rig))}{tagged}{InGameSignalReport.RowSuffix(CheatSignals.For(rig))}";
         }
 
         private void Refresh()
@@ -139,7 +147,10 @@ namespace Zetori.UI.InGame.Pages
         private void DrawRecordedRow(ReplayPlayer replay, RecordedRow row)
         {
             bool spectating = replay.IsSpectating(row.Puppet);
-            surface.Button(DescribeRecorded(row.Puppet), row.Open);
+            surface.Weighted(NameWeight);
+            surface.Button(DisplayFormat.NoParse(row.Puppet.Actor.Name), row.Open);
+            surface.Weighted(DetailWeight);
+            surface.Label(DescribeRecorded(row.Puppet));
             surface.Button(spectating ? SpectatingLabel : SpectateLabel, row.Spectate, !spectating);
         }
 
@@ -148,7 +159,7 @@ namespace Zetori.UI.InGame.Pages
             ReplayActor actor = puppet.Actor;
             string tagged = puppet.Current.Tag != ReplayTagState.None ? "  [tagged]" : string.Empty;
             string recorder = actor.IsLocal ? "  [recorder]" : string.Empty;
-            return $"{actor.Name}  {puppet.Current.Fps} FPS  {Platform.Name(actor.Platform)}{tagged}{recorder}";
+            return $"{puppet.Current.Fps} FPS  {InGameDetails.PlatformText(actor.Platform)}{tagged}{recorder}";
         }
 
         private void ForgetRecorded()
