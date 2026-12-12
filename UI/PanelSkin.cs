@@ -20,9 +20,22 @@ namespace Zetori.UI
         private const int DiscDiameter = 18;
         private const byte BackgroundShade = 10;
         private const float DiagonalRowHeight = 2f;
+        private const float HeaderBandAlpha = 0.1f;
+        private const float HeaderBandLiftAlpha = 0.06f;
+        private const float GlassLineAlpha = 0.07f;
+        private const float GlassLineHeight = 1f;
+        private const float BorderRestAlpha = 0.75f;
+        private const float RaisedShadowGrowth = 0.35f;
+        private const float ScrollFadeHeight = 10f;
+        private const int ScrollFadePixels = 16;
+        private const int ShimmerPixels = 32;
+        private const float ShimmerWidth = 24f;
+        private const float ShimmerAlpha = 0.18f;
 
         private static readonly Color32 ButtonColor = new Color32(20, 5, 8, 190);
         private static readonly Color32 FieldColor = new Color32(20, 20, 20, 230);
+
+        private static readonly Rect FlippedCoordinates = new Rect(0f, 1f, 1f, -1f);
 
         private readonly float[] sliceX = new float[4];
         private readonly float[] sliceY = new float[4];
@@ -31,7 +44,7 @@ namespace Zetori.UI
         private float scale;
         private float opacity;
         private Color32 accent;
-        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc;
+        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, frameHighlight, scrollFade, shimmer;
         private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels, controlBorderPixels;
 
         internal float Scale => scale;
@@ -68,6 +81,10 @@ namespace Zetori.UI
             int pillSize = pillCorner * 2 + 2;
             pill = Textures.CreateTexture(pillSize, pillSize, Color.white, Color.white, 0, pillCorner);
             disc = Textures.CreateDisc(Px(DiscDiameter));
+            frameHighlight = Textures.CreateTexture(frameSize, frameSize, Color.white, Color.white, 0, frameCorner);
+            float shade = BackgroundShade / 255f;
+            scrollFade = Textures.CreateGradient(t => new Color(shade, shade, shade, opacity * (1f - t)), ScrollFadePixels, true);
+            shimmer = Textures.CreateGradient(t => new Color(1f, 1f, 1f, Mathf.Sin(t * Mathf.PI)), ShimmerPixels, false);
         }
 
         private void RebuildAccentTextures()
@@ -86,10 +103,18 @@ namespace Zetori.UI
 
         private int Px(float units) => Mathf.Max(1, Mathf.RoundToInt(units * scale));
 
-        internal void DrawShadow(Rect area, float strength)
+        internal void DrawShadow(Rect area, float strength) => DrawShadow(area, strength, ShadowOffset);
+
+        internal void DrawRaisedShadow(Rect area, float lift)
+        {
+            float strength = 1f + lift * RaisedShadowGrowth;
+            DrawShadow(area, strength, ShadowOffset * strength);
+        }
+
+        private void DrawShadow(Rect area, float strength, float offset)
         {
             if (Event.current.type != EventType.Repaint) return;
-            var spread = new Rect(area.x - ShadowBlur, area.y - ShadowBlur + ShadowOffset, area.width + ShadowBlur * 2f, area.height + ShadowBlur * 2f);
+            var spread = new Rect(area.x - ShadowBlur, area.y - ShadowBlur + offset, area.width + ShadowBlur * 2f, area.height + ShadowBlur * 2f);
             Color previous = Tint(new Color(1f, 1f, 1f, ShadowAlpha * strength));
             DrawNineSlice(shadow!, spread, shadowCorner);
             GUI.color = previous;
@@ -99,14 +124,81 @@ namespace Zetori.UI
         {
             if (Event.current.type != EventType.Repaint) return;
             DrawNineSlice(fill!, area, frameCorner);
+            DrawBorder(area, 1f);
+        }
+
+        internal void DrawPanelFrame(Rect area, float headerHeight, float lift)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            DrawNineSlice(fill!, area, frameCorner);
+            DrawHeaderBand(area, headerHeight, HeaderBandAlpha + HeaderBandLiftAlpha * Mathf.Clamp01(lift));
+            DrawSolid(new Rect(area.x + CornerRadius, area.y + borderPixels / scale, area.width - CornerRadius * 2f, GlassLineHeight), new Color(1f, 1f, 1f, GlassLineAlpha));
+            DrawBorder(area, Mathf.Lerp(BorderRestAlpha, 1f, Mathf.Clamp01(lift)));
+        }
+
+        private void DrawBorder(Rect area, float alpha)
+        {
             if (PanelGradient.Active)
             {
                 DrawGradientBorder(area);
                 return;
             }
-            Color previous = Tint(accent);
+            Color color = accent;
+            Color previous = Tint(WithAlpha(color, color.a * alpha));
             DrawNineSlice(ring!, area, frameCorner);
             GUI.color = previous;
+        }
+
+        internal void DrawHeaderBand(Rect frame, float height, float alpha)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color tint = PanelGradient.Active ? PanelGradient.SampleAt(0.5f, 0f) : accent;
+            GUI.BeginGroup(new Rect(frame.x, frame.y, frame.width, height));
+            Color previous = Tint(WithAlpha(tint, tint.a * alpha));
+            DrawNineSlice(frameHighlight!, new Rect(0f, 0f, frame.width, frame.height), frameCorner);
+            GUI.color = previous;
+            GUI.EndGroup();
+        }
+
+        internal void DrawControlSheen(Rect area, float alpha)
+        {
+            if (Event.current.type != EventType.Repaint || alpha <= 0f) return;
+            GUI.BeginGroup(new Rect(area.x, area.y, area.width, area.height * 0.5f));
+            Color previous = Tint(new Color(1f, 1f, 1f, alpha));
+            DrawNineSlice(highlight!, new Rect(0f, 0f, area.width, area.height), controlCorner);
+            GUI.color = previous;
+            GUI.EndGroup();
+        }
+
+        internal void DrawFocusRing(Rect area)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (PanelGradient.Active)
+            {
+                DrawGradientShape(controlRing!, area, area, controlCorner, controlBorderPixels / scale, 1f);
+                return;
+            }
+            Color previous = Tint(accent);
+            DrawNineSlice(controlRing!, area, controlCorner);
+            GUI.color = previous;
+        }
+
+        internal void DrawScrollFade(Rect viewport, bool atTop)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var strip = new Rect(viewport.x, atTop ? viewport.y : viewport.yMax - ScrollFadeHeight, viewport.width, ScrollFadeHeight);
+            if (atTop) GUI.DrawTexture(strip, scrollFade);
+            else GUI.DrawTextureWithTexCoords(strip, scrollFade, FlippedCoordinates);
+        }
+
+        internal void DrawShimmer(Rect fillArea, float phase)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            GUI.BeginGroup(fillArea);
+            Color previous = Tint(new Color(1f, 1f, 1f, ShimmerAlpha));
+            GUI.DrawTexture(new Rect(Mathf.Lerp(-ShimmerWidth, fillArea.width, phase), 0f, ShimmerWidth, fillArea.height), shimmer);
+            GUI.color = previous;
+            GUI.EndGroup();
         }
 
         internal void DrawControl(Rect area, bool isField, float highlightAlpha) => DrawControl(area, isField, highlightAlpha, area);
@@ -298,9 +390,9 @@ namespace Zetori.UI
 
         private void DestroyTextures()
         {
-            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc })
+            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, frameHighlight, scrollFade, shimmer })
                 if (texture != null) UnityEngine.Object.Destroy(texture);
-            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = null;
+            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = frameHighlight = scrollFade = shimmer = null;
         }
 
         public void Dispose() => DestroyTextures();

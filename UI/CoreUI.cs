@@ -66,7 +66,6 @@ namespace Zetori.UI
             if (CasterConfig.KeyPressed(CasterConfig.MenuKey))
             {
                 if (HudEditor.Editing) HudEditor.End();
-                else if (panels.MenuOpen) panels.CloseMenu();
                 else Visible = !Visible;
             }
             if (CasterConfig.KeyPressed(CasterConfig.EditHudKey)) HudEditor.Toggle();
