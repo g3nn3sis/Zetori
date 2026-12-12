@@ -38,8 +38,6 @@ namespace Zetori.AutoRef.Rules
 
         public static string TagDistance(string reason, float distance) => $"{reason} from {distance.ToString("0.0", CultureInfo.InvariantCulture)} units";
 
-        public static string TagBlocked(string reason, string tagger, string tagged) => $"{reason} by {tagger} on {tagged} does not count";
-
         public static string PlayerBlocked(string reason, string name) => $"{reason}, {name} is blocked";
 
         public static string TooManyWarnings(string team) => $"{team} team has too many warnings";

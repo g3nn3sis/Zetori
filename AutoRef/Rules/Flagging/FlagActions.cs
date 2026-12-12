@@ -14,6 +14,6 @@ namespace Zetori.AutoRef.Rules.Flagging
         public static bool Benches(this FlagAction action) => action == FlagAction.SitOutHalf || action == FlagAction.SitOut;
 
         public static bool Calls(this FlagAction action) =>
-            action == FlagAction.Note || action == FlagAction.Warn || action == FlagAction.TimePenalty || action == FlagAction.ReplayHalf;
+            action == FlagAction.Note || action == FlagAction.Warn || action == FlagAction.TimePenalty || action == FlagAction.ReplayHalf || action == FlagAction.Forfeit;
     }
 }

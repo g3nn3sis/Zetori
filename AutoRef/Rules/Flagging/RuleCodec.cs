@@ -14,12 +14,13 @@ namespace Zetori.AutoRef.Rules.Flagging
         private const char ItemSeparator = ';';
         private const char FieldSeparator = ',';
         private const char StepSeparator = '>';
+        private const char ActionSeparator = '+';
         private const int ConditionFields = 3;
         private const int RuleFields = ConditionFields + 2;
         private const string LegacyBlockAction = "Block";
 
         public static string Encode(IEnumerable<FlagRule> rules) =>
-            Join(rules.Select(rule => Fields(new[] { rule.Name, string.Join(StepSeparator.ToString(), rule.Steps) }.Concat(ConditionFieldsOf(rule.Condition)))));
+            Join(rules.Select(rule => Fields(new[] { rule.Name, string.Join(StepSeparator.ToString(), rule.Steps.Select(EncodeStep)) }.Concat(ConditionFieldsOf(rule.Condition)))));
 
         public static string Encode(IEnumerable<PlayerCondition> conditions) =>
             Join(conditions.Select(condition => Fields(ConditionFieldsOf(condition))));
@@ -48,6 +49,9 @@ namespace Zetori.AutoRef.Rules.Flagging
             return conditions;
         }
 
+        private static string EncodeStep(FlagStep step) =>
+            step.IsOff ? nameof(FlagAction.Off) : string.Join(ActionSeparator.ToString(), step.Actions);
+
         private static IEnumerable<string> ConditionFieldsOf(PlayerCondition condition) =>
             new[] { condition.Property.ToString(), condition.Comparison.ToString(), condition.Value };
 
@@ -61,17 +65,32 @@ namespace Zetori.AutoRef.Rules.Flagging
             return true;
         }
 
-        private static bool TrySteps(string text, out IReadOnlyList<FlagAction> steps)
+        private static bool TrySteps(string text, out IReadOnlyList<FlagStep> steps)
         {
-            var parsed = new List<FlagAction>();
+            var parsed = new List<FlagStep>();
             steps = parsed;
             foreach (var step in text.Split(StepSeparator))
             {
-                if (!TryAction(step, out FlagAction action))
+                if (!TryStep(step, out var decoded))
                     return false;
-                parsed.Add(action);
+                parsed.Add(decoded!);
             }
 
+            return true;
+        }
+
+        private static bool TryStep(string text, out FlagStep? step)
+        {
+            step = null;
+            var actions = new List<FlagAction>();
+            foreach (var part in text.Split(ActionSeparator))
+            {
+                if (!TryAction(part, out FlagAction action))
+                    return false;
+                actions.Add(action);
+            }
+
+            step = new FlagStep(actions);
             return true;
         }
 
@@ -87,7 +106,7 @@ namespace Zetori.AutoRef.Rules.Flagging
         }
 
         private static bool TryEnum<T>(string text, out T value) where T : struct =>
-            Enum.TryParse(text, true, out value) && Enum.IsDefined(typeof(T), value);
+            Enum.TryParse(text, true, out value) && Enum.IsDefined(typeof(T), value) && !int.TryParse(text, out _);
 
         private static IEnumerable<string[]> Items(string text) =>
             text.Split(ItemSeparator).Where(item => item.Length > 0).Select(item => item.Split(FieldSeparator).Select(Uri.UnescapeDataString).ToArray());

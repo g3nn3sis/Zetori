@@ -24,7 +24,7 @@ namespace Zetori.Tests.AutoRef.Rules
         [Fact]
         public void FarTagDefaultsToFiveUnitsAndOff()
         {
-            Assert.Equal(FlagAction.Off, FlagRule.FarTag.Action);
+            Assert.True(FlagRule.FarTag.Step.IsOff);
             Assert.True(FlagRule.FarTag.Condition.Matches(Player("x"), 5.1f));
             Assert.False(FlagRule.FarTag.Condition.Matches(Player("x"), 5f));
             Assert.False(FlagRule.FarTag.Condition.Matches(Player("x")));
@@ -81,7 +81,7 @@ namespace Zetori.Tests.AutoRef.Rules
 
             Assert.Equal(2, decoded.Count);
             Assert.Equal("Odd; name, with % signs", decoded[1].Name);
-            Assert.Equal(FlagAction.BlockTag, decoded[1].Action);
+            Assert.Equal(FlagStep.Of(FlagAction.BlockTag), decoded[1].Step);
             Assert.Equal("a,b;c", decoded[1].Condition.Value);
             Assert.Equal(PlayerProperty.TagDistance, decoded[0].Condition.Property);
         }
@@ -105,16 +105,29 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
-        public void BlockedTagDoesNotCountAndIsAnnouncedOnce()
+        public void BlockedTagDoesNotCountAndIsNotAnnounced()
         {
             var match = Live(new MatchSettings { FlagRules = new[] { FarTagBlock } });
+            var said = output.Said.Count;
 
             Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
             Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 21f, 6f)));
 
-            Assert.Single(output.Said, RefLines.TagBlocked(RefLines.TagDistance(FlagRule.FarTagName, 6f), "b1", "a1"));
+            Assert.Equal(said, output.Said.Count);
             Assert.Contains(RefereeMarks.Encode(RefereeMark.TagBlocked, 1), output.Marks);
             Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 22f, 1f)));
+        }
+
+        [Fact]
+        public void BlockedTagStaysBlockedWhileTheSameContactKeepsReporting()
+        {
+            var match = Live(new MatchSettings { FlagRules = new[] { FarTagBlock } });
+
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20.5f, 1f)));
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 21.2f, 1f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b2", 21.2f, 1f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 22.5f, 1f)));
         }
 
         [Fact]
@@ -218,11 +231,109 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
+        public void CombinedStepsSurviveTheConfigCodec()
+        {
+            var steps = new[] { new FlagStep(new[] { FlagAction.Warn, FlagAction.BlockTag }), new FlagStep(new[] { FlagAction.TimePenalty, FlagAction.SitOutHalf }) };
+            var rule = new FlagRule(FlagRule.FarTagName, steps, PlayerCondition.For(PlayerProperty.TagDistance));
+
+            var decoded = Assert.Single(RuleCodec.DecodeRules(RuleCodec.Encode(new[] { rule })));
+
+            Assert.Equal(steps, decoded.Steps);
+        }
+
+        [Fact]
+        public void SavedSingleActionStepsStillDecode()
+        {
+            var decoded = Assert.Single(RuleCodec.DecodeRules("Far%20tag,Note>Block>SitOut,TagDistance,Above,5"));
+
+            Assert.Equal(new[] { FlagStep.Of(FlagAction.Note), FlagStep.Of(FlagAction.BlockTag), FlagStep.Of(FlagAction.SitOut) }, decoded.Steps);
+        }
+
+        [Fact]
+        public void OffStepSurvivesTheConfigCodec()
+        {
+            var rule = FlagRule.FarTag.WithAction(FlagAction.Warn).WithStepAdded().WithStep(1, FlagStep.Off);
+
+            var decoded = Assert.Single(RuleCodec.DecodeRules(RuleCodec.Encode(new[] { rule })));
+
+            Assert.Equal(2, decoded.Steps.Count);
+            Assert.True(decoded.Steps[1].IsOff);
+        }
+
+        [Fact]
+        public void StepDropsOffAndDuplicatesAndCapsItsActions()
+        {
+            var step = new FlagStep(new[] { FlagAction.Off, FlagAction.Warn, FlagAction.Warn, FlagAction.Note, FlagAction.BlockTag, FlagAction.SitOut });
+
+            Assert.Equal(new[] { FlagAction.Warn, FlagAction.Note, FlagAction.BlockTag }, step.Actions);
+            Assert.Equal(FlagAction.BlockTag, step.Strongest);
+            Assert.True(new FlagStep(new[] { FlagAction.Off }).IsOff);
+            Assert.Equal("Warn + Note + BlockTag", step.ToString());
+        }
+
+        [Fact]
+        public void StepAddsAndRemovesActions()
+        {
+            var step = FlagStep.Of(FlagAction.Note);
+
+            var added = step.WithActionAdded();
+            var full = added.WithActionAdded().WithActionAdded();
+
+            Assert.Equal(new[] { FlagAction.Note, FlagAction.Warn }, added.Actions);
+            Assert.Equal(FlagStep.MaxActions, full.Actions.Count);
+            Assert.Same(FlagStep.Off, FlagStep.Off.WithActionAdded());
+            Assert.Equal(new[] { FlagAction.Warn }, added.WithActionRemoved(0).Actions);
+            Assert.Same(step, step.WithActionRemoved(0));
+        }
+
+        [Fact]
+        public void WarnWithBlockTagRefusesTheTagAndWarns()
+        {
+            var rule = FlagRule.FarTag.WithStep(0, new FlagStep(new[] { FlagAction.Warn, FlagAction.BlockTag }));
+            var match = Live(new MatchSettings { FlagRules = new[] { rule } });
+
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+
+            Assert.Contains(RefereeMarks.Encode(RefereeMark.TagBlocked, 1), output.Marks);
+            Assert.Single(match.Warnings);
+            Assert.Contains(RefLines.TeamWarning(RefLines.TagDistance(FlagRule.FarTagName, 6f), "b1", "yellow", 1, 2), output.Said);
+        }
+
+        [Fact]
+        public void WarnWithBlockPlayerOnAPlayerPropertyHoldsAndWarnsOnce()
+        {
+            var rule = new FlagRule("Blocked name", new[] { new FlagStep(new[] { FlagAction.Warn, FlagAction.BlockPlayer }) }, new PlayerCondition(PlayerProperty.Name, Comparison.Is, "b1"));
+            var match = Live(new MatchSettings { FlagRules = new[] { rule } });
+            var players = new[] { Player("b1"), Player("b2") };
+
+            match.Observe(players);
+            match.Observe(players);
+            match.Tick(Field(16f));
+
+            Assert.Contains("b1", output.Frozen);
+            Assert.Contains(RefLines.PlayerBlocked("Blocked name", "b1"), output.Said);
+            Assert.Single(match.Warnings);
+        }
+
+        [Fact]
+        public void TimePenaltyWithNoteIsOneCallAndAPenalty()
+        {
+            var rule = FlagRule.FarTag.WithStep(0, new FlagStep(new[] { FlagAction.TimePenalty, FlagAction.Note }));
+            var match = Live(new MatchSettings { FlagRules = new[] { rule } });
+
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+
+            Assert.Single(output.Said, RefLines.Noted(RefLines.TagDistance(FlagRule.FarTagName, 6f), "b1"));
+            Assert.Contains(RefereeMarks.Encode(RefereeMark.Penalty, 1), output.Marks);
+            Assert.Equal(10f, match.TimePenaltyAgainst(TeamSide.B));
+        }
+
+        [Fact]
         public void SavedBlockRuleReadsAsBlockTag()
         {
             var decoded = RuleCodec.DecodeRules("Far%20tag,Block,TagDistance,Above,5");
 
-            Assert.Equal(FlagAction.BlockTag, Assert.Single(decoded).Action);
+            Assert.Equal(FlagStep.Of(FlagAction.BlockTag), Assert.Single(decoded).Step);
         }
 
         [Fact]
@@ -464,8 +575,8 @@ namespace Zetori.Tests.AutoRef.Rules
 
             var decoded = Assert.Single(RuleCodec.DecodeRules(RuleCodec.Encode(new[] { rule })));
 
-            Assert.Equal(new[] { FlagAction.Note, FlagAction.TimePenalty, FlagAction.SitOutHalf }, decoded.Steps);
-            Assert.Equal(FlagAction.SitOutHalf, decoded.ActionAt(5));
+            Assert.Equal(new[] { FlagStep.Of(FlagAction.Note), FlagStep.Of(FlagAction.TimePenalty), FlagStep.Of(FlagAction.SitOutHalf) }, decoded.Steps);
+            Assert.Equal(FlagStep.Of(FlagAction.SitOutHalf), decoded.StepAt(5));
             Assert.Single(rule.WithStepAdded().WithStepRemoved(0).WithStepRemoved(0).WithStepRemoved(0).Steps);
         }
 
@@ -527,6 +638,28 @@ namespace Zetori.Tests.AutoRef.Rules
             Assert.Contains(RefLines.HalfRestarted(), output.Said);
             Assert.Equal(MatchPhase.Positioning, match.Phase);
             Assert.Equal(TeamSide.A, match.Running);
+        }
+
+        [Fact]
+        public void ForfeitRuleEndsTheMatchForTheTaggersTeam()
+        {
+            var match = Live(new MatchSettings { FlagRules = new[] { FlagRule.FarTag.WithAction(FlagAction.Forfeit) } });
+
+            match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f));
+
+            Assert.Equal(MatchPhase.MatchOver, match.Phase);
+            Assert.Equal(TeamSide.A, match.Winner);
+            Assert.Contains(RefLines.Forfeit("white"), output.Said);
+        }
+
+        [Fact]
+        public void ForfeitCombinesWithBlockTag()
+        {
+            var match = Live(new MatchSettings { FlagRules = new[] { new FlagRule(FlagRule.FarTagName, new[] { new FlagStep(new[] { FlagAction.BlockTag, FlagAction.Forfeit }) }, PlayerCondition.For(PlayerProperty.TagDistance)) } });
+
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.Equal(MatchPhase.MatchOver, match.Phase);
+            Assert.Equal(TeamSide.A, match.Winner);
         }
 
         [Fact]

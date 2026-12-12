@@ -18,6 +18,7 @@ namespace Zetori.AutoRef.Rules
         private const float MasterRepeat = 30f;
         private const float FreezeRepeat = 2f;
         private const float RefusalRepeat = 3f;
+        private const float BlockedContactGap = 1f;
 
         private readonly TeamSide firstRunner;
         private readonly IRefereeOutput output;
@@ -30,6 +31,7 @@ namespace Zetori.AutoRef.Rules
         private readonly Dictionary<TeamSide, float> halfTimes = new Dictionary<TeamSide, float>();
         private readonly AnnouncementThrottle freezes = new AnnouncementThrottle();
         private readonly AnnouncementThrottle refusals = new AnnouncementThrottle();
+        private readonly Dictionary<string, float> blockedContacts = new Dictionary<string, float>();
         private readonly Dictionary<string, string> directions = new Dictionary<string, string>();
         private readonly GraceWait grace = new GraceWait();
         private readonly WarningLedger ledger = new WarningLedger();
@@ -262,23 +264,28 @@ namespace Zetori.AutoRef.Rules
             if (half.IsCaught(attempt.TaggedKey))
                 return true;
 
+            var contact = attempt.TaggerKey + "|" + attempt.TaggedKey;
+            if (ContinuesBlockedContact(contact, attempt.Time))
+                return false;
+
             var tagger = facts[attempt.TaggerKey];
-            var blocking = FlagRules.Blocking(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
+            var blocking = FlagRules.Blocking(settings.FlagRules, tagger, attempt.Distance, rule => StepFor(rule, tagger));
             if (blocking != null)
             {
+                blockedContacts[contact] = attempt.Time;
                 RefuseFlaggedTag(attempt, tagger, blocking);
                 return false;
             }
 
             var firstReport = half.FirstReport(attempt.TaggerKey, attempt.TaggedKey);
             half.RecordTag(attempt.TaggedKey, attempt.Time);
-            var flag = !firstReport ? null : FlagRules.Flagging(settings.FlagRules, tagger, attempt.Distance, rule => ActionFor(rule, tagger));
+            var flag = !firstReport ? null : FlagRules.Flagging(settings.FlagRules, tagger, attempt.Distance, rule => StepFor(rule, tagger));
             if (flag != null)
             {
-                var action = ActionFor(flag, tagger);
+                var step = StepFor(flag, tagger);
                 Offend(flag, tagger);
                 output.Mark(RefereeMark.TagFlagged, Round);
-                Call(tagger, action, flag.Reason(attempt.Distance));
+                Call(tagger, step, flag.Reason(attempt.Distance));
             }
 
             return true;
@@ -288,11 +295,14 @@ namespace Zetori.AutoRef.Rules
         {
             foreach (var player in players.Where(player => sides.ContainsKey(player.Key)))
                 facts[player.Key] = player;
+            if (InHalf)
+                RaisePlayerFlags(players);
             if (!IsOver)
                 UpdateHeldByRule(players);
-            if (!InHalf)
-                return;
+        }
 
+        private void RaisePlayerFlags(IReadOnlyList<Contestant> players)
+        {
             foreach (var player in players.Where(player => sides.ContainsKey(player.Key) && !IsHeld(player.Key) && !excused.Contains(player.Key)))
             {
                 foreach (var rule in FlagRules.Raised(settings.FlagRules, player).ToList())
@@ -301,7 +311,7 @@ namespace Zetori.AutoRef.Rules
                         continue;
 
                     output.Mark(RefereeMark.PlayerFlagged, Round);
-                    if (Call(player, rule.Action, rule.Title))
+                    if (Call(player, rule.Step, rule.Title))
                         return;
                 }
             }
@@ -663,7 +673,7 @@ namespace Zetori.AutoRef.Rules
             {
                 if (half.InPlace(player, field))
                     half.ForgiveFalseStart(player.Key);
-                else if (settings.FalseStarts != FlagAction.Off && half.FirstFalseStart(player.Key) && Call(facts[player.Key], settings.FalseStarts, RefLines.FalseStartReason))
+                else if (settings.FalseStarts != FlagAction.Off && half.FirstFalseStart(player.Key) && Call(facts[player.Key], FlagStep.Of(settings.FalseStarts), RefLines.FalseStartReason))
                     return;
             }
 
@@ -678,10 +688,13 @@ namespace Zetori.AutoRef.Rules
             ShowClock(-(settings.HeadStart - elapsed));
         }
 
-        private void RefuseTag(TagAttempt attempt, string reason)
+        private bool ContinuesBlockedContact(string contact, float time)
         {
-            output.Mark(RefereeMark.TagBlocked, Round);
-            output.Say(RefLines.TagBlocked(reason, NameOf(attempt.TaggerKey), NameOf(attempt.TaggedKey)));
+            if (!blockedContacts.TryGetValue(contact, out var lastReport) || time - lastReport >= BlockedContactGap)
+                return false;
+
+            blockedContacts[contact] = time;
+            return true;
         }
 
         private void RefuseFlaggedTag(TagAttempt attempt, Contestant tagger, FlagRule rule)
@@ -689,19 +702,22 @@ namespace Zetori.AutoRef.Rules
             if (!refusals.Ready(attempt.TaggerKey + "|" + attempt.TaggedKey, attempt.Time, RefusalRepeat))
                 return;
 
-            var action = ActionFor(rule, tagger);
+            var step = StepFor(rule, tagger);
             var reason = rule.Reason(attempt.Distance);
             Offend(rule, tagger);
-            RefuseTag(attempt, reason);
-            if (action.Holds() && heldForMatch.Add(tagger.Key) && !heldByRule.Contains(tagger.Key))
+            output.Mark(RefereeMark.TagBlocked, Round);
+            if (step.Holds && heldForMatch.Add(tagger.Key) && !heldByRule.Contains(tagger.Key))
                 Hold(tagger, reason);
-            else if (action == FlagAction.SitOut)
+
+            if (rule.Condition.OnTags && step.Calls)
+                Call(tagger, step, reason);
+            else if (step.Has(FlagAction.SitOut))
                 SitOut(tagger);
-            else if (action == FlagAction.SitOutHalf)
+            else if (step.Has(FlagAction.SitOutHalf))
                 SitOutForHalf(tagger);
         }
 
-        private FlagAction ActionFor(FlagRule rule, Contestant player) => rule.ActionAt(OffencesBy(rule, player) + 1);
+        private FlagStep StepFor(FlagRule rule, Contestant player) => rule.StepAt(OffencesBy(rule, player) + 1);
 
         private int OffencesBy(FlagRule rule, Contestant player) => offences.TryGetValue(OffenceKey(rule, player), out var count) ? count : 0;
 
@@ -713,27 +729,42 @@ namespace Zetori.AutoRef.Rules
 
         private static string OffenceKey(FlagRule rule, Contestant player) => rule.Title + "|" + player.Key;
 
-        private bool Call(Contestant player, FlagAction action, string reason)
+        private bool Call(Contestant player, FlagStep step, string reason)
         {
-            if (action == FlagAction.Warn && settings.WarningsEnabled)
-                return Warn(player, reason, false);
-
-            output.Say(RefLines.Noted(reason, player.Name));
-            switch (action)
+            if (step.Has(FlagAction.Warn) && settings.WarningsEnabled)
             {
-                case FlagAction.TimePenalty:
-                    output.Mark(RefereeMark.Penalty, Round);
-                    TakeTime(sides[player.Key]);
-                    return false;
-                case FlagAction.ReplayHalf:
-                    return QueueReplay();
-                case FlagAction.SitOutHalf:
-                    return SitOutForHalf(player);
-                case FlagAction.SitOut:
-                    return SitOut(player);
-                default:
-                    return false;
+                if (Warn(player, reason, false))
+                    return true;
             }
+            else
+            {
+                output.Say(RefLines.Noted(reason, player.Name));
+            }
+
+            if (step.Has(FlagAction.Forfeit))
+            {
+                output.Mark(RefereeMark.Penalty, Round);
+                ForfeitTo(Other(sides[player.Key]));
+                return true;
+            }
+
+            if (step.Has(FlagAction.TimePenalty))
+            {
+                output.Mark(RefereeMark.Penalty, Round);
+                TakeTime(sides[player.Key]);
+            }
+
+            if (step.Has(FlagAction.SitOut))
+            {
+                if (SitOut(player))
+                    return true;
+            }
+            else if (step.Has(FlagAction.SitOutHalf) && SitOutForHalf(player))
+            {
+                return true;
+            }
+
+            return step.Has(FlagAction.ReplayHalf) && QueueReplay();
         }
 
         private void TakeTime(TeamSide side)

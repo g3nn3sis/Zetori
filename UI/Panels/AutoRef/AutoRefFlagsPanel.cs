@@ -15,8 +15,10 @@ namespace Zetori.UI.Panels.AutoRef
         private const int RuleNameLength = 24;
         private const float WholeSecond = 1f;
         private const string RuleNameHint = "Name AutoRef calls this rule by, such as Far tag. Empty reads out the condition.";
-        private const string ActionHint = "Off ignores the rule, Note calls it out, Warn gives a warning, Time Penalty takes Penalty Seconds off the player's team's run time and Replay Half restarts the half. Block Tag refuses the player's tags while it matches and Block Player keeps the player tagged and frozen while it matches, or for the rest of the match on a tag rule. Sit Out Half takes the player out until the half ends and Sit Out for the rest of the match until you return them; on a tag rule both also refuse the tag." + AutoRefControls.CycleHint;
-        private const string RepeatStepHint = "What this tag rule does on a repeat offence by the same player. The last step repeats from then on." + AutoRefControls.CycleHint;
+        private const string ActionHint = "Off ignores the rule, Note calls it out, Warn gives a warning, Time Penalty takes Penalty Seconds off the player's team's run time, Replay Half restarts the half and Forfeit ends the match as a win for the other team. Block Tag refuses the player's tags while it matches and Block Player keeps the player tagged and frozen while it matches, or for the rest of the match on a tag rule. Sit Out Half takes the player out until the half ends and Sit Out for the rest of the match until you return them; on a tag rule both also refuse the tag. + combines consequences in one step, such as a warning alongside Block Tag." + AutoRefControls.CycleHint;
+        private const string AddActionHint = "Add another consequence to this step, such as a warning alongside Block Tag.";
+        private const string RemoveActionHint = "Remove this consequence.";
+        private const string AddAction = "+";
         private const string RemoveStepHint = "Remove this repeat offence step.";
         private const string AddStepHint = "Add a step for the next repeat offence, so the rule can get stricter each time.";
         private const string RemoveStep = "x";
@@ -56,44 +58,80 @@ namespace Zetori.UI.Panels.AutoRef
         private static FlagRule DrawRule(IPanelSurface panel, FlagRule rule, Action remove)
         {
             FlagRule edited = rule;
-            IReadOnlyList<FlagAction> actions = AutoRefControls.All<FlagAction>();
             panel.HorizontalArea(() =>
             {
                 string name = panel.TextField(rule.Name, RuleNameLength);
                 panel.Hint(RuleNameHint);
                 if (!string.Equals(name, rule.Name, StringComparison.Ordinal)) edited = rule.WithName(name);
-                panel.Button(AutoRefControls.Spaced(rule.Action),
-                    () => edited = rule.WithAction(AutoRefControls.Step(actions, rule.Action, 1)),
-                    () => edited = rule.WithAction(AutoRefControls.Step(actions, rule.Action, -1)));
-                panel.Hint(ActionHint);
+                FlagStep step = DrawStep(panel, rule.Step);
+                if (!step.Equals(rule.Step)) edited = edited.WithStep(0, step);
             });
-            if (rule.Escalates) edited = DrawRepeatSteps(panel, edited, actions);
+            if (rule.Escalates) edited = DrawRepeatSteps(panel, edited);
             PlayerCondition condition = ConditionEditor.Draw(panel, rule.Condition, PlayerProperties.ForFlags, remove, RemoveRuleHint);
             return ReferenceEquals(condition, rule.Condition) ? edited : edited.WithCondition(condition);
         }
 
-        private static FlagRule DrawRepeatSteps(IPanelSurface panel, FlagRule rule, IReadOnlyList<FlagAction> actions)
+        private static FlagStep DrawStep(IPanelSurface panel, FlagStep step)
+        {
+            FlagStep edited = step;
+            for (int i = 0; i < step.Actions.Count || i == 0; i++)
+            {
+                int slot = i;
+                FlagAction current = slot < step.Actions.Count ? step.Actions[slot] : FlagAction.Off;
+                IReadOnlyList<FlagAction> choices = ChoicesFor(step, current);
+                panel.Button(AutoRefControls.Spaced(current),
+                    () => edited = step.WithAction(slot, AutoRefControls.Step(choices, current, 1)),
+                    () => edited = step.WithAction(slot, AutoRefControls.Step(choices, current, -1)));
+                panel.Hint(ActionHint);
+                if (step.Actions.Count > 1)
+                {
+                    panel.Button(RemoveStep, () => edited = step.WithActionRemoved(slot));
+                    panel.Hint(RemoveActionHint);
+                }
+            }
+            if (!step.IsOff && step.Actions.Count < FlagStep.MaxActions)
+            {
+                panel.Button(AddAction, () => edited = step.WithActionAdded());
+                panel.Hint(AddActionHint);
+            }
+            return edited;
+        }
+
+        private static IReadOnlyList<FlagAction> ChoicesFor(FlagStep step, FlagAction current)
+        {
+            var choices = new List<FlagAction>();
+            foreach (FlagAction action in AutoRefControls.All<FlagAction>())
+            {
+                if (action != current && step.Has(action)) continue;
+                if (action == FlagAction.Off && step.Actions.Count > 1) continue;
+                choices.Add(action);
+            }
+            return choices;
+        }
+
+        private static FlagRule DrawRepeatSteps(IPanelSurface panel, FlagRule rule)
         {
             FlagRule edited = rule;
-            panel.HorizontalArea(() =>
+            for (int i = 1; i < rule.Steps.Count; i++)
             {
-                for (int i = 1; i < rule.Steps.Count; i++)
+                int index = i;
+                panel.HorizontalArea(() =>
                 {
-                    int step = i;
-                    panel.Label(StepLabel(step));
-                    panel.Button(AutoRefControls.Spaced(rule.Steps[step]),
-                        () => edited = rule.WithStep(step, AutoRefControls.Step(actions, rule.Steps[step], 1)),
-                        () => edited = rule.WithStep(step, AutoRefControls.Step(actions, rule.Steps[step], -1)));
-                    panel.Hint(RepeatStepHint);
-                    panel.Button(RemoveStep, () => edited = rule.WithStepRemoved(step));
+                    panel.Label(StepLabel(index));
+                    FlagStep step = DrawStep(panel, rule.Steps[index]);
+                    if (!step.Equals(rule.Steps[index])) edited = edited.WithStep(index, step);
+                    panel.Button(RemoveStep, () => edited = rule.WithStepRemoved(index));
                     panel.Hint(RemoveStepHint);
-                }
-                if (rule.Steps.Count < FlagRule.MaxSteps)
+                });
+            }
+            if (rule.Steps.Count < FlagRule.MaxSteps)
+            {
+                panel.HorizontalArea(() =>
                 {
                     panel.Button($"Add {StepLabel(rule.Steps.Count)} Offence", () => edited = rule.WithStepAdded());
                     panel.Hint(AddStepHint);
-                }
-            });
+                });
+            }
             return edited;
         }
 

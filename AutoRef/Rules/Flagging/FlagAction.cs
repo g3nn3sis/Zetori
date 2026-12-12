@@ -14,6 +14,7 @@ namespace Zetori.AutoRef.Rules.Flagging
         BlockTag,
         BlockPlayer,
         SitOutHalf,
-        SitOut
+        SitOut,
+        Forfeit
     }
 }

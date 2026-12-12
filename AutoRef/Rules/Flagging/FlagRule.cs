@@ -15,14 +15,19 @@ namespace Zetori.AutoRef.Rules.Flagging
         public const int MaxSteps = 3;
 
         public FlagRule(string name, FlagAction action, PlayerCondition condition)
-            : this(name, new[] { action }, condition)
+            : this(name, new[] { FlagStep.Of(action) }, condition)
         {
         }
 
-        public FlagRule(string name, IReadOnlyList<FlagAction> steps, PlayerCondition condition)
+        public FlagRule(string name, IReadOnlyList<FlagAction> actions, PlayerCondition condition)
+            : this(name, actions.Select(FlagStep.Of).ToArray(), condition)
+        {
+        }
+
+        public FlagRule(string name, IReadOnlyList<FlagStep> steps, PlayerCondition condition)
         {
             Name = name;
-            Steps = steps.Count == 0 ? new[] { FlagAction.Off } : steps.Take(MaxSteps).ToArray();
+            Steps = steps.Count == 0 ? new[] { FlagStep.Off } : steps.Take(MaxSteps).ToArray();
             Condition = condition;
         }
 
@@ -32,9 +37,9 @@ namespace Zetori.AutoRef.Rules.Flagging
 
         public string Name { get; }
 
-        public IReadOnlyList<FlagAction> Steps { get; }
+        public IReadOnlyList<FlagStep> Steps { get; }
 
-        public FlagAction Action => Steps[0];
+        public FlagStep Step => Steps[0];
 
         public PlayerCondition Condition { get; }
 
@@ -42,7 +47,7 @@ namespace Zetori.AutoRef.Rules.Flagging
 
         public string Title => Name.Trim().Length > 0 ? Name.Trim() : Condition.Describe();
 
-        public FlagAction ActionAt(int offence) => Escalates ? Steps[Math.Max(0, Math.Min(offence, Steps.Count) - 1)] : Action;
+        public FlagStep StepAt(int offence) => Escalates ? Steps[Math.Max(0, Math.Min(offence, Steps.Count) - 1)] : Step;
 
         public string Reason(float? tagDistance) => Condition.OnTags && tagDistance is float distance ? RefLines.TagDistance(Title, distance) : Title;
 
@@ -50,7 +55,9 @@ namespace Zetori.AutoRef.Rules.Flagging
 
         public FlagRule WithAction(FlagAction action) => WithStep(0, action);
 
-        public FlagRule WithStep(int index, FlagAction action) => new FlagRule(Name, Steps.Select((step, i) => i == index ? action : step).ToArray(), Condition);
+        public FlagRule WithStep(int index, FlagAction action) => WithStep(index, FlagStep.Of(action));
+
+        public FlagRule WithStep(int index, FlagStep replacement) => new FlagRule(Name, Steps.Select((step, i) => i == index ? replacement : step).ToArray(), Condition);
 
         public FlagRule WithStepAdded() => Steps.Count >= MaxSteps ? this : new FlagRule(Name, Steps.Concat(new[] { Steps[Steps.Count - 1] }).ToArray(), Condition);
 
