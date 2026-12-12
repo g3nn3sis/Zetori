@@ -40,6 +40,11 @@ namespace Zetori.Player.Movement
 
         internal static void ToTable() => HeadTo(TableHead, TableFacing);
 
+        internal static void ToStump()
+        {
+            if (LaunchSpawn.Captured) HeadTo(LaunchSpawn.Head, LaunchSpawn.Facing);
+        }
+
         private void Begin(Vector3 head, Quaternion facing)
         {
             if (settling != null) StopCoroutine(settling);

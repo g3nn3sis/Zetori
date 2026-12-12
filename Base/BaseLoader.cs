@@ -7,6 +7,7 @@ using System.Collections;
 using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Base.Remote;
+using Zetori.Player.Movement;
 using Zetori.Updates;
 
 namespace Zetori.Base
@@ -37,7 +38,11 @@ namespace Zetori.Base
             catch (Exception e) { Log.Exception(e, "Applying Harmony patches failed"); }
         }
 
-        void Update() => DownloadPrompt.Tick(Time.unscaledDeltaTime);
+        void Update()
+        {
+            LaunchSpawn.Capture();
+            DownloadPrompt.Tick(Time.unscaledDeltaTime);
+        }
 
         void OnGUI() => DownloadPrompt.Draw();
 
