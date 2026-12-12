@@ -64,6 +64,8 @@ namespace Zetori.UI
 
         internal static void ClearCoveredAreas() => coveredAreas.Clear();
 
+        internal static void Cover(Rect area) => coveredAreas.Add(area);
+
         internal static bool IsPointerOverPanel(Vector2 screenPosition)
         {
             if (coveredAreas.Count == 0) return false;
@@ -323,7 +325,6 @@ namespace Zetori.UI
 
         private void RecordCoveredAreas()
         {
-            coveredAreas.Clear();
             for (int i = 0; i < PanelCount; i++)
                 if (PanelVisibility.IsShown((PanelId)i)) coveredAreas.Add(panels[i].Rect);
             if (search.Open) coveredAreas.Add(search.Area);

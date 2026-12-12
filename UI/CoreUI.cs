@@ -162,6 +162,7 @@ namespace Zetori.UI
 
         internal void OnGUI()
         {
+            if (Event.current.type == EventType.Repaint) PanelOrchestrator.ClearCoveredAreas();
             if (panels != null) DrawLayers(panels);
             hints?.Draw();
             tour?.Draw();
@@ -176,7 +177,6 @@ namespace Zetori.UI
             ReplayPlayer? replay = ReplaySession.Player;
             bool showTimeline = replay != null && timelineProgress > 0f;
             bool showPanels = orchestrator.Present;
-            if (!showPanels) PanelOrchestrator.ClearCoveredAreas();
             if (!showTimeline && !showPanels) return;
             Matrix4x4 previousMatrix = GUI.matrix;
             Color previousColor = GUI.color;

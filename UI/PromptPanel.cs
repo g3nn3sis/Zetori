@@ -82,6 +82,7 @@ namespace Zetori.UI
             try
             {
                 panel.Draw(drawContent);
+                if (Event.current.type == EventType.Repaint) PanelOrchestrator.Cover(panel.Rect);
                 if (panel.IsDragging) panel.ClampToScreen();
                 panel.BringToFront();
             }
