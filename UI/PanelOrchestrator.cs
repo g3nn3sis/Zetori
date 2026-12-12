@@ -8,6 +8,7 @@ using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Discovery;
+using Zetori.UI.Menus;
 using Zetori.UI.Panels;
 using Zetori.UI.Search;
 using UnityEngine;
@@ -41,6 +42,7 @@ namespace Zetori.UI
         private readonly float[] stackedY = new float[PanelCount];
         private readonly HoverHelp hoverHelp = new HoverHelp();
         private readonly PanelSearch search;
+        private readonly MenuBar menuBar;
         private PanelId? floating;
         private PanelId? raised;
         private int fittedColumns = int.MaxValue;
@@ -78,6 +80,10 @@ namespace Zetori.UI
 
         internal bool SearchOpen => search.Open;
 
+        internal bool MenuOpen => menuBar.Open;
+
+        internal void CloseMenu() => menuBar.Close();
+
         internal PanelOrchestrator()
         {
             snapping = CasterConfig.SnapPanels.Value;
@@ -96,6 +102,7 @@ namespace Zetori.UI
             ArrangeFromConfig();
             panels[(int)PanelId.Main].Expanded = true;
             search = new PanelSearch(this, Reveal);
+            menuBar = new MenuBar(this);
         }
 
         private static float WidthOf(PanelId id) => PanelCatalog.IsWide(id) ? PanelWidth * 2f + Gap : PanelWidth;
@@ -164,14 +171,20 @@ namespace Zetori.UI
                 SyncMarker(i);
             }
             PanelId? leader = SyncReplayLayout() ? PanelId.Replay : (PanelId?)null;
-            float top = leader != null && ReplayTimeline.DockedTop ? Mathf.Lerp(Margin, ReplayTimeline.Bottom + Gap, timelinePresence) : Margin;
+            bool timelineOnTop = leader != null && ReplayTimeline.DockedTop;
+            menuBar.Tick(dt, CasterConfig.ShowMenuBar.Value && !timelineOnTop);
+            float top = timelineOnTop ? Mathf.Lerp(Margin, ReplayTimeline.Bottom + Gap, timelinePresence) : Margin + menuBar.Height;
             float bottom = UiScale.Height - Margin;
             if (leader != null && !ReplayTimeline.DockedTop) bottom = Mathf.Lerp(bottom, bottom - ReplayTimeline.Height - Gap, timelinePresence);
             SyncSnapping();
             SyncVisibility();
             if (snapping) PlaceSnapped(leader, top, bottom);
-            else PlaceFree(leader != null ? top : 0f);
-            if (!CoreUI.Visible) search.Close();
+            else PlaceFree(Mathf.Max(leader != null ? top : 0f, menuBar.Height > 0f ? menuBar.Height + Margin : 0f));
+            if (!CoreUI.Visible)
+            {
+                search.Close();
+                menuBar.Close();
+            }
             search.Tick(dt);
         }
 
@@ -328,11 +341,14 @@ namespace Zetori.UI
             for (int i = 0; i < PanelCount; i++)
                 if (PanelVisibility.IsShown((PanelId)i)) coveredAreas.Add(panels[i].Rect);
             if (search.Open) coveredAreas.Add(search.Area);
+            if (menuBar.Height > 0f) coveredAreas.Add(menuBar.Area);
+            if (menuBar.Open) coveredAreas.Add(menuBar.DropdownArea);
         }
 
         internal void Draw()
         {
             if (Event.current.type == EventType.Repaint) RecordCoveredAreas();
+            menuBar.Draw();
             for (int i = 0; i < PanelCount; i++)
             {
                 if (!PanelVisibility.IsShown((PanelId)i)) continue;
@@ -344,6 +360,7 @@ namespace Zetori.UI
             try
             {
                 search.Draw();
+                menuBar.DrawDropdown();
                 if (raised is PanelId front)
                 {
                     panels[(int)front].BringToFront();
@@ -395,6 +412,11 @@ namespace Zetori.UI
             }
         }
 
+        internal void CollapseAll()
+        {
+            foreach (Panel panel in panels) panel.Expanded = false;
+        }
+
         internal void ResetLayout()
         {
             for (int i = 0; i < PanelCount; i++) positions[i].Value = string.Empty;
@@ -429,6 +451,7 @@ namespace Zetori.UI
             foreach (Panel panel in panels) panel?.Dispose();
             hoverHelp.Dispose();
             search.Dispose();
+            menuBar.Dispose();
         }
     }
 }

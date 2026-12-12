@@ -262,6 +262,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> HideBroadcastHudKey = null!;
         internal static ConfigEntry<float> PanelOpacity = null!;
         internal static ConfigEntry<bool> CompactPanels = null!;
+        internal static ConfigEntry<bool> ShowMenuBar = null!;
         internal static ConfigEntry<bool> AutoHidePanels = null!;
         internal static ConfigEntry<float> AutoHideSeconds = null!;
         internal static ConfigEntry<float> CustomThemeRed = null!;
@@ -510,6 +511,7 @@ namespace Zetori.Base.Config
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
             PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
+            ShowMenuBar = config.Bind("Interface", "Menu Bar", true, "A bar across the top of the screen with menus that open any panel, quick actions and live room status.");
             AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the panels out when the mouse has not moved for a while, and back in as soon as it moves.");
             AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the panels fade out.");
             CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");

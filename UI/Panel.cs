@@ -83,6 +83,23 @@ namespace Zetori.UI
         private const float WheelStep = 0.02f;
         private const int NotEditing = -1;
         private const int ValueLength = 12;
+        private const float RegularSwitchWidth = 24f;
+        private const float RegularSwitchHeight = 12f;
+        private const float CompactSwitchWidth = 20f;
+        private const float CompactSwitchHeight = 10f;
+        private const float SwitchInset = 6f;
+        private const float SwitchGap = 6f;
+        private const float SwitchKnobInset = 1f;
+        private const float SwitchSlideSeconds = 0.12f;
+        private const float SegmentInset = 2f;
+        private const float SegmentTextMargin = 8f;
+        private const float CaptionAlpha = 0.7f;
+        private const float SegmentIdleAlpha = 0.75f;
+        private const float SliderLabelAlpha = 0.8f;
+        private const float ValueGap = 6f;
+        private const float MinimumLabelShare = 0.4f;
+
+        private static readonly Color SwitchOffColor = new Color(0.32f, 0.33f, 0.38f, 0.6f);
 
         private static int nextWindowId = 0x47430000;
 
@@ -91,7 +108,9 @@ namespace Zetori.UI
         private readonly Dictionary<(string Text, float Width), int> fittedFontSizes = new Dictionary<(string Text, float Width), int>();
         private readonly Dictionary<(string Text, float Width), float> wrappedHeights = new Dictionary<(string Text, float Width), float>();
         private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
+        private readonly Dictionary<(string Text, float Width), float> valueWidths = new Dictionary<(string Text, float Width), float>();
         private readonly List<float> knobGrowth = new List<float>();
+        private readonly List<float> toggleSlide = new List<float>();
         private readonly PanelSkin skin = new PanelSkin();
         private readonly PanelMotion motion = new PanelMotion();
         private readonly IconGlyph glyph;
@@ -115,6 +134,7 @@ namespace Zetori.UI
         private bool pointerInside;
         private string? focusTarget;
         private int sliderIndex;
+        private int toggleIndex;
         private int pickerIndex;
         private int editingSlider = NotEditing;
         private string sliderText = string.Empty;
@@ -126,7 +146,7 @@ namespace Zetori.UI
 
         private Color32 accent;
         private Texture2D? arrow, icon;
-        private GUIStyle? buttonStyle, fieldStyle, titleStyle, labelStyle;
+        private GUIStyle? buttonStyle, fieldStyle, titleStyle, labelStyle, rowLabelStyle, valueStyle;
 
         internal string Title { get; }
         internal bool Expanded { get; set; }
@@ -338,6 +358,7 @@ namespace Zetori.UI
             GUI.enabled = previousEnabled && Expanded;
             pointerInside = new Rect(0f, top, rect.width, rect.height - top).Contains(Event.current.mousePosition);
             sliderIndex = 0;
+            toggleIndex = 0;
             pickerIndex = 0;
             GUILayout.BeginArea(new Rect(Inset, top - slide, ContentWidth, Mathf.Max(1f, rect.height - top - Inset + slide)));
             GUILayout.BeginVertical();
@@ -469,8 +490,95 @@ namespace Zetori.UI
             return previous;
         }
 
-        public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true) =>
-            DrawButton($"{label}: {(value ? on : off)}", null, null, interactable, buttonStyle!) ? !value : value;
+        public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true)
+        {
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && interactable;
+            try { return on == "On" && off == "Off" ? DrawSwitch(label, value) : DrawSegments(label, value, on, off); }
+            finally { GUI.enabled = wasEnabled; }
+        }
+
+        private bool DrawSwitch(string label, bool value)
+        {
+            int index = toggleIndex++;
+            Rect area = NextRect(ButtonHeight);
+            DrawControlBackground(area, false, HighlightOf(area));
+            bool clicked = GUI.Button(area, GUIContent.none, GUIStyle.none);
+            if (Event.current.type == EventType.Repaint) PaintSwitch(area, label, SlideToggle(index, value ? 1f : 0f));
+            return clicked ? !value : value;
+        }
+
+        private void PaintSwitch(Rect area, string label, float slide)
+        {
+            float width = compact ? CompactSwitchWidth : RegularSwitchWidth;
+            float height = compact ? CompactSwitchHeight : RegularSwitchHeight;
+            var track = new Rect(area.xMax - SwitchInset - width, area.center.y - height * 0.5f, width, height);
+            var labelArea = new Rect(area.x, area.y, track.x - SwitchGap - area.x, area.height);
+            rowLabelStyle!.fontSize = FittingFontSize(label, labelArea.width - rowLabelStyle.padding.horizontal, rowLabelStyle);
+            float knobSize = height - SwitchKnobInset * 2f;
+            float knobX = Mathf.Lerp(track.x + SwitchKnobInset, track.xMax - SwitchKnobInset - knobSize, slide);
+            Color previous = DimWhenDisabled();
+            GUI.Label(labelArea, label, rowLabelStyle);
+            skin.DrawPill(track, Color.Lerp(SwitchOffColor, FillColor(1f), slide));
+            skin.DrawDisc(new Rect(knobX, track.center.y - knobSize * 0.5f, knobSize, knobSize), Color.white);
+            GUI.color = previous;
+        }
+
+        private bool DrawSegments(string label, bool value, string on, string off)
+        {
+            int index = toggleIndex++;
+            Rect caption = NextRect(Mathf.Max(LabelHeight, WrappedHeight(label, ContentWidth - 2f)));
+            Rect segment = NextRect(ButtonHeight);
+            lastControl = Rect.MinMaxRect(caption.xMin, caption.yMin, segment.xMax, segment.yMax);
+            float half = segment.width * 0.5f;
+            var onHalf = new Rect(segment.x, segment.y, half, segment.height);
+            var offHalf = new Rect(segment.x + half, segment.y, half, segment.height);
+            bool chosenOn = GUI.Button(onHalf, GUIContent.none, GUIStyle.none);
+            bool chosenOff = GUI.Button(offHalf, GUIContent.none, GUIStyle.none);
+            if (Event.current.type == EventType.Repaint) PaintSegments(caption, label, onHalf, offHalf, on, off, value, SlideToggle(index, value ? 0f : 1f));
+            return chosenOn ? true : chosenOff ? false : value;
+        }
+
+        private void PaintSegments(Rect caption, string label, Rect onHalf, Rect offHalf, string on, string off, bool value, float slide)
+        {
+            Rect segment = Rect.MinMaxRect(onHalf.xMin, onHalf.yMin, offHalf.xMax, offHalf.yMax);
+            Color previous = DimWhenDisabled();
+            FadeBy(CaptionAlpha);
+            GUI.Label(caption, label, labelStyle);
+            GUI.color = previous;
+            DrawControlBackground(segment, true, 0f);
+            DimWhenDisabled();
+            Color dimmed = GUI.color;
+            var pill = new Rect(onHalf.x + SegmentInset + onHalf.width * slide, segment.y + SegmentInset, onHalf.width - SegmentInset * 2f, segment.height - SegmentInset * 2f);
+            skin.DrawPill(pill, FillColor(Mathf.Lerp(0.25f, 0.75f, slide)));
+            Rect hovered = value ? offHalf : onHalf;
+            float highlight = HighlightOf(hovered);
+            if (highlight > 0f) skin.DrawPill(SegmentInnerArea(hovered), PanelSkin.WithAlpha(FillColor(0.5f), highlight));
+            float textWidth = onHalf.width - SegmentTextMargin;
+            buttonStyle!.fontSize = Mathf.Min(FittingFontSize(on, textWidth, buttonStyle), FittingFontSize(off, textWidth, buttonStyle));
+            GUI.color = dimmed;
+            FadeBy(Mathf.Lerp(1f, SegmentIdleAlpha, slide));
+            GUI.Label(onHalf, on, buttonStyle);
+            GUI.color = dimmed;
+            FadeBy(Mathf.Lerp(SegmentIdleAlpha, 1f, slide));
+            GUI.Label(offHalf, off, buttonStyle);
+            GUI.color = previous;
+        }
+
+        private static Rect SegmentInnerArea(Rect area) => new Rect(area.x + SegmentInset, area.y + SegmentInset, area.width - SegmentInset * 2f, area.height - SegmentInset * 2f);
+
+        private static void FadeBy(float alpha)
+        {
+            Color color = GUI.color;
+            GUI.color = new Color(color.r, color.g, color.b, color.a * alpha);
+        }
+
+        private float SlideToggle(int index, float target)
+        {
+            while (toggleSlide.Count <= index) toggleSlide.Add(target);
+            toggleSlide[index] = Mathf.MoveTowards(toggleSlide[index], target, Time.unscaledDeltaTime / SwitchSlideSeconds);
+            return toggleSlide[index];
+        }
 
         public void Label(string text)
         {
@@ -497,18 +605,39 @@ namespace Zetori.UI
 
         private float DrawSlider(string label, float value, float min, float max, string format, string unit, float step)
         {
-            string caption = $"{label}: {value.ToString(format)}{unit}";
+            string valueText = $"{value.ToString(format)}{unit}";
+            float valueWidth = ValueWidth(valueText);
+            float labelWidth = Mathf.Max(ContentWidth * MinimumLabelShare, ContentWidth - 2f - valueWidth - ValueGap);
             int index = sliderIndex++;
             if (!GUI.enabled && editingSlider == index) StopEditingSlider();
             bool editing = editingSlider == index;
-            Rect top = NextRect(Mathf.Max(LabelHeight, WrappedHeight(caption, ContentWidth - 2f)));
-            if (!editing) GUI.Label(top, caption, labelStyle);
+            Rect top = NextRect(Mathf.Max(LabelHeight, WrappedHeight(label, labelWidth)));
+            if (!editing) DrawSliderHeader(top, label, valueText, labelWidth, valueWidth);
             Rect track = NextRect(SliderHeight);
             Rect whole = Rect.MinMaxRect(top.xMin, top.yMin, track.xMax, track.yMax);
             lastControl = whole;
             if (editing) return EditValue(whole, value, min, max);
             value = SliderInput(index, whole, value, min, max, step);
             return SlideTrack(track, value, min, max, index, null, TrackThickness);
+        }
+
+        private void DrawSliderHeader(Rect top, string label, string valueText, float labelWidth, float valueWidth)
+        {
+            Color previous = GUI.color;
+            FadeBy(SliderLabelAlpha);
+            GUI.Label(new Rect(top.x, top.y, labelWidth, top.height), label, labelStyle);
+            GUI.color = previous;
+            GUI.Label(new Rect(top.xMax - valueWidth, top.y, valueWidth, top.height), valueText, valueStyle);
+        }
+
+        private float ValueWidth(string text)
+        {
+            var key = (text, 0f);
+            if (valueWidths.TryGetValue(key, out float width)) return width;
+            measured.text = text;
+            width = Mathf.Ceil(valueStyle!.CalcSize(measured).x);
+            Remember(valueWidths, key, width);
+            return width;
         }
 
         private float SlideTrack(Rect track, float value, float min, float max, int index, Color? ramp, float thickness)
@@ -876,7 +1005,9 @@ namespace Zetori.UI
             compact = wanted;
             fittedFontSizes.Clear();
             wrappedHeights.Clear();
+            valueWidths.Clear();
             if (labelStyle != null) labelStyle.fontSize = ControlFontSize;
+            if (valueStyle != null) valueStyle.fontSize = ControlFontSize;
         }
 
         private void EnsureStyles()
@@ -888,7 +1019,9 @@ namespace Zetori.UI
             fieldStyle = new GUIStyle(GUI.skin.textField) { alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip, padding = new RectOffset(4, 4, 1, 1), margin = none, border = new RectOffset(border, border, border, border) };
             titleStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontSize = TitleFontSize, fontStyle = FontStyle.Bold, padding = none, margin = none, clipping = TextClipping.Clip };
             labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontSize = ControlFontSize, padding = new RectOffset(2, 2, 0, 0), margin = none, wordWrap = true, clipping = TextClipping.Clip };
-            foreach (GUIStyle style in new[] { buttonStyle, fieldStyle, titleStyle, labelStyle }) SetTextColor(style, Color.white);
+            rowLabelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontSize = ControlFontSize, padding = new RectOffset(5, 2, 0, 0), margin = none, wordWrap = false, clipping = TextClipping.Clip };
+            valueStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontSize = ControlFontSize, fontStyle = FontStyle.Bold, padding = new RectOffset(2, 2, 0, 0), margin = none, wordWrap = false, clipping = TextClipping.Clip };
+            foreach (GUIStyle style in new[] { buttonStyle, fieldStyle, titleStyle, labelStyle, rowLabelStyle, valueStyle }) SetTextColor(style, Color.white);
             SetBackground(buttonStyle, null);
             SetBackground(fieldStyle, null);
         }
