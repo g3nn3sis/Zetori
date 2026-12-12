@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using Zetori.UI.Toasts;
 using UnityEngine;
 
 namespace Zetori.Base.Config
@@ -43,6 +44,7 @@ namespace Zetori.Base.Config
         {
             if (steps.Count == 0) return;
             Step step = steps[steps.Count - 1];
+            string description = Describe(step);
             steps.RemoveAt(steps.Count - 1);
             undoing = true;
             try
@@ -50,6 +52,7 @@ namespace Zetori.Base.Config
                 foreach (KeyValuePair<ConfigEntryBase, object> pair in step.Before) pair.Key.BoxedValue = pair.Value;
             }
             finally { undoing = false; }
+            Toast.Show($"Undid: {description}");
         }
 
         internal static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section) && entry.Definition.Key != FontNameKey;

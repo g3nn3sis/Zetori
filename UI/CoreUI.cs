@@ -16,6 +16,7 @@ using Zetori.Replay.Timeline;
 using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
 using Zetori.UI.Tips;
+using Zetori.UI.Toasts;
 using Zetori.Updates;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -52,6 +53,7 @@ namespace Zetori.UI
 
         internal void Update()
         {
+            Toast.Feed.Tick(Time.unscaledDeltaTime);
             if (!UpdateCheck.Settled) return;
             TickUpdatePrompt();
             if (UpdatePromptHoldsPanels) return;
@@ -169,6 +171,7 @@ namespace Zetori.UI
             tour?.Draw();
             whatsNew?.Draw();
             updatePrompt?.Draw();
+            Toast.Feed.Draw();
             panels?.DrawHoverHelp();
         }
 
@@ -226,6 +229,7 @@ namespace Zetori.UI
             tour = null;
             hints?.Dispose();
             hints = null;
+            Toast.Feed.Dispose();
             base.OnDestroy();
         }
     }

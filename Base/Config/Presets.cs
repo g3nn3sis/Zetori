@@ -4,6 +4,7 @@
 
 using Zetori.Shared;
 using Zetori.Shared.Importing;
+using Zetori.UI.Toasts;
 
 namespace Zetori.Base.Config
 {
@@ -54,6 +55,7 @@ namespace Zetori.Base.Config
                 System.IO.Directory.CreateDirectory(dir);
                 File.Copy(live, Path.Combine(dir, name + Extension), true);
                 Log.Info($"Saved preset '{name}'.");
+                Toast.Show($"Preset saved: {name}", ToastKind.Success);
                 return true;
             }
             catch (Exception e)
@@ -64,6 +66,13 @@ namespace Zetori.Base.Config
         }
 
         internal static bool Load(string name)
+        {
+            if (!LoadQuietly(name)) return false;
+            Toast.Show($"Preset loaded: {name}", ToastKind.Success);
+            return true;
+        }
+
+        private static bool LoadQuietly(string name)
         {
             string? dir = Directory;
             string? live = CasterConfig.ConfigFilePath;
@@ -88,7 +97,7 @@ namespace Zetori.Base.Config
         {
             string? name = PresetDefaults.Get(platform);
             if (name == null) return false;
-            if (Load(name)) return true;
+            if (LoadQuietly(name)) return true;
             Log.Warning($"The default {platform} preset '{name}' could not be loaded.");
             return false;
         }
@@ -129,6 +138,7 @@ namespace Zetori.Base.Config
                 PresetDefaults.Removed(name);
                 PresetKeys.Removed(name);
                 Log.Info($"Deleted preset '{name}'.");
+                Toast.Show($"Preset deleted: {name}", ToastKind.Info);
             }
             catch (Exception e)
             {

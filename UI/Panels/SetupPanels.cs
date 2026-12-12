@@ -119,6 +119,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.SnapPanels);
             CasterConfig.ShowMenuBar.Value = panel.Toggle("Menu Bar", CasterConfig.ShowMenuBar.Value);
             panel.Hint(CasterConfig.ShowMenuBar);
+            CasterConfig.Toasts.Value = panel.Toggle("Toasts", CasterConfig.Toasts.Value);
+            panel.Hint(CasterConfig.Toasts);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
             CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);

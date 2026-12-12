@@ -13,6 +13,7 @@ using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
+using Zetori.UI.Toasts;
 
 namespace Zetori.GameCamera.Photo
 {
@@ -249,6 +250,7 @@ namespace Zetori.GameCamera.Photo
             {
                 Log.Info($"Saved photo '{savingName}'.");
                 LastSaved = savingName;
+                Toast.Show("Photo saved", ToastKind.Success);
             }
             saving = null;
             savingName = null;

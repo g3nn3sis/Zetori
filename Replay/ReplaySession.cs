@@ -11,6 +11,7 @@ using Zetori.Replay.Recording;
 using Zetori.Replay.Storage;
 using Zetori.Shared;
 using Zetori.Shared.Importing;
+using Zetori.UI.Toasts;
 using UnityEngine;
 
 namespace Zetori.Replay
@@ -71,6 +72,7 @@ namespace Zetori.Replay
             recorder = new ReplayRecorder();
             LastMarker = 0;
             Log.Info("Replay recording started.");
+            Toast.Show("Recording started", ToastKind.Recording);
         }
 
         internal static void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume, bool isDownTap, bool overridesSound, string overrideClip) =>
@@ -81,6 +83,7 @@ namespace Zetori.Replay
             ReplayRecording? recording = FinishRecording();
             if (recording == null) return;
             QueueSave(recording, ReplayFile.NewName());
+            Toast.Show("Recording stopped");
         }
 
         internal static void SaveClip()
@@ -247,6 +250,7 @@ namespace Zetori.Replay
             {
                 Log.Info($"Saved replay '{savingName}'.");
                 LastSaved = savingName;
+                Toast.Show(savingName != null && savingName.StartsWith(ClipPrefix, StringComparison.Ordinal) ? "Clip saved" : "Replay saved", ToastKind.Success);
             }
             saving = null;
             savingName = null;
