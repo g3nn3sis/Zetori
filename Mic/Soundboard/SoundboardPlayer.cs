@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.Networking;
+using Zetori.AutoRef.Speech;
 using Zetori.Base;
 using Zetori.Shared.Assets;
 
@@ -106,6 +107,7 @@ namespace Zetori.Mic.Soundboard
                 return;
             }
             if (MicOutput.TryPlay(MicLane.Sound, ToMono(samples, clip.channels), clip.frequency)) playingSound = loadingSound;
+            else if (RefereeVoice.HasPriority) problem = "AutoRef was speaking, try again.";
         }
 
         private static float[] ToMono(float[] samples, int channels)

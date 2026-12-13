@@ -16,6 +16,7 @@ namespace Zetori.Mic.TextToSpeech
         private const string PreparingStatus = "Preparing the voice...";
         private const string SpeakingStatus = "Speaking...";
         private const string FailedStatus = "Windows couldn't speak that.";
+        private const string InterruptedStatus = "AutoRef was speaking, try again.";
 
         private static TypedSpeech? instance;
 
@@ -95,7 +96,7 @@ namespace Zetori.Mic.TextToSpeech
             }
             float[] mono = VoiceResampler.ToMono(rendered.Samples, rendered.SampleRate, rendered.Channels, FullVolume);
             Array.Resize(ref mono, mono.Length + (int)(VoiceResampler.OutputRate * PauseSeconds));
-            MicOutput.TryPlay(MicLane.Speech, mono, VoiceResampler.OutputRate);
+            if (!MicOutput.TryPlay(MicLane.Speech, mono, VoiceResampler.OutputRate) && RefereeVoice.HasPriority) problem = InterruptedStatus;
         }
 
         protected override void OnDestroy()

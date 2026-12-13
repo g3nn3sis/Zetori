@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.AutoRef.Speech;
 using Zetori.Base.Config;
 using Zetori.Mic;
 using Zetori.Mic.Soundboard;
@@ -51,7 +52,7 @@ namespace Zetori.UI.Panels
                 {
                     panel.HorizontalArea(() =>
                     {
-                        panel.Button(SoundLibrary.NameOf(file), () => SoundboardPlayer.Play(file));
+                        panel.Button(SoundLibrary.NameOf(file), () => SoundboardPlayer.Play(file), !RefereeVoice.HasPriority);
                         panel.Hint(PlayHint);
                         panel.Button("x", () => SoundLibrary.Delete(file));
                         panel.Hint(DeleteHint);

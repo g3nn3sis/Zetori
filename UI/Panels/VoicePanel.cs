@@ -30,7 +30,7 @@ namespace Zetori.UI.Panels
             panel.Hint(DraftHint);
             panel.HorizontalArea(() =>
             {
-                panel.Button("Say", () => Say(panel), !listening && !string.IsNullOrWhiteSpace(line.Draft));
+                panel.Button("Say", () => Say(panel), !listening && !RefereeVoice.HasPriority && !string.IsNullOrWhiteSpace(line.Draft));
                 panel.Hint(SayHint);
                 panel.Button("Talk", TypedSpeech.Talk, line.CanListen);
                 panel.Hint(TalkHint);
