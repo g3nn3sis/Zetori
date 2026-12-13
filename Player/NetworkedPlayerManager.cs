@@ -99,7 +99,8 @@ namespace Zetori.Player
         internal static bool TryReadPlayerKey(out int otherIndex)
         {
             otherIndex = LocalPlayerKey;
-            bool shifted = CasterConfig.KeyHeld(Key.LeftShift) || CasterConfig.KeyHeld(Key.RightShift);
+            bool flying = Mouse.current is Mouse mouse && mouse.rightButton.isPressed;
+            bool shifted = !flying && (CasterConfig.KeyHeld(Key.LeftShift) || CasterConfig.KeyHeld(Key.RightShift));
             if (CasterConfig.KeyPressed(Key.Digit0))
             {
                 if (shifted) otherIndex = ShiftedPlayerOffset - 1;
