@@ -39,7 +39,7 @@ namespace Zetori.UI.InGame
             Pick
         }
 
-        private readonly struct Interaction
+        private readonly struct QueuedInteraction
         {
             internal readonly InteractionType Type;
             internal readonly int Index;
@@ -48,7 +48,7 @@ namespace Zetori.UI.InGame
             internal readonly float Fraction;
             internal readonly Vector2 Point;
 
-            internal Interaction(InteractionType type, InGameElement element, float fraction, Vector2 point = default)
+            internal QueuedInteraction(InteractionType type, InGameElement element, float fraction, Vector2 point = default)
             {
                 Type = type;
                 Index = element.Index;
@@ -67,8 +67,8 @@ namespace Zetori.UI.InGame
 
         private readonly List<InGameElement> elements = new List<InGameElement>();
         private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
-        private readonly List<Interaction> queued = new List<Interaction>();
-        private readonly List<Interaction> pending = new List<Interaction>();
+        private readonly List<QueuedInteraction> queued = new List<QueuedInteraction>();
+        private readonly List<QueuedInteraction> pending = new List<QueuedInteraction>();
         private readonly Dictionary<int, PanelFolds> foldsByPage = new Dictionary<int, PanelFolds>();
         private PanelFolds folds = new PanelFolds();
         private InGameRegion region;
@@ -162,15 +162,15 @@ namespace Zetori.UI.InGame
             StopEditing();
         }
 
-        internal void QueueClick(InGameElement element) => queued.Add(new Interaction(InteractionType.Click, element, 0f));
+        internal void QueueClick(InGameElement element) => queued.Add(new QueuedInteraction(InteractionType.Click, element, 0f));
 
-        internal void QueueHold(InGameElement element) => queued.Add(new Interaction(InteractionType.Hold, element, 0f));
+        internal void QueueHold(InGameElement element) => queued.Add(new QueuedInteraction(InteractionType.Hold, element, 0f));
 
-        internal void QueueFocus(InGameElement element) => queued.Add(new Interaction(InteractionType.Focus, element, 0f));
+        internal void QueueFocus(InGameElement element) => queued.Add(new QueuedInteraction(InteractionType.Focus, element, 0f));
 
-        internal void QueueSlide(InGameElement element, float fraction) => queued.Add(new Interaction(InteractionType.Slide, element, fraction));
+        internal void QueueSlide(InGameElement element, float fraction) => queued.Add(new QueuedInteraction(InteractionType.Slide, element, fraction));
 
-        internal void QueuePick(InGameElement element, Vector2 hueSaturation) => queued.Add(new Interaction(InteractionType.Pick, element, 0f, hueSaturation));
+        internal void QueuePick(InGameElement element, Vector2 hueSaturation) => queued.Add(new QueuedInteraction(InteractionType.Pick, element, 0f, hueSaturation));
 
         internal void Type(char character)
         {
@@ -350,7 +350,7 @@ namespace Zetori.UI.InGame
             Vector3 hsv = RememberedHsv(start, color);
             InGameElement wheel = Add(InGameElementKind.Wheel, string.Empty, InGameMetrics.WheelHeight, true);
             bool changed = false;
-            if (TakeInteraction(InteractionType.Pick, wheel, out Interaction pick))
+            if (TakeInteraction(InteractionType.Pick, wheel, out QueuedInteraction pick))
             {
                 hsv.x = pick.Point.x;
                 hsv.y = pick.Point.y;
@@ -449,7 +449,7 @@ namespace Zetori.UI.InGame
 
         private bool PendingOutsideMenu()
         {
-            foreach (Interaction interaction in pending)
+            foreach (QueuedInteraction interaction in pending)
                 if (interaction.Index != MenuAnchor && (interaction.Index < MenuFirst || interaction.Index >= MenuEnd)) return true;
             return false;
         }
@@ -476,16 +476,16 @@ namespace Zetori.UI.InGame
 
         private bool Take(InteractionType type, InGameElement element, out float fraction)
         {
-            bool taken = TakeInteraction(type, element, out Interaction interaction);
+            bool taken = TakeInteraction(type, element, out QueuedInteraction interaction);
             fraction = taken ? interaction.Fraction : 0f;
             return taken;
         }
 
-        private bool TakeInteraction(InteractionType type, InGameElement element, out Interaction taken)
+        private bool TakeInteraction(InteractionType type, InGameElement element, out QueuedInteraction taken)
         {
             for (int i = 0; i < pending.Count; i++)
             {
-                Interaction interaction = pending[i];
+                QueuedInteraction interaction = pending[i];
                 if (!interaction.Targets(type, element)) continue;
                 taken = interaction;
                 pending.RemoveAt(i);
