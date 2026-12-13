@@ -9,7 +9,8 @@ tablet should open and close like the in-game control panel.
 
 - **Roll Lock** (off by default): the view through your own eyes stays level when you tilt your head
   ear to shoulder. Looking left, right, up and down is unchanged. The levelling fades out within
-  about 20 degrees of straight up or down, where "level" has no meaning.
+  about 20 degrees of straight up or down, where "level" has no meaning, and stays off while your
+  head is past vertical or tipped fully onto its side.
 - **Smooth Camera** (off by default): the view through your own eyes gets slightly softer rotation and
   light position smoothing. Smoothing is relative to the XR tracking space, so locomotion and turning
   add no lag, and the camera never trails your eyes by more than 2 cm, so your body stays out of shot.

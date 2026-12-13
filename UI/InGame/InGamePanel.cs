@@ -26,8 +26,6 @@ namespace Zetori.UI.InGame
         private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
-        private const float OpenSeconds = 0.25f;
-        private const float CloseSeconds = 0.15f;
         private const float MotionPerMetre = 900f;
         private const float RimFlashSeconds = 0.6f;
         private const float HoldGlowRate = 12f;
@@ -53,6 +51,7 @@ namespace Zetori.UI.InGame
         private readonly InGameSurface surface = new InGameSurface();
         private readonly InGameLayout layout = new InGameLayout();
         private readonly PanelMotion motion = new PanelMotion();
+        private readonly PopTransition transition = new PopTransition();
         private readonly InGamePages pages;
         private InGameModel? model;
         private InGameVisuals? visuals;
@@ -60,7 +59,6 @@ namespace Zetori.UI.InGame
         private InGameWireframe? wireframe;
         private Vector3 lastRootPosition;
         private bool open;
-        private float openness;
         private float rimFlash;
         private float holdGlow;
 
@@ -80,7 +78,7 @@ namespace Zetori.UI.InGame
 
         internal bool ShowsVrCamera => open && pages.ShowsVrCamera;
 
-        private bool Interactive => open && openness >= 1f;
+        private bool Interactive => open && transition.Opened;
 
         private static bool ShownOffHeadset => CasterConfig.InGamePanelOnStream.Value || CameraManager.ActiveMode == CameraMode.Camera;
 
@@ -103,8 +101,8 @@ namespace Zetori.UI.InGame
             if (summonPress.Update(input.leftControllerPrimaryButton, now)) Toggle(tagger, player);
             if (model == null || visuals == null) return;
 
-            openness = Mathf.MoveTowards(openness, open ? 1f : 0f, Time.unscaledDeltaTime / (open ? OpenSeconds : CloseSeconds));
-            if (openness <= 0f)
+            transition.Step(open, Time.unscaledDeltaTime);
+            if (transition.Closed)
             {
                 HideNow();
                 return;
@@ -114,7 +112,7 @@ namespace Zetori.UI.InGame
             else grip.Release();
             float deltaTime = Time.unscaledDeltaTime;
             motion.Tick(deltaTime, TakeRootMovement(model.Root, player.scale), grip.Holder != null);
-            model.SetScale(player.scale * Size * Easing.OutBack(openness), motion.Scale);
+            model.SetScale(player.scale * Size * transition.Scale, motion.Scale);
             UpdateRim(model, deltaTime);
             Color32 accent = ColorSpace.Current.Color;
             if (PanelGradient.Active) model.SetRimGradient();
@@ -246,7 +244,7 @@ namespace Zetori.UI.InGame
             lastRootPosition = position;
             if (!open)
             {
-                openness = 0f;
+                transition.Reset();
                 motion.Kick(PanelMotion.OpenKick);
                 rimFlash = 1f;
                 visuals?.RestartReveal();
@@ -274,7 +272,7 @@ namespace Zetori.UI.InGame
         private void HideNow()
         {
             open = false;
-            openness = 0f;
+            transition.Reset();
             grip.Release();
             surface.ResetInteraction();
             foreach (InGamePointer pointer in pointers) pointer.Reset();

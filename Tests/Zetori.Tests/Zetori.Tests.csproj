@@ -55,7 +55,6 @@
 		<Compile Include="..\..\Shared\Dynamics\*.cs" />
 		<Compile Include="..\..\Shared\Cadence.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
-		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPower.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
 	</ItemGroup>
 </Project>

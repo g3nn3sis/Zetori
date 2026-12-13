@@ -41,7 +41,7 @@ namespace Zetori.GameCamera
                 RunVr(camera!, listens);
                 return;
             }
-            FadeVrCamera();
+            PutVrCameraAway();
             camera!.Apply(fieldOfView, nearClipPlane, listens);
             SwitchMode(camera);
             switch (runningMode)
@@ -98,10 +98,10 @@ namespace Zetori.GameCamera
             catch (Exception e) { Log.ExceptionOnce("vr-camera", e, "Updating the VR camera failed"); }
         }
 
-        private void FadeVrCamera()
+        private void PutVrCameraAway()
         {
-            try { vrRig?.FadeAway(); }
-            catch (Exception e) { Log.ExceptionOnce("vr-camera-fade", e, "Fading out the VR camera failed"); }
+            try { vrRig?.PutAway(); }
+            catch (Exception e) { Log.ExceptionOnce("vr-camera-put-away", e, "Putting away the VR camera failed"); }
         }
 
         private void LeaveDesktopMode()

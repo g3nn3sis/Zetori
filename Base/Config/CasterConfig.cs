@@ -39,6 +39,8 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<CameraMode> ActiveCameraMode = null!;
         internal static ConfigEntry<VrCameraMode> VrMode = null!;
         internal static ConfigEntry<bool> VrFirstPersonCosmetics = null!;
+        internal static ConfigEntry<bool> VrRollLock = null!;
+        internal static ConfigEntry<bool> VrSmoothing = null!;
         internal static ConfigEntry<float> PhotoTimer = null!;
         internal static ConfigEntry<Key> PhotoKey = null!;
         internal static ConfigEntry<PhotoBackground> PhotoBackground = null!;
@@ -315,6 +317,8 @@ namespace Zetori.Base.Config
             ActiveCameraMode = config.Bind("Camera", "Mode", CameraMode.Spectator, "Default shows your own first person view, Spectator follows the selected player, Freecam flies the camera on its own (not in VR), Web watches the action from placed nodes, Camera uses the in-game VR camera tablet.");
             VrMode = config.Bind("VR Camera", "Mode", VrCameraMode.Handheld, "What the in-game VR camera shows: FirstPerson, ThirdPerson, Follower or Handheld.");
             VrFirstPersonCosmetics = config.Bind("VR Camera", "First Person Cosmetics", true, "Whether the in-game VR camera shows your own cosmetics in first person.");
+            VrRollLock = config.Bind("VR Camera", "Roll Lock", false, "Keeps the in-game VR camera's first person view level when you tilt your head.");
+            VrSmoothing = config.Bind("VR Camera", "Smooth Camera", false, "Very slightly smooths the in-game VR camera's first person view without bringing your body into shot.");
             PhotoTimer = Range(config, "Photo", "Timer", 3f, 0f, MaximumPhotoTimer, "Seconds between pressing Take Photo and the photo being taken.");
             PhotoKey = config.Bind("Photo", "Photo Key", Key.F9, "Take a 4K photo from the camera, without the panels and overlays.");
             PhotoBackground = config.Bind("Photo", "Background", GameCamera.Photo.PhotoBackground.Scene, "Scene photographs everything; Transparent, Green and Blue show only the spectated player, on a see-through, green-screen or blue-screen background.");

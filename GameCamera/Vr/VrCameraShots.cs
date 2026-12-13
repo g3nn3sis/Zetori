@@ -16,6 +16,16 @@ namespace Zetori.GameCamera.Vr
         private const float WallProbeRadius = 0.08f;
         private const float WallMargin = 0.02f;
         private const float MinimumFlatLength = 0.0001f;
+        private const float LevelFadeRange = 0.35f;
+
+        internal static Pose Level(Pose head)
+        {
+            Vector3 forward = head.rotation * Vector3.forward;
+            float steepness = Vector3.ProjectOnPlane(forward, Vector3.up).magnitude;
+            float uprightness = Mathf.Min(steepness, (head.rotation * Vector3.up).y);
+            Quaternion level = Quaternion.LookRotation(forward, Vector3.up);
+            return new Pose(head.position, Quaternion.Slerp(head.rotation, level, Mathf.Clamp01(uprightness / LevelFadeRange)));
+        }
 
         internal static Vector3 FlatForward(Quaternion rotation)
         {
