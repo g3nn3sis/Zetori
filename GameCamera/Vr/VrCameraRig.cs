@@ -192,7 +192,6 @@ namespace Zetori.GameCamera.Vr
         private void UpdateTablet(GorillaTagger tagger, VrCameraModel camera, Pose head, float scale, float now, float deltaTime)
         {
             StepScale(camera, scale, deltaTime);
-            camera.SetAccent(UI.ColorSpace.Current.Color);
             camera.SetMode(Mode);
             if (TabletInteractive)
             {
@@ -210,6 +209,7 @@ namespace Zetori.GameCamera.Vr
             MoveFollower(camera, head, scale, deltaTime);
             StepFade(camera, visible, deltaTime);
             StepEffects(camera, visible, scale, deltaTime);
+            camera.SetAccent(UI.ColorSpace.Current.Color);
         }
 
         private void StepScale(VrCameraModel camera, float scale, float deltaTime)

@@ -8,7 +8,7 @@ using Zetori.UI.Gradients;
 
 namespace Zetori.GameCamera.Vr
 {
-    internal sealed class VrCameraBodyTint
+    internal sealed class VrCameraBodyTint : IDisposable
     {
         private const float CoverageTolerance = -0.001f;
         private const float MinimumArea = 1e-9f;
@@ -20,8 +20,12 @@ namespace Zetori.GameCamera.Vr
         private readonly VrCameraProjection projection;
         private readonly Color32[] bakedPixels;
         private readonly Color32[] tintedPixels;
-        private Vector2[]? positions;
+        private readonly Color32[] ramp = new Color32[PanelGradient.RampLength];
         private int[]? accentPixels;
+        private Vector2[]? accentPositions;
+        private byte[] rampIndices = Array.Empty<byte>();
+        private GradientDirection? indexedDirection;
+        private VrCameraBodyUpload? gradientUpload;
 
         internal VrCameraBodyTint(Texture2D texture, ModelPart body, VrCameraProjection projection)
         {
@@ -35,19 +39,32 @@ namespace Zetori.GameCamera.Vr
         internal void Apply(Color32 accent)
         {
             for (int i = 0; i < bakedPixels.Length; i++) tintedPixels[i] = Recolor(bakedPixels[i], accent);
-            Upload();
+            texture.SetPixels32(tintedPixels);
+            texture.Apply(true);
         }
 
         internal void ApplyGradient()
         {
-            Vector2[] map = positions ??= BakePositions();
             int[] pixels = accentPixels ??= FindAccentPixels();
+            IndexRamp(pixels);
+            PanelGradient.FillRamp(ramp);
             for (int i = 0; i < pixels.Length; i++)
             {
                 int pixel = pixels[i];
-                tintedPixels[pixel] = Recolor(bakedPixels[pixel], PanelGradient.SampleAt(map[pixel].x, map[pixel].y));
+                tintedPixels[pixel] = Recolor(bakedPixels[pixel], ramp[rampIndices[i]]);
             }
-            Upload();
+            gradientUpload ??= new VrCameraBodyUpload(texture, pixels);
+            gradientUpload.Upload(tintedPixels);
+        }
+
+        private void IndexRamp(int[] pixels)
+        {
+            GradientDirection direction = PanelGradient.Direction;
+            if (indexedDirection == direction) return;
+            indexedDirection = direction;
+            Vector2[] positions = accentPositions ??= AccentPositions(pixels);
+            if (rampIndices.Length != pixels.Length) rampIndices = new byte[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++) rampIndices[i] = PanelGradient.RampIndex(positions[i].x, positions[i].y);
         }
 
         private int[] FindAccentPixels()
@@ -61,10 +78,12 @@ namespace Zetori.GameCamera.Vr
             return found.ToArray();
         }
 
-        private void Upload()
+        private Vector2[] AccentPositions(int[] pixels)
         {
-            texture.SetPixels32(tintedPixels);
-            texture.Apply(true);
+            Vector2[] map = BakePositions();
+            var positions = new Vector2[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++) positions[i] = map[pixels[i]];
+            return positions;
         }
 
         private Vector2[] BakePositions()
@@ -115,18 +134,18 @@ namespace Zetori.GameCamera.Vr
 
         private static Color32 Recolor(Color32 baked, Color32 accent)
         {
-            int redExcess = baked.r - Mathf.Max(baked.g, baked.b);
-            if (redExcess <= 0) return baked;
-            float accentWeight = (float)redExcess / baked.r;
-            float brightness = baked.r / 255f;
+            int rest = baked.g > baked.b ? baked.g : baked.b;
+            int excess = baked.r - rest;
+            if (excess <= 0) return baked;
             return new Color32(
-                Blend(baked.r, accent.r * brightness, accentWeight),
-                Blend(baked.g, accent.g * brightness, accentWeight),
-                Blend(baked.b, accent.b * brightness, accentWeight),
+                (byte)(rest + Scale(accent.r, excess, byte.MaxValue)),
+                (byte)(Scale(baked.g, rest, baked.r) + Scale(accent.g, excess, byte.MaxValue)),
+                (byte)(Scale(baked.b, rest, baked.r) + Scale(accent.b, excess, byte.MaxValue)),
                 baked.a);
         }
 
-        private static byte Blend(byte baked, float accent, float weight) =>
-            (byte)Mathf.RoundToInt(Mathf.Lerp(baked, accent, weight));
+        private static int Scale(int value, int numerator, int denominator) => (value * numerator + denominator / 2) / denominator;
+
+        public void Dispose() => gradientUpload?.Dispose();
     }
 }

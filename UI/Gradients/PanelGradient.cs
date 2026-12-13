@@ -11,6 +11,7 @@ namespace Zetori.UI.Gradients
     {
         internal const int MinimumStops = 2;
         internal const int MaximumStops = 10;
+        internal const int RampLength = 256;
         private const int TextureLength = 256;
         private const int CycleTextureLengths = 2;
         private const float ScrollSpeed = 0.2f;
@@ -86,6 +87,13 @@ namespace Zetori.UI.Gradients
         internal static Color Sample(float t) => Animated ? SampleCycle(t - Phase) : RestingSample(t);
 
         internal static Color SampleAt(float u, float v) => Sample(Position(u, v));
+
+        internal static byte RampIndex(float u, float v) => (byte)Mathf.RoundToInt(Mathf.Clamp01(Position(u, v)) * (RampLength - 1));
+
+        internal static void FillRamp(Color32[] ramp)
+        {
+            for (int i = 0; i < RampLength; i++) ramp[i] = Sample(i / (RampLength - 1f));
+        }
 
         private static Color RestingSample(float t) => Textures.Sample(Stops, t);
 

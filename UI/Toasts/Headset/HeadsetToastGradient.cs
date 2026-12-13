@@ -16,6 +16,9 @@ namespace Zetori.UI.Toasts.Headset
         private readonly Texture2D lineTexture;
         private readonly Sprite ringSprite;
         private readonly Sprite lineSprite;
+        private readonly (int Index, Vector2 Position, float Coverage)[] ringShape;
+        private readonly Color32[] ringPixels;
+        private readonly Color32[] ramp = new Color32[PanelGradient.RampLength];
         private (int Version, GradientDirection Direction) baked = (-1, default);
         private float bakedPhase;
 
@@ -26,6 +29,8 @@ namespace Zetori.UI.Toasts.Headset
             lineTexture = NewTexture(LinePixels, 1);
             ringSprite = Sprite.Create(ringTexture, new Rect(0f, 0f, ringTexture.width, ringTexture.height), new Vector2(0.5f, 0.5f), scale, 0, SpriteMeshType.FullRect);
             lineSprite = Sprite.Create(lineTexture, new Rect(0f, 0f, LinePixels, 1f), new Vector2(0.5f, 0.5f), LinePixels);
+            ringShape = RingShape(ringTexture.width, ringTexture.height);
+            ringPixels = new Color32[ringTexture.width * ringTexture.height];
         }
 
         internal void Apply(SpriteRenderer ring, SpriteRenderer line)
@@ -43,13 +48,11 @@ namespace Zetori.UI.Toasts.Headset
             if (line.sprite != lineSprite) line.sprite = lineSprite;
         }
 
-        private void BakeRing()
+        private static (int Index, Vector2 Position, float Coverage)[] RingShape(int width, int height)
         {
-            int width = ringTexture.width;
-            int height = ringTexture.height;
             const int corner = PanelSkin.CornerRadius * HeadsetToastAssets.PixelsPerUnit;
             const int border = PanelSkin.BorderThickness * HeadsetToastAssets.PixelsPerUnit;
-            var pixels = new Color32[width * height];
+            var shape = new List<(int Index, Vector2 Position, float Coverage)>();
             for (int y = 0; y < height; y++)
             {
                 for (int x = 0; x < width; x++)
@@ -58,13 +61,22 @@ namespace Zetori.UI.Toasts.Headset
                     bool inside = x >= border && y >= border && x < width - border && y < height - border;
                     float inner = inside ? Textures.RoundedCoverage(x - border, y - border, width - border * 2, height - border * 2, corner - border) : 0f;
                     float coverage = Mathf.Clamp01(outer - inner);
-                    if (coverage <= 0f) continue;
-                    Color color = PanelGradient.SampleAt((x + 0.5f) / width, 1f - (y + 0.5f) / height);
-                    color.a *= coverage;
-                    pixels[y * width + x] = color;
+                    if (coverage > 0f) shape.Add((y * width + x, new Vector2((x + 0.5f) / width, 1f - (y + 0.5f) / height), coverage));
                 }
             }
-            ringTexture.SetPixels32(pixels);
+            return shape.ToArray();
+        }
+
+        private void BakeRing()
+        {
+            PanelGradient.FillRamp(ramp);
+            foreach ((int index, Vector2 position, float coverage) in ringShape)
+            {
+                Color32 color = ramp[PanelGradient.RampIndex(position.x, position.y)];
+                color.a = (byte)Mathf.RoundToInt(color.a * coverage);
+                ringPixels[index] = color;
+            }
+            ringTexture.SetPixels32(ringPixels);
             ringTexture.Apply(false);
         }
 

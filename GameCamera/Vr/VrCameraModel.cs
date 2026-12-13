@@ -216,6 +216,7 @@ namespace Zetori.GameCamera.Vr
 
         internal void SetAccent(Color32 accent)
         {
+            if (!root.activeSelf) return;
             bool gradient = UI.Gradients.PanelGradient.Active;
             UI.Gradients.GradientDirection direction = UI.Gradients.PanelGradient.Direction;
             int version = UI.Gradients.PanelGradient.Version;
@@ -507,6 +508,7 @@ namespace Zetori.GameCamera.Vr
                 previewTexture.Release();
                 UnityEngine.Object.Destroy(previewTexture);
             }
+            bodyTint?.Dispose();
             if (bodyTexture != null) UnityEngine.Object.Destroy(bodyTexture);
             foreach (Material material in materials)
                 if (material != null) UnityEngine.Object.Destroy(material);
