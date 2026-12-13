@@ -59,9 +59,9 @@ namespace Zetori.UI.InGame
         internal Mesh Quad { get; }
         internal bool Shown => root.activeSelf;
 
-        private InGameModel()
+        private InGameModel(string rootName)
         {
-            root = new GameObject("_Zetori In-Game Panel");
+            root = new GameObject(rootName);
             UnityEngine.Object.DontDestroyOnLoad(root);
             root.SetActive(false);
             var content = new GameObject("content");
@@ -71,9 +71,9 @@ namespace Zetori.UI.InGame
             Quad = CreateQuad();
         }
 
-        internal static InGameModel Create()
+        internal static InGameModel Create(string rootName)
         {
-            var model = new InGameModel();
+            var model = new InGameModel(rootName);
             try
             {
                 model.Build();

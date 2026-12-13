@@ -9,8 +9,6 @@ namespace Zetori.GameCamera.Vr
 {
     internal sealed class VrCameraButton
     {
-        private const float HalfWidth = 0.03f;
-        private const float HalfHeight = 0.02f;
         private const float HalfDepth = 0.025f;
         private const float DepthCenter = -0.005f;
         private const float ReleaseProximity = 1.4f;
@@ -30,6 +28,7 @@ namespace Zetori.GameCamera.Vr
         private readonly Transform cap;
         private readonly Vector3 restPosition;
         private readonly Vector3 restScale;
+        private readonly Vector2 halfSize;
         private Spring travel = default;
         private bool armed = true;
         private float depressedUntil;
@@ -40,9 +39,10 @@ namespace Zetori.GameCamera.Vr
 
         internal bool Tinted { get; set; }
 
-        internal VrCameraButton(Transform cap, Renderer renderer)
+        internal VrCameraButton(Transform cap, Renderer renderer, Vector2 halfSize)
         {
             this.cap = cap;
+            this.halfSize = halfSize;
             Renderer = renderer;
             restPosition = cap.localPosition;
             restScale = cap.localScale;
@@ -51,8 +51,8 @@ namespace Zetori.GameCamera.Vr
         internal float Proximity(Vector3 finger)
         {
             Vector3 local = cap.InverseTransformPoint(finger);
-            float across = Mathf.Abs(local.x) / HalfWidth;
-            float along = Mathf.Abs(local.y) / HalfHeight;
+            float across = Mathf.Abs(local.x) / halfSize.x;
+            float along = Mathf.Abs(local.y) / halfSize.y;
             float depth = Mathf.Abs(local.z - DepthCenter) / HalfDepth;
             return Mathf.Max(across, Mathf.Max(along, depth));
         }

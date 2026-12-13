@@ -40,6 +40,9 @@ namespace Zetori.UI.Icons
         Alert,
         Sparkles,
         Megaphone,
-        Speaker
+        Speaker,
+        Flip,
+        Level,
+        Smooth
     }
 }

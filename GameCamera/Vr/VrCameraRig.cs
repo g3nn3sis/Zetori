@@ -177,6 +177,7 @@ namespace Zetori.GameCamera.Vr
             if (!visible || opening.Opened) arriving = false;
             if (visible) FilmSubject(camera, deltaTime);
             MoveFollower(camera, head, scale, deltaTime);
+            camera.ShowFieldOfView(CameraManager.fieldOfView);
             camera.UpdateEffects(deltaTime);
             camera.SetAccent(UI.ColorSpace.Current.Color);
         }

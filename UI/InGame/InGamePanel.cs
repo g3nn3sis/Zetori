@@ -23,6 +23,7 @@ namespace Zetori.UI.InGame
 {
     internal sealed class InGamePanel : IDisposable
     {
+        private const string RootName = "_Zetori In-Game Panel";
         private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
@@ -232,7 +233,7 @@ namespace Zetori.UI.InGame
         {
             if (model == null)
             {
-                model = InGameModel.Create();
+                model = InGameModel.Create(RootName);
                 visuals = new InGameVisuals(model);
             }
             Pose head = HeadView.Eyes(tagger.offlineVRRig);

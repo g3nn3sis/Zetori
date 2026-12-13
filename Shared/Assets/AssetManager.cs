@@ -61,7 +61,7 @@ namespace Zetori.Shared.Assets
         private static TMP_FontAsset[] GameFontsByName(TMP_FontAsset[] fonts, int gameFonts) =>
             fonts.Take(gameFonts).OrderBy(font => font.name, StringComparer.Ordinal).Concat(fonts.Skip(gameFonts)).ToArray();
 
-        internal static Texture2D? LoadTexture(string resourceName, bool mipmaps = false)
+        private static Texture2D? LoadTexture(string resourceName)
         {
             byte[]? bytes = RemoteAssets.Read(resourceName);
             if (bytes == null)
@@ -74,7 +74,7 @@ namespace Zetori.Shared.Assets
                 Log.Error("ImageConversion.LoadImage(Texture2D, byte[], bool) was not found; images cannot load.");
                 return null;
             }
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipmaps);
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!(LoadImageBytes.Invoke(null, new object[] { texture, bytes, false }) is bool loaded && loaded))
             {
                 Log.Error($"Failed to decode image {resourceName} ({bytes.Length} bytes).");

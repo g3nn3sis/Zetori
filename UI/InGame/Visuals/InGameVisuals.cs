@@ -19,20 +19,11 @@ namespace Zetori.UI.InGame.Visuals
         private const float KnobWidth = 0.007f;
         private const float KnobHeightRatio = 0.8f;
         private const float SwatchBorder = 0.0015f;
-        private const float LightAccentLuminance = 0.6f;
         private const float HoverLift = 0.2f;
         private const float PressedShade = 0.35f;
         private const float FocusedTint = 0.35f;
-        private const float DisabledActiveTint = 0.3f;
-        private const float MinimumIconLuminance = 0.25f;
-        private const float DimIconLift = 0.5f;
-        private const float RuleThickness = 0.0008f;
-        private const float RuleTint = 0.45f;
         private const float BrandIconRatio = 0.86f;
         private const float BrandGap = 0.005f;
-        private const string BrandSpacing = "0.08em";
-        private const string BrandDetailSize = "45%";
-        private const string BrandDetailColor = "8C8F9E";
         private const float CardTint = 0.1f;
         private const float CardBarWidth = 0.0025f;
         private const float CardInset = 0.007f;
@@ -46,8 +37,6 @@ namespace Zetori.UI.InGame.Visuals
         private const float TileIconRise = 0.15f;
         private const float TileLabelDrop = 0.26f;
         private const float TileLabelRatio = 0.32f;
-        private const float TileStripHeight = 0.0016f;
-        private const float TileStripTint = 0.35f;
         private const float TileMarkerRatio = 0.09f;
         private const float MarkerSize = 0.009f;
         private const float MarkerCore = 0.0055f;
@@ -72,18 +61,11 @@ namespace Zetori.UI.InGame.Visuals
         private const int BorderStrips = 12;
         private const int BorderGrid = 6;
 
-        private static readonly Color IdleColor = new Color(0.17f, 0.18f, 0.21f);
-        private static readonly Color HoverColor = new Color(0.26f, 0.27f, 0.32f);
-        private static readonly Color DisabledColor = new Color(0.09f, 0.09f, 0.11f);
         private static readonly Color FieldColor = new Color(0.07f, 0.07f, 0.09f);
         private static readonly Color TrackColor = new Color(0.1f, 0.1f, 0.12f);
         private static readonly Color KnobColor = new Color(0.92f, 0.92f, 0.95f);
         private static readonly Color ScrollTrackColor = new Color(0.07f, 0.07f, 0.09f);
         private static readonly Color ThumbColor = new Color(0.32f, 0.33f, 0.38f);
-        private static readonly Color TextColor = Color.white;
-        private static readonly Color DarkTextColor = new Color(0.06f, 0.06f, 0.08f);
-        private static readonly Color LabelColor = new Color(0.82f, 0.83f, 0.88f);
-        private static readonly Color DisabledTextColor = new Color(0.42f, 0.43f, 0.48f);
         private static readonly Color MenuColor = new Color(0.11f, 0.12f, 0.14f);
 
         private readonly InGameModel model;
@@ -106,8 +88,6 @@ namespace Zetori.UI.InGame.Visuals
         private bool hadMenu;
         private bool hadKeyboard;
         private Color accent;
-        private Color accentText;
-        private Color iconTint;
         private InGameClip clip = InGameClip.None;
         private InGamePose pose = InGamePose.Identity;
         private string brandName = string.Empty;
@@ -130,8 +110,6 @@ namespace Zetori.UI.InGame.Visuals
         {
             SyncFont();
             accent = accentColor;
-            accentText = Luminance(accent) > LightAccentLuminance ? DarkTextColor : TextColor;
-            iconTint = LiftedIcon(accent);
             frameSeconds = deltaTime;
             StepMotion(layout, pointers, shown);
             used = 0;
@@ -259,13 +237,13 @@ namespace Zetori.UI.InGame.Visuals
             switch (element.Kind)
             {
                 case InGameElementKind.Label:
-                    DrawText(element, InGameTextStyle.Label, LabelColor, lift);
+                    DrawText(element, InGameTextStyle.Label, InGameTheme.LabelColor, lift);
                     break;
                 case InGameElementKind.Title:
                     DrawText(element, InGameTextStyle.Title, element.Color, lift);
                     break;
                 case InGameElementKind.Block:
-                    DrawText(element, InGameTextStyle.Block, LabelColor, lift);
+                    DrawText(element, InGameTextStyle.Block, InGameTheme.LabelColor, lift);
                     break;
                 case InGameElementKind.Image:
                     DrawImage(element, lift);
@@ -314,7 +292,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             Color background = Background(element, state);
             bool onAccent = state.Active > 0.5f && state.PressMix < 0.5f && element.Kind != InGameElementKind.Field;
-            Color text = !element.Interactable ? DisabledTextColor : onAccent ? TextOn(AccentAt(element.Center)) : TextColor;
+            Color text = !element.Interactable ? InGameTheme.DisabledTextColor : onAccent ? InGameTheme.TextOn(AccentAt(element.Center)) : InGameTheme.TextColor;
             InGameVisual visual = Next();
             visual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, background);
             visual.ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Control, text);
@@ -335,7 +313,7 @@ namespace Zetori.UI.InGame.Visuals
                 textLeft += iconSize + BrandGap;
             }
             var textCenter = new Vector2((textLeft + right) * 0.5f, center.y);
-            Next().ShowText(BrandMarkup(element), textCenter, new Vector2(right - textLeft, size.y), depth, InGameTextStyle.Brand, TextColor);
+            Next().ShowText(BrandMarkup(element), textCenter, new Vector2(right - textLeft, size.y), depth, InGameTextStyle.Brand, InGameTheme.TextColor);
         }
 
         private void DrawCard(InGameElement element, InGameElementFeedback state, float lift)
@@ -350,17 +328,17 @@ namespace Zetori.UI.InGame.Visuals
             {
                 float iconSize = size.y * CardIconRatio;
                 var iconCenter = new Vector2(textLeft + iconSize * 0.5f, center.y);
-                NextIcon().Show(icon, iconCenter, iconSize, depth, Color.Lerp(IconTint(iconCenter), TextColor, state.PressMix));
+                NextIcon().Show(icon, iconCenter, iconSize, depth, Color.Lerp(IconTint(iconCenter), InGameTheme.TextColor, state.PressMix));
                 textLeft += iconSize + CardGap;
             }
             float textX = (textLeft + right) * 0.5f;
             float textWidth = right - textLeft;
             InGameVisual body = Next();
             body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, CardBackground(AccentAt(center), state));
-            body.ShowText(element.Text, new Vector2(textX, center.y + size.y * CardTitleRise), new Vector2(textWidth, size.y * CardTitleRatio), depth, InGameTextStyle.Heading, TextColor);
+            body.ShowText(element.Text, new Vector2(textX, center.y + size.y * CardTitleRise), new Vector2(textWidth, size.y * CardTitleRatio), depth, InGameTextStyle.Heading, InGameTheme.TextColor);
             InGameVisual bar = Next();
             bar.ShowQuad(new Vector2(left + CardBarWidth * 0.5f, center.y), new Vector2(CardBarWidth, size.y), InGameMetrics.FillDepth - lift, AccentAt(new Vector2(left, center.y)));
-            bar.ShowText(element.Detail, new Vector2(textX, center.y - size.y * CardDetailDrop), new Vector2(textWidth, size.y * CardDetailRatio), depth, InGameTextStyle.Caption, LabelColor);
+            bar.ShowText(element.Detail, new Vector2(textX, center.y - size.y * CardDetailDrop), new Vector2(textWidth, size.y * CardDetailRatio), depth, InGameTextStyle.Caption, InGameTheme.LabelColor);
         }
 
         private void DrawTile(InGameElement element, InGameElementFeedback state, float lift)
@@ -370,15 +348,15 @@ namespace Zetori.UI.InGame.Visuals
             float depth = InGameMetrics.TextDepth - lift;
             Color background = Background(element, state);
             Color tint = AccentAt(center);
-            Color strip = Color.Lerp(Color.Lerp(background, tint, TileStripTint), tint, state.Engaged);
+            Color strip = Color.Lerp(Color.Lerp(background, tint, InGameTheme.TileStripTint), tint, state.Engaged);
             InGameVisual body = Next();
             body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, background);
-            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * TileLabelDrop), new Vector2(size.x, size.y * TileLabelRatio), depth, InGameTextStyle.Control, TextColor);
-            Next().ShowQuad(new Vector2(center.x, center.y - (size.y - TileStripHeight) * 0.5f), new Vector2(size.x, TileStripHeight), InGameMetrics.FillDepth - lift, strip);
+            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * TileLabelDrop), new Vector2(size.x, size.y * TileLabelRatio), depth, InGameTextStyle.Control, InGameTheme.TextColor);
+            Next().ShowQuad(new Vector2(center.x, center.y - (size.y - InGameTheme.TileStripHeight) * 0.5f), new Vector2(size.x, InGameTheme.TileStripHeight), InGameMetrics.FillDepth - lift, strip);
             if (Glyph(element) is Mesh icon)
             {
                 var iconCenter = new Vector2(center.x, center.y + size.y * TileIconRise);
-                NextIcon().Show(icon, iconCenter, size.y * TileIconRatio, depth, Color.Lerp(IconTint(iconCenter), TextColor, state.PressMix));
+                NextIcon().Show(icon, iconCenter, size.y * TileIconRatio, depth, Color.Lerp(IconTint(iconCenter), InGameTheme.TextColor, state.PressMix));
             }
             if (element.Marked) DrawTileMarker(center, size, lift);
         }
@@ -401,28 +379,20 @@ namespace Zetori.UI.InGame.Visuals
             float width = InGameMetrics.Right - InGameMetrics.Left;
             if (!PanelGradient.Active)
             {
-                Next().ShowQuad(new Vector2((InGameMetrics.Left + InGameMetrics.Right) * 0.5f, y), new Vector2(width, RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, accent, RuleTint));
+                Next().ShowQuad(new Vector2((InGameMetrics.Left + InGameMetrics.Right) * 0.5f, y), new Vector2(width, InGameTheme.RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, accent, InGameTheme.RuleTint));
                 return;
             }
             float segment = width / RuleSegments;
             for (int i = 0; i < RuleSegments; i++)
             {
                 var center = new Vector2(InGameMetrics.Left + segment * (i + 0.5f), y);
-                Next().ShowQuad(center, new Vector2(segment, RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, AccentAt(center), RuleTint));
+                Next().ShowQuad(center, new Vector2(segment, InGameTheme.RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, AccentAt(center), InGameTheme.RuleTint));
             }
         }
 
-        private Color AccentAt(Vector2 point)
-        {
-            if (!PanelGradient.Active) return accent;
-            float u = Mathf.InverseLerp(InGameMetrics.Left, InGameMetrics.Right, point.x);
-            float v = Mathf.InverseLerp(InGameMetrics.Top, InGameMetrics.Bottom, point.y);
-            return PanelGradient.Sample(PanelGradient.Position(u, v));
-        }
+        private Color AccentAt(Vector2 point) => InGameTheme.AccentAt(point, accent);
 
-        private Color IconTint(Vector2 center) => PanelGradient.Active ? LiftedIcon(AccentAt(center)) : iconTint;
-
-        private static Color LiftedIcon(Color color) => Luminance(color) < MinimumIconLuminance ? Color.Lerp(color, Color.white, DimIconLift) : color;
+        private Color IconTint(Vector2 center) => InGameTheme.LiftedIcon(AccentAt(center));
 
         private void DrawGradientBorder(Vector2 center, Vector2 size, float depth)
         {
@@ -446,20 +416,18 @@ namespace Zetori.UI.InGame.Visuals
             }
         }
 
-        private Color TextOn(Color background) => PanelGradient.Active ? Luminance(background) > LightAccentLuminance ? DarkTextColor : TextColor : accentText;
-
         private string BrandMarkup(InGameElement element)
         {
             if (string.Equals(element.Text, brandName, StringComparison.Ordinal) && string.Equals(element.Detail, brandDetail, StringComparison.Ordinal)) return brandMarkup;
             brandName = element.Text;
             brandDetail = element.Detail;
-            brandMarkup = $"<cspace={BrandSpacing}>{brandName}</cspace> <size={BrandDetailSize}><color=#{BrandDetailColor}>{brandDetail}</color></size>";
+            brandMarkup = InGameTheme.BrandMarkup(brandName, brandDetail);
             return brandMarkup;
         }
 
         private static Color CardBackground(Color tint, InGameElementFeedback state)
         {
-            Color resting = Color.Lerp(Color.Lerp(IdleColor, HoverColor, state.Hover), tint, CardTint);
+            Color resting = Color.Lerp(Color.Lerp(InGameTheme.IdleColor, InGameTheme.HoverColor, state.Hover), tint, CardTint);
             return Color.Lerp(resting, Color.Lerp(tint, Color.black, PressedShade), state.PressMix);
         }
 
@@ -498,9 +466,9 @@ namespace Zetori.UI.InGame.Visuals
         private Color Background(InGameElement element, InGameElementFeedback state)
         {
             Color tint = AccentAt(element.Center);
-            if (!element.Interactable) return element.Active ? Color.Lerp(DisabledColor, tint, DisabledActiveTint) : DisabledColor;
+            if (!element.Interactable) return element.Active ? Color.Lerp(InGameTheme.DisabledColor, tint, InGameTheme.DisabledActiveTint) : InGameTheme.DisabledColor;
             bool field = element.Kind == InGameElementKind.Field;
-            Color resting = Color.Lerp(field ? FieldColor : IdleColor, HoverColor, state.Hover);
+            Color resting = Color.Lerp(field ? FieldColor : InGameTheme.IdleColor, InGameTheme.HoverColor, state.Hover);
             Color lit = field ? Color.Lerp(FieldColor, tint, FocusedTint) : Color.Lerp(tint, Color.white, HoverLift * state.Hover);
             Color shown = Color.Lerp(resting, lit, state.Active);
             return Color.Lerp(shown, Color.Lerp(tint, Color.black, PressedShade), state.PressMix);
@@ -571,7 +539,7 @@ namespace Zetori.UI.InGame.Visuals
             float side = Mathf.Lerp(ReticleWideSide, ReticleTightSide, Easing.OutCubic(reach));
             float edge = (side - ReticleThickness) * 0.5f;
             float inner = side - ReticleThickness * 2f;
-            Color color = Color.Lerp(LabelColor, AccentAt(cursor), reach);
+            Color color = Color.Lerp(InGameTheme.LabelColor, AccentAt(cursor), reach);
             Next().ShowQuad(cursor + new Vector2(0f, edge), new Vector2(side, ReticleThickness), InGameMetrics.CursorDepth, color);
             Next().ShowQuad(cursor - new Vector2(0f, edge), new Vector2(side, ReticleThickness), InGameMetrics.CursorDepth, color);
             Next().ShowQuad(cursor - new Vector2(edge, 0f), new Vector2(ReticleThickness, inner), InGameMetrics.CursorDepth, color);
@@ -583,7 +551,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             if (used == pool.Count)
             {
-                var visual = new InGameVisual(model.Content, model.Quad, model.CreateMaterial(IdleColor), font);
+                var visual = new InGameVisual(model.Content, model.Quad, model.CreateMaterial(InGameTheme.IdleColor), font);
                 model.Register(visual.QuadRenderer);
                 model.Register(visual.TextRenderer);
                 pool.Add(visual);
@@ -597,7 +565,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             if (iconsUsed == icons.Count)
             {
-                var icon = new InGameIcon(model.Content, model.CreateMaterial(TextColor));
+                var icon = new InGameIcon(model.Content, model.CreateMaterial(InGameTheme.TextColor));
                 model.Register(icon.Renderer);
                 icons.Add(icon);
             }
@@ -626,7 +594,5 @@ namespace Zetori.UI.InGame.Visuals
             font = current;
             foreach (InGameVisual visual in pool) visual.SetFont(current);
         }
-
-        private static float Luminance(Color color) => 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
     }
 }
