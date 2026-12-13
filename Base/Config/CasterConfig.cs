@@ -273,6 +273,9 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> Toasts = null!;
         internal static ConfigEntry<ToastCorner> ToastPosition = null!;
         internal static ConfigEntry<float> ToastScale = null!;
+        internal static ConfigEntry<float> ToastHeadsetScale = null!;
+        internal static ConfigEntry<float> ToastHeadsetX = null!;
+        internal static ConfigEntry<float> ToastHeadsetY = null!;
         internal static ConfigEntry<float> ToastSeconds = null!;
         internal static ConfigEntry<int> ToastLimit = null!;
         internal static ConfigEntry<bool> ToastRoom = null!;
@@ -537,7 +540,10 @@ namespace Zetori.Base.Config
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
             Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they show in your headset view instead.");
             ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");
-            ToastScale = Range(config, "Toasts", "Size", 1f, 0.75f, 2f, "Size multiplier of the notifications.");
+            ToastScale = Range(config, "Toasts", "Size", 1f, 0.75f, 2f, "Size multiplier of the notifications on the game window.");
+            ToastHeadsetScale = Range(config, "Toasts", "Headset Size", 1.6f, 0.75f, 3f, "Size multiplier of the notifications in your headset view.");
+            ToastHeadsetX = Range(config, "Toasts", "Headset X", 0f, -40f, 40f, "Where notifications sit left (negative) or right (positive) of the centre of your headset view, in centimetres at 80 cm away.");
+            ToastHeadsetY = Range(config, "Toasts", "Headset Y", 0f, -40f, 40f, "Where notifications sit below (negative) or above (positive) the centre of your headset view, in centimetres at 80 cm away.");
             ToastSeconds = Range(config, "Toasts", "Duration", 2.6f, 1f, 10f, "How many seconds a notification stays. Resting the mouse on one holds it, clicking one dismisses it.");
             ToastLimit = config.Bind("Toasts", "Max Shown", 4, new ConfigDescription("How many notifications can be on screen at once. The oldest leaves first.", new AcceptableValueRange<int>(1, 8)));
             ToastRoom = config.Bind("Toasts", "Room", true, "When you join or leave a room, or become its host.");

@@ -17,9 +17,7 @@ namespace Zetori.UI.Toasts.Headset
     {
         private const float Distance = 0.8f;
         private const float UnitMetres = 0.0012f;
-        private const float EdgeX = 0.3f;
-        private const float TopY = 0.18f;
-        private const float BottomY = -0.22f;
+        private const float MetresPerCentimetre = 0.01f;
 
         private readonly Dictionary<ToastEntry, HeadsetToastView> views = new Dictionary<ToastEntry, HeadsetToastView>();
         private readonly List<ToastEntry> departed = new List<ToastEntry>();
@@ -51,10 +49,8 @@ namespace Zetori.UI.Toasts.Headset
                 return;
             }
             assets ??= new HeadsetToastAssets(font);
-            ToastCorner corner = CasterConfig.ToastPosition.Value;
-            bool right = corner == ToastCorner.BottomRight || corner == ToastCorner.TopRight;
-            bool top = corner == ToastCorner.TopRight || corner == ToastCorner.TopLeft;
-            Transform anchor = Anchor(headset.transform, right, top);
+            Transform anchor = Anchor(headset.transform);
+            float stack = CasterConfig.ToastHeadsetY.Value > 0f ? -1f : 1f;
             RemoveDeparted(entries);
             foreach (ToastEntry entry in entries)
             {
@@ -64,11 +60,11 @@ namespace Zetori.UI.Toasts.Headset
                     view = new HeadsetToastView(anchor, assets, entry);
                     views.Add(entry, view);
                 }
-                view.Show(entry, right, top);
+                view.Show(entry, stack);
             }
         }
 
-        private Transform Anchor(Transform head, bool right, bool top)
+        private Transform Anchor(Transform head)
         {
             if (root == null)
             {
@@ -80,9 +76,10 @@ namespace Zetori.UI.Toasts.Headset
                 root.SetParent(head, false);
                 root.localRotation = Quaternion.identity;
             }
-            var position = new Vector3(right ? EdgeX : -EdgeX, top ? TopY : BottomY, Distance);
+            var position = new Vector3(CasterConfig.ToastHeadsetX.Value * MetresPerCentimetre,
+                CasterConfig.ToastHeadsetY.Value * MetresPerCentimetre, Distance);
             if (root.localPosition != position) root.localPosition = position;
-            Vector3 scale = Vector3.one * (UnitMetres * CasterConfig.ToastScale.Value);
+            Vector3 scale = Vector3.one * (UnitMetres * CasterConfig.ToastHeadsetScale.Value);
             if (root.localScale != scale) root.localScale = scale;
             return root;
         }

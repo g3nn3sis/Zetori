@@ -46,12 +46,10 @@ namespace Zetori.UI.Toasts.Headset
             Arrange();
         }
 
-        internal void Show(ToastEntry entry, bool right, bool top)
+        internal void Show(ToastEntry entry, float stack)
         {
             (float alpha, float offset) = ToastFeed.Motion(entry);
-            float x = right ? offset - width * 0.5f : width * 0.5f - offset;
-            float y = ToastFeed.Height * 0.5f + entry.Lift;
-            root.transform.localPosition = new Vector3(x, top ? -y : y, 0f);
+            root.transform.localPosition = new Vector3(0f, stack * (entry.Lift - offset), 0f);
             Paint(entry, alpha);
         }
 

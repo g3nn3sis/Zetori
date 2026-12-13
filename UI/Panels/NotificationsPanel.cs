@@ -22,6 +22,7 @@ namespace Zetori.UI.Panels
             DrawPlacement(panel, enabled);
             panel.Button("Show Test", showTest, enabled);
             panel.Hint("Show an example notification to check where it appears.");
+            if (panel.Fold("Headset")) panel.Indented(() => DrawHeadset(panel, enabled));
             if (panel.Fold("Timing")) panel.Indented(() => DrawTiming(panel, enabled));
             if (panel.Fold("Topics")) panel.Indented(() => DrawTopics(panel, enabled));
         }
@@ -29,11 +30,21 @@ namespace Zetori.UI.Panels
         private static void DrawPlacement(IPanelSurface panel, bool enabled)
         {
             int current = (int)CasterConfig.ToastPosition.Value;
-            int chosen = panel.Choice("Position", current, Corners, enabled);
+            int chosen = panel.Choice("Window Position", current, Corners, enabled);
             panel.Hint(CasterConfig.ToastPosition);
             if (chosen != current && chosen >= 0 && chosen < Corners.Length) CasterConfig.ToastPosition.Value = (ToastCorner)chosen;
-            CasterConfig.ToastScale.Value = panel.Slider("Size", CasterConfig.ToastScale.Value, 0.75f, 2f, "F2", "x", interactable: enabled);
+            CasterConfig.ToastScale.Value = panel.Slider("Window Size", CasterConfig.ToastScale.Value, 0.75f, 2f, "F2", "x", interactable: enabled);
             panel.Hint(CasterConfig.ToastScale);
+        }
+
+        private static void DrawHeadset(IPanelSurface panel, bool enabled)
+        {
+            CasterConfig.ToastHeadsetScale.Value = panel.Slider("Headset Size", CasterConfig.ToastHeadsetScale.Value, 0.75f, 3f, "F2", "x", interactable: enabled);
+            panel.Hint(CasterConfig.ToastHeadsetScale);
+            CasterConfig.ToastHeadsetY.Value = panel.Slider("Headset Height", CasterConfig.ToastHeadsetY.Value, -40f, 40f, "F0", "cm", interactable: enabled);
+            panel.Hint(CasterConfig.ToastHeadsetY);
+            CasterConfig.ToastHeadsetX.Value = panel.Slider("Headset Sideways", CasterConfig.ToastHeadsetX.Value, -40f, 40f, "F0", "cm", interactable: enabled);
+            panel.Hint(CasterConfig.ToastHeadsetX);
         }
 
         private static void DrawTiming(IPanelSurface panel, bool enabled)
