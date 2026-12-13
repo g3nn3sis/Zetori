@@ -151,7 +151,7 @@ namespace Zetori.UI
 
         internal static bool OpensHidden(PanelId id) => IsAutoRefPart(id);
 
-        internal static bool DesktopOnly(PanelId id) => id == PanelId.FunFeatures;
+        internal static bool DesktopOnly(PanelId id) => id is PanelId.FunFeatures or PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds;
 
         internal static bool IsAutoRefPart(PanelId id) => Array.IndexOf(AutoRefParts, id) >= 0;
 
