@@ -30,10 +30,10 @@ namespace Zetori.UI.Panels
 
         private static string RoomStatus()
         {
-            if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null) return $"{Offline}. Host tools are for private rooms you run.";
+            if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null) return $"{Offline}. Host tools are for rooms you host.";
             string kind = PhotonNetwork.CurrentRoom.IsVisible ? "Public room" : "Private room";
             string host = PhotonNetwork.IsMasterClient ? "you are the host" : $"{PhotonNetwork.MasterClient?.NickName ?? "someone else"} is the host";
-            return $"{kind}, {host}. The scoreboard shows on your stream; taking control of tags needs a private infection room you host.";
+            return $"{kind}, {host}. The scoreboard shows on your stream; taking control of tags needs an infection room you host.";
         }
 
         private static void DrawMatch(IPanelSurface panel)

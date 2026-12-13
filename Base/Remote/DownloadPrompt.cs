@@ -59,7 +59,7 @@ namespace Zetori.Base.Remote
                 DrawFailure(surface);
                 return;
             }
-            surface.Label($"{PluginInfo.Name} is downloading its fonts, models and HUD. It starts as soon as they finish.");
+            surface.Label($"{PluginInfo.Name} is downloading its icons, fonts, models and Discord support. It starts as soon as they finish.");
             surface.ProgressBar(RemoteAssets.Progress);
             surface.Label($"{Megabytes(RemoteAssets.ReceivedBytes)} of {Megabytes(RemoteAssets.TotalBytes)} MB");
         }

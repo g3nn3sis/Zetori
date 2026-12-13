@@ -227,7 +227,7 @@ namespace Zetori.UI.Panels
 
         private static string CameraStatus(ReplayPlayer replay) => replay.Camera switch
         {
-            CameraMode.Freecam => "FreeCam: hold right mouse, WASD to fly",
+            CameraMode.Freecam => "FreeCam: hold right mouse and use the fly keys",
             CameraMode.Web => "Web: watching from the camera web",
             CameraMode.Path => $"Path: flying through {replay.Path.Keyframes.Count} keyframes",
             _ => $"Spectating: {replay.Spectated?.Actor.Name ?? "nobody"}"

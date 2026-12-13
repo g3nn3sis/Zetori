@@ -375,7 +375,7 @@ namespace Zetori.Base.Config
             WebPlaceNodeKey = config.Bind("Web", "Place Node Key", Key.F2, "Add a node where the camera is while editing the web.");
             WebRemoveNodeKey = config.Bind("Web", "Remove Node Key", Key.F3, "Remove the node nearest the camera while editing the web.");
 
-            Wasd = config.Bind("Freecam", "Enabled", false, "Hold right mouse to fly your own player with WASD. Turned off in VR and while the camera is in Freecam mode.");
+            Wasd = config.Bind("Freecam", "Enabled", false, "Hold right mouse to fly your own player with WASD. Turned off in VR, while the camera is in Freecam mode and while a camera web is being edited.");
             MouseClick = config.Bind("Freecam", "Mouse Click", false, "Left click presses whatever is under the cursor with the right hand.");
             MovementSpeed = Range(config, "Freecam", "Movement Speed", 10f, 5f, 35f, "How fast your own player flies with WASD, in metres per second.");
             MouseSpeed = Range(config, "Freecam", "Mouse Sensitivity", 0.3f, 0.05f, 2f, "How far your view turns per unit of mouse movement while flying your own player.");
@@ -435,7 +435,7 @@ namespace Zetori.Base.Config
             CheatAlertsOffsetY = Range(config, "Cheat Alerts", "Offset Y", -150f, -500f, 500f, "Where the top of the on-screen alerts sits below (negative) or above (positive) the screen centre, in 1080p pixels.");
             CheatAlertsInHeadset = config.Bind("Cheat Alerts", "In Headset", true, "With a headset on, also show the alerts in your view, seen only by your headset.");
             CheatAlertGameReports = config.Bind("Cheat Alerts", "Game Reports", true, "Alert when the game's own cheat checks report a player.");
-            CheatAlertModData = config.Bind("Cheat Alerts", "Mod Data", true, "Alert when a player's profile carries mod data.");
+            CheatAlertModData = config.Bind("Cheat Alerts", "Mod Data", true, "Alert when a player's profile carries mod data. Not in modded lobbies.");
             CheatAlertQuestTweaks = config.Bind("Cheat Alerts", "Quest Tweaks", true, "Alert when a Quest player's headset settings were changed with developer tools such as ADB.");
             CheatAlertTagReach = config.Bind("Cheat Alerts", "Far Tags", true, "Alert when a player tags others from too far away.");
             CheatAlertNetworkSpam = config.Bind("Cheat Alerts", "Network Spam", true, "Alert when a player sends network messages many times faster than everyone else in the room, as lag, crash and sound spam cheats do.");
@@ -457,7 +457,7 @@ namespace Zetori.Base.Config
             NotificationTextBlue = Range(config, "Notifications", "Text Blue", 1f, 0f, 1f, "Blue part of the notification text colour.");
             HideRoomCodes = config.Bind("Streamer", "Hide Room Codes", false, "Show Hidden instead of room codes in every panel, the in-game panel and its keyboard, so they never appear on stream or in a recording.");
 
-            HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by the in-game panel, the VR camera and text in your headset view.");
+            HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by the in-game panel, the VR camera and text in your headset view except notifications, which have their own font.");
 
             LeaderboardEnabled = config.Bind("Leaderboard", "Enabled", false, "Show the player leaderboard.");
             LeaderboardStyle = config.Bind("Leaderboard", "Style", HudStyle.Broadcast, "Look of the leaderboard: Classic rounded boxes or Broadcast fading bands with slanted accents.");
@@ -540,7 +540,7 @@ namespace Zetori.Base.Config
             AutoRefFalseStarts = config.Bind("AutoRef", "False Starts", FlagAction.Warn, "What AutoRef does when a tagger leaves the table during the head start. Off ignores it, Note calls it out, Warn gives a warning, Time Penalty takes Penalty Seconds off the tagger's team's run time, Replay Half restarts the half and Sit Out Half takes the tagger out until the half ends.");
             AutoRefPenaltySeconds = Range(config, "AutoRef", "Penalty Seconds", 10f, 1f, 60f, "Seconds a Time Penalty takes off the offending team's run time for the round.");
             AutoRefFalseStartLeeway = Range(config, "AutoRef", "False Start Leeway", 2f, 2f, 10f, "How many seconds before Taggers Tag a tagger may leave the table without it being a false start.");
-            AutoRefFlagRules = config.Bind("AutoRef", "Flag Rules", RuleCodec.Encode(new[] { FlagRule.FarTag }), "Rules that flag players. Each checks one player property and calls it out (Note), gives a warning (Warn), refuses that player's tags (Block Tag), keeps the player tagged and frozen (Block Player) takes them out for the rest of the match (Sit Out) or forfeits the match for their team (Forfeit). Tag distance is measured body to body in game units, like the game's own check. A rule can combine several consequences, such as Warn and Block Tag.");
+            AutoRefFlagRules = config.Bind("AutoRef", "Flag Rules", RuleCodec.Encode(new[] { FlagRule.FarTag }), "Rules that flag players. Each checks one player property and calls it out (Note), gives a warning (Warn), costs their team time (Time Penalty), replays the half (Replay Half), refuses that player's tags (Block Tag), keeps the player tagged and frozen (Block Player), takes them out for the half (Sit Out Half) or the rest of the match (Sit Out), or forfeits the match for their team (Forfeit). Tag distance is measured body to body in game units, like the game's own check. A rule can combine several consequences, such as Warn and Block Tag.");
 
             SpeechVoice = config.Bind("Voice", "Voice", string.Empty, "Which installed Windows voice speaks your typed text. Default picks an English male voice.");
             SpeechRate = config.Bind("Voice", "Voice Rate", 0, new ConfigDescription("How fast your typed text is spoken.", new AcceptableValueRange<int>(-5, 5)));
@@ -566,7 +566,7 @@ namespace Zetori.Base.Config
             Theme = config.Bind("Interface", "Theme Name", "Red", "Name of a theme from the Interface panel's list.");
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");
             SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
-            ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, and remind you in the headset how to open the in-game panel until you have opened it.");
+            ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, remind you in the headset how to open the in-game panel until you have opened it, and offer the Getting Started tour on the desktop.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on panels you have never opened, and a short tip when something would help.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");

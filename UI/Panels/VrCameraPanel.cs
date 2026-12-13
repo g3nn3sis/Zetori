@@ -37,7 +37,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.VrFirstPersonCosmetics);
             CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, MinimumFieldOfView, MaximumFieldOfView, "F0", "°");
             panel.Hint(CasterConfig.FieldOfView);
-            panel.Label("Double press right primary to bring out the camera tablet.");
+            panel.Label("With Stream From Camera on, double press right primary to bring out the camera tablet.");
             DrawFilming(panel);
             if (panel.Fold("Spots")) panel.Indented(() => DrawSpots(panel));
         }

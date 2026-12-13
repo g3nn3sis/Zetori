@@ -29,7 +29,7 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam && !VrCameraRig.HeadsetActive);
-                panel.Hint("Fly the camera on its own with the mouse and WASD. Not in VR.");
+                panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys. Not in VR.");
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
                 panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
             });
@@ -90,6 +90,7 @@ namespace Zetori.UI.Panels
         {
             if (VrCameraRig.HeadsetActive) panel.Label("WASD is off in VR");
             else if (CameraManager.mode == CameraMode.Freecam) panel.Label("WASD is off in Freecam mode");
+            else if (CameraManager.mode == CameraMode.Web && WebCamera.Editing) panel.Label("WASD is off while editing a camera web");
             else
             {
                 GorillaController.wasd = panel.Toggle("WASD", GorillaController.wasd);

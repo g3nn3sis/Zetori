@@ -60,7 +60,7 @@ namespace Zetori.UI.Panels
         private static void DrawActions()
         {
             drawing!.Button("Show Test", showTest, CasterConfig.CheatAlerts.Value && CasterConfig.CheatAlertsInHeadset.Value);
-            drawing.Hint("Show a test notification in your headset view.");
+            drawing.Hint("Show a test notification in your headset view. Needs Cheat Alerts and Cheat Alerts In Headset.");
             drawing.Button("Reset", resetAll);
             drawing.Hint("Put every notification setting back to its default.");
         }
