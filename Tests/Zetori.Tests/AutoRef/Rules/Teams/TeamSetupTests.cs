@@ -7,7 +7,7 @@ using Zetori.AutoRef.Rules;
 using Zetori.AutoRef.Rules.Colors;
 using Zetori.AutoRef.Rules.Teams;
 
-namespace Zetori.Tests.AutoRef.Rules
+namespace Zetori.Tests.AutoRef.Rules.Teams
 {
     public sealed class TeamSetupTests
     {

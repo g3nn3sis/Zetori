@@ -5,7 +5,7 @@
 using Xunit;
 using Zetori.AutoRef.Rules.Zones;
 
-namespace Zetori.Tests.AutoRef.Rules
+namespace Zetori.Tests.AutoRef.Rules.Zones
 {
     public sealed class ZoneTests
     {

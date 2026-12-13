@@ -5,7 +5,7 @@
 using Xunit;
 using Zetori.AutoRef.Rules.Rounds;
 
-namespace Zetori.Tests.AutoRef.Rules
+namespace Zetori.Tests.AutoRef.Rules.Rounds
 {
     public sealed class RoundJudgeTests
     {

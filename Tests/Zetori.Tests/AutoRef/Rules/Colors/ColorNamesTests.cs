@@ -5,7 +5,7 @@
 using Xunit;
 using Zetori.AutoRef.Rules.Colors;
 
-namespace Zetori.Tests.AutoRef.Rules
+namespace Zetori.Tests.AutoRef.Rules.Colors
 {
     public sealed class ColorNamesTests
     {

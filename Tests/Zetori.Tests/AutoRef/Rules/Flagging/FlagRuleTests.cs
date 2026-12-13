@@ -10,7 +10,7 @@ using Zetori.AutoRef.Rules.Flagging;
 using Zetori.AutoRef.Rules.Teams;
 using Zetori.AutoRef.Rules.Warnings;
 
-namespace Zetori.Tests.AutoRef.Rules
+namespace Zetori.Tests.AutoRef.Rules.Flagging
 {
     public sealed class FlagRuleTests
     {
