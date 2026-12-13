@@ -96,13 +96,14 @@ namespace Zetori.UI.Panels
                 panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
                 panel.HorizontalArea(() =>
                 {
-                    panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
+                    panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun, !Scoreboard.Driven);
                     panel.Hint("Start or pause the scoreboard timer.");
-                    panel.Button("Switch Half", Scoreboard.SwitchHalf);
+                    panel.Button("Switch Half", Scoreboard.SwitchHalf, !Scoreboard.Driven);
                     panel.Hint(CasterConfig.ScoreboardHalfKey);
-                    panel.Button("Reset", Scoreboard.ResetTimer);
+                    panel.Button("Reset", Scoreboard.ResetTimer, !Scoreboard.Driven);
                     panel.Hint("Reset the scoreboard timer.");
                 });
+                if (Scoreboard.Driven) panel.Label("AutoRef is running the clock and score.");
                 panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
                 panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
             }
@@ -157,9 +158,9 @@ namespace Zetori.UI.Panels
             panel.Hint(name);
             panel.HorizontalArea(() =>
             {
-                panel.Button($"- {score.Value}", () => Scoreboard.AddScore(team, -1));
+                panel.Button($"- {score.Value}", () => Scoreboard.AddScore(team, -1), !Scoreboard.Driven);
                 panel.Hint(score);
-                panel.Button("+", () => Scoreboard.AddScore(team, 1));
+                panel.Button("+", () => Scoreboard.AddScore(team, 1), !Scoreboard.Driven);
                 panel.Hint(score);
             });
         }

@@ -43,25 +43,26 @@ namespace Zetori.UI.Panels
             panel.Label($"{CasterConfig.ScoreboardTeamAName.Value} {CasterConfig.ScoreboardTeamAScore.Value} : {CasterConfig.ScoreboardTeamBScore.Value} {CasterConfig.ScoreboardTeamBName.Value}");
             panel.HorizontalArea(() =>
             {
-                panel.Button("A -", () => Scoreboard.AddScore(Scoreboard.Team.A, -1));
+                panel.Button("A -", () => Scoreboard.AddScore(Scoreboard.Team.A, -1), !Scoreboard.Driven);
                 panel.Hint(CasterConfig.ScoreboardTeamAScore);
-                panel.Button("A +", () => Scoreboard.AddScore(Scoreboard.Team.A, 1));
+                panel.Button("A +", () => Scoreboard.AddScore(Scoreboard.Team.A, 1), !Scoreboard.Driven);
                 panel.Hint(CasterConfig.ScoreboardTeamAScore);
-                panel.Button("B -", () => Scoreboard.AddScore(Scoreboard.Team.B, -1));
+                panel.Button("B -", () => Scoreboard.AddScore(Scoreboard.Team.B, -1), !Scoreboard.Driven);
                 panel.Hint(CasterConfig.ScoreboardTeamBScore);
-                panel.Button("B +", () => Scoreboard.AddScore(Scoreboard.Team.B, 1));
+                panel.Button("B +", () => Scoreboard.AddScore(Scoreboard.Team.B, 1), !Scoreboard.Driven);
                 panel.Hint(CasterConfig.ScoreboardTeamBScore);
             });
             panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
             panel.HorizontalArea(() =>
             {
-                panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
+                panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun, !Scoreboard.Driven);
                 panel.Hint("Start or pause the scoreboard timer.");
-                panel.Button("Switch Half", Scoreboard.SwitchHalf);
+                panel.Button("Switch Half", Scoreboard.SwitchHalf, !Scoreboard.Driven);
                 panel.Hint(CasterConfig.ScoreboardHalfKey);
-                panel.Button("Reset", Scoreboard.ResetTimer);
+                panel.Button("Reset", Scoreboard.ResetTimer, !Scoreboard.Driven);
                 panel.Hint("Reset the scoreboard timer.");
             });
+            if (Scoreboard.Driven) panel.Label("AutoRef is running the clock and score.");
         }
     }
 }
