@@ -128,12 +128,12 @@ namespace Zetori.AutoRef.Rules
             {
                 var lines = new List<string>
                 {
-                    RefLines.RunnersRun,
-                    RefLines.TaggersTag,
-                    RefLines.Timecap,
                     RefLines.CountDown(3),
                     RefLines.CountDown(2),
                     RefLines.CountDown(1),
+                    RefLines.RunnersRun,
+                    RefLines.TaggersTag,
+                    RefLines.Timecap,
                     RefLines.Roles(TeamName(TeamSide.A), TeamName(TeamSide.B)),
                     RefLines.Roles(TeamName(TeamSide.B), TeamName(TeamSide.A))
                 };

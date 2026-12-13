@@ -39,10 +39,8 @@ namespace Zetori.AutoRef.Speech
         private readonly SpeechRenderer renderer = new SpeechRenderer();
         private readonly Dictionary<(string Text, VoiceStyle Style), RenderedLine> cache = new Dictionary<(string Text, VoiceStyle Style), RenderedLine>();
         private readonly List<(string Text, VoiceStyle Style)> cacheOrder = new List<(string Text, VoiceStyle Style)>();
+        private readonly PendingRenders<(string Text, VoiceStyle Style), RenderedLine> renders = new PendingRenders<(string Text, VoiceStyle Style), RenderedLine>();
         private Task<RenderedLine?>? pendingRender;
-        private (string Text, VoiceStyle Style) pendingKey;
-        private Task<RenderedLine?>? preparingRender;
-        private (string Text, VoiceStyle Style) preparingKey;
         private AudioClip? playingClip;
         private AudioSource? fallbackSource;
         private readonly RefereeFeed feed = new RefereeFeed();
@@ -184,32 +182,19 @@ namespace Zetori.AutoRef.Speech
                 Play(rendered);
                 return;
             }
-            pendingKey = key;
-            if (preparingRender != null && preparingKey.Equals(key))
-            {
-                pendingRender = preparingRender;
-                preparingRender = null;
-                return;
-            }
-            pendingRender = renderer.Render(key.Text, key.Style);
+            pendingRender = Render(key);
         }
+
+        private Task<RenderedLine?> Render((string Text, VoiceStyle Style) key) =>
+            renders.Start(key, () => renderer.Render(key.Text, key.Style));
 
         private void KeepPreparing()
         {
-            if (preparingRender != null)
-            {
-                if (!preparingRender.IsCompleted) return;
-                if (preparingRender.Status == TaskStatus.RanToCompletion && preparingRender.Result is RenderedLine rendered) Remember(preparingKey, rendered);
-                preparingRender = null;
-            }
-            while (preparing.Count > 0)
+            renders.Collect(Remember);
+            while (renders.Idle && preparing.Count > 0)
             {
                 var key = (Text: preparing.Dequeue(), Style: CurrentStyle);
-                bool rendering = pendingRender != null && pendingKey.Equals(key);
-                if (cache.ContainsKey(key) || rendering) continue;
-                preparingKey = key;
-                preparingRender = renderer.Render(key.Text, key.Style);
-                return;
+                if (!cache.ContainsKey(key)) Render(key);
             }
         }
 
@@ -222,7 +207,6 @@ namespace Zetori.AutoRef.Speech
                 busy = false;
                 return;
             }
-            Remember(pendingKey, rendered);
             Play(rendered);
         }
 

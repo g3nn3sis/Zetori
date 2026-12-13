@@ -970,6 +970,12 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
+        public void PreparesTheCountdownBeforeAnyOtherLine()
+        {
+            Assert.Equal(new[] { "3", "2", "1" }, match.LinesToPrepare.Take(3));
+        }
+
+        [Fact]
         public void SubFillsLeaversSpotAndEndsGracePause()
         {
             Start();
