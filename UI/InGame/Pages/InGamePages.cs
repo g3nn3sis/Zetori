@@ -152,6 +152,7 @@ namespace Zetori.UI.InGame.Pages
             surface.EnterRegion(InGameRegion.Header);
             surface.HorizontalArea(headerRow);
             surface.EnterRegion(InGameRegion.Body);
+            surface.ShowFoldsFor(page);
             if (page == Home) DrawHome();
             else if (page == PlayerPage) DrawPlayer();
             else if (page == RecordedPlayerPage) DrawRecordedPlayer();

@@ -43,16 +43,5 @@ namespace Zetori.Tests.UI
             folds.Flip("Name");
             Assert.False(folds.IsOpen("Name"));
         }
-
-        [Fact]
-        public void ClearClosesAll()
-        {
-            var folds = new PanelFolds();
-            folds.Flip("Name");
-            folds.Flip("Logos");
-            folds.Clear();
-            Assert.False(folds.IsOpen("Name"));
-            Assert.False(folds.IsOpen("Logos"));
-        }
     }
 }

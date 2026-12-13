@@ -16,7 +16,5 @@ namespace Zetori.UI
         }
 
         internal void Open(string title) => open.Add(title);
-
-        internal void Clear() => open.Clear();
     }
 }

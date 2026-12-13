@@ -69,7 +69,8 @@ namespace Zetori.UI.InGame
         private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
         private readonly List<Interaction> queued = new List<Interaction>();
         private readonly List<Interaction> pending = new List<Interaction>();
-        private readonly PanelFolds folds = new PanelFolds();
+        private readonly Dictionary<int, PanelFolds> foldsByPage = new Dictionary<int, PanelFolds>();
+        private PanelFolds folds = new PanelFolds();
         private InGameRegion region;
         private int nextGroup;
         private int rowDepth;
@@ -125,6 +126,12 @@ namespace Zetori.UI.InGame
 
         internal void Weighted(float weight) => nextWeight = weight;
 
+        internal void ShowFoldsFor(int page)
+        {
+            if (!foldsByPage.TryGetValue(page, out PanelFolds shown)) foldsByPage[page] = shown = new PanelFolds();
+            folds = shown;
+        }
+
         internal void Spacer() => Add(InGameElementKind.Spacer, string.Empty, 0f, false);
 
         internal void Title(string text, Color color) => Add(InGameElementKind.Title, text, InGameMetrics.TitleHeight, false).Color = color;
@@ -152,7 +159,6 @@ namespace Zetori.UI.InGame
         {
             queued.Clear();
             pending.Clear();
-            folds.Clear();
             StopEditing();
         }
 
