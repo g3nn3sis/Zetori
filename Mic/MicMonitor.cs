@@ -56,7 +56,7 @@ namespace Zetori.Mic
         {
             int position = 0;
             return AudioClip.Create(
-                ClipName, samples.Length, 1, sampleRate, false,
+                ClipName, samples.Length, 1, sampleRate, true,
                 data =>
                 {
                     int count = Mathf.Clamp(samples.Length - position, 0, data.Length);

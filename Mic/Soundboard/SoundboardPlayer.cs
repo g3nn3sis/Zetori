@@ -14,19 +14,23 @@ namespace Zetori.Mic.Soundboard
     {
         private static SoundboardPlayer? instance;
 
+        private Task<(float[] Mono, int SampleRate)>? decoding;
         private UnityWebRequest? request;
+        private string loadingFile = string.Empty;
         private string loadingSound = string.Empty;
         private string playingSound = string.Empty;
         private string problem = string.Empty;
 
-        internal static bool IsBusy => instance != null && (instance.request != null || MicOutput.IsPlaying(MicLane.Sound));
+        internal static bool IsBusy => instance != null && (instance.Loading || MicOutput.IsPlaying(MicLane.Sound));
+
+        private bool Loading => decoding != null || request != null;
 
         internal static string Status
         {
             get
             {
                 if (instance == null) return string.Empty;
-                if (instance.request != null) return $"Loading '{instance.loadingSound}'...";
+                if (instance.Loading) return $"Loading '{instance.loadingSound}'...";
                 if (instance.problem.Length > 0) return instance.problem;
                 return MicOutput.IsPlaying(MicLane.Sound) ? $"Playing '{instance.playingSound}'." : string.Empty;
             }
@@ -56,14 +60,23 @@ namespace Zetori.Mic.Soundboard
 
         internal void Update()
         {
-            if (request != null && request.isDone) Finish(request);
+            if (decoding is { IsCompleted: true } decoded) Finish(decoded);
+            else if (request != null && request.isDone) Finish(request);
         }
 
         private void Load(string file)
         {
             CancelLoad();
             problem = string.Empty;
+            loadingFile = file;
             loadingSound = SoundLibrary.NameOf(file);
+            string path = SoundLibrary.PathOf(file);
+            if (SoundDecoder.Reads(path)) decoding = SoundDecoder.Start(path);
+            else Request(file);
+        }
+
+        private void Request(string file)
+        {
             try
             {
                 request = UnityWebRequestMultimedia.GetAudioClip(SoundFileUrl.Of(SoundLibrary.PathOf(file)), TypeOf(file));
@@ -74,6 +87,20 @@ namespace Zetori.Mic.Soundboard
                 CancelLoad();
                 Fail(e);
             }
+        }
+
+        private void Finish(Task<(float[] Mono, int SampleRate)> decoded)
+        {
+            decoding = null;
+            if (decoded.IsFaulted || decoded.Result.Mono.Length == 0)
+            {
+                string reason = decoded.Exception?.GetBaseException().Message ?? "no audio found";
+                Log.Info($"Reading the sound '{loadingSound}' in the background failed ({reason}); loading it on the main thread instead.");
+                Request(loadingFile);
+                return;
+            }
+            try { Send(decoded.Result.Mono, decoded.Result.SampleRate); }
+            catch (Exception e) { Fail(e); }
         }
 
         private void Finish(UnityWebRequest finished)
@@ -106,20 +133,13 @@ namespace Zetori.Mic.Soundboard
                 Fail("The file has no audio that can be read.");
                 return;
             }
-            if (MicOutput.TryPlay(MicLane.Sound, ToMono(samples, clip.channels), clip.frequency)) playingSound = loadingSound;
-            else if (RefereeVoice.HasPriority) problem = "AutoRef was speaking, try again.";
+            Send(SoundDecoder.ToMono(samples, clip.channels), clip.frequency);
         }
 
-        private static float[] ToMono(float[] samples, int channels)
+        private void Send(float[] mono, int sampleRate)
         {
-            var mono = new float[samples.Length / channels];
-            for (int frame = 0; frame < mono.Length; frame++)
-            {
-                float sum = 0f;
-                for (int channel = 0; channel < channels; channel++) sum += samples[frame * channels + channel];
-                mono[frame] = sum / channels;
-            }
-            return mono;
+            if (MicOutput.TryPlay(MicLane.Sound, mono, sampleRate)) playingSound = loadingSound;
+            else if (RefereeVoice.HasPriority) problem = "AutoRef was speaking, try again.";
         }
 
         private static AudioType TypeOf(string file) => Path.GetExtension(file).ToLowerInvariant() switch
@@ -145,6 +165,7 @@ namespace Zetori.Mic.Soundboard
 
         private void CancelLoad()
         {
+            decoding = null;
             if (request == null) return;
             UnityWebRequest pending = request;
             request = null;

@@ -5,11 +5,13 @@
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.FunFeatures;
+using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 using Zetori.Hud.Layout;
 using Zetori.Player;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
+using Zetori.Shared;
 using Photon.Pun;
 using UnityEngine;
 
@@ -27,8 +29,10 @@ namespace Zetori.Hud.Overlays
         private const float EditSizeStep = 20f;
         private const float EditMinimumSize = 100f;
         private const float EditMaximumSize = 520f;
+        private const float HeadsetRedrawRate = 30f;
 
         private readonly int windowId = UI.Panel.NextWindowId();
+        private readonly Cadence headsetRedraw = new Cadence(HeadsetRedrawRate);
         private Camera? topViewCamera;
         private RenderTexture? renderTexture;
 
@@ -73,11 +77,14 @@ namespace Zetori.Hud.Overlays
         {
             if (topViewCamera == null) return;
             Transform? target = Active ? Target : null;
-            bool active = target != null;
-            if (topViewCamera.enabled != active) topViewCamera.enabled = active;
-            if (target == null) return;
+            if (target == null)
+            {
+                topViewCamera.enabled = false;
+                return;
+            }
             EnsureTexture(Mathf.RoundToInt(miniMapSize * UI.UiScale.Factor));
             topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, FunPose.UprightRotation(target).eulerAngles.y, 0f));
+            topViewCamera.enabled = !VrCameraRig.HeadsetActive || headsetRedraw.Due(Time.unscaledTime);
         }
 
         private void EnsureTexture(int size)
@@ -87,6 +94,7 @@ namespace Zetori.Hud.Overlays
             ReleaseTexture();
             renderTexture = new RenderTexture(size, size, 16) { name = "_Zetori MiniMap" };
             topViewCamera!.targetTexture = renderTexture;
+            headsetRedraw.Reset();
         }
 
         private void ReleaseTexture()

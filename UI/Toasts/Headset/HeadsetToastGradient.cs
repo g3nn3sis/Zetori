@@ -55,16 +55,24 @@ namespace Zetori.UI.Toasts.Headset
             var shape = new List<(int Index, Vector2 Position, float Coverage)>();
             for (int y = 0; y < height; y++)
             {
+                bool edgeRow = y < border || y >= height - border;
                 for (int x = 0; x < width; x++)
                 {
-                    float outer = Textures.RoundedCoverage(x, y, width, height, corner);
-                    bool inside = x >= border && y >= border && x < width - border && y < height - border;
-                    float inner = inside ? Textures.RoundedCoverage(x - border, y - border, width - border * 2, height - border * 2, corner - border) : 0f;
-                    float coverage = Mathf.Clamp01(outer - inner);
+                    if (x == corner && !edgeRow) x = width - corner;
+                    bool straightEdge = x >= corner && x < width - corner;
+                    float coverage = straightEdge ? 1f : RoundedRingCoverage(x, y, width, height, corner, border);
                     if (coverage > 0f) shape.Add((y * width + x, new Vector2((x + 0.5f) / width, 1f - (y + 0.5f) / height), coverage));
                 }
             }
             return shape.ToArray();
+        }
+
+        private static float RoundedRingCoverage(int x, int y, int width, int height, int corner, int border)
+        {
+            float outer = Textures.RoundedCoverage(x, y, width, height, corner);
+            bool inside = x >= border && y >= border && x < width - border && y < height - border;
+            float inner = inside ? Textures.RoundedCoverage(x - border, y - border, width - border * 2, height - border * 2, corner - border) : 0f;
+            return Mathf.Clamp01(outer - inner);
         }
 
         private void BakeRing()

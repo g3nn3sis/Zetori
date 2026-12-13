@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Zetori.Base.Remote;
 using Zetori.Hud;
+using Zetori.Shared;
 using Zetori.Shared.Assets;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
@@ -24,6 +25,7 @@ namespace Zetori.GameCamera.Vr
         private const int PreviewHeight = 360;
         private const int PreviewDepthBits = 16;
         private const float PreviewRange = 6f;
+        private const float PreviewRate = 30f;
         private const float LabelFontSize = 0.09f;
         private const float MinimumLabelFontSize = 0.04f;
         private const string DepthPass = "DepthOnly";
@@ -72,6 +74,7 @@ namespace Zetori.GameCamera.Vr
         private readonly GameObject previewObject;
         private readonly Camera previewCamera;
         private readonly RenderTexture previewTexture;
+        private readonly Cadence previewCadence = new Cadence(PreviewRate);
         private Texture2D? bodyTexture;
         private VrCameraBodyTint bodyTint = null!;
         private Color32? shownAccent;
@@ -358,7 +361,7 @@ namespace Zetori.GameCamera.Vr
             previewCamera.transform.SetPositionAndRotation(position, rotation);
             previewCamera.fieldOfView = fieldOfView;
             previewCamera.cullingMask = cullingMask;
-            previewCamera.enabled = viewerDistance <= PreviewRange * scale;
+            previewCamera.enabled = viewerDistance <= PreviewRange * scale && previewCadence.Due(Time.unscaledTime);
         }
 
         private void Build()

@@ -53,6 +53,7 @@
 		<Compile Include="..\..\Hud\Layout\HudArrangement.cs" />
 		<Compile Include="..\..\Hud\Looks\*.cs" Exclude="..\..\Hud\Looks\HudLookApplier.cs" />
 		<Compile Include="..\..\Shared\Dynamics\*.cs" />
+		<Compile Include="..\..\Shared\Cadence.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPower.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
