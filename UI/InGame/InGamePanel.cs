@@ -201,10 +201,16 @@ namespace Zetori.UI.InGame
             {
                 if (pointer.Plane != InGamePlane.Panel || pointer.Hovered == InGamePointer.Nothing || pointer.Hovered >= surface.Count) continue;
                 string hint = surface[pointer.Hovered].Hint;
-                if (hint.Length > 0) return hint;
+                if (hint.Length > 0) return WordedForTouch(hint);
             }
             return string.Empty;
         }
+
+        private static string WordedForTouch(string hint) => hint
+            .Replace("Right-click", "Hold")
+            .Replace("right-click", "hold")
+            .Replace("Right click", "Hold")
+            .Replace("right click", "hold");
 
         private void ResetInteraction()
         {
