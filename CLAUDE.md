@@ -58,7 +58,7 @@ AutoRef/Rules/Teams/       Team detection, rules, setup, picking and splitting
 AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee announcements: speech and sound output
-Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing
+Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Dynamics/       Motion maths with no Unity types: Easing curves and the Spring
 Shared/Importing/      File picker and file import
@@ -76,6 +76,7 @@ Cheats/Signals/        Cheat and mod signal detection and the patches that feed 
 Notifications/         Headset notification style: placement, background, font and colours
 Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, HudFlow, styles, colours, build helpers, headset-only text
 Hud/Layout/            Where an overlay sits: slots, positions, arrangements
+Hud/Looks/             One-click Broadcast looks: the styles, fonts and colours each one applies
 Hud/Styles/            Pill base and kinds shared by every style
 Hud/Styles/Classic/    Classic building blocks: pill, rounded box
 Hud/Styles/Broadcast/  Broadcast building blocks: pill, fade band, slash
@@ -109,10 +110,11 @@ Replay/Timeline/       Replay timeline bar
 UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, Panel, HoverHelp, theme, scaling, DisplayFormat
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
+UI/Toasts/             Desktop toast notifications: the feed, its skin, topics and room events
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
 UI/Discovery/          Feature discovery: dots on panels never opened, one-off contextual tip cards and their schedule
-UI/Panels/             What each panel draws, one class per column group (Main, View, Overlays, World, Setup, Replay)
+UI/Panels/             What each panel draws, classes drawing one panel or a related set of panels
 UI/Panels/AutoRef/     The AutoRef panels, their controls, the condition editor and the substitution picker
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
 UI/InGame/             In-game VR panel: world-space surface, layout, model
@@ -123,7 +125,7 @@ UI/InGame/Visuals/     Drawing of icons, images, clips, text styles and the wire
 Updates/               Update check and install, What's New release notes
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
-Tests/                 Zetori.Tests: xunit project for the pure-logic code (AutoRef/Rules); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
+Tests/                 Zetori.Tests: xunit project for the pure-logic code (anything that runs without a Unity scene); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
 Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts and models are hosted on R2
 Tools/                 DiscordRPC/ project: the vendored client plus PresenceClient, built as the downloaded DiscordRPC.dll
 ```
@@ -213,7 +215,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - A new key bind goes in `KeyBinds.All` with the `KeyScope` it is read in, so the Keybinds panel only warns about keys
   that clash while both are live.
 - Panel content draws against `IPanelSurface`, implemented by the desktop `Panel` and the in-game VR
-  `InGameSurface`, so every desktop panel also appears on the in-game panel's home page. Draw methods
+  `InGameSurface`, so every desktop panel also appears on the in-game panel's home page, except those in `PanelCatalog.DesktopOnly` and the AutoRef parts, which show inside the AutoRef page. Draw methods
   must only use the interface; anything desktop-specific breaks the in-game panel.
 - A panel icon is an SVG on a 24-unit viewBox in `Resources/Icons/Panels/`, named after its `IconGlyph` member in lower case.
   `SvgReader` reads `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon` and `g` with `fill`, `stroke` and `stroke-width`;
