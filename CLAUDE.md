@@ -110,7 +110,8 @@ Replay/Timeline/       Replay timeline bar
 UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, Panel, HoverHelp, theme, scaling, DisplayFormat
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
-UI/Toasts/             Desktop toast notifications: the feed, its skin, topics and room events
+UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
+UI/Toasts/Headset/     The same toasts drawn in the headset view
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
 UI/Discovery/          Feature discovery: dots on panels never opened, one-off contextual tip cards and their schedule

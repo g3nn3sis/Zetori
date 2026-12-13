@@ -9,11 +9,11 @@ namespace Zetori.UI
 {
     internal sealed class PanelSkin : IDisposable
     {
-        private const int CornerRadius = 12;
-        private const int BorderThickness = 2;
-        private const int ShadowBlur = 10;
-        private const float ShadowOffset = 3f;
-        private const float ShadowAlpha = 0.5f;
+        internal const int CornerRadius = 12;
+        internal const int BorderThickness = 2;
+        internal const int ShadowBlur = 10;
+        internal const float ShadowOffset = 3f;
+        internal const float ShadowAlpha = 0.5f;
         private const int ControlCorner = 5;
         private const int ControlBorder = 1;
         private const int PillRadius = 8;
@@ -21,7 +21,7 @@ namespace Zetori.UI
         internal const int CheckboxSize = 12;
         private const int CheckboxCorner = 3;
         private const float CheckboxIdleAlpha = 0.45f;
-        private const byte BackgroundShade = 10;
+        internal const byte BackgroundShade = 10;
         private const float DiagonalRowHeight = 2f;
         private const float HeaderBandAlpha = 0.1f;
         private const float HeaderBandLiftAlpha = 0.06f;

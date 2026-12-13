@@ -86,7 +86,7 @@ namespace Zetori.UI
             PanelId.PlayerSettings => "Camera audio, Discord, hidden room codes, frame rate, AFK kick and arm exaggeration.",
             PanelId.Keybinds => "Change any key Zetori uses.",
             PanelId.Theme => "Panel size, snapping and colour theme.",
-            PanelId.Notifications => "Short pop-ups on the game window: where they sit and what they tell you about.",
+            PanelId.Notifications => "Short pop-ups on the game window or in your headset: where they sit and what they tell you about.",
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Stats => "Your time in rooms, tags, runs and distance since the game started.",
             PanelId.FunFeatures => "Flip, spin and pose your player for everyone in a private or modded room.",
@@ -151,7 +151,7 @@ namespace Zetori.UI
 
         internal static bool OpensHidden(PanelId id) => IsAutoRefPart(id);
 
-        internal static bool DesktopOnly(PanelId id) => id == PanelId.FunFeatures || id == PanelId.Notifications;
+        internal static bool DesktopOnly(PanelId id) => id == PanelId.FunFeatures;
 
         internal static bool IsAutoRefPart(PanelId id) => Array.IndexOf(AutoRefParts, id) >= 0;
 

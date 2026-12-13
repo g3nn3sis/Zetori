@@ -5,7 +5,6 @@
 using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.Base.Config;
-using Zetori.GameCamera.Vr;
 using Zetori.UI.Toasts;
 
 namespace Zetori.UI.Panels
@@ -21,9 +20,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.Toasts);
             CasterConfig.Toasts.Value = enabled;
             DrawPlacement(panel, enabled);
-            panel.Button("Show Test", showTest, enabled && !VrCameraRig.HeadsetActive);
+            panel.Button("Show Test", showTest, enabled);
             panel.Hint("Show an example notification to check where it appears.");
-            if (VrCameraRig.HeadsetActive) panel.Label("Notifications are hidden while a headset is in use.");
             if (panel.Fold("Timing")) panel.Indented(() => DrawTiming(panel, enabled));
             if (panel.Fold("Topics")) panel.Indented(() => DrawTopics(panel, enabled));
         }

@@ -14,23 +14,23 @@ namespace Zetori.UI.Toasts
 {
     internal sealed class ToastFeed : IDisposable
     {
-        private const float MinimumWidth = 220f;
-        private const float MaximumWidth = 360f;
-        private const float Height = 30f;
+        internal const float MinimumWidth = 220f;
+        internal const float MaximumWidth = 360f;
+        internal const float Height = 30f;
         private const float Gap = 6f;
         private const float Margin = 12f;
         private const float SlideInSeconds = 0.18f;
         private const float LeaveSeconds = 0.2f;
         private const float SlideDistance = 48f;
         private const float LiftRate = 14f;
-        private const float DiscDiameter = 12f;
-        private const float DiscInset = 17f;
-        private const float TextInset = 35f;
-        private const float TextPadding = 8f;
-        private const float ProgressInset = 10f;
-        private const float ProgressThickness = 2f;
-        private const float ProgressBottom = 3f;
-        private const int FontSize = 11;
+        internal const float DiscDiameter = 12f;
+        internal const float DiscInset = 17f;
+        internal const float TextInset = 35f;
+        internal const float TextPadding = 8f;
+        internal const float ProgressInset = 10f;
+        internal const float ProgressThickness = 2f;
+        internal const float ProgressBottom = 3f;
+        internal const int FontSize = 11;
 
         private static readonly Color SuccessColor = new Color32(84, 204, 120, 255);
         private static readonly Color WarningColor = new Color32(255, 184, 48, 255);
@@ -39,6 +39,15 @@ namespace Zetori.UI.Toasts
         private readonly List<ToastEntry> entries = new List<ToastEntry>();
         private readonly PanelSkin skin = new PanelSkin();
         private GUIStyle? style;
+
+        internal IReadOnlyList<ToastEntry> Entries => entries;
+
+        internal static (float Alpha, float Offset) Motion(ToastEntry entry)
+        {
+            float appear = Easing.OutCubic(entry.Age / SlideInSeconds);
+            float leave = entry.Leaving ? Easing.OutCubic(entry.LeaveAge / LeaveSeconds) : 0f;
+            return (appear * (1f - leave), (1f - appear) * SlideDistance + leave * SlideDistance);
+        }
 
         internal void Add(string message, ToastKind kind)
         {
@@ -94,10 +103,7 @@ namespace Zetori.UI.Toasts
 
         private void DrawEntry(ToastEntry entry, float size, Color baseColor)
         {
-            float appear = Easing.OutCubic(entry.Age / SlideInSeconds);
-            float leave = entry.Leaving ? Easing.OutCubic(entry.LeaveAge / LeaveSeconds) : 0f;
-            float alpha = appear * (1f - leave);
-            float offset = (1f - appear) * SlideDistance + leave * SlideDistance;
+            (float alpha, float offset) = Motion(entry);
             Rect area = Place(entry, size, offset);
             Event current = Event.current;
             entry.Hovered = !entry.Leaving && area.Contains(current.mousePosition);
@@ -146,7 +152,7 @@ namespace Zetori.UI.Toasts
         private static float TimelineInset(bool top) =>
             ReplaySession.IsReplaying && ReplayTimeline.DockedTop == top && CoreUI.TimelineVisible ? ReplayTimeline.Height : 0f;
 
-        private Color KindColor(ToastKind kind)
+        internal static Color KindColor(ToastKind kind)
         {
             switch (kind)
             {
