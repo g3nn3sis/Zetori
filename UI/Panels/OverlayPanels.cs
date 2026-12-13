@@ -9,7 +9,6 @@ using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays;
 using Zetori.Hud.Overlays.League;
 using Zetori.NameTags;
-using Zetori.UI.Panels.AutoRef;
 using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels

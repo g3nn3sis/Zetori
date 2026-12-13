@@ -75,6 +75,7 @@ namespace Zetori.UI.Panels
         private void DrawTimePresets(IPanelSurface panel)
         {
             timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Sanitize);
+            panel.Hint("Type a name for the time preset to save.");
             string name = timePresetName.Trim();
             panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0);
             panel.Hint("Save the current time of day and rain under the name above.");

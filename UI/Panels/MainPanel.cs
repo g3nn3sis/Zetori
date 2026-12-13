@@ -25,6 +25,7 @@ namespace Zetori.UI.Panels
             roomToJoin = StreamerMode.HidesRoomCodes
                 ? panel.MaskedField(roomToJoin, LocalPlayerManager.MaxNameLength, LocalPlayerManager.NormalizeName)
                 : panel.TextField(roomToJoin, LocalPlayerManager.MaxNameLength, LocalPlayerManager.NormalizeName);
+            panel.Hint("Type the code of the room to join or save.");
             if (PhotonNetwork.InRoom) panel.Button("Leave Room", LocalPlayerManager.LeaveRoom);
             else panel.Button("Join Room", () => Join(roomToJoin), roomToJoin.Length > 0);
             panel.Hint(PhotonNetwork.InRoom ? "Leave the current room." : "Join the room with the code above.");

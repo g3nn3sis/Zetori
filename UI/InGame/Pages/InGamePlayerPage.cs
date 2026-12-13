@@ -129,6 +129,7 @@ namespace Zetori.UI.InGame.Pages
         {
             float volume = PlayerVolume.Of(target);
             float chosen = surface.Slider("Volume", volume * Percent, PlayerVolume.Minimum * Percent, PlayerVolume.Maximum * Percent, "F0", "%") / Percent;
+            surface.Hint("How loud this player's voice is for you.");
             if (!Mathf.Approximately(chosen, volume)) PlayerVolume.Set(target, chosen);
         }
 

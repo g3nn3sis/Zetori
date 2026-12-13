@@ -48,8 +48,11 @@ namespace Zetori.UI.Panels
             panel.HorizontalArea(() =>
             {
                 panel.Button("FOV 60", () => CameraManager.fieldOfView = 60f);
+                panel.Hint(CasterConfig.FieldOfView);
                 panel.Button("FOV 90", () => CameraManager.fieldOfView = 90f);
+                panel.Hint(CasterConfig.FieldOfView);
                 panel.Button("FOV 110", () => CameraManager.fieldOfView = 110f);
+                panel.Hint(CasterConfig.FieldOfView);
             });
             CameraManager.nearClipPlane = panel.Slider("Near Clip", CameraManager.nearClipPlane, 0.01f, 0.99f);
             panel.Hint(CasterConfig.NearClipPlane);

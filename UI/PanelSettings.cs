@@ -101,6 +101,7 @@ namespace Zetori.UI
                 CasterConfig.Toasts, CasterConfig.ToastPosition, CasterConfig.ToastScale, CasterConfig.ToastSeconds, CasterConfig.ToastLimit, CasterConfig.ToastRoom,
                 CasterConfig.ToastPlayers, CasterConfig.ToastRecording, CasterConfig.ToastReplays, CasterConfig.ToastPhotos, CasterConfig.ToastPresets
             },
+            PanelId.Presets => new ConfigEntryBase[] { CasterConfig.AutoSave },
             PanelId.Capture => new ConfigEntryBase[]
             {
                 CasterConfig.InstantReplay, CasterConfig.ClipLength, CasterConfig.PhotoTimer, CasterConfig.PhotoBackground, CasterConfig.PhotoThirdsGrid

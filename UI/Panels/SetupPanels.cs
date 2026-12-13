@@ -123,12 +123,16 @@ namespace Zetori.UI.Panels
 
         private static void DrawRigExaggeration(IPanelSurface panel)
         {
-            ArmExaggeration.Enabled = panel.Toggle("Rig Exaggeration", ArmExaggeration.Enabled);
+            ArmExaggeration.Enabled = panel.FoldToggle("Rig Exaggeration", ArmExaggeration.Enabled, out bool open);
             panel.Hint(CasterConfig.RigExaggeration);
-            if (!ArmExaggeration.Enabled) return;
+            if (open) panel.Indented(() => DrawArmMovement(panel));
+            if (ArmExaggeration.Enabled && ReplaySession.IsCapturing) panel.Label("Paused while recording or keeping an instant replay");
+        }
+
+        private static void DrawArmMovement(IPanelSurface panel)
+        {
             ArmExaggeration.Amount = panel.Slider("Arm Movement", ArmExaggeration.Amount, ArmExaggeration.MinimumAmount, ArmExaggeration.MaximumAmount, "F2", "x");
             panel.Hint(CasterConfig.RigExaggerationAmount);
-            if (ReplaySession.IsCapturing) panel.Label("Paused while recording or keeping an instant replay");
         }
 
         internal void DrawUiControl(IPanelSurface panel)
@@ -144,15 +148,17 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.CompactPanels);
             CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
             panel.Hint(CasterConfig.PanelOpacity);
-            CasterConfig.AutoHidePanels.Value = panel.Toggle("Auto Hide", CasterConfig.AutoHidePanels.Value);
+            CasterConfig.AutoHidePanels.Value = panel.FoldToggle("Auto Hide", CasterConfig.AutoHidePanels.Value, out bool autoHideOpen);
             panel.Hint(CasterConfig.AutoHidePanels);
-            if (CasterConfig.AutoHidePanels.Value)
-            {
-                CasterConfig.AutoHideSeconds.Value = Mathf.Round(panel.Slider("Hide After", CasterConfig.AutoHideSeconds.Value, 1f, 30f, "F0", " s"));
-                panel.Hint(CasterConfig.AutoHideSeconds);
-            }
+            if (autoHideOpen) panel.Indented(() => DrawAutoHideDelay(panel));
             DrawUndo(panel);
             if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
+        }
+
+        private static void DrawAutoHideDelay(IPanelSurface panel)
+        {
+            CasterConfig.AutoHideSeconds.Value = Mathf.Round(panel.Slider("Hide After", CasterConfig.AutoHideSeconds.Value, 1f, 30f, "F0", " s"));
+            panel.Hint(CasterConfig.AutoHideSeconds);
         }
 
         private static void DrawUiScale(IPanelSurface panel)
@@ -208,6 +214,7 @@ namespace Zetori.UI.Panels
             panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
 
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
+            panel.Hint("Type a name for the preset to save.");
             panel.Button("Save Preset", SaveCurrentPreset, presetName.Trim().Length > 0 && !Presets.IsReserved(presetName.Trim()));
             panel.Hint("Save every setting under the name above, to load again later.");
             if (ImportControls.Draw(panel, Presets.Importer, "Import Preset", "Pick a .cfg preset, from Downloads by default, and move it into the Zetori Configs folder so it can be loaded.")) presetsDirty = true;

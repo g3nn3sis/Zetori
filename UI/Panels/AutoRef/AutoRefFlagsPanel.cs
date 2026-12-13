@@ -39,9 +39,13 @@ namespace Zetori.UI.Panels.AutoRef
 
         private static void DrawWarnings(IPanelSurface panel)
         {
-            CasterConfig.AutoRefWarningsEnabled.Value = panel.Toggle("Warnings", CasterConfig.AutoRefWarningsEnabled.Value);
+            CasterConfig.AutoRefWarningsEnabled.Value = panel.FoldToggle("Warnings", CasterConfig.AutoRefWarningsEnabled.Value, out bool open);
             panel.Hint(CasterConfig.AutoRefWarningsEnabled);
-            if (!CasterConfig.AutoRefWarningsEnabled.Value) return;
+            if (open) panel.Indented(() => DrawWarningSettings(panel));
+        }
+
+        private static void DrawWarningSettings(IPanelSurface panel)
+        {
             SettingSliders.Whole(panel, "Warning Limit", CasterConfig.AutoRefWarnings);
             AutoRefControls.Choice(panel, "Count Warnings For", CasterConfig.AutoRefWarningScope, EnumNames.All<WarningScope>());
             AutoRefControls.Choice(panel, "Penalty", CasterConfig.AutoRefWarningPenalty, EnumNames.All<WarningPenalty>());

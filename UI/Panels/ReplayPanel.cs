@@ -213,8 +213,11 @@ namespace Zetori.UI.Panels
         {
             panel.HorizontalArea(() =>
             {
-                foreach (float speed in ReplayPlayer.Speeds) panel.Button(ReplayTimeline.FormatSpeed(speed), () => replay.Speed = speed, replay.Speed != speed);
-                panel.Hint("Set the replay playback speed.");
+                foreach (float speed in ReplayPlayer.Speeds)
+                {
+                    panel.Button(ReplayTimeline.FormatSpeed(speed), () => replay.Speed = speed, replay.Speed != speed);
+                    panel.Hint("Set the replay playback speed.");
+                }
             });
             panel.HorizontalArea(() =>
             {
