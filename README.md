@@ -21,7 +21,7 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **Replays:** record players, cosmetics, voices and world state; scrub, change speed, jump to highlights and create camera paths. Save recent moments as clips.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
-- **Room tools:** saved rooms, player details, mute/report controls, voice volume, session stats, and tag management for any infection room you host.
+- **Room tools:** saved rooms and tag management for any infection room you host, plus player details, mute/report controls, voice volume and session stats in the VR panel.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
 - **Fun features:** flip, spin and pose your own player for the whole room to see. Desktop only, in private rooms and modded lobbies.
