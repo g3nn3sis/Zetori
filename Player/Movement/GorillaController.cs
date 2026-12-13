@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.FunFeatures;
 using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.UI;
@@ -99,14 +100,17 @@ namespace Zetori.Player.Movement
 
         private void Fly(GTPlayer player, GorillaTagger tagger, Mouse mouse)
         {
-            Transform rig = tagger.offlineVRRig.transform;
+            Quaternion facing = FunPose.UprightRotation(tagger.offlineVRRig.transform);
+            Vector3 forward = facing * Vector3.forward;
+            Vector3 right = facing * Vector3.right;
+            Vector3 up = facing * Vector3.up;
             Vector3 direction = Vector3.zero;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyForwardKey)) direction += rig.forward;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyBackKey)) direction -= rig.forward;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyRightKey)) direction += rig.right;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyLeftKey)) direction -= rig.right;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyUpKey)) direction += rig.up;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyDownKey)) direction -= rig.up;
+            if (CasterConfig.KeyHeld(CasterConfig.FlyForwardKey)) direction += forward;
+            if (CasterConfig.KeyHeld(CasterConfig.FlyBackKey)) direction -= forward;
+            if (CasterConfig.KeyHeld(CasterConfig.FlyRightKey)) direction += right;
+            if (CasterConfig.KeyHeld(CasterConfig.FlyLeftKey)) direction -= right;
+            if (CasterConfig.KeyHeld(CasterConfig.FlyUpKey)) direction += up;
+            if (CasterConfig.KeyHeld(CasterConfig.FlyDownKey)) direction -= up;
             player.transform.position += Vector3.ClampMagnitude(direction, 1f) * (MovementSpeed * Time.deltaTime);
 
             Vector2 delta = mouse.delta.ReadValue();

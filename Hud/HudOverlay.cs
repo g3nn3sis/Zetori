@@ -125,9 +125,9 @@ namespace Zetori.Hud
             appliedFont = -1;
         }
 
-        protected static void Place(RectTransform target, Vector2 origin, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
+        protected static void Place(RectTransform target, Vector2 origin, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY, float largestScale = float.MaxValue)
         {
-            Vector3 size = Vector3.one * scale.Value;
+            Vector3 size = Vector3.one * Mathf.Min(scale.Value, largestScale);
             if (!target.localScale.Equals(size)) target.localScale = size;
             SetAnchoredPosition(target, origin + new Vector2(offsetX.Value, offsetY.Value));
         }
@@ -137,7 +137,7 @@ namespace Zetori.Hud
             if (!target.anchoredPosition.Equals(position)) target.anchoredPosition = position;
         }
 
-        protected static void Place(RectTransform target, HudPosition position, float inset, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
+        protected static void Place(RectTransform target, HudPosition position, float inset, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY, float largestScale = float.MaxValue)
         {
             Vector2 anchor = AnchorOf(position);
             if (target.pivot != anchor || target.anchorMin != anchor || target.anchorMax != anchor)
@@ -147,7 +147,7 @@ namespace Zetori.Hud
                 target.pivot = anchor;
             }
             Vector2 inward = (new Vector2(0.5f, 0.5f) - anchor) * 2f;
-            Place(target, inward * inset, scale, offsetX, offsetY);
+            Place(target, inward * inset, scale, offsetX, offsetY, largestScale);
         }
 
         protected static Vector2 AnchorOf(HudPosition position) => position switch

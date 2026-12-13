@@ -23,6 +23,8 @@ namespace Zetori.Player
             Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5,
             Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
         };
+        private const int ShiftedPlayerOffset = 10;
+        internal const int KeyedOtherPlayers = 19;
         private const float PollInterval = 1.5f;
 
         private static readonly FieldInfo? FpsField = AccessTools.Field(typeof(VRRig), "fps");
@@ -97,11 +99,16 @@ namespace Zetori.Player
         internal static bool TryReadPlayerKey(out int otherIndex)
         {
             otherIndex = LocalPlayerKey;
-            if (CasterConfig.KeyPressed(Key.Digit0)) return true;
+            bool shifted = CasterConfig.KeyHeld(Key.LeftShift) || CasterConfig.KeyHeld(Key.RightShift);
+            if (CasterConfig.KeyPressed(Key.Digit0))
+            {
+                if (shifted) otherIndex = ShiftedPlayerOffset - 1;
+                return true;
+            }
             for (int i = 0; i < OtherPlayerKeys.Length; i++)
             {
                 if (!CasterConfig.KeyPressed(OtherPlayerKeys[i])) continue;
-                otherIndex = i;
+                otherIndex = shifted ? ShiftedPlayerOffset + i : i;
                 return true;
             }
             return false;

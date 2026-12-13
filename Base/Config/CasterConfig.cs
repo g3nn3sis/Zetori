@@ -3,9 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using Zetori.AutoRef.Rules;
 using Zetori.AutoRef.Rules.Flagging;
 using Zetori.AutoRef.Rules.Teams;
 using Zetori.AutoRef.Rules.Warnings;
+using Zetori.AutoRef.Speech;
 using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
@@ -18,6 +20,7 @@ using Zetori.Replay.Timeline;
 using Zetori.Shared.Assets;
 using Zetori.UI;
 using Zetori.UI.Gradients;
+using Zetori.UI.Toasts;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -93,6 +96,17 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<float> FreecamMovementSpeed = null!;
         internal static ConfigEntry<float> FreecamRotationSensitivity = null!;
+
+        internal static ConfigEntry<bool> FunUpsideDown = null!;
+        internal static ConfigEntry<bool> FunLieFlat = null!;
+        internal static ConfigEntry<bool> FunSpin = null!;
+        internal static ConfigEntry<bool> FunTumble = null!;
+        internal static ConfigEntry<bool> FunSpinningHead = null!;
+        internal static ConfigEntry<bool> FunUpsideDownHead = null!;
+        internal static ConfigEntry<bool> FunHelicopterArms = null!;
+        internal static ConfigEntry<bool> FunTPose = null!;
+        internal static ConfigEntry<bool> FunZombieArms = null!;
+        internal static ConfigEntry<float> FunSpeed = null!;
 
         internal static ConfigEntry<bool> NameTags = null!;
         internal static ConfigEntry<bool> NameTagPlayerColor = null!;
@@ -213,8 +227,22 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<string> AutoRefTeamBName = null!;
         internal static ConfigEntry<float> AutoRefColorTolerance = null!;
         internal static ConfigEntry<bool> AutoRefShowBounds = null!;
+        internal static ConfigEntry<string> AutoRefVoice = null!;
         internal static ConfigEntry<int> AutoRefVoiceRate = null!;
+        internal static ConfigEntry<float> AutoRefVoicePitch = null!;
+        internal static ConfigEntry<VoiceEffect> AutoRefVoiceEffect = null!;
         internal static ConfigEntry<float> AutoRefVolume = null!;
+
+        internal static ConfigEntry<string> SpeechVoice = null!;
+        internal static ConfigEntry<int> SpeechRate = null!;
+        internal static ConfigEntry<float> SpeechPitch = null!;
+        internal static ConfigEntry<VoiceEffect> SpeechEffect = null!;
+        internal static ConfigEntry<float> SpeechVolume = null!;
+        internal static ConfigEntry<bool> SpeechHearMyself = null!;
+        internal static ConfigEntry<bool> SpeechLoop = null!;
+        internal static ConfigEntry<float> SoundboardVolume = null!;
+        internal static ConfigEntry<bool> SoundboardHearMyself = null!;
+        internal static ConfigEntry<bool> SoundboardLoop = null!;
         internal static ConfigEntry<TeamSource> AutoRefTeamSource = null!;
         internal static ConfigEntry<bool> AutoRefEvenTeams = null!;
         internal static ConfigEntry<bool> AutoRefCoinToss = null!;
@@ -227,6 +255,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> AutoRefWarningsResetEachRound = null!;
         internal static ConfigEntry<FlagAction> AutoRefFalseStarts = null!;
         internal static ConfigEntry<float> AutoRefPenaltySeconds = null!;
+        internal static ConfigEntry<float> AutoRefFalseStartLeeway = null!;
         internal static ConfigEntry<string> AutoRefFlagRules = null!;
 
         internal static ConfigEntry<string> PlayerName = null!;
@@ -263,6 +292,16 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> PanelOpacity = null!;
         internal static ConfigEntry<bool> CompactPanels = null!;
         internal static ConfigEntry<bool> Toasts = null!;
+        internal static ConfigEntry<ToastCorner> ToastPosition = null!;
+        internal static ConfigEntry<float> ToastScale = null!;
+        internal static ConfigEntry<float> ToastSeconds = null!;
+        internal static ConfigEntry<int> ToastLimit = null!;
+        internal static ConfigEntry<bool> ToastRoom = null!;
+        internal static ConfigEntry<bool> ToastPlayers = null!;
+        internal static ConfigEntry<bool> ToastRecording = null!;
+        internal static ConfigEntry<bool> ToastReplays = null!;
+        internal static ConfigEntry<bool> ToastPhotos = null!;
+        internal static ConfigEntry<bool> ToastPresets = null!;
         internal static ConfigEntry<bool> AutoHidePanels = null!;
         internal static ConfigEntry<float> AutoHideSeconds = null!;
         internal static ConfigEntry<float> CustomThemeRed = null!;
@@ -350,6 +389,17 @@ namespace Zetori.Base.Config
 
             FreecamMovementSpeed = Range(config, "Freecam Camera", "Movement Speed", 10f, 1f, 50f, "How fast the camera flies in Freecam mode and while editing a camera web, in metres per second.");
             FreecamRotationSensitivity = Range(config, "Freecam Camera", "Rotation Sensitivity", 0.3f, 0.05f, 2f, "How far the camera turns per unit of mouse movement in Freecam mode and while editing a camera web.");
+
+            FunUpsideDown = config.Bind("Fun Features", "Upside Down", false, "Flip your whole body onto its head.");
+            FunLieFlat = config.Bind("Fun Features", "Lie Flat", false, "Lay your body flat on its back.");
+            FunSpin = config.Bind("Fun Features", "Spin", false, "Turn your body round and round.");
+            FunTumble = config.Bind("Fun Features", "Tumble", false, "Roll your body over sideways again and again.");
+            FunSpinningHead = config.Bind("Fun Features", "Spinning Head", false, "Turn your head round and round.");
+            FunUpsideDownHead = config.Bind("Fun Features", "Upside-Down Head", false, "Turn your head upside down.");
+            FunHelicopterArms = config.Bind("Fun Features", "Helicopter Arms", false, "Whirl your arms around like rotor blades.");
+            FunTPose = config.Bind("Fun Features", "T-Pose", false, "Hold your arms straight out to the sides.");
+            FunZombieArms = config.Bind("Fun Features", "Zombie Arms", false, "Hold your arms straight out in front of you.");
+            FunSpeed = Range(config, "Fun Features", "Speed", 1f, 0.25f, 3f, "How fast the spinning effects move.");
 
             NameTags = config.Bind("Nametags", "Enabled", false, "Show each player's name above their head.");
             NameTagPlayerColor = config.Bind("Nametags", "Player Color", false, "Colour each name with that player's colour instead of white.");
@@ -472,7 +522,10 @@ namespace Zetori.Base.Config
             AutoRefTeamBName = config.Bind("AutoRef", "Team B Name", string.Empty, "Name AutoRef calls the second team by. Empty uses its colour.");
             AutoRefColorTolerance = Range(config, "AutoRef", "Color Tolerance", 0.15f, 0.02f, 0.5f, "How close two players' colours must be to count as the same team.");
             AutoRefShowBounds = config.Bind("AutoRef", "Show Bounds", false, "Draw the Forest zones as boxes: the table in red, how far from it a tagger may be with a hand still in the red box in yellow and the Concrete in green. Only you see them.");
+            AutoRefVoice = config.Bind("AutoRef", "Voice", string.Empty, "Which installed Windows voice AutoRef speaks with. Default picks an English male voice.");
             AutoRefVoiceRate = config.Bind("AutoRef", "Voice Rate", 0, new ConfigDescription("How fast AutoRef speaks.", new AcceptableValueRange<int>(-5, 5)));
+            AutoRefVoicePitch = Range(config, "AutoRef", "Voice Pitch", 1f, SpeechScript.MinimumPitch, SpeechScript.MaximumPitch, "How high AutoRef's voice is, where 1 is the voice's normal pitch.");
+            AutoRefVoiceEffect = config.Bind("AutoRef", "Voice Effect", VoiceEffect.None, "Make AutoRef sound like it is speaking through a megaphone or a radio.");
             AutoRefVolume = Range(config, "AutoRef", "Volume", 1f, 0f, 1f, "How loud AutoRef's voice is.");
             AutoRefTeamSource = config.Bind("AutoRef", "Team Source", TeamSource.Colour, "How AutoRef sorts players into teams. Colour groups matching colours, Conditions uses each team's conditions, Manual uses only the players you pick. A player you pick always overrides.");
             AutoRefEvenTeams = config.Bind("AutoRef", "Even Teams", true, "Wait for both teams to have the same number of players before starting.");
@@ -486,7 +539,19 @@ namespace Zetori.Base.Config
             AutoRefWarningsResetEachRound = config.Bind("AutoRef", "Warnings Reset Each Round", false, "Start every round with no warnings. Off counts warnings across the whole match.");
             AutoRefFalseStarts = config.Bind("AutoRef", "False Starts", FlagAction.Warn, "What AutoRef does when a tagger leaves the table during the head start. Off ignores it, Note calls it out, Warn gives a warning, Time Penalty takes Penalty Seconds off the tagger's team's run time, Replay Half restarts the half and Sit Out Half takes the tagger out until the half ends.");
             AutoRefPenaltySeconds = Range(config, "AutoRef", "Penalty Seconds", 10f, 1f, 60f, "Seconds a Time Penalty takes off the offending team's run time for the round.");
+            AutoRefFalseStartLeeway = Range(config, "AutoRef", "False Start Leeway", 2f, 2f, 10f, "How many seconds before Taggers Tag a tagger may leave the table without it being a false start.");
             AutoRefFlagRules = config.Bind("AutoRef", "Flag Rules", RuleCodec.Encode(new[] { FlagRule.FarTag }), "Rules that flag players. Each checks one player property and calls it out (Note), gives a warning (Warn), refuses that player's tags (Block Tag), keeps the player tagged and frozen (Block Player) takes them out for the rest of the match (Sit Out) or forfeits the match for their team (Forfeit). Tag distance is measured body to body in game units, like the game's own check. A rule can combine several consequences, such as Warn and Block Tag.");
+
+            SpeechVoice = config.Bind("Voice", "Voice", string.Empty, "Which installed Windows voice speaks your typed text. Default picks an English male voice.");
+            SpeechRate = config.Bind("Voice", "Voice Rate", 0, new ConfigDescription("How fast your typed text is spoken.", new AcceptableValueRange<int>(-5, 5)));
+            SpeechPitch = Range(config, "Voice", "Voice Pitch", 1f, SpeechScript.MinimumPitch, SpeechScript.MaximumPitch, "How high the voice is, where 1 is the voice's normal pitch.");
+            SpeechEffect = config.Bind("Voice", "Voice Effect", VoiceEffect.None, "Make the voice sound like it is speaking through a megaphone or a radio.");
+            SpeechVolume = Range(config, "Voice", "Volume", 1f, 0f, 1f, "How loud the spoken text is.");
+            SpeechHearMyself = config.Bind("Voice", "Hear Myself", true, "Also play the spoken text on this computer so you hear what you send.");
+            SpeechLoop = config.Bind("Voice", "Loop", false, "Repeat the spoken text until you press Stop or turn this off.");
+            SoundboardVolume = Range(config, "Soundboard", "Volume", 0.5f, 0f, 1f, "How loud the sounds are.");
+            SoundboardHearMyself = config.Bind("Soundboard", "Hear Myself", true, "Also play each sound on this computer so you hear what you send.");
+            SoundboardLoop = config.Bind("Soundboard", "Loop", false, "Repeat the sound until you press Stop or turn this off.");
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");
@@ -511,7 +576,17 @@ namespace Zetori.Base.Config
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
             PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
-            Toasts = config.Bind("Interface", "Toasts", true, "Short messages in the corner of the screen when a preset loads, a setting is undone, or a recording, clip or photo is saved.");
+            Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. They are not shown while a headset is in use.");
+            ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");
+            ToastScale = Range(config, "Toasts", "Size", 1f, 0.75f, 2f, "Size multiplier of the notifications.");
+            ToastSeconds = Range(config, "Toasts", "Duration", 2.6f, 1f, 10f, "How many seconds a notification stays. Resting the mouse on one holds it, clicking one dismisses it.");
+            ToastLimit = config.Bind("Toasts", "Max Shown", 4, new ConfigDescription("How many notifications can be on screen at once. The oldest leaves first.", new AcceptableValueRange<int>(1, 8)));
+            ToastRoom = config.Bind("Toasts", "Room", true, "When you join or leave a room, or become its host.");
+            ToastPlayers = config.Bind("Toasts", "Players", true, "When another player joins or leaves your room.");
+            ToastRecording = config.Bind("Toasts", "Recording", true, "When recording starts or stops, a marker is added, or a clip or replay is saved.");
+            ToastReplays = config.Bind("Toasts", "Replays", true, "When a replay loads, fails to load or is closed.");
+            ToastPhotos = config.Bind("Toasts", "Photos", true, "When a photo is saved or could not be taken.");
+            ToastPresets = config.Bind("Toasts", "Presets And Undo", true, "When a preset is saved, loaded or deleted, or a setting change is undone.");
             AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the panels out when the mouse has not moved for a while, and back in as soon as it moves.");
             AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the panels fade out.");
             CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");

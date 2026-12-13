@@ -16,12 +16,23 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
+		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
+		<Compile Include="..\..\UI\Toasts\ToastTopic.cs" />
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
 		<Compile Include="..\..\AutoRef\Speech\WavPcm.cs" />
 		<Compile Include="..\..\AutoRef\Speech\SpeechScript.cs" />
+		<Compile Include="..\..\AutoRef\Speech\RecognitionScript.cs" />
 		<Compile Include="..\..\AutoRef\Speech\VoiceLoudness.cs" />
+		<Compile Include="..\..\AutoRef\Speech\VoiceEffects.cs" />
+		<Compile Include="..\..\AutoRef\Speech\InstalledVoice.cs" />
+		<Compile Include="..\..\AutoRef\Speech\VoiceListScript.cs" />
 		<Compile Include="..\..\AutoRef\Speech\VoicePadding.cs" />
 		<Compile Include="..\..\AutoRef\Speech\VoiceResampler.cs" />
+		<Compile Include="..\..\Mic\MicLane.cs" />
+		<Compile Include="..\..\Mic\MicMix.cs" />
+		<Compile Include="..\..\Mic\MicHold.cs" />
+		<Compile Include="..\..\Mic\Soundboard\SoundFileUrl.cs" />
+		<Compile Include="..\..\UI\PanelFolds.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelLayout.cs" />
 		<Compile Include="..\..\UI\PanelPress.cs" />
@@ -35,6 +46,7 @@
 		<Compile Include="..\..\Hud\BandFade.cs" />
 		<Compile Include="..\..\Hud\HudFlow.cs" />
 		<Compile Include="..\..\Hud\BroadcastHud.cs" />
+		<Compile Include="..\..\Hud\HudFit.cs" />
 		<Compile Include="..\..\Hud\Layout\HudSlot.cs" />
 		<Compile Include="..\..\Hud\Layout\HudPositions.cs" />
 		<Compile Include="..\..\Hud\Layout\HudArrangement.cs" />

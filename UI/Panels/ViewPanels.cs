@@ -36,9 +36,9 @@ namespace Zetori.UI.Panels
             panel.Button("Camera", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera && VrCameraRig.HeadsetActive);
             panel.Hint("Show the in-game VR camera tablet's view. Only with a headset on.");
             DrawLens(panel);
-            DrawFollow(panel);
-            DrawOrbit(panel);
-            DrawSmoothing(panel);
+            if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
+            if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
+            if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
         }
 
         private static void DrawLens(IPanelSurface panel)

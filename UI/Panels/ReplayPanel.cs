@@ -141,8 +141,8 @@ namespace Zetori.UI.Panels
             });
             replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
             panel.Hint("How smoothly recorded players move between recorded frames.");
-            DrawHighlights(panel, replay);
-            DrawPath(panel, replay);
+            if (panel.Fold("Highlights")) panel.Indented(() => DrawHighlights(panel, replay));
+            if (panel.Fold("Camera Path")) panel.Indented(() => DrawPath(panel, replay));
             panel.Label(CameraStatus(replay));
             IReadOnlyList<ReplayPuppet> puppets = replay.Puppets;
             puppetScroll = panel.ScrollArea(puppetScroll, Panel.ListHeight, puppets.Count, () =>

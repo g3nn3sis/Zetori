@@ -140,6 +140,7 @@ namespace Zetori.GameCamera.Photo
             if (output == null || !output.IsAlive)
             {
                 Log.Warning("There is no camera to take a photo with yet.");
+                Toast.Show(ToastTopic.Photos, "No camera to take a photo with yet", ToastKind.Warning);
                 return;
             }
             PhotoBackground background = CasterConfig.PhotoBackground.Value;
@@ -194,10 +195,16 @@ namespace Zetori.GameCamera.Photo
         {
             bool rendered = shots.TrueForAll(shot => shot.Rendered);
             if (!rendered && Time.frameCount - shotFrame < MaximumWaitFrames) return;
-            if (!rendered) Log.Warning("The photo camera did not render, so no photo was saved.");
+            if (!rendered) ReportMissedShot();
             else if (transparent) SaveCutout(Read(shots[0].Texture), Read(shots[1].Texture), shots[0].Texture.width, shots[0].Texture.height);
             else SavePhoto(Read(shots[0].Texture), shots[0].Texture.width, shots[0].Texture.height);
             Release();
+        }
+
+        private static void ReportMissedShot()
+        {
+            Log.Warning("The photo camera did not render, so no photo was saved.");
+            Toast.Show(ToastTopic.Photos, "The photo could not be taken", ToastKind.Warning);
         }
 
         private static byte[] Read(RenderTexture source)
@@ -245,12 +252,16 @@ namespace Zetori.GameCamera.Photo
         private static void PollSaving()
         {
             if (saving == null || !saving.IsCompleted) return;
-            if (saving.IsFaulted) Log.Exception(saving.Exception!.GetBaseException(), $"Saving photo '{savingName}' failed");
+            if (saving.IsFaulted)
+            {
+                Log.Exception(saving.Exception!.GetBaseException(), $"Saving photo '{savingName}' failed");
+                Toast.Show(ToastTopic.Photos, "The photo could not be saved", ToastKind.Warning);
+            }
             else
             {
                 Log.Info($"Saved photo '{savingName}'.");
                 LastSaved = savingName;
-                Toast.Show("Photo saved", ToastKind.Success);
+                Toast.Show(ToastTopic.Photos, "Photo saved", ToastKind.Success);
             }
             saving = null;
             savingName = null;

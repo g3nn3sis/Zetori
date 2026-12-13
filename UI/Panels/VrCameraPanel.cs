@@ -39,7 +39,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.FieldOfView);
             panel.Label("Double press right primary to bring out the camera tablet.");
             DrawFilming(panel);
-            DrawSpots(panel);
+            if (panel.Fold("Spots")) panel.Indented(() => DrawSpots(panel));
         }
 
         private static void DrawFilming(IPanelSurface panel)

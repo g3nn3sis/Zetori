@@ -94,6 +94,8 @@ namespace Zetori.AutoRef.Rules
 
         public static string Forfeit(string team) => $"{team} team wins by forfeit";
 
+        public static string Forfeited(string team, string reason) => reason.Length == 0 ? $"{team} team forfeits" : $"{team} team forfeits, {reason}";
+
         public static string NobodyLeft() => "No players left, the match is over";
 
         public static string Left(string name, float graceSeconds) => $"{name} left, {Duration(graceSeconds)} to rejoin";

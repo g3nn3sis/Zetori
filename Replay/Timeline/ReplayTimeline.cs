@@ -41,14 +41,12 @@ namespace Zetori.Replay.Timeline
         private const float KeyframeSize = 5f;
         private const float KeyframeGap = 8f;
         private const float HoverRadius = 4f;
+        private const float BackgroundOpacity = 0.75f;
         private const float TooltipWidth = 300f;
         private const float TooltipHeight = 20f;
         private const float TooltipGap = 2f;
         private const int FontSize = 12;
-        private const int SliceBorder = 10;
 
-        private static readonly Color32 BackgroundColor = new Color32(10, 10, 10, 190);
-        private static readonly Color32 ButtonColor = new Color32(20, 5, 8, 210);
         private static readonly Color RailColor = new Color(1f, 1f, 1f, 0.18f);
         private static readonly Color VoiceColor = new Color(0.45f, 0.85f, 1f, 0.9f);
         private static readonly Color TagColor = new Color(1f, 0.33f, 0.05f, 1f);
@@ -61,9 +59,8 @@ namespace Zetori.Replay.Timeline
 
         private readonly int scrubHint = "ZetoriReplayScrub".GetHashCode();
         private readonly int dragHint = "ZetoriReplayTimelineDrag".GetHashCode();
-        private Texture2D? background, button;
-        private GUIStyle? backgroundStyle, buttonStyle, clockStyle, tooltipStyle;
-        private Color32 builtAccent;
+        private readonly PanelSkin skin = new PanelSkin();
+        private GUIStyle? buttonStyle, clockStyle, tooltipStyle;
         private bool resumeAfterScrub;
         private float barY = DockY(Edge);
         private float grabOffset;
@@ -113,21 +110,22 @@ namespace Zetori.Replay.Timeline
 
         internal void Draw(ReplayPlayer replay)
         {
-            EnsureStyles(UI.ColorSpace.Current.Color);
+            skin.Ensure(UiScale.Factor, BackgroundOpacity, UI.ColorSpace.Current.Color);
+            EnsureStyles();
             var bar = new Rect(Margin, barY, UiScale.Width - Margin * 2f, Height);
-            GUI.Box(bar, GUIContent.none, backgroundStyle);
+            skin.DrawFrame(bar);
 
             float buttonY = bar.y + (Height - ButtonHeight) * 0.5f;
             float x = bar.x + Inset;
-            if (GUI.Button(new Rect(x, buttonY, ButtonWidth, ButtonHeight), replay.Playing ? "Pause" : "Play", buttonStyle)) replay.TogglePlaying();
+            if (Button(new Rect(x, buttonY, ButtonWidth, ButtonHeight), replay.Playing ? "Pause" : "Play")) replay.TogglePlaying();
             x += ButtonWidth + Spacing;
             GUI.Label(new Rect(x, bar.y, ClockWidth, Height), $"{Format(replay.Cursor)} / {Format(replay.Recording.Duration)}", clockStyle);
             x += ClockWidth + Spacing;
-            if (GUI.Button(new Rect(x, buttonY, ButtonWidth, ButtonHeight), FormatSpeed(replay.Speed), buttonStyle)) replay.CycleSpeed();
+            if (Button(new Rect(x, buttonY, ButtonWidth, ButtonHeight), FormatSpeed(replay.Speed))) replay.CycleSpeed();
             x += ButtonWidth + Spacing;
 
             float stopX = bar.xMax - Inset - ButtonWidth;
-            if (GUI.Button(new Rect(stopX, buttonY, ButtonWidth, ButtonHeight), "Stop", buttonStyle))
+            if (Button(new Rect(stopX, buttonY, ButtonWidth, ButtonHeight), "Stop"))
             {
                 ReplaySession.ExitReplay();
                 return;
@@ -140,6 +138,12 @@ namespace Zetori.Replay.Timeline
             if (!hasTrack) return;
             DrawTrack(track, replay);
             DrawHover(track, bar, replay);
+        }
+
+        private bool Button(Rect area, string label)
+        {
+            skin.DrawControl(area, false, 0f);
+            return GUI.Button(area, label, buttonStyle);
         }
 
         private void Drag(Rect bar)
@@ -200,14 +204,14 @@ namespace Zetori.Replay.Timeline
             }
         }
 
-        private static void DrawTrack(Rect track, ReplayPlayer replay)
+        private void DrawTrack(Rect track, ReplayPlayer replay)
         {
             if (Event.current.type != EventType.Repaint) return;
             ReplayRecording recording = replay.Recording;
             var rail = new Rect(track.x, track.center.y - RailHeight * 0.5f, track.width, RailHeight);
             Fill(rail, RailColor);
             float progress = Progress(replay.Cursor, recording);
-            Fill(new Rect(rail.x, rail.y, rail.width * progress, rail.height), UI.ColorSpace.Current.Color);
+            skin.DrawAccentLine(new Rect(rail.x, rail.y, rail.width * progress, rail.height));
 
             ReplayPuppet? spectated = replay.Camera == CameraMode.Spectator ? replay.Spectated : null;
             if (spectated != null)
@@ -291,18 +295,10 @@ namespace Zetori.Replay.Timeline
             GUI.color = previous;
         }
 
-        private void EnsureStyles(Color32 accent)
+        private void EnsureStyles()
         {
-            if (background != null && builtAccent.Equals(accent) && backgroundStyle != null) return;
-            DestroyTextures();
-            builtAccent = accent;
-            background = Textures.CreateTexture(64, 32, BackgroundColor, accent, 2, SliceBorder);
-            button = Textures.CreateTexture(64, (int)ButtonHeight, ButtonColor, accent, 1, 4);
-            var slice = new RectOffset(SliceBorder, SliceBorder, SliceBorder, SliceBorder);
-            backgroundStyle = new GUIStyle { border = slice };
-            backgroundStyle.normal.background = background;
-            buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize, border = new RectOffset(5, 5, 5, 5) };
-            buttonStyle.normal.background = buttonStyle.hover.background = buttonStyle.active.background = button;
+            if (buttonStyle != null) return;
+            buttonStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize };
             buttonStyle.normal.textColor = buttonStyle.hover.textColor = buttonStyle.active.textColor = Color.white;
             clockStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize, fontStyle = FontStyle.Bold };
             clockStyle.normal.textColor = Color.white;
@@ -310,13 +306,6 @@ namespace Zetori.Replay.Timeline
             tooltipStyle.normal.textColor = Color.white;
         }
 
-        private void DestroyTextures()
-        {
-            if (background != null) UnityEngine.Object.Destroy(background);
-            if (button != null) UnityEngine.Object.Destroy(button);
-            background = button = null;
-        }
-
-        public void Dispose() => DestroyTextures();
+        public void Dispose() => skin.Dispose();
     }
 }

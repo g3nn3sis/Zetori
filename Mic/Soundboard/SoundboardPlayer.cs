@@ -1,0 +1,160 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using UnityEngine.Networking;
+using Zetori.Base;
+using Zetori.Shared.Assets;
+
+namespace Zetori.Mic.Soundboard
+{
+    internal sealed class SoundboardPlayer : ObjectComponent
+    {
+        private static SoundboardPlayer? instance;
+
+        private UnityWebRequest? request;
+        private string loadingSound = string.Empty;
+        private string playingSound = string.Empty;
+        private string problem = string.Empty;
+
+        internal static bool IsBusy => instance != null && (instance.request != null || MicOutput.IsPlaying(MicLane.Sound));
+
+        internal static string Status
+        {
+            get
+            {
+                if (instance == null) return string.Empty;
+                if (instance.request != null) return $"Loading '{instance.loadingSound}'...";
+                if (instance.problem.Length > 0) return instance.problem;
+                return MicOutput.IsPlaying(MicLane.Sound) ? $"Playing '{instance.playingSound}'." : string.Empty;
+            }
+        }
+
+        internal static void Play(string file)
+        {
+            if (instance != null) instance.Load(file);
+        }
+
+        internal static void Stop()
+        {
+            if (instance != null)
+            {
+                instance.CancelLoad();
+                instance.problem = string.Empty;
+            }
+            MicOutput.Stop(MicLane.Sound);
+        }
+
+        protected override void Awake()
+        {
+            instance = this;
+            base.Awake();
+            SoundLibrary.EnsureFolder();
+        }
+
+        internal void Update()
+        {
+            if (request != null && request.isDone) Finish(request);
+        }
+
+        private void Load(string file)
+        {
+            CancelLoad();
+            problem = string.Empty;
+            loadingSound = SoundLibrary.NameOf(file);
+            try
+            {
+                request = UnityWebRequestMultimedia.GetAudioClip(SoundFileUrl.Of(SoundLibrary.PathOf(file)), TypeOf(file));
+                request.SendWebRequest();
+            }
+            catch (Exception e)
+            {
+                CancelLoad();
+                Fail(e);
+            }
+        }
+
+        private void Finish(UnityWebRequest finished)
+        {
+            request = null;
+            AudioClip? clip = null;
+            try
+            {
+                if (finished.result != UnityWebRequest.Result.Success)
+                {
+                    Fail(finished.error);
+                    return;
+                }
+                clip = DownloadHandlerAudioClip.GetContent(finished);
+                PlayClip(clip);
+            }
+            catch (Exception e) { Fail(e); }
+            finally
+            {
+                finished.Dispose();
+                if (clip != null) Destroy(clip);
+            }
+        }
+
+        private void PlayClip(AudioClip clip)
+        {
+            var samples = new float[clip.samples * clip.channels];
+            if (samples.Length == 0 || !AudioClipSamples.TryRead(clip, samples))
+            {
+                Fail("The file has no audio that can be read.");
+                return;
+            }
+            if (MicOutput.TryPlay(MicLane.Sound, ToMono(samples, clip.channels), clip.frequency)) playingSound = loadingSound;
+        }
+
+        private static float[] ToMono(float[] samples, int channels)
+        {
+            var mono = new float[samples.Length / channels];
+            for (int frame = 0; frame < mono.Length; frame++)
+            {
+                float sum = 0f;
+                for (int channel = 0; channel < channels; channel++) sum += samples[frame * channels + channel];
+                mono[frame] = sum / channels;
+            }
+            return mono;
+        }
+
+        private static AudioType TypeOf(string file) => Path.GetExtension(file).ToLowerInvariant() switch
+        {
+            ".wav" => AudioType.WAV,
+            ".mp3" => AudioType.MPEG,
+            _ => AudioType.OGGVORBIS
+        };
+
+        private void Fail(string reason)
+        {
+            ShowFailure();
+            Log.Warning($"Loading the sound '{loadingSound}' failed: {reason}");
+        }
+
+        private void Fail(Exception e)
+        {
+            ShowFailure();
+            Log.Exception(e, $"Loading the sound '{loadingSound}' failed");
+        }
+
+        private void ShowFailure() => problem = $"Couldn't load '{loadingSound}'.";
+
+        private void CancelLoad()
+        {
+            if (request == null) return;
+            UnityWebRequest pending = request;
+            request = null;
+            pending.Abort();
+            pending.Dispose();
+        }
+
+        protected override void OnDestroy()
+        {
+            CancelLoad();
+            instance = null;
+            base.OnDestroy();
+        }
+    }
+}

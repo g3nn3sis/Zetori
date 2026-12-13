@@ -15,8 +15,16 @@ namespace Zetori.UI.Panels
         {
             CasterConfig.CheatAlerts.Value = panel.Toggle("Cheat Alerts", CasterConfig.CheatAlerts.Value);
             panel.Hint(CasterConfig.CheatAlerts);
-            CasterConfig.CheatAlertsOnScreen.Value = panel.Toggle("On Screen", CasterConfig.CheatAlertsOnScreen.Value);
+            CasterConfig.CheatAlertsOnScreen.Value = panel.FoldToggle("On Screen", CasterConfig.CheatAlertsOnScreen.Value, out bool onScreenOpen);
             panel.Hint(CasterConfig.CheatAlertsOnScreen);
+            if (onScreenOpen) panel.Indented(() => DrawOnScreen(panel));
+            CasterConfig.CheatAlertsInHeadset.Value = panel.Toggle("In Headset", CasterConfig.CheatAlertsInHeadset.Value);
+            panel.Hint(CasterConfig.CheatAlertsInHeadset);
+            if (panel.Fold("Detections")) panel.Indented(() => DrawDetections(panel));
+        }
+
+        private static void DrawOnScreen(IPanelSurface panel)
+        {
             StylePicker.Draw(panel, CasterConfig.CheatAlertsStyle);
             FontPicker.Draw(panel, CasterConfig.CheatAlertsFont);
             CasterConfig.CheatAlertsScale.Value = panel.Slider("Screen Scale", CasterConfig.CheatAlertsScale.Value, 0.5f, 2f, "F2", "x");
@@ -25,8 +33,6 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.CheatAlertsOffsetX);
             CasterConfig.CheatAlertsOffsetY.Value = panel.Slider("Screen Y", CasterConfig.CheatAlertsOffsetY.Value, -500f, 500f, "F0", "px");
             panel.Hint(CasterConfig.CheatAlertsOffsetY);
-            CasterConfig.CheatAlertsInHeadset.Value = panel.Toggle("In Headset", CasterConfig.CheatAlertsInHeadset.Value);
-            panel.Hint(CasterConfig.CheatAlertsInHeadset);
             panel.HorizontalArea(() =>
             {
                 panel.Button("Show Test Alert", CheatAlerts.ShowTest, CasterConfig.CheatAlerts.Value);
@@ -35,6 +41,10 @@ namespace Zetori.UI.Panels
                 panel.Hint("Put the on-screen alerts back to their default place and size.");
             });
             HudEditButton.Draw(panel);
+        }
+
+        private static void DrawDetections(IPanelSurface panel)
+        {
             CasterConfig.CheatAlertGameReports.Value = panel.Toggle("Game Reports", CasterConfig.CheatAlertGameReports.Value);
             panel.Hint(CasterConfig.CheatAlertGameReports);
             CasterConfig.CheatAlertModData.Value = panel.Toggle("Mod Data", CasterConfig.CheatAlertModData.Value);

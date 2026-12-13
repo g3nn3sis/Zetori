@@ -20,14 +20,14 @@ namespace Zetori.Shared.Importing
 
         internal static IntPtr ActiveWindow() => GetActiveWindow();
 
-        internal static string? Pick(IntPtr owner, string title, string description, string extension)
+        internal static string? Pick(IntPtr owner, string title, string description, IReadOnlyList<string> extensions)
         {
             int com = CoInitializeEx(IntPtr.Zero, ApartmentThreaded);
             IntPtr file = Marshal.AllocHGlobal(PathCapacity * sizeof(char));
             try
             {
                 Marshal.WriteInt16(file, 0);
-                OpenFileName dialog = Describe(owner, file, title, description, extension);
+                OpenFileName dialog = Describe(owner, file, title, description, extensions);
                 if (GetOpenFileName(ref dialog)) return Marshal.PtrToStringUni(file);
                 int error = CommDlgExtendedError();
                 if (error != 0) throw new InvalidOperationException($"The file picker failed with error 0x{error:X}.");
@@ -40,32 +40,36 @@ namespace Zetori.Shared.Importing
             }
         }
 
-        private static OpenFileName Describe(IntPtr owner, IntPtr file, string title, string description, string extension) => new OpenFileName
+        private static OpenFileName Describe(IntPtr owner, IntPtr file, string title, string description, IReadOnlyList<string> extensions)
         {
-            StructSize = Marshal.SizeOf(typeof(OpenFileName)),
-            Owner = owner,
-            Instance = IntPtr.Zero,
-            Filter = $"{description} (*{extension})\0*{extension}\0\0",
-            CustomFilter = IntPtr.Zero,
-            MaxCustomFilter = 0,
-            FilterIndex = 1,
-            File = file,
-            MaxFile = PathCapacity,
-            FileTitle = IntPtr.Zero,
-            MaxFileTitle = 0,
-            InitialDirectory = DownloadsPath(),
-            Title = title,
-            Flags = ExplorerStyle | FileMustExist | PathMustExist | NoChangeDirectory,
-            FileOffset = 0,
-            FileExtension = 0,
-            DefaultExtension = extension.TrimStart('.'),
-            CustomData = IntPtr.Zero,
-            Hook = IntPtr.Zero,
-            TemplateName = null,
-            ReservedPointer = IntPtr.Zero,
-            ReservedNumber = 0,
-            FlagsEx = 0
-        };
+            string pattern = string.Join(";", extensions.Select(extension => "*" + extension));
+            return new OpenFileName
+            {
+                StructSize = Marshal.SizeOf(typeof(OpenFileName)),
+                Owner = owner,
+                Instance = IntPtr.Zero,
+                Filter = $"{description} ({pattern})\0{pattern}\0\0",
+                CustomFilter = IntPtr.Zero,
+                MaxCustomFilter = 0,
+                FilterIndex = 1,
+                File = file,
+                MaxFile = PathCapacity,
+                FileTitle = IntPtr.Zero,
+                MaxFileTitle = 0,
+                InitialDirectory = DownloadsPath(),
+                Title = title,
+                Flags = ExplorerStyle | FileMustExist | PathMustExist | NoChangeDirectory,
+                FileOffset = 0,
+                FileExtension = 0,
+                DefaultExtension = extensions[0].TrimStart('.'),
+                CustomData = IntPtr.Zero,
+                Hook = IntPtr.Zero,
+                TemplateName = null,
+                ReservedPointer = IntPtr.Zero,
+                ReservedNumber = 0,
+                FlagsEx = 0
+            };
+        }
 
         private static string DownloadsPath()
         {

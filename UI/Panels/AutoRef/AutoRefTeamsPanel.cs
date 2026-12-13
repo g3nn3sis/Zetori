@@ -76,11 +76,11 @@ namespace Zetori.UI.Panels.AutoRef
 
         private static void DrawSource(IPanelSurface panel)
         {
-            AutoRefControls.Choice(panel, "Team Source", CasterConfig.AutoRefTeamSource, AutoRefControls.All<TeamSource>());
+            AutoRefControls.Choice(panel, "Team Source", CasterConfig.AutoRefTeamSource, EnumNames.All<TeamSource>());
             CasterConfig.AutoRefEvenTeams.Value = panel.Toggle("Even Teams", CasterConfig.AutoRefEvenTeams.Value);
             panel.Hint(CasterConfig.AutoRefEvenTeams);
-            AutoRefControls.Whole(panel, "Team A Players", CasterConfig.AutoRefTeamAPlayers);
-            AutoRefControls.Whole(panel, "Team B Players", CasterConfig.AutoRefTeamBPlayers);
+            SettingSliders.Whole(panel, "Team A Players", CasterConfig.AutoRefTeamAPlayers);
+            SettingSliders.Whole(panel, "Team B Players", CasterConfig.AutoRefTeamBPlayers);
             switch (CasterConfig.AutoRefTeamSource.Value)
             {
                 case TeamSource.Colour:

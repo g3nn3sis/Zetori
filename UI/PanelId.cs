@@ -33,6 +33,10 @@ namespace Zetori.UI
         AutoRefTeams,
         AutoRefRules,
         AutoRefFlags,
+        Notifications,
+        FunFeatures,
+        Voice,
+        Soundboard,
         Count,
         Stats
     }

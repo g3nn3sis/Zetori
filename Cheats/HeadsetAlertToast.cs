@@ -60,7 +60,7 @@ namespace Zetori.Cheats
                 if (row.text != alerts[i].Text) row.text = alerts[i].Text;
                 textColor.a = alerts[i].Opacity(now);
                 if (row.color != textColor) row.color = textColor;
-                if (backdrops) NotificationStyle.FrameBackdrop(text.BackdropAt(i), row, textColor.a, RowPitch);
+                if (backdrops) text.BackdropAt(i).Frame(row, textColor.a, RowPitch);
             }
             text.HideRowsFrom(alerts.Count);
             text.HideBackdropsFrom(backdrops ? alerts.Count : 0);

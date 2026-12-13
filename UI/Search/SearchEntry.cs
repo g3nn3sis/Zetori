@@ -9,13 +9,15 @@ namespace Zetori.UI.Search
         internal PanelId Panel { get; }
         internal string Label { get; }
         internal string Help { get; set; }
+        internal string Fold { get; }
         internal bool IsPanel { get; }
 
-        internal SearchEntry(PanelId panel, string label, string help, bool isPanel)
+        internal SearchEntry(PanelId panel, string label, string help, string fold, bool isPanel)
         {
             Panel = panel;
             Label = label;
             Help = help;
+            Fold = fold;
             IsPanel = isPanel;
         }
 

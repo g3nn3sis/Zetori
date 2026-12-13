@@ -22,7 +22,9 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 - **Replays:** record players, cosmetics, voices and world state; scrub, change speed, jump to highlights and create camera paths. Save recent moments as clips.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
 - **Room tools:** saved rooms, player details, mute/report controls, voice volume, session stats, and tag management for any infection room you host.
+- **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
+- **Fun features:** flip, spin and pose your own player for the whole room to see. Desktop only, in private rooms and modded lobbies.
 
 Optional cheat alerts flag unusual behaviour; signals are hints, not proof of cheating.
 Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't
@@ -52,7 +54,7 @@ Freecam and WASD flight are desktop-only.
 
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and camera webs in
-`Zetori\Webs\`, all under the game folder.
+`Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`.
 
 ## Troubleshooting
 

@@ -84,6 +84,9 @@
 		<Reference Include="UnityEngine.UI" HintPath="$(GameAssemblyPath)\UnityEngine.UI.dll" />
 		<Reference Include="UnityEngine.UIModule" HintPath="$(GameAssemblyPath)\UnityEngine.UIModule.dll" />
 		<Reference Include="UnityEngine.VRModule" HintPath="$(GameAssemblyPath)\UnityEngine.VRModule.dll" />
+		<Reference Include="UnityEngine.XRModule" HintPath="$(GameAssemblyPath)\UnityEngine.XRModule.dll" />
+		<Reference Include="UnityEngine.UnityWebRequestModule" HintPath="$(GameAssemblyPath)\UnityEngine.UnityWebRequestModule.dll" />
+		<Reference Include="UnityEngine.UnityWebRequestAudioModule" HintPath="$(GameAssemblyPath)\UnityEngine.UnityWebRequestAudioModule.dll" />
 		<Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="$(GameAssemblyPath)\UnityEngine.TextCoreFontEngineModule.dll" />
 		<Reference Include="UnityEngine.TextCoreTextEngineModule" HintPath="$(GameAssemblyPath)\UnityEngine.TextCoreTextEngineModule.dll" />
 		<Reference Include="UnityEngine.TextRenderingModule" HintPath="$(GameAssemblyPath)\UnityEngine.TextRenderingModule.dll" />

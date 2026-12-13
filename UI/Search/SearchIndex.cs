@@ -25,7 +25,7 @@ namespace Zetori.UI.Search
             for (int i = 0; i < (int)PanelId.Count; i++)
             {
                 var id = (PanelId)i;
-                entries.Add(new SearchEntry(id, PanelCatalog.Title(id), PanelCatalog.Description(id), true));
+                entries.Add(new SearchEntry(id, PanelCatalog.Title(id), PanelCatalog.Description(id), string.Empty, true));
                 surface.Begin(id);
                 try { content.Content(id)(surface); }
                 catch (Exception e) { Log.ExceptionOnce($"search-index-{id}", e, $"Indexing the {PanelCatalog.Title(id)} panel for search failed"); }

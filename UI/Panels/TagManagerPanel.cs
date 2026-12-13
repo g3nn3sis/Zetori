@@ -30,16 +30,8 @@ namespace Zetori.UI.Panels
         private void DrawControls(IPanelSurface panel, bool master)
         {
             bool localFirst = CasterConfig.TagManagerLocalFirst.Value;
-            CasterConfig.TagManagerLocalFirst.Value = panel.Toggle("Me First Each Round", localFirst, interactable: master);
-            panel.Hint(CasterConfig.TagManagerLocalFirst);
-            CasterConfig.TagManagerLocalAndRandom.Value = panel.Toggle("Also Tag A Random", CasterConfig.TagManagerLocalAndRandom.Value, interactable: master && localFirst);
-            panel.Hint(CasterConfig.TagManagerLocalAndRandom);
-            bool manual = master && !localFirst;
             bool onlyMe = CasterConfig.TagManagerRefereeOnly.Value;
-            CasterConfig.TagManagerRefereeOnly.Value = panel.Toggle("Only Me Tagged", onlyMe, interactable: manual);
-            panel.Hint(CasterConfig.TagManagerRefereeOnly);
-            CasterConfig.TagManagerPlayerTags.Value = panel.Toggle("Player Tags", CasterConfig.TagManagerPlayerTags.Value, interactable: manual && !onlyMe);
-            panel.Hint(CasterConfig.TagManagerPlayerTags);
+            if (panel.Fold("Rules")) panel.Indented(() => DrawRules(panel, master, localFirst, onlyMe));
             panel.Label($"Tagged: {TagManagerControl.TaggedNames}");
 
             bool canTag = master && (localFirst || !onlyMe);
@@ -53,6 +45,19 @@ namespace Zetori.UI.Panels
                 panel.Hint("Make everyone a runner again.");
             });
             DrawPlayers(panel, canTag);
+        }
+
+        private static void DrawRules(IPanelSurface panel, bool master, bool localFirst, bool onlyMe)
+        {
+            CasterConfig.TagManagerLocalFirst.Value = panel.Toggle("Me First Each Round", localFirst, interactable: master);
+            panel.Hint(CasterConfig.TagManagerLocalFirst);
+            CasterConfig.TagManagerLocalAndRandom.Value = panel.Toggle("Also Tag A Random", CasterConfig.TagManagerLocalAndRandom.Value, interactable: master && localFirst);
+            panel.Hint(CasterConfig.TagManagerLocalAndRandom);
+            bool manual = master && !localFirst;
+            CasterConfig.TagManagerRefereeOnly.Value = panel.Toggle("Only Me Tagged", onlyMe, interactable: manual);
+            panel.Hint(CasterConfig.TagManagerRefereeOnly);
+            CasterConfig.TagManagerPlayerTags.Value = panel.Toggle("Player Tags", CasterConfig.TagManagerPlayerTags.Value, interactable: manual && !onlyMe);
+            panel.Hint(CasterConfig.TagManagerPlayerTags);
         }
 
         private void DrawPlayers(IPanelSurface panel, bool interactable)

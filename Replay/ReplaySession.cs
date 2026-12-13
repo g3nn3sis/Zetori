@@ -72,7 +72,7 @@ namespace Zetori.Replay
             recorder = new ReplayRecorder();
             LastMarker = 0;
             Log.Info("Replay recording started.");
-            Toast.Show("Recording started", ToastKind.Recording);
+            Toast.Show(ToastTopic.Recording, "Recording started", ToastKind.Recording);
         }
 
         internal static void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume, bool isDownTap, bool overridesSound, string overrideClip) =>
@@ -83,7 +83,7 @@ namespace Zetori.Replay
             ReplayRecording? recording = FinishRecording();
             if (recording == null) return;
             QueueSave(recording, ReplayFile.NewName());
-            Toast.Show("Recording stopped");
+            Toast.Show(ToastTopic.Recording, "Recording stopped");
         }
 
         internal static void SaveClip()
@@ -101,7 +101,9 @@ namespace Zetori.Replay
         internal static void AddMarker()
         {
             ReplayRecorder? target = recorder ?? buffer;
-            if (target != null) LastMarker = target.Mark();
+            if (target == null) return;
+            LastMarker = target.Mark();
+            Toast.Show(ToastTopic.Recording, $"Marker {LastMarker} added");
         }
 
         internal static void RecordRefereeMark(int value)
@@ -160,6 +162,7 @@ namespace Zetori.Replay
             catch (Exception e) { Log.Exception(e, "Leaving the replay failed"); }
             player = null;
             ReplayScoreboard.RestoreLive();
+            Toast.Show(ToastTopic.Replays, "Replay closed");
         }
 
         internal void Update()
@@ -245,12 +248,17 @@ namespace Zetori.Replay
         private static void PollSaving()
         {
             if (saving == null || !saving.IsCompleted) return;
-            if (saving.IsFaulted) Log.Exception(saving.Exception!.GetBaseException(), $"Saving replay '{savingName}' failed");
+            bool clip = savingName != null && savingName.StartsWith(ClipPrefix, StringComparison.Ordinal);
+            if (saving.IsFaulted)
+            {
+                Log.Exception(saving.Exception!.GetBaseException(), $"Saving replay '{savingName}' failed");
+                Toast.Show(ToastTopic.Recording, clip ? "Could not save the clip" : "Could not save the replay", ToastKind.Warning);
+            }
             else
             {
                 Log.Info($"Saved replay '{savingName}'.");
                 LastSaved = savingName;
-                Toast.Show(savingName != null && savingName.StartsWith(ClipPrefix, StringComparison.Ordinal) ? "Clip saved" : "Replay saved", ToastKind.Success);
+                Toast.Show(ToastTopic.Recording, clip ? "Clip saved" : "Replay saved", ToastKind.Success);
             }
             saving = null;
             savingName = null;
@@ -274,12 +282,24 @@ namespace Zetori.Replay
             if (finished.IsFaulted)
             {
                 Log.Exception(finished.Exception!.GetBaseException(), $"Loading replay '{name}' failed");
+                ReportLoadFailure(name);
                 return;
             }
             if (IsRecording || IsReplaying || AutoRefController.IsRunning) return;
-            try { player = new ReplayPlayer(finished.Result); }
-            catch (Exception e) { Log.Exception(e, $"Starting replay '{name}' failed"); }
+            try
+            {
+                player = new ReplayPlayer(finished.Result);
+                Toast.Show(ToastTopic.Replays, $"Replay loaded: {name}", ToastKind.Success);
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e, $"Starting replay '{name}' failed");
+                ReportLoadFailure(name);
+            }
         }
+
+        private static void ReportLoadFailure(string? name) =>
+            Toast.Show(ToastTopic.Replays, $"Could not load replay {name}", ToastKind.Warning);
 
         private static void ReadKeys(ReplayPlayer replay)
         {

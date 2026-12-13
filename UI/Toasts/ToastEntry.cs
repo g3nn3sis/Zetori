@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using UnityEngine;
+
 namespace Zetori.UI.Toasts
 {
     internal sealed class ToastEntry
@@ -9,6 +11,7 @@ namespace Zetori.UI.Toasts
         internal ToastEntry(string message, ToastKind kind, float duration)
         {
             Message = message;
+            Content = new GUIContent(message);
             Kind = kind;
             Duration = duration;
             Remaining = duration;
@@ -16,9 +19,11 @@ namespace Zetori.UI.Toasts
 
         internal string Message { get; }
 
+        internal GUIContent Content { get; }
+
         internal ToastKind Kind { get; }
 
-        internal float Duration { get; }
+        internal float Duration { get; private set; }
 
         internal float Remaining { get; set; }
 
@@ -32,9 +37,10 @@ namespace Zetori.UI.Toasts
 
         internal bool Hovered { get; set; }
 
-        internal void Restart()
+        internal void Restart(float duration)
         {
-            Remaining = Duration;
+            Duration = duration;
+            Remaining = duration;
             Leaving = false;
             LeaveAge = 0f;
         }

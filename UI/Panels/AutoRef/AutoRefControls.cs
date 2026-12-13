@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Text;
 using BepInEx.Configuration;
-using UnityEngine;
 using Zetori.AutoRef;
 using Zetori.AutoRef.Rules;
 using Zetori.AutoRef.Rules.Colors;
 using Zetori.AutoRef.Rules.Teams;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels.AutoRef
 {
@@ -17,33 +16,17 @@ namespace Zetori.UI.Panels.AutoRef
         internal const string NameSeparator = ", ";
         internal const string CycleHint = " Click for the next choice, right-click for the previous one.";
 
-        private const int UnitStep = 1;
         private const string TeamATitle = "Team A";
         private const string TeamBTitle = "Team B";
 
-        internal static void Stepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit)
-        {
-            var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit, step);
-            entry.Value = Mathf.Round(shown / step) * step * scale;
-            panel.Hint(entry);
-        }
-
-        internal static void Whole(IPanelSurface panel, string label, ConfigEntry<int> entry)
-        {
-            var range = (AcceptableValueRange<int>)entry.Description.AcceptableValues;
-            entry.Value = Mathf.RoundToInt(panel.Slider(label, entry.Value, range.MinValue, range.MaxValue, "F0", string.Empty, UnitStep));
-            panel.Hint(entry);
-        }
-
         internal static void Choice<T>(IPanelSurface panel, string label, ConfigEntry<T> entry, IReadOnlyList<T> choices) where T : struct, Enum
         {
-            panel.Label($"{label}: {Spaced(entry.Value)}");
+            panel.Label($"{label}: {EnumNames.Spaced(entry.Value)}");
             panel.HorizontalArea(() =>
             {
                 foreach (T choice in choices)
                 {
-                    panel.Button(Spaced(choice), () => entry.Value = choice, !EqualityComparer<T>.Default.Equals(entry.Value, choice));
+                    panel.Button(EnumNames.Spaced(choice), () => entry.Value = choice, !EqualityComparer<T>.Default.Equals(entry.Value, choice));
                     panel.Hint(entry);
                 }
             });
@@ -69,8 +52,6 @@ namespace Zetori.UI.Panels.AutoRef
             return changed || removed >= 0 || added;
         }
 
-        internal static IReadOnlyList<T> All<T>() where T : struct, Enum => EnumValues<T>.All;
-
         internal static T Step<T>(IReadOnlyList<T> choices, T current, int step)
         {
             int index = -1;
@@ -78,18 +59,6 @@ namespace Zetori.UI.Panels.AutoRef
                 if (EqualityComparer<T>.Default.Equals(choices[i], current)) index = i;
             if (index < 0) return choices[0];
             return choices[((index + step) % choices.Count + choices.Count) % choices.Count];
-        }
-
-        internal static string Spaced<T>(T value) where T : struct, Enum
-        {
-            string name = value.ToString();
-            var spaced = new StringBuilder(name.Length + 4);
-            for (int i = 0; i < name.Length; i++)
-            {
-                if (i > 0 && char.IsUpper(name[i])) spaced.Append(' ');
-                spaced.Append(name[i]);
-            }
-            return spaced.ToString();
         }
 
         internal static string SideTitle(TeamSide side)
@@ -117,10 +86,5 @@ namespace Zetori.UI.Panels.AutoRef
         internal static string Capitalized(string name) => name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
 
         internal static string Names(IEnumerable<Contestant> players) => string.Join(NameSeparator, players.Select(player => player.Name));
-
-        private static class EnumValues<T> where T : struct, Enum
-        {
-            internal static readonly T[] All = (T[])Enum.GetValues(typeof(T));
-        }
     }
 }

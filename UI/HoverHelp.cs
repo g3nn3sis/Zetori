@@ -13,12 +13,7 @@ namespace Zetori.UI
         private const float Width = 220f;
         private const float CursorGap = 14f;
         private const int FontSize = 11;
-        private const int TextureSize = 32;
-        private const int BorderThickness = 1;
-        private const int CornerRadius = 5;
-        private const int Border = 6;
 
-        private static readonly Color32 BackgroundColor = new Color32(10, 10, 10, 235);
         private static string? reported;
         private static bool reportedByPrompt;
 
@@ -29,8 +24,7 @@ namespace Zetori.UI
         private bool repainted;
         private float hoveredSince;
         private float height;
-        private Color32 builtAccent;
-        private Texture2D? background;
+        private readonly PanelSkin skin = new PanelSkin();
         private GUIStyle? style;
 
         private bool Showing => hovered != null && CasterConfig.HoverHelp.Value && Time.unscaledTime - hoveredSince >= Delay;
@@ -54,6 +48,7 @@ namespace Zetori.UI
                 Advance();
             }
             if (!Showing) return;
+            skin.Ensure(UiScale.Factor, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
             EnsureStyle();
             GUI.Window(windowId, Place(Event.current.mousePosition), DrawWindow, GUIContent.none, GUIStyle.none);
             GUI.BringWindowToFront(windowId);
@@ -83,18 +78,15 @@ namespace Zetori.UI
             return UiScale.ClampToScreen(new Rect(x, y, Width, height));
         }
 
-        private void DrawWindow(int id) => GUI.Label(new Rect(0f, 0f, Width, height), content, style);
+        private void DrawWindow(int id)
+        {
+            var area = new Rect(0f, 0f, Width, height);
+            skin.DrawControl(area, true, 0f);
+            GUI.Label(area, content, style);
+        }
 
         private void EnsureStyle()
         {
-            Color32 accent = ColorSpace.Current.Color;
-            if (background == null || !builtAccent.Equals(accent))
-            {
-                DestroyBackground();
-                background = Textures.CreateTexture(TextureSize, TextureSize, BackgroundColor, accent, BorderThickness, CornerRadius);
-                builtAccent = accent;
-                if (style != null) style.normal.background = background;
-            }
             if (style != null) return;
             style = new GUIStyle(GUI.skin.label)
             {
@@ -103,19 +95,11 @@ namespace Zetori.UI
                 wordWrap = true,
                 clipping = TextClipping.Clip,
                 padding = new RectOffset(7, 7, 5, 5),
-                margin = new RectOffset(0, 0, 0, 0),
-                border = new RectOffset(Border, Border, Border, Border)
+                margin = new RectOffset(0, 0, 0, 0)
             };
             style.normal.textColor = Color.white;
-            style.normal.background = background;
         }
 
-        private void DestroyBackground()
-        {
-            if (background != null) UnityEngine.Object.Destroy(background);
-            background = null;
-        }
-
-        public void Dispose() => DestroyBackground();
+        public void Dispose() => skin.Dispose();
     }
 }

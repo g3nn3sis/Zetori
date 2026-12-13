@@ -73,6 +73,8 @@ namespace Zetori.AutoRef.Rules.Rounds
             return placeHold.Holds(player.Key, Runs(player) ? snapshot.InRunnerZone : snapshot.InTaggerZone, field.Now);
         }
 
+        public float LeftStageTime(string key) => placeHold.LeftAt(key) is float left ? StageTime(left) : 0f;
+
         public bool PlaceCallDue(Contestant player, float now) => placeCalls.Ready(player.Key, now, PlaceRepeat);
 
         public bool FirstFalseStart(string key) => warned.Add(key);

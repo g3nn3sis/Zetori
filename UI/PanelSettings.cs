@@ -70,12 +70,13 @@ namespace Zetori.UI
             PanelId.AutoRefRules => new ConfigEntryBase[]
             {
                 CasterConfig.AutoRefTimecap, CasterConfig.AutoRefHeadStart, CasterConfig.AutoRefGrace, CasterConfig.AutoRefFirstTo, CasterConfig.AutoRefTieWindow,
-                CasterConfig.AutoRefShowBounds, CasterConfig.AutoRefVoiceRate, CasterConfig.AutoRefVolume
+                CasterConfig.AutoRefShowBounds, CasterConfig.AutoRefVoice, CasterConfig.AutoRefVoiceRate, CasterConfig.AutoRefVoicePitch, CasterConfig.AutoRefVoiceEffect,
+                CasterConfig.AutoRefVolume
             },
             PanelId.AutoRefFlags => new ConfigEntryBase[]
             {
                 CasterConfig.AutoRefWarningsEnabled, CasterConfig.AutoRefWarnings, CasterConfig.AutoRefWarningScope, CasterConfig.AutoRefWarningPenalty,
-                CasterConfig.AutoRefWarningsResetEachRound, CasterConfig.AutoRefFalseStarts, CasterConfig.AutoRefPenaltySeconds, CasterConfig.AutoRefFlagRules
+                CasterConfig.AutoRefWarningsResetEachRound, CasterConfig.AutoRefFalseStarts, CasterConfig.AutoRefFalseStartLeeway, CasterConfig.AutoRefPenaltySeconds, CasterConfig.AutoRefFlagRules
             },
             PanelId.Time => new ConfigEntryBase[] { CasterConfig.StickTime },
             PanelId.Player => new ConfigEntryBase[]
@@ -90,15 +91,31 @@ namespace Zetori.UI
             },
             PanelId.Theme => new ConfigEntryBase[]
             {
-                CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.Toasts,CasterConfig.HoverHelp, CasterConfig.FeatureHints, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
+                CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.HoverHelp, CasterConfig.FeatureHints, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
                 CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds,
                 CasterConfig.Theme, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue,
                 CasterConfig.PanelGradient, CasterConfig.PanelGradientColors, CasterConfig.PanelGradientDirection, CasterConfig.PanelGradientAnimated
+            },
+            PanelId.Notifications => new ConfigEntryBase[]
+            {
+                CasterConfig.Toasts, CasterConfig.ToastPosition, CasterConfig.ToastScale, CasterConfig.ToastSeconds, CasterConfig.ToastLimit, CasterConfig.ToastRoom,
+                CasterConfig.ToastPlayers, CasterConfig.ToastRecording, CasterConfig.ToastReplays, CasterConfig.ToastPhotos, CasterConfig.ToastPresets
             },
             PanelId.Capture => new ConfigEntryBase[]
             {
                 CasterConfig.InstantReplay, CasterConfig.ClipLength, CasterConfig.PhotoTimer, CasterConfig.PhotoBackground, CasterConfig.PhotoThirdsGrid
             },
+            PanelId.FunFeatures => new ConfigEntryBase[]
+            {
+                CasterConfig.FunUpsideDown, CasterConfig.FunLieFlat, CasterConfig.FunSpin, CasterConfig.FunTumble, CasterConfig.FunSpinningHead,
+                CasterConfig.FunUpsideDownHead, CasterConfig.FunHelicopterArms, CasterConfig.FunTPose, CasterConfig.FunZombieArms, CasterConfig.FunSpeed
+            },
+            PanelId.Voice => new ConfigEntryBase[]
+            {
+                CasterConfig.SpeechVoice, CasterConfig.SpeechRate, CasterConfig.SpeechPitch, CasterConfig.SpeechEffect, CasterConfig.SpeechVolume,
+                CasterConfig.SpeechHearMyself, CasterConfig.SpeechLoop
+            },
+            PanelId.Soundboard => new ConfigEntryBase[] { CasterConfig.SoundboardVolume, CasterConfig.SoundboardHearMyself, CasterConfig.SoundboardLoop },
             _ => Array.Empty<ConfigEntryBase>()
         };
     }

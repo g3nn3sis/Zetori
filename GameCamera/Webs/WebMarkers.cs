@@ -5,6 +5,7 @@
 using Zetori.Base;
 using Zetori.GameCamera.Modes;
 using Zetori.UI;
+using Zetori.UI.Gradients;
 using UnityEngine;
 
 namespace Zetori.GameCamera.Webs
@@ -38,7 +39,6 @@ namespace Zetori.GameCamera.Webs
         {
             IReadOnlyList<Vector3> nodes = CameraWeb.Nodes;
             int nearest = CameraWeb.NearestIndex(view.transform.position);
-            Color accent = UI.ColorSpace.Current.Color;
             GUIStyle style = labelStyle ??= CreateLabelStyle();
             float factor = UiScale.Factor;
             Color previousColor = GUI.color;
@@ -50,7 +50,7 @@ namespace Zetori.GameCamera.Webs
                     Vector3 screen = view.WorldToScreenPoint(nodes[i]);
                     if (screen.z <= 0f) continue;
                     var center = new Vector2(screen.x / factor, (Screen.height - screen.y) / factor);
-                    GUI.color = i == nearest ? Color.white : accent;
+                    GUI.color = i == nearest ? Color.white : MarkerColor(i, nodes.Count);
                     GUI.DrawTexture(new Rect(center.x - MarkerSize * 0.5f, center.y - MarkerSize * 0.5f, MarkerSize, MarkerSize), Texture2D.whiteTexture);
                     GUI.color = Color.white;
                     GUI.Label(new Rect(center.x + MarkerSize * 0.5f + LabelGap, center.y - LabelHeight * 0.5f, LabelWidth, LabelHeight), (i + 1).ToString(), style);
@@ -62,6 +62,9 @@ namespace Zetori.GameCamera.Webs
                 GUI.color = previousColor;
             }
         }
+
+        private static Color MarkerColor(int index, int count) =>
+            PanelGradient.Active ? PanelGradient.Sample(index / Mathf.Max(1f, count - 1f)) : (Color)UI.ColorSpace.Current.Color;
 
         private static GUIStyle CreateLabelStyle()
         {

@@ -373,11 +373,15 @@ namespace Zetori.UI
             search.Show();
         }
 
-        internal void Reveal(PanelId id)
+        internal void Reveal(PanelId id) => Reveal(id, string.Empty);
+
+        internal void Reveal(PanelId id, string fold)
         {
-            if (PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled) id = PanelId.AutoRef;
+            bool redirected = PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled;
+            if (redirected) id = PanelId.AutoRef;
             PanelVisibility.Show(id);
             panels[(int)id].Expanded = true;
+            if (fold.Length > 0 && !redirected) panels[(int)id].OpenFold(fold);
             raised = id;
             CoreUI.Visible = true;
         }

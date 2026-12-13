@@ -1,0 +1,58 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Xunit;
+using Zetori.UI;
+
+namespace Zetori.Tests.UI
+{
+    public sealed class PanelFoldsTests
+    {
+        [Fact]
+        public void NewFoldIsClosed()
+        {
+            Assert.False(new PanelFolds().IsOpen("Name"));
+        }
+
+        [Fact]
+        public void FlipOpensThenCloses()
+        {
+            var folds = new PanelFolds();
+            folds.Flip("Name");
+            Assert.True(folds.IsOpen("Name"));
+            folds.Flip("Name");
+            Assert.False(folds.IsOpen("Name"));
+        }
+
+        [Fact]
+        public void FoldsAreIndependent()
+        {
+            var folds = new PanelFolds();
+            folds.Flip("Name");
+            Assert.False(folds.IsOpen("Logos"));
+        }
+
+        [Fact]
+        public void OpenIsIdempotent()
+        {
+            var folds = new PanelFolds();
+            folds.Open("Name");
+            folds.Open("Name");
+            Assert.True(folds.IsOpen("Name"));
+            folds.Flip("Name");
+            Assert.False(folds.IsOpen("Name"));
+        }
+
+        [Fact]
+        public void ClearClosesAll()
+        {
+            var folds = new PanelFolds();
+            folds.Flip("Name");
+            folds.Flip("Logos");
+            folds.Clear();
+            Assert.False(folds.IsOpen("Name"));
+            Assert.False(folds.IsOpen("Logos"));
+        }
+    }
+}

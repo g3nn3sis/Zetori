@@ -20,7 +20,7 @@ namespace Zetori.UI.Search
 
         private static readonly string[] Suggestions = { "Replay", "Photo", "Webs", "Scoreboard" };
 
-        private readonly Action<PanelId> reveal;
+        private readonly Action<PanelId, string> reveal;
         private readonly PanelContent content;
         private readonly Panel panel;
         private readonly Action<IPanelSurface> drawContent;
@@ -39,7 +39,7 @@ namespace Zetori.UI.Search
 
         internal Rect Area => panel.Rect;
 
-        internal PanelSearch(PanelOrchestrator owner, Action<PanelId> reveal)
+        internal PanelSearch(PanelOrchestrator owner, Action<PanelId, string> reveal)
         {
             this.reveal = reveal;
             content = new PanelContent(owner);
@@ -50,7 +50,7 @@ namespace Zetori.UI.Search
             for (int i = 0; i < Suggestions.Length; i++)
             {
                 string word = Suggestions[i];
-                suggest[i] = () => query = word;
+                suggest[i] = () => Suggest(word);
             }
             for (int i = 0; i < MaximumResults; i++)
             {
@@ -155,12 +155,18 @@ namespace Zetori.UI.Search
             results = index.Find(query, MaximumResults);
         }
 
+        private void Suggest(string word)
+        {
+            query = word;
+            panel.FocusField();
+        }
+
         private void Choose(int slot)
         {
             if (slot >= results.Length) return;
-            PanelId target = results[slot].Panel;
+            SearchEntry chosen = results[slot];
             Close();
-            reveal(target);
+            reveal(chosen.Panel, chosen.Fold);
         }
 
         private static string Normalize(string text)

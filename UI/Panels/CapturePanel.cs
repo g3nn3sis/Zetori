@@ -91,6 +91,12 @@ namespace Zetori.UI.Panels
             if (PhotoCapture.CountingDown) panel.Button($"Cancel Photo ({PhotoCapture.SecondsLeft})", PhotoCapture.Cancel);
             else panel.Button("Take Photo", PhotoCapture.Take, !PhotoCapture.Busy);
             panel.Hint(CasterConfig.PhotoKey);
+            if (panel.Fold("Photo")) panel.Indented(() => DrawPhotoOptions(panel));
+            if (PhotoCapture.LastSaved is string photo) panel.Label($"Saved photo: {photo}");
+        }
+
+        private static void DrawPhotoOptions(IPanelSurface panel)
+        {
             float timer = panel.Slider("Photo Timer", CasterConfig.PhotoTimer.Value, 0f, CasterConfig.MaximumPhotoTimer, "F0", " s", 1f);
             panel.Hint(CasterConfig.PhotoTimer);
             CasterConfig.PhotoTimer.Value = Mathf.Round(timer);
@@ -105,7 +111,6 @@ namespace Zetori.UI.Panels
             if (CasterConfig.PhotoBackground.Value != PhotoBackground.Scene) panel.Label("Only the spectated player is in the photo.");
             CasterConfig.PhotoThirdsGrid.Value = panel.Toggle("Thirds Grid", CasterConfig.PhotoThirdsGrid.Value);
             panel.Hint(CasterConfig.PhotoThirdsGrid);
-            if (PhotoCapture.LastSaved is string photo) panel.Label($"Saved photo: {photo}");
         }
     }
 }

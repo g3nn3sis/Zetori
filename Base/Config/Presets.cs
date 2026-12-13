@@ -55,20 +55,25 @@ namespace Zetori.Base.Config
                 System.IO.Directory.CreateDirectory(dir);
                 File.Copy(live, Path.Combine(dir, name + Extension), true);
                 Log.Info($"Saved preset '{name}'.");
-                Toast.Show($"Preset saved: {name}", ToastKind.Success);
+                Toast.Show(ToastTopic.Presets, $"Preset saved: {name}", ToastKind.Success);
                 return true;
             }
             catch (Exception e)
             {
                 Log.Exception(e, $"Saving preset '{name}' failed");
+                Toast.Show(ToastTopic.Presets, $"Could not save preset {name}", ToastKind.Warning);
                 return false;
             }
         }
 
         internal static bool Load(string name)
         {
-            if (!LoadQuietly(name)) return false;
-            Toast.Show($"Preset loaded: {name}", ToastKind.Success);
+            if (!LoadQuietly(name))
+            {
+                Toast.Show(ToastTopic.Presets, $"Could not load preset {name}", ToastKind.Warning);
+                return false;
+            }
+            Toast.Show(ToastTopic.Presets, $"Preset loaded: {name}", ToastKind.Success);
             return true;
         }
 
@@ -138,7 +143,7 @@ namespace Zetori.Base.Config
                 PresetDefaults.Removed(name);
                 PresetKeys.Removed(name);
                 Log.Info($"Deleted preset '{name}'.");
-                Toast.Show($"Preset deleted: {name}", ToastKind.Info);
+                Toast.Show(ToastTopic.Presets, $"Preset deleted: {name}");
             }
             catch (Exception e)
             {

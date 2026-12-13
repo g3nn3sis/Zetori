@@ -26,24 +26,39 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.NameTags);
             NameTag.size = panel.Slider("Size", NameTag.size, CasterConfig.MinimumNameTagSize, CasterConfig.MaximumNameTagSize, "F2", "x");
             panel.Hint(CasterConfig.NameTagSize);
-            NameTag.usePlayerColor = panel.Toggle("Player Color", NameTag.usePlayerColor);
-            panel.Hint(CasterConfig.NameTagPlayerColor);
-            NameTag.hzDisplay = panel.Toggle("Player FPS", NameTag.hzDisplay);
+            if (panel.Fold("Name")) panel.Indented(DrawNameFold);
+            NameTag.hzDisplay = panel.FoldToggle("Player FPS", NameTag.hzDisplay, out bool fpsOpen);
             panel.Hint(CasterConfig.NameTagFps);
-            NameTag.platformIndicator = panel.Toggle("Platform Indicator", NameTag.platformIndicator);
+            if (fpsOpen) panel.Indented(DrawFpsFold);
+            NameTag.platformIndicator = panel.FoldToggle("Platform Indicator", NameTag.platformIndicator, out bool platformOpen);
             panel.Hint(CasterConfig.NameTagPlatform);
-            NameTag.zetoriIndicator = panel.Toggle("Zetori Users", NameTag.zetoriIndicator);
+            if (platformOpen) panel.Indented(() => RangeSlider.Draw(panel, "Platform Logo Size", CasterConfig.NameTagPlatformLogoSize, "F2", "x"));
+            NameTag.zetoriIndicator = panel.FoldToggle("Zetori Users", NameTag.zetoriIndicator, out bool zetoriOpen);
             panel.Hint(CasterConfig.NameTagZetori);
-            NameTag.currentFontIndex = FontPicker.Draw(panel, NameTag.currentFontIndex);
-            RangeSlider.Draw(panel, "Name Height", CasterConfig.NameTagNameHeight, "F2", "m");
-            RangeSlider.Draw(panel, "Name Text Size", CasterConfig.NameTagNameSize, "F2", "x");
-            RangeSlider.Draw(panel, "FPS Offset", CasterConfig.NameTagFpsOffset, "F2", "m");
-            RangeSlider.Draw(panel, "FPS Text Size", CasterConfig.NameTagFpsSize, "F2", "x");
-            CasterConfig.NameTagSwapLogos.Value = panel.Toggle("Swap Logo Sides", CasterConfig.NameTagSwapLogos.Value);
-            panel.Hint(CasterConfig.NameTagSwapLogos);
-            RangeSlider.Draw(panel, "Logo Gap", CasterConfig.NameTagLogoGap, "F2", "m");
-            RangeSlider.Draw(panel, "Platform Logo Size", CasterConfig.NameTagPlatformLogoSize, "F2", "x");
-            RangeSlider.Draw(panel, "Zetori Logo Size", CasterConfig.NameTagZetoriLogoSize, "F2", "x");
+            if (zetoriOpen) panel.Indented(() => RangeSlider.Draw(panel, "Zetori Logo Size", CasterConfig.NameTagZetoriLogoSize, "F2", "x"));
+            if (panel.Fold("Logos")) panel.Indented(DrawLogosFold);
+
+            void DrawNameFold()
+            {
+                NameTag.usePlayerColor = panel.Toggle("Player Color", NameTag.usePlayerColor);
+                panel.Hint(CasterConfig.NameTagPlayerColor);
+                NameTag.currentFontIndex = FontPicker.Draw(panel, NameTag.currentFontIndex);
+                RangeSlider.Draw(panel, "Name Height", CasterConfig.NameTagNameHeight, "F2", "m");
+                RangeSlider.Draw(panel, "Name Text Size", CasterConfig.NameTagNameSize, "F2", "x");
+            }
+
+            void DrawFpsFold()
+            {
+                RangeSlider.Draw(panel, "FPS Offset", CasterConfig.NameTagFpsOffset, "F2", "m");
+                RangeSlider.Draw(panel, "FPS Text Size", CasterConfig.NameTagFpsSize, "F2", "x");
+            }
+
+            void DrawLogosFold()
+            {
+                CasterConfig.NameTagSwapLogos.Value = panel.Toggle("Swap Logo Sides", CasterConfig.NameTagSwapLogos.Value);
+                panel.Hint(CasterConfig.NameTagSwapLogos);
+                RangeSlider.Draw(panel, "Logo Gap", CasterConfig.NameTagLogoGap, "F2", "m");
+            }
         }
 
         internal static void DrawLeaderboard(IPanelSurface panel)
@@ -55,8 +70,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.LeaderboardPlatformIcons);
             CasterConfig.LeaderboardFps.Value = panel.Toggle("Show FPS", CasterConfig.LeaderboardFps.Value);
             panel.Hint(CasterConfig.LeaderboardFps);
-            PositionPicker.Draw(panel, HudSlot.Leaderboard);
-            DrawPlacement(panel, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
+            DrawPlacement(panel, HudSlot.Leaderboard, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
             FontPicker.Draw(panel, CasterConfig.LeaderboardFont);
         }
 
@@ -66,23 +80,32 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.ScoreboardEnabled);
             StylePicker.Draw(panel, CasterConfig.ScoreboardStyle, HudStyles.ForScoreboard);
             if (CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
-            PositionPicker.Draw(panel, HudSlot.Scoreboard);
-            DrawPlacement(panel, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
-            DrawTeam(panel, Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamAScore);
-            DrawTeam(panel, Scoreboard.Team.B, CasterConfig.ScoreboardTeamBName, CasterConfig.ScoreboardTeamBScore);
-            panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
-            panel.HorizontalArea(() =>
-            {
-                panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
-                panel.Hint("Start or pause the scoreboard timer.");
-                panel.Button("Switch Half", Scoreboard.SwitchHalf);
-                panel.Hint(CasterConfig.ScoreboardHalfKey);
-                panel.Button("Reset", Scoreboard.ResetTimer);
-                panel.Hint("Reset the scoreboard timer.");
-            });
-            panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
-            panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
+            DrawPlacement(panel, HudSlot.Scoreboard, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
+            if (panel.Fold("Teams")) panel.Indented(DrawTeams);
+            if (panel.Fold("Timer")) panel.Indented(DrawTimer);
             FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
+
+            void DrawTeams()
+            {
+                DrawTeam(panel, Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName, CasterConfig.ScoreboardTeamAScore);
+                DrawTeam(panel, Scoreboard.Team.B, CasterConfig.ScoreboardTeamBName, CasterConfig.ScoreboardTeamBScore);
+            }
+
+            void DrawTimer()
+            {
+                panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
+                panel.HorizontalArea(() =>
+                {
+                    panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun);
+                    panel.Hint("Start or pause the scoreboard timer.");
+                    panel.Button("Switch Half", Scoreboard.SwitchHalf);
+                    panel.Hint(CasterConfig.ScoreboardHalfKey);
+                    panel.Button("Reset", Scoreboard.ResetTimer);
+                    panel.Hint("Reset the scoreboard timer.");
+                });
+                panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
+                panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
+            }
         }
 
         internal static void DrawClosestLava(IPanelSurface panel)
@@ -90,7 +113,7 @@ namespace Zetori.UI.Panels
             ClosestLava.enabled = panel.Toggle("Closest Lava", ClosestLava.enabled);
             panel.Hint(CasterConfig.ClosestLavaEnabled);
             StylePicker.Draw(panel, CasterConfig.ClosestLavaStyle);
-            DrawPlacement(panel, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
+            DrawPlacement(panel, null, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
             FontPicker.Draw(panel, CasterConfig.ClosestLavaFont);
         }
 
@@ -99,15 +122,14 @@ namespace Zetori.UI.Panels
             KillFeed.enabled = panel.Toggle("Kill Feed", KillFeed.enabled);
             panel.Hint(CasterConfig.KillFeedEnabled);
             StylePicker.Draw(panel, CasterConfig.KillFeedStyle);
-            PositionPicker.Draw(panel, HudSlot.KillFeed);
-            DrawPlacement(panel, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
+            DrawPlacement(panel, HudSlot.KillFeed, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
             FontPicker.Draw(panel, CasterConfig.KillFeedFont);
         }
 
         private static void DrawLeagueColors(IPanelSurface panel)
         {
             ConfigEntry<LeagueColors> entry = CasterConfig.ScoreboardLeagueColors;
-            IReadOnlyList<LeagueColors> all = AutoRefControls.All<LeagueColors>();
+            IReadOnlyList<LeagueColors> all = EnumNames.All<LeagueColors>();
             int current = IndexOf(all, entry.Value);
             int chosen = panel.Choice("League Colors", current, LeagueColorNames(all));
             panel.Hint(entry);
@@ -142,15 +164,20 @@ namespace Zetori.UI.Panels
             });
         }
 
-        private static void DrawPlacement(IPanelSurface panel, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
+        private static void DrawPlacement(IPanelSurface panel, HudSlot? slot, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
         {
-            scale.Value = panel.Slider("Scale", scale.Value, 0.5f, 2f, "F2", "x");
-            panel.Hint(scale);
-            offsetX.Value = panel.Slider("Offset X", offsetX.Value, -800f, 800f, "F0", "px");
-            panel.Hint(offsetX);
-            offsetY.Value = panel.Slider("Offset Y", offsetY.Value, -500f, 500f, "F0", "px");
-            panel.Hint(offsetY);
-            HudEditButton.Draw(panel);
+            if (!panel.Fold("Placement")) return;
+            panel.Indented(() =>
+            {
+                if (slot.HasValue) PositionPicker.Draw(panel, slot.Value);
+                scale.Value = panel.Slider("Scale", scale.Value, 0.5f, 2f, "F2", "x");
+                panel.Hint(scale);
+                offsetX.Value = panel.Slider("Offset X", offsetX.Value, -800f, 800f, "F0", "px");
+                panel.Hint(offsetX);
+                offsetY.Value = panel.Slider("Offset Y", offsetY.Value, -500f, 500f, "F0", "px");
+                panel.Hint(offsetY);
+                HudEditButton.Draw(panel);
+            });
         }
     }
 }

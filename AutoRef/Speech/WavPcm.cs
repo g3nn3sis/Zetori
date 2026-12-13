@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Text;
+
 namespace Zetori.AutoRef.Speech
 {
     internal static class WavPcm
     {
         private const int RiffHeaderLength = 12;
         private const int ChunkHeaderLength = 8;
+        private const int EncodedHeaderLength = 44;
+        private const int EncodedChannels = 1;
         private const int FormatChunkMinimumLength = 16;
         private const int PcmFormatTag = 1;
         private const int SupportedBitsPerSample = 16;
@@ -48,6 +52,31 @@ namespace Zetori.AutoRef.Speech
             samples = DecodeSamples(wav, dataOffset, dataLength - dataLength % (BytesPerSample * channels));
             return true;
         }
+
+        internal static byte[] Encode(float[] samples, int sampleRate)
+        {
+            int dataLength = samples.Length * BytesPerSample;
+            using var stream = new MemoryStream(EncodedHeaderLength + dataLength);
+            using var writer = new BinaryWriter(stream);
+            writer.Write(Encoding.ASCII.GetBytes("RIFF"));
+            writer.Write(EncodedHeaderLength - ChunkHeaderLength + dataLength);
+            writer.Write(Encoding.ASCII.GetBytes("WAVE"));
+            writer.Write(Encoding.ASCII.GetBytes("fmt "));
+            writer.Write(FormatChunkMinimumLength);
+            writer.Write((ushort)PcmFormatTag);
+            writer.Write((ushort)EncodedChannels);
+            writer.Write(sampleRate);
+            writer.Write(sampleRate * EncodedChannels * BytesPerSample);
+            writer.Write((ushort)(EncodedChannels * BytesPerSample));
+            writer.Write((ushort)SupportedBitsPerSample);
+            writer.Write(Encoding.ASCII.GetBytes("data"));
+            writer.Write(dataLength);
+            foreach (float sample in samples) writer.Write(ToPcm(sample));
+            writer.Flush();
+            return stream.ToArray();
+        }
+
+        private static short ToPcm(float sample) => (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, sample * SampleScale));
 
         private static bool IsRiffWave(byte[] wav) =>
             wav.Length >= RiffHeaderLength && HasId(wav, 0, "RIFF") && HasId(wav, 8, "WAVE");

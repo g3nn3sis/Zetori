@@ -5,6 +5,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Zetori.Notifications;
 
 namespace Zetori.Hud
 {
@@ -16,7 +17,7 @@ namespace Zetori.Hud
 
         private readonly List<TextMeshPro> rows = new List<TextMeshPro>();
         private readonly List<Renderer> renderers = new List<Renderer>();
-        private readonly List<SpriteRenderer?> backdrops = new List<SpriteRenderer?>();
+        private readonly List<NotificationBackdrop?> backdrops = new List<NotificationBackdrop?>();
         private readonly string rootName;
         private readonly string rowName;
         private readonly Vector2 rowSize;
@@ -56,7 +57,7 @@ namespace Zetori.Hud
             {
                 rows.Clear();
                 renderers.Clear();
-                backdrops.Clear();
+                DisposeBackdrops();
                 root = new GameObject(rootName).transform;
             }
             if (root.parent != head)
@@ -81,17 +82,17 @@ namespace Zetori.Hud
                 if (rows[i].gameObject.activeSelf) rows[i].gameObject.SetActive(false);
         }
 
-        internal SpriteRenderer BackdropAt(int index)
+        internal NotificationBackdrop BackdropAt(int index)
         {
             TextMeshPro row = RowAt(index);
             while (backdrops.Count <= index) backdrops.Add(null);
-            SpriteRenderer? backdrop = backdrops[index];
+            NotificationBackdrop? backdrop = backdrops[index];
             if (backdrop == null)
             {
-                backdrop = CreateBackdrop(row.transform);
+                backdrop = new NotificationBackdrop(CreateBackdrop(row.transform));
                 backdrops[index] = backdrop;
             }
-            if (!backdrop.gameObject.activeSelf) backdrop.gameObject.SetActive(true);
+            if (!backdrop.Renderer.gameObject.activeSelf) backdrop.Renderer.gameObject.SetActive(true);
             return backdrop;
         }
 
@@ -99,8 +100,8 @@ namespace Zetori.Hud
         {
             for (int i = index; i < backdrops.Count; i++)
             {
-                SpriteRenderer? backdrop = backdrops[i];
-                if (backdrop != null && backdrop.gameObject.activeSelf) backdrop.gameObject.SetActive(false);
+                SpriteRenderer? renderer = backdrops[i]?.Renderer;
+                if (renderer != null && renderer.gameObject.activeSelf) renderer.gameObject.SetActive(false);
             }
         }
 
@@ -145,6 +146,12 @@ namespace Zetori.Hud
             return backdrop;
         }
 
+        private void DisposeBackdrops()
+        {
+            foreach (NotificationBackdrop? backdrop in backdrops) backdrop?.Dispose();
+            backdrops.Clear();
+        }
+
         private Material BackdropMaterial()
         {
             if (backdropMaterial == null)
@@ -173,6 +180,7 @@ namespace Zetori.Hud
         public void Dispose()
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            DisposeBackdrops();
             if (root != null) UnityEngine.Object.Destroy(root.gameObject);
             if (overlay != null) UnityEngine.Object.Destroy(overlay);
             if (backdropMaterial != null) UnityEngine.Object.Destroy(backdropMaterial);

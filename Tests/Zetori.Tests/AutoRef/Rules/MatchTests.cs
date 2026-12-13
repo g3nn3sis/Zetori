@@ -220,6 +220,22 @@ namespace Zetori.Tests.AutoRef.Rules
             Assert.Equal(1, output.Count(RefLines.Forfeit("white")));
         }
 
+        [Theory]
+        [InlineData(5f, 0)]
+        [InlineData(2f, 1)]
+        public void LeavingWithinTheLeewayIsNotFalseStart(float leeway, int warnings)
+        {
+            match.UpdateSettings(new MatchSettings { FalseStartLeeway = leeway });
+            Start();
+            match.Tick(Field(Settled, true, Placed(TeamSide.A)));
+            var strayed = new[] { OnConcrete("a1"), OnConcrete("a2"), Elsewhere("b1"), AtTable("b2") };
+            match.Tick(Field(HeadStartOver - 4f, true, strayed));
+            match.Tick(Field(HeadStartOver - 1.5f, true, strayed));
+
+            Assert.Equal(MatchPhase.HeadStart, match.Phase);
+            Assert.Equal(warnings, output.Count(RefLines.TeamWarning(RefLines.FalseStartReason, "b1", "yellow", 1, 2)));
+        }
+
         [Fact]
         public void BriefDropFromTableIsNotFalseStart()
         {
@@ -584,6 +600,21 @@ namespace Zetori.Tests.AutoRef.Rules
             Assert.Equal(TeamSide.A, match.Winner);
             Assert.Equal(1, output.Count(RefLines.Forfeit("white")));
             Assert.Equal(0, output.Count(RefLines.ShortHanded()));
+        }
+
+        [Fact]
+        public void RefereeForfeitEndsTheMatchForTheOtherTeam()
+        {
+            Start();
+            match.Forfeit(TeamSide.B, " they rage quit ");
+            match.Forfeit(TeamSide.A, string.Empty);
+
+            Assert.Equal(MatchPhase.MatchOver, match.Phase);
+            Assert.Equal(TeamSide.A, match.Winner);
+            Assert.Equal(1, output.Count(RefLines.Forfeited("yellow", "they rage quit")));
+            Assert.Equal(1, output.Count(RefLines.Forfeit("white")));
+            Assert.Equal(0, output.Count(RefLines.Forfeit("yellow")));
+            Assert.False(match.CanUndoRound);
         }
 
         [Fact]

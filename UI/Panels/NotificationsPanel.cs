@@ -3,80 +3,62 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using UnityEngine;
 using Zetori.Base.Config;
-using Zetori.Cheats;
-using Zetori.Notifications;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Toasts;
 
 namespace Zetori.UI.Panels
 {
     internal static class NotificationsPanel
     {
-        private static readonly Action showTest = CheatAlerts.ShowTest;
-        private static readonly Action resetAll = ResetAll;
-        private static IPanelSurface? drawing;
+        private static readonly string[] Corners = { "Bottom Right", "Bottom Left", "Top Right", "Top Left" };
+        private static readonly Action showTest = Toast.ShowTest;
 
         internal static void Draw(IPanelSurface panel)
         {
-            DrawPlacement(panel);
-            DrawBackground(panel);
-            FontPicker.Draw(panel, CasterConfig.NotificationFont);
-            panel.Label("Text Color");
-            ColorControls.Draw(panel, CasterConfig.NotificationTextRed, CasterConfig.NotificationTextGreen, CasterConfig.NotificationTextBlue, "Colour of the notification text. Drag on the wheel for the shade and along the bar for brightness.");
-            drawing = panel;
-            try { panel.HorizontalArea(DrawActions); }
-            finally { drawing = null; }
+            bool enabled = panel.Toggle("Notifications", CasterConfig.Toasts.Value);
+            panel.Hint(CasterConfig.Toasts);
+            CasterConfig.Toasts.Value = enabled;
+            DrawPlacement(panel, enabled);
+            panel.Button("Show Test", showTest, enabled);
+            panel.Hint("Show an example notification to check where it appears.");
+            if (panel.Fold("Timing")) panel.Indented(() => DrawTiming(panel, enabled));
+            if (panel.Fold("Topics")) panel.Indented(() => DrawTopics(panel, enabled));
         }
 
-        private static void DrawPlacement(IPanelSurface panel)
+        private static void DrawPlacement(IPanelSurface panel, bool enabled)
         {
-            CasterConfig.NotificationY.Value = panel.Slider("Height", CasterConfig.NotificationY.Value, -40f, 40f, "F0", "cm");
-            panel.Hint(CasterConfig.NotificationY);
-            CasterConfig.NotificationX.Value = panel.Slider("Sideways", CasterConfig.NotificationX.Value, -40f, 40f, "F0", "cm");
-            panel.Hint(CasterConfig.NotificationX);
-            CasterConfig.NotificationScale.Value = panel.Slider("Size", CasterConfig.NotificationScale.Value, 0.5f, 2f, "F2", "x");
-            panel.Hint(CasterConfig.NotificationScale);
+            int current = (int)CasterConfig.ToastPosition.Value;
+            int chosen = panel.Choice("Position", current, Corners, enabled);
+            panel.Hint(CasterConfig.ToastPosition);
+            if (chosen != current && chosen >= 0 && chosen < Corners.Length) CasterConfig.ToastPosition.Value = (ToastCorner)chosen;
+            CasterConfig.ToastScale.Value = panel.Slider("Size", CasterConfig.ToastScale.Value, 0.75f, 2f, "F2", "x", interactable: enabled);
+            panel.Hint(CasterConfig.ToastScale);
         }
 
-        private static void DrawBackground(IPanelSurface panel)
+        private static void DrawTiming(IPanelSurface panel, bool enabled)
         {
-            bool background = panel.Toggle("Background", CasterConfig.NotificationBackground.Value);
-            panel.Hint(CasterConfig.NotificationBackground);
-            CasterConfig.NotificationBackground.Value = background;
-            CasterConfig.NotificationRoundedCorners.Value = panel.Toggle("Rounded Corners", CasterConfig.NotificationRoundedCorners.Value, interactable: background);
-            panel.Hint(CasterConfig.NotificationRoundedCorners);
-            bool custom = panel.Toggle("Theme", CasterConfig.NotificationTheme.Value == NotificationTheme.Custom, "Custom Color", "UI Color", background);
-            panel.Hint(CasterConfig.NotificationTheme);
-            CasterConfig.NotificationTheme.Value = custom ? NotificationTheme.Custom : NotificationTheme.Interface;
-            if (!custom) return;
-            ColorControls.Draw(panel, CasterConfig.NotificationRed, CasterConfig.NotificationGreen, CasterConfig.NotificationBlue, "Custom colour of the notification background. Drag on the wheel for the shade and along the bar for brightness.");
+            CasterConfig.ToastSeconds.Value = panel.Slider("Duration", CasterConfig.ToastSeconds.Value, 1f, 10f, "F1", " s", 0.5f, enabled);
+            panel.Hint(CasterConfig.ToastSeconds);
+            CasterConfig.ToastLimit.Value = Mathf.RoundToInt(panel.Slider("Max Shown", CasterConfig.ToastLimit.Value, 1f, 8f, "F0", step: 1f, interactable: enabled));
+            panel.Hint(CasterConfig.ToastLimit);
         }
 
-        private static void DrawActions()
+        private static void DrawTopics(IPanelSurface panel, bool enabled)
         {
-            drawing!.Button("Show Test", showTest, CasterConfig.CheatAlerts.Value && CasterConfig.CheatAlertsInHeadset.Value);
-            drawing.Hint("Show a test notification in your headset view.");
-            drawing.Button("Reset", resetAll);
-            drawing.Hint("Put every notification setting back to its default.");
+            panel.Label("Notify Me About");
+            DrawTopic(panel, "Room", CasterConfig.ToastRoom, enabled);
+            DrawTopic(panel, "Players", CasterConfig.ToastPlayers, enabled);
+            DrawTopic(panel, "Recording", CasterConfig.ToastRecording, enabled);
+            DrawTopic(panel, "Replays", CasterConfig.ToastReplays, enabled);
+            DrawTopic(panel, "Photos", CasterConfig.ToastPhotos, enabled);
+            DrawTopic(panel, "Presets & Undo", CasterConfig.ToastPresets, enabled);
         }
 
-        private static void ResetAll()
+        private static void DrawTopic(IPanelSurface panel, string label, ConfigEntry<bool> entry, bool enabled)
         {
-            Reset(CasterConfig.NotificationY);
-            Reset(CasterConfig.NotificationX);
-            Reset(CasterConfig.NotificationScale);
-            Reset(CasterConfig.NotificationBackground);
-            Reset(CasterConfig.NotificationRoundedCorners);
-            Reset(CasterConfig.NotificationTheme);
-            Reset(CasterConfig.NotificationRed);
-            Reset(CasterConfig.NotificationGreen);
-            Reset(CasterConfig.NotificationBlue);
-            Reset(CasterConfig.NotificationFont);
-            Reset(CasterConfig.NotificationTextRed);
-            Reset(CasterConfig.NotificationTextGreen);
-            Reset(CasterConfig.NotificationTextBlue);
+            entry.Value = panel.Toggle(label, entry.Value, interactable: enabled);
+            panel.Hint(entry);
         }
-
-        private static void Reset<T>(ConfigEntry<T> entry) => entry.Value = (T)entry.DefaultValue;
     }
 }

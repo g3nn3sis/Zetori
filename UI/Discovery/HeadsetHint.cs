@@ -79,7 +79,7 @@ namespace Zetori.UI.Discovery
                 TextMeshPro row = text.RowAt(i);
                 if (row.text != lines[i]) row.text = lines[i];
                 if (row.color != textColor) row.color = textColor;
-                if (backdrops) NotificationStyle.FrameBackdrop(text.BackdropAt(i), row, opacity, RowPitch);
+                if (backdrops) text.BackdropAt(i).Frame(row, opacity, RowPitch);
             }
             text.HideRowsFrom(lines.Count);
             text.HideBackdropsFrom(backdrops ? lines.Count : 0);

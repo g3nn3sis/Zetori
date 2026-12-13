@@ -37,6 +37,10 @@ namespace Zetori.UI.Icons
         Whistle,
         Stopwatch,
         Checklist,
-        Alert
+        Alert,
+        Headset,
+        Sparkles,
+        Megaphone,
+        Speaker
     }
 }

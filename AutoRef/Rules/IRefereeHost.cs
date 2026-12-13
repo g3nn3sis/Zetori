@@ -20,7 +20,7 @@ namespace Zetori.AutoRef.Rules
 
         bool InPrivateRoom { get; }
 
-        int VoiceRate { get; }
+        VoiceStyle Voice { get; }
 
         bool CoinToss { get; }
 

@@ -40,6 +40,8 @@ namespace Zetori.AutoRef.Rules
 
         public FlagAction FalseStarts { get; set; } = FlagAction.Warn;
 
+        public float FalseStartLeeway { get; set; } = 2f;
+
         public IReadOnlyList<FlagRule> FlagRules { get; set; } = Array.Empty<FlagRule>();
     }
 }

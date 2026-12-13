@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.FunFeatures;
 using Zetori.Shared;
 using UnityEngine;
 
@@ -37,7 +38,7 @@ namespace Zetori.GameCamera.Modes
                 return;
             }
             Vector3 pivot = body.position;
-            Quaternion orbit = Quaternion.Euler(OrbitPitch, body.eulerAngles.y + OrbitYaw, 0f);
+            Quaternion orbit = Quaternion.Euler(OrbitPitch, FunPose.UprightRotation(body).eulerAngles.y + OrbitYaw, 0f);
             Vector3 desired = pivot + orbit * Vector3.back * (HeadDistance * OrbitDistanceScale);
             Quaternion look = Quaternion.LookRotation(pivot - desired, Vector3.up);
             float positionStep = Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);

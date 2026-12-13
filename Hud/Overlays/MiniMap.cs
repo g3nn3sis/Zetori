@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.FunFeatures;
 using Zetori.Hud.Editing;
 using Zetori.Hud.Layout;
 using Zetori.Player;
@@ -76,7 +77,7 @@ namespace Zetori.Hud.Overlays
             if (topViewCamera.enabled != active) topViewCamera.enabled = active;
             if (target == null) return;
             EnsureTexture(Mathf.RoundToInt(miniMapSize * UI.UiScale.Factor));
-            topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, target.eulerAngles.y, 0f));
+            topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, FunPose.UprightRotation(target).eulerAngles.y, 0f));
         }
 
         private void EnsureTexture(int size)

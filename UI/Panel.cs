@@ -105,10 +105,9 @@ namespace Zetori.UI
         private const float ChoiceRevealSeconds = 0.1f;
         private const float ChevronInset = 7f;
         private const float ChevronAreaWidth = ChevronInset + ArrowWidth + 4f;
+        private const float FoldIndent = 10f;
         private const float OptionIdleAlpha = 0.8f;
-        private const float OptionDiscSize = 6f;
-        private const float OptionDiscInset = 6f;
-        private const float OptionTextIndent = 14f;
+        private const float CheckboxInset = 6f;
         private const float LiftSeconds = 0.15f;
         private const float DraggedLift = 2f;
         private const float HighlightEaseSeconds = 0.1f;
@@ -168,6 +167,8 @@ namespace Zetori.UI
         private string? focusTarget;
         private int sliderIndex;
         private int toggleIndex;
+        private float indent;
+        private readonly PanelFolds folds = new PanelFolds();
         private int pickerIndex;
         private int choiceIndex;
         private int easeIndex;
@@ -188,7 +189,7 @@ namespace Zetori.UI
         private bool disposed;
 
         private Color32 accent;
-        private Texture2D? arrow, icon;
+        private Texture2D? arrow, sideArrow, icon;
         private GUIStyle? buttonStyle, fieldStyle, titleStyle, labelStyle, rowLabelStyle, valueStyle;
 
         internal string Title { get; }
@@ -196,8 +197,9 @@ namespace Zetori.UI
         internal bool Marked { get; set; }
         internal bool IsPrompt { get; set; }
         internal bool IsDragging => press.IsDragging;
+        internal void OpenFold(string title) => folds.Open(title);
         internal Rect Rect => rect;
-        private float ContentWidth => rect.width - Inset * 2f;
+        private float ContentWidth => rect.width - Inset * 2f - indent;
         private float RowGap => compact ? CompactRowGap : RegularRowGap;
         private float ButtonHeight => compact ? CompactButtonHeight : RegularButtonHeight;
         private float LabelHeight => compact ? CompactLabelHeight : RegularLabelHeight;
@@ -237,6 +239,7 @@ namespace Zetori.UI
             FollowPress(dt);
             FollowLift(dt);
             WatchSliderEdit();
+            WatchFieldPress();
             WatchChoice();
             shownHeight = SpringHeight(Expanded ? contentHeight : HeaderHeight, dt);
             rect.height = shownHeight;
@@ -406,7 +409,7 @@ namespace Zetori.UI
             GUI.color = previous;
         }
 
-        private Color IconAccent(Rect area) => PanelGradient.Animated
+        private Color IconAccent(Rect area) => PanelGradient.Active
             ? PanelGradient.SampleAt(area.center.x / Mathf.Max(1f, drawnSize.x), area.center.y / Mathf.Max(1f, drawnSize.y))
             : (Color)accent;
 
@@ -441,6 +444,7 @@ namespace Zetori.UI
             GUI.enabled = previousEnabled && Expanded;
             pointerInside = new Rect(0f, top, rect.width, rect.height - top).Contains(Event.current.mousePosition);
             ApplyChoiceRequest();
+            ApplyFieldRelease();
             sliderIndex = 0;
             toggleIndex = 0;
             pickerIndex = 0;
@@ -646,6 +650,76 @@ namespace Zetori.UI
             GUI.Label(labelArea, label, rowLabelStyle);
             skin.DrawPill(track, Color.Lerp(SwitchOffColor, FillColor(1f), slide));
             skin.DrawDisc(new Rect(knobX, track.center.y - knobSize * 0.5f, knobSize, knobSize), Color.white);
+            GUI.color = previous;
+        }
+
+        public bool Fold(string title)
+        {
+            Rect area = NextRect(ButtonHeight);
+            DrawButtonSurface(area, EasedHighlight(area));
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none)) folds.Flip(title);
+            bool open = folds.IsOpen(title);
+            if (Event.current.type == EventType.Repaint) PaintFold(area, title, open);
+            return open;
+        }
+
+        public bool FoldToggle(string label, bool value, out bool open, bool interactable = true)
+        {
+            int index = toggleIndex++;
+            Rect area = NextRect(ButtonHeight);
+            var chevronArea = new Rect(area.x, area.y, ChevronAreaWidth, area.height);
+            var switchArea = new Rect(chevronArea.xMax, area.y, area.width - ChevronAreaWidth, area.height);
+            DrawButtonSurface(area, EasedHighlight(area));
+            if (GUI.Button(chevronArea, GUIContent.none, GUIStyle.none)) folds.Flip(label);
+            open = folds.IsOpen(label);
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && interactable;
+            try
+            {
+                bool clicked = GUI.Button(switchArea, GUIContent.none, GUIStyle.none);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    PaintChevron(chevronArea, open);
+                    PaintSwitch(switchArea, label, SlideToggle(index, value ? 1f : 0f));
+                }
+                return clicked ? !value : value;
+            }
+            finally { GUI.enabled = wasEnabled; }
+        }
+
+        public void Indented(Action draw)
+        {
+            GUILayout.BeginHorizontal(GUILayout.ExpandWidth(true));
+            GUILayout.Space(FoldIndent);
+            GUILayout.BeginVertical();
+            indent += FoldIndent;
+            try { draw(); }
+            finally
+            {
+                indent -= FoldIndent;
+                GUILayout.EndVertical();
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        private void PaintFold(Rect area, string title, bool open)
+        {
+            var chevronArea = new Rect(area.x, area.y, ChevronAreaWidth, area.height);
+            var labelArea = new Rect(chevronArea.xMax, area.y, area.width - ChevronAreaWidth, area.height);
+            rowLabelStyle!.fontSize = FittingFontSize(title, labelArea.width - rowLabelStyle.padding.horizontal, rowLabelStyle);
+            Color previous = DimWhenDisabled();
+            GUI.Label(labelArea, title, rowLabelStyle);
+            GUI.color = previous;
+            PaintChevron(chevronArea, open);
+        }
+
+        private void PaintChevron(Rect area, bool open)
+        {
+            Color previous = DimWhenDisabled();
+            float width = open ? ArrowWidth : ArrowHeight;
+            float height = open ? ArrowHeight : ArrowWidth;
+            var target = new Rect(area.center.x - width * 0.5f, area.center.y - height * 0.5f, width, height);
+            GUI.DrawTextureWithTexCoords(target, open ? arrow : sideArrow, UprightCoordinates);
             GUI.color = previous;
         }
 
@@ -923,7 +997,7 @@ namespace Zetori.UI
         private bool ClickedOutside()
         {
             Mouse? mouse = Mouse.current;
-            if (mouse == null || !(mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return false;
+            if (mouse == null || !PressedThisFrame(mouse)) return false;
             return !rect.Contains(PointerOf(mouse));
         }
 
@@ -946,11 +1020,44 @@ namespace Zetori.UI
             string name = FieldNameAt(fieldIndex++);
             Rect area = NextRect(ButtonHeight);
             DrawFieldBackground(area, name);
+            WatchTyping(area, name);
             GUI.SetNextControlName(name);
             string value = GUI.TextField(area, text ?? string.Empty, maxLength, fieldStyle);
             if (focus) TakeFocus(name);
             return normalize != null ? normalize(value) : value;
         }
+
+        public void FinishTyping()
+        {
+        }
+
+        private void WatchTyping(Rect area, string name)
+        {
+            Event current = Event.current;
+            if (current.type == EventType.Repaint)
+            {
+                if (GUI.enabled && focusedName == name) KeyBinds.FieldFocus.Report(name, area.Contains(current.mousePosition), Time.frameCount);
+                return;
+            }
+            if (current.type != EventType.KeyDown || !EndsTyping(current.keyCode) || !KeyBinds.FieldFocus.Holds(name, Time.frameCount)) return;
+            current.Use();
+            GUIUtility.keyboardControl = 0;
+        }
+
+        private static bool EndsTyping(KeyCode key) => key == KeyCode.Return || key == KeyCode.KeypadEnter || key == KeyCode.Escape;
+
+        private static void WatchFieldPress()
+        {
+            Mouse? mouse = Mouse.current;
+            if (mouse != null && PressedThisFrame(mouse)) KeyBinds.FieldFocus.Press(Time.frameCount);
+        }
+
+        private static void ApplyFieldRelease()
+        {
+            if (Event.current.type == EventType.Layout && KeyBinds.FieldFocus.TakeRelease()) GUIUtility.keyboardControl = 0;
+        }
+
+        private static bool PressedThisFrame(Mouse mouse) => mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
 
         private string FieldNameAt(int index)
         {
@@ -981,6 +1088,7 @@ namespace Zetori.UI
             string name = FieldNameAt(fieldIndex++);
             Rect area = NextRect(ButtonHeight);
             DrawFieldBackground(area, name);
+            WatchTyping(area, name);
             GUI.SetNextControlName(name);
             string value = GUI.PasswordField(area, text ?? string.Empty, MaskCharacter, maxLength, fieldStyle);
             return normalize != null ? normalize(value) : value;
@@ -1199,18 +1307,27 @@ namespace Zetori.UI
         {
             Color previous = GUI.color;
             FadeBy(Mathf.Clamp01((Time.unscaledTime - choiceOpenedAt) / ChoiceRevealSeconds));
+            Rect box = ChoiceBox(Mathf.Min(options.Count, VisibleChoices));
+            DrawControlBackground(box, true, 0f);
             Rect span;
             if (options.Count <= VisibleChoices) span = DrawOptions(options, selected, ref result);
             else
             {
                 while (choiceScroll.Count <= index) choiceScroll.Add(Vector2.zero);
-                choiceScroll[index] = BeginScroll(choiceScroll[index], VisibleChoices * (ButtonHeight + RowGap));
+                choiceScroll[index] = BeginScroll(choiceScroll[index], box.height);
                 try { DrawOptions(options, selected, ref result); }
                 finally { EndScroll(); }
                 span = GUILayoutUtility.GetLastRect();
+                skin.DrawFocusRing(box);
             }
             GUI.color = previous;
             return span;
+        }
+
+        private Rect ChoiceBox(int rows)
+        {
+            Rect origin = GUILayoutUtility.GetRect(0f, 0f);
+            return new Rect(origin.x + 1f, origin.y, ContentWidth - 2f, rows * (ButtonHeight + RowGap));
         }
 
         private Rect DrawOptions(IReadOnlyList<string> options, int selected, ref int result)
@@ -1233,9 +1350,10 @@ namespace Zetori.UI
         private void PaintOption(Rect row, string text, bool chosen)
         {
             float highlight = EasedHighlight(row);
-            if (highlight > 0f) skin.DrawPill(row, PanelSkin.WithAlpha(FillColor(0.5f), highlight));
-            if (chosen) skin.DrawDisc(new Rect(row.x + OptionDiscInset, row.center.y - OptionDiscSize * 0.5f, OptionDiscSize, OptionDiscSize), FillColor(0.5f));
-            var textArea = new Rect(row.x + OptionTextIndent, row.y, row.width - OptionTextIndent, row.height);
+            if (highlight > 0f) skin.DrawPill(SegmentInnerArea(row), PanelSkin.WithAlpha(FillColor(0.5f), highlight));
+            var checkbox = new Rect(row.x + CheckboxInset, row.center.y - PanelSkin.CheckboxSize * 0.5f, PanelSkin.CheckboxSize, PanelSkin.CheckboxSize);
+            skin.DrawCheckbox(checkbox, chosen, FillColor(0.5f));
+            var textArea = new Rect(checkbox.xMax, row.y, row.xMax - checkbox.xMax, row.height);
             rowLabelStyle!.fontSize = FittingFontSize(text, textArea.width - rowLabelStyle.padding.horizontal, rowLabelStyle);
             Color previous = GUI.color;
             if (!chosen) FadeBy(OptionIdleAlpha);
@@ -1297,6 +1415,7 @@ namespace Zetori.UI
             skin.Ensure(scale, CasterConfig.PanelOpacity.Value, accent);
             if (icon == null) icon = CreateIcon(scale);
             if (arrow == null) arrow = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, Color.white, true);
+            if (sideArrow == null) sideArrow = Textures.CreateRightTriangle(ArrowTextureHeight, ArrowTextureWidth, Color.white);
         }
 
         private static bool BakesIconGradient => PanelGradient.Active && !PanelGradient.Animated;
@@ -1369,6 +1488,8 @@ namespace Zetori.UI
             skin.Dispose();
             if (arrow != null) UnityEngine.Object.Destroy(arrow);
             arrow = null;
+            if (sideArrow != null) UnityEngine.Object.Destroy(sideArrow);
+            sideArrow = null;
         }
 
         public void Dispose()

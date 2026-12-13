@@ -18,6 +18,9 @@ namespace Zetori.UI
         private const int ControlBorder = 1;
         private const int PillRadius = 8;
         private const int DiscDiameter = 18;
+        internal const int CheckboxSize = 12;
+        private const int CheckboxCorner = 3;
+        private const float CheckboxIdleAlpha = 0.45f;
         private const byte BackgroundShade = 10;
         private const float DiagonalRowHeight = 2f;
         private const float HeaderBandAlpha = 0.1f;
@@ -44,7 +47,7 @@ namespace Zetori.UI
         private float scale;
         private float opacity;
         private Color32 accent;
-        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, frameHighlight, scrollFade, shimmer;
+        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, checkBody, checkRing, checkMark, frameHighlight, scrollFade, shimmer;
         private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels, controlBorderPixels;
 
         internal float Scale => scale;
@@ -81,6 +84,10 @@ namespace Zetori.UI
             int pillSize = pillCorner * 2 + 2;
             pill = Textures.CreateTexture(pillSize, pillSize, Color.white, Color.white, 0, pillCorner);
             disc = Textures.CreateDisc(Px(DiscDiameter));
+            int checkboxPixels = Px(CheckboxSize);
+            checkBody = Textures.CreateTexture(checkboxPixels, checkboxPixels, Color.white, Color.white, 0, Px(CheckboxCorner));
+            checkRing = Textures.CreateRing(checkboxPixels, Px(ControlBorder), Px(CheckboxCorner));
+            checkMark = Textures.CreateCheckMark(checkboxPixels);
             frameHighlight = Textures.CreateTexture(frameSize, frameSize, Color.white, Color.white, 0, frameCorner);
             float shade = BackgroundShade / 255f;
             scrollFade = Textures.CreateGradient(t => new Color(shade, shade, shade, opacity * (1f - t)), ScrollFadePixels, true);
@@ -153,21 +160,21 @@ namespace Zetori.UI
         {
             if (Event.current.type != EventType.Repaint) return;
             Color tint = PanelGradient.Active ? PanelGradient.SampleAt(0.5f, 0f) : accent;
-            GUI.BeginGroup(new Rect(frame.x, frame.y, frame.width, height));
+            GUI.BeginClip(new Rect(frame.x, frame.y, frame.width, height));
             Color previous = Tint(WithAlpha(tint, tint.a * alpha));
             DrawNineSlice(frameHighlight!, new Rect(0f, 0f, frame.width, frame.height), frameCorner);
             GUI.color = previous;
-            GUI.EndGroup();
+            GUI.EndClip();
         }
 
         internal void DrawControlSheen(Rect area, float alpha)
         {
             if (Event.current.type != EventType.Repaint || alpha <= 0f) return;
-            GUI.BeginGroup(new Rect(area.x, area.y, area.width, area.height * 0.5f));
+            GUI.BeginClip(new Rect(area.x, area.y, area.width, area.height * 0.5f));
             Color previous = Tint(new Color(1f, 1f, 1f, alpha));
             DrawNineSlice(highlight!, new Rect(0f, 0f, area.width, area.height), controlCorner);
             GUI.color = previous;
-            GUI.EndGroup();
+            GUI.EndClip();
         }
 
         internal void DrawFocusRing(Rect area)
@@ -194,11 +201,11 @@ namespace Zetori.UI
         internal void DrawShimmer(Rect fillArea, float phase)
         {
             if (Event.current.type != EventType.Repaint) return;
-            GUI.BeginGroup(fillArea);
+            GUI.BeginClip(fillArea);
             Color previous = Tint(new Color(1f, 1f, 1f, ShimmerAlpha));
             GUI.DrawTexture(new Rect(Mathf.Lerp(-ShimmerWidth, fillArea.width, phase), 0f, ShimmerWidth, fillArea.height), shimmer);
             GUI.color = previous;
-            GUI.EndGroup();
+            GUI.EndClip();
         }
 
         internal void DrawControl(Rect area, bool isField, float highlightAlpha) => DrawControl(area, isField, highlightAlpha, area);
@@ -253,6 +260,15 @@ namespace Zetori.UI
             Color previous = Tint(color);
             GUI.DrawTexture(area, disc);
             GUI.color = previous;
+        }
+
+        internal void DrawCheckbox(Rect area, bool isChecked, Color color)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color previous = Tint(isChecked ? color : new Color(1f, 1f, 1f, CheckboxIdleAlpha));
+            GUI.DrawTexture(area, isChecked ? checkBody : checkRing);
+            GUI.color = previous;
+            if (isChecked) GUI.DrawTexture(area, checkMark);
         }
 
         internal void DrawAccentLine(Rect area)
@@ -311,7 +327,7 @@ namespace Zetori.UI
             GUI.color = previous;
         }
 
-        private static void DrawGradientRect(Rect target, Rect span, float alpha)
+        internal static void DrawGradientRect(Rect target, Rect span, float alpha)
         {
             if (target.width <= 0f || target.height <= 0f) return;
             Color previous = Tint(new Color(1f, 1f, 1f, alpha));
@@ -390,9 +406,9 @@ namespace Zetori.UI
 
         private void DestroyTextures()
         {
-            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, frameHighlight, scrollFade, shimmer })
+            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, checkBody, checkRing, checkMark, frameHighlight, scrollFade, shimmer })
                 if (texture != null) UnityEngine.Object.Destroy(texture);
-            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = frameHighlight = scrollFade = shimmer = null;
+            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = checkBody = checkRing = checkMark = frameHighlight = scrollFade = shimmer = null;
         }
 
         public void Dispose() => DestroyTextures();

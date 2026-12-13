@@ -91,15 +91,20 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.DiscordPresence);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
             panel.Hint(CasterConfig.HideRoomCodes);
+            CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
+            panel.Hint(CasterConfig.DisableAfkKick);
+            if (panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
+            DrawRigExaggeration(panel);
+        }
+
+        private static void DrawPerformance(IPanelSurface panel)
+        {
             CasterConfig.DisableVSync.Value = panel.Toggle("Disable VSync", CasterConfig.DisableVSync.Value);
             panel.Hint(CasterConfig.DisableVSync);
             CasterConfig.UncapFps.Value = panel.Toggle("Uncap FPS", CasterConfig.UncapFps.Value);
             panel.Hint(CasterConfig.UncapFps);
-            CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
-            panel.Hint(CasterConfig.DisableAfkKick);
             NetworkedPlayerManager.bodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.bodyLerping, 0.1f, 2.5f, "F2", "x");
             panel.Hint(CasterConfig.BodyLerping);
-            DrawRigExaggeration(panel);
         }
 
         private static void DrawRigExaggeration(IPanelSurface panel)
@@ -117,8 +122,6 @@ namespace Zetori.UI.Panels
             DrawUiScale(panel);
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
-            CasterConfig.Toasts.Value = panel.Toggle("Toasts", CasterConfig.Toasts.Value);
-            panel.Hint(CasterConfig.Toasts);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
             CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);
@@ -135,7 +138,7 @@ namespace Zetori.UI.Panels
                 panel.Hint(CasterConfig.AutoHideSeconds);
             }
             DrawUndo(panel);
-            DrawThemes(panel);
+            if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
         }
 
         private static void DrawUiScale(IPanelSurface panel)
@@ -200,11 +203,7 @@ namespace Zetori.UI.Panels
                 panel.Label("No presets saved.");
                 return;
             }
-            panel.Button($"Desktop Default: {DefaultPresetName(PresetPlatform.Desktop)}", nextDesktopDefault, previousDesktopDefault);
-            panel.Hint("The preset loaded when the game starts without a headset. Right click to step back.");
-            panel.Button($"VR Default: {DefaultPresetName(PresetPlatform.Vr)}", nextVrDefault, previousVrDefault);
-            panel.Hint("The preset loaded when the game starts in a headset. Right click to step back.");
-            for (int slot = 0; slot < PresetKeys.SlotCount; slot++) DrawPresetKey(panel, slot);
+            if (panel.Fold("Defaults")) panel.Indented(() => DrawPresetDefaults(panel));
             presetScroll =panel.ScrollArea(presetScroll, Panel.ListHeight, presetNames.Length, () =>
             {
                 for (int i = 0; i < presetNames.Length; i++)
@@ -224,6 +223,15 @@ namespace Zetori.UI.Panels
                     });
                 }
             });
+        }
+
+        private void DrawPresetDefaults(IPanelSurface panel)
+        {
+            panel.Button($"Desktop Default: {DefaultPresetName(PresetPlatform.Desktop)}", nextDesktopDefault, previousDesktopDefault);
+            panel.Hint("The preset loaded when the game starts without a headset. Right click to step back.");
+            panel.Button($"VR Default: {DefaultPresetName(PresetPlatform.Vr)}", nextVrDefault, previousVrDefault);
+            panel.Hint("The preset loaded when the game starts in a headset. Right click to step back.");
+            for (int slot = 0; slot < PresetKeys.SlotCount; slot++) DrawPresetKey(panel, slot);
         }
 
         private void DrawPresetKey(IPanelSurface panel, int slot)

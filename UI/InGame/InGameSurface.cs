@@ -19,6 +19,8 @@ namespace Zetori.UI.InGame
         private const string PreviousText = "Previous";
         private const string NextText = "Next";
         private const string NoChoiceText = "None";
+        private const string LessText = "Less";
+        private const string MoreText = "More";
         private const float SliderStep = 0.02f;
         private const string BrightnessLabel = "Brightness";
         private const float ColorTolerance = 0.003f;
@@ -67,6 +69,7 @@ namespace Zetori.UI.InGame
         private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
         private readonly List<Interaction> queued = new List<Interaction>();
         private readonly List<Interaction> pending = new List<Interaction>();
+        private readonly PanelFolds folds = new PanelFolds();
         private InGameRegion region;
         private int nextGroup;
         private int rowDepth;
@@ -149,6 +152,7 @@ namespace Zetori.UI.InGame
         {
             queued.Clear();
             pending.Clear();
+            folds.Clear();
             StopEditing();
         }
 
@@ -209,6 +213,45 @@ namespace Zetori.UI.InGame
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
         }
 
+        public bool Fold(string title)
+        {
+            controlStart = Count;
+            bool open = folds.IsOpen(title);
+            InGameElement element = Add(InGameElementKind.Button, $"{title} {(open ? "-" : "+")}", InGameMetrics.ButtonHeight, true);
+            element.Active = open;
+            if (Take(InteractionType.Click, element, out _))
+            {
+                folds.Flip(title);
+                open = !open;
+            }
+            return open;
+        }
+
+        public bool FoldToggle(string label, bool value, out bool open, bool interactable = true)
+        {
+            controlStart = Count;
+            open = folds.IsOpen(label);
+            BeginRow();
+            try
+            {
+                nextWeight = TrackWeight;
+                InGameElement toggle = Add(InGameElementKind.Toggle, $"{label}: {(value ? "On" : "Off")}", InGameMetrics.ButtonHeight, interactable);
+                toggle.Active = value;
+                if (interactable && Take(InteractionType.Click, toggle, out _)) value = !value;
+                InGameElement chevron = Add(InGameElementKind.Button, open ? LessText : MoreText, InGameMetrics.ButtonHeight, true);
+                chevron.Active = open;
+                if (Take(InteractionType.Click, chevron, out _))
+                {
+                    folds.Flip(label);
+                    open = !open;
+                }
+            }
+            finally { EndRow(); }
+            return value;
+        }
+
+        public void Indented(Action draw) => draw();
+
         public int Choice(string label, int selected, IReadOnlyList<string> options, bool interactable = true)
         {
             int start = Count;
@@ -265,6 +308,8 @@ namespace Zetori.UI.InGame
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null) => Field(text, maxLength, normalize, false);
 
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null) => Field(text, maxLength, normalize, true);
+
+        public void FinishTyping() => StopEditing();
 
         private string Field(string text, int maxLength, Func<string, string>? normalize, bool masked)
         {

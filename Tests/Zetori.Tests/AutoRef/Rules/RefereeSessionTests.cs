@@ -155,13 +155,17 @@ namespace Zetori.Tests.AutoRef.Rules
             Assert.False(host.AllowsTag!(new TagAttempt("a1", "b1", 0f)));
         }
 
-        [Fact]
-        public void VoiceRateChangePreparesTheLinesAgain()
+        [Theory]
+        [InlineData("Hazel", 1, 1f, (int)VoiceEffect.None)]
+        [InlineData("", 3, 1f, (int)VoiceEffect.None)]
+        [InlineData("", 1, 1.2f, (int)VoiceEffect.None)]
+        [InlineData("", 1, 1f, (int)VoiceEffect.Radio)]
+        public void VoiceChangePreparesTheLinesAgain(string voice, int rate, float pitch, int effect)
         {
             Begin();
             var prepared = host.Prepared.Count;
 
-            host.VoiceRate = 3;
+            host.Voice = new VoiceStyle(voice, rate, pitch, (VoiceEffect)effect);
             Advance(1f);
 
             Assert.Equal(prepared * 2, host.Prepared.Count);
@@ -385,7 +389,7 @@ namespace Zetori.Tests.AutoRef.Rules
 
             public TeamRules TeamRules => TeamRules.ByColour(0.1f);
 
-            public int VoiceRate { get; set; } = 1;
+            public VoiceStyle Voice { get; set; } = new VoiceStyle(string.Empty, 1, 1f, VoiceEffect.None);
 
             public bool CoinToss { get; set; }
 

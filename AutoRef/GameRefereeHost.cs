@@ -69,7 +69,7 @@ namespace Zetori.AutoRef
             }
         }
 
-        public int VoiceRate => CasterConfig.AutoRefVoiceRate.Value;
+        public VoiceStyle Voice => RefereeVoice.CurrentStyle;
 
         public bool CoinToss => CasterConfig.AutoRefCoinToss.Value;
 

@@ -53,9 +53,11 @@ namespace Zetori.UI.Panels.AutoRef
         {
             DrawLive(panel);
             DrawControls(panel);
+            AutoRefSpeakControls.Draw(panel);
             Match? match = AutoRefController.Current;
             if (match != null)
             {
+                if (AutoRefController.IsRunning && match.CanForfeit) AutoRefForfeitControls.Draw(panel, match);
                 DrawCorrections(panel, match, AutoRefController.IsRunning);
                 DrawWarnings(panel, match);
                 if (AutoRefController.IsRunning) DrawSubs(panel, match);

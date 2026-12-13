@@ -84,8 +84,12 @@ Hud/Overlays/          Leaderboard, Scoreboard, Closest Lava, Kill Feed, MiniMap
 Hud/Overlays/Classic/  Classic leaderboard and scoreboard views
 Hud/Overlays/Broadcast/ Broadcast leaderboard and scoreboard views
 Hud/Overlays/League/   League scoreboard view and its drawing
+Mic/                   Audio sent through the player mic: mixing, the live-mic mute rule, local playback
+Mic/Soundboard/        Sound files: library, import and playback
+Mic/TextToSpeech/      Typed speech for the Voice panel
 NameTags/              Nametags
 TagManager/            Tag Manager and its patches
+FunFeatures/           Fun Features: poses on your own rig that the room sees, and the patch that applies them
 World/                 Time of day and weather
 GameCamera/            Spectator camera: CameraManager, CameraWrapper, CameraMode
 GameCamera/Modes/      One class per camera mode
@@ -198,8 +202,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `NetworkedPlayerManager.activeRigs` can be null; the camera/rig may not exist yet.
 - UI is authored at 1080p through `UiScale`; it must look right from 720p to 4K.
 - Input uses the new Input System via `CasterConfig.KeyPressed/KeyHeld`, not legacy `Input`.
-- Every panel is a collapsible title bar (`Panel`); there is no switch list and no section headers
-  inside panels. With `CasterConfig.SnapPanels` on (the default), panels sit in a column slot stacked from the top or bottom of the screen (`PanelLayout`, pure logic with no Unity types so
+- Every panel is a collapsible title bar (`Panel`); a feature's fine-tuning sits in a fold under it
+  (`FoldToggle` for a feature with a switch, `Fold` for a plain group, content in `Indented`); folds start closed, last the session,
+  never nest, and the panel's master switch and most-used settings stay outside them. With `CasterConfig.SnapPanels` on (the default), panels sit in a column slot stacked from the top or bottom of the screen (`PanelLayout`, pure logic with no Unity types so
   it can be exercised outside the game) and never overlap; dragging one reorders the slots live. With it off, panels stay where they are dropped and may overlap. A new panel needs a `PanelId`, a title, a one-line description, an icon and a group in `PanelCatalog` (the groups are the desktop default columns and the in-game home sections), and a draw
   method wired in `PanelContent.For`. Never rename a `PanelId` member — it is the saved `Layout` key.
 - Every setting control is followed by `panel.Hint(entry)` (or `panel.Hint("…")` for a plain button), which feeds the

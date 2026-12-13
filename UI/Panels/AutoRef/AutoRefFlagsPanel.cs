@@ -7,6 +7,7 @@ using Zetori.AutoRef.Rules.Conditions;
 using Zetori.AutoRef.Rules.Flagging;
 using Zetori.AutoRef.Rules.Warnings;
 using Zetori.Base.Config;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels.AutoRef
 {
@@ -31,7 +32,8 @@ namespace Zetori.UI.Panels.AutoRef
         {
             DrawWarnings(panel);
             AutoRefControls.Choice(panel, "False Starts", CasterConfig.AutoRefFalseStarts, FalseStartActions);
-            AutoRefControls.Stepped(panel, "Penalty Seconds", CasterConfig.AutoRefPenaltySeconds, WholeSecond, WholeSecond, "F0", " s");
+            SettingSliders.Stepped(panel, "False Start Leeway", CasterConfig.AutoRefFalseStartLeeway, WholeSecond, WholeSecond, "F0", " s");
+            SettingSliders.Stepped(panel, "Penalty Seconds", CasterConfig.AutoRefPenaltySeconds, WholeSecond, WholeSecond, "F0", " s");
             DrawRules(panel);
         }
 
@@ -40,9 +42,9 @@ namespace Zetori.UI.Panels.AutoRef
             CasterConfig.AutoRefWarningsEnabled.Value = panel.Toggle("Warnings", CasterConfig.AutoRefWarningsEnabled.Value);
             panel.Hint(CasterConfig.AutoRefWarningsEnabled);
             if (!CasterConfig.AutoRefWarningsEnabled.Value) return;
-            AutoRefControls.Whole(panel, "Warning Limit", CasterConfig.AutoRefWarnings);
-            AutoRefControls.Choice(panel, "Count Warnings For", CasterConfig.AutoRefWarningScope, AutoRefControls.All<WarningScope>());
-            AutoRefControls.Choice(panel, "Penalty", CasterConfig.AutoRefWarningPenalty, AutoRefControls.All<WarningPenalty>());
+            SettingSliders.Whole(panel, "Warning Limit", CasterConfig.AutoRefWarnings);
+            AutoRefControls.Choice(panel, "Count Warnings For", CasterConfig.AutoRefWarningScope, EnumNames.All<WarningScope>());
+            AutoRefControls.Choice(panel, "Penalty", CasterConfig.AutoRefWarningPenalty, EnumNames.All<WarningPenalty>());
             CasterConfig.AutoRefWarningsResetEachRound.Value = panel.Toggle("Reset Each Round", CasterConfig.AutoRefWarningsResetEachRound.Value);
             panel.Hint(CasterConfig.AutoRefWarningsResetEachRound);
         }
@@ -79,7 +81,7 @@ namespace Zetori.UI.Panels.AutoRef
                 int slot = i;
                 FlagAction current = slot < step.Actions.Count ? step.Actions[slot] : FlagAction.Off;
                 IReadOnlyList<FlagAction> choices = ChoicesFor(step, current);
-                panel.Button(AutoRefControls.Spaced(current),
+                panel.Button(EnumNames.Spaced(current),
                     () => edited = step.WithAction(slot, AutoRefControls.Step(choices, current, 1)),
                     () => edited = step.WithAction(slot, AutoRefControls.Step(choices, current, -1)));
                 panel.Hint(ActionHint);
@@ -100,7 +102,7 @@ namespace Zetori.UI.Panels.AutoRef
         private static IReadOnlyList<FlagAction> ChoicesFor(FlagStep step, FlagAction current)
         {
             var choices = new List<FlagAction>();
-            foreach (FlagAction action in AutoRefControls.All<FlagAction>())
+            foreach (FlagAction action in EnumNames.All<FlagAction>())
             {
                 if (action != current && step.Has(action)) continue;
                 if (action == FlagAction.Off && step.Actions.Count > 1) continue;

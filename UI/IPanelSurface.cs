@@ -17,6 +17,12 @@ namespace Zetori.UI
 
         bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true);
 
+        bool Fold(string title);
+
+        bool FoldToggle(string label, bool value, out bool open, bool interactable = true);
+
+        void Indented(Action draw);
+
         int Choice(string label, int selected, IReadOnlyList<string> options, bool interactable = true);
 
         float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true);
@@ -26,6 +32,8 @@ namespace Zetori.UI
         string TextField(string text, int maxLength, Func<string, string>? normalize = null);
 
         string MaskedField(string text, int maxLength, Func<string, string>? normalize = null);
+
+        void FinishTyping();
 
         void ColorSwatch(Color color);
 

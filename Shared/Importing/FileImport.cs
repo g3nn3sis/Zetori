@@ -10,16 +10,21 @@ namespace Zetori.Shared.Importing
     {
         private readonly string title;
         private readonly string description;
-        private readonly string extension;
+        private readonly IReadOnlyList<string> extensions;
         private readonly Func<string, T> read;
         private readonly Func<T, string> apply;
         private Task<T?>? running;
 
         internal FileImport(string title, string description, string extension, Func<string, T> read, Func<T, string> apply)
+            : this(title, description, new[] { extension }, read, apply)
+        {
+        }
+
+        internal FileImport(string title, string description, IReadOnlyList<string> extensions, Func<string, T> read, Func<T, string> apply)
         {
             this.title = title;
             this.description = description;
-            this.extension = extension;
+            this.extensions = extensions;
             this.read = read;
             this.apply = apply;
         }
@@ -73,7 +78,7 @@ namespace Zetori.Shared.Importing
         {
             try
             {
-                string? source = FilePicker.Pick(owner, title, description, extension);
+                string? source = FilePicker.Pick(owner, title, description, extensions);
                 result.SetResult(source == null ? null : read(source));
             }
             catch (Exception e)

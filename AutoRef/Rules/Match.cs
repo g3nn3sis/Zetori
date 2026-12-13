@@ -108,6 +108,8 @@ namespace Zetori.AutoRef.Rules
 
         public bool CanWarn => !IsOver && settings.WarningsEnabled;
 
+        public bool CanForfeit => !IsOver;
+
         public IReadOnlyList<Contestant> Roster => roster;
 
         public IReadOnlyList<WarningEntry> Warnings => ledger.Entries;
@@ -416,6 +418,16 @@ namespace Zetori.AutoRef.Rules
             EndMatch(side);
         }
 
+        public void Forfeit(TeamSide side, string reason)
+        {
+            if (!CanForfeit)
+                return;
+
+            WithdrawAllDirections();
+            output.Say(RefLines.Forfeited(TeamName(side), reason.Trim()));
+            ForfeitTo(Other(side));
+        }
+
         public void UndoRound(FieldSnapshot field)
         {
             now = field.Now;
@@ -673,7 +685,7 @@ namespace Zetori.AutoRef.Rules
             {
                 if (half.InPlace(player, field))
                     half.ForgiveFalseStart(player.Key);
-                else if (settings.FalseStarts != FlagAction.Off && half.FirstFalseStart(player.Key) && Call(facts[player.Key], FlagStep.Of(settings.FalseStarts), RefLines.FalseStartReason))
+                else if (settings.FalseStarts != FlagAction.Off && LeftTooEarly(player.Key) && half.FirstFalseStart(player.Key) && Call(facts[player.Key], FlagStep.Of(settings.FalseStarts), RefLines.FalseStartReason))
                     return;
             }
 
@@ -687,6 +699,8 @@ namespace Zetori.AutoRef.Rules
             CountDown(settings.HeadStart - elapsed);
             ShowClock(-(settings.HeadStart - elapsed));
         }
+
+        private bool LeftTooEarly(string key) => settings.HeadStart - half.LeftStageTime(key) > settings.FalseStartLeeway;
 
         private bool ContinuesBlockedContact(string contact, float time)
         {

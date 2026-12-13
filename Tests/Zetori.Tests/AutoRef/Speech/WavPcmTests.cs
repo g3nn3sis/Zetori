@@ -52,6 +52,24 @@ namespace Zetori.Tests.AutoRef.Speech
             Assert.False(WavPcm.TryDecode(Array.Empty<byte>(), out _, out _, out _));
         }
 
+        [Fact]
+        public void EncodesMono16ThatDecodesBack()
+        {
+            byte[] wav = WavPcm.Encode(new[] { 0f, 0.5f, -1f }, SampleRate);
+            Assert.Equal(BuildWav(PcmFormat, 16, includeList: false), wav);
+            Assert.True(WavPcm.TryDecode(wav, out float[] samples, out int sampleRate, out int channels));
+            Assert.Equal(new[] { 0f, 0.5f, -1f }, samples);
+            Assert.Equal(SampleRate, sampleRate);
+            Assert.Equal(1, channels);
+        }
+
+        [Fact]
+        public void EncodingClipsSamplesOutsideRange()
+        {
+            Assert.True(WavPcm.TryDecode(WavPcm.Encode(new[] { 1f, 2f, -2f }, SampleRate), out float[] samples, out _, out _));
+            Assert.Equal(new[] { 32767f / 32768f, 32767f / 32768f, -1f }, samples);
+        }
+
         private static byte[] BuildWav(ushort formatTag, ushort bitsPerSample, bool includeList)
         {
             using var stream = new MemoryStream();

@@ -59,7 +59,9 @@ namespace Zetori.Base.Config.Keys
             new KeyBind("Team B Score Down", CasterConfig.ScoreboardTeamBDownKey)
         };
 
-        internal static bool Capturing => listeningFor != null || Time.frameCount <= capturedFrame || typists.Count > 0;
+        internal static TypingFocus FieldFocus { get; } = new TypingFocus();
+
+        internal static bool Capturing => listeningFor != null || Time.frameCount <= capturedFrame || typists.Count > 0 || FieldFocus.Active(Time.frameCount);
 
         internal static void BeginTyping(object typist) => typists.Add(typist);
 

@@ -19,8 +19,9 @@ namespace Zetori.Hud.Overlays
     {
         internal static new bool enabled { get => CasterConfig.LeaderboardEnabled.Value; set => CasterConfig.LeaderboardEnabled.Value = value; }
 
+        private const float SmallestFittedScale = 0.5f;
         private const string LocalKeyLabel = "0";
-        private static readonly string[] KeyLabels = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+        private static readonly string[] KeyLabels = Enumerable.Range(1, NetworkedPlayerManager.KeyedOtherPlayers).Select(number => number.ToString()).ToArray();
 
         private LeaderboardView? view;
 
@@ -43,8 +44,20 @@ namespace Zetori.Hud.Overlays
             return true;
         }
 
-        protected override void Arrange() =>
-            Place(view!.Root, HudLayout.PositionOf(HudSlot.Leaderboard), EdgeInset, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
+        protected override void Arrange()
+        {
+            RectTransform board = view!.Root;
+            HudPosition position = HudLayout.PositionOf(HudSlot.Leaderboard);
+            Place(board, position, EdgeInset, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY, LargestScaleOnScreen(board, position));
+        }
+
+        private static float LargestScaleOnScreen(RectTransform board, HudPosition position)
+        {
+            float raised = CasterConfig.LeaderboardOffsetY.Value;
+            float fromEdge = EdgeInset + (AnchorOf(position).y > 0.5f ? -raised : raised);
+            float screenHeight = ((RectTransform)board.parent).rect.height;
+            return HudFit.Scale(CasterConfig.LeaderboardScale.Value, board.rect.height, screenHeight, fromEdge, EdgeInset, SmallestFittedScale);
+        }
 
         protected override void Idle() => view?.HideFrom(0);
 

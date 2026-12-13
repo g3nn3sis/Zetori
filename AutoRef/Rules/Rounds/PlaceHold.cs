@@ -34,6 +34,8 @@ namespace Zetori.AutoRef.Rules.Rounds
             return now - since < AbsenceAllowed;
         }
 
+        public float? LeftAt(string key) => leftAt.TryGetValue(key, out var since) ? since : (float?)null;
+
         public void Clear()
         {
             placed.Clear();

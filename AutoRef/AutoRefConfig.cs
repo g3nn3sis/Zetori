@@ -60,6 +60,7 @@ namespace Zetori.AutoRef
             WarningsResetEachRound = CasterConfig.AutoRefWarningsResetEachRound.Value,
             FalseStarts = CasterConfig.AutoRefFalseStarts.Value,
             PenaltySeconds = CasterConfig.AutoRefPenaltySeconds.Value,
+            FalseStartLeeway = CasterConfig.AutoRefFalseStartLeeway.Value,
             FlagRules = FlagRules
         };
     }

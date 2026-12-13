@@ -69,7 +69,7 @@ namespace Zetori.UI.Panels
             bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
             panel.Hint(CasterConfig.StickTime);
             if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
-            DrawTimePresets(panel);
+            if (panel.Fold("Presets")) panel.Indented(() => DrawTimePresets(panel));
         }
 
         private void DrawTimePresets(IPanelSurface panel)

@@ -52,7 +52,7 @@ namespace Zetori.Base.Config
                 foreach (KeyValuePair<ConfigEntryBase, object> pair in step.Before) pair.Key.BoxedValue = pair.Value;
             }
             finally { undoing = false; }
-            Toast.Show($"Undid: {description}");
+            Toast.Show(ToastTopic.Presets, $"Undid: {description}");
         }
 
         internal static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section) && entry.Definition.Key != FontNameKey;

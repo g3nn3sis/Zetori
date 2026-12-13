@@ -39,7 +39,16 @@ namespace Zetori.UI
             return texture;
         }
 
-        internal static Texture2D CreateTriangle(int width, int height, Color32 color, bool pointsDown)
+        internal static float RoundedCoverage(int x, int y, int width, int height, int cornerRadius) =>
+            Mathf.Clamp01(0.5f - RoundedRectDistance(x + 0.5f, y + 0.5f, width, height, cornerRadius));
+
+        internal static Texture2D CreateTriangle(int width, int height, Color32 color, bool pointsDown) =>
+            CreateCoverage(width, height, color, (u, v) => Mathf.Abs(u - 0.5f) <= 0.5f * (pointsDown ? v : 1f - v));
+
+        internal static Texture2D CreateRightTriangle(int width, int height, Color32 color) =>
+            CreateCoverage(width, height, color, (u, v) => Mathf.Abs(v - 0.5f) <= 0.5f * (1f - u));
+
+        private static Texture2D CreateCoverage(int width, int height, Color32 color, Func<float, float, bool> inside)
         {
             const int samples = 4;
             var texture = new Texture2D(width, height, TextureFormat.ARGB32, false)
@@ -56,11 +65,10 @@ namespace Zetori.UI
                     for (int sampleY = 0; sampleY < samples; sampleY++)
                     {
                         float v = (y + (sampleY + 0.5f) / samples) / height;
-                        float halfWidth = 0.5f * (pointsDown ? v : 1f - v);
                         for (int sampleX = 0; sampleX < samples; sampleX++)
                         {
                             float u = (x + (sampleX + 0.5f) / samples) / width;
-                            if (Mathf.Abs(u - 0.5f) <= halfWidth) covered++;
+                            if (inside(u, v)) covered++;
                         }
                     }
                     Color pixel = color;
@@ -77,6 +85,26 @@ namespace Zetori.UI
 
         internal static Texture2D CreateRing(int size, int thickness, int cornerRadius) =>
             CreateTexture(size, size, new Color32(255, 255, 255, 0), Color.white, thickness, cornerRadius);
+
+        internal static Texture2D CreateCheckMark(int size)
+        {
+            const float halfStroke = 0.09f;
+            var start = new Vector2(0.22f, 0.52f) * size;
+            var elbow = new Vector2(0.42f, 0.31f) * size;
+            var end = new Vector2(0.78f, 0.7f) * size;
+            var texture = NewTexture(size, size);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var point = new Vector2(x + 0.5f, y + 0.5f);
+                    float distance = Mathf.Min(SegmentDistance(point, start, elbow), SegmentDistance(point, elbow, end));
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(size * halfStroke - distance + 0.5f));
+                }
+            }
+            return Finish(texture, pixels);
+        }
 
         internal static Texture2D CreateShadow(int size, int cornerRadius, int blur)
         {
@@ -164,6 +192,13 @@ namespace Zetori.UI
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             return texture;
+        }
+
+        private static float SegmentDistance(Vector2 point, Vector2 from, Vector2 to)
+        {
+            Vector2 along = to - from;
+            float t = Mathf.Clamp01(Vector2.Dot(point - from, along) / along.sqrMagnitude);
+            return Vector2.Distance(point, from + along * t);
         }
 
         private static float RoundedRectDistance(float x, float y, float width, float height, float radius)

@@ -137,8 +137,10 @@ namespace Zetori.UI.InGame
                 return;
             }
             hands ??= new InGameHands();
-            hands.Show(grip.Left, grip.Right, player.scale, ColorSpace.Current.Color, now);
+            hands.Show(grip.Left, grip.Right, player.scale, HandColor, now);
         }
+
+        private static Color HandColor => PanelGradient.Active ? PanelGradient.Sample(0.5f) : (Color)ColorSpace.Current.Color;
 
         private void HideReplayBody()
         {

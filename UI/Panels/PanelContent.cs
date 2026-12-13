@@ -19,6 +19,7 @@ namespace Zetori.UI.Panels
         private readonly KeybindPanel keybinds = new KeybindPanel();
         private readonly WebPanel web = new WebPanel();
         private readonly TagManagerPanel tagManager = new TagManagerPanel();
+        private readonly SoundboardPanel soundboard = new SoundboardPanel();
 
         internal PanelContent(PanelOrchestrator owner)
         {
@@ -49,6 +50,7 @@ namespace Zetori.UI.Panels
             PanelId.Player => SetupPanels.DrawPlayer,
             PanelId.PlayerSettings => SetupPanels.DrawSettings,
             PanelId.Theme => setup.DrawUiControl,
+            PanelId.Notifications => NotificationsPanel.Draw,
             PanelId.Presets => setup.DrawPresets,
             PanelId.Keybinds => keybinds.Draw,
             PanelId.Capture => CapturePanel.Draw,
@@ -59,6 +61,9 @@ namespace Zetori.UI.Panels
             PanelId.AutoRefTeams => AutoRefTeamsPanel.Draw,
             PanelId.AutoRefRules => AutoRefRulesPanel.Draw,
             PanelId.AutoRefFlags => AutoRefFlagsPanel.Draw,
+            PanelId.FunFeatures => FunPanel.Draw,
+            PanelId.Voice => VoicePanel.Draw,
+            PanelId.Soundboard => soundboard.Draw,
             _ => DrawNothing
         };
 

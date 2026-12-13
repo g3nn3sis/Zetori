@@ -35,7 +35,7 @@ namespace Zetori.UI.Discovery
                 0f, true),
             new FeatureHint(
                 "SpectateKeys",
-                () => $"Press 1 to 9 to watch another player, 0 to watch yourself, or {KeyText(CasterConfig.PreviousPlayerKey)} and {KeyText(CasterConfig.NextPlayerKey)} to step through everyone. The Leaderboard shows each player's number.",
+                () => $"Press 1 to 9 to watch another player (hold Shift for 10 to 19), 0 to watch yourself, or {KeyText(CasterConfig.PreviousPlayerKey)} and {KeyText(CasterConfig.NextPlayerKey)} to step through everyone. The Leaderboard shows each player's number.",
                 PanelId.Leaderboard,
                 () => InCrowdedRoom && CameraManager.ActiveMode == CameraMode.Spectator,
                 () => signals.SwitchedPlayerByKey,
@@ -176,7 +176,7 @@ namespace Zetori.UI.Discovery
             get
             {
                 for (int i = 0; i < (int)PanelId.Count; i++)
-                    if (ExploredPanels.ShowsMarker((PanelId)i)) return true;
+                    if (!PanelCatalog.DesktopOnly((PanelId)i) && ExploredPanels.ShowsMarker((PanelId)i)) return true;
                 return false;
             }
         }

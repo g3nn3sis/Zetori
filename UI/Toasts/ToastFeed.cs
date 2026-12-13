@@ -7,25 +7,25 @@ using Zetori.GameCamera.Vr;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
 using Zetori.Shared.Dynamics;
+using Zetori.UI.Gradients;
 using UnityEngine;
 
 namespace Zetori.UI.Toasts
 {
     internal sealed class ToastFeed : IDisposable
     {
-        private const int MaximumVisible = 4;
-        private const float Width = 220f;
+        private const float MinimumWidth = 220f;
+        private const float MaximumWidth = 360f;
         private const float Height = 30f;
         private const float Gap = 6f;
         private const float Margin = 12f;
-        private const float Duration = 2.6f;
         private const float SlideInSeconds = 0.18f;
         private const float LeaveSeconds = 0.2f;
         private const float SlideDistance = 48f;
         private const float LiftRate = 14f;
         private const float DiscDiameter = 12f;
-        private const float DiscInset = 11f;
-        private const float TextInset = 31f;
+        private const float DiscInset = 17f;
+        private const float TextInset = 35f;
         private const float TextPadding = 8f;
         private const float ProgressInset = 10f;
         private const float ProgressThickness = 2f;
@@ -45,10 +45,10 @@ namespace Zetori.UI.Toasts
             foreach (ToastEntry existing in entries)
             {
                 if (existing.Message != message) continue;
-                existing.Restart();
+                existing.Restart(CasterConfig.ToastSeconds.Value);
                 return;
             }
-            entries.Add(new ToastEntry(message, kind, Duration));
+            entries.Add(new ToastEntry(message, kind, CasterConfig.ToastSeconds.Value));
             PushOutOverflow();
         }
 
@@ -76,12 +76,14 @@ namespace Zetori.UI.Toasts
         internal void Draw()
         {
             if (entries.Count == 0 || VrCameraRig.HeadsetActive) return;
-            skin.Ensure(UiScale.Factor, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
+            float size = CasterConfig.ToastScale.Value;
+            skin.Ensure(UiScale.Factor * size, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
             Matrix4x4 previousMatrix = UiScale.Begin();
+            GUI.matrix *= Matrix4x4.Scale(new Vector3(size, size, 1f));
             Color previousColor = GUI.color;
             try
             {
-                foreach (ToastEntry entry in entries.ToArray()) DrawEntry(entry, previousColor);
+                foreach (ToastEntry entry in entries.ToArray()) DrawEntry(entry, size, previousColor);
             }
             finally
             {
@@ -90,16 +92,16 @@ namespace Zetori.UI.Toasts
             }
         }
 
-        private void DrawEntry(ToastEntry entry, Color baseColor)
+        private void DrawEntry(ToastEntry entry, float size, Color baseColor)
         {
             float appear = Easing.OutCubic(entry.Age / SlideInSeconds);
             float leave = entry.Leaving ? Easing.OutCubic(entry.LeaveAge / LeaveSeconds) : 0f;
             float alpha = appear * (1f - leave);
             float offset = (1f - appear) * SlideDistance + leave * SlideDistance;
-            Rect area = new Rect(UiScale.Width - Margin - Width + offset, Bottom() - Height - entry.Lift, Width, Height);
+            Rect area = Place(entry, size, offset);
             Event current = Event.current;
             entry.Hovered = !entry.Leaving && area.Contains(current.mousePosition);
-            if (current.type == EventType.Repaint) PanelOrchestrator.Cover(area);
+            if (current.type == EventType.Repaint) PanelOrchestrator.Cover(new Rect(area.x * size, area.y * size, area.width * size, area.height * size));
             if (current.type == EventType.MouseDown && current.button == 0 && entry.Hovered)
             {
                 entry.Leaving = true;
@@ -109,7 +111,7 @@ namespace Zetori.UI.Toasts
             skin.DrawShadow(area, alpha);
             skin.DrawFrame(area);
             skin.DrawDisc(new Rect(area.x + DiscInset - DiscDiameter * 0.5f, area.center.y - DiscDiameter * 0.5f, DiscDiameter, DiscDiameter), KindColor(entry.Kind));
-            GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), entry.Message, Style());
+            GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), entry.Content, Style());
             float progress = Mathf.Clamp01(entry.Remaining / entry.Duration);
             skin.DrawAccentLine(new Rect(area.x + ProgressInset, area.yMax - ProgressBottom, (area.width - ProgressInset * 2f) * progress, ProgressThickness));
         }
@@ -119,7 +121,8 @@ namespace Zetori.UI.Toasts
             int visible = 0;
             foreach (ToastEntry entry in entries)
                 if (!entry.Leaving) visible++;
-            for (int i = 0; i < entries.Count && visible > MaximumVisible; i++)
+            int limit = CasterConfig.ToastLimit.Value;
+            for (int i = 0; i < entries.Count && visible > limit; i++)
             {
                 if (entries[i].Leaving) continue;
                 entries[i].Leaving = true;
@@ -127,12 +130,21 @@ namespace Zetori.UI.Toasts
             }
         }
 
-        private static float Bottom()
+        private Rect Place(ToastEntry entry, float size, float offset)
         {
-            float bottom = UiScale.Height - Margin;
-            if (ReplaySession.IsReplaying && !ReplayTimeline.DockedTop && CoreUI.TimelineVisible) bottom -= ReplayTimeline.Height;
-            return bottom;
+            ToastCorner corner = CasterConfig.ToastPosition.Value;
+            bool right = corner == ToastCorner.BottomRight || corner == ToastCorner.TopRight;
+            bool top = corner == ToastCorner.TopRight || corner == ToastCorner.TopLeft;
+            float width = Mathf.Clamp(TextInset + Style().CalcSize(entry.Content).x + TextPadding, MinimumWidth, MaximumWidth);
+            float x = right ? UiScale.Width / size - Margin - width + offset : Margin - offset;
+            float y = top
+                ? Margin + TimelineInset(true) / size + entry.Lift
+                : (UiScale.Height - TimelineInset(false)) / size - Margin - Height - entry.Lift;
+            return new Rect(x, y, width, Height);
         }
+
+        private static float TimelineInset(bool top) =>
+            ReplaySession.IsReplaying && ReplayTimeline.DockedTop == top && CoreUI.TimelineVisible ? ReplayTimeline.Height : 0f;
 
         private Color KindColor(ToastKind kind)
         {
@@ -141,7 +153,7 @@ namespace Zetori.UI.Toasts
                 case ToastKind.Success: return SuccessColor;
                 case ToastKind.Warning: return WarningColor;
                 case ToastKind.Recording: return RecordingColor;
-                default: return ColorSpace.Current.Color;
+                default: return PanelGradient.Active ? PanelGradient.Sample(0.5f) : (Color)ColorSpace.Current.Color;
             }
         }
 
@@ -150,6 +162,7 @@ namespace Zetori.UI.Toasts
             alignment = TextAnchor.MiddleLeft,
             fontSize = FontSize,
             wordWrap = false,
+            richText = false,
             clipping = TextClipping.Clip,
             normal = { textColor = Color.white },
         };

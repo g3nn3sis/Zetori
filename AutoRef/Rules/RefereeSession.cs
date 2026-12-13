@@ -23,7 +23,7 @@ namespace Zetori.AutoRef.Rules
         private string matchRoom = string.Empty;
         private string lastRoom = string.Empty;
         private bool refereeing;
-        private int preparedRate;
+        private VoiceStyle preparedVoice;
         private float nextPreview;
 
         public RefereeSession(IRefereeHost host, IRefereeOutput output)
@@ -174,6 +174,8 @@ namespace Zetori.AutoRef.Rules
 
         public void AdjustScore(TeamSide side, int delta) => Act((match, _) => match.AdjustScore(side, delta), "Correcting the AutoRef score failed");
 
+        public void Forfeit(TeamSide side, string reason) => Act((match, _) => match.Forfeit(side, reason), "Forfeiting the AutoRef match failed");
+
         public void IssueWarning(string key) => Act((match, _) => match.IssueWarning(key), "Giving an AutoRef warning failed");
 
         public void RevokeWarning(int id) => Act((match, _) => match.RevokeWarning(id), "Taking back an AutoRef warning failed");
@@ -253,13 +255,13 @@ namespace Zetori.AutoRef.Rules
 
         private void PrepareLines(Match match)
         {
-            preparedRate = host.VoiceRate;
+            preparedVoice = host.Voice;
             foreach (string line in match.LinesToPrepare) host.PrepareLine(line);
         }
 
         private void PrepareForVoiceChanges()
         {
-            if (Current != null && host.VoiceRate != preparedRate) PrepareLines(Current);
+            if (Current != null && host.Voice != preparedVoice) PrepareLines(Current);
         }
 
         private void WatchRoom()

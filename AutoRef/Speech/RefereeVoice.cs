@@ -6,6 +6,7 @@ using Photon.Voice;
 using Photon.Voice.Unity;
 using POpusCodec.Enums;
 using UnityEngine;
+using Zetori.AutoRef.Rules;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player.Local;
@@ -31,14 +32,17 @@ namespace Zetori.AutoRef.Speech
         private static bool busy;
         private static bool stopRequested;
         private static bool holdingMicrophone;
+        private static RefereeVoice? instance;
+        private static bool listening;
+        private static bool mutedForListening;
 
         private readonly SpeechRenderer renderer = new SpeechRenderer();
-        private readonly Dictionary<(string Text, int Rate), RenderedLine> cache = new Dictionary<(string Text, int Rate), RenderedLine>();
-        private readonly List<(string Text, int Rate)> cacheOrder = new List<(string Text, int Rate)>();
+        private readonly Dictionary<(string Text, VoiceStyle Style), RenderedLine> cache = new Dictionary<(string Text, VoiceStyle Style), RenderedLine>();
+        private readonly List<(string Text, VoiceStyle Style)> cacheOrder = new List<(string Text, VoiceStyle Style)>();
         private Task<RenderedLine?>? pendingRender;
-        private (string Text, int Rate) pendingKey;
+        private (string Text, VoiceStyle Style) pendingKey;
         private Task<RenderedLine?>? preparingRender;
-        private (string Text, int Rate) preparingKey;
+        private (string Text, VoiceStyle Style) preparingKey;
         private AudioClip? playingClip;
         private AudioSource? fallbackSource;
         private readonly RefereeFeed feed = new RefereeFeed();
@@ -47,6 +51,16 @@ namespace Zetori.AutoRef.Speech
         private float lineEndsAt;
 
         internal static bool Speaking => busy || cue != null || calls.Count > 0 || lines.Count > 0;
+
+        internal static bool Listening => listening;
+
+        internal static bool HasPriority => Speaking || Listening;
+
+        internal static bool SendsFeed(Recorder recorder) =>
+            instance != null && recorder.SourceType == Recorder.InputSourceType.Factory && recorder.InputFactory == (Func<IAudioDesc>)instance.OpenFeed;
+
+        internal static VoiceStyle CurrentStyle => new VoiceStyle(
+            CasterConfig.AutoRefVoice.Value, CasterConfig.AutoRefVoiceRate.Value, CasterConfig.AutoRefVoicePitch.Value, CasterConfig.AutoRefVoiceEffect.Value);
 
         internal static void Say(string line)
         {
@@ -85,6 +99,22 @@ namespace Zetori.AutoRef.Speech
 
         internal static void HoldMicrophone(bool hold) => holdingMicrophone = hold;
 
+        internal static bool MutedForListening => mutedForListening;
+
+        internal static bool MuteForListening()
+        {
+            if (instance == null || !instance.TrySendOnlyFeed()) return false;
+            listening = true;
+            mutedForListening = true;
+            return true;
+        }
+
+        internal static void ReleaseListeningMute()
+        {
+            listening = false;
+            mutedForListening = false;
+        }
+
         internal static void Clear()
         {
             ForgetQueued();
@@ -109,8 +139,15 @@ namespace Zetori.AutoRef.Speech
             return text;
         }
 
+        protected override void Awake()
+        {
+            instance = this;
+            base.Awake();
+        }
+
         internal void Update()
         {
+            if (mutedForListening) mutedForListening = TrySendOnlyFeed();
             if (stopRequested) StopLine();
             KeepPreparing();
             if (cue != null) Interrupt();
@@ -126,7 +163,7 @@ namespace Zetori.AutoRef.Speech
             }
             busy = false;
             if (calls.Count > 0 || lines.Count > 0) StartLine(NextLine());
-            else if (!holdingMicrophone) RestoreRecorder();
+            else if (!holdingMicrophone && !listening) RestoreRecorder();
         }
 
         private void Interrupt()
@@ -140,7 +177,7 @@ namespace Zetori.AutoRef.Speech
 
         private void StartLine(string text)
         {
-            var key = (Text: text, Rate: CasterConfig.AutoRefVoiceRate.Value);
+            var key = (Text: text, Style: CurrentStyle);
             busy = true;
             if (cache.TryGetValue(key, out RenderedLine rendered))
             {
@@ -154,7 +191,7 @@ namespace Zetori.AutoRef.Speech
                 preparingRender = null;
                 return;
             }
-            pendingRender = renderer.Render(key.Text, key.Rate);
+            pendingRender = renderer.Render(key.Text, key.Style);
         }
 
         private void KeepPreparing()
@@ -167,11 +204,11 @@ namespace Zetori.AutoRef.Speech
             }
             while (preparing.Count > 0)
             {
-                var key = (Text: preparing.Dequeue(), Rate: CasterConfig.AutoRefVoiceRate.Value);
+                var key = (Text: preparing.Dequeue(), Style: CurrentStyle);
                 bool rendering = pendingRender != null && pendingKey.Equals(key);
                 if (cache.ContainsKey(key) || rendering) continue;
                 preparingKey = key;
-                preparingRender = renderer.Render(key.Text, key.Rate);
+                preparingRender = renderer.Render(key.Text, key.Style);
                 return;
             }
         }
@@ -189,7 +226,7 @@ namespace Zetori.AutoRef.Speech
             Play(rendered);
         }
 
-        private void Remember((string Text, int Rate) key, RenderedLine rendered)
+        private void Remember((string Text, VoiceStyle Style) key, RenderedLine rendered)
         {
             if (cache.ContainsKey(key)) return;
             MakeRoom();
@@ -201,7 +238,7 @@ namespace Zetori.AutoRef.Speech
         {
             while (cache.Count >= CacheLimit)
             {
-                int oldest = cacheOrder.FindIndex(key => !pinned.Contains(key.Text) || key.Rate != CasterConfig.AutoRefVoiceRate.Value);
+                int oldest = cacheOrder.FindIndex(key => !pinned.Contains(key.Text) || key.Style != CurrentStyle);
                 if (oldest < 0) return;
                 cache.Remove(cacheOrder[oldest]);
                 cacheOrder.RemoveAt(oldest);
@@ -227,6 +264,8 @@ namespace Zetori.AutoRef.Speech
             else PlayLocally(samples);
         }
 
+        private bool TrySendOnlyFeed() => TryUseRecorder() && savedRecorder is { } held && held.Recorder.InputFactory == (Func<IAudioDesc>)OpenFeed;
+
         private bool TryUseRecorder()
         {
             Recorder? recorder = GorillaTagger.Instance != null ? GorillaTagger.Instance.myRecorder : null;
@@ -243,14 +282,14 @@ namespace Zetori.AutoRef.Speech
                 recorder.SourceType = Recorder.InputSourceType.Factory;
                 recorder.SamplingRate = SafeSamplingRate;
                 if (recorder.Bitrate > SafeBitrate) recorder.Bitrate = SafeBitrate;
-                LocalPlayerManager.ForceOpenMic = true;
+                LocalPlayerManager.HoldOpenMic(this, true);
                 recorder.RestartRecording(true);
                 return true;
             }
             catch (Exception e)
             {
                 Log.ExceptionOnce(RecorderLogKey, e, "Sending an AutoRef call through the microphone failed; its calls play only on this computer");
-                RestoreRecorder();
+                if (!listening) RestoreRecorder();
                 return false;
             }
         }
@@ -314,7 +353,7 @@ namespace Zetori.AutoRef.Speech
         {
             var saved = savedRecorder;
             savedRecorder = null;
-            LocalPlayerManager.ForceOpenMic = false;
+            LocalPlayerManager.HoldOpenMic(this, false);
             if (saved == null) return;
             var (recorder, sourceType, inputFactory, samplingRate, bitrate) = saved.Value;
             if (recorder == null) return;
@@ -347,6 +386,8 @@ namespace Zetori.AutoRef.Speech
             ForgetQueued();
             pinned.Clear();
             holdingMicrophone = false;
+            ReleaseListeningMute();
+            instance = null;
             base.OnDestroy();
         }
     }

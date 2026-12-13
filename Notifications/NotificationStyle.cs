@@ -6,23 +6,25 @@ using TMPro;
 using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Shared.Assets;
+using Zetori.UI.Gradients;
 
 namespace Zetori.Notifications
 {
     internal static class NotificationStyle
     {
         private const int TextureSize = 48;
-        private const int SliceBorder = 16;
-        private const float PixelsPerUnit = 2400f;
-        private const float BackgroundOpacity = 0.85f;
-        private const float BackdropPaddingX = 0.012f;
-        private const float BackdropPaddingY = 0.006f;
-        private const float BackdropGap = 0.004f;
+        internal const int SliceBorder = 16;
+        internal const float PixelsPerUnit = 2400f;
+        internal const float BackgroundOpacity = 0.85f;
 
         private static Sprite? roundedSprite;
         private static Sprite? squareSprite;
 
         internal static bool HasBackground => CasterConfig.NotificationBackground.Value;
+
+        internal static bool FollowsGradient => CasterConfig.NotificationTheme.Value == NotificationTheme.Interface && PanelGradient.Active;
+
+        internal static int CornerRadius => CasterConfig.NotificationRoundedCorners.Value ? SliceBorder : 0;
 
         internal static Color BackgroundColor
         {
@@ -60,17 +62,6 @@ namespace Zetori.Notifications
                 if (squareSprite == null) squareSprite = CreateSprite(0);
                 return squareSprite;
             }
-        }
-
-        internal static void FrameBackdrop(SpriteRenderer backdrop, TextMeshPro row, float opacity, float rowPitch)
-        {
-            Sprite sprite = BackgroundSprite;
-            if (backdrop.sprite != sprite) backdrop.sprite = sprite;
-            var size = new Vector2(row.preferredWidth + BackdropPaddingX * 2f, Mathf.Min(row.preferredHeight + BackdropPaddingY * 2f, rowPitch - BackdropGap));
-            if (backdrop.size != size) backdrop.size = size;
-            Color color = BackgroundColor;
-            color.a *= opacity;
-            if (backdrop.color != color) backdrop.color = color;
         }
 
         private static Sprite CreateSprite(int cornerRadius) => RoundedSprite.Create(TextureSize, cornerRadius, SliceBorder, PixelsPerUnit);

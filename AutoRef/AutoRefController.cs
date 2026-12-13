@@ -72,6 +72,8 @@ namespace Zetori.AutoRef
 
         internal static void UndoRound() => session.UndoRound();
 
+        internal static void Forfeit(TeamSide side, string reason) => session.Forfeit(side, reason);
+
         internal static void Pin(string key, TeamPin? pin) => session.Pin(key, pin);
 
         internal static void ResetTeams() => session.ResetTeams();

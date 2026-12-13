@@ -16,6 +16,8 @@ namespace Zetori.Player.Local
         private const int UncappedFrameRate = -1;
         private const string PublicJoinTriggerName = "JoinPublicRoom - Forest, Tree Exit";
 
+        private static readonly HashSet<object> openMicHolders = new HashSet<object>();
+
         private int gameVSyncCount;
         private int gameFrameRate;
         private bool afkKickPending = true;
@@ -24,7 +26,14 @@ namespace Zetori.Player.Local
         internal static float Green { get => CasterConfig.PlayerGreen.Value; set => CasterConfig.PlayerGreen.Value = value; }
         internal static float Blue { get => CasterConfig.PlayerBlue.Value; set => CasterConfig.PlayerBlue.Value = value; }
         internal static bool microphoneStatus { get => CasterConfig.Microphone.Value; set => CasterConfig.Microphone.Value = value; }
-        internal static bool ForceOpenMic { get; set; }
+        internal static bool ForceOpenMic => openMicHolders.Count > 0;
+        internal static bool UserOpensMic => microphoneStatus || CasterConfig.KeyHeld(CasterConfig.PushToTalkKey);
+
+        internal static void HoldOpenMic(object owner, bool hold)
+        {
+            if (hold) openMicHolders.Add(owner);
+            else openMicHolders.Remove(owner);
+        }
 
         internal void Start()
         {
@@ -63,11 +72,11 @@ namespace Zetori.Player.Local
             afkKickPending = false;
         }
 
-        private static void ApplyMicrophoneMode()
+        internal static void ApplyMicrophoneMode()
         {
             GorillaComputer? computer = GorillaComputer.instance;
             if (computer == null || !computer.isActiveAndEnabled) return;
-            bool openMic = ForceOpenMic || microphoneStatus || CasterConfig.KeyHeld(CasterConfig.PushToTalkKey);
+            bool openMic = ForceOpenMic || UserOpensMic;
             string pttType = openMic ? "OPEN MIC" : "PUSH TO TALK";
             if (computer.pttType != pttType) computer.pttType = pttType;
         }

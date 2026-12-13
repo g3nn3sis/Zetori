@@ -15,7 +15,7 @@ namespace Zetori.Hud.Overlays.Broadcast
         private const float RowSpacing = 4f;
         private const float Spacing = 8f;
         private const int EdgePadding = 26;
-        private const float NumberWidth = 30f;
+        private const float NumberWidth = 36f;
         private const float SlashWidth = 44f;
         private const float SlashHeight = 30f;
         private const float IconSize = 22f;
@@ -111,7 +111,7 @@ namespace Zetori.Hud.Overlays.Broadcast
         private static TMP_Text Number(RectTransform row)
         {
             TMP_Text number = HudBuild.Text(row, "Number", 28f, Color.white, TextAlignmentOptions.Midline, Emphasis);
-            HudBuild.Size(number.gameObject, NumberWidth, -1f, -1f, -1f);
+            HudBuild.Size(number.gameObject, NumberWidth, -1f, NumberWidth, -1f);
             return number;
         }
 
