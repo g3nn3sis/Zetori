@@ -15,9 +15,10 @@ tablet should open and close like the in-game control panel.
   add no lag, and the camera never trails your eyes by more than 2 cm, so your body stays out of shot.
 - Both apply to the First shot, and to the same head view shown while the tablet is put away. The
   Third, Follow and Hand shots are unchanged.
-- **Controls:** toggles on the VR Camera page (desktop and in-game panel), and two buttons at the ends
-  of the tablet's bottom row. The buttons light when on and grey out outside the First shot, like
-  Cosmetics. They reuse an existing button mesh, so the model file does not change.
+- **Controls:** toggles on the in-game panel's VR Camera page, and two buttons on the tablet's
+  bottom row, after Cosmetics. The buttons light when on and grey out outside the First shot, like
+  Cosmetics. The four existing bottom buttons move closer together to make room. The new ones reuse an
+  existing button mesh, so the model file does not change.
 - **Open and close:** the tablet scales in with overshoot over 0.25 s and out over 0.15 s with the
   control panel's squash kicks. The rise from the ground, fade, sink, landing buzz and screen
   switch-on are removed. Both panels share one transition class so they cannot drift apart.
