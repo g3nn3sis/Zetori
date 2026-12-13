@@ -96,9 +96,7 @@ namespace Zetori.UI.Toasts.Headset
         private void Restore()
         {
             if (gradient == null) return;
-            ring.drawMode = SpriteDrawMode.Sliced;
             ring.sprite = assets.Ring;
-            ring.size = new Vector2(width, ToastFeed.Height);
             line.sprite = assets.Line;
             gradient.Dispose();
             gradient = null;

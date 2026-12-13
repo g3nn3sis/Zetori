@@ -24,7 +24,7 @@ namespace Zetori.UI.Toasts.Headset
             const int scale = HeadsetToastAssets.PixelsPerUnit;
             ringTexture = NewTexture(Mathf.RoundToInt(width * scale), Mathf.RoundToInt(height * scale));
             lineTexture = NewTexture(LinePixels, 1);
-            ringSprite = Sprite.Create(ringTexture, new Rect(0f, 0f, ringTexture.width, ringTexture.height), new Vector2(0.5f, 0.5f), scale);
+            ringSprite = Sprite.Create(ringTexture, new Rect(0f, 0f, ringTexture.width, ringTexture.height), new Vector2(0.5f, 0.5f), scale, 0, SpriteMeshType.FullRect);
             lineSprite = Sprite.Create(lineTexture, new Rect(0f, 0f, LinePixels, 1f), new Vector2(0.5f, 0.5f), LinePixels);
         }
 
@@ -39,11 +39,7 @@ namespace Zetori.UI.Toasts.Headset
                 BakeRing();
                 BakeLine();
             }
-            if (ring.sprite != ringSprite)
-            {
-                ring.drawMode = SpriteDrawMode.Simple;
-                ring.sprite = ringSprite;
-            }
+            if (ring.sprite != ringSprite) ring.sprite = ringSprite;
             if (line.sprite != lineSprite) line.sprite = lineSprite;
         }
 
