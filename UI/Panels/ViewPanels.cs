@@ -28,8 +28,11 @@ namespace Zetori.UI.Panels
             });
             panel.HorizontalArea(() =>
             {
-                panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam && !VrCameraRig.HeadsetActive);
-                panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys. Not in VR.");
+                if (!VrCameraRig.HeadsetActive)
+                {
+                    panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam);
+                    panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys. Not in VR.");
+                }
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
                 panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
             });

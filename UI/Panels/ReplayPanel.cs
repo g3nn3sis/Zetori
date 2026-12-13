@@ -125,8 +125,11 @@ namespace Zetori.UI.Panels
             {
                 panel.Button("Spectate", () => replay.Camera = CameraMode.Spectator, replay.Camera != CameraMode.Spectator);
                 panel.Hint("Watch the replay from a player's view.");
-                panel.Button("FreeCam", () => replay.Camera = CameraMode.Freecam, replay.Camera != CameraMode.Freecam && !VrCameraRig.HeadsetActive);
-                panel.Hint("Fly freely around the replay.");
+                if (!VrCameraRig.HeadsetActive)
+                {
+                    panel.Button("FreeCam", () => replay.Camera = CameraMode.Freecam, replay.Camera != CameraMode.Freecam);
+                    panel.Hint("Fly freely around the replay.");
+                }
                 panel.Button("Web", () => replay.Camera = CameraMode.Web, replay.Camera != CameraMode.Web);
                 panel.Hint("Watch the replay from the camera web.");
                 panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && !replay.Path.IsEmpty);
