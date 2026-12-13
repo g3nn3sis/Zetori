@@ -33,7 +33,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.HideRoomCodes);
             CasterConfig.ShowTips.Value = panel.Toggle("Tips", CasterConfig.ShowTips.Value);
             panel.Hint(CasterConfig.ShowTips);
-            FontPicker.Draw(panel, CasterConfig.HudFont);
+            FontPicker.Draw(panel, CasterConfig.HudFont, "Headset Text Font");
             drawing = panel;
             try { panel.HorizontalArea(placementRow); }
             finally { drawing = null; }

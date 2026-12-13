@@ -621,7 +621,7 @@ namespace Zetori.UI.InGame.Visuals
 
         private void SyncFont()
         {
-            TMP_FontAsset? current = HudFonts.CurrentFont;
+            TMP_FontAsset? current = HudFonts.VrPanelFont;
             if (current == null || current == font) return;
             font = current;
             foreach (InGameVisual visual in pool) visual.SetFont(current);

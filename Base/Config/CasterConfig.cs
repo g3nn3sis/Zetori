@@ -457,7 +457,7 @@ namespace Zetori.Base.Config
             NotificationTextBlue = Range(config, "Notifications", "Text Blue", 1f, 0f, 1f, "Blue part of the notification text colour.");
             HideRoomCodes = config.Bind("Streamer", "Hide Room Codes", false, "Show Hidden instead of room codes in every panel, the in-game panel and its keyboard, so they never appear on stream or in a recording.");
 
-            HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by the in-game panel, the VR camera and text in your headset view except notifications, which have their own font.");
+            HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by text in your headset view except notifications, which have their own font. The in-game panel and the VR camera always use Micro5.");
 
             LeaderboardEnabled = config.Bind("Leaderboard", "Enabled", false, "Show the player leaderboard.");
             LeaderboardStyle = config.Bind("Leaderboard", "Style", HudStyle.Broadcast, "Look of the leaderboard: Classic rounded boxes or Broadcast fading bands with slanted accents.");

@@ -459,7 +459,7 @@ namespace Zetori.GameCamera.Vr
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.color = Color.white;
             text.sortingOrder = LabelSortingOrder;
-            TMP_FontAsset? font = HudFonts.CurrentFont;
+            TMP_FontAsset? font = HudFonts.VrPanelFont;
             if (font != null) text.font = font;
             labels.Add(text);
             return text;

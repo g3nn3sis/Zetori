@@ -14,9 +14,9 @@ namespace Zetori.UI.Panels.Controls
 
         private static string[] names = Array.Empty<string>();
 
-        internal static void Draw(IPanelSurface panel, ConfigEntry<int> entry)
+        internal static void Draw(IPanelSurface panel, ConfigEntry<int> entry, string label = "Font")
         {
-            int chosen = panel.Choice("Font", Selected(entry.Value), FontNames());
+            int chosen = panel.Choice(label,Selected(entry.Value), FontNames());
             panel.Hint(entry);
             if (chosen != Selected(entry.Value)) entry.Value = chosen;
         }

@@ -11,7 +11,12 @@ namespace Zetori.Hud
 {
     internal static class HudFonts
     {
+        private const string VrPanelFontName = "_Micro5-Regular SDF";
+
         internal static TMP_FontAsset? CurrentFont => FontAt(CasterConfig.HudFont.Value);
+
+        internal static TMP_FontAsset? VrPanelFont =>
+            Array.Find(AssetManager.discoveredFonts, font => font.name == VrPanelFontName) ?? CurrentFont;
 
         internal static TMP_FontAsset? FontAt(int index)
         {
