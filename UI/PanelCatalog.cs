@@ -82,7 +82,7 @@ namespace Zetori.UI
             PanelId.AutoRefFlags => "Warnings, penalties and the rules that flag players.",
             PanelId.Time => "Time of day, rain, Stick Time and time presets.",
             PanelId.MapLoader => "Load any map.",
-            PanelId.Player => "Your name, colour, microphone mode and teleports.",
+            PanelId.Player => "Your name, colour, microphone mode, and teleports when no headset is in use.",
             PanelId.PlayerSettings => "Camera audio, Discord, hidden room codes, frame rate, AFK kick and arm exaggeration.",
             PanelId.Keybinds => "Change any key Zetori uses.",
             PanelId.Theme => "Panel size, snapping and colour theme.",

@@ -86,7 +86,8 @@ namespace Zetori.UI.Panels
 
         private static void DrawTeleports(IPanelSurface panel)
         {
-            bool allowed = RigTeleport.Allowed && !VrCameraRig.HeadsetActive;
+            if (VrCameraRig.HeadsetActive) return;
+            bool allowed = RigTeleport.Allowed;
             panel.Button("Be At Table", RigTeleport.ToTable, allowed);
             panel.Hint("Move your own player onto the table. Not in VR.");
             panel.Button("Be At Stump", RigTeleport.ToStump, allowed && LaunchSpawn.Captured);
