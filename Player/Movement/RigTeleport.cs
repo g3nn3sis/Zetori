@@ -4,6 +4,8 @@
 
 using System.Collections;
 using Zetori.Base;
+using Zetori.GameCamera;
+using Zetori.GameCamera.Modes;
 using Zetori.Replay;
 using GorillaLocomotion;
 using UnityEngine;
@@ -44,6 +46,20 @@ namespace Zetori.Player.Movement
         {
             if (LaunchSpawn.Captured) HeadTo(LaunchSpawn.Head, LaunchSpawn.Facing);
         }
+
+        internal static VRRig? SpectatedPlayer =>
+            CameraManager.RunsSpectator && NetworkedPlayerManager.IsOtherPlayer(NetworkedPlayerManager.selectedPlayer)
+                ? NetworkedPlayerManager.selectedPlayer
+                : null;
+
+        internal static void ToView()
+        {
+            VRRig? player = SpectatedPlayer;
+            if (player != null) ToEyes(HeadView.Eyes(player));
+            else if (CameraManager.camera is { IsAlive: true } camera) ToEyes(new Pose(camera.Transform.position, camera.Transform.rotation));
+        }
+
+        private static void ToEyes(Pose eyes) => HeadTo(eyes.position, Quaternion.Euler(eyes.rotation.eulerAngles.x, eyes.rotation.eulerAngles.y, 0f));
 
         private void Begin(Vector3 head, Quaternion facing)
         {

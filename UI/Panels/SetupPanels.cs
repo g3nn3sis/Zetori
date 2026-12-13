@@ -5,9 +5,11 @@
 using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Player.Exaggeration;
 using Zetori.Player.Local;
+using Zetori.Player.Movement;
 using Zetori.Replay;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
@@ -79,6 +81,18 @@ namespace Zetori.UI.Panels
             panel.Hint("Send the colour to the game.");
             LocalPlayerManager.microphoneStatus = panel.Toggle("Microphone", LocalPlayerManager.microphoneStatus, "All Chat", "Push To Talk");
             panel.Hint(CasterConfig.Microphone);
+            DrawTeleports(panel);
+        }
+
+        private static void DrawTeleports(IPanelSurface panel)
+        {
+            bool allowed = RigTeleport.Allowed && !VrCameraRig.HeadsetActive;
+            panel.Button("Be At Table", RigTeleport.ToTable, allowed);
+            panel.Hint("Move your own player onto the table. Not in VR.");
+            panel.Button("Be At Stump", RigTeleport.ToStump, allowed && LaunchSpawn.Captured);
+            panel.Hint("Move your own player back to where you spawned when the game opened. Not in VR.");
+            panel.Button(RigTeleport.SpectatedPlayer != null ? "Be At Player" : "Be At Camera", RigTeleport.ToView, allowed);
+            panel.Hint("Move your own player to the player you are spectating, or to the camera when you aren't spectating anyone. Not in VR.");
         }
 
         internal static void DrawSettings(IPanelSurface panel)
