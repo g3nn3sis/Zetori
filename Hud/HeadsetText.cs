@@ -5,19 +5,13 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.Notifications;
 
 namespace Zetori.Hud
 {
     internal sealed class HeadsetText : IDisposable
     {
-        private const string BackdropName = "Backdrop";
-
-        private static readonly int GuiZTestMode = Shader.PropertyToID("unity_GUIZTestMode");
-
         private readonly List<TextMeshPro> rows = new List<TextMeshPro>();
         private readonly List<Renderer> renderers = new List<Renderer>();
-        private readonly List<NotificationBackdrop?> backdrops = new List<NotificationBackdrop?>();
         private readonly string rootName;
         private readonly string rowName;
         private readonly Vector2 rowSize;
@@ -27,7 +21,6 @@ namespace Zetori.Hud
         private Transform? root;
         private TMP_FontAsset? appliedFont;
         private Material? overlay;
-        private Material? backdropMaterial;
 
         internal HeadsetText(string rootName, string rowName, Vector2 rowSize, float rowPitch, float fontSize)
         {
@@ -57,7 +50,6 @@ namespace Zetori.Hud
             {
                 rows.Clear();
                 renderers.Clear();
-                DisposeBackdrops();
                 root = new GameObject(rootName).transform;
             }
             if (root.parent != head)
@@ -82,33 +74,9 @@ namespace Zetori.Hud
                 if (rows[i].gameObject.activeSelf) rows[i].gameObject.SetActive(false);
         }
 
-        internal NotificationBackdrop BackdropAt(int index)
+        internal void ApplyFont()
         {
-            TextMeshPro row = RowAt(index);
-            while (backdrops.Count <= index) backdrops.Add(null);
-            NotificationBackdrop? backdrop = backdrops[index];
-            if (backdrop == null)
-            {
-                backdrop = new NotificationBackdrop(CreateBackdrop(row.transform));
-                backdrops[index] = backdrop;
-            }
-            if (!backdrop.Renderer.gameObject.activeSelf) backdrop.Renderer.gameObject.SetActive(true);
-            return backdrop;
-        }
-
-        internal void HideBackdropsFrom(int index)
-        {
-            for (int i = index; i < backdrops.Count; i++)
-            {
-                SpriteRenderer? renderer = backdrops[i]?.Renderer;
-                if (renderer != null && renderer.gameObject.activeSelf) renderer.gameObject.SetActive(false);
-            }
-        }
-
-        internal void ApplyFont() => ApplyFont(HudFonts.CurrentFont);
-
-        internal void ApplyFont(TMP_FontAsset? font)
-        {
+            TMP_FontAsset? font = HudFonts.CurrentFont;
             if (font == null || font == appliedFont) return;
             appliedFont = font;
             if (overlay != null) UnityEngine.Object.Destroy(overlay);
@@ -135,34 +103,6 @@ namespace Zetori.Hud
             return row;
         }
 
-        private SpriteRenderer CreateBackdrop(Transform row)
-        {
-            var backdropObject = new GameObject(BackdropName);
-            backdropObject.transform.SetParent(row, false);
-            var backdrop = backdropObject.AddComponent<SpriteRenderer>();
-            backdrop.drawMode = SpriteDrawMode.Sliced;
-            backdrop.sharedMaterial = BackdropMaterial();
-            renderers.Add(backdrop);
-            return backdrop;
-        }
-
-        private void DisposeBackdrops()
-        {
-            foreach (NotificationBackdrop? backdrop in backdrops) backdrop?.Dispose();
-            backdrops.Clear();
-        }
-
-        private Material BackdropMaterial()
-        {
-            if (backdropMaterial == null)
-            {
-                backdropMaterial = new Material(Canvas.GetDefaultCanvasMaterial());
-                backdropMaterial.SetFloat(GuiZTestMode, (float)CompareFunction.Always);
-                backdropMaterial.renderQueue = (int)RenderQueue.Overlay - 1;
-            }
-            return backdropMaterial;
-        }
-
         private void Style(TextMeshPro row)
         {
             if (appliedFont == null || overlay == null) return;
@@ -180,10 +120,8 @@ namespace Zetori.Hud
         public void Dispose()
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
-            DisposeBackdrops();
             if (root != null) UnityEngine.Object.Destroy(root.gameObject);
             if (overlay != null) UnityEngine.Object.Destroy(overlay);
-            if (backdropMaterial != null) UnityEngine.Object.Destroy(backdropMaterial);
         }
     }
 }

@@ -7,7 +7,6 @@ using TMPro;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Hud;
-using Zetori.Notifications;
 
 namespace Zetori.UI.Discovery
 {
@@ -70,19 +69,14 @@ namespace Zetori.UI.Discovery
         {
             Transform root = text.RootUnder(headset.transform);
             if (root.localPosition != Position) root.localPosition = Position;
-            text.ApplyFont(NotificationStyle.Font);
-            bool backdrops = NotificationStyle.HasBackground;
-            Color textColor = NotificationStyle.TextColor;
-            textColor.a = opacity;
+            text.ApplyFont();
             for (int i = 0; i < lines.Count; i++)
             {
                 TextMeshPro row = text.RowAt(i);
                 if (row.text != lines[i]) row.text = lines[i];
-                if (row.color != textColor) row.color = textColor;
-                if (backdrops) text.BackdropAt(i).Frame(row, opacity, RowPitch);
+                row.alpha = opacity;
             }
             text.HideRowsFrom(lines.Count);
-            text.HideBackdropsFrom(backdrops ? lines.Count : 0);
             text.Show();
         }
 

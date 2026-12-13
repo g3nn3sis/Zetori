@@ -71,9 +71,8 @@ Player/Exaggeration/   Rig Exaggeration and its patch
 Player/Voice/          Microphone device, per-player volume
 Player/Moderation/     Mute and report through the game's scoreboard
 History/               Players met, saved rooms, session stats
-Cheats/                Cheat alerts: on-screen feed, headset toast
+Cheats/                Cheat alerts, shown as notifications
 Cheats/Signals/        Cheat and mod signal detection and the patches that feed them
-Notifications/         Headset notification style: placement, background, font and colours
 Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, HudFlow, styles, colours, build helpers, headset-only text
 Hud/Layout/            Where an overlay sits: slots, positions, arrangements
 Hud/Looks/             One-click Broadcast looks: the styles, fonts and colours each one applies

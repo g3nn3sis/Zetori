@@ -7,7 +7,6 @@ namespace Zetori.Hud.Styles
     internal enum PillKind
     {
         ClosestLava,
-        KillFeed,
-        CheatAlert
+        KillFeed
     }
 }

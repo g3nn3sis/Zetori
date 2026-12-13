@@ -8,44 +8,37 @@ using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Cheats.Signals;
+using Zetori.Replay;
 using Zetori.TagManager;
-using Zetori.UI;
+using Zetori.UI.Toasts;
 
 namespace Zetori.Cheats
 {
     internal sealed class CheatAlerts : ObjectComponent
     {
         private const float ScanInterval = 0.25f;
-        private const int MaximumAlerts = 4;
-        private const string SignalColor = "FF8C1A";
+        private const float AlertSeconds = 6f;
         private const string TestName = "Test Player";
         private const SignalKind TestSignals = SignalKind.NetworkSpam | SignalKind.TagReach;
 
-        private static readonly List<CheatAlert> alerts = new List<CheatAlert>();
         private static readonly StringBuilder builder = new StringBuilder();
         private static readonly List<string> caughtUp = new List<string>();
         private static SignalKind lastShown;
 
         private float nextScan;
 
-        internal static bool Enabled => CasterConfig.CheatAlerts.Value;
-
-        internal static IReadOnlyList<CheatAlert> Active => alerts;
-
         internal void Update()
         {
             float now = Time.unscaledTime;
-            if (!Enabled) alerts.Clear();
-            Prune(now);
             if (now < nextScan) return;
             nextScan = now + ScanInterval;
-            try { Scan(now); }
+            try { Scan(); }
             catch (Exception e) { Log.ExceptionOnce("cheat-alerts", e, "Checking players for new cheat signals failed"); }
         }
 
-        private static void Scan(float now)
+        private static void Scan()
         {
-            if (!Enabled)
+            if (!CasterConfig.CheatAlerts.Value)
             {
                 lastShown = SignalKind.None;
                 return;
@@ -61,23 +54,19 @@ namespace Zetori.Cheats
                 SignalKind raised = record.TakeNewlyRaised(shown);
                 string name = TagManagerControl.NameOf(rig.Creator);
                 SignalKind fresh = raised & ~newlyShown;
-                if (fresh != SignalKind.None) Push(new CheatAlert(Compose(name, fresh), now));
+                if (fresh != SignalKind.None) Notify(Compose(name, fresh));
                 if ((raised & newlyShown) != SignalKind.None) caughtUp.Add(name);
             }
-            if (caughtUp.Count > 0) Push(new CheatAlert(ComposeCatchUp(caughtUp), now));
+            if (caughtUp.Count > 0) Notify(ComposeCatchUp(caughtUp));
         }
 
-        private static string ComposeCatchUp(List<string> players)
-        {
-            builder.Clear();
-            builder.Append("<b>Already flagged:</b>  <color=#").Append(SignalColor).Append('>');
-            builder.Append(string.Join(", ", players.Select(DisplayFormat.NoParse)));
-            return builder.Append("</color>").ToString();
-        }
+        private static string ComposeCatchUp(List<string> players) => $"Already flagged: {string.Join(", ", players)}";
 
-        internal static void ShowTest()
+        internal static void ShowTest() => Notify(Compose(TestName, TestSignals));
+
+        private static void Notify(string message)
         {
-            if (Enabled) Push(new CheatAlert(Compose(TestName, TestSignals), Time.unscaledTime));
+            if (!ReplaySession.IsReplaying) Toast.Show(ToastTopic.CheatAlerts, message, ToastKind.Warning, AlertSeconds);
         }
 
         private static SignalKind Shown()
@@ -104,7 +93,7 @@ namespace Zetori.Cheats
         private static string Compose(string player, SignalKind raised)
         {
             builder.Clear();
-            builder.Append("<b>").Append(DisplayFormat.NoParse(player)).Append("</b>  flagged: <color=#").Append(SignalColor).Append('>');
+            builder.Append(player).Append(" flagged: ");
             bool first = true;
             foreach ((SignalKind kind, string name) in SignalNames.All)
             {
@@ -113,19 +102,7 @@ namespace Zetori.Cheats
                 first = false;
                 builder.Append(name);
             }
-            return builder.Append("</color>").ToString();
-        }
-
-        private static void Push(CheatAlert alert)
-        {
-            alerts.Insert(0, alert);
-            if (alerts.Count > MaximumAlerts) alerts.RemoveRange(MaximumAlerts, alerts.Count - MaximumAlerts);
-        }
-
-        private static void Prune(float now)
-        {
-            for (int i = alerts.Count - 1; i >= 0; i--)
-                if (alerts[i].Expired(now)) alerts.RemoveAt(i);
+            return builder.ToString();
         }
     }
 }

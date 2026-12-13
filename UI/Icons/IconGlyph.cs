@@ -38,7 +38,6 @@ namespace Zetori.UI.Icons
         Stopwatch,
         Checklist,
         Alert,
-        Headset,
         Sparkles,
         Megaphone,
         Speaker

@@ -52,8 +52,7 @@ namespace Zetori.UI
             },
             PanelId.CheatAlerts => new ConfigEntryBase[]
             {
-                CasterConfig.CheatAlerts, CasterConfig.CheatAlertsOnScreen, CasterConfig.CheatAlertsStyle, CasterConfig.CheatAlertsFont, CasterConfig.CheatAlertsScale, CasterConfig.CheatAlertsOffsetX,
-                CasterConfig.CheatAlertsOffsetY, CasterConfig.CheatAlertsInHeadset, CasterConfig.CheatAlertGameReports, CasterConfig.CheatAlertModData,
+                CasterConfig.CheatAlerts, CasterConfig.CheatAlertGameReports, CasterConfig.CheatAlertModData,
                 CasterConfig.CheatAlertQuestTweaks, CasterConfig.CheatAlertTagReach, CasterConfig.CheatAlertNetworkSpam, CasterConfig.CheatAlertMasterTheft,
                 CasterConfig.CheatAlertPropertyTampering, CasterConfig.CheatAlertLagTricks
             },

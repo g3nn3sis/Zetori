@@ -5,7 +5,6 @@
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Cheats;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 using Zetori.Replay;
@@ -91,10 +90,7 @@ namespace Zetori.UI.Discovery
 
         private static bool VrAllowed(InGamePanel? inGamePanel) =>
             CasterConfig.FeatureHints.Value && VrCameraRig.HeadsetActive && !ReplaySession.IsReplaying
-            && TipsSeen.InGamePanelOpened && (inGamePanel == null || !inGamePanel.IsOpen) && !CheatAlertShownInHeadset;
-
-        private static bool CheatAlertShownInHeadset =>
-            CheatAlerts.Enabled && CasterConfig.CheatAlertsInHeadset.Value && CheatAlerts.Active.Count > 0;
+            && TipsSeen.InGamePanelOpened && (inGamePanel == null || !inGamePanel.IsOpen);
 
         private static void CloseFinished(HintFlow flow, ref FeatureHint? shownHint, float now)
         {

@@ -19,7 +19,6 @@ namespace Zetori.Hud.Styles.Broadcast
         private const float LabelSize = 14f;
         private const float ValueSize = 22f;
         private const float DistanceSize = 17f;
-        private const float AlertSize = 20f;
         private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
 
         private readonly TextMeshProUGUI value;
@@ -32,12 +31,12 @@ namespace Zetori.Hud.Styles.Broadcast
             HudBuild.Fit(root, true, true);
             HudBuild.Size(root, -1f, PillHeight, -1f, PillHeight);
             AddBand(flow);
-            if (!flow.Mirrored && HasSlash(kind)) AddSlash(kind);
+            if (!flow.Mirrored && HasSlash(kind)) AddSlash();
             if (kind == PillKind.ClosestLava) AddLabel("CLOSEST LAVA");
             value = HudBuild.Text(Root, "Value", ValueSizeOf(kind), Color.white, TextAlignmentOptions.MidlineLeft, Emphasis);
             if (kind == PillKind.ClosestLava) value.text = "0.0m";
             if (kind == PillKind.KillFeed) AddLabel("TAGGED");
-            if (flow.Mirrored && HasSlash(kind)) AddSlash(kind);
+            if (flow.Mirrored && HasSlash(kind)) AddSlash();
         }
 
         internal override float Height => PillHeight;
@@ -62,20 +61,15 @@ namespace Zetori.Hud.Styles.Broadcast
             band.color = HudColors.Band;
         }
 
-        private void AddSlash(PillKind kind)
+        private void AddSlash()
         {
             RectTransform rect = HudBuild.Child(Root, "Slash");
             slash = rect.gameObject.AddComponent<Slant>();
-            slash.color = kind == PillKind.CheatAlert ? HudColors.CheatAmber : HudColors.Tagged;
+            slash.color = HudColors.Tagged;
             HudBuild.Size(rect.gameObject, SlashWidth, SlashHeight, SlashWidth, SlashHeight);
         }
 
-        private static float ValueSizeOf(PillKind kind) => kind switch
-        {
-            PillKind.ClosestLava => DistanceSize,
-            PillKind.CheatAlert => AlertSize,
-            _ => ValueSize
-        };
+        private static float ValueSizeOf(PillKind kind) => kind == PillKind.ClosestLava ? DistanceSize : ValueSize;
 
         private static bool HasSlash(PillKind kind) => kind != PillKind.ClosestLava;
 

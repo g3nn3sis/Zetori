@@ -14,7 +14,6 @@ namespace Zetori.Hud
         internal static readonly Color Tagged = new Color(1f, 0.33f, 0.05f, 1f);
         internal static readonly Color Dim = new Color(1f, 1f, 1f, 0.6f);
         internal static readonly Color Band = new Color(0.01f, 0.01f, 0.015f, 0.7f);
-        internal static readonly Color CheatAmber = new Color(0.95f, 0.75f, 0.2f, 1f);
         internal static readonly Color FpsGood = new Color(0.3f, 0.9f, 0.3f);
         internal static readonly Color FpsWarn = new Color(0.95f, 0.85f, 0.3f);
         internal static readonly Color FpsBad = new Color(0.95f, 0.3f, 0.3f);

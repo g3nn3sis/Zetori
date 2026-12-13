@@ -15,7 +15,7 @@ namespace Zetori.UI.Toasts
     internal sealed class ToastFeed : IDisposable
     {
         internal const float MinimumWidth = 220f;
-        internal const float MaximumWidth = 360f;
+        internal const float MaximumWidth = 560f;
         internal const float Height = 30f;
         private const float Gap = 6f;
         private const float Margin = 12f;
@@ -49,15 +49,16 @@ namespace Zetori.UI.Toasts
             return (appear * (1f - leave), (1f - appear) * SlideDistance + leave * SlideDistance);
         }
 
-        internal void Add(string message, ToastKind kind)
+        internal void Add(string message, ToastKind kind, float minimumSeconds = 0f)
         {
+            float seconds = Mathf.Max(CasterConfig.ToastSeconds.Value, minimumSeconds);
             foreach (ToastEntry existing in entries)
             {
                 if (existing.Message != message) continue;
-                existing.Restart(CasterConfig.ToastSeconds.Value);
+                existing.Restart(seconds);
                 return;
             }
-            entries.Add(new ToastEntry(message, kind, CasterConfig.ToastSeconds.Value));
+            entries.Add(new ToastEntry(message, kind, seconds));
             PushOutOverflow();
         }
 

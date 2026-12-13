@@ -15,9 +15,9 @@ namespace Zetori.UI.Toasts
 
         private static bool Enabled => CasterConfig.Toasts != null && CasterConfig.Toasts.Value;
 
-        internal static void Show(ToastTopic topic, string message, ToastKind kind = ToastKind.Info)
+        internal static void Show(ToastTopic topic, string message, ToastKind kind = ToastKind.Info, float minimumSeconds = 0f)
         {
-            if (Enabled && Setting(topic).Value) Feed.Add(message, kind);
+            if (Enabled && Setting(topic).Value) Feed.Add(message, kind, minimumSeconds);
         }
 
         internal static void ShowTest()
@@ -33,6 +33,7 @@ namespace Zetori.UI.Toasts
             ToastTopic.Replays => CasterConfig.ToastReplays,
             ToastTopic.Photos => CasterConfig.ToastPhotos,
             ToastTopic.Presets => CasterConfig.ToastPresets,
+            ToastTopic.CheatAlerts => CasterConfig.CheatAlerts,
             _ => throw new ArgumentOutOfRangeException(nameof(topic), topic, null)
         };
     }
