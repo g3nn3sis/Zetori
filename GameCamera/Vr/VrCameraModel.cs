@@ -96,7 +96,6 @@ namespace Zetori.GameCamera.Vr
             previewTexture = new RenderTexture(PreviewWidth, PreviewHeight, PreviewDepthBits) { name = PreviewName };
             previewCamera = previewObject.AddComponent<Camera>();
             previewCamera.CopyFrom(source);
-            previewCamera.cameraType = CameraType.Reflection;
             previewCamera.stereoTargetEye = StereoTargetEyeMask.None;
             previewCamera.targetTexture = previewTexture;
             previewCamera.enabled = false;

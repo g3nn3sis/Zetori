@@ -24,7 +24,7 @@ namespace Zetori.GameCamera.Vr
             anchor = null;
         }
 
-        internal void Step(Pose target, float positionRate, float rotationRate, float scale, float deltaTime, Transform? movingSpace = null, float maximumTrail = float.PositiveInfinity)
+        internal void Step(Pose target, float positionRate, float rotationRate, float scale, float deltaTime, Transform? movingSpace = null, float maximumTrail = float.PositiveInfinity, float maximumTurn = float.PositiveInfinity)
         {
             if (anchor != null && anchor == movingSpace)
             {
@@ -41,7 +41,8 @@ namespace Zetori.GameCamera.Vr
             {
                 Vector3 eased = Vector3.Lerp(Position, target.position, Blend(positionRate, deltaTime));
                 Position = Vector3.MoveTowards(target.position, eased, maximumTrail);
-                Rotation = Quaternion.Slerp(Rotation, target.rotation, Blend(rotationRate, deltaTime));
+                Quaternion turned = Quaternion.Slerp(Rotation, target.rotation, Blend(rotationRate, deltaTime));
+                Rotation = Quaternion.RotateTowards(target.rotation, turned, maximumTurn);
             }
             anchor = movingSpace;
             if (anchor == null) return;

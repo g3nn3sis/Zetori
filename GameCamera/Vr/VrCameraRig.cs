@@ -30,7 +30,8 @@ namespace Zetori.GameCamera.Vr
         private const float HeadTurnRate = 14f;
         private const float SmoothedHeadMoveRate = 14f;
         private const float SmoothedHeadTurnRate = 9f;
-        private const float SmoothedHeadTrail = 0.02f;
+        private const float SmoothedHeadTrail = 0.005f;
+        private const float SmoothedHeadTurnLimit = 4f;
         private const float ThirdPersonRate = 8f;
         private const float HandheldMoveRate = 18f;
         private const float HandheldTurnRate = 10f;
@@ -349,7 +350,7 @@ namespace Zetori.GameCamera.Vr
         {
             Pose eyes = CasterConfig.VrRollLock.Value ? VrCameraShots.Level(head) : head;
             if (CasterConfig.VrSmoothing.Value)
-                view.Step(eyes, SmoothedHeadMoveRate, SmoothedHeadTurnRate, scale, deltaTime, trackingSpace, SmoothedHeadTrail * scale);
+                view.Step(eyes, SmoothedHeadMoveRate, SmoothedHeadTurnRate, scale, deltaTime, trackingSpace, SmoothedHeadTrail * scale, SmoothedHeadTurnLimit);
             else view.Step(eyes, 0f, HeadTurnRate, scale, deltaTime);
         }
 
