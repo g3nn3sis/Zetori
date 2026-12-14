@@ -599,8 +599,7 @@ namespace Zetori.UI
                     break;
                 case EventType.MouseDrag:
                     if (GUIUtility.hotControl != id) return;
-                    orbit.x = Mathf.Repeat(orbit.x + current.delta.x * 180f / area.width, 360f);
-                    orbit.y = Mathf.Clamp(orbit.y - current.delta.y * 90f / area.height, -35f, 35f);
+                    orbit = PreviewOrbit.Drag(orbit, current.delta.x / area.width, -current.delta.y / area.height);
                     current.Use();
                     break;
                 case EventType.MouseUp:

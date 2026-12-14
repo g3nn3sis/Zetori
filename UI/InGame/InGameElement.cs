@@ -39,7 +39,7 @@ namespace Zetori.UI.InGame
 
         internal bool Pressable =>
             Interactable && Visible && Kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Field or InGameElementKind.Slider
-                or InGameElementKind.Wheel or InGameElementKind.Card or InGameElementKind.Tile;
+                or InGameElementKind.Wheel or InGameElementKind.Card or InGameElementKind.Tile or InGameElementKind.Preview;
 
         internal void Reset(int index, InGameElementKind kind, InGameRegion region, int group, float weight, float height, string text, bool interactable)
         {

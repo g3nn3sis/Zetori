@@ -16,6 +16,7 @@ namespace Zetori.UI.InGame.Interaction
         private const float BehindLimit = 0.05f;
         private const float EdgeTolerance = 0.012f;
         private const float HoldSeconds = 0.6f;
+        private const float DoubleTapSeconds = 0.4f;
 
         private bool armed = true;
         private bool scrolling;
@@ -23,6 +24,8 @@ namespace Zetori.UI.InGame.Interaction
         private InGameElementKind targetKind;
         private string targetText = string.Empty;
         private float pressedAt;
+        private float previewTappedAt = float.NegativeInfinity;
+        private Vector2 draggedFrom;
 
         internal bool IsLeft { get; }
         internal InGamePlane Plane { get; }
@@ -100,6 +103,9 @@ namespace Zetori.UI.InGame.Interaction
                 case InGameElementKind.Wheel:
                     surface.QueuePick(element, WheelPick(element, point));
                     break;
+                case InGameElementKind.Preview:
+                    BeginDrag(surface, element, point, now);
+                    break;
                 case InGameElementKind.Button when element.HasAlternate:
                     clickOnRelease = true;
                     break;
@@ -122,10 +128,29 @@ namespace Zetori.UI.InGame.Interaction
                 surface.QueuePick(element, WheelPick(element, point));
                 return InGamePress.None;
             }
+            if (element.Kind == InGameElementKind.Preview)
+            {
+                Drag(surface, element, point);
+                return InGamePress.None;
+            }
             if (!clickOnRelease || now - pressedAt < HoldSeconds) return InGamePress.None;
             clickOnRelease = false;
             surface.QueueHold(element);
             return InGamePress.Hold;
+        }
+
+        private void BeginDrag(InGameSurface surface, InGameElement element, Vector2 point, float now)
+        {
+            if (now - previewTappedAt < DoubleTapSeconds) surface.QueueClick(element);
+            previewTappedAt = now;
+            draggedFrom = point;
+        }
+
+        private void Drag(InGameSurface surface, InGameElement element, Vector2 point)
+        {
+            Vector2 moved = point - draggedFrom;
+            draggedFrom = point;
+            if (moved != Vector2.zero) surface.QueueDrag(element, new Vector2(moved.x / element.Size.x, moved.y / element.Size.y));
         }
 
         private InGamePress Release(InGameSurface surface)

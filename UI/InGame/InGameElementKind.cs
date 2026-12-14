@@ -16,6 +16,7 @@ namespace Zetori.UI.InGame
         Progress,
         Swatch,
         Wheel,
+        Preview,
         Image,
         Block,
         Brand,

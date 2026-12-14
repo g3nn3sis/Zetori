@@ -37,7 +37,8 @@ namespace Zetori.UI.InGame
             Hold,
             Focus,
             Slide,
-            Pick
+            Pick,
+            Drag
         }
 
         private readonly struct QueuedInteraction
@@ -149,6 +150,16 @@ namespace Zetori.UI.InGame
 
         internal void Image(Texture texture, float height) => Add(InGameElementKind.Image, string.Empty, height, false).Texture = texture;
 
+        internal Vector2 Preview(Texture texture, float height, Vector2 orbit)
+        {
+            controlStart = Count;
+            InGameElement element = Add(InGameElementKind.Preview, string.Empty, height, true);
+            element.Texture = texture;
+            if (Take(InteractionType.Click, element, out _)) orbit = Vector2.zero;
+            while (TakeInteraction(InteractionType.Drag, element, out QueuedInteraction drag)) orbit = PreviewOrbit.Drag(orbit, drag.Point.x, drag.Point.y);
+            return orbit;
+        }
+
         internal void Block(string text, float height) => Add(InGameElementKind.Block, text, height, false);
 
         internal void Caption(string text, int minimumLines) =>
@@ -191,6 +202,8 @@ namespace Zetori.UI.InGame
         internal void QueueSlide(InGameElement element, float fraction) => queued.Add(new QueuedInteraction(InteractionType.Slide, element, fraction));
 
         internal void QueuePick(InGameElement element, Vector2 hueSaturation) => queued.Add(new QueuedInteraction(InteractionType.Pick, element, 0f, hueSaturation));
+
+        internal void QueueDrag(InGameElement element, Vector2 fraction) => queued.Add(new QueuedInteraction(InteractionType.Drag, element, 0f, fraction));
 
         internal void Type(char character)
         {

@@ -251,6 +251,7 @@ namespace Zetori.UI.InGame.Visuals
                     DrawText(element, InGameTextStyle.Block, InGameTheme.LabelColor, lift);
                     break;
                 case InGameElementKind.Image:
+                case InGameElementKind.Preview:
                     DrawImage(element, lift);
                     break;
                 case InGameElementKind.Slider:
