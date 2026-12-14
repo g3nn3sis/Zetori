@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Cheats.Signals;
+using Zetori.History.Social;
 using Zetori.Player;
 using Zetori.Player.Moderation;
 using Zetori.Replay;
@@ -99,7 +100,8 @@ namespace Zetori.UI.InGame.Pages
             GorillaPlayerScoreboardLine? line = row.Line;
             if (line != null && line.linePlayer != rig.Creator) line = PlayerMute.FindLine(rig.Creator);
             surface.Weighted(NameWeight);
-            surface.Button(DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator)), row.Open);
+            string name = DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator));
+            surface.Button(SessionPins.Contains(rig.Creator?.UserId) ? "Pinned  " + name : name, row.Open);
             surface.Weighted(DetailWeight);
             surface.Label(Describe(rig));
             MuteToggle.Draw(surface, line);
@@ -119,6 +121,7 @@ namespace Zetori.UI.InGame.Pages
             rows = VRRigCache.ActiveRigs
                 .Where(rig => rig != null && rig.Creator != null && rig.Creator.InRoom)
                 .OrderBy(rig => rig.isOfflineVRRig ? 0 : 1)
+                .ThenByDescending(rig => SessionPins.Contains(rig.Creator.UserId))
                 .ThenBy(rig => TagManagerControl.NameOf(rig.Creator), StringComparer.OrdinalIgnoreCase)
                 .Select(CreateRow)
                 .ToArray();

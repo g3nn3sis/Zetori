@@ -7,6 +7,7 @@ using System.Text;
 using UnityEngine;
 using Zetori.Cheats.Signals;
 using Zetori.GameCamera.Vr;
+using Zetori.History.Social;
 using Zetori.Player;
 using Zetori.Player.Moderation;
 using Zetori.Player.Voice;
@@ -104,11 +105,22 @@ namespace Zetori.UI.InGame.Pages
                 details = Describe(current);
                 DescribeSignals(current);
             }
-            view = mirror.Follow(current.transform, current.scaleFactor);
+            view = mirror.Follow(current);
             surface.HorizontalArea(viewRow);
             if (!current.isOfflineVRRig) DrawSignals();
             surface.HorizontalArea(actionRow);
-            if (!current.isOfflineVRRig) DrawVolume(current);
+            if (current.isOfflineVRRig) return;
+            if (!string.IsNullOrEmpty(current.Creator.UserId))
+            {
+                surface.Button(SessionPins.Contains(current.Creator.UserId) ? "Unpin" : "Pin for Session", TogglePin);
+                surface.Hint("Show this player first in the list until you close the game. Pins stay on this PC.");
+            }
+            DrawVolume(current);
+        }
+
+        private void TogglePin()
+        {
+            if (Present && !rig!.isOfflineVRRig) SessionPins.Toggle(rig.Creator.UserId);
         }
 
         private void DescribeSignals(VRRig target)
