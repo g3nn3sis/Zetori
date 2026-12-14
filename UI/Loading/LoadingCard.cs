@@ -5,117 +5,107 @@
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Shared.Assets;
 
 namespace Zetori.UI.Loading
 {
     internal sealed class LoadingCard : IDisposable
     {
-        private const string BannerResource = "Zetori.Loading.banner.jpg";
-        private const float Width = 480f;
-        private const float BannerInset = 8f;
-        private const float BannerAspect = 3f;
-        private const float TextInset = 16f;
-        private const float Gap = 10f;
-        private const float RowHeight = 20f;
-        private const float BarHeight = 10f;
-        private const float BarInset = 2f;
-        private const float BottomPadding = 16f;
-        private const int FontSize = 14;
+        private const int Width = 480;
+        private const int Height = 190;
+        private const float ShadowMargin = 16f;
+        private const float Side = 18f;
+        private const float ColumnGap = 8f;
+        private const float TrackTop = 138f;
+        private const float TrackHeight = 3f;
+        private const float NameTop = 145f;
+        private const float StateTop = 160f;
+        private const float RowHeight = 16f;
+        private const float VersionTop = 8f;
+        private const float VersionInset = 14f;
+        private const float TrackAlpha = 0.16f;
+        private const float NameAlpha = 0.55f;
+        private const float PendingAlpha = 0.8f;
+        private const int NameFontSize = 11;
+        private const int StateFontSize = 12;
 
         private readonly int windowId = Panel.NextWindowId();
         private readonly PanelSkin skin = new PanelSkin();
-        private readonly Texture2D? banner = LoadBanner();
-        private readonly GUIContent failure = new GUIContent();
-        private GUIStyle? leftText;
-        private GUIStyle? rightText;
-        private GUIStyle? noteText;
-        private string status = string.Empty;
-        private float fraction;
-        private float height;
+        private readonly Texture2D? backdrop = LoadingBackdrop.Create(Width, Height);
+        private IReadOnlyList<LoadingStep> steps = Array.Empty<LoadingStep>();
+        private IReadOnlyList<float> filled = Array.Empty<float>();
+        private GUIStyle? nameStyle;
+        private GUIStyle? stateStyle;
+        private GUIStyle? versionStyle;
 
-        private static float TextWidth => Width - TextInset * 2f;
-
-        private static float BannerHeight => (Width - BannerInset * 2f) / BannerAspect;
-
-        internal void Draw(string statusText, float filled, string failureNote)
+        internal void Draw(IReadOnlyList<LoadingStep> shownSteps, IReadOnlyList<float> shownFill)
         {
             Matrix4x4 previous = UiScale.Begin();
             try
             {
-                status = statusText;
-                fraction = Mathf.Clamp01(filled);
-                failure.text = failureNote;
+                steps = shownSteps;
+                filled = shownFill;
                 skin.Ensure(UiScale.Factor, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
                 EnsureStyles();
-                height = Height();
-                var area = new Rect((UiScale.Width - Width) * 0.5f, (UiScale.Height - height) * 0.5f, Width, height);
-                GUI.Window(windowId, area, DrawContents, GUIContent.none, GUIStyle.none);
+                var window = new Rect(
+                    (UiScale.Width - Width) * 0.5f - ShadowMargin, (UiScale.Height - Height) * 0.5f - ShadowMargin,
+                    Width + ShadowMargin * 2f, Height + ShadowMargin * 2f);
+                GUI.Window(windowId, window, DrawContents, GUIContent.none, GUIStyle.none);
                 GUI.BringWindowToFront(windowId);
             }
             finally { GUI.matrix = previous; }
         }
 
-        private float Height()
-        {
-            float content = BannerInset + BannerHeight + Gap + RowHeight + Gap + BarHeight + BottomPadding;
-            return failure.text.Length == 0 ? content : content + Gap + noteText!.CalcHeight(failure, TextWidth);
-        }
-
         private void DrawContents(int id)
         {
-            skin.DrawFrame(new Rect(0f, 0f, Width, height));
-            var image = new Rect(BannerInset, BannerInset, Width - BannerInset * 2f, BannerHeight);
-            if (banner != null) GUI.DrawTexture(image, banner, ScaleMode.ScaleAndCrop);
-            var row = new Rect(TextInset, image.yMax + Gap, TextWidth, RowHeight);
-            GUI.Label(row, status, leftText);
-            GUI.Label(row, $"{Mathf.FloorToInt(fraction * 100f)}%", rightText);
-            var bar = new Rect(TextInset, row.yMax + Gap, TextWidth, BarHeight);
-            DrawBar(bar);
-            if (failure.text.Length > 0) GUI.Label(new Rect(TextInset, bar.yMax + Gap, TextWidth, height - bar.yMax - Gap), failure, noteText);
+            var card = new Rect(ShadowMargin, ShadowMargin, Width, Height);
+            skin.DrawShadow(card, 1f);
+            if (backdrop != null) GUI.DrawTexture(card, backdrop);
+            else skin.DrawFrame(card);
+            GUI.Label(new Rect(card.x, card.y + VersionTop, card.width - VersionInset, RowHeight), $"v{PluginInfo.Version}", versionStyle);
+            float column = (card.width - Side * 2f - ColumnGap * (steps.Count - 1)) / steps.Count;
+            for (int i = 0; i < steps.Count; i++)
+                DrawStep(new Rect(card.x + Side + i * (column + ColumnGap), card.y, column, card.height), steps[i], filled[i]);
         }
 
-        private void DrawBar(Rect bar)
+        private void DrawStep(Rect column, LoadingStep step, float shown)
         {
-            skin.DrawControl(bar, false, 0f);
-            float filled = (bar.width - BarInset * 2f) * fraction;
-            if (filled > 0f) skin.DrawAccentPill(new Rect(bar.x + BarInset, bar.y + BarInset, filled, bar.height - BarInset * 2f));
+            var track = new Rect(column.x, column.y + TrackTop, column.width, TrackHeight);
+            skin.DrawPill(track, new Color(1f, 1f, 1f, TrackAlpha));
+            if (shown > 0f) skin.DrawPill(new Rect(track.x, track.y, track.width * shown, track.height), Color.white);
+            GUI.Label(new Rect(column.x, column.y + NameTop, column.width, RowHeight), step.Name, nameStyle);
+            Color previous = PanelSkin.Tint(new Color(1f, 1f, 1f, step.Settled ? 1f : PendingAlpha));
+            GUI.Label(new Rect(column.x, column.y + StateTop, column.width, RowHeight), step.State, stateStyle);
+            GUI.color = previous;
         }
 
         private void EnsureStyles()
         {
-            if (leftText != null) return;
-            leftText = TextStyle(TextAnchor.MiddleLeft, false);
-            rightText = TextStyle(TextAnchor.MiddleRight, false);
-            noteText = TextStyle(TextAnchor.UpperLeft, true);
+            if (nameStyle != null) return;
+            nameStyle = TextStyle(TextAnchor.MiddleLeft, NameFontSize, FontStyle.Normal, NameAlpha);
+            stateStyle = TextStyle(TextAnchor.MiddleLeft, StateFontSize, FontStyle.Bold, 1f);
+            versionStyle = TextStyle(TextAnchor.MiddleRight, NameFontSize, FontStyle.Normal, NameAlpha);
         }
 
-        private static GUIStyle TextStyle(TextAnchor alignment, bool wraps)
+        private static GUIStyle TextStyle(TextAnchor alignment, int size, FontStyle weight, float alpha)
         {
             var style = new GUIStyle(GUI.skin.label)
             {
                 alignment = alignment,
-                fontSize = FontSize,
-                wordWrap = wraps,
+                fontSize = size,
+                fontStyle = weight,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
                 padding = new RectOffset(0, 0, 0, 0),
                 margin = new RectOffset(0, 0, 0, 0)
             };
-            style.normal.textColor = Color.white;
+            style.normal.textColor = new Color(1f, 1f, 1f, alpha);
             return style;
-        }
-
-        private static Texture2D? LoadBanner()
-        {
-            byte[]? bytes = EmbeddedResources.Read(BannerResource);
-            if (bytes != null) return ImageDecoder.Decode(BannerResource, bytes);
-            Log.Error($"Missing embedded image {BannerResource}.");
-            return null;
         }
 
         public void Dispose()
         {
             skin.Dispose();
-            if (banner != null) UnityEngine.Object.Destroy(banner);
+            if (backdrop != null) UnityEngine.Object.Destroy(backdrop);
         }
     }
 }
