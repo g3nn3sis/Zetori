@@ -35,6 +35,7 @@
 		<Compile Include="..\..\Mic\Soundboard\SoundFileUrl.cs" />
 		<Compile Include="..\..\UI\PanelFolds.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
+		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
 		<Compile Include="..\..\UI\PanelLayout.cs" />
 		<Compile Include="..\..\UI\PanelPress.cs" />
 		<Compile Include="..\..\UI\PanelPressOutcome.cs" />

@@ -94,9 +94,10 @@
 	</ItemGroup>
 
 	<!-- Panel title icons as SVG, rasterized for the desktop panels and tessellated for the in-game panel by UI\Icons.
-	     The panel draws them on its first frame, so they stay embedded. -->
+	     The panel draws them on its first frame, so they stay embedded, as does the loading screen's banner, which shows while the other assets download. -->
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Loading\banner.jpg" LogicalName="Zetori.Loading.banner.jpg" />
 	</ItemGroup>
 
 	<!-- Assets hosted on R2 instead of embedded (see Directory.Build.targets). The build pins each file's SHA-256 in an

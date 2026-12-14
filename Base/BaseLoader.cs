@@ -8,6 +8,7 @@ using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Base.Remote;
 using Zetori.Player.Movement;
+using Zetori.UI.Loading;
 using Zetori.Updates;
 
 namespace Zetori.Base
@@ -41,10 +42,10 @@ namespace Zetori.Base
         void Update()
         {
             LaunchSpawn.Capture();
-            DownloadPrompt.Tick(Time.unscaledDeltaTime);
+            LoadingScreen.Tick(Time.unscaledDeltaTime);
         }
 
-        void OnGUI() => DownloadPrompt.Draw();
+        void OnGUI() => LoadingScreen.Draw();
 
         void OnDestroy() => RemovePatches();
 

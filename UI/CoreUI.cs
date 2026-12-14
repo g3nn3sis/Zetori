@@ -17,6 +17,7 @@ using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
 using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
+using Zetori.UI.Loading;
 using Zetori.Updates;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -166,12 +167,17 @@ namespace Zetori.UI
         {
             if (Event.current.type == EventType.Repaint) PanelOrchestrator.ClearCoveredAreas();
             if (panels != null) DrawLayers(panels);
+            if (!LoadingScreen.Showing) DrawPrompts();
+            Toast.Feed.Draw();
+            panels?.DrawHoverHelp();
+        }
+
+        private void DrawPrompts()
+        {
             hints?.Draw();
             tour?.Draw();
             whatsNew?.Draw();
             updatePrompt?.Draw();
-            Toast.Feed.Draw();
-            panels?.DrawHoverHelp();
         }
 
         private void DrawLayers(PanelOrchestrator orchestrator)

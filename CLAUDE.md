@@ -112,6 +112,7 @@ UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), t
 UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
 UI/Toasts/Headset/     The same toasts drawn in the headset view
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
+UI/Loading/            Startup loading screen: the banner card, download and game loading progress, its timing
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
 UI/Discovery/          Feature discovery: dots on panels never opened, one-off contextual tip cards and their schedule
 UI/Panels/             What each panel draws, classes drawing one panel or a related set of panels
@@ -192,11 +193,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 
 ## Gotchas
 
-- Assets other than the panel SVGs are not embedded. A new one is a `<RemoteAsset>` item in `Zetori.csproj`
+- Assets other than the panel SVGs and the loading screen's banner are not embedded. A new one is a `<RemoteAsset>` item in `Zetori.csproj`
   and is read with `RemoteAssets.Read`. Every remote asset downloads at launch. The build
   pins its SHA-256 in the DLL and uploads it to R2 with `wrangler` whenever its hash is new (markers in
-  `obj/remote-uploaded/`, shared by Debug and Release; delete them to force a re-upload, `-p:UploadRemoteAssets=false` to skip). Zetori's components and Harmony patches start only once the downloads settle. Until then `DownloadPrompt`,
-  drawn by `BaseLoader`, shows their progress; it can only use config and the UI framework, since no component exists yet.
+  `obj/remote-uploaded/`, shared by Debug and Release; delete them to force a re-upload, `-p:UploadRemoteAssets=false` to skip). Zetori's components and Harmony patches start only once the downloads settle. `LoadingScreen` (`UI/Loading/`),
+  drawn by `BaseLoader`, shows their progress and then the game's own loading; it can only use config and the UI framework, since no component may exist yet.
 - `Zetori.csproj` does not reference DiscordRPC, so no Zetori type can name a DiscordRPC type (a field, base type or
   signature naming one makes that type fail to load while the download is pending, which also breaks any mod or game
   code that scans all types). Zetori calls it only through `Tools/DiscordRPC/PresenceClient`, bound by reflection in

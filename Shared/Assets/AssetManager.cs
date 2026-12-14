@@ -4,7 +4,6 @@
 
 using Zetori.Base;
 using Zetori.Base.Remote;
-using System.Reflection;
 using TMPro;
 using UnityEngine;
 
@@ -16,9 +15,6 @@ namespace Zetori.Shared.Assets
         internal static Sprite? smallMetaSprite;
         internal static Sprite? smallSteamSprite;
         internal static Sprite? smallZetoriSprite;
-
-        private static readonly MethodInfo? LoadImageBytes = typeof(ImageConversion).GetMethod(
-            "LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
 
         protected override void Awake()
         {
@@ -69,23 +65,7 @@ namespace Zetori.Shared.Assets
                 Log.Error($"Missing downloaded image {resourceName}.");
                 return null;
             }
-            if (LoadImageBytes == null)
-            {
-                Log.Error("ImageConversion.LoadImage(Texture2D, byte[], bool) was not found; images cannot load.");
-                return null;
-            }
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!(LoadImageBytes.Invoke(null, new object[] { texture, bytes, false }) is bool loaded && loaded))
-            {
-                Log.Error($"Failed to decode image {resourceName} ({bytes.Length} bytes).");
-                Destroy(texture);
-                return null;
-            }
-            texture.name = resourceName;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            texture.filterMode = FilterMode.Bilinear;
-            texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
-            return texture;
+            return ImageDecoder.Decode(resourceName, bytes);
         }
 
         private static Sprite? LoadIconSprite(string resourceName)
