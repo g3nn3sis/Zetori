@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Player.Wardrobe;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame.Visuals;
 
@@ -27,6 +28,7 @@ namespace Zetori.UI.InGame
         internal Color Color { get; set; }
         internal Vector2 Pick { get; set; }
         internal IconGlyph? Icon { get; set; }
+        internal WardrobeItem? Thumbnail { get; set; }
         internal Texture? Texture { get; set; }
         internal Vector2 Center { get; set; }
         internal Vector2 Size { get; set; }
@@ -58,6 +60,7 @@ namespace Zetori.UI.InGame
             Color = Color.white;
             Pick = Vector2.zero;
             Icon = null;
+            Thumbnail = null;
             Texture = null;
             Visible = false;
             Clip = InGameClip.None;

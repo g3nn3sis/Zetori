@@ -14,7 +14,8 @@ namespace Zetori.UI
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Wasd),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
             new PanelGroup("Match & World", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.Time, PanelId.MapLoader, PanelId.FunFeatures),
-            new PanelGroup("Setup", PanelId.Player, PanelId.PlayerSettings, PanelId.Keybinds, PanelId.Theme, PanelId.Notifications, PanelId.Presets)
+            new PanelGroup("Setup", PanelId.Player, PanelId.PlayerSettings, PanelId.Keybinds, PanelId.Theme, PanelId.Notifications, PanelId.Presets, PanelId.Wardrobe),
+            new PanelGroup("My Zetori", PanelId.Stats, PanelId.Training, PanelId.Performance, PanelId.Community)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
@@ -23,10 +24,10 @@ namespace Zetori.UI
 
         internal static string Title(PanelId id) => id switch
         {
-            PanelId.Main => "Zetori",
+            PanelId.Main => "Zetori Home",
             PanelId.Wasd => "WASD",
             PanelId.FreecamCamera => "Freecam",
-            PanelId.Replay => "Replay",
+            PanelId.Replay => "Replay Studio",
             PanelId.Camera => "Camera",
             PanelId.Web => "Camera Web",
             PanelId.MiniMap => "MiniMap",
@@ -39,13 +40,17 @@ namespace Zetori.UI
             PanelId.MapLoader => "Maps",
             PanelId.TagManager => "Tag Manager",
             PanelId.Player => "Your Player",
+            PanelId.Wardrobe => "Wardrobe",
             PanelId.PlayerSettings => "General",
             PanelId.Theme => "Interface",
             PanelId.Notifications => "Notifications",
             PanelId.Presets => "Presets",
             PanelId.Keybinds => "Keybinds",
             PanelId.Capture => "Capture",
-            PanelId.Stats => "Session Stats",
+            PanelId.Stats => "My Profile",
+            PanelId.Training => "Training",
+            PanelId.Performance => "Performance",
+            PanelId.Community => "Community",
             PanelId.CheatAlerts => "Cheat Alerts",
             PanelId.AutoRef => "AutoRef",
             PanelId.AutoRefMatch => "AutoRef Match",
@@ -61,7 +66,7 @@ namespace Zetori.UI
         internal static string Description(PanelId id) => id switch
         {
             PanelId.Main => "Join a room by code or a public room, leave, and keep saved room codes.",
-            PanelId.Replay => "Record the match and play back saved replays.",
+            PanelId.Replay => "Record a match, edit clips and review highlights.",
             PanelId.Capture => "Clip the last moments, record, and take 4K photos.",
             PanelId.Camera => "Camera mode, field of view, orbit distance and smoothing.",
             PanelId.FreecamCamera => "Freecam speed and sensitivity, and Teleport Here.",
@@ -82,13 +87,17 @@ namespace Zetori.UI
             PanelId.AutoRefFlags => "Warnings, penalties and the rules that flag players.",
             PanelId.Time => "Time of day, rain, Stick Time and time presets.",
             PanelId.MapLoader => "Load any map.",
-            PanelId.Player => "Your name, colour, microphone mode, and teleports when no headset is in use.",
+            PanelId.Player => "Your wardrobe, name, colour, microphone mode and desktop teleports.",
+            PanelId.Wardrobe => "Browse owned cosmetics, change outfits and edit your player.",
             PanelId.PlayerSettings => "Camera audio, Discord, hidden room codes, frame rate, AFK kick and arm exaggeration.",
             PanelId.Keybinds => "Change any key Zetori uses.",
             PanelId.Theme => "Panel size, snapping and colour theme.",
             PanelId.Notifications => "Short pop-ups on the game window or in your headset: where they sit and what they tell you about.",
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
-            PanelId.Stats => "Your time in rooms, tags, runs and distance since the game started.",
+            PanelId.Stats => "Session stats, recent results and personal records on this PC.",
+            PanelId.Training => "Mark a start and finish, then race your best time.",
+            PanelId.Performance => "Check frame rate, slow frames and stutters.",
+            PanelId.Community => "Pin players, try new colours and share overlay styles.",
             PanelId.FunFeatures => "Flip, spin and pose your player for everyone in a private or modded room.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
             PanelId.Soundboard => "Play your own sound files to the room through your mic.",
@@ -118,6 +127,7 @@ namespace Zetori.UI
             PanelId.AutoRefRules => IconGlyph.Checklist,
             PanelId.AutoRefFlags => IconGlyph.Alert,
             PanelId.Player => IconGlyph.Person,
+            PanelId.Wardrobe => IconGlyph.Shirt,
             PanelId.PlayerSettings => IconGlyph.Gear,
             PanelId.Theme => IconGlyph.Sliders,
             PanelId.Notifications => IconGlyph.Bell,
@@ -125,6 +135,9 @@ namespace Zetori.UI
             PanelId.Keybinds => IconGlyph.Keyboard,
             PanelId.Capture => IconGlyph.Record,
             PanelId.Stats => IconGlyph.Chart,
+            PanelId.Training => IconGlyph.Stopwatch,
+            PanelId.Performance => IconGlyph.Level,
+            PanelId.Community => IconGlyph.People,
             PanelId.CheatAlerts => IconGlyph.Shield,
             PanelId.FunFeatures => IconGlyph.Sparkles,
             PanelId.Voice => IconGlyph.Megaphone,
@@ -149,7 +162,7 @@ namespace Zetori.UI
             _ => null
         };
 
-        internal static bool OpensHidden(PanelId id) => IsAutoRefPart(id);
+        internal static bool OpensHidden(PanelId id) => id == PanelId.Wardrobe || IsAutoRefPart(id);
 
         internal static bool DesktopOnly(PanelId id) => id is PanelId.FunFeatures or PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds;
 

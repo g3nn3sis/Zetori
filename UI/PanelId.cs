@@ -37,7 +37,11 @@ namespace Zetori.UI
         FunFeatures,
         Voice,
         Soundboard,
-        Count,
-        Stats
+        Stats,
+        Training,
+        Performance,
+        Community,
+        Wardrobe,
+        Count
     }
 }

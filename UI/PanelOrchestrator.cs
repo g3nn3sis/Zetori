@@ -17,6 +17,7 @@ namespace Zetori.UI
     internal sealed class PanelOrchestrator : IDisposable
     {
         private const int PanelCount = (int)PanelId.Count;
+        private const int WardrobeIndex = (int)PanelId.Wardrobe;
         private const float PanelWidth = 160f;
         private const float Margin = 8f;
         private const float Gap = 6f;
@@ -53,6 +54,7 @@ namespace Zetori.UI
         private bool placed;
         private bool replayLayout;
         private bool snapping;
+        private bool wardrobeDragged;
         private bool placeInstantly;
         private Color32 appliedAccent;
         private float stepTime;
@@ -78,6 +80,8 @@ namespace Zetori.UI
 
         internal bool SearchOpen => search.Open;
 
+        internal WardrobePanel Wardrobe { get; } = new WardrobePanel();
+
         internal PanelOrchestrator()
         {
             snapping = CasterConfig.SnapPanels.Value;
@@ -98,7 +102,8 @@ namespace Zetori.UI
             search = new PanelSearch(this, Reveal);
         }
 
-        private static float WidthOf(PanelId id) => PanelCatalog.IsWide(id) ? PanelWidth * 2f + Gap : PanelWidth;
+        private static float WidthOf(PanelId id) => id == PanelId.Wardrobe ? WardrobePanel.Width
+            : PanelCatalog.IsWide(id) ? PanelWidth * 2f + Gap : PanelWidth;
 
         private void ArrangeFromConfig()
         {
@@ -129,11 +134,16 @@ namespace Zetori.UI
                 freePositions[i] = saved;
             }
             layout.Arrange(columnOf, rowOf);
+            layout.Lift(PanelId.Wardrobe);
+            wardrobeDragged = false;
             floating = null;
         }
 
-        internal void Reveal(bool shown, float dt) =>
+        internal void Reveal(bool shown, float dt)
+        {
+            Wardrobe.Tick(shown && panels[WardrobeIndex].Expanded && PanelVisibility.IsShown(PanelId.Wardrobe));
             revealClock = Mathf.MoveTowards(revealClock, shown ? RevealSpan : 0f, shown ? dt : dt * HideSpeed);
+        }
 
         private float RevealOf(int index)
         {
@@ -171,6 +181,7 @@ namespace Zetori.UI
             SyncVisibility();
             if (snapping) PlaceSnapped(leader, top, bottom);
             else PlaceFree(leader != null ? top : 0f);
+            PositionWardrobe(top, bottom);
             if (!CoreUI.Visible) search.Close();
             search.Tick(dt);
         }
@@ -213,7 +224,7 @@ namespace Zetori.UI
         {
             floating = null;
             for (int i = 0; i < PanelCount; i++)
-                if (PanelVisibility.IsShown((PanelId)i)) StoreFreePosition(i);
+                if (i != WardrobeIndex && PanelVisibility.IsShown((PanelId)i)) StoreFreePosition(i);
         }
 
         private void StoreFreePosition(int index)
@@ -249,7 +260,7 @@ namespace Zetori.UI
             floating = dragged;
             for (int i = 0; i < PanelCount; i++)
             {
-                if (!PanelVisibility.IsShown((PanelId)i)) continue;
+                if (i == WardrobeIndex || !PanelVisibility.IsShown((PanelId)i)) continue;
                 if (floating == (PanelId)i) velocities[i] = Vector2.zero;
                 else Glide(i, FreeTarget(i, minimumY));
             }
@@ -302,7 +313,7 @@ namespace Zetori.UI
         private PanelId? DraggedPanel()
         {
             for (int i = 0; i < PanelCount; i++)
-                if (panels[i].IsDragging && PanelVisibility.IsShown((PanelId)i)) return (PanelId)i;
+                if (i != WardrobeIndex && panels[i].IsDragging && PanelVisibility.IsShown((PanelId)i)) return (PanelId)i;
             return null;
         }
 
@@ -337,7 +348,9 @@ namespace Zetori.UI
             {
                 if (!PanelVisibility.IsShown((PanelId)i)) continue;
                 panels[i].Draw(drawContent[i], RevealOf(i));
-                if (panels[i].IsDragging) panels[i].ClampToScreen();
+                if (!panels[i].IsDragging) continue;
+                panels[i].ClampToScreen();
+                if (i == WardrobeIndex) wardrobeDragged = true;
             }
             Color previous = GUI.color;
             GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * Presence);
@@ -374,6 +387,36 @@ namespace Zetori.UI
         }
 
         internal void Reveal(PanelId id) => Reveal(id, string.Empty);
+
+        private void PositionWardrobe(float top, float bottom)
+        {
+            Panel panel = panels[WardrobeIndex];
+            if (panel.IsDragging) return;
+            Rect area = panel.Rect;
+            Vector2 target = string.IsNullOrEmpty(positions[WardrobeIndex].Value)
+                ? new Vector2(UiScale.Width - area.width - Margin, top)
+                : freePositions[WardrobeIndex];
+            if (wardrobeDragged) target = area.position;
+            target.x = Mathf.Clamp(target.x, 0f, Mathf.Max(0f, UiScale.Width - area.width));
+            target.y = Mathf.Clamp(target.y, top, Mathf.Max(top, bottom - area.height));
+            panel.SetPosition(target);
+            if (!wardrobeDragged) return;
+            wardrobeDragged = false;
+            StoreFreePosition(WardrobeIndex);
+        }
+
+        internal void ToggleWardrobe()
+        {
+            if (PanelVisibility.IsShown(PanelId.Wardrobe)) CloseWardrobe();
+            else Reveal(PanelId.Wardrobe);
+        }
+
+        private void CloseWardrobe()
+        {
+            PanelVisibility.Hide(PanelId.Wardrobe);
+            panels[WardrobeIndex].Expanded = false;
+            Wardrobe.CloseDesktop();
+        }
 
         internal void Reveal(PanelId id, string fold)
         {
@@ -430,6 +473,8 @@ namespace Zetori.UI
 
         public void Dispose()
         {
+            Wardrobe.Dispose();
+            PanelVisibility.Hide(PanelId.Wardrobe);
             foreach (Panel panel in panels) panel?.Dispose();
             hoverHelp.Dispose();
             search.Dispose();

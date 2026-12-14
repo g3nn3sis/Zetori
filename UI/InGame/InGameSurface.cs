@@ -5,6 +5,7 @@
 using System.Globalization;
 using BepInEx.Configuration;
 using UnityEngine;
+using Zetori.Player.Wardrobe;
 using Zetori.UI.Icons;
 
 namespace Zetori.UI.InGame
@@ -153,6 +154,15 @@ namespace Zetori.UI.InGame
             InGameElement element = Launcher(InGameElementKind.Tile, title, InGameMetrics.TileHeight, onClick);
             element.Marked = marked;
             Decorate(element, string.Empty, icon);
+        }
+
+        internal void Cosmetic(WardrobeItem item, Action select, bool enabled)
+        {
+            controlStart = Count;
+            InGameElement element = Add(InGameElementKind.Tile, item.Name, InGameMetrics.CosmeticHeight, enabled);
+            element.Thumbnail = item;
+            element.Active = item.Equipped;
+            if (enabled && Take(InteractionType.Click, element, out _)) select();
         }
 
         internal void ResetInteraction()

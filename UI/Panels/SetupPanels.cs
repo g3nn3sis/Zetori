@@ -11,6 +11,7 @@ using Zetori.Player.Exaggeration;
 using Zetori.Player.Local;
 using Zetori.Player.Movement;
 using Zetori.Replay;
+using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,6 +28,7 @@ namespace Zetori.UI.Panels
         private readonly GradientControls gradient = new GradientControls();
         private readonly CustomColorControls customColors = new CustomColorControls();
         private readonly Action[] themeButtons;
+        private readonly Action<IPanelSurface> drawPlayerIdentity;
         private readonly Action nextDesktopDefault;
         private readonly Action previousDesktopDefault;
         private readonly Action nextVrDefault;
@@ -49,6 +51,7 @@ namespace Zetori.UI.Panels
         internal SetupPanels(PanelOrchestrator owner)
         {
             this.owner = owner;
+            drawPlayerIdentity = DrawPlayerIdentity;
             themeButtons = new Action[ColorSpace.Themes.Length];
             for (int i = 0; i < themeButtons.Length; i++)
             {
@@ -69,20 +72,57 @@ namespace Zetori.UI.Panels
             }
         }
 
-        internal static void DrawPlayer(IPanelSurface panel)
+        internal void DrawPlayer(IPanelSurface panel)
+        {
+            if (panel is InGameSurface && owner.Wardrobe.InHeadset)
+            {
+                owner.Wardrobe.Draw(panel, drawPlayerIdentity);
+                return;
+            }
+            DrawPlayerIdentity(panel);
+            DrawTeleports(panel);
+        }
+
+        private void DrawPlayerIdentity(IPanelSurface panel)
+        {
+            DrawAppearance(panel);
+            DrawWardrobeButton(panel);
+            DrawMicrophone(panel);
+        }
+
+        private void DrawWardrobeButton(IPanelSurface panel)
+        {
+            bool headset = panel is InGameSurface;
+            bool open = headset ? owner.Wardrobe.InHeadset : PanelVisibility.IsShown(PanelId.Wardrobe);
+            panel.Button(open ? "Close Wardrobe" : "Wardrobe", headset ? owner.Wardrobe.ToggleHeadset : owner.ToggleWardrobe);
+            panel.Hint("Open or close your cosmetics and outfit editor.");
+        }
+
+        internal static void DrawIdentity(IPanelSurface panel)
+        {
+            DrawAppearance(panel);
+            DrawMicrophone(panel);
+        }
+
+        private static void DrawAppearance(IPanelSurface panel)
         {
             string playerName = panel.TextField(CasterConfig.PlayerName.Value, LocalPlayerManager.MaxNameLength, LocalPlayerManager.NormalizeName);
             CasterConfig.PlayerName.Value = playerName;
             panel.Hint(CasterConfig.PlayerName);
-            panel.Button("Set Name", () => LocalPlayerManager.ChangeName(playerName), playerName.Length > 0);
+            panel.Button("Set Name", ApplyName, playerName.Length > 0);
             panel.Hint("Send the name to the game.");
             ColorControls.Draw(panel, CasterConfig.PlayerRed, CasterConfig.PlayerGreen, CasterConfig.PlayerBlue, "Your player colour. Drag on the wheel for the shade and along the bar for brightness, then Apply Color.");
             panel.Button("Apply Color", LocalPlayerManager.ChangeColor);
             panel.Hint("Send the colour to the game.");
+        }
+
+        private static void DrawMicrophone(IPanelSurface panel)
+        {
             LocalPlayerManager.microphoneStatus = panel.Toggle("Microphone", LocalPlayerManager.microphoneStatus, "All Chat", "Push To Talk");
             panel.Hint(CasterConfig.Microphone);
-            DrawTeleports(panel);
         }
+
+        private static void ApplyName() => LocalPlayerManager.ChangeName(CasterConfig.PlayerName.Value);
 
         private static void DrawTeleports(IPanelSurface panel)
         {

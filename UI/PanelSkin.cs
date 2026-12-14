@@ -21,6 +21,9 @@ namespace Zetori.UI
         internal const int CheckboxSize = 12;
         private const int CheckboxCorner = 3;
         private const float CheckboxIdleAlpha = 0.45f;
+        internal const int TickboxSize = 18;
+        private const int TickboxCorner = 3;
+        private const int TickboxBorder = 2;
         internal const byte BackgroundShade = 10;
         private const float DiagonalRowHeight = 2f;
         private const float HeaderBandAlpha = 0.1f;
@@ -47,7 +50,7 @@ namespace Zetori.UI
         private float scale;
         private float opacity;
         private Color32 accent;
-        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, checkBody, checkRing, checkMark, frameHighlight, scrollFade, shimmer;
+        private Texture2D? fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, checkBody, checkRing, checkMark, frameHighlight, scrollFade, shimmer, tickBody, tickRing, tickMark;
         private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels, controlBorderPixels;
 
         internal float Scale => scale;
@@ -88,6 +91,10 @@ namespace Zetori.UI
             checkBody = Textures.CreateTexture(checkboxPixels, checkboxPixels, Color.white, Color.white, 0, Px(CheckboxCorner));
             checkRing = Textures.CreateRing(checkboxPixels, Px(ControlBorder), Px(CheckboxCorner));
             checkMark = Textures.CreateCheckMark(checkboxPixels);
+            int tickboxPixels = Px(TickboxSize);
+            tickBody = Textures.CreateTexture(tickboxPixels, tickboxPixels, Color.white, Color.white, 0, Px(TickboxCorner));
+            tickRing = Textures.CreateRing(tickboxPixels, Px(TickboxBorder), Px(TickboxCorner));
+            tickMark = Textures.CreateCheckMark(tickboxPixels);
             frameHighlight = Textures.CreateTexture(frameSize, frameSize, Color.white, Color.white, 0, frameCorner);
             float shade = BackgroundShade / 255f;
             scrollFade = Textures.CreateGradient(t => new Color(shade, shade, shade, opacity * (1f - t)), ScrollFadePixels, true);
@@ -271,6 +278,16 @@ namespace Zetori.UI
             if (isChecked) GUI.DrawTexture(area, checkMark);
         }
 
+        internal void DrawTickbox(Rect area)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color previous = Tint(FieldColor);
+            GUI.DrawTexture(area, tickBody);
+            GUI.color = previous;
+            GUI.DrawTexture(area, tickRing);
+            GUI.DrawTexture(area, tickMark);
+        }
+
         internal void DrawAccentLine(Rect area)
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -406,9 +423,9 @@ namespace Zetori.UI
 
         private void DestroyTextures()
         {
-            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, checkBody, checkRing, checkMark, frameHighlight, scrollFade, shimmer })
+            foreach (Texture2D? texture in new[] { fill, ring, shadow, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, checkBody, checkRing, checkMark, frameHighlight, scrollFade, shimmer, tickBody, tickRing, tickMark })
                 if (texture != null) UnityEngine.Object.Destroy(texture);
-            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = checkBody = checkRing = checkMark = frameHighlight = scrollFade = shimmer = null;
+            fill = ring = shadow = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = checkBody = checkRing = checkMark = frameHighlight = scrollFade = shimmer = tickBody = tickRing = tickMark = null;
         }
 
         public void Dispose() => DestroyTextures();

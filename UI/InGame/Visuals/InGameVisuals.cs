@@ -5,6 +5,7 @@
 using TMPro;
 using UnityEngine;
 using Zetori.Hud;
+using Zetori.Player.Wardrobe;
 using Zetori.Shared.Dynamics;
 using Zetori.UI.Gradients;
 using Zetori.UI.Icons;
@@ -35,6 +36,7 @@ namespace Zetori.UI.InGame.Visuals
         private const float CardDetailRatio = 0.3f;
         private const float TileIconRatio = 0.42f;
         private const float TileIconRise = 0.15f;
+        private const float ThumbnailHeight = 0.56f;
         private const float TileLabelDrop = 0.26f;
         private const float TileLabelRatio = 0.32f;
         private const float TileMarkerRatio = 0.09f;
@@ -346,16 +348,27 @@ namespace Zetori.UI.InGame.Visuals
             Vector2 center = element.Center;
             Vector2 size = element.Size;
             float depth = InGameMetrics.TextDepth - lift;
+            var iconCenter = new Vector2(center.x, center.y + size.y * TileIconRise);
+            if (!element.Icon.HasValue)
+            {
+                if (!WardrobeThumbnail.TryGet(element.Thumbnail, out Texture texture, out Rect uv, out float aspect))
+                {
+                    DrawControl(element, state, lift);
+                    return;
+                }
+                var bounds = new Vector2(size.x - InGameMetrics.ColumnGap, size.y * ThumbnailHeight);
+                NextImage().Show(texture, iconCenter, bounds, depth, uv, aspect);
+            }
             Color background = Background(element, state);
             Color tint = AccentAt(center);
             Color strip = Color.Lerp(Color.Lerp(background, tint, InGameTheme.TileStripTint), tint, state.Engaged);
+            Color text = !element.Interactable ? InGameTheme.DisabledTextColor : state.Active > 0.5f ? InGameTheme.TextOn(tint) : InGameTheme.TextColor;
             InGameVisual body = Next();
             body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, background);
-            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * TileLabelDrop), new Vector2(size.x, size.y * TileLabelRatio), depth, InGameTextStyle.Control, InGameTheme.TextColor);
+            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * TileLabelDrop), new Vector2(size.x, size.y * TileLabelRatio), depth, InGameTextStyle.Control, text);
             Next().ShowQuad(new Vector2(center.x, center.y - (size.y - InGameTheme.TileStripHeight) * 0.5f), new Vector2(size.x, InGameTheme.TileStripHeight), InGameMetrics.FillDepth - lift, strip);
             if (Glyph(element) is Mesh icon)
             {
-                var iconCenter = new Vector2(center.x, center.y + size.y * TileIconRise);
                 NextIcon().Show(icon, iconCenter, size.y * TileIconRatio, depth, Color.Lerp(IconTint(iconCenter), InGameTheme.TextColor, state.PressMix));
             }
             if (element.Marked) DrawTileMarker(center, size, lift);

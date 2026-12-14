@@ -1,0 +1,62 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Xunit;
+using Zetori.History.Social;
+using Zetori.UI;
+
+namespace Zetori.Tests.UI
+{
+    public sealed class ClientPanelsTests
+    {
+        [Fact]
+        public void AllPanelsHaveOneDefaultSlotAndDistinctSavedKeys()
+        {
+            var panels = PanelCatalog.Columns.SelectMany(column => column).ToArray();
+            Assert.Equal(Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i), panels.OrderBy(id => id));
+            Assert.Equal(panels.Length, panels.Select(PanelCatalog.PositionKey).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.All(panels, id => Assert.NotEmpty(PanelCatalog.Description(id)));
+        }
+
+        [Theory]
+        [InlineData((int)PanelId.Stats)]
+        [InlineData((int)PanelId.Training)]
+        [InlineData((int)PanelId.Performance)]
+        [InlineData((int)PanelId.Community)]
+        [InlineData((int)PanelId.Replay)]
+        [InlineData((int)PanelId.Capture)]
+        public void ClientPanelsAvailableInHeadset(int index)
+        {
+            var id = (PanelId)index;
+            Assert.False(PanelCatalog.DesktopOnly(id));
+            Assert.False(PanelCatalog.OpensHidden(id));
+        }
+
+        [Fact]
+        public void PinsUseExactIdsAndForgetPlayersOnClear()
+        {
+            SessionPins.Toggle("abc");
+            SessionPins.Toggle(null);
+            Assert.True(SessionPins.Contains("abc"));
+            Assert.False(SessionPins.Contains("ABC"));
+            Assert.False(SessionPins.Contains(null));
+            SessionPins.Toggle("abc");
+            Assert.False(SessionPins.Contains("abc"));
+            SessionPins.Toggle("xyz");
+            SessionPins.Clear();
+            Assert.False(SessionPins.Contains("xyz"));
+        }
+
+        [Fact]
+        public void RoomInvitesRoundTripWithoutGuessingAtUnrelatedText()
+        {
+            Assert.Equal("PLAY42", RoomInvite.Read(RoomInvite.Create("PLAY42"), 12));
+            Assert.Equal("PLAY42", RoomInvite.Read(" play42 ", 12));
+            Assert.Null(RoomInvite.Read("Gorilla Tag room: ", 12));
+            Assert.Null(RoomInvite.Read("one two", 12));
+            Assert.Null(RoomInvite.Read("1234567890123", 12));
+            Assert.Null(RoomInvite.Read("https://site", 12));
+        }
+    }
+}

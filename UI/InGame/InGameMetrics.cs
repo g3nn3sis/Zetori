@@ -24,6 +24,7 @@ namespace Zetori.UI.InGame
         internal const float BrandHeight = 0.034f;
         internal const float CardHeight = 0.058f;
         internal const float TileHeight = 0.043f;
+        internal const float CosmeticHeight = 0.074f;
         internal const float RowGap = 0.0028f;
         internal const float ColumnGap = 0.0035f;
         internal const float RegionGap = 0.006f;
