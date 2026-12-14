@@ -5,6 +5,7 @@
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.History.Profile;
 using Zetori.Player;
 using Zetori.TagManager;
 
@@ -15,6 +16,19 @@ namespace Zetori.History
         private const float SpeedWindow = 0.25f;
         private const float TeleportDistance = 5f;
         private const float MaximumPlausibleSpeed = 40f;
+        private const float CheckpointSeconds = 60f;
+
+        private static string ProfilePath => Path.Combine(DataFolders.Root, "Profile.bin");
+        private static DateTime startedUtc;
+        private static float nextCheckpoint = CheckpointSeconds;
+        private static Task? saving;
+        private static bool loaded;
+        private static bool checkpointPending;
+
+        internal static PlayHistory History { get; private set; } = new PlayHistory();
+        internal static bool ProfileUnavailable { get; private set; }
+        internal static bool ClearFailed { get; private set; }
+        internal static SessionRecord Current => new SessionRecord(startedUtc, RoomSeconds, TagsMade, TimesTagged, Distance, LongestRun, TopSpeed);
 
         private string room = string.Empty;
         private bool? wasTagged;
@@ -32,11 +46,88 @@ namespace Zetori.History
         internal static float Distance { get; private set; }
         internal static float TopSpeed { get; private set; }
 
+        protected override void Awake()
+        {
+            base.Awake();
+            try
+            {
+                History = PlayHistory.Load(ProfilePath);
+                loaded = true;
+            }
+            catch (Exception e)
+            {
+                ProfileUnavailable = true;
+                Log.Exception(e, "Loading profile failed. The existing file will be preserved");
+            }
+        }
+
+        protected override void OnApplicationQuit()
+        {
+            FinishSave();
+            Checkpoint();
+            FinishSave();
+        }
+
+        private static void FinishSave()
+        {
+            if (saving == null) return;
+            try
+            {
+                saving.GetAwaiter().GetResult();
+                ProfileUnavailable = false;
+            }
+            catch (Exception e)
+            {
+                ProfileUnavailable = true;
+                Log.ExceptionOnce("profile-save", e, "Saving profile failed");
+            }
+            saving = null;
+        }
+
+        private static void Checkpoint()
+        {
+            if (!loaded) return;
+            checkpointPending = saving != null;
+            if (checkpointPending) return;
+            PlayHistory snapshot = History.WithSession(Current);
+            if (snapshot.Recent.Count == 0) return;
+            string path = ProfilePath;
+            saving = Task.Run(() => snapshot.Save(path));
+        }
+
         internal static void CountTag() => TagsMade++;
 
         internal static void Reset()
         {
+            History = History.WithSession(Current);
+            ResetCounters();
+            Checkpoint();
+        }
+
+        internal static void ClearProfile()
+        {
+            FinishSave();
+            try
+            {
+                History = PlayHistory.Clear(ProfilePath);
+            }
+            catch (Exception e)
+            {
+                ClearFailed = true;
+                Log.Exception(e, "Clearing local profile failed");
+                return;
+            }
+            checkpointPending = false;
+            ClearFailed = false;
+            ProfileUnavailable = false;
+            loaded = true;
+            ResetCounters();
+        }
+
+        private static void ResetCounters()
+        {
             RoomSeconds = 0f;
+            nextCheckpoint = CheckpointSeconds;
             RoomsJoined = PhotonNetwork.InRoom ? 1 : 0;
             TagsMade = 0;
             TimesTagged = 0;
@@ -54,9 +145,19 @@ namespace Zetori.History
             try
             {
                 float deltaTime = Time.unscaledDeltaTime;
+                if (saving != null && saving.IsCompleted)
+                {
+                    FinishSave();
+                    if (checkpointPending) Checkpoint();
+                }
                 if (!TrackRoom(deltaTime)) return;
                 TrackMovement(deltaTime);
                 TrackTags(deltaTime);
+                if (RoomSeconds >= nextCheckpoint)
+                {
+                    nextCheckpoint = RoomSeconds + CheckpointSeconds;
+                    Checkpoint();
+                }
             }
             catch (Exception e) { Log.ExceptionOnce("session-stats", e, "Counting session stats failed"); }
         }
@@ -66,6 +167,7 @@ namespace Zetori.History
             string current = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : string.Empty;
             if (current != room)
             {
+                if (room.Length > 0) Checkpoint();
                 room = current;
                 if (current.Length > 0) RoomsJoined++;
                 CurrentRun = 0f;
@@ -74,6 +176,7 @@ namespace Zetori.History
                 anyoneWasTagged = false;
             }
             if (current.Length == 0) return false;
+            if (RoomSeconds == 0f) startedUtc = DateTime.UtcNow;
             RoomSeconds += deltaTime;
             return true;
         }
