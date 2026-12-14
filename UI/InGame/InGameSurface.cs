@@ -65,7 +65,8 @@ namespace Zetori.UI.InGame
                 Type == type && Index == element.Index && Kind == element.Kind && (!MatchesByText(Kind) || Text == element.Text);
 
             private static bool MatchesByText(InGameElementKind kind) =>
-                kind == InGameElementKind.Toggle || kind == InGameElementKind.Button || kind == InGameElementKind.Card || kind == InGameElementKind.Tile;
+                kind == InGameElementKind.Toggle || kind == InGameElementKind.Button || kind == InGameElementKind.Card || kind == InGameElementKind.Tile
+                || kind == InGameElementKind.Tab;
         }
 
         private readonly List<InGameElement> elements = new List<InGameElement>();
@@ -88,6 +89,7 @@ namespace Zetori.UI.InGame
 
         internal InGameFrame Frame { get; private set; }
         internal bool HasSide { get; private set; }
+        internal float SideWidth { get; private set; }
         internal int Count { get; private set; }
         internal int EditingIndex { get; private set; } = NotEditing;
         internal bool Editing => EditingIndex != NotEditing;
@@ -100,8 +102,8 @@ namespace Zetori.UI.InGame
 
         private float RegionWidth => region switch
         {
-            InGameRegion.Body => HasSide ? Frame.BodyContentWidth - InGameMetrics.SideWidth - InGameMetrics.SideGap : Frame.BodyContentWidth,
-            InGameRegion.Side => InGameMetrics.SideWidth,
+            InGameRegion.Body => HasSide ? Frame.BodyContentWidth - SideWidth - InGameMetrics.SideGap : Frame.BodyContentWidth,
+            InGameRegion.Side => SideWidth,
             InGameRegion.Keyboard => InGameMetrics.Right - InGameMetrics.Left,
             _ => Frame.Right - Frame.Left
         };
@@ -110,6 +112,7 @@ namespace Zetori.UI.InGame
         {
             Frame = frame;
             HasSide = false;
+            SideWidth = InGameMetrics.SideWidth;
             Count = 0;
             controlStart = 0;
             nextGroup = 0;
@@ -135,6 +138,12 @@ namespace Zetori.UI.InGame
         {
             region = value;
             rowDepth = 0;
+        }
+
+        internal void EnterSide(float width)
+        {
+            SideWidth = width;
+            EnterRegion(InGameRegion.Side);
         }
 
         internal void Weighted(float weight) => nextWeight = weight;
@@ -174,11 +183,12 @@ namespace Zetori.UI.InGame
             Decorate(element, detail, icon);
         }
 
-        internal void Tab(string title, bool selected, bool marked, Action onClick)
+        internal void Tab(string title, IconGlyph icon, bool selected, bool marked, Action onClick)
         {
-            InGameElement element = Launcher(InGameElementKind.Button, title, InGameMetrics.ButtonHeight, onClick);
+            InGameElement element = Launcher(InGameElementKind.Tab, title, InGameMetrics.RailTabHeight, onClick);
             element.Active = selected;
             element.Marked = marked;
+            element.Icon = icon;
         }
 
         internal void Cosmetic(WardrobeItem item, Action select, bool enabled)

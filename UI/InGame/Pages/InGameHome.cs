@@ -8,7 +8,7 @@ namespace Zetori.UI.InGame.Pages
 {
     internal sealed class InGameHome
     {
-        private const int CardColumns = 3;
+        private const int CardColumns = 2;
 
         private readonly InGameSurface surface;
         private readonly InGameSection[] sections;
@@ -17,7 +17,6 @@ namespace Zetori.UI.InGame.Pages
         private readonly Action[] openSection;
         private readonly Action[] selectTab;
         private readonly Action[][] cardRows;
-        private readonly Action tabRow;
         private int shownTab;
         private int? requestedTab;
 
@@ -42,10 +41,13 @@ namespace Zetori.UI.InGame.Pages
                 selectTab[i] = () => requestedTab = index;
                 cardRows[i] = BuildCardRows(tabs[i]);
             }
-            tabRow = DrawTabRow;
         }
 
-        internal void DrawTabs() => surface.HorizontalArea(tabRow);
+        internal void DrawTabs()
+        {
+            for (int i = 0; i < tabs.Length; i++)
+                surface.Tab(tabs[i].Title, tabs[i].Icon, i == shownTab, i != shownTab && HasUnexplored(tabs[i]), selectTab[i]);
+        }
 
         internal void DrawCards()
         {
@@ -82,12 +84,6 @@ namespace Zetori.UI.InGame.Pages
                 rows.Add(() => DrawCardRow(rowFirst, end));
             }
             return rows.ToArray();
-        }
-
-        private void DrawTabRow()
-        {
-            for (int i = 0; i < tabs.Length; i++)
-                surface.Tab(tabs[i].Title, i == shownTab, i != shownTab && HasUnexplored(tabs[i]), selectTab[i]);
         }
 
         private void DrawCardRow(int first, int end)

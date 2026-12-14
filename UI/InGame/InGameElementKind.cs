@@ -20,6 +20,7 @@ namespace Zetori.UI.InGame
         Block,
         Brand,
         Card,
-        Tile
+        Tile,
+        Tab
     }
 }

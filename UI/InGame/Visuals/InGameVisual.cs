@@ -215,6 +215,9 @@ namespace Zetori.UI.InGame.Visuals
                 case InGameTextStyle.Caption:
                     Configure(TextAlignmentOptions.Left, TextWrappingModes.NoWrap, InGameMetrics.CaptionFontSize, FontStyles.Normal, LabelMargin);
                     break;
+                case InGameTextStyle.Tab:
+                    Configure(TextAlignmentOptions.Left, TextWrappingModes.NoWrap, InGameMetrics.ControlFontSize, FontStyles.Normal, LabelMargin);
+                    break;
                 default:
                     Configure(TextAlignmentOptions.Center, TextWrappingModes.NoWrap, InGameMetrics.ControlFontSize, FontStyles.Normal, ControlMargin);
                     break;

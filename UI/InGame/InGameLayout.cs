@@ -71,8 +71,8 @@ namespace Zetori.UI.InGame
             ArrangeKeyboard(surface);
             BodyTop = Frame.Top - headerHeight - InGameMetrics.RegionGap;
             BodyBottom = lowerEdge + InGameMetrics.RegionGap;
-            Place(surface, InGameRegion.Side, Frame.Left, Frame.Left + InGameMetrics.SideWidth, BodyTop);
-            float bodyLeft = surface.HasSide ? Frame.Left + InGameMetrics.SideWidth + InGameMetrics.SideGap : Frame.Left;
+            Place(surface, InGameRegion.Side, Frame.Left, Frame.Left + surface.SideWidth, BodyTop);
+            float bodyLeft = surface.HasSide ? Frame.Left + surface.SideWidth + InGameMetrics.SideGap : Frame.Left;
             ContentHeight = Place(surface, InGameRegion.Body, bodyLeft, Frame.Right, 0f);
             float bodyRight = Scrollable ? Frame.Right - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap : Frame.Right;
             glide.Step(deltaTime, MaximumScroll);

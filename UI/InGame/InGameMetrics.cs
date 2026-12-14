@@ -19,6 +19,8 @@ namespace Zetori.UI.InGame
         internal const float ExpandedScale = 1.5f;
         internal const float SideWidth = 0.25f;
         internal const float SideGap = 0.008f;
+        internal const float RailWidth = 0.094f;
+        internal const float RailTabHeight = 0.036f;
 
         internal const float ButtonHeight = 0.025f;
         internal const float TitleHeight = 0.025f;
@@ -26,7 +28,7 @@ namespace Zetori.UI.InGame
         internal const float SwatchHeight = 0.02f;
         internal const float WheelHeight = 0.09f;
         internal const float BrandHeight = 0.034f;
-        internal const float CardHeight = 0.058f;
+        internal const float CardHeight = 0.055f;
         internal const float CosmeticHeight = 0.074f;
         internal const float RowGap = 0.0028f;
         internal const float ColumnGap = 0.0035f;

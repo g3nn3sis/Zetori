@@ -122,7 +122,11 @@ namespace Zetori.UI.InGame.Pages
             RefreshReadouts();
             surface.EnterRegion(InGameRegion.Header);
             surface.HorizontalArea(headerRow);
-            if (page == Home) home.DrawTabs();
+            if (page == Home)
+            {
+                surface.EnterSide(InGameMetrics.RailWidth);
+                home.DrawTabs();
+            }
             surface.EnterRegion(InGameRegion.Body);
             surface.ShowFoldsFor(page);
             if (page == Home) home.DrawCards();
@@ -211,7 +215,7 @@ namespace Zetori.UI.InGame.Pages
                     if (id == PanelId.Main) list.Add(players);
                     if (id == PanelId.Presets) list.Add(panelSettings);
                 }
-                tabs.Add(new InGameHomeTab(tab.Title, first, list.Count));
+                tabs.Add(new InGameHomeTab(tab.Title, tab.Icon, first, list.Count));
             }
             return list.ToArray();
         }

@@ -22,12 +22,12 @@ namespace Zetori.UI
 
         internal static readonly PanelGroup[] InGameTabs =
         {
-            new PanelGroup("Room", PanelId.Main, PanelId.Voice, PanelId.Soundboard),
-            new PanelGroup("Camera", PanelId.Camera, PanelId.Web, PanelId.Capture, PanelId.Replay),
-            new PanelGroup("Match", PanelId.TagManager, PanelId.AutoRef, PanelId.MapLoader, PanelId.Time),
-            new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
-            new PanelGroup("You", PanelId.Player, PanelId.Stats, PanelId.Training, PanelId.Performance, PanelId.Community),
-            new PanelGroup("Settings", PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Presets)
+            new PanelGroup("Room", IconGlyph.Zetori, PanelId.Main, PanelId.Voice, PanelId.Soundboard),
+            new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Web, PanelId.Capture, PanelId.Replay),
+            new PanelGroup("Match", IconGlyph.Whistle, PanelId.TagManager, PanelId.AutoRef, PanelId.MapLoader, PanelId.Time),
+            new PanelGroup("Overlays", IconGlyph.Badge, PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
+            new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Stats, PanelId.Training, PanelId.Performance, PanelId.Community),
+            new PanelGroup("Settings", IconGlyph.Gear, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Presets)
         };
 
         internal static readonly PanelId[] AutoRefParts = { PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags };

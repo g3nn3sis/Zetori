@@ -34,6 +34,9 @@ namespace Zetori.UI.InGame.Visuals
         private const float CardTitleRatio = 0.4f;
         private const float CardDetailDrop = 0.19f;
         private const float CardDetailRatio = 0.3f;
+        private const float TabInset = 0.007f;
+        private const float TabIconRatio = 0.5f;
+        private const float TabGap = 0.005f;
         private const float ThumbnailRise = 0.15f;
         private const float ThumbnailHeight = 0.56f;
         private const float TileLabelDrop = 0.26f;
@@ -212,7 +215,7 @@ namespace Zetori.UI.InGame.Visuals
         }
 
         private static bool Squashes(InGameElementKind kind) =>
-            kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Card or InGameElementKind.Tile;
+            kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Card or InGameElementKind.Tile or InGameElementKind.Tab;
 
         private static bool AnyTargets(InGamePointer[] pointers, int index)
         {
@@ -273,6 +276,9 @@ namespace Zetori.UI.InGame.Visuals
                 case InGameElementKind.Tile:
                     DrawTile(element, state, lift);
                     break;
+                case InGameElementKind.Tab:
+                    DrawTab(element, state, lift);
+                    break;
                 case InGameElementKind.Spacer:
                     break;
                 default:
@@ -295,12 +301,38 @@ namespace Zetori.UI.InGame.Visuals
         private void DrawControl(InGameElement element, InGameElementFeedback state, float lift)
         {
             Color background = Background(element, state);
-            bool onAccent = state.Active > 0.5f && state.PressMix < 0.5f && element.Kind != InGameElementKind.Field;
-            Color text = !element.Interactable ? InGameTheme.DisabledTextColor : onAccent ? InGameTheme.TextOn(AccentAt(element.Center)) : InGameTheme.TextColor;
+            Color text = ControlTextColor(element, state);
             InGameVisual visual = Next();
             visual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, background);
             visual.ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Control, text);
             if (element.Marked) DrawUnexploredMarker(element.Center, element.Size, lift);
+        }
+
+        private void DrawTab(InGameElement element, InGameElementFeedback state, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float right = center.x + size.x * 0.5f;
+            float depth = InGameMetrics.TextDepth - lift;
+            float textLeft = center.x - size.x * 0.5f + TabInset;
+            Color text = ControlTextColor(element, state);
+            if (Glyph(element) is Mesh icon)
+            {
+                float iconSize = size.y * TabIconRatio;
+                NextIcon().Show(icon, new Vector2(textLeft + iconSize * 0.5f, center.y), iconSize, depth, text);
+                textLeft += iconSize + TabGap;
+            }
+            InGameVisual body = Next();
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Background(element, state));
+            body.ShowText(element.Text, new Vector2((textLeft + right) * 0.5f, center.y), new Vector2(right - textLeft, size.y), depth, InGameTextStyle.Tab, text);
+            if (element.Marked) DrawUnexploredMarker(center, size, lift);
+        }
+
+        private Color ControlTextColor(InGameElement element, InGameElementFeedback state)
+        {
+            if (!element.Interactable) return InGameTheme.DisabledTextColor;
+            bool onAccent = state.Active > 0.5f && state.PressMix < 0.5f && element.Kind != InGameElementKind.Field;
+            return onAccent ? InGameTheme.TextOn(AccentAt(element.Center)) : InGameTheme.TextColor;
         }
 
         private void DrawBrand(InGameElement element, float lift)
