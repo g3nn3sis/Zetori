@@ -23,13 +23,11 @@ namespace Zetori.UI.InGame.Pages
         private const int PlayerPage = -2;
         private const int RecordedPlayerPage = -3;
         private const int WardrobePage = -4;
-        private const int FeaturedCount = 6;
-        private const int FeaturedColumns = 3;
-        private const int GridColumns = 5;
         private const string BrandVersion = "v" + PluginInfo.Version;
         private const string RoomTitle = "Room";
         internal const string PlayersTitle = "Players";
         internal const string VrCameraTitle = "VR Camera";
+        private const string HostTitle = "Host";
         private const string HomeLabel = "Home";
         private const string BackLabel = "Back";
         private const string SummonCameraLabel = "Camera Here";
@@ -47,51 +45,15 @@ namespace Zetori.UI.InGame.Pages
         private const int FooterLines = 2;
 
         private static readonly string BrandName = PluginInfo.Name.ToUpperInvariant();
-        private static readonly PanelId[] FeaturedPanels = { PanelId.Main, PanelId.Capture, PanelId.Stats };
-
-        private readonly struct HomeGroup
-        {
-            internal readonly string Title;
-            internal readonly int First;
-            internal readonly int End;
-
-            internal HomeGroup(string title, int first, int end)
-            {
-                Title = title;
-                First = first;
-                End = end;
-            }
-        }
-
-        private readonly struct Section
-        {
-            internal readonly string Title;
-            internal readonly IconGlyph Icon;
-            internal readonly Action<IPanelSurface> Draw;
-            internal readonly Func<string>? Describe;
-            internal readonly PanelId? Panel;
-
-            internal Section(string title, IconGlyph icon, Action<IPanelSurface> draw, Func<string>? describe = null, PanelId? panel = null)
-            {
-                Title = title;
-                Icon = icon;
-                Draw = draw;
-                Describe = describe;
-                Panel = panel;
-            }
-        }
 
         private readonly InGameSurface surface;
         private readonly InGameKeyboard keyboard;
         private readonly InGamePlayerPage playerPage;
         private readonly InGameRecordedPlayerPage recordedPlayerPage;
         private readonly WardrobePanel wardrobe;
-        private readonly Section[] sections;
+        private readonly InGameSection[] sections;
+        private readonly InGameHome home;
         private readonly int playersSection;
-        private readonly Action[] openSection;
-        private readonly string[] featuredDetails = new string[FeaturedCount];
-        private readonly Action[] featuredRows;
-        private readonly Action[] homeRows;
         private readonly Action headerRow;
         private readonly Action goHome;
         private readonly Action backToPlayers;
@@ -117,23 +79,10 @@ namespace Zetori.UI.InGame.Pages
             recordedPlayerPage = new InGameRecordedPlayerPage(surface);
             playersPage = new InGamePlayersPage(surface, OpenPlayer, OpenRecordedPlayer);
             wardrobe = owner.Wardrobe;
-            var groups = new List<HomeGroup>();
-            sections = BuildSections(new PanelContent(owner), _ => playersPage.Draw(), recenter, close, groups);
+            var tabs = new List<InGameHomeTab>();
+            sections = BuildSections(new PanelContent(owner), _ => playersPage.Draw(), recenter, close, tabs);
+            home = new InGameHome(surface, sections, tabs.ToArray(), Open);
             playersSection = Array.FindIndex(sections, section => section.Title == PlayersTitle);
-            openSection = new Action[sections.Length];
-            for (int i = 0; i < sections.Length; i++)
-            {
-                int index = i;
-                openSection[i] = () => Open(index);
-            }
-            for (int i = 0; i < FeaturedCount; i++) featuredDetails[i] = string.Empty;
-            featuredRows = new Action[(FeaturedCount + FeaturedColumns - 1) / FeaturedColumns];
-            for (int row = 0; row < featuredRows.Length; row++)
-            {
-                int first = row * FeaturedColumns;
-                featuredRows[row] = () => DrawFeaturedRow(first);
-            }
-            homeRows = BuildHomeRows(groups);
             goHome = () => requestedPage = Home;
             backToPlayers = () => requestedPage = playersSection;
             leaveWardrobe = LeaveWardrobe;
@@ -151,9 +100,10 @@ namespace Zetori.UI.InGame.Pages
 
         internal bool ApplyRequestedPage()
         {
+            bool switchedTab = home.ApplyRequestedTab();
             int next = NextPage();
             requestedPage = null;
-            if (next == page) return false;
+            if (next == page) return switchedTab;
             if (next == WardrobePage) returnPage = page;
             page = next;
             ResetReports();
@@ -172,9 +122,10 @@ namespace Zetori.UI.InGame.Pages
             RefreshReadouts();
             surface.EnterRegion(InGameRegion.Header);
             surface.HorizontalArea(headerRow);
+            if (page == Home) home.DrawTabs();
             surface.EnterRegion(InGameRegion.Body);
             surface.ShowFoldsFor(page);
-            if (page == Home) DrawHome();
+            if (page == Home) home.DrawCards();
             else if (page == PlayerPage) DrawPlayer();
             else if (page == RecordedPlayerPage) DrawRecordedPlayer();
             else if (page == WardrobePage) DrawWardrobe();
@@ -236,35 +187,50 @@ namespace Zetori.UI.InGame.Pages
             catch (Exception e) { Log.ExceptionOnce("in-game-panel-wardrobe", e, "Drawing the in-game wardrobe page failed"); }
         }
 
-        private void DrawSection(Section section)
+        private void DrawSection(InGameSection section)
         {
             try { section.Draw(surface); }
             catch (Exception e) { Log.ExceptionOnce($"in-game-panel-{section.Title}", e, $"Drawing the in-game {section.Title} page failed"); }
         }
 
-        private static Section[] BuildSections(PanelContent content, Action<IPanelSurface> drawPlayers, Action recenter, Action close, List<HomeGroup> groups)
+        private static InGameSection[] BuildSections(PanelContent content, Action<IPanelSurface> drawPlayers, Action recenter, Action close, List<InGameHomeTab> tabs)
         {
-            var list = new List<Section>
-            {
-                new Section(RoomTitle, PanelCatalog.Icon(PanelId.Main), content.Described(PanelId.Main), RoomSummary, PanelId.Main),
-                new Section(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersSummary),
-                new Section(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraPanel.Summary),
-                Featured(content, PanelId.Capture, CapturePanel.Summary),
-                Featured(content, PanelId.Stats, StatsPanel.Summary),
-                new Section("Host", IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostPanel.Summary)
-            };
-            foreach (PanelGroup group in PanelCatalog.Groups)
+            var players = new InGameSection(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersTip, PlayersSummary);
+            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraTip, VrCameraPanel.Summary);
+            var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary);
+            var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, PanelContent.WithTip(PanelTip, new InGameSettingsPanel(recenter, close).Draw), PanelTip);
+            var list = new List<InGameSection>();
+            foreach (PanelGroup tab in PanelCatalog.InGameTabs)
             {
                 int first = list.Count;
-                foreach (PanelId id in group.Panels)
-                    if (!PanelCatalog.OpensHidden(id) && !PanelCatalog.DesktopOnly(id) && !Array.Exists(FeaturedPanels, featured => featured == id)) list.Add(new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), SectionContent(content, id), null, id));
-                groups.Add(new HomeGroup(group.Title, first, list.Count));
+                foreach (PanelId id in tab.Panels)
+                {
+                    if (id == PanelId.Camera) list.Add(vrCamera);
+                    if (id == PanelId.TagManager) list.Add(host);
+                    list.Add(PanelSection(content, id));
+                    if (id == PanelId.Main) list.Add(players);
+                    if (id == PanelId.Presets) list.Add(panelSettings);
+                }
+                tabs.Add(new InGameHomeTab(tab.Title, first, list.Count));
             }
-            list.Add(new Section(PanelTitle, IconGlyph.Panel, PanelContent.WithTip(PanelTip, new InGameSettingsPanel(recenter, close).Draw)));
-            HomeGroup last = groups[groups.Count - 1];
-            groups[groups.Count - 1] = new HomeGroup(last.Title, last.First, list.Count);
             return list.ToArray();
         }
+
+        private static InGameSection PanelSection(PanelContent content, PanelId id) => new InGameSection(
+            id == PanelId.Main ? RoomTitle : PanelCatalog.Title(id),
+            PanelCatalog.Icon(id),
+            SectionContent(content, id),
+            PanelCatalog.Description(id),
+            PanelSummary(id),
+            id);
+
+        private static Func<string>? PanelSummary(PanelId id) => id switch
+        {
+            PanelId.Main => RoomSummary,
+            PanelId.Capture => CapturePanel.Summary,
+            PanelId.Stats => StatsPanel.Summary,
+            _ => null
+        };
 
         private static Action<IPanelSurface> SectionContent(PanelContent content, PanelId id) =>
             id == PanelId.AutoRef ? WithOpened(content.Described(id), AutoRefParts(content)) : content.Described(id);
@@ -283,32 +249,10 @@ namespace Zetori.UI.InGame.Pages
             }
         };
 
-        private static Section Featured(PanelContent content, PanelId id, Func<string> describe) =>
-            new Section(PanelCatalog.Title(id), PanelCatalog.Icon(id), content.Described(id), describe, id);
-
         private void Open(int index)
         {
             requestedPage = index;
             if (sections[index].Panel is PanelId id) ExploredPanels.MarkExplored(id);
-        }
-
-        private Action[] BuildHomeRows(List<HomeGroup> groups)
-        {
-            var rows = new List<Action>();
-            foreach (HomeGroup group in groups)
-            {
-                if (group.End <= group.First) continue;
-                string title = group.Title;
-                rows.Add(() => surface.Label(title));
-                for (int first = group.First; first < group.End; first += GridColumns)
-                {
-                    int rowFirst = first;
-                    int end = group.End;
-                    Action row = () => DrawGridRow(rowFirst, end);
-                    rows.Add(() => surface.HorizontalArea(row));
-                }
-            }
-            return rows.ToArray();
         }
 
         private void DrawHeaderRow()
@@ -346,30 +290,6 @@ namespace Zetori.UI.InGame.Pages
             surface.Title(title, titleColor);
         }
 
-        private void DrawHome()
-        {
-            foreach (Action row in featuredRows) surface.HorizontalArea(row);
-            foreach (Action row in homeRows) row();
-        }
-
-        private void DrawFeaturedRow(int first)
-        {
-            for (int i = first; i < first + FeaturedColumns; i++)
-            {
-                if (i < FeaturedCount) surface.Card(sections[i].Title, featuredDetails[i], sections[i].Icon, openSection[i]);
-                else surface.Spacer();
-            }
-        }
-
-        private void DrawGridRow(int first, int end)
-        {
-            for (int i = first; i < first + GridColumns; i++)
-            {
-                if (i < end) surface.Tile(sections[i].Title, sections[i].Icon, openSection[i], sections[i].Panel is PanelId id && ExploredPanels.ShowsMarker(id));
-                else surface.Spacer();
-            }
-        }
-
         private void RefreshReadouts()
         {
             float deltaTime = Time.unscaledDeltaTime;
@@ -379,17 +299,7 @@ namespace Zetori.UI.InGame.Pages
             nextReadout = now + ReadoutInterval;
             int frameRate = smoothedFrameTime > 0f ? Mathf.RoundToInt(1f / smoothedFrameTime) : 0;
             status = $"{RoomStatus()}   {frameRate} FPS   {DateTime.Now.ToString("HH\\:mm", CultureInfo.InvariantCulture)}";
-            RefreshFeaturedDetails();
-        }
-
-        private void RefreshFeaturedDetails()
-        {
-            for (int i = 0; i < FeaturedCount; i++)
-            {
-                Func<string>? describe = sections[i].Describe;
-                try { featuredDetails[i] = describe != null ? describe() : string.Empty; }
-                catch (Exception e) { Log.ExceptionOnce($"in-game-panel-describe-{sections[i].Title}", e, $"Describing the in-game {sections[i].Title} page failed"); }
-            }
+            home.RefreshDetails();
         }
 
         public void Dispose()

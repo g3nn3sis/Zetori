@@ -208,7 +208,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Every panel is a collapsible title bar (`Panel`); a feature's fine-tuning sits in a fold under it
   (`FoldToggle` for a feature with a switch, `Fold` for a plain group, content in `Indented`); folds start closed, last the session,
   never nest, and the panel's master switch and most-used settings stay outside them. With `CasterConfig.SnapPanels` on (the default), panels sit in a column slot stacked from the top or bottom of the screen (`PanelLayout`, pure logic with no Unity types so
-  it can be exercised outside the game) and never overlap; dragging one reorders the slots live. With it off, panels stay where they are dropped and may overlap. A new panel needs a `PanelId`, a title, a one-line description, an icon and a group in `PanelCatalog` (the groups are the desktop default columns and the in-game home sections), and a draw
+  it can be exercised outside the game) and never overlap; dragging one reorders the slots live. With it off, panels stay where they are dropped and may overlap. A new panel needs a `PanelId`, a title, a one-line description, an icon, a group and, unless desktop-only, an in-game tab in `PanelCatalog` (`Groups` are the desktop default columns, `InGameTabs` the in-game home tabs), and a draw
   method wired in `PanelContent.For`. Never rename a `PanelId` member — it is the saved `Layout` key.
 - Every setting control is followed by `panel.Hint(entry)` (or `panel.Hint("…")` for a plain button), which feeds the
   desktop hover help, the in-game footer and the search index. A panel with settings lists their entries in

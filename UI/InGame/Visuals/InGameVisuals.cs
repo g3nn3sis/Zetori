@@ -34,12 +34,11 @@ namespace Zetori.UI.InGame.Visuals
         private const float CardTitleRatio = 0.4f;
         private const float CardDetailDrop = 0.19f;
         private const float CardDetailRatio = 0.3f;
-        private const float TileIconRatio = 0.42f;
-        private const float TileIconRise = 0.15f;
+        private const float ThumbnailRise = 0.15f;
         private const float ThumbnailHeight = 0.56f;
         private const float TileLabelDrop = 0.26f;
         private const float TileLabelRatio = 0.32f;
-        private const float TileMarkerRatio = 0.09f;
+        private const float UnexploredMarkerSide = 0.0039f;
         private const float MarkerSize = 0.009f;
         private const float MarkerCore = 0.0055f;
         private const float PressSquash = 0.06f;
@@ -301,6 +300,7 @@ namespace Zetori.UI.InGame.Visuals
             InGameVisual visual = Next();
             visual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, background);
             visual.ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Control, text);
+            if (element.Marked) DrawUnexploredMarker(element.Center, element.Size, lift);
         }
 
         private void DrawBrand(InGameElement element, float lift)
@@ -338,12 +338,14 @@ namespace Zetori.UI.InGame.Visuals
             }
             float textX = (textLeft + right) * 0.5f;
             float textWidth = right - textLeft;
+            float titleRise = element.Detail.Length > 0 ? size.y * CardTitleRise : 0f;
             InGameVisual body = Next();
             body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, CardBackground(AccentAt(center), state));
-            body.ShowText(element.Text, new Vector2(textX, center.y + size.y * CardTitleRise), new Vector2(textWidth, size.y * CardTitleRatio), depth, InGameTextStyle.Heading, InGameTheme.TextColor);
+            body.ShowText(element.Text, new Vector2(textX, center.y + titleRise), new Vector2(textWidth, size.y * CardTitleRatio), depth, InGameTextStyle.Heading, InGameTheme.TextColor);
             InGameVisual bar = Next();
             bar.ShowQuad(new Vector2(left + CardBarWidth * 0.5f, center.y), new Vector2(CardBarWidth, size.y), InGameMetrics.FillDepth - lift, AccentAt(new Vector2(left, center.y)));
             bar.ShowText(element.Detail, new Vector2(textX, center.y - size.y * CardDetailDrop), new Vector2(textWidth, size.y * CardDetailRatio), depth, InGameTextStyle.Caption, InGameTheme.LabelColor);
+            if (element.Marked) DrawUnexploredMarker(center, size, lift);
         }
 
         private void DrawTile(InGameElement element, InGameElementFeedback state, float lift)
@@ -351,17 +353,14 @@ namespace Zetori.UI.InGame.Visuals
             Vector2 center = element.Center;
             Vector2 size = element.Size;
             float depth = InGameMetrics.TextDepth - lift;
-            var iconCenter = new Vector2(center.x, center.y + size.y * TileIconRise);
-            if (!element.Icon.HasValue)
+            if (!WardrobeThumbnail.TryGet(element.Thumbnail, out Texture texture, out Rect uv, out float aspect))
             {
-                if (!WardrobeThumbnail.TryGet(element.Thumbnail, out Texture texture, out Rect uv, out float aspect))
-                {
-                    DrawControl(element, state, lift);
-                    return;
-                }
-                var bounds = new Vector2(size.x - InGameMetrics.ColumnGap, size.y * ThumbnailHeight);
-                NextImage().Show(texture, iconCenter, bounds, depth, uv, aspect);
+                DrawControl(element, state, lift);
+                return;
             }
+            var imageCenter = new Vector2(center.x, center.y + size.y * ThumbnailRise);
+            var bounds = new Vector2(size.x - InGameMetrics.ColumnGap, size.y * ThumbnailHeight);
+            NextImage().Show(texture, imageCenter, bounds, depth, uv, aspect);
             Color background = Background(element, state);
             Color tint = AccentAt(center);
             Color strip = Color.Lerp(Color.Lerp(background, tint, InGameTheme.TileStripTint), tint, state.Engaged);
@@ -370,18 +369,13 @@ namespace Zetori.UI.InGame.Visuals
             body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, background);
             body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * TileLabelDrop), new Vector2(size.x, size.y * TileLabelRatio), depth, InGameTextStyle.Control, text);
             Next().ShowQuad(new Vector2(center.x, center.y - (size.y - InGameTheme.TileStripHeight) * 0.5f), new Vector2(size.x, InGameTheme.TileStripHeight), InGameMetrics.FillDepth - lift, strip);
-            if (Glyph(element) is Mesh icon)
-            {
-                NextIcon().Show(icon, iconCenter, size.y * TileIconRatio, depth, Color.Lerp(IconTint(iconCenter), InGameTheme.TextColor, state.PressMix));
-            }
-            if (element.Marked) DrawTileMarker(center, size, lift);
         }
 
-        private void DrawTileMarker(Vector2 center, Vector2 size, float lift)
+        private void DrawUnexploredMarker(Vector2 center, Vector2 size, float lift)
         {
-            float side = size.y * TileMarkerRatio;
-            var markerCenter = new Vector2(center.x + size.x * 0.5f - side * 1.5f, center.y + size.y * 0.5f - side * 1.5f);
-            Next().ShowQuad(markerCenter, new Vector2(side, side), InGameMetrics.FillDepth - lift, AccentAt(markerCenter));
+            float inset = UnexploredMarkerSide * 1.5f;
+            var markerCenter = new Vector2(center.x + size.x * 0.5f - inset, center.y + size.y * 0.5f - inset);
+            Next().ShowQuad(markerCenter, Vector2.one * UnexploredMarkerSide, InGameMetrics.FillDepth - lift, AccentAt(markerCenter));
         }
 
         private void DrawRules(InGameLayout layout)

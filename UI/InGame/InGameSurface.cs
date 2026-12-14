@@ -167,14 +167,18 @@ namespace Zetori.UI.InGame
 
         internal void Brand(string name, string detail, IconGlyph icon) => Decorate(Add(InGameElementKind.Brand, name, InGameMetrics.BrandHeight, false), detail, icon);
 
-        internal void Card(string title, string detail, IconGlyph icon, Action onClick) =>
-            Decorate(Launcher(InGameElementKind.Card, title, InGameMetrics.CardHeight, onClick), detail, icon);
-
-        internal void Tile(string title, IconGlyph icon, Action onClick, bool marked = false)
+        internal void Card(string title, string detail, IconGlyph icon, Action onClick, bool marked)
         {
-            InGameElement element = Launcher(InGameElementKind.Tile, title, InGameMetrics.TileHeight, onClick);
+            InGameElement element = Launcher(InGameElementKind.Card, title, InGameMetrics.CardHeight, onClick);
             element.Marked = marked;
-            Decorate(element, string.Empty, icon);
+            Decorate(element, detail, icon);
+        }
+
+        internal void Tab(string title, bool selected, bool marked, Action onClick)
+        {
+            InGameElement element = Launcher(InGameElementKind.Button, title, InGameMetrics.ButtonHeight, onClick);
+            element.Active = selected;
+            element.Marked = marked;
         }
 
         internal void Cosmetic(WardrobeItem item, Action select, bool enabled)
@@ -447,6 +451,7 @@ namespace Zetori.UI.InGame
 
         private InGameElement Launcher(InGameElementKind kind, string text, float height, Action onClick)
         {
+            controlStart = Count;
             InGameElement element = Add(kind, text, height, true);
             if (Take(InteractionType.Click, element, out _)) onClick();
             return element;
