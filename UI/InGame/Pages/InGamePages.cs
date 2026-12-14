@@ -7,6 +7,7 @@ using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Discovery;
@@ -31,6 +32,8 @@ namespace Zetori.UI.InGame.Pages
         internal const string VrCameraTitle = "VR Camera";
         private const string HomeLabel = "Home";
         private const string BackLabel = "Back";
+        private const string SummonCameraLabel = "Camera Here";
+        private const string SummonCameraTip = "Bring the camera tablet in front of you, stream from it and close this panel.";
         private const string PanelTitle = "Panel";
         private const string PlayersTip = "Everyone in the room: spectate, mute or report them, and see their cheat signals.";
         private const string VrCameraTip = "Stream from the camera tablet, pick its shot and set its field of view.";
@@ -94,6 +97,7 @@ namespace Zetori.UI.InGame.Pages
         private readonly Action backToPlayers;
         private readonly Action leaveWardrobe;
         private readonly Action close;
+        private readonly Action summonCamera;
         private readonly Action exitReplay = ReplaySession.ExitReplay;
         private int page = Home;
         private int returnPage = Home;
@@ -133,6 +137,7 @@ namespace Zetori.UI.InGame.Pages
             goHome = () => requestedPage = Home;
             backToPlayers = () => requestedPage = playersSection;
             leaveWardrobe = LeaveWardrobe;
+            summonCamera = SummonCamera;
             headerRow = DrawHeaderRow;
         }
 
@@ -314,7 +319,18 @@ namespace Zetori.UI.InGame.Pages
             else if (page == WardrobePage) DrawNavigation(BackLabel, leaveWardrobe, PanelCatalog.Title(PanelId.Wardrobe), Color.white);
             else DrawNavigation(HomeLabel, goHome, sections[page].Title, Color.white);
             if (ReplaySession.IsReplaying) surface.Button("Exit Replay", exitReplay);
+            else
+            {
+                surface.Button(SummonCameraLabel, summonCamera);
+                surface.Hint(SummonCameraTip);
+            }
             surface.Button("Close", close);
+        }
+
+        private void SummonCamera()
+        {
+            CameraManager.SummonVrCamera();
+            close();
         }
 
         private void DrawBrand()

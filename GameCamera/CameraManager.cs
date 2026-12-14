@@ -89,6 +89,12 @@ namespace Zetori.GameCamera
             else mode = CameraMode.Web;
         }
 
+        internal static void SummonVrCamera()
+        {
+            mode = CameraMode.Camera;
+            VrCameraDirector.RequestSummon();
+        }
+
         private void RunVr(CameraWrapper camera, bool listens)
         {
             LeaveDesktopMode();

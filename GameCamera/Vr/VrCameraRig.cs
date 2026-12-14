@@ -94,6 +94,7 @@ namespace Zetori.GameCamera.Vr
             grip.Sync(tagger, input);
             Pose head = HeadView.Eyes(tagger.offlineVRRig);
 
+            if (VrCameraDirector.TryTakeSummon()) SummonOnRequest(tagger, output, head, scale);
             if (summonPress.Update(input.rightControllerPrimaryButton, now)) ToggleTablet(tagger, output, head, scale);
             else SummonOnArrival(tagger, output, head, scale, now);
             if (VrCameraDirector.TryTakePlacement(out Pose spot)) Place(tagger, output, spot);
@@ -141,6 +142,12 @@ namespace Zetori.GameCamera.Vr
                 return;
             }
             if (now - trackingStartedAt < ArrivalSummonDelay) return;
+            arrivalSummonHandled = true;
+            Summon(tagger, output, head, scale);
+        }
+
+        private void SummonOnRequest(GorillaTagger tagger, CameraWrapper output, Pose head, float scale)
+        {
             arrivalSummonHandled = true;
             Summon(tagger, output, head, scale);
         }

@@ -13,6 +13,7 @@ namespace Zetori.GameCamera.Vr
         private static VRRig? subject;
         private static int subjectActor = NoActor;
         private static Pose? placement;
+        private static bool summonRequested;
 
         internal static Pose? TabletPose { get; set; }
 
@@ -39,6 +40,15 @@ namespace Zetori.GameCamera.Vr
         {
             subject = null;
             subjectActor = NoActor;
+        }
+
+        internal static void RequestSummon() => summonRequested = true;
+
+        internal static bool TryTakeSummon()
+        {
+            bool requested = summonRequested;
+            summonRequested = false;
+            return requested;
         }
 
         internal static void PlaceTablet(Pose pose) => placement = pose;
