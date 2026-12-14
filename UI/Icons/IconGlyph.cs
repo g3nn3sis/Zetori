@@ -43,6 +43,7 @@ namespace Zetori.UI.Icons
         Speaker,
         Flip,
         Level,
-        Smooth
+        Smooth,
+        Shirt
     }
 }

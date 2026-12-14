@@ -4,7 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.NameTags;
+using Zetori.Player.Rig;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -27,7 +27,6 @@ namespace Zetori.UI.InGame.Pages
         private const float RescanInterval = 1f;
 
         private readonly List<Renderer> renderers = new List<Renderer>();
-        private readonly List<Renderer> scanned = new List<Renderer>();
         private readonly List<GameObject> isolated = new List<GameObject>();
         private readonly List<int> isolatedLayers = new List<int>();
         private GameObject? cameraObject;
@@ -38,7 +37,10 @@ namespace Zetori.UI.InGame.Pages
         private float yawVelocity;
         private float nextScan;
 
-        internal Texture Follow(Transform body, float scale)
+        internal Texture Follow(VRRig rig, Vector2 orbit = default) =>
+            Follow(rig.transform, rig.scaleFactor, orbit, RigRenderers.HeadCosmetics(rig));
+
+        internal Texture Follow(Transform body, float scale, Vector2 orbit = default, IReadOnlyList<GameObject>? attachments = null)
         {
             if (camera == null || texture == null) Create();
             bool retargeted = body != target;
@@ -47,9 +49,9 @@ namespace Zetori.UI.InGame.Pages
                 target = body;
                 nextScan = 0f;
             }
-            if (Time.unscaledTime >= nextScan) Rescan(body);
+            if (Time.unscaledTime >= nextScan) Rescan(body, attachments);
             Camera view = camera!;
-            Aim(view, body, scale, retargeted || !view.enabled);
+            Aim(view, body, scale, retargeted || !view.enabled, orbit);
             if (!view.enabled) view.enabled = true;
             return texture!;
         }
@@ -82,21 +84,17 @@ namespace Zetori.UI.InGame.Pages
             RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
         }
 
-        private void Rescan(Transform body)
+        private void Rescan(Transform body, IReadOnlyList<GameObject>? attachments)
         {
             nextScan = Time.unscaledTime + RescanInterval;
-            renderers.Clear();
-            body.GetComponentsInChildren(false, scanned);
-            foreach (Renderer renderer in scanned)
-                if (!NameTag.IsTagPart(renderer.transform)) renderers.Add(renderer);
-            scanned.Clear();
+            RigRenderers.Collect(body, attachments, renderers);
         }
 
-        private void Aim(Camera view, Transform body, float bodyScale, bool snap)
+        private void Aim(Camera view, Transform body, float bodyScale, bool snap, Vector2 orbit)
         {
             float scale = Mathf.Max(MinimumScale, bodyScale);
             Turn(body.forward, snap);
-            Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
+            Quaternion facing = Quaternion.Euler(orbit.y, yaw + orbit.x, 0f);
             float distance = FrameHalfHeight * scale / Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad);
             Vector3 center = body.position + Vector3.up * (FrameLift * scale);
             view.transform.SetPositionAndRotation(center - facing * Vector3.forward * distance, facing);

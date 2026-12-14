@@ -11,6 +11,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
+using Zetori.Player.Rig;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Toasts;
@@ -163,7 +164,7 @@ namespace Zetori.GameCamera.Photo
 
         private static bool TryIsolate(CameraWrapper output, PhotoBackground background, Vector2Int size)
         {
-            Transform? target = CutoutTarget();
+            Transform? target = CutoutTarget(out IReadOnlyList<GameObject>? headCosmetics);
             if (target == null)
             {
                 Log.Warning("There is no spectated player to cut out, so the photo shows the whole scene.");
@@ -172,7 +173,7 @@ namespace Zetori.GameCamera.Photo
             Shot[] taken = background == PhotoBackground.Transparent
                 ? new[] { new Shot(output.Camera, Color.black, size), new Shot(output.Camera, Color.white, size) }
                 : new[] { new Shot(output.Camera, background == PhotoBackground.Green ? GreenScreen : BlueScreen, size) };
-            isolation = PlayerIsolation.TryCreate(target, taken.Select(shot => shot.Camera).ToArray());
+            isolation = PlayerIsolation.TryCreate(target, headCosmetics, taken.Select(shot => shot.Camera).ToArray());
             if (isolation == null)
             {
                 foreach (Shot shot in taken) shot.Dispose();
@@ -184,11 +185,14 @@ namespace Zetori.GameCamera.Photo
             return true;
         }
 
-        private static Transform? CutoutTarget()
+        private static Transform? CutoutTarget(out IReadOnlyList<GameObject>? headCosmetics)
         {
+            headCosmetics = null;
             if (ReplaySession.Player is ReplayPlayer replay) return replay.Spectated?.Body;
             VRRig? rig = NetworkedPlayerManager.selectedPlayer;
-            return rig != null ? rig.transform : null;
+            if (rig == null) return null;
+            headCosmetics = RigRenderers.HeadCosmetics(rig);
+            return rig.transform;
         }
 
         private void Develop()

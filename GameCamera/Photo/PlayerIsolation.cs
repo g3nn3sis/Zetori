@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.NameTags;
+using Zetori.Player.Rig;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -29,13 +29,14 @@ namespace Zetori.GameCamera.Photo
             RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
         }
 
-        internal static PlayerIsolation? TryCreate(Transform target, Camera[] cameras)
+        internal static PlayerIsolation? TryCreate(Transform target, IReadOnlyList<GameObject>? headCosmetics, Camera[] cameras)
         {
             if (!TryFindFreeLayer(out int layer)) return null;
-            Renderer[] renderers = target.GetComponentsInChildren<Renderer>().Where(renderer => !NameTag.IsTagPart(renderer.transform)).ToArray();
-            if (renderers.Length == 0) return null;
+            var renderers = new List<Renderer>();
+            RigRenderers.Collect(target, headCosmetics, renderers);
+            if (renderers.Count == 0) return null;
             foreach (Camera camera in cameras) camera.cullingMask = 1 << layer;
-            return new PlayerIsolation(renderers, layer, cameras);
+            return new PlayerIsolation(renderers.ToArray(), layer, cameras);
         }
 
         private static bool TryFindFreeLayer(out int layer)
