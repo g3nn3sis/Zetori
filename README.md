@@ -1,7 +1,7 @@
 # Zetori
 
-Zetori is a spectator and casting mod for Gorilla Tag on PC, with broadcast cameras, overlays,
-replays and VR controls. Settings and layouts can be saved as presets.
+Zetori is a Gorilla Tag client mod for PC. Track your progress, practise routes, edit replays
+and run broadcasts from the desktop or in VR.
 
 Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permission under the
 [license](LICENSE).
@@ -17,9 +17,14 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 
 ## Features
 
+- **My Profile:** records, badges and recent sessions update as you play.
+- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it.
+- **Training:** set a start and finish, then race your best run with a local pace marker.
+- **Performance:** check frame times, 1% lows and recent stutters.
+- **Community:** share private room invites, pin players for the session and preview or share colour and overlay presets.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a handheld VR camera with saved spots and player tracking.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
-- **Replays:** record players, cosmetics, voices and world state; scrub, change speed, jump to highlights and create camera paths. Save recent moments as clips.
+- **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
 - **Room tools:** saved rooms and tag management for any infection room you host, plus player details, mute/report controls, voice volume and session stats in the VR panel.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
@@ -52,6 +57,9 @@ Freecam and WASD flight are desktop-only.
 
 ## Saved files
 
+Local records and your best route live in `Zetori\Profile.bin` and `Zetori\TrainingRoute.bin`.
+Sharing a look or backing it up to personal OneDrive includes only colours and HUD styles.
+
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and camera webs in
 `Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`.
@@ -73,7 +81,8 @@ dotnet build .\Zetori.csproj -c Release --nologo
 ```
 
 The build copies the versioned DLL into the game's `BepInEx\plugins\Zetori\` folder.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release steps, and
+See [the integration guide](docs/integrations.md) for read-only access from another BepInEx plugin,
+[CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release steps, and
 [CLAUDE.md](CLAUDE.md) for development guidance.
 
 ## License
