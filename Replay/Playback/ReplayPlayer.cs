@@ -9,6 +9,7 @@ using Zetori.Player.Exaggeration;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Replay.Highlights;
+using Zetori.Replay.Studio;
 using Zetori.World;
 using UnityEngine;
 
@@ -21,7 +22,6 @@ namespace Zetori.Replay.Playback
         internal const float NormalSpeed = 1f;
 
         private const float DefaultRigLerp = 0.45f;
-        private const float HighlightLeadIn = 3f;
         private const float HighlightRepeatWindow = 0.5f;
         private const float HighlightStep = 0.05f;
         private const float FrameEpsilon = 0.001f;
@@ -40,6 +40,7 @@ namespace Zetori.Replay.Playback
         internal ReplayRecording Recording { get; }
         internal IReadOnlyList<ReplayHighlight> Highlights { get; }
         internal CameraPath Path { get; }
+        internal ReplayEdit Edit { get; }
         internal float PosedAt => posedCursor;
         internal float Cursor { get; private set; }
         internal bool Playing { get; set; } = true;
@@ -69,6 +70,7 @@ namespace Zetori.Replay.Playback
             Name = loaded.Name;
             Recording = loaded.Recording;
             Highlights = loaded.Highlights;
+            Edit = new ReplayEdit(Recording.Duration, Highlights);
             Path = loaded.Path;
             try
             {
@@ -123,7 +125,10 @@ namespace Zetori.Replay.Playback
         {
             if (Playing)
             {
-                Cursor += deltaTime * Speed;
+                float next = Cursor + deltaTime * Speed;
+                Playing = Edit.Advance(ref next, out int actor);
+                Cursor = next;
+                if (actor >= 0) FocusActor(actor);
                 if (Cursor >= Recording.Duration)
                 {
                     Cursor = Recording.Duration;
@@ -143,7 +148,38 @@ namespace Zetori.Replay.Playback
             if (Spectated == null) SpectateNextVisible(1);
         }
 
-        internal void Seek(float time) => Cursor = Mathf.Clamp(time, 0f, Recording.Duration);
+        internal void Seek(float time)
+        {
+            Edit.Stop();
+            Cursor = Mathf.Clamp(time, 0f, Recording.Duration);
+        }
+
+        internal void PlayReel()
+        {
+            if (!Edit.BeginReel(out float cursor, out int actor)) return;
+            Cursor = cursor;
+            FocusActor(actor);
+            Playing = true;
+        }
+
+        internal void LoopSelection()
+        {
+            if (Edit.InReel) Edit.SelectShot();
+            else Edit.BeginLoop();
+            if (!Edit.Looping) return;
+            Cursor = Edit.Start;
+            Playing = true;
+        }
+
+        private void FocusActor(int actor)
+        {
+            for (int i = 0; i < puppets.Count; i++)
+            {
+                if (puppets[i].Actor.Id != actor) continue;
+                spectated = i;
+                return;
+            }
+        }
 
         internal void CycleSpeed()
         {
@@ -168,8 +204,7 @@ namespace Zetori.Replay.Playback
         internal void JumpTo(ReplayHighlight highlight)
         {
             Seek(StartOf(highlight));
-            int index = puppets.FindIndex(p => p.Actor.Id == highlight.ActorId);
-            if (index >= 0) spectated = index;
+            FocusActor(highlight.ActorId);
         }
 
         internal void JumpToHighlight(int direction)
@@ -178,7 +213,7 @@ namespace Zetori.Replay.Playback
             if (target is ReplayHighlight highlight) JumpTo(highlight);
         }
 
-        private static float StartOf(ReplayHighlight highlight) => Mathf.Max(0f, highlight.Time - HighlightLeadIn);
+        private static float StartOf(ReplayHighlight highlight) => Mathf.Max(0f, highlight.Time - ReplayEdit.LeadIn);
 
         private ReplayHighlight? NextHighlight()
         {

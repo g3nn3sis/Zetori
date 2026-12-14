@@ -31,6 +31,26 @@ namespace Zetori.Replay.CameraPaths
 
         internal void Clear() => keyframes.Clear();
 
+        internal CameraPath Slice(float from, float to)
+        {
+            var clip = new CameraPath();
+            if (IsEmpty) return clip;
+            clip.keyframes.Add(Boundary(from, 0f));
+            foreach (CameraKeyframe frame in keyframes)
+            {
+                if (frame.Time <= from + ReplaceWindow || frame.Time >= to - ReplaceWindow) continue;
+                clip.keyframes.Add(new CameraKeyframe(frame.Time - from, frame.Position, frame.Rotation, frame.FieldOfView));
+            }
+            clip.keyframes.Add(Boundary(to, to - from));
+            return clip;
+        }
+
+        private CameraKeyframe Boundary(float time, float shifted)
+        {
+            TryEvaluate(time, out Pose pose, out float fieldOfView);
+            return new CameraKeyframe(shifted, pose.position, pose.rotation, fieldOfView);
+        }
+
         internal bool TryEvaluate(float time, out Pose pose, out float fieldOfView)
         {
             pose = default;

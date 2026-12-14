@@ -6,6 +6,7 @@ using Zetori.AutoRef;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player;
+using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Recording;
 using Zetori.Replay.Storage;
@@ -112,7 +113,26 @@ namespace Zetori.Replay
             buffer?.Record(ReplayEventKind.Referee, value);
         }
 
-        private static void QueueSave(ReplayRecording recording, string name)
+        internal static void SaveSelection()
+        {
+            if (player == null || IsSaving || !player.Edit.CanSave || player.Edit.InReel) return;
+            float from = player.Edit.Start;
+            float to = player.Edit.End;
+            ReplayRecording source = player.Recording;
+            CameraPath path = player.Path.Slice(from, to);
+            QueueSave(ClipPrefix + ReplayFile.NewName(), name =>
+            {
+                ReplayRecording clip = source.Slice(from, to);
+                if (clip.Actors.Count == 0) throw new InvalidDataException("No players were recorded in the selected range.");
+                ReplayFile.Save(clip, name);
+                if (!path.IsEmpty) CameraPathFile.Save(name, path);
+            });
+        }
+
+        private static void QueueSave(ReplayRecording recording, string name) =>
+            QueueSave(name, target => ReplayFile.Save(recording, target));
+
+        private static void QueueSave(string name, Action<string> save)
         {
             name = UnusedName(name);
             queuedNames.Add(name);
@@ -122,7 +142,7 @@ namespace Zetori.Replay
             saving = previous.ContinueWith(prior =>
             {
                 if (prior.IsFaulted) Log.Exception(prior.Exception!.GetBaseException(), $"Saving replay '{previousName}' failed");
-                ReplayFile.Save(recording, name);
+                save(name);
             }, TaskScheduler.Default);
         }
 

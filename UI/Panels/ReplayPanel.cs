@@ -10,6 +10,7 @@ using Zetori.Replay;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
+using Zetori.Replay.Studio;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
@@ -120,6 +121,7 @@ namespace Zetori.UI.Panels
                 panel.Button("Stop", ReplaySession.ExitReplay);
                 panel.Hint("Leave the replay and return to the live game.");
             });
+            DrawStudio(panel, replay);
             DrawSpeed(panel, replay);
             panel.HorizontalArea(() =>
             {
@@ -156,6 +158,63 @@ namespace Zetori.UI.Panels
                     panel.Button(puppets[i].Actor.Name, () => replay.Spectate(index), puppets[i].Visible && !replay.IsSpectating(puppets[i]));
                     panel.Hint("Spectate this player.");
                 }
+            });
+        }
+
+        private static void DrawStudio(IPanelSurface panel, ReplayPlayer replay)
+        {
+            ReplayEdit edit = replay.Edit;
+            if (edit.InReel)
+            {
+                panel.Label($"Highlight reel   {edit.ShotNumber} / {edit.ShotCount}");
+                panel.HorizontalArea(() =>
+                {
+                    panel.Button("Loop This Shot", replay.LoopSelection);
+                    panel.Hint("Select this shot in the clip editor and play it on repeat.");
+                    panel.Button("Exit Reel", edit.Stop);
+                    panel.Hint("Continue from here without skipping between highlights.");
+                });
+            }
+            else if (edit.ShotCount > 0)
+            {
+                panel.Button("Play Highlight Reel", replay.PlayReel);
+                panel.Hint("Play highlights in order, combining overlapping moments. Spectator view follows each shot's featured player.");
+            }
+            if (edit.Looping)
+            {
+                panel.Button("Stop Loop", edit.Stop);
+                panel.Hint("Continue playback without repeating the selection.");
+            }
+            if (!panel.Fold("Clip Editor")) return;
+            panel.Indented(() =>
+            {
+                if (replay.Recording.Duration > 0f)
+                {
+                    float time = panel.Slider("Seek", replay.Cursor, 0f, replay.Recording.Duration, "F2", "s");
+                    panel.Hint("Scrub to a moment and pause for frame-by-frame adjustments.");
+                    if (Mathf.Abs(time - replay.Cursor) > 0.001f)
+                    {
+                        replay.Playing = false;
+                        replay.Seek(time);
+                    }
+                }
+                panel.Label($"{ReplayTimeline.FormatPrecise(edit.Start)}  to  {ReplayTimeline.FormatPrecise(edit.End)}");
+                panel.HorizontalArea(() =>
+                {
+                    panel.Button("Set In", () => edit.MarkStart(replay.Cursor), edit.CanStartAt(replay.Cursor));
+                    panel.Hint("Start the clip here. If past the out point, extend to the end.");
+                    panel.Button("Set Out", () => edit.MarkEnd(replay.Cursor), edit.CanEndAt(replay.Cursor));
+                    panel.Hint("End the clip here. If before the in point, start at the beginning.");
+                    panel.Button("Reset", edit.Reset);
+                    panel.Hint("Clear the selection and return to normal playback.");
+                });
+                panel.HorizontalArea(() =>
+                {
+                    panel.Button("Loop", replay.LoopSelection, !edit.Looping && !edit.InReel && edit.CanSave);
+                    panel.Hint("Repeat the selected range with the current camera.");
+                    panel.Button(ReplaySession.IsSaving ? "Saving..." : "Save Clip", ReplaySession.SaveSelection, !ReplaySession.IsSaving && !edit.InReel && edit.CanSave);
+                    panel.Hint("Save this range as a new replay, including recorded audio and any camera path. The original stays intact.");
+                });
             });
         }
 
