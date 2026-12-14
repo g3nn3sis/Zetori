@@ -31,6 +31,7 @@ namespace Zetori.UI.InGame.Pages
         private ReplayPlayer? replay;
         private ReplayPuppet? puppet;
         private Texture? view;
+        private Vector2 orbit;
         private string details = string.Empty;
         private float nextDetails;
 
@@ -49,6 +50,7 @@ namespace Zetori.UI.InGame.Pages
         {
             replay = source;
             puppet = target;
+            orbit = default;
             nextDetails = 0f;
         }
 
@@ -74,7 +76,7 @@ namespace Zetori.UI.InGame.Pages
                 nextDetails = now + DetailsInterval;
                 details = Describe(replay, puppet);
             }
-            view = mirror.Follow(puppet.Body, puppet.Body.localScale.x);
+            view = mirror.Follow(puppet.Body, puppet.Body.localScale.x, orbit);
             surface.HorizontalArea(viewRow);
             bool spectating = replay.IsSpectating(puppet);
             surface.Button(spectating ? SpectatingLabel : SpectateLabel, spectate, !spectating);
@@ -85,7 +87,7 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawViewRow()
         {
-            surface.Image(view!, ViewHeight);
+            orbit = surface.Preview(view!, ViewHeight, orbit);
             surface.Block(details, ViewHeight);
         }
 

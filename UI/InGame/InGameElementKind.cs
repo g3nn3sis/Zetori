@@ -17,7 +17,6 @@ namespace Zetori.UI.InGame
         Swatch,
         Wheel,
         Preview,
-        Image,
         Block,
         Brand,
         Card,

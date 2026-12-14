@@ -50,6 +50,7 @@ namespace Zetori.UI.InGame.Pages
         private RigContainer? container;
         private GorillaPlayerScoreboardLine? line;
         private Texture? view;
+        private Vector2 orbit;
         private int actorNumber = NoActor;
         private string details = string.Empty;
         private string signalHeading = string.Empty;
@@ -79,6 +80,7 @@ namespace Zetori.UI.InGame.Pages
             actorNumber = target.Creator != null ? target.Creator.ActorNumber : NoActor;
             container = target.GetComponent<RigContainer>();
             line = null;
+            orbit = default;
             nextDetails = 0f;
             nextLineLookup = 0f;
         }
@@ -105,7 +107,7 @@ namespace Zetori.UI.InGame.Pages
                 details = Describe(current);
                 DescribeSignals(current);
             }
-            view = mirror.Follow(current);
+            view = mirror.Follow(current, orbit);
             surface.HorizontalArea(viewRow);
             if (!current.isOfflineVRRig) DrawSignals();
             surface.HorizontalArea(actionRow);
@@ -151,7 +153,7 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawViewRow()
         {
-            surface.Image(view!, ViewHeight);
+            orbit = surface.Preview(view!, ViewHeight, orbit);
             surface.Block(details, ViewHeight);
         }
 

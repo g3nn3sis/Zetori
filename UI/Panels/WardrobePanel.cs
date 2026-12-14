@@ -204,11 +204,7 @@ namespace Zetori.UI.Panels
 
         private void DrawHeadsetSide(InGameSurface surface)
         {
-            if (preview != null)
-            {
-                orbit = surface.Preview(preview, HeadsetPreviewHeight, orbit);
-                surface.Hint("Drag to look around your player. Double-tap to face forward.");
-            }
+            if (preview != null) orbit = surface.Preview(preview, HeadsetPreviewHeight, orbit);
             else surface.Block(string.Empty, HeadsetPreviewHeight);
             if (WardrobeInventory.CanSwitchOutfit) surface.HorizontalArea(drawOutfit);
             if (WardrobeInventory.Items.Count > 0) DrawClearOutfit(surface);

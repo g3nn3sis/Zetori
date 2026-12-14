@@ -13,6 +13,7 @@ namespace Zetori.UI.InGame
     internal sealed class InGameSurface : IPanelSurface
     {
         private const string Caret = "_";
+        private const string PreviewHint = "Drag to look around the player. Double-tap to face forward.";
         private const char MaskCharacter = '*';
         private const string EmptyField = "Tap to type";
         private const string StepDown = "-";
@@ -148,13 +149,12 @@ namespace Zetori.UI.InGame
 
         internal void Title(string text, Color color) => Add(InGameElementKind.Title, text, InGameMetrics.TitleHeight, false).Color = color;
 
-        internal void Image(Texture texture, float height) => Add(InGameElementKind.Image, string.Empty, height, false).Texture = texture;
-
         internal Vector2 Preview(Texture texture, float height, Vector2 orbit)
         {
             controlStart = Count;
             InGameElement element = Add(InGameElementKind.Preview, string.Empty, height, true);
             element.Texture = texture;
+            element.Hint = PreviewHint;
             if (Take(InteractionType.Click, element, out _)) orbit = Vector2.zero;
             while (TakeInteraction(InteractionType.Drag, element, out QueuedInteraction drag)) orbit = PreviewOrbit.Drag(orbit, drag.Point.x, drag.Point.y);
             return orbit;
