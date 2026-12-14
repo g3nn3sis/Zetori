@@ -34,6 +34,33 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
+        public void OpenedFoldSlidesInOverTime()
+        {
+            var folds = new PanelFolds();
+            folds.Flip("Name");
+            Assert.True(folds.IsShown("Name"));
+            Assert.Equal(0f, folds.Revealed("Name"));
+            folds.Advance(PanelFolds.SlideSeconds * 0.5f);
+            Assert.Equal(0.5f, folds.Revealed("Name"), 3);
+            folds.Advance(PanelFolds.SlideSeconds);
+            Assert.Equal(1f, folds.Revealed("Name"));
+        }
+
+        [Fact]
+        public void ClosedFoldStaysShownUntilItHasSlidShut()
+        {
+            var folds = new PanelFolds();
+            folds.Flip("Name");
+            folds.Advance(PanelFolds.SlideSeconds);
+            folds.Flip("Name");
+            folds.Advance(PanelFolds.SlideSeconds * 0.5f);
+            Assert.True(folds.IsShown("Name"));
+            folds.Advance(PanelFolds.SlideSeconds);
+            Assert.False(folds.IsShown("Name"));
+            Assert.Equal(0f, folds.Revealed("Name"));
+        }
+
+        [Fact]
         public void OpenIsIdempotent()
         {
             var folds = new PanelFolds();

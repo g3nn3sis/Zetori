@@ -36,6 +36,9 @@ namespace Zetori.Shared.Dynamics
             return 1f + (overshoot + 1f) * shifted * shifted * shifted + overshoot * shifted * shifted;
         }
 
+        internal static float MoveTowards(float value, float target, float maximumStep) =>
+            value < target ? Math.Min(target, value + maximumStep) : Math.Max(target, value - maximumStep);
+
         internal static float Blend(float rate, float deltaTime) => 1f - (float)Math.Exp(-rate * deltaTime);
 
         internal static float Approach(float value, float target, float rate, float deltaTime) =>
