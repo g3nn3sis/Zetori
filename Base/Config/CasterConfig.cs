@@ -542,7 +542,7 @@ namespace Zetori.Base.Config
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
             PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
-            Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they show in your headset view instead.");
+            Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they also show in your headset view and on the camera tablet's screen.");
             ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");
             ToastScale = Range(config, "Toasts", "Size", 1f, 0.75f, 2f, "Size multiplier of the notifications on the game window.");
             ToastHeadsetScale = Range(config, "Toasts", "Headset Size", 1.6f, 0.75f, 3f, "Size multiplier of the notifications in your headset view.");

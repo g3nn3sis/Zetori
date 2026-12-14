@@ -110,7 +110,7 @@ UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayou
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
 UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
-UI/Toasts/Headset/     The same toasts drawn in the headset view
+UI/Toasts/Spatial/     The same toasts as objects in the 3D scene: the headset view, and the stack the camera tablet shows
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
 UI/Loading/            Startup loading screen: the banner card, download and game loading progress, its timing
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen

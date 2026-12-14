@@ -7,9 +7,9 @@ using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.UI.Gradients;
 
-namespace Zetori.UI.Toasts.Headset
+namespace Zetori.UI.Toasts.Spatial
 {
-    internal sealed class HeadsetToastView : IDisposable
+    internal sealed class SpatialToastView : IDisposable
     {
         private const int ShadowOrder = 100;
         private const int FillOrder = 101;
@@ -20,7 +20,7 @@ namespace Zetori.UI.Toasts.Headset
 
         private readonly GameObject root;
         private readonly List<Renderer> renderers = new List<Renderer>();
-        private readonly HeadsetToastAssets assets;
+        private readonly SpatialToastAssets assets;
         private readonly SpriteRenderer shadow;
         private readonly SpriteRenderer fill;
         private readonly SpriteRenderer ring;
@@ -28,9 +28,9 @@ namespace Zetori.UI.Toasts.Headset
         private readonly SpriteRenderer line;
         private readonly TextMeshPro text;
         private readonly float width;
-        private HeadsetToastGradient? gradient;
+        private SpatialToastGradient? gradient;
 
-        internal HeadsetToastView(Transform parent, HeadsetToastAssets assets, ToastEntry entry)
+        internal SpatialToastView(Transform parent, SpatialToastAssets assets, ToastEntry entry, float maximumWidth)
         {
             this.assets = assets;
             root = new GameObject("notification");
@@ -42,7 +42,7 @@ namespace Zetori.UI.Toasts.Headset
             line = Sprite("progress", assets.Line, MarkOrder);
             text = Text(entry.Message);
             width = Mathf.Clamp(ToastFeed.TextInset + text.GetPreferredValues(entry.Message).x + ToastFeed.TextPadding,
-                ToastFeed.MinimumWidth, ToastFeed.MaximumWidth);
+                ToastFeed.MinimumWidth, maximumWidth);
             Arrange();
         }
 
@@ -73,7 +73,7 @@ namespace Zetori.UI.Toasts.Headset
                 ToastFeed.ProgressBottom - ToastFeed.ProgressThickness * 0.5f - ToastFeed.Height * 0.5f, 0f);
             if (PanelGradient.Active)
             {
-                gradient ??= new HeadsetToastGradient(width, ToastFeed.Height);
+                gradient ??= new SpatialToastGradient(width, ToastFeed.Height);
                 gradient.Apply(ring, line);
                 ring.color = line.color = new Color(1f, 1f, 1f, alpha);
             }

@@ -66,6 +66,7 @@ namespace Zetori.GameCamera.Vr
         private VrCameraTile rollLockTile = null!;
         private VrCameraTile smoothingTile = null!;
         private VrCameraFace face = null!;
+        private VrCameraToasts toasts = null!;
         private Renderer screenRenderer = null!;
         private Color accent = UI.ColorSpace.Current.Color;
         private bool cosmeticsOn;
@@ -192,6 +193,8 @@ namespace Zetori.GameCamera.Vr
             ApplyScreenShape();
             screenBlink = Easing.Approach(screenBlink, 0f, ScreenBlinkRate, deltaTime);
             ApplyScreenBlink();
+            if (shell.Shown) toasts.Show();
+            else toasts.Clear();
         }
 
         private void Repaint()
@@ -285,6 +288,7 @@ namespace Zetori.GameCamera.Vr
             rollLockTile = Pressable(VrCameraTile.Action(shell, IconGlyph.Level, "ROLL LOCK", new Vector2(RollLockColumn, ActionRow)));
             smoothingTile = Pressable(VrCameraTile.Action(shell, IconGlyph.Smooth, "SMOOTH", new Vector2(SmoothingColumn, ActionRow)));
             face = new VrCameraFace(shell);
+            toasts = new VrCameraToasts(Root, ScreenCenter, ScreenSize);
 
             var lens = new GameObject("lens");
             lens.transform.SetParent(Root, false);
@@ -309,6 +313,7 @@ namespace Zetori.GameCamera.Vr
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
             bool hidden = camera == previewCamera;
+            toasts.SetHidden(hidden);
             if (hidden == screenHidden) return;
             screenHidden = hidden;
             if (screenRenderer != null) screenRenderer.forceRenderingOff = hidden;
@@ -324,6 +329,7 @@ namespace Zetori.GameCamera.Vr
                 UnityEngine.Object.Destroy(previewTexture);
             }
             if (previewObject != null) UnityEngine.Object.Destroy(previewObject);
+            toasts?.Dispose();
             shell.Dispose();
         }
     }

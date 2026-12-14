@@ -5,9 +5,9 @@
 using UnityEngine;
 using Zetori.UI.Gradients;
 
-namespace Zetori.UI.Toasts.Headset
+namespace Zetori.UI.Toasts.Spatial
 {
-    internal sealed class HeadsetToastGradient : IDisposable
+    internal sealed class SpatialToastGradient : IDisposable
     {
         private const int LinePixels = 64;
         private const float PhaseStep = 0.02f;
@@ -22,9 +22,9 @@ namespace Zetori.UI.Toasts.Headset
         private (int Version, GradientDirection Direction) baked = (-1, default);
         private float bakedPhase;
 
-        internal HeadsetToastGradient(float width, float height)
+        internal SpatialToastGradient(float width, float height)
         {
-            const int scale = HeadsetToastAssets.PixelsPerUnit;
+            const int scale = SpatialToastAssets.PixelsPerUnit;
             ringTexture = NewTexture(Mathf.RoundToInt(width * scale), Mathf.RoundToInt(height * scale));
             lineTexture = NewTexture(LinePixels, 1);
             ringSprite = Sprite.Create(ringTexture, new Rect(0f, 0f, ringTexture.width, ringTexture.height), new Vector2(0.5f, 0.5f), scale, 0, SpriteMeshType.FullRect);
@@ -50,8 +50,8 @@ namespace Zetori.UI.Toasts.Headset
 
         private static (int Index, Vector2 Position, float Coverage)[] RingShape(int width, int height)
         {
-            const int corner = PanelSkin.CornerRadius * HeadsetToastAssets.PixelsPerUnit;
-            const int border = PanelSkin.BorderThickness * HeadsetToastAssets.PixelsPerUnit;
+            const int corner = PanelSkin.CornerRadius * SpatialToastAssets.PixelsPerUnit;
+            const int border = PanelSkin.BorderThickness * SpatialToastAssets.PixelsPerUnit;
             var shape = new List<(int Index, Vector2 Position, float Coverage)>();
             for (int y = 0; y < height; y++)
             {

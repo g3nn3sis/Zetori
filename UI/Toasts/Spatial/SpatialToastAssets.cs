@@ -7,23 +7,23 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Zetori.Shared.Assets;
 
-namespace Zetori.UI.Toasts.Headset
+namespace Zetori.UI.Toasts.Spatial
 {
-    internal sealed class HeadsetToastAssets : IDisposable
+    internal sealed class SpatialToastAssets : IDisposable
     {
         internal const int PixelsPerUnit = 3;
 
         private static readonly int GuiZTestMode = Shader.PropertyToID("unity_GUIZTestMode");
 
-        internal HeadsetToastAssets(TMP_FontAsset font)
+        internal SpatialToastAssets(TMP_FontAsset font, bool drawnOnTop)
         {
             Font = font;
             TextMaterial = new Material(font.material);
-            TextMaterial.SetFloat(ShaderUtilities.ShaderTag_ZTestMode, (float)CompareFunction.Always);
-            TextMaterial.renderQueue = (int)RenderQueue.Overlay;
             SpriteMaterial = new Material(Canvas.GetDefaultCanvasMaterial());
-            SpriteMaterial.SetFloat(GuiZTestMode, (float)CompareFunction.Always);
-            SpriteMaterial.renderQueue = (int)RenderQueue.Overlay;
+            float depthTest = (float)(drawnOnTop ? CompareFunction.Always : CompareFunction.LessEqual);
+            TextMaterial.SetFloat(ShaderUtilities.ShaderTag_ZTestMode, depthTest);
+            SpriteMaterial.SetFloat(GuiZTestMode, depthTest);
+            if (drawnOnTop) TextMaterial.renderQueue = SpriteMaterial.renderQueue = (int)RenderQueue.Overlay;
 
             const int corner = PanelSkin.CornerRadius * PixelsPerUnit;
             const int shadowCorner = (PanelSkin.CornerRadius + PanelSkin.ShadowBlur) * PixelsPerUnit;

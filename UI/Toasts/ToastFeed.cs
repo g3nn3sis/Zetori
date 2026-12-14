@@ -85,7 +85,7 @@ namespace Zetori.UI.Toasts
 
         internal void Draw()
         {
-            if (entries.Count == 0 || VrCameraRig.HeadsetActive) return;
+            if (entries.Count == 0) return;
             float size = CasterConfig.ToastScale.Value;
             skin.Ensure(UiScale.Factor * size, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
             Matrix4x4 previousMatrix = UiScale.Begin();
@@ -107,9 +107,10 @@ namespace Zetori.UI.Toasts
             (float alpha, float offset) = Motion(entry);
             Rect area = Place(entry, size, offset);
             Event current = Event.current;
-            entry.Hovered = !entry.Leaving && area.Contains(current.mousePosition);
+            bool pointed = !entry.Leaving && area.Contains(current.mousePosition);
+            entry.Hovered = pointed && !VrCameraRig.HeadsetActive;
             if (current.type == EventType.Repaint) PanelOrchestrator.Cover(new Rect(area.x * size, area.y * size, area.width * size, area.height * size));
-            if (current.type == EventType.MouseDown && current.button == 0 && entry.Hovered)
+            if (current.type == EventType.MouseDown && current.button == 0 && pointed)
             {
                 entry.Leaving = true;
                 current.Use();
