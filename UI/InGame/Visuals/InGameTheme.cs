@@ -29,11 +29,13 @@ namespace Zetori.UI.InGame.Visuals
         internal static readonly Color LabelColor = new Color(0.82f, 0.83f, 0.88f);
         internal static readonly Color DisabledTextColor = new Color(0.42f, 0.43f, 0.48f);
 
-        internal static Color AccentAt(Vector2 point, Color accent)
+        internal static Color AccentAt(Vector2 point, Color accent) => AccentAt(point, accent, InGameFrame.Normal);
+
+        internal static Color AccentAt(Vector2 point, Color accent, InGameFrame frame)
         {
             if (!PanelGradient.Active) return accent;
-            float u = Mathf.InverseLerp(InGameMetrics.Left, InGameMetrics.Right, point.x);
-            float v = Mathf.InverseLerp(InGameMetrics.Top, InGameMetrics.Bottom, point.y);
+            float u = Mathf.InverseLerp(frame.Left, frame.Right, point.x);
+            float v = Mathf.InverseLerp(frame.Top, frame.Bottom, point.y);
             return PanelGradient.Sample(PanelGradient.Position(u, v));
         }
 

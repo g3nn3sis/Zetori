@@ -18,7 +18,7 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 ## Features
 
 - **My Profile:** records, badges and recent sessions update as you play.
-- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it.
+- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it opens as a larger page, and **Back** returns to Your Player.
 - **Training:** set a start and finish, then race your best run with a local pace marker.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** share private room invites, pin players for the session and preview or share colour and overlay presets.

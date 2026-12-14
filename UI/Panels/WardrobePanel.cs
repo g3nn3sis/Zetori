@@ -16,7 +16,9 @@ namespace Zetori.UI.Panels
     {
         internal const float Width = 420f;
         private const int DesktopColumns = 4;
-        private const int HeadsetColumns = 3;
+        private const int HeadsetColumns = 4;
+        private const float HeadsetPreviewHeight = InGameMetrics.SideWidth / InGameMirror.AspectRatio;
+        private const string ReplayingNotice = "Exit replay to change cosmetics.";
         private readonly InGameMirror mirror = new InGameMirror();
         private readonly WardrobeFilter<Tile> filter = new WardrobeFilter<Tile>();
         private readonly List<Tile> tiles = new List<Tile>();
@@ -70,12 +72,19 @@ namespace Zetori.UI.Panels
             drawHands = DrawHands;
         }
 
-        internal void ToggleHeadset()
+        internal void OpenHeadset()
         {
-            InHeadset = !InHeadset;
+            InHeadset = true;
             headsetMenu = null;
-            if (InHeadset) WardrobeInventory.Refresh();
-            else if (!PanelVisibility.IsShown(PanelId.Wardrobe)) WardrobeInventory.CancelPending();
+            WardrobeInventory.Refresh();
+        }
+
+        internal void CloseHeadset()
+        {
+            if (!InHeadset) return;
+            InHeadset = false;
+            headsetMenu = null;
+            if (!PanelVisibility.IsShown(PanelId.Wardrobe)) WardrobeInventory.CancelPending();
         }
 
         internal void Tick(bool desktop)
@@ -95,19 +104,14 @@ namespace Zetori.UI.Panels
             active = true;
             WardrobeModelPreview.Trim();
             WardrobeInventory.Refresh();
-            if (!desktop)
-            {
-                desktopMenu = null;
-                if (preview != null) Conceal();
-                return;
-            }
+            if (!desktop) desktopMenu = null;
             VRRig? rig = NetworkedPlayerManager.LocalRig;
             if (rig == null)
             {
                 Conceal();
                 return;
             }
-            try { preview = mirror.Follow(rig, orbit); }
+            try { preview = mirror.Follow(rig, desktop ? orbit : default); }
             catch (Exception e)
             {
                 Conceal();
@@ -135,59 +139,97 @@ namespace Zetori.UI.Panels
             mirror.Dispose();
         }
 
-        internal void Draw(IPanelSurface panel) => Draw(panel, SetupPanels.DrawIdentity);
-
-        internal void Draw(IPanelSurface panel, Action<IPanelSurface> identity)
+        internal void Draw(IPanelSurface panel)
         {
-            if (panel is InGameSurface) lastHeadsetFrame = Time.frameCount;
-            else if (!(panel is Panel)) return;
             drawing = panel;
-            try { DrawEditor(panel, identity); }
+            try
+            {
+                if (panel is InGameSurface surface) DrawHeadset(surface);
+                else if (panel is Panel desktop) DrawDesktop(desktop);
+            }
             finally { drawing = null; }
         }
 
-        private void DrawEditor(IPanelSurface panel, Action<IPanelSurface> identity)
+        private void DrawDesktop(Panel panel)
         {
             bool outfits = !ReplaySession.IsReplaying && WardrobeInventory.CanSwitchOutfit;
-            if (panel is Panel desktop)
+            panel.BesidePreview(preview, ref orbit, outfits ? drawOutfit : null, SetupPanels.DrawIdentity);
+            Event current = Event.current;
+            dismissMenu = desktopMenu != null && current.rawType == EventType.MouseDown;
+            if (desktopMenu != null && current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
             {
-                desktop.BesidePreview(preview, ref orbit, outfits ? drawOutfit : null, SetupPanels.DrawIdentity);
-                Event current = Event.current;
-                dismissMenu = desktopMenu != null && current.rawType == EventType.MouseDown;
-                if (desktopMenu != null && current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
-                {
-                    desktopMenu = null;
-                    current.Use();
-                }
-            }
-            else
-            {
-                identity(panel);
-                if (outfits) panel.HorizontalArea(drawOutfit);
+                desktopMenu = null;
+                current.Use();
             }
             if (ReplaySession.IsReplaying)
             {
-                panel.Label("Exit replay to change cosmetics.");
+                panel.Label(ReplayingNotice);
                 return;
             }
-            if (WardrobeInventory.Status.Length > 0) panel.Label(WardrobeInventory.Status);
+            DrawStatus(panel);
             if (WardrobeInventory.Items.Count == 0)
             {
-                if (WardrobeInventory.Status.Length == 0) panel.Label("No owned cosmetics loaded yet.");
+                DrawNothingOwned(panel);
                 return;
             }
+            DrawClearOutfit(panel);
+            panel.HorizontalArea(drawSearch);
+            RefreshStaleGroups();
+            float height = Mathf.Clamp(UiScale.Height - 430f, 210f, 470f);
+            Vector2 previous = scroll;
+            scroll = panel.ScrollArea(scroll, height, 32, drawCollection);
+            if (dismissMenu || previous != scroll) desktopMenu = null;
+        }
+
+        private void DrawHeadset(InGameSurface surface)
+        {
+            lastHeadsetFrame = Time.frameCount;
+            if (ReplaySession.IsReplaying)
+            {
+                surface.Label(ReplayingNotice);
+                return;
+            }
+            surface.EnterRegion(InGameRegion.Side);
+            DrawHeadsetSide(surface);
+            surface.EnterRegion(InGameRegion.Body);
+            if (WardrobeInventory.Items.Count == 0)
+            {
+                DrawNothingOwned(surface);
+                return;
+            }
+            surface.HorizontalArea(drawSearch);
+            RefreshStaleGroups();
+            DrawCollection();
+        }
+
+        private void DrawHeadsetSide(InGameSurface surface)
+        {
+            if (preview != null) surface.Image(preview, HeadsetPreviewHeight);
+            else surface.Block(string.Empty, HeadsetPreviewHeight);
+            if (WardrobeInventory.CanSwitchOutfit) surface.HorizontalArea(drawOutfit);
+            if (WardrobeInventory.Items.Count > 0) DrawClearOutfit(surface);
+            DrawStatus(surface);
+        }
+
+        private static void DrawStatus(IPanelSurface panel)
+        {
+            if (WardrobeInventory.Status.Length > 0) panel.Label(WardrobeInventory.Status);
+        }
+
+        private static void DrawNothingOwned(IPanelSurface panel)
+        {
+            if (WardrobeInventory.Status.Length == 0) panel.Label("No owned cosmetics loaded yet.");
+        }
+
+        private static void DrawClearOutfit(IPanelSurface panel)
+        {
             panel.Button("Clear Outfit", WardrobeInventory.ClearOutfit, WardrobeInventory.CanClear);
             panel.Hint("Remove every cosmetic you are wearing.");
-            panel.HorizontalArea(drawSearch);
+        }
+
+        private void RefreshStaleGroups()
+        {
             if (revision != WardrobeInventory.Revision || query != appliedQuery) RefreshGroups();
-            if (panel is Panel)
-            {
-                float height = Mathf.Clamp(UiScale.Height - 430f, 210f, 470f);
-                Vector2 previous = scroll;
-                scroll = panel.ScrollArea(scroll, height, 32, drawCollection);
-                if (dismissMenu || previous != scroll) desktopMenu = null;
-            }
-            else DrawCollection();
         }
 
         private void DrawOutfit()
@@ -348,11 +390,15 @@ namespace Zetori.UI.Panels
         {
             var surface = (InGameSurface)drawing!;
             var items = headsetItems!;
-            for (int i = headsetFirst; i < Math.Min(items.Count, headsetFirst + HeadsetColumns); i++)
+            for (int i = headsetFirst; i < headsetFirst + HeadsetColumns; i++)
             {
+                if (i >= items.Count)
+                {
+                    surface.Spacer();
+                    continue;
+                }
                 Tile tile = items[i];
-                WardrobeItem item = tile.Item;
-                surface.Cosmetic(item, tile.Select, !WardrobeInventory.Busy);
+                surface.Cosmetic(tile.Item, tile.Select, !WardrobeInventory.Busy);
                 surface.Hint(tile.Hint);
             }
         }

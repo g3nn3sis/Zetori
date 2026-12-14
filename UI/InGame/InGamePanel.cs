@@ -37,6 +37,8 @@ namespace Zetori.UI.InGame
         private const float HoldSeconds = 0.08f;
         private const float SummonStrength = 0.2f;
         private const float SummonSeconds = 0.05f;
+        private const float ExpansionStiffness = 220f;
+        private const float ExpansionDamping = 24f;
 
         private static readonly Vector2 PageKick = new Vector2(0.12f, -0.25f);
 
@@ -62,6 +64,7 @@ namespace Zetori.UI.InGame
         private bool open;
         private float rimFlash;
         private float holdGlow;
+        private Spring expansion = new Spring { Value = 1f };
 
         internal InGamePanel(PanelOrchestrator owner)
         {
@@ -149,13 +152,13 @@ namespace Zetori.UI.InGame
 
         private void UpdateContent(GorillaTagger tagger, InGameModel panel, InGameVisuals drawn, Color32 accent, float now)
         {
-            if (pages.ApplyRequestedPage())
+            if (open && pages.ApplyRequestedPage())
             {
                 ResetInteraction();
                 drawn.RestartReveal();
                 motion.Kick(PageKick);
             }
-            surface.Begin();
+            surface.Begin(Expand(panel));
             pages.Draw();
             surface.End();
             layout.Arrange(surface, Time.unscaledDeltaTime);
@@ -166,6 +169,14 @@ namespace Zetori.UI.InGame
             }
             pages.ShowHint(HoveredHint());
             drawn.Render(surface, layout, pointers, accent, open, Time.unscaledDeltaTime);
+        }
+
+        private InGameFrame Expand(InGameModel panel)
+        {
+            float target = pages.Expansion;
+            expansion.Step(target, Time.unscaledDeltaTime, ExpansionStiffness, ExpansionDamping);
+            panel.SetExpansion(expansion.Value, target);
+            return new InGameFrame(target);
         }
 
         private Vector2 TakeRootMovement(Transform root, float playerScale)
@@ -186,7 +197,7 @@ namespace Zetori.UI.InGame
         private void Point(GorillaTagger tagger, InGameModel panel, InGamePointer pointer, float now)
         {
             VrHand hand = pointer.IsLeft ? grip.Left : grip.Right;
-            Transform plane = pointer.Plane == InGamePlane.Keyboard ? panel.Keyboard : panel.Root;
+            Transform plane = pointer.Plane == InGamePlane.Keyboard ? panel.Keyboard : panel.Content;
             Vector3 local = plane.InverseTransformPoint(hand.Finger.position);
             InGamePress press = pointer.Update(local, hand == grip.Holder, surface, layout, now);
             if (press == InGamePress.None || !CasterConfig.InGamePanelHaptics.Value) return;
@@ -268,6 +279,7 @@ namespace Zetori.UI.InGame
             grip.Release();
             surface.StopEditing();
             motion.Kick(PanelMotion.CloseKick);
+            pages.LeaveWardrobe();
         }
 
         private void HideNow()
@@ -279,6 +291,10 @@ namespace Zetori.UI.InGame
             foreach (InGamePointer pointer in pointers) pointer.Reset();
             model?.Hide();
             pages.Conceal();
+            if (pages.ApplyRequestedPage()) layout.ResetScroll();
+            float size = pages.Expansion;
+            expansion.Snap(size);
+            model?.SetExpansion(size, size);
         }
 
         private void UpdateGrab(GorillaTagger tagger, InGameModel panel)

@@ -84,6 +84,8 @@ namespace Zetori.UI.InGame
         private string editText = string.Empty;
         private int editMaxLength;
 
+        internal InGameFrame Frame { get; private set; }
+        internal bool HasSide { get; private set; }
         internal int Count { get; private set; }
         internal int EditingIndex { get; private set; } = NotEditing;
         internal bool Editing => EditingIndex != NotEditing;
@@ -94,10 +96,18 @@ namespace Zetori.UI.InGame
 
         internal InGameElement this[int index] => elements[index];
 
-        private float RegionWidth => region == InGameRegion.Body ? InGameMetrics.BodyContentWidth : InGameMetrics.Right - InGameMetrics.Left;
-
-        internal void Begin()
+        private float RegionWidth => region switch
         {
+            InGameRegion.Body => HasSide ? Frame.BodyContentWidth - InGameMetrics.SideWidth - InGameMetrics.SideGap : Frame.BodyContentWidth,
+            InGameRegion.Side => InGameMetrics.SideWidth,
+            InGameRegion.Keyboard => InGameMetrics.Right - InGameMetrics.Left,
+            _ => Frame.Right - Frame.Left
+        };
+
+        internal void Begin(InGameFrame frame)
+        {
+            Frame = frame;
+            HasSide = false;
             Count = 0;
             controlStart = 0;
             nextGroup = 0;
@@ -519,6 +529,7 @@ namespace Zetori.UI.InGame
             InGameElement element = elements[Count];
             int group = rowDepth > 0 ? rowGroup : nextGroup++;
             element.Reset(Count, kind, region, group, nextWeight, height, text, interactable);
+            if (region == InGameRegion.Side) HasSide = true;
             nextWeight = DefaultWeight;
             Count++;
             return element;

@@ -90,6 +90,7 @@ namespace Zetori.UI.InGame.Visuals
         private bool hadMenu;
         private bool hadKeyboard;
         private Color accent;
+        private InGameFrame frame;
         private InGameClip clip = InGameClip.None;
         private InGamePose pose = InGamePose.Identity;
         private string brandName = string.Empty;
@@ -112,6 +113,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             SyncFont();
             accent = accentColor;
+            frame = layout.Frame;
             frameSeconds = deltaTime;
             StepMotion(layout, pointers, shown);
             used = 0;
@@ -131,6 +133,7 @@ namespace Zetori.UI.InGame.Visuals
             if (layout.HasKeyboard)
             {
                 canvas = model.Keyboard;
+                frame = InGameFrame.Normal;
                 DrawKeyboardBackdrop(layout);
                 DrawElements(surface, layout, pointers, InGamePlane.Keyboard, false, 0f);
                 DrawReticles(pointers, InGamePlane.Keyboard);
@@ -192,7 +195,7 @@ namespace Zetori.UI.InGame.Visuals
             if (element.Plane == InGamePlane.Keyboard)
                 return keyboardReveal.Of(-element.Center.y / Mathf.Max(layout.KeyboardHeight, Mathf.Epsilon));
             if (element.Region != InGameRegion.Menu)
-                return mainReveal.Of((InGameMetrics.Top - element.Center.y) / (InGameMetrics.Top - InGameMetrics.Bottom));
+                return mainReveal.Of((frame.Top - element.Center.y) / (frame.Top - frame.Bottom));
             float menuTop = layout.MenuCenter.y + layout.MenuSize.y * 0.5f;
             return menuReveal.Of((menuTop - element.Center.y) / Mathf.Max(layout.MenuSize.y, Mathf.Epsilon));
         }
@@ -389,21 +392,21 @@ namespace Zetori.UI.InGame.Visuals
 
         private void DrawRule(float y)
         {
-            float width = InGameMetrics.Right - InGameMetrics.Left;
+            float width = frame.Right - frame.Left;
             if (!PanelGradient.Active)
             {
-                Next().ShowQuad(new Vector2((InGameMetrics.Left + InGameMetrics.Right) * 0.5f, y), new Vector2(width, InGameTheme.RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, accent, InGameTheme.RuleTint));
+                Next().ShowQuad(new Vector2((frame.Left + frame.Right) * 0.5f, y), new Vector2(width, InGameTheme.RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, accent, InGameTheme.RuleTint));
                 return;
             }
             float segment = width / RuleSegments;
             for (int i = 0; i < RuleSegments; i++)
             {
-                var center = new Vector2(InGameMetrics.Left + segment * (i + 0.5f), y);
+                var center = new Vector2(frame.Left + segment * (i + 0.5f), y);
                 Next().ShowQuad(center, new Vector2(segment, InGameTheme.RuleThickness), InGameMetrics.QuadDepth, Color.Lerp(InGameModel.FaceColor, AccentAt(center), InGameTheme.RuleTint));
             }
         }
 
-        private Color AccentAt(Vector2 point) => InGameTheme.AccentAt(point, accent);
+        private Color AccentAt(Vector2 point) => InGameTheme.AccentAt(point, accent, frame);
 
         private Color IconTint(Vector2 center) => InGameTheme.LiftedIcon(AccentAt(center));
 

@@ -15,6 +15,7 @@ namespace Zetori.UI.InGame
 
         private readonly InGameScrollGlide glide = new InGameScrollGlide();
 
+        internal InGameFrame Frame { get; private set; }
         internal float BodyTop { get; private set; }
         internal float BodyBottom { get; private set; }
         internal float ContentHeight { get; private set; }
@@ -27,7 +28,7 @@ namespace Zetori.UI.InGame
         internal float Scroll => glide.Value;
         internal float ViewportHeight => BodyTop - BodyBottom;
         internal bool Scrollable => ContentHeight > ViewportHeight + CullTolerance;
-        internal float TrackX => InGameMetrics.Right - InGameMetrics.ScrollbarWidth * 0.5f;
+        internal float TrackX => Frame.Right - InGameMetrics.ScrollbarWidth * 0.5f;
         internal float ThumbHeight => Mathf.Max(InGameMetrics.MinimumThumbHeight, ViewportHeight * ViewportHeight / Mathf.Max(ContentHeight, ViewportHeight));
         internal float ThumbCenterY => BodyTop - ThumbHeight * 0.5f - (ViewportHeight - ThumbHeight) * ScrollFraction;
 
@@ -43,9 +44,10 @@ namespace Zetori.UI.InGame
 
         internal bool Covers(InGamePlane plane, Vector2 point, float tolerance)
         {
-            if (Mathf.Abs(point.x) > InGameMetrics.FaceHalfWidth + tolerance) return false;
-            if (plane == InGamePlane.Panel) return Mathf.Abs(point.y) <= InGameMetrics.FaceHalfHeight + tolerance;
-            return HasKeyboard && point.y <= tolerance && point.y >= -KeyboardHeight - tolerance;
+            if (plane == InGamePlane.Panel)
+                return Mathf.Abs(point.x) <= Frame.FaceHalfWidth + tolerance && Mathf.Abs(point.y) <= Frame.FaceHalfHeight + tolerance;
+            return HasKeyboard && Mathf.Abs(point.x) <= InGameMetrics.FaceHalfWidth + tolerance
+                && point.y <= tolerance && point.y >= -KeyboardHeight - tolerance;
         }
 
         internal bool MenuContains(Vector2 point) =>
@@ -61,41 +63,44 @@ namespace Zetori.UI.InGame
 
         internal void Arrange(InGameSurface surface, float deltaTime)
         {
-            float headerHeight = Place(surface, InGameRegion.Header, InGameMetrics.Right, InGameMetrics.Top);
-            float footerHeight = Place(surface, InGameRegion.Footer, InGameMetrics.Right, 0f);
-            float lowerEdge = InGameMetrics.Bottom + footerHeight;
-            Place(surface, InGameRegion.Footer, InGameMetrics.Right, lowerEdge);
+            Frame = surface.Frame;
+            float headerHeight = Place(surface, InGameRegion.Header, Frame.Left, Frame.Right, Frame.Top);
+            float footerHeight = Place(surface, InGameRegion.Footer, Frame.Left, Frame.Right, 0f);
+            float lowerEdge = Frame.Bottom + footerHeight;
+            Place(surface, InGameRegion.Footer, Frame.Left, Frame.Right, lowerEdge);
             ArrangeKeyboard(surface);
-            BodyTop = InGameMetrics.Top - headerHeight - InGameMetrics.RegionGap;
+            BodyTop = Frame.Top - headerHeight - InGameMetrics.RegionGap;
             BodyBottom = lowerEdge + InGameMetrics.RegionGap;
-            ContentHeight = Place(surface, InGameRegion.Body, InGameMetrics.Right, 0f);
-            float bodyRight = Scrollable ? InGameMetrics.Right - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap : InGameMetrics.Right;
+            Place(surface, InGameRegion.Side, Frame.Left, Frame.Left + InGameMetrics.SideWidth, BodyTop);
+            float bodyLeft = surface.HasSide ? Frame.Left + InGameMetrics.SideWidth + InGameMetrics.SideGap : Frame.Left;
+            ContentHeight = Place(surface, InGameRegion.Body, bodyLeft, Frame.Right, 0f);
+            float bodyRight = Scrollable ? Frame.Right - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap : Frame.Right;
             glide.Step(deltaTime, MaximumScroll);
-            Place(surface, InGameRegion.Body, bodyRight, BodyTop + Scroll);
-            if (KeepEditedFieldInView(surface)) Place(surface, InGameRegion.Body, bodyRight, BodyTop + Scroll);
+            Place(surface, InGameRegion.Body, bodyLeft, bodyRight, BodyTop + Scroll);
+            if (KeepEditedFieldInView(surface)) Place(surface, InGameRegion.Body, bodyLeft, bodyRight, BodyTop + Scroll);
             ClipBody(surface);
-            PlaceMenu(surface, bodyRight);
+            PlaceMenu(surface, bodyLeft, bodyRight);
         }
 
         private void ArrangeKeyboard(InGameSurface surface)
         {
-            float keys = Place(surface, InGameRegion.Keyboard, InGameMetrics.Right, -InGameMetrics.KeyboardInset);
+            float keys = Place(surface, InGameRegion.Keyboard, InGameMetrics.Left, InGameMetrics.Right, -InGameMetrics.KeyboardInset);
             HasKeyboard = keys > 0f;
             KeyboardHeight = HasKeyboard ? keys + InGameMetrics.KeyboardInset * 2f : 0f;
         }
 
-        private void PlaceMenu(InGameSurface surface, float right)
+        private void PlaceMenu(InGameSurface surface, float bodyLeft, float right)
         {
             HasMenu = false;
             if (!surface.HasMenu) return;
             InGameElement anchor = surface[surface.MenuAnchor];
             if (!anchor.Visible || surface.MenuEnd <= surface.MenuFirst) return;
             float width = Mathf.Max(anchor.Size.x, InGameMetrics.MenuMinimumWidth);
-            float left = Mathf.Clamp(anchor.Center.x - anchor.Size.x * 0.5f, InGameMetrics.Left, right - width);
+            float left = Mathf.Clamp(anchor.Center.x - anchor.Size.x * 0.5f, bodyLeft, right - width);
             float height = MenuHeight(surface);
             float anchorHalf = anchor.Size.y * 0.5f;
             float top = anchor.Center.y - anchorHalf - InGameMetrics.MenuGap;
-            if (top - height < InGameMetrics.Bottom) top = Mathf.Min(InGameMetrics.Top, anchor.Center.y + anchorHalf + InGameMetrics.MenuGap + height);
+            if (top - height < Frame.Bottom) top = Mathf.Min(Frame.Top, anchor.Center.y + anchorHalf + InGameMetrics.MenuGap + height);
             MenuCenter = new Vector2(left + width * 0.5f, top - height * 0.5f);
             MenuSize = new Vector2(width, height);
             HasMenu = true;
@@ -142,7 +147,7 @@ namespace Zetori.UI.InGame
             }
         }
 
-        private static float Place(InGameSurface surface, InGameRegion region, float right, float top)
+        private static float Place(InGameSurface surface, InGameRegion region, float left, float right, float top)
         {
             float y = top;
             bool placedRow = false;
@@ -159,7 +164,7 @@ namespace Zetori.UI.InGame
                 int end = RowEnd(surface, start, out int members, out float totalWeight, out float rowHeight);
                 if (placedRow) y -= InGameMetrics.RowGap;
                 placedRow = true;
-                PlaceRow(surface, start, end, members, right, y - rowHeight * 0.5f, totalWeight);
+                PlaceRow(surface, start, end, members, left, right, y - rowHeight * 0.5f, totalWeight);
                 y -= rowHeight;
                 start = end;
             }
@@ -188,11 +193,11 @@ namespace Zetori.UI.InGame
             return end;
         }
 
-        private static void PlaceRow(InGameSurface surface, int start, int end, int members, float right, float centerY, float totalWeight)
+        private static void PlaceRow(InGameSurface surface, int start, int end, int members, float left, float right, float centerY, float totalWeight)
         {
             InGameRegion region = surface[start].Region;
-            float available = right - InGameMetrics.Left - InGameMetrics.ColumnGap * (members - 1);
-            float x = InGameMetrics.Left;
+            float available = right - left - InGameMetrics.ColumnGap * (members - 1);
+            float x = left;
             for (int i = start; i < end; i++)
             {
                 InGameElement element = surface[i];

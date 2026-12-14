@@ -21,6 +21,7 @@ namespace Zetori.UI.InGame.Pages
         private const int Home = -1;
         private const int PlayerPage = -2;
         private const int RecordedPlayerPage = -3;
+        private const int WardrobePage = -4;
         private const int FeaturedCount = 6;
         private const int FeaturedColumns = 3;
         private const int GridColumns = 5;
@@ -81,6 +82,7 @@ namespace Zetori.UI.InGame.Pages
         private readonly InGameKeyboard keyboard;
         private readonly InGamePlayerPage playerPage;
         private readonly InGameRecordedPlayerPage recordedPlayerPage;
+        private readonly WardrobePanel wardrobe;
         private readonly Section[] sections;
         private readonly int playersSection;
         private readonly Action[] openSection;
@@ -90,9 +92,11 @@ namespace Zetori.UI.InGame.Pages
         private readonly Action headerRow;
         private readonly Action goHome;
         private readonly Action backToPlayers;
+        private readonly Action leaveWardrobe;
         private readonly Action close;
         private readonly Action exitReplay = ReplaySession.ExitReplay;
         private int page = Home;
+        private int returnPage = Home;
         private int? requestedPage;
         private string status = string.Empty;
         private readonly InGamePlayersPage playersPage;
@@ -108,6 +112,7 @@ namespace Zetori.UI.InGame.Pages
             playerPage = new InGamePlayerPage(surface);
             recordedPlayerPage = new InGameRecordedPlayerPage(surface);
             playersPage = new InGamePlayersPage(surface, OpenPlayer, OpenRecordedPlayer);
+            wardrobe = owner.Wardrobe;
             var groups = new List<HomeGroup>();
             sections = BuildSections(new PanelContent(owner), _ => playersPage.Draw(), recenter, close, groups);
             playersSection = Array.FindIndex(sections, section => section.Title == PlayersTitle);
@@ -127,6 +132,7 @@ namespace Zetori.UI.InGame.Pages
             homeRows = BuildHomeRows(groups);
             goHome = () => requestedPage = Home;
             backToPlayers = () => requestedPage = playersSection;
+            leaveWardrobe = LeaveWardrobe;
             headerRow = DrawHeaderRow;
         }
 
@@ -134,14 +140,26 @@ namespace Zetori.UI.InGame.Pages
 
         internal bool ShowsVrCamera => page >= 0 && sections[page].Title == VrCameraTitle;
 
+        internal float Expansion => page == WardrobePage ? InGameMetrics.ExpandedScale : 1f;
+
+        internal void LeaveWardrobe() => wardrobe.CloseHeadset();
+
         internal bool ApplyRequestedPage()
         {
-            if (requestedPage is not int next) return false;
+            int next = NextPage();
             requestedPage = null;
             if (next == page) return false;
+            if (next == WardrobePage) returnPage = page;
             page = next;
             ResetReports();
             return true;
+        }
+
+        private int NextPage()
+        {
+            if (wardrobe.InHeadset) return WardrobePage;
+            if (page == WardrobePage) return returnPage;
+            return requestedPage ?? page;
         }
 
         internal void Draw()
@@ -154,6 +172,7 @@ namespace Zetori.UI.InGame.Pages
             if (page == Home) DrawHome();
             else if (page == PlayerPage) DrawPlayer();
             else if (page == RecordedPlayerPage) DrawRecordedPlayer();
+            else if (page == WardrobePage) DrawWardrobe();
             else DrawSection(sections[page]);
             if (page != PlayerPage) playerPage.Conceal();
             if (page != RecordedPlayerPage) recordedPlayerPage.Conceal();
@@ -204,6 +223,12 @@ namespace Zetori.UI.InGame.Pages
         {
             try { recordedPlayerPage.Draw(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel-recorded-player", e, "Drawing the in-game recorded player page failed"); }
+        }
+
+        private void DrawWardrobe()
+        {
+            try { wardrobe.Draw(surface); }
+            catch (Exception e) { Log.ExceptionOnce("in-game-panel-wardrobe", e, "Drawing the in-game wardrobe page failed"); }
         }
 
         private void DrawSection(Section section)
@@ -286,6 +311,7 @@ namespace Zetori.UI.InGame.Pages
             if (page == Home) DrawBrand();
             else if (page == PlayerPage) DrawNavigation(BackLabel, backToPlayers, playerPage.Title, playerPage.TitleColor);
             else if (page == RecordedPlayerPage) DrawNavigation(BackLabel, backToPlayers, recordedPlayerPage.Title, recordedPlayerPage.TitleColor);
+            else if (page == WardrobePage) DrawNavigation(BackLabel, leaveWardrobe, PanelCatalog.Title(PanelId.Wardrobe), Color.white);
             else DrawNavigation(HomeLabel, goHome, sections[page].Title, Color.white);
             if (ReplaySession.IsReplaying) surface.Button("Exit Replay", exitReplay);
             surface.Button("Close", close);

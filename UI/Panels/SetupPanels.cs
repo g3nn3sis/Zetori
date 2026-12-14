@@ -28,7 +28,6 @@ namespace Zetori.UI.Panels
         private readonly GradientControls gradient = new GradientControls();
         private readonly CustomColorControls customColors = new CustomColorControls();
         private readonly Action[] themeButtons;
-        private readonly Action<IPanelSurface> drawPlayerIdentity;
         private readonly Action nextDesktopDefault;
         private readonly Action previousDesktopDefault;
         private readonly Action nextVrDefault;
@@ -51,7 +50,6 @@ namespace Zetori.UI.Panels
         internal SetupPanels(PanelOrchestrator owner)
         {
             this.owner = owner;
-            drawPlayerIdentity = DrawPlayerIdentity;
             themeButtons = new Action[ColorSpace.Themes.Length];
             for (int i = 0; i < themeButtons.Length; i++)
             {
@@ -74,27 +72,17 @@ namespace Zetori.UI.Panels
 
         internal void DrawPlayer(IPanelSurface panel)
         {
-            if (panel is InGameSurface && owner.Wardrobe.InHeadset)
-            {
-                owner.Wardrobe.Draw(panel, drawPlayerIdentity);
-                return;
-            }
-            DrawPlayerIdentity(panel);
-            DrawTeleports(panel);
-        }
-
-        private void DrawPlayerIdentity(IPanelSurface panel)
-        {
             DrawAppearance(panel);
             DrawWardrobeButton(panel);
             DrawMicrophone(panel);
+            DrawTeleports(panel);
         }
 
         private void DrawWardrobeButton(IPanelSurface panel)
         {
             bool headset = panel is InGameSurface;
-            bool open = headset ? owner.Wardrobe.InHeadset : PanelVisibility.IsShown(PanelId.Wardrobe);
-            panel.Button(open ? "Close Wardrobe" : "Wardrobe", headset ? owner.Wardrobe.ToggleHeadset : owner.ToggleWardrobe);
+            bool open = !headset && PanelVisibility.IsShown(PanelId.Wardrobe);
+            panel.Button(open ? "Close Wardrobe" : "Wardrobe", headset ? owner.Wardrobe.OpenHeadset : owner.ToggleWardrobe);
             panel.Hint("Open or close your cosmetics and outfit editor.");
         }
 

@@ -8,6 +8,7 @@ namespace Zetori.UI.InGame
     {
         Header,
         Body,
+        Side,
         Keyboard,
         Footer,
         Menu

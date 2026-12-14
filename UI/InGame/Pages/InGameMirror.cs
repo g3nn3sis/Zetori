@@ -15,6 +15,7 @@ namespace Zetori.UI.InGame.Pages
         private const int HiddenLayers = (int)UnityLayerMask.FirstPersonOnly | (int)UnityLayerMask.NoMirror;
         private const int TextureWidth = 640;
         private const int TextureHeight = 588;
+        internal const float AspectRatio = (float)TextureWidth / TextureHeight;
         private const int DepthBits = 24;
         private const float CameraDepth = -100f;
         private const float FieldOfView = 28f;

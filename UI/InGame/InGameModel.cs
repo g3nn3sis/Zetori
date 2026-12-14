@@ -36,6 +36,7 @@ namespace Zetori.UI.InGame
         private static readonly Color HandleColor = new Color(0.2f, 0.22f, 0.26f);
 
         private readonly GameObject root;
+        private readonly Transform shell;
         private readonly List<Material> materials = new List<Material>();
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly List<Renderer> renderers = new List<Renderer>();
@@ -48,6 +49,7 @@ namespace Zetori.UI.InGame
         private float shownBoost;
         private float rimBoost;
         private float shownKeyboardOpen = 1f;
+        private float expansion = 1f;
         private int bakedVersion = -1;
         private GradientDirection bakedDirection;
         private float bakedPhase;
@@ -64,6 +66,8 @@ namespace Zetori.UI.InGame
             root = new GameObject(rootName);
             UnityEngine.Object.DontDestroyOnLoad(root);
             root.SetActive(false);
+            shell = new GameObject("shell").transform;
+            shell.SetParent(root.transform, false);
             var content = new GameObject("content");
             content.transform.SetParent(root.transform, false);
             Content = content.transform;
@@ -148,6 +152,15 @@ namespace Zetori.UI.InGame
             if (root.transform.localScale != size) root.transform.localScale = size;
         }
 
+        internal void SetExpansion(float shown, float laidOut)
+        {
+            expansion = shown;
+            SetPlanarScale(shell, shown);
+            SetPlanarScale(Content, shown / laidOut);
+            var hinge = new Vector3(0f, KeyboardHingeHeight - InGameMetrics.FaceHalfHeight * (shown - 1f), KeyboardHingeDepth);
+            if (Keyboard.localPosition != hinge) Keyboard.localPosition = hinge;
+        }
+
         internal void SetKeyboardOpen(float amount)
         {
             if (amount == shownKeyboardOpen) return;
@@ -168,8 +181,8 @@ namespace Zetori.UI.InGame
         public bool WithinGrabReach(Vector3 hand)
         {
             Vector3 local = root.transform.InverseTransformPoint(hand);
-            float along = Mathf.Max(0f, Mathf.Abs(local.y) - HandleHalfLength);
-            float across = Mathf.Abs(local.x) - HandleOffset;
+            float along = Mathf.Max(0f, Mathf.Abs(local.y) - HandleHalfLength * expansion);
+            float across = Mathf.Abs(local.x) - HandleOffset * expansion;
             return across * across + along * along + local.z * local.z <= HandleReach * HandleReach;
         }
 
@@ -269,13 +282,19 @@ namespace Zetori.UI.InGame
         private Renderer Place(ModelPart part, string name, Material material)
         {
             var partObject = new GameObject(name);
-            partObject.transform.SetParent(root.transform, false);
+            partObject.transform.SetParent(shell, false);
             partObject.transform.localPosition = part.Pivot;
             partObject.AddComponent<MeshFilter>().sharedMesh = part.Mesh;
             var renderer = partObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             Register(renderer);
             return renderer;
+        }
+
+        private static void SetPlanarScale(Transform target, float scale)
+        {
+            var size = new Vector3(scale, scale, 1f);
+            if (target.localScale != size) target.localScale = size;
         }
 
         private static Transform CreateKeyboardPlane(Transform parent)

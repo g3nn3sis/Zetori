@@ -16,6 +16,10 @@ namespace Zetori.UI.InGame
         internal const float Top = 0.156f;
         internal const float Bottom = -0.156f;
 
+        internal const float ExpandedScale = 1.5f;
+        internal const float SideWidth = 0.25f;
+        internal const float SideGap = 0.008f;
+
         internal const float ButtonHeight = 0.025f;
         internal const float TitleHeight = 0.025f;
         internal const float SliderHeight = 0.022f;
