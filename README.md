@@ -9,7 +9,7 @@ Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permiss
 ## Install
 
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64) into your Gorilla Tag folder and start the game once.
-2. Download `Zetori-<version>.dll` from the [latest release](https://github.com/g3nn3sis/Zetori/releases/latest) and place it in `Gorilla Tag\BepInEx\plugins\`. Remove older Zetori DLLs.
+2. Download `Zetori-<version>.dll`, `FluxUI.dll` and `FluxUI.VR.dll` from the [latest release](https://github.com/g3nn3sis/Zetori/releases/latest) and place them together in `Gorilla Tag\BepInEx\plugins\Zetori\`. Remove older Zetori DLLs.
 3. Start the game. Press `Esc` for the desktop panels, or double-press the left controller's `X` button for the VR panel.
 
 Each release targets the game version current at publication. After a game update, check for a

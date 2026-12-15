@@ -34,8 +34,8 @@
 	<ItemGroup>
 		<Compile Remove="External\**;Tools\**;Tests\**" />
 		<None Remove="External\**;Tools\**;Tests\**" />
-		<ProjectReference Include="$(FluxUIRoot)/VR/FluxUI.VR.csproj" AdditionalProperties="GameAssemblyPath=$(GameAssemblyPath)" Private="false" />
-		<ProjectReference Include="$(FluxUIRoot)/FluxUI.csproj" AdditionalProperties="GameAssemblyPath=$(GameAssemblyPath)" Private="false" />
+		<PackageReference Include="FluxUI" Version="$(FluxUIVersion)" />
+		<PackageReference Include="FluxUI.VR" Version="$(FluxUIVersion)" />
 		<ProjectReference Include="Tools\DiscordRPC\DiscordRPC.csproj" ReferenceOutputAssembly="false" OutputItemType="DiscordRPCOutput" Private="false" />
 	</ItemGroup>
 

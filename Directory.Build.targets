@@ -11,11 +11,8 @@
 	<Target Name="EmbedLibraries" AfterTargets="ResolveReferences" BeforeTargets="PrepareResources" Condition="'$(MSBuildProjectName)' == 'Zetori'">
 		<Error Condition="'@(DiscordRPCOutput)' == ''" Text="DiscordRPC.dll was not built." />
 		<ItemGroup>
-			<UiLibrary Include="@(ReferencePath)" Condition="'%(Filename)' == 'FluxUI' or '%(Filename)' == 'FluxUI.VR'" />
-			<EmbeddedResource Include="@(UiLibrary)" LogicalName="%(UiLibrary.Filename).dll" />
 			<EmbeddedResource Include="@(DiscordRPCOutput)" LogicalName="Zetori.DiscordRPC.dll" />
 		</ItemGroup>
-		<Error Condition="'@(UiLibrary->Count())' != '2'" Text="Expected both FluxUI and FluxUI.VR." />
 	</Target>
 	<Target Name="WritePluginHash" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Zetori'">
 		<GetFileHash Files="$(TargetPath)" Algorithm="SHA256" HashEncoding="hex">
@@ -25,10 +22,11 @@
 	</Target>
 	<Target Name="CopyToPlugins" AfterTargets="WritePluginHash" Condition="'$(MSBuildProjectName)' == 'Zetori'">
 		<ItemGroup>
+			<PluginLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll' and ('%(Filename)' == 'FluxUI' or '%(Filename)' == 'FluxUI.VR')" />
 			<StalePluginBuild Include="$(PluginsPath)\$(ProjectName)\$(ProjectName).dll;$(PluginsPath)\$(ProjectName)\$(ProjectName)-*.dll;$(PluginsPath)\$(ProjectName)\$(ProjectName)-*.dll.sha256" Exclude="$(PluginsPath)\$(ProjectName)\$(TargetFileName);$(PluginsPath)\$(ProjectName)\$(TargetFileName).sha256" />
 		</ItemGroup>
 		<Delete Files="@(StalePluginBuild)" />
-		<Copy SourceFiles="$(TargetPath);$(TargetPath).sha256" DestinationFolder="$(PluginsPath)\$(ProjectName)" />
+		<Copy SourceFiles="$(TargetPath);$(TargetPath).sha256;@(PluginLibrary)" DestinationFolder="$(PluginsPath)\$(ProjectName)" />
 		<Message Text="Copied to $(PluginsPath)\$(ProjectName)" Importance="high" />
 	</Target>
 </Project>

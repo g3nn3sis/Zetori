@@ -1,21 +1,21 @@
 # FluxUI in Zetori
 
-Zetori builds against FluxUI 1.1.0 and embeds both FluxUI.dll and FluxUI.VR.dll in the plugin. Players install one file. The demo is optional and distributed separately.
+Zetori uses FluxUI 1.1.0 as two NuGet packages, FluxUI and FluxUI.VR. The build copies `FluxUI.dll` and `FluxUI.VR.dll` next to the plugin in `BepInEx\plugins\Zetori\`, and releases ship all three files. The demo is optional and distributed separately.
 
-## Library location
+## Library packages
 
-FluxUI lives outside this repository, in a sibling checkout at `../FluxUI`, with its own .gitignore, LICENSE, Tests, Demo and VR. Keep its source-available terms in mind before publishing it.
-
-Zetori builds and tests require a matching FluxUI source checkout. The default lookup is the sibling `../FluxUI`. To use any other location, set the FluxUIRoot environment variable or pass the absolute path to MSBuild.
+FluxUI lives in its own repository, a sibling checkout at `../FluxUI`. Zetori restores it through `nuget.config` from `../FluxUI/nupkg`, with package source mapping so only the local feed can supply `FluxUI` and `FluxUI.*`. Pack the library there before the first build and after every change:
 
 ```powershell
-dotnet build Zetori.csproj -c Release -p:FluxUIRoot="D:\Repos\FluxUI"
-dotnet test Tests/Zetori.Tests -c Release -p:FluxUIRoot="D:\Repos\FluxUI"
+dotnet pack FluxUI.csproj -c Release -o nupkg -p:GamePath="D:\Games\Gorilla Tag"
+dotnet pack VR/FluxUI.VR.csproj -c Release -o nupkg -p:GamePath="D:\Games\Gorilla Tag"
 ```
 
-Tools that load the FluxUI projects on their own, such as `dotnet format`, do not inherit Zetori's `Directory.Build.props`. Set the `GamePath` environment variable to the game folder so FluxUI can find the Unity assemblies; Zetori's own build passes the path along and needs nothing.
+Set `FluxUIVersion` in Zetori's `Directory.Build.props` to the packed version. NuGet caches packages by version, so increment the library version in FluxUI.props whenever its API or behaviour changes. Keep its source-available terms in mind before publishing the packages to a feed.
 
-For CI, check out the matching library revision before building. See the README in that checkout for standalone builds and the F8 demo. Increment the library version when changing the API. The loader can reuse an assembly with the same full identity.
+The in-game updater installs only `Zetori-<version>.dll`. A release that changes the FluxUI version needs the new library files placed beside the plugin by hand until the updater handles them.
+
+CI needs the packages on a feed it can reach, or a pack step with the game's Managed folder available, before it can restore and test Zetori.
 
 ## Desktop theme
 

@@ -126,12 +126,12 @@ DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
 Tests/                 Zetori.Tests: xunit project for the pure-logic code (anything that runs without a Unity scene); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
 Resources/             Embedded icons, loading banner, fonts and models
-../FluxUI/             Sibling checkout outside this repository, found through FluxUIRoot (see docs/FluxUI.md). Versioned IMGUI library embedded in Zetori: panel rendering, input, layout, SVG icons, search, themes, controls, motion maths, interaction audio and optional VR surfaces. Its Tests/ are also compiled into Zetori.Tests; its Demo/ is an optional BepInEx demo
+(FluxUI package)       Not in this repository. The FluxUI and FluxUI.VR NuGet packages come from the FluxUI repository at ../FluxUI, packed into ../FluxUI/nupkg and restored through nuget.config (see docs/FluxUI.md). Versioned IMGUI library: panel rendering, input, layout, SVG icons, search, themes, controls, motion maths, interaction audio and optional VR surfaces. Its tests and demo live in that repository; the build copies FluxUI.dll and FluxUI.VR.dll next to the plugin
 Tools/DiscordRPC/      Project: the vendored client plus PresenceClient, built as the embedded DiscordRPC.dll
 ```
 
 Namespaces mirror folders: `Zetori.<Folder>.<Sub>` (e.g. `Zetori.Hud.Overlays`, `Zetori.UI.Panels`).
-There is no `Classes.` segment. One top-level type per file, named after the type. The sibling FluxUI library uses FluxUI as its root namespace and Type.Feature.cs for partial types.
+There is no `Classes.` segment. One top-level type per file, named after the type. The FluxUI library uses FluxUI as its root namespace and Type.Feature.cs for partial types.
 
 ### Where code goes
 

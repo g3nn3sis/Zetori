@@ -21,7 +21,6 @@ namespace Zetori.Base
         void Awake()
         {
             Log.Init(Logger);
-            UiAssembly.Load();
             Initialize();
         }
 

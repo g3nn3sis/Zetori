@@ -12,6 +12,7 @@
 		<Using Include="FluxUI" />
 		<Using Include="FluxUI.Gradients" />
 		<PackageReference Include="BepInEx.BaseLib" Version="5.4.21" />
+		<PackageReference Include="FluxUI" Version="$(FluxUIVersion)" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
@@ -83,14 +84,4 @@
 		<Compile Include="..\..\UI\InGame\Pages\HomeShortcut*.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
 	</ItemGroup>
-	<ItemGroup>
-		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-			<_Parameter1>PluginDirectory</_Parameter1>
-			<_Parameter2>$(MSBuildThisFileDirectory)..\..\bin\$(Configuration)\net48</_Parameter2>
-		</AssemblyAttribute>
-	</ItemGroup>
-	<ItemGroup>
-		<Compile Include="$(FluxUIRoot)/Tests/*.cs" />
-	</ItemGroup>
-	<Import Project="$(FluxUIRoot)/Tests/Logic.props" />
 </Project>

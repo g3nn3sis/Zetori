@@ -77,8 +77,7 @@ git diff --cached --check
 ```
 
 The build copies the plugin into the configured game folder. Stage new files before the final source check.
-FluxUI is a sibling checkout at `../FluxUI` (see [docs/FluxUI.md](docs/FluxUI.md)); set the `GamePath` environment variable to the game folder
-before `dotnet format`, which loads the FluxUI projects without Zetori's build properties. CI runs xUnit and checks tracked C# files
+FluxUI is a NuGet package restored from `../FluxUI/nupkg`; pack it there first (see [docs/FluxUI.md](docs/FluxUI.md)). CI runs xUnit and checks tracked C# files
 for license headers, whitespace, namespaces, type names and counts, comments, empty catches,
 missing base calls in `Awake` and `OnDestroy` overrides, inline row callbacks, direct `CasterConfig` entry subscriptions
 and matching plugin versions.
@@ -97,4 +96,4 @@ and workflows. Keep release notes in releases rather than appending them to the 
 
 1. Update `<Version>` in `Directory.Build.props` and `Version` in `Base/PluginInfo.cs`.
 2. Build with `dotnet build -c Release`. The build drops `Zetori-<version>.dll` into your game's `BepInEx\plugins\Zetori\` folder to test.
-3. Attach `bin/Release/net48/Zetori-<version>.dll` and `Zetori-<version>.dll.sha256` to the GitHub release; they are the only files a release needs. Link [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the release notes. The in-game updater installs only a release with a `Zetori-<version>.dll` file whose version matches the tag (`v<version>`), and refuses it unless its SHA-256 is published, in the `.sha256` file or in the release notes. Publish it as the latest release, not a pre-release or draft, or the updater does not see it.
+3. Attach `bin/Release/net48/Zetori-<version>.dll` and `Zetori-<version>.dll.sha256` to the GitHub release, together with `FluxUI.dll` and `FluxUI.VR.dll` from the same folder, which the plugin needs beside it. Link [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the release notes. The in-game updater installs only a release with a `Zetori-<version>.dll` file whose version matches the tag (`v<version>`), and refuses it unless its SHA-256 is published, in the `.sha256` file or in the release notes. Publish it as the latest release, not a pre-release or draft, or the updater does not see it.
