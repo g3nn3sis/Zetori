@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
@@ -41,6 +42,8 @@ namespace Zetori.UI.Toasts
         private GUIStyle? style;
 
         internal IReadOnlyList<ToastEntry> Entries => entries;
+
+        internal static bool ScreenMatchesHeadset => CasterConfig.ToastScreenMatchesHeadset.Value && CameraManager.FilmsVrFirstPerson;
 
         internal static (float Alpha, float Offset) Motion(ToastEntry entry)
         {
@@ -85,7 +88,7 @@ namespace Zetori.UI.Toasts
 
         internal void Draw()
         {
-            if (entries.Count == 0) return;
+            if (entries.Count == 0 || ScreenMatchesHeadset) return;
             float size = CasterConfig.ToastScale.Value;
             skin.Ensure(UiScale.Factor * size, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
             Matrix4x4 previousMatrix = UiScale.Begin();

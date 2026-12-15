@@ -278,6 +278,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> ToastHeadsetScale = null!;
         internal static ConfigEntry<float> ToastHeadsetX = null!;
         internal static ConfigEntry<float> ToastHeadsetY = null!;
+        internal static ConfigEntry<bool> ToastScreenMatchesHeadset = null!;
         internal static ConfigEntry<float> ToastSeconds = null!;
         internal static ConfigEntry<int> ToastLimit = null!;
         internal static ConfigEntry<bool> ToastRoom = null!;
@@ -548,6 +549,7 @@ namespace Zetori.Base.Config
             ToastHeadsetScale = Range(config, "Toasts", "Headset Size", 1.6f, 0.75f, 3f, "Size multiplier of the notifications in your headset view.");
             ToastHeadsetX = Range(config, "Toasts", "Headset X", 0f, -40f, 40f, "Where notifications sit left (negative) or right (positive) of the centre of your headset view, in centimetres at 80 cm away.");
             ToastHeadsetY = Range(config, "Toasts", "Headset Y", 0f, -40f, 40f, "Where notifications sit below (negative) or above (positive) the centre of your headset view, in centimetres at 80 cm away.");
+            ToastScreenMatchesHeadset = config.Bind("Toasts", "Screen Matches Headset", false, "With the VR camera on its First shot, the game window shows notifications where you see them in your headset instead of in its corner.");
             ToastSeconds = Range(config, "Toasts", "Duration", 2.6f, 1f, 10f, "How many seconds a notification stays. Resting the mouse on one holds it, clicking one dismisses it.");
             ToastLimit = config.Bind("Toasts", "Max Shown", 4, new ConfigDescription("How many notifications can be on screen at once. The oldest leaves first.", new AcceptableValueRange<int>(1, 8)));
             ToastRoom = config.Bind("Toasts", "Room", true, "When you join or leave a room, or become its host.");

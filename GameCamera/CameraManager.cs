@@ -56,6 +56,8 @@ namespace Zetori.GameCamera
 
         private static bool RunsVrCamera => VrCameraRig.HeadsetActive && ActiveMode == CameraMode.Camera;
 
+        internal static bool FilmsVrFirstPerson => RunsVrCamera && CasterConfig.VrMode.Value == VrCameraMode.FirstPerson;
+
         private bool HeadsetHearsGame
         {
             get

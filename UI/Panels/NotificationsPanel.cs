@@ -45,6 +45,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.ToastHeadsetY);
             CasterConfig.ToastHeadsetX.Value = panel.Slider("Headset Sideways", CasterConfig.ToastHeadsetX.Value, -40f, 40f, "F0", "cm", interactable: enabled);
             panel.Hint(CasterConfig.ToastHeadsetX);
+            CasterConfig.ToastScreenMatchesHeadset.Value = panel.Toggle("Match Headset On Screen", CasterConfig.ToastScreenMatchesHeadset.Value, interactable: enabled);
+            panel.Hint(CasterConfig.ToastScreenMatchesHeadset);
         }
 
         private static void DrawTiming(IPanelSurface panel, bool enabled)
