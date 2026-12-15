@@ -19,14 +19,14 @@ namespace Zetori.UI.Panels
         internal static void DrawCamera(IPanelSurface panel)
         {
             panel.Label($"Mode: {CameraManager.mode}");
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Default", () => CameraManager.mode = CameraMode.Default, CameraManager.mode != CameraMode.Default);
                 panel.Hint("Show your own first person view.");
                 panel.Button("Spectator", () => CameraManager.mode = CameraMode.Spectator, CameraManager.mode != CameraMode.Spectator);
                 panel.Hint("Follow the selected player. Number keys and the bracket keys pick who.");
-            });
-            panel.HorizontalArea(() =>
+            }
+            using (panel.Row())
             {
                 if (!VrCameraRig.HeadsetActive)
                 {
@@ -35,7 +35,7 @@ namespace Zetori.UI.Panels
                 }
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
                 panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
-            });
+            }
             panel.Button("Camera", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera && VrCameraRig.HeadsetActive);
             panel.Hint("Show the in-game VR camera tablet's view. Only with a headset on.");
             DrawLens(panel);
@@ -48,7 +48,7 @@ namespace Zetori.UI.Panels
         {
             CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, 10f, 130f, "F0", "°");
             panel.Hint(CasterConfig.FieldOfView);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("FOV 60", () => CameraManager.fieldOfView = 60f);
                 panel.Hint(CasterConfig.FieldOfView);
@@ -56,7 +56,7 @@ namespace Zetori.UI.Panels
                 panel.Hint(CasterConfig.FieldOfView);
                 panel.Button("FOV 110", () => CameraManager.fieldOfView = 110f);
                 panel.Hint(CasterConfig.FieldOfView);
-            });
+            }
             CameraManager.nearClipPlane = panel.Slider("Near Clip", CameraManager.nearClipPlane, 0.01f, 0.99f);
             panel.Hint(CasterConfig.NearClipPlane);
         }
@@ -65,13 +65,13 @@ namespace Zetori.UI.Panels
         {
             CasterConfig.HeadDistance.Value = panel.Slider("Head Distance", CasterConfig.HeadDistance.Value, 0f, 0.99f);
             panel.Hint(CasterConfig.HeadDistance);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("First Person", () => CasterConfig.HeadDistance.Value = 0f);
                 panel.Hint("Put the camera in the spectated player's head.");
                 panel.Button("Orbit", () => CasterConfig.HeadDistance.Value = Mathf.Max(0.5f, CasterConfig.HeadDistance.Value));
                 panel.Hint("Pull the camera back to orbit the spectated player.");
-            });
+            }
         }
 
         private static void DrawOrbit(IPanelSurface panel)

@@ -79,7 +79,7 @@ git diff --cached --check
 The build copies the plugin into the configured game folder. The flag above skips remote asset
 uploads. Stage new files before the final source check. CI runs xUnit and checks tracked C# files
 for license headers, whitespace, namespaces, type names and counts, comments, empty catches,
-missing base calls in `Awake` and `OnDestroy` overrides, direct `CasterConfig` entry subscriptions
+missing base calls in `Awake` and `OnDestroy` overrides, inline row callbacks, direct `CasterConfig` entry subscriptions
 and matching plugin versions.
 
 Add regression tests for defects that can run without a Unity scene. Review resource ownership,

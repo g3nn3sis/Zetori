@@ -32,6 +32,14 @@ class SourceChecksTest(unittest.TestCase):
                     void Start() { CasterConfig.Scale.SettingChanged += Changed; }
                 }
             }""",
+            "UI/Controls.cs": """namespace Zetori.UI {
+                class Controls {
+                    void Draw() {
+                        panel.HorizontalArea(cached);
+                        panel.HorizontalArea(() => DrawButton());
+                    }
+                }
+            }""",
             "Base/Loader.cs": """namespace Zetori.Base {
                 class Loader {
                     void Run() { try {} catch (Exception e) when (Filter(e)) { } }
@@ -53,6 +61,7 @@ class SourceChecksTest(unittest.TestCase):
             "UI/Label.cs: line 4: comment outside the license header",
             "Base/Feature.cs: line 7: missing base.OnDestroy()",
             "Base/Feature.cs: line 8: use WatchSetting for component settings",
+            "UI/Controls.cs: line 8: use a scoped panel row for inline controls",
             "Base/Loader.cs: line 6: empty catch block",
         ])
 

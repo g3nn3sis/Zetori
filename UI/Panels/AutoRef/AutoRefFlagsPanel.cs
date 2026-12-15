@@ -64,14 +64,14 @@ namespace Zetori.UI.Panels.AutoRef
         private static FlagRule DrawRule(IPanelSurface panel, FlagRule rule, Action remove)
         {
             FlagRule edited = rule;
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 string name = panel.TextField(rule.Name, RuleNameLength);
                 panel.Hint(RuleNameHint);
                 if (!string.Equals(name, rule.Name, StringComparison.Ordinal)) edited = rule.WithName(name);
                 FlagStep step = DrawStep(panel, rule.Step);
                 if (!step.Equals(rule.Step)) edited = edited.WithStep(0, step);
-            });
+            }
             if (rule.Escalates) edited = DrawRepeatSteps(panel, edited);
             PlayerCondition condition = ConditionEditor.Draw(panel, rule.Condition, PlayerProperties.ForFlags, remove, RemoveRuleHint);
             return ReferenceEquals(condition, rule.Condition) ? edited : edited.WithCondition(condition);
@@ -121,22 +121,22 @@ namespace Zetori.UI.Panels.AutoRef
             for (int i = 1; i < rule.Steps.Count; i++)
             {
                 int index = i;
-                panel.HorizontalArea(() =>
+                using (panel.Row())
                 {
                     panel.Label(StepLabel(index));
                     FlagStep step = DrawStep(panel, rule.Steps[index]);
                     if (!step.Equals(rule.Steps[index])) edited = edited.WithStep(index, step);
                     panel.Button(RemoveStep, () => edited = rule.WithStepRemoved(index));
                     panel.Hint(RemoveStepHint);
-                });
+                }
             }
             if (rule.Steps.Count < FlagRule.MaxSteps)
             {
-                panel.HorizontalArea(() =>
+                using (panel.Row())
                 {
                     panel.Button($"Add {StepLabel(rule.Steps.Count)} Offence", () => edited = rule.WithStepAdded());
                     panel.Hint(AddStepHint);
-                });
+                }
             }
             return edited;
         }

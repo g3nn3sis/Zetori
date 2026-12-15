@@ -29,11 +29,11 @@ namespace Zetori.UI.Panels.AutoRef
         {
             reason = panel.TextField(reason, MaxReasonLength);
             panel.Hint(ReasonHint);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 DrawButton(panel, match, TeamSide.A);
                 DrawButton(panel, match, TeamSide.B);
-            });
+            }
         }
 
         private static void DrawButton(IPanelSurface panel, Match match, TeamSide side)

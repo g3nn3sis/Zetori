@@ -46,11 +46,11 @@ namespace Zetori.Updates
             surface.Label($"{PluginInfo.Name} {release.Version} is available. You have {PluginInfo.Version}.");
             string notes = release.Notes.Length > 0 ? release.Notes : "No release notes.";
             notesScroll = surface.ScrollArea(notesScroll, NotesMaximumHeight, NotesRows, () => surface.Label(notes));
-            surface.HorizontalArea(() =>
+            using (surface.Row())
             {
                 surface.Button("Ignore", Ignore);
                 surface.Button("Update", BeginInstall);
-            });
+            }
         }
 
         private void DrawOutcome(IPanelSurface surface, bool installed)

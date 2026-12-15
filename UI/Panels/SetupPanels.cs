@@ -193,13 +193,13 @@ namespace Zetori.UI.Panels
         private static void DrawUiScale(IPanelSurface panel)
         {
             panel.Label($"UI Scale: {UiScale.Multiplier:F2}x");
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("-", UiScale.Decrease, UiScale.CanDecrease);
                 panel.Hint(CasterConfig.UiScale);
                 panel.Button("+", UiScale.Increase, UiScale.CanIncrease);
                 panel.Hint(CasterConfig.UiScale);
-            });
+            }
         }
 
         private static void DrawUndo(IPanelSurface panel)
@@ -264,13 +264,13 @@ namespace Zetori.UI.Panels
                         DrawRenameRow(panel, presetNames[index]);
                         continue;
                     }
-                    panel.HorizontalArea(() =>
+                    using (panel.Row())
                     {
                         panel.Button(presetNames[index], presetLoad[index], presetRename[index]);
                         panel.Hint(PresetRowHelp);
                         panel.Button("x", presetDelete[index]);
                         panel.Hint("Delete this preset.");
-                    });
+                    }
                 }
             });
         }
@@ -288,13 +288,13 @@ namespace Zetori.UI.Panels
         {
             string id = PresetKeyId(slot);
             string key = KeyBinds.IsListening(id) ? "Press a key" : KeyNames.Of(PresetKeys.KeyOf(slot));
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button($"Key {slot + 1}: {PresetKeys.PresetOf(slot) ?? NoDefaultPreset}", presetKeyNext[slot], presetKeyPrevious[slot]);
                 panel.Hint("The preset this key loads. Click to step through the presets, right click to step back.");
                 panel.Button(key, presetKeyListen[slot], presetKeyClear[slot]);
                 panel.Hint("Click, then press the key that loads this preset. Right click to clear it.");
-            });
+            }
         }
 
         private static string PresetKeyId(int slot) => $"preset-key-{slot}";
@@ -321,7 +321,7 @@ namespace Zetori.UI.Panels
 
         private void DrawRenameRow(IPanelSurface panel, string name)
         {
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 renameText = panel.TextField(renameText, PresetNameLength, Presets.Sanitize);
                 panel.Hint("Type a new name for this preset.");
@@ -329,7 +329,7 @@ namespace Zetori.UI.Panels
                 panel.Hint("Save the new preset name.");
                 panel.Button("x", () => renaming = null);
                 panel.Hint("Cancel renaming.");
-            });
+            }
         }
 
         private void BeginRename(string name)

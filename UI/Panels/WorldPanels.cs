@@ -38,34 +38,34 @@ namespace Zetori.UI.Panels
         internal void DrawTime(IPanelSurface panel)
         {
             panel.Label(TimeManager.Describe());
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("-", TimeManager.StepBack);
                 panel.Hint("Move the time of day back one step.");
                 panel.Button("+", TimeManager.StepForward);
                 panel.Hint("Move the time of day forward one step.");
-            });
-            panel.HorizontalArea(() =>
+            }
+            using (panel.Row())
             {
                 panel.Button("Morning", TimeManager.SetMorning);
                 panel.Hint("Set the time of day to morning.");
                 panel.Button("Day", TimeManager.SetDay);
                 panel.Hint("Set the time of day to day.");
-            });
-            panel.HorizontalArea(() =>
+            }
+            using (panel.Row())
             {
                 panel.Button("Evening", TimeManager.SetEvening);
                 panel.Hint("Set the time of day to evening.");
                 panel.Button("Night", TimeManager.SetNight);
                 panel.Hint("Set the time of day to night.");
-            });
-            panel.HorizontalArea(() =>
+            }
+            using (panel.Row())
             {
                 panel.Button("Start Rain", TimeManager.StartRain);
                 panel.Hint("Make it rain.");
                 panel.Button("Stop Rain", TimeManager.StopRain);
                 panel.Hint("Stop the rain.");
-            });
+            }
             bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
             panel.Hint(CasterConfig.StickTime);
             if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
@@ -90,13 +90,13 @@ namespace Zetori.UI.Panels
             {
                 foreach (TimePresets.TimePreset preset in saved.ToArray())
                 {
-                    panel.HorizontalArea(() =>
+                    using (panel.Row())
                     {
                         panel.Button(preset.Raining ? $"{preset.Name} (Rain)" : preset.Name, () => TimePresets.Load(preset));
                         panel.Hint("Apply this time preset.");
                         panel.Button("x", () => TimePresets.Delete(preset.Name));
                         panel.Hint("Delete this time preset.");
-                    });
+                    }
                 }
             });
         }

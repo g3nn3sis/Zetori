@@ -29,13 +29,13 @@ namespace Zetori.UI.Panels.AutoRef
             if (transcribing) panel.FinishTyping();
             line.Draft = panel.TextField(line.Draft, Dictation.MaxDraftLength);
             panel.Hint(DraftHint);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Say", () => Say(panel), enabled && !string.IsNullOrWhiteSpace(line.Draft));
                 panel.Hint(SayHint);
                 panel.Button(listening ? "Stop" : "Talk", line.Toggle, enabled && (listening || line.CanListen));
                 panel.Hint(TalkHint);
-            });
+            }
             if (status.Length > 0) panel.Label(status);
         }
 

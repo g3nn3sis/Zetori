@@ -81,11 +81,11 @@ namespace Zetori.UI.Tips
         {
             surface.Label($"Step {step + 1} of {steps.Length}");
             surface.Label(steps[step].Text());
-            surface.HorizontalArea(() =>
+            using (surface.Row())
             {
                 if (!LastStep) surface.Button("Skip Tour", skip);
                 surface.Button(LastStep ? "Done" : "Next", next);
-            });
+            }
         }
 
         private void Advance()

@@ -50,13 +50,13 @@ namespace Zetori.UI.Panels
             {
                 foreach (string file in files)
                 {
-                    panel.HorizontalArea(() =>
+                    using (panel.Row())
                     {
                         panel.Button(SoundLibrary.NameOf(file), () => SoundboardPlayer.Play(file), !RefereeVoice.HasPriority);
                         panel.Hint(PlayHint);
                         panel.Button("x", () => SoundLibrary.Delete(file));
                         panel.Hint(DeleteHint);
-                    });
+                    }
                 }
             });
         }

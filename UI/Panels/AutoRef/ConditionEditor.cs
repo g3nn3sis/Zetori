@@ -28,7 +28,7 @@ namespace Zetori.UI.Panels.AutoRef
         {
             PlayerCondition edited = condition;
             IReadOnlyList<Comparison> comparisons = PlayerProperties.Comparisons(condition.Property);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button(PlayerProperties.Title(condition.Property),
                     () => edited = PlayerCondition.For(AutoRefControls.Step(properties, condition.Property, 1)),
@@ -40,7 +40,7 @@ namespace Zetori.UI.Panels.AutoRef
                 panel.Hint(ComparisonHint);
                 panel.Button("x", remove);
                 panel.Hint(removeHint);
-            });
+            }
             PlayerCondition valued = DrawValue(panel, condition);
             return ReferenceEquals(edited, condition) ? valued : edited;
         }

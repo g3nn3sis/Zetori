@@ -46,13 +46,13 @@ namespace Zetori.UI.Panels
             WebCamera.Dynamic = panel.Toggle("Selection", WebCamera.Dynamic, "Dynamic", "Manual");
             panel.Hint(CasterConfig.WebDynamic);
             if (WebCamera.Dynamic) return;
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Previous", WebCamera.PreviousNode, nodes > 1);
                 panel.Hint("Switch to the previous camera node.");
                 panel.Button("Next", WebCamera.NextNode, nodes > 1);
                 panel.Hint("Switch to the next camera node.");
-            });
+            }
         }
 
         private static void DrawEditing(IPanelSurface panel, int nodes)
@@ -86,13 +86,13 @@ namespace Zetori.UI.Panels
                 for (int i = 0; i < webNames.Length; i++)
                 {
                     int index = i;
-                    panel.HorizontalArea(() =>
+                    using (panel.Row())
                     {
                         panel.Button(webNames[index], webLoad[index]);
                         panel.Hint("Load this web.");
                         panel.Button("x", webDelete[index]);
                         panel.Hint("Delete this web.");
-                    });
+                    }
                 }
             });
         }

@@ -54,13 +54,13 @@ namespace Zetori.UI.Panels
         private static void DrawSavedRoom(IPanelSurface panel, string code, int index, string current)
         {
             string label = StreamerMode.HidesRoomCodes ? $"Saved Room {index + 1}" : code;
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button(label, () => Join(code), !string.Equals(code, current, StringComparison.OrdinalIgnoreCase));
                 panel.Hint("Join this saved room.");
                 panel.Button("x", () => RoomBook.Remove(code));
                 panel.Hint("Remove this saved room.");
-            });
+            }
         }
 
         private static void Join(string code) => LocalPlayerManager.AttemptRoomJoin(code, JoinType.Solo);

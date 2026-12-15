@@ -36,7 +36,7 @@ namespace Zetori.UI.Panels
             panel.Label($"Tagged: {TagManagerControl.TaggedNames}");
 
             bool canTag = master && (localFirst || !onlyMe);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Tag Me", TagManagerControl.TagLocal, canTag && !TagManagerControl.IsTagged(TagManagerControl.LocalPlayer));
                 panel.Hint("Tag yourself.");
@@ -44,7 +44,7 @@ namespace Zetori.UI.Panels
                 panel.Hint("Tag a random untagged player.");
                 panel.Button("Clear Tags", TagManagerControl.ClearTags, canTag && TagManagerControl.AnyoneTagged);
                 panel.Hint("Make everyone a runner again.");
-            });
+            }
             DrawPlayers(panel, canTag);
         }
 

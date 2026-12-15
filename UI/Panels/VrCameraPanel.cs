@@ -23,16 +23,16 @@ namespace Zetori.UI.Panels
             if (panel.Toggle("Stream From Camera", streaming) != streaming) CameraManager.mode = streaming ? CameraMode.Default : CameraMode.Camera;
             panel.Hint("Show the VR camera tablet's view as the spectator camera.");
             panel.Label($"Shot: {DisplayNames.Humanize(CasterConfig.VrMode.Value.ToString())}");
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 ShotButton(panel, "First", VrCameraMode.FirstPerson);
                 ShotButton(panel, "Third", VrCameraMode.ThirdPerson);
-            });
-            panel.HorizontalArea(() =>
+            }
+            using (panel.Row())
             {
                 ShotButton(panel, "Follow", VrCameraMode.Follower);
                 ShotButton(panel, "Hand", VrCameraMode.Handheld);
-            });
+            }
             CasterConfig.VrFirstPersonCosmetics.Value = panel.Toggle("First Person Cosmetics", CasterConfig.VrFirstPersonCosmetics.Value);
             panel.Hint(CasterConfig.VrFirstPersonCosmetics);
             CasterConfig.VrRollLock.Value = panel.Toggle("Roll Lock", CasterConfig.VrRollLock.Value);
@@ -50,13 +50,13 @@ namespace Zetori.UI.Panels
         {
             VRRig? subject = VrCameraDirector.Subject;
             panel.Label($"Filming: {(subject != null ? TagManagerControl.NameOf(subject.Creator) : "Nobody")}");
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Film Me", FilmLocal, !VrCameraDirector.IsFilming(NetworkedPlayerManager.LocalRig));
                 panel.Hint("Point the tablet camera at yourself.");
                 panel.Button("Stop Filming", VrCameraDirector.StopFilming, subject != null);
                 panel.Hint("Stop pointing the tablet camera at a player.");
-            });
+            }
             panel.Label("A Hand shot tablet you let go of turns to keep the filmed player in frame. Film other players from their player page.");
         }
 
@@ -74,13 +74,13 @@ namespace Zetori.UI.Panels
             {
                 int index = i;
                 (string name, Pose pose) = spots[i];
-                panel.HorizontalArea(() =>
+                using (panel.Row())
                 {
                     panel.Button(name, () => VrCameraDirector.PlaceTablet(pose));
                     panel.Hint("Put the tablet back at this spot.");
                     panel.Button("x", () => CameraSpots.Remove(index));
                     panel.Hint("Remove this saved spot.");
-                });
+                }
             }
         }
 

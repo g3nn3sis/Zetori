@@ -28,7 +28,7 @@ namespace Zetori.UI.Panels
             if (transcribing) panel.FinishTyping();
             line.Draft = panel.TextField(line.Draft, Dictation.MaxDraftLength);
             panel.Hint(DraftHint);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Say", () => Say(panel), !listening && !RefereeVoice.HasPriority && !string.IsNullOrWhiteSpace(line.Draft));
                 panel.Hint(SayHint);
@@ -36,7 +36,7 @@ namespace Zetori.UI.Panels
                 panel.Hint(TalkHint);
                 panel.Button("Stop", TypedSpeech.Stop, listening || TypedSpeech.IsBusy);
                 panel.Hint(StopHint);
-            });
+            }
             CasterConfig.SpeechLoop.Value = panel.Toggle("Loop", CasterConfig.SpeechLoop.Value);
             panel.Hint(CasterConfig.SpeechLoop);
             if (status.Length > 0) panel.Label(status);

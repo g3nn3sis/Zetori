@@ -45,6 +45,11 @@ namespace Zetori.CodeStandard
                     owner.Identifier.ValueText == "CasterConfig")
                     yield return $"line {Line(assignment.GetLocation())}: use WatchSetting for component settings";
 
+            foreach (var invocation in root.DescendantNodes().OfType<InvocationExpressionSyntax>())
+                if (invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "HorizontalArea" } &&
+                    invocation.ArgumentList.Arguments.Any(argument => argument.Expression is AnonymousFunctionExpressionSyntax))
+                    yield return $"line {Line(invocation.GetLocation())}: use a scoped panel row for inline controls";
+
             foreach (var clause in root.DescendantNodes().OfType<CatchClauseSyntax>())
                 if (clause.Block.Statements.All(statement => statement is EmptyStatementSyntax))
                     yield return $"line {Line(clause.GetLocation())}: empty catch block";

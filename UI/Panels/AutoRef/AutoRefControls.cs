@@ -22,14 +22,14 @@ namespace Zetori.UI.Panels.AutoRef
         internal static void Choice<T>(IPanelSurface panel, string label, ConfigEntry<T> entry, IReadOnlyList<T> choices) where T : struct, Enum
         {
             panel.Label($"{label}: {EnumNames.Spaced(entry.Value)}");
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 foreach (T choice in choices)
                 {
                     panel.Button(EnumNames.Spaced(choice), () => entry.Value = choice, !EqualityComparer<T>.Default.Equals(entry.Value, choice));
                     panel.Hint(entry);
                 }
-            });
+            }
         }
 
         internal static bool EditList<T>(IPanelSurface panel, IReadOnlyList<T> items, Func<T, Action, T> draw, string addLabel, string addHint, T blank, out List<T> edited) where T : class

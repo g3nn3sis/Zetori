@@ -113,7 +113,7 @@ namespace Zetori.UI.Discovery
         private void DrawContent(IPanelSurface surface)
         {
             surface.Label(text);
-            surface.HorizontalArea(() =>
+            using (surface.Row())
             {
                 if (target is PanelId id)
                 {
@@ -124,7 +124,7 @@ namespace Zetori.UI.Discovery
                 surface.Hint("Hide this tip. It won't show again.");
                 surface.Button("Stop Tips", stopTips);
                 surface.Hint("Turn off tips and the dots on unopened panels. Feature Hints in the Interface panel turns them back on.");
-            });
+            }
         }
 
         public void Dispose() => Close();

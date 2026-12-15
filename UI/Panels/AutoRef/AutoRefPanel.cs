@@ -102,7 +102,7 @@ namespace Zetori.UI.Panels.AutoRef
             bool held = running && match != null && IsHeld(match);
             bool resumable = held || (running && match?.Phase == MatchPhase.NeedMaster);
             bool startable = !running && AutoRefController.Blocker == null;
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Start Match", AutoRefController.StartMatch, startable);
                 panel.Hint("Ask everyone to leave and rejoin until you are master, then remind players every 20 seconds until the teams are ready, then lock the teams and start round one.");
@@ -112,12 +112,12 @@ namespace Zetori.UI.Panels.AutoRef
                 panel.Hint("Carry on after a pause, starting the half again from positions.");
                 panel.Button("Stop", AutoRefController.StopMatch, running);
                 panel.Hint("Cancel team setup or end the match now and hand tagging back.");
-            });
+            }
         }
 
         private static void DrawCorrections(IPanelSurface panel, Match match, bool running)
         {
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button("Replay Half", AutoRefController.ReplayHalf, running && match.InHalf);
                 panel.Hint("Throw away the half in play and start it again from positions.");
@@ -127,7 +127,7 @@ namespace Zetori.UI.Panels.AutoRef
                 panel.Hint("Make the other team run first this round. Only before the round's first half is finished.");
                 panel.Button("Undo Round", AutoRefController.UndoRound, match.CanUndoRound);
                 panel.Hint("Take back the last round's result, even the one that ended the match, and play that round again.");
-            });
+            }
             DrawScoreCorrection(panel, match, TeamSide.A, running);
             DrawScoreCorrection(panel, match, TeamSide.B, running);
         }
@@ -136,13 +136,13 @@ namespace Zetori.UI.Panels.AutoRef
         {
             bool adjustable = running && match.CanAdjustScore;
             string team = AutoRefControls.TeamTitle(match, side);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button($"{team} -1", () => AutoRefController.AdjustScore(side, -UnitStep), adjustable);
                 panel.Hint("Take a round win from this team. Correcting the score never ends the match.");
                 panel.Button($"{team} +1", () => AutoRefController.AdjustScore(side, UnitStep), adjustable);
                 panel.Hint("Give this team a round win. Correcting the score never ends the match.");
-            });
+            }
         }
 
         private static void DrawWarnings(IPanelSurface panel, Match match)
@@ -233,7 +233,7 @@ namespace Zetori.UI.Panels.AutoRef
             for (int first = 0; first < players.Count; first += PlayersPerRow)
             {
                 int start = first;
-                panel.HorizontalArea(() =>
+                using (panel.Row())
                 {
                     for (int i = start; i < Math.Min(start + PlayersPerRow, players.Count); i++)
                     {
@@ -241,7 +241,7 @@ namespace Zetori.UI.Panels.AutoRef
                         panel.Button($"{verb} {player.Name}", () => act(player.Key));
                         panel.Hint(hint);
                     }
-                });
+                }
             }
         }
 

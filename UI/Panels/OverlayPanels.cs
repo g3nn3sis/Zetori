@@ -144,13 +144,13 @@ namespace Zetori.UI.Panels
         {
             name.Value = panel.TextField(name.Value, TeamNameLength);
             panel.Hint(name);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 panel.Button($"- {score.Value}", () => Scoreboard.AddScore(team, -1), !Scoreboard.Driven);
                 panel.Hint(score);
                 panel.Button("+", () => Scoreboard.AddScore(team, 1), !Scoreboard.Driven);
                 panel.Hint(score);
-            });
+            }
         }
 
         private static void DrawPlacement(IPanelSurface panel, HudSlot? slot, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)

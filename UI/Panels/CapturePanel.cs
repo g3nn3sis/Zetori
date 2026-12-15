@@ -87,14 +87,14 @@ namespace Zetori.UI.Panels
             float timer = panel.Slider("Photo Timer", CasterConfig.PhotoTimer.Value, 0f, CasterConfig.MaximumPhotoTimer, "F0", " s", 1f);
             panel.Hint(CasterConfig.PhotoTimer);
             CasterConfig.PhotoTimer.Value = Mathf.Round(timer);
-            panel.HorizontalArea(() =>
+            using (panel.Row())
             {
                 foreach ((PhotoBackground background, string label) in Backgrounds)
                 {
                     panel.Button(label, () => CasterConfig.PhotoBackground.Value = background, CasterConfig.PhotoBackground.Value != background);
                     panel.Hint(CasterConfig.PhotoBackground);
                 }
-            });
+            }
             if (CasterConfig.PhotoBackground.Value != PhotoBackground.Scene) panel.Label("Only the spectated player is in the photo.");
             CasterConfig.PhotoThirdsGrid.Value = panel.Toggle("Thirds Grid", CasterConfig.PhotoThirdsGrid.Value);
             panel.Hint(CasterConfig.PhotoThirdsGrid);
