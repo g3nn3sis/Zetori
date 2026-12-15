@@ -7,5 +7,7 @@ namespace Zetori.Base
     internal static class Log
     {
         internal static void Debug(string message) { }
+
+        internal static void ExceptionOnce(string key, Exception exception, string context) { }
     }
 }

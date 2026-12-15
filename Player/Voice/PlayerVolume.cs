@@ -8,16 +8,13 @@ using Zetori.Replay;
 
 namespace Zetori.Player.Voice
 {
-    internal sealed class PlayerVolume : ObjectComponent
+    internal sealed class PlayerVolume : PollingComponent
     {
         internal const float Minimum = 0f;
         internal const float Maximum = 2f;
         internal const float Normal = 1f;
-        private const float RefreshInterval = 0.25f;
 
         private static readonly PlayerCache<float> volumes = new PlayerCache<float>();
-
-        private float nextRefresh;
 
         internal static float Of(VRRig rig)
         {
@@ -34,16 +31,14 @@ namespace Zetori.Player.Voice
             Apply(rig, volume);
         }
 
-        internal void Update()
+        protected override float IntervalSeconds => 0.25f;
+
+        protected override string FailureMessage => "Applying player volumes failed";
+
+        protected override void Poll()
         {
-            if (Time.unscaledTime < nextRefresh) return;
-            nextRefresh = Time.unscaledTime + RefreshInterval;
-            try
-            {
-                foreach (VRRig rig in VRRigCache.ActiveRigs)
-                    if (rig != null && !rig.isOfflineVRRig) Apply(rig, Of(rig));
-            }
-            catch (Exception e) { Log.ExceptionOnce("player-volume", e, "Applying player volumes failed"); }
+            foreach (VRRig rig in VRRigCache.ActiveRigs)
+                if (rig != null && !rig.isOfflineVRRig) Apply(rig, Of(rig));
         }
 
         private static void Apply(VRRig rig, float volume)

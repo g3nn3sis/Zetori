@@ -18,6 +18,7 @@
 		<Compile Include="..\..\Base\PluginInfo.cs" />
 		<Compile Include="..\..\Base\DataFolders.cs" />
 		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
+		<Compile Include="..\..\Base\PollingComponent.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplaySaveQueue.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayCount.cs" />

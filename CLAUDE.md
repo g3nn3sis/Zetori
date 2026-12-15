@@ -247,6 +247,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   registration, so an incomplete one still loads. Guard with `enabled`.
 - `ComponentHost` owns the persistent root and discovers features. `ComponentOrder` pins the
   creation order. Unlisted components follow in ordinal order by fully qualified name.
+- Derive simple periodic watchers from `PollingComponent`. Supply `Poll`, `IntervalSeconds`
+  and `FailureMessage`. It polls immediately, then waits a full unscaled interval after each
+  attempt. Use `Shared/Cadence` for rendering that needs to maintain an average frame rate.
 - Subscribe to settings with `WatchSetting(entry, callback)` during initialization. The base
   detaches listeners before `OnShutdown`. Call `base.Awake()` in overrides.
 - Override `OnShutdown` for work that must run once on either quit or destruction, such as

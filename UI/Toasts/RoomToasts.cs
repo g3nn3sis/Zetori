@@ -3,33 +3,25 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Photon.Pun;
-using UnityEngine;
 using Zetori.Base;
 using Zetori.Player;
 
 namespace Zetori.UI.Toasts
 {
-    internal sealed class RoomToasts : ObjectComponent
+    internal sealed class RoomToasts : PollingComponent
     {
-        private const float ScanInterval = 0.5f;
         private const string UnnamedPlayer = "A player";
 
         private readonly Dictionary<int, string> players = new Dictionary<int, string>();
         private readonly List<int> departed = new List<int>();
         private string room = string.Empty;
         private bool wasHost;
-        private float nextScan;
 
-        internal void Update()
-        {
-            float now = Time.unscaledTime;
-            if (now < nextScan) return;
-            nextScan = now + ScanInterval;
-            try { Scan(); }
-            catch (Exception e) { Log.ExceptionOnce("room-toasts", e, "Watching the room for notifications failed"); }
-        }
+        protected override float IntervalSeconds => 0.5f;
 
-        private void Scan()
+        protected override string FailureMessage => "Watching the room for notifications failed";
+
+        protected override void Poll()
         {
             Photon.Realtime.Room? current = LiveRoom.Current;
             string name = current?.Name ?? string.Empty;

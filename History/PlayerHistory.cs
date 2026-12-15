@@ -2,34 +2,24 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
 using Zetori.Base;
 using Zetori.Player;
 
 namespace Zetori.History
 {
-    internal sealed class PlayerHistory : ObjectComponent
+    internal sealed class PlayerHistory : PollingComponent
     {
-        private const float ScanInterval = 2f;
-
         private static readonly HashSet<string> metThisSession = new HashSet<string>();
-
-        private float nextScan;
 
         internal static int MetThisSession => metThisSession.Count;
 
         internal static void ResetSession() => metThisSession.Clear();
 
-        internal void Update()
-        {
-            float now = Time.unscaledTime;
-            if (now < nextScan) return;
-            nextScan = now + ScanInterval;
-            try { Scan(); }
-            catch (Exception e) { Log.ExceptionOnce("player-history", e, "Counting the players met failed"); }
-        }
+        protected override float IntervalSeconds => 2f;
 
-        private static void Scan()
+        protected override string FailureMessage => "Counting the players met failed";
+
+        protected override void Poll()
         {
             if (LiveRoom.Name.Length == 0) return;
             foreach (VRRig rig in VRRigCache.ActiveRigs)

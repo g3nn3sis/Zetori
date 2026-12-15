@@ -4,7 +4,6 @@
 
 using System.Text;
 using BepInEx.Configuration;
-using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Cheats.Signals;
@@ -14,9 +13,8 @@ using Zetori.UI.Toasts;
 
 namespace Zetori.Cheats
 {
-    internal sealed class CheatAlerts : ObjectComponent
+    internal sealed class CheatAlerts : PollingComponent
     {
-        private const float ScanInterval = 0.25f;
         private const float AlertSeconds = 6f;
         private const string TestName = "Test Player";
         private const SignalKind TestSignals = SignalKind.NetworkSpam | SignalKind.TagReach;
@@ -25,18 +23,11 @@ namespace Zetori.Cheats
         private static readonly List<string> caughtUp = new List<string>();
         private static SignalKind lastShown;
 
-        private float nextScan;
+        protected override float IntervalSeconds => 0.25f;
 
-        internal void Update()
-        {
-            float now = Time.unscaledTime;
-            if (now < nextScan) return;
-            nextScan = now + ScanInterval;
-            try { Scan(); }
-            catch (Exception e) { Log.ExceptionOnce("cheat-alerts", e, "Checking players for new cheat signals failed"); }
-        }
+        protected override string FailureMessage => "Checking players for new cheat signals failed";
 
-        private static void Scan()
+        protected override void Poll()
         {
             if (!CasterConfig.CheatAlerts.Value)
             {
