@@ -16,8 +16,7 @@ namespace Zetori.Player.Wardrobe
     {
         private const int Capacity = 96;
         private const int LoadLimit = 2;
-        private static readonly Dictionary<string, RenderTexture?> cache = new Dictionary<string, RenderTexture?>();
-        private static readonly Queue<string> order = new Queue<string>();
+        private static readonly PreviewCache<string, RenderTexture> cache = WardrobeTextures.CreateCache<string>(Capacity);
         private static readonly List<Request> pending = new List<Request>(LoadLimit);
         private static int lastFrame = -1;
 
@@ -65,15 +64,11 @@ namespace Zetori.Player.Wardrobe
         {
             texture = null!;
             int frame = Time.frameCount;
-            if (cache.TryGetValue(id, out RenderTexture? result))
+            if (cache.TryGet(id, out RenderTexture? result))
             {
                 if (result == null) return false;
-                if (result.IsCreated())
-                {
-                    texture = result;
-                    return true;
-                }
-                Clear();
+                texture = result;
+                return true;
             }
             for (int i = 0; i < pending.Count; i++)
             {
@@ -91,18 +86,18 @@ namespace Zetori.Player.Wardrobe
                 CosmeticSO? cosmetic = CosmeticCatalog.Find(id);
                 if (cosmetic == null)
                 {
-                    if (CosmeticsController.LoadedAllCosmeticsSO != null) Store(id, null);
+                    if (CosmeticsController.LoadedAllCosmeticsSO != null) cache.Store(id, null);
                     return false;
                 }
                 object? key = FirstKey(cosmetic.info.wardrobeParts) ?? FirstKey(cosmetic.info.holdableParts)
                     ?? FirstKey(cosmetic.info.functionalParts) ?? FirstKey(cosmetic.info.localRigParts);
                 if (key != null) pending.Add(new Request(id, key));
-                else Store(id, null);
+                else cache.Store(id, null);
             }
             catch (Exception e)
             {
                 Log.ExceptionOnce("wardrobe-model-request", e, "Requesting a local cosmetic preview failed");
-                Store(id, null);
+                cache.Store(id, null);
             }
             return false;
         }
@@ -121,12 +116,12 @@ namespace Zetori.Player.Wardrobe
             try
             {
                 if (!request.Poll(out GameObject? prefab)) return;
-                Store(request.Id, prefab != null ? WardrobeModelRenderer.Render(prefab) : null);
+                cache.Store(request.Id, prefab != null ? WardrobeModelRenderer.Render(prefab) : null);
             }
             catch (Exception e)
             {
                 Log.ExceptionOnce("wardrobe-model-render", e, "Drawing a local cosmetic preview failed");
-                Store(request.Id, null);
+                cache.Store(request.Id, null);
             }
             lastFrame = frame;
             pending.RemoveAt(index);
@@ -143,28 +138,11 @@ namespace Zetori.Player.Wardrobe
             }
         }
 
-        private static void Store(string id, RenderTexture? target)
-        {
-            if (order.Count >= Capacity) Evict();
-            order.Enqueue(id);
-            cache.Add(id, target);
-        }
-
-        private static void Evict()
-        {
-            string key = order.Dequeue();
-            RenderTexture? target = cache[key];
-            cache.Remove(key);
-            if (target == null) return;
-            target.Release();
-            UnityEngine.Object.Destroy(target);
-        }
-
         internal static void Clear()
         {
             foreach (Request request in pending) request.Dispose();
             pending.Clear();
-            while (order.Count > 0) Evict();
+            cache.Clear();
         }
     }
 }

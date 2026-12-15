@@ -79,7 +79,7 @@ namespace Zetori.Player.Wardrobe
             finally
             {
                 RenderTexture.active = previous;
-                if (!drawn) UnityEngine.Object.Destroy(target);
+                if (!drawn) WardrobeTextures.Release(target);
             }
         }
     }

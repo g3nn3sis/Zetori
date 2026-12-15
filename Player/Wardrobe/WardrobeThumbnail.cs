@@ -11,8 +11,7 @@ namespace Zetori.Player.Wardrobe
     {
         private const int Resolution = 128;
         private const int Capacity = 48;
-        private static readonly Dictionary<Sprite, RenderTexture?> cache = new Dictionary<Sprite, RenderTexture?>();
-        private static readonly Queue<Sprite> order = new Queue<Sprite>();
+        private static readonly PreviewCache<Sprite, RenderTexture> cache = WardrobeTextures.CreateCache<Sprite>(Capacity);
         private static Material? material;
 
         internal static bool TryGet(WardrobeItem? item, out Texture texture, out Rect uv, out float aspect)
@@ -40,17 +39,10 @@ namespace Zetori.Player.Wardrobe
             Rect rect = icon.rect;
             if (rect.width <= 0f || rect.height <= 0f) return false;
             aspect = rect.width / rect.height;
-            if (!cache.TryGetValue(icon, out RenderTexture? target))
+            if (!cache.TryGet(icon, out RenderTexture? target))
             {
-                if (order.Count >= Capacity) Evict();
-                order.Enqueue(icon);
                 target = Render(icon);
-                cache.Add(icon, target);
-            }
-            else if (target != null && !target.IsCreated())
-            {
-                UnityEngine.Object.Destroy(target);
-                cache[icon] = target = Render(icon);
+                cache.Store(icon, target);
             }
             if (target == null) return false;
             texture = target;
@@ -60,19 +52,9 @@ namespace Zetori.Player.Wardrobe
         internal static void Clear()
         {
             WardrobeModelPreview.Clear();
-            while (order.Count > 0) Evict();
+            cache.Clear();
             if (material != null) UnityEngine.Object.Destroy(material);
             material = null;
-        }
-
-        private static void Evict()
-        {
-            Sprite key = order.Dequeue();
-            RenderTexture? target = cache[key];
-            cache.Remove(key);
-            if (target == null) return;
-            target.Release();
-            UnityEngine.Object.Destroy(target);
         }
 
         private static RenderTexture? Render(Sprite icon)
@@ -118,7 +100,7 @@ namespace Zetori.Player.Wardrobe
             {
                 RenderTexture.active = previous;
                 if (material != null) material.mainTexture = null;
-                if (!rendered && target != null) UnityEngine.Object.Destroy(target);
+                if (!rendered) WardrobeTextures.Release(target);
             }
         }
 
