@@ -15,6 +15,7 @@
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 	<ItemGroup>
+		<Compile Include="..\..\Base\ObjectComponent.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayRename.cs" />
 		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />

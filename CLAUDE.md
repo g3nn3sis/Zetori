@@ -44,7 +44,7 @@ Every feature has its own folder. A feature's folder sits at the root, or inside
 belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 
 ```
-Base/                  Plugin bootstrap: BaseLoader, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
+Base/                  Plugin bootstrap: BaseLoader, ComponentHost, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
 Base/Config/           CasterConfig, presets and preset keys, undo history, the config file format and cleanup
 Base/Config/Keys/      Key binds, key scopes and conflict detection
 Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
@@ -235,9 +235,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   blocks in `Hud/Styles/<Style>/`. A new style is a new folder in each, never more files in a flat list.
 - Features are auto-discovered by reflection — a new `ObjectComponent` subclass runs with no
   registration, so an incomplete one still loads. Guard with `enabled`.
-- The order the components are created in, and so the order their `Awake` runs, is pinned in
-  `Base/ComponentOrder`, so moving or renaming files never changes it. A component missing from
-  that list is created after the listed ones; add it to the list only where it must run earlier.
+- `ComponentHost` owns the persistent root and discovers features. `ComponentOrder` pins the
+  creation order. Unlisted components follow in ordinal order by fully qualified name.
+- Override `OnShutdown` for work that must run once on either quit or destruction, such as
+  flushing pending saves. For Unity resource teardown override `OnDestroy` and call
+  `base.OnDestroy()`. Keep the loader responsible for saving global settings.
 
 ## Documentation
 

@@ -14,7 +14,7 @@ namespace Zetori.Integrations
     {
         public static bool TryRead(out ClientSnapshotV1 snapshot)
         {
-            if (ObjectPatcher.LoaderObject == null)
+            if (!ComponentHost.IsRunning)
             {
                 snapshot = default;
                 return false;

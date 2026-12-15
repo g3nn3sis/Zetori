@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.AutoRef;
+using Zetori.AutoRef.Speech;
 using Zetori.Base.Config;
 using Zetori.Cheats;
 using Zetori.Cheats.Signals;
@@ -10,16 +12,26 @@ using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Webs;
 using Zetori.History;
+using Zetori.Hud.Editing;
 using Zetori.Hud.Overlays;
+using Zetori.Mic;
+using Zetori.Mic.Soundboard;
+using Zetori.Mic.TextToSpeech;
 using Zetori.NameTags;
 using Zetori.Player;
 using Zetori.Player.Local;
 using Zetori.Player.Movement;
+using Zetori.Player.Performance;
+using Zetori.Player.Training;
 using Zetori.Player.Voice;
 using Zetori.Replay;
 using Zetori.Shared.Assets;
 using Zetori.TagManager;
 using Zetori.UI;
+using Zetori.UI.Tips;
+using Zetori.UI.Toasts;
+using Zetori.UI.Toasts.Spatial;
+using Zetori.World;
 
 namespace Zetori.Base
 {
@@ -53,7 +65,21 @@ namespace Zetori.Base
             typeof(PhotoCapture),
             typeof(DiscordRPCManager),
             typeof(DiscordRPCStateManager),
-            typeof(CasterConfigSaver)
+            typeof(CasterConfigSaver),
+            typeof(TimeHold),
+            typeof(RoomToasts),
+            typeof(HeadsetToasts),
+            typeof(HeadsetTip),
+            typeof(RoutePractice),
+            typeof(FrameMonitor),
+            typeof(MicOutput),
+            typeof(TypedSpeech),
+            typeof(SoundboardPlayer),
+            typeof(HudEditor),
+            typeof(AutoRefController),
+            typeof(ZoneBoxes),
+            typeof(RefereeDictation),
+            typeof(RefereeVoice)
         };
 
         internal static int Of(Type component)

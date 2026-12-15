@@ -4,35 +4,18 @@
 
 using GorillaLocomotion;
 using HarmonyLib;
-using System.Reflection;
-using UnityEngine;
 
 namespace Zetori.Base
 {
     [HarmonyPatch(typeof(GTPlayer), "LateUpdate")]
     internal static class ObjectPatcher
     {
-        internal static GameObject? LoaderObject;
-
-        private static bool failed;
-
         static void Postfix(GTPlayer __instance)
         {
-            if (failed || LoaderObject != null || !__instance) return;
-            __instance.inOverlay = true;
-            try
+            if (__instance && ComponentHost.CanStart)
             {
-                Type[] components = Assembly.GetExecutingAssembly()
-                    .GetTypes()
-                    .Where(t => t.IsSubclassOf(typeof(ObjectComponent)) && !t.IsAbstract)
-                    .OrderBy(ComponentOrder.Of)
-                    .ToArray();
-                LoaderObject = new GameObject($"_{PluginInfo.Name}", components);
-            }
-            catch (Exception e)
-            {
-                failed = true;
-                Log.Exception(e, "Creating the Zetori components failed");
+                __instance.inOverlay = true;
+                ComponentHost.Start();
             }
         }
     }

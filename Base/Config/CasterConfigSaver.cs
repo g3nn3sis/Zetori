@@ -7,11 +7,5 @@ namespace Zetori.Base.Config
     internal sealed class CasterConfigSaver : ObjectComponent
     {
         internal void Update() => CasterConfig.Tick();
-
-        protected override void OnApplicationQuit()
-        {
-            CasterConfig.SaveOnExit();
-            base.OnApplicationQuit();
-        }
     }
 }

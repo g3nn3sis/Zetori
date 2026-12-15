@@ -17,11 +17,15 @@ namespace Zetori.Base
     [BepInProcess(PluginInfo.GameProcess)]
     internal sealed class BaseLoader : BaseUnityPlugin
     {
+        private bool stopped;
+        private bool settingsReady;
+
         void Awake()
         {
             Log.Init(Logger);
             bool returningUser = Directory.Exists(DataFolders.Root) || File.Exists(Config.ConfigFilePath);
             CasterConfig.Bind(ConfigStorage.Open(Config.ConfigFilePath, MetadataHelper.GetMetadata(this)));
+            settingsReady = true;
             LaunchHistory.Record(returningUser);
             Log.Info($"{PluginInfo.Name} v{PluginInfo.Version} loaded.");
             StaleVersions.Remove();
@@ -35,6 +39,8 @@ namespace Zetori.Base
         IEnumerator Start()
         {
             yield return new WaitUntil(() => RemoteAssets.Settled);
+            if (stopped) yield break;
+            ComponentHost.Prepare();
             try { HarmonyPatches.ApplyHarmonyPatches(); }
             catch (Exception e) { Log.Exception(e, "Applying Harmony patches failed"); }
         }
@@ -47,17 +53,20 @@ namespace Zetori.Base
 
         void OnGUI() => LoadingScreen.Draw();
 
-        void OnDestroy() => RemovePatches();
+        void OnDestroy() => Shutdown();
 
         void OnApplicationQuit()
         {
-            CasterConfig.SaveOnExit();
-            RemovePatches();
+            Shutdown();
             SessionFiles.Clear();
         }
 
-        private static void RemovePatches()
+        private void Shutdown()
         {
+            if (stopped) return;
+            stopped = true;
+            if (settingsReady) CasterConfig.SaveOnExit();
+            ComponentHost.Stop();
             try { HarmonyPatches.RemoveHarmonyPatches(); }
             catch (Exception e) { Log.Exception(e, "Removing Harmony patches failed"); }
         }

@@ -61,7 +61,7 @@ namespace Zetori.History
             }
         }
 
-        protected override void OnApplicationQuit()
+        protected override void OnShutdown()
         {
             FinishSave();
             Checkpoint();

@@ -337,7 +337,7 @@ namespace Zetori.Replay
             else if (CasterConfig.KeyPressed(CasterConfig.PreviousPlayerKey)) replay.SpectateNext(-1);
         }
 
-        private static void SaveBeforeQuit()
+        protected override void OnShutdown()
         {
             ExitReplay();
             StopRecording();
@@ -348,18 +348,6 @@ namespace Zetori.Replay
                 if (!saving.Wait(QuitSaveTimeout)) Log.Warning("Saving the replay did not finish before quitting.");
             }
             catch (AggregateException e) { Log.Exception(e.GetBaseException(), "Saving the replay failed"); }
-        }
-
-        protected override void OnApplicationQuit()
-        {
-            SaveBeforeQuit();
-            base.OnApplicationQuit();
-        }
-
-        protected override void OnDestroy()
-        {
-            SaveBeforeQuit();
-            base.OnDestroy();
         }
     }
 }

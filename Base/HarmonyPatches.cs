@@ -24,7 +24,7 @@ namespace Zetori.Base
 
         internal static void RemoveHarmonyPatches()
         {
-            if (instance is null || !IsPatched) return;
+            if (instance is null) return;
             instance.UnpatchSelf();
             IsPatched = false;
         }

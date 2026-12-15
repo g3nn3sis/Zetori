@@ -22,11 +22,11 @@ namespace Zetori.DiscordRichPresence
             catch (Exception e) { Log.Exception(e, "Starting Discord Rich Presence failed"); }
         }
 
-        protected override void OnApplicationQuit()
+        protected override void OnShutdown()
         {
-            base.OnApplicationQuit();
-            Client?.Dispose();
+            var client = Client;
             Client = null;
+            client?.Dispose();
         }
 
         private static void Connected(string username, string userId)

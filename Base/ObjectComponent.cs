@@ -8,14 +8,25 @@ namespace Zetori.Base
 {
     internal abstract class ObjectComponent : MonoBehaviour
     {
-        protected virtual void Awake()
+        private bool stopped;
+
+        protected virtual void Awake() => Log.Debug($"{GetType().Name} initialized.");
+
+        protected virtual void OnDestroy()
         {
-            DontDestroyOnLoad(gameObject);
-            Log.Debug($"{GetType().Name} initialized.");
+            Shutdown();
+            Log.Debug($"{GetType().Name} destroyed.");
         }
 
-        protected virtual void OnDestroy() => Log.Debug($"{GetType().Name} destroyed.");
+        protected void OnApplicationQuit() => Shutdown();
 
-        protected virtual void OnApplicationQuit() { }
+        protected virtual void OnShutdown() { }
+
+        private void Shutdown()
+        {
+            if (stopped) return;
+            stopped = true;
+            OnShutdown();
+        }
     }
 }
