@@ -99,13 +99,14 @@ namespace Zetori.Replay.Storage
             catch (Exception e) { Log.Exception(e, $"Deleting replay '{name}' failed"); }
         }
 
-        internal static string Import(string source)
+        internal static string Import(string source, ReplaySaveQueue saves)
         {
             ImportedFile.RequireExtension(source, Extension);
             CheckReplay(source);
             string name = Path.GetFileNameWithoutExtension(source);
             if (ImportedFile.IsIn(source, DataFolders.Replays)) return name;
-            name = ImportedFile.MoveInto(source, DataFolders.Replays, name, Extension, (original, copy) => $"{original} ({copy})");
+            Directory.CreateDirectory(DataFolders.Replays);
+            name = saves.Import(name, target => File.Move(source, PathOf(target)));
             Log.Info($"Imported replay '{name}' from '{source}'.");
             return name;
         }

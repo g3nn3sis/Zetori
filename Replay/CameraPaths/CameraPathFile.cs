@@ -41,16 +41,22 @@ namespace Zetori.Replay.CameraPaths
                     Delete(name);
                     return;
                 }
-                Directory.CreateDirectory(DataFolders.Replays);
-                AtomicFile.Write(PathOf(name), file =>
-                {
-                    using var writer = new BinaryWriter(file, Encoding.UTF8);
-                    writer.Write(Magic);
-                    writer.Write(FormatVersion);
-                    cameraPath.Write(writer);
-                });
+                Write(name, cameraPath, overwrite: true);
             }
             catch (Exception e) { Log.Exception(e, $"Saving the camera path of replay '{name}' failed"); }
+        }
+
+        internal static void Write(string name, CameraPath cameraPath, bool overwrite)
+        {
+            Directory.CreateDirectory(DataFolders.Replays);
+            bool saved = AtomicFile.Write(PathOf(name), file =>
+            {
+                using var writer = new BinaryWriter(file, Encoding.UTF8);
+                writer.Write(Magic);
+                writer.Write(FormatVersion);
+                cameraPath.Write(writer);
+            }, overwrite);
+            if (!saved) throw new IOException($"Camera path for '{name}' already exists.");
         }
 
         internal static void Delete(string name)

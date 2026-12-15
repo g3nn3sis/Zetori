@@ -6,7 +6,8 @@ namespace Zetori.Replay.Storage
 {
     internal sealed class ReplaySaveQueue
     {
-        private readonly Queue<(string Name, Task<Exception?> Save)> pending = new Queue<(string, Task<Exception?>)>();
+        private readonly Queue<Task<(string Name, Exception? Error, Exception? CameraError)>> pending =
+            new Queue<Task<(string, Exception?, Exception?)>>();
         private readonly HashSet<string> reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Func<string, bool> exists;
         private Task tail = Task.CompletedTask;
@@ -15,35 +16,61 @@ namespace Zetori.Replay.Storage
 
         internal bool IsSaving => pending.Count > 0;
 
-        internal bool Contains(string name) => reserved.Contains(name);
-
-        internal void Enqueue(string name, Action<string> save)
+        internal bool Contains(string name)
         {
-            string candidate = name;
-            for (int copy = 2; Contains(candidate) || exists(candidate); copy++) candidate = $"{name} ({copy})";
-            var task = tail.ContinueWith<Exception?>(_ =>
+            lock (reserved) return reserved.Contains(name);
+        }
+
+        private string Reserve(string name)
+        {
+            lock (reserved)
             {
-                try
-                {
-                    save(candidate);
-                    return null;
-                }
-                catch (Exception e) { return e; }
+                string candidate = name;
+                for (int copy = 2; reserved.Contains(candidate) || exists(candidate); copy++) candidate = $"{name} ({copy})";
+                reserved.Add(candidate);
+                return candidate;
+            }
+        }
+
+        private void Release(string name)
+        {
+            lock (reserved) reserved.Remove(name);
+        }
+
+        internal string Import(string name, Action<string> move)
+        {
+            string candidate = Reserve(name);
+            try
+            {
+                move(candidate);
+                return candidate;
+            }
+            finally { Release(candidate); }
+        }
+
+        internal void Enqueue(string name, Action<string> save, Action<string>? saveCamera = null)
+        {
+            string candidate = Reserve(name);
+            var task = tail.ContinueWith<(string, Exception?, Exception?)>(_ =>
+            {
+                try { save(candidate); }
+                catch (Exception e) { return (candidate, e, null); }
+                try { saveCamera?.Invoke(candidate); }
+                catch (Exception e) { return (candidate, null, e); }
+                return (candidate, null, null);
             }, TaskScheduler.Default);
-            reserved.Add(candidate);
-            pending.Enqueue((candidate, task));
+            pending.Enqueue(task);
             tail = task;
         }
 
-        internal bool TryTake(out string name, out Exception? error)
+        internal bool TryTake(out string name, out Exception? error, out Exception? cameraError)
         {
             name = string.Empty;
             error = null;
-            if (pending.Count == 0 || !pending.Peek().Save.IsCompleted) return false;
-            var completed = pending.Dequeue();
-            name = completed.Name;
-            error = completed.Save.GetAwaiter().GetResult();
-            reserved.Remove(name);
+            cameraError = null;
+            if (pending.Count == 0 || !pending.Peek().IsCompleted) return false;
+            (name, error, cameraError) = pending.Dequeue().GetAwaiter().GetResult();
+            Release(name);
             if (pending.Count == 0) tail = Task.CompletedTask;
             return true;
         }

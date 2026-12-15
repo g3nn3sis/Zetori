@@ -43,7 +43,7 @@ namespace Zetori.Replay
         internal static bool IsSaving => saves.IsSaving;
         internal static bool IsLoading => loading != null;
         internal static string? LoadingName => loadingName;
-        internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Replay", "Zetori replays", ReplayFile.Extension, ReplayFile.Import, Imported);
+        internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Replay", "Zetori replays", ReplayFile.Extension, source => ReplayFile.Import(source, saves), Imported);
         internal static ReplayPlayer? Player => player;
         internal static bool CanPlay => !IsRecording && !IsReplaying && !IsLoading && !AutoRefController.IsRunning;
         internal static float RecordedSeconds => recorder?.Elapsed ?? 0f;
@@ -123,8 +123,7 @@ namespace Zetori.Replay
                 ReplayRecording clip = source.Slice(from, to);
                 if (clip.Actors.Count == 0) throw new InvalidDataException("No players were recorded in the selected range.");
                 ReplayFile.Save(clip, name);
-                if (!path.IsEmpty) CameraPathFile.Save(name, path);
-            });
+            }, path.IsEmpty ? null : name => CameraPathFile.Write(name, path, overwrite: false));
         }
 
         private static void QueueSave(ReplayRecording recording, string name) =>
@@ -248,7 +247,7 @@ namespace Zetori.Replay
 
         private static void PollSaving(bool notify = true)
         {
-            while (saves.TryTake(out string name, out Exception? error))
+            while (saves.TryTake(out string name, out Exception? error, out Exception? cameraError))
             {
                 listDirty = true;
                 bool clip = name.StartsWith(ClipPrefix, StringComparison.Ordinal);
@@ -256,6 +255,12 @@ namespace Zetori.Replay
                 {
                     Log.Exception(error, $"Saving replay '{name}' failed");
                     if (notify) Toast.Show(ToastTopic.Recording, clip ? "Could not save the clip" : "Could not save the replay", ToastKind.Warning);
+                }
+                else if (cameraError != null)
+                {
+                    LastSaved = name;
+                    Log.Exception(cameraError, $"Saved clip '{name}' but failed to save its camera path");
+                    if (notify) Toast.Show(ToastTopic.Recording, "Clip saved without its camera path", ToastKind.Warning);
                 }
                 else
                 {

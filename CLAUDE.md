@@ -157,6 +157,9 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 - Use `Shared/AtomicFile` to replace saved data. Create the parent directory first and use
   `WriteAllText`, `WriteAllLines` or `Write` with a stream callback. For a new file that must
   never overwrite another save, pass `overwrite: false` and handle a `false` result.
+- Reserve replay names through `ReplaySaveQueue` for both queued writes and picker imports.
+  The picker runs on its own thread. Keep file transfers outside the reservation lock.
+  Report camera path errors separately so users know when the recording itself was saved.
 - Run `dotnet test Tests/Zetori.Tests -c Release` alongside the Release build. Add a regression
   test for each bug reproducible without a Unity scene.
 - **A type stays with the feature that owns it** even when other features read it
