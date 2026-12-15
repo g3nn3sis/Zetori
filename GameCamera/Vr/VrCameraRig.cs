@@ -269,8 +269,12 @@ namespace Zetori.GameCamera.Vr
         private void UpdateButtons(GorillaTagger tagger, VrCameraModel camera, float now, float deltaTime)
         {
             VrHand? savingHand = PressingHand(camera.SaveSpotButton, now, deltaTime);
-            if (savingHand != null && CameraSpots.Add(new Pose(camera.Root.position, camera.Root.rotation)))
-                Vibrate(tagger, savingHand.IsLeft, SaveHapticSeconds);
+            if (savingHand != null)
+            {
+                bool saved = CameraSpots.Add(new Pose(camera.Root.position, camera.Root.rotation));
+                camera.ShowTouch(savingHand, now, saved);
+                if (saved) Vibrate(tagger, savingHand.IsLeft, SaveHapticSeconds);
+            }
             if (Pressed(tagger, camera.FieldOfViewDown, now, deltaTime))
             {
                 ChangeFieldOfView(-FieldOfViewStep);
@@ -315,6 +319,7 @@ namespace Zetori.GameCamera.Vr
         {
             VrHand? hand = PressingHand(button, now, deltaTime);
             if (hand == null) return false;
+            model?.ShowTouch(hand, now, false);
             Vibrate(tagger, hand.IsLeft);
             return true;
         }

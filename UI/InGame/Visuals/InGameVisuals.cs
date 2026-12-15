@@ -4,9 +4,11 @@
 
 using TMPro;
 using UnityEngine;
+using Zetori.Base.Config;
 using Zetori.Hud;
 using Zetori.Player.Wardrobe;
 using Zetori.Shared.Dynamics;
+using Zetori.UI.Effects;
 using Zetori.UI.Gradients;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame.Feedback;
@@ -570,10 +572,36 @@ namespace Zetori.UI.InGame.Visuals
 
         private void DrawReticles(InGamePointer[] pointers, InGamePlane plane)
         {
+            float now = Time.unscaledTime;
             foreach (InGamePointer pointer in pointers)
             {
-                if (pointer.Plane == plane && pointer.Reach > ReticleThreshold) DrawReticle(pointer.Cursor, pointer.Reach);
+                if (pointer.Plane != plane) continue;
+                if (pointer.Reach > ReticleThreshold) DrawReticle(pointer.Cursor, pointer.Reach);
+                if (!CasterConfig.InteractionEffects.Value) continue;
+                if (pointer.Burst.Active(now)) DrawBurst(pointer.Contact, pointer.Burst, now);
+                float progress = pointer.HoldProgress(now);
+                if (progress > 0f) DrawHold(pointer.Cursor, progress);
             }
+        }
+
+        private void DrawBurst(Vector2 origin, TouchBurst burst, float now)
+        {
+            Color color = Color.Lerp(AccentAt(origin), Color.white, 0.15f + 0.55f * burst.Energy(now));
+            for (int i = 0; i < TouchBurst.SparkCount; i++)
+            {
+                var spark = new TouchSpark(burst, now, i);
+                Next().ShowQuad(origin + (Vector2)spark.Offset, spark.Size, InGameMetrics.CursorDepth + spark.Offset.z, color);
+            }
+        }
+
+        private void DrawHold(Vector2 cursor, float progress)
+        {
+            const float width = 0.03f;
+            const float height = 0.0024f;
+            Vector2 center = cursor + Vector2.up * ReticleTightSide;
+            Vector2 fill = center - Vector2.right * (width * (1f - progress) * 0.5f);
+            Next().ShowQuad(center, new Vector2(width, height), InGameMetrics.CursorDepth, TrackColor);
+            Next().ShowQuad(fill, new Vector2(width * progress, height), InGameMetrics.CursorDepth - 0.0004f, Color.Lerp(AccentAt(cursor), Color.white, progress));
         }
 
         private void DrawReticle(Vector2 cursor, float reach)

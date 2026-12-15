@@ -313,6 +313,7 @@ namespace Zetori.UI.InGame
             VrHand? tookHold = grip.Hold(panel);
             if (tookHold == null) return;
             motion.Kick(PanelMotion.GrabKick);
+            if (CasterConfig.InteractionEffects.Value) rimFlash = 0.55f;
             if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(tookHold.IsLeft, TapStrength, TapSeconds);
         }
 

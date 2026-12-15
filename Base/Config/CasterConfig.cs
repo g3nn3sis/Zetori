@@ -264,6 +264,7 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<float> UiScale = null!;
         internal static ConfigEntry<bool> SnapPanels = null!;
+        internal static ConfigEntry<bool> InteractionEffects = null!;
         internal static ConfigEntry<bool> ShowTips = null!;
         internal static ConfigEntry<bool> FeatureHints = null!;
         internal static ConfigEntry<bool> HoverHelp = null!;
@@ -541,6 +542,7 @@ namespace Zetori.Base.Config
             Theme = config.Bind("Interface", "Theme Name", "Red", "Name of a theme from the Interface panel's list.");
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");
             SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
+            InteractionEffects = config.Bind("Interface", "Interaction Effects", true, "Show brief accent sparks on desktop clicks and VR touches, plus a progress indicator while holding VR buttons.");
             ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, remind you in the headset how to open the in-game panel until you have opened it, and offer the Getting Started tour on the desktop.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on panels you have never opened, and a short tip when something would help.");

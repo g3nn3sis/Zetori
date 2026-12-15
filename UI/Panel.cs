@@ -9,6 +9,7 @@ using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.Player.Wardrobe;
 using Zetori.Shared.Dynamics;
+using Zetori.UI.Effects;
 using Zetori.UI.Gradients;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -146,6 +147,7 @@ namespace Zetori.UI
         private readonly List<float> hoverEase = new List<float>();
         private readonly List<string> fieldNames = new List<string>();
         private readonly PanelSkin skin = new PanelSkin();
+        private readonly DesktopBursts bursts = new DesktopBursts();
         private readonly PanelMotion motion = new PanelMotion();
         private readonly IconGlyph glyph;
         private Rect rect;
@@ -349,7 +351,20 @@ namespace Zetori.UI
             bool outerEnabled = GUI.enabled;
             GUI.color = layerColor;
             GUI.enabled = layerEnabled;
-            try { DrawFrame(); }
+            try
+            {
+                Event current = Event.current;
+                bool pressing = GUI.enabled && current.type == EventType.MouseDown && (current.button == 0 || current.button == 1);
+                Vector2 point = pressing ? current.mousePosition : default;
+                bool alternate = pressing && current.button == 1;
+                DrawFrame();
+                if (CasterConfig.InteractionEffects.Value)
+                {
+                    if (pressing && current.type == EventType.Used && new Rect(Vector2.zero, drawnSize).Contains(point))
+                        bursts.Start(point, IconAccent(Centered(point, 1f)), alternate);
+                    if (current.type == EventType.Repaint) bursts.Draw(skin);
+                }
+            }
             finally
             {
                 GUI.color = outerColor;
@@ -1710,6 +1725,7 @@ namespace Zetori.UI
             disposed = true;
             Expanded = false;
             StopEditingSlider();
+            bursts.Dispose();
             DestroyTextures();
             DestroyIcon();
             content = null;

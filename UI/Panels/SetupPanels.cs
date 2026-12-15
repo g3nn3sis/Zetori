@@ -169,6 +169,8 @@ namespace Zetori.UI.Panels
             DrawUiScale(panel);
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
+            CasterConfig.InteractionEffects.Value = panel.Toggle("Interaction Effects", CasterConfig.InteractionEffects.Value);
+            panel.Hint(CasterConfig.InteractionEffects);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
             CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);
