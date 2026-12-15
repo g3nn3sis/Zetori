@@ -79,6 +79,7 @@
 		<Compile Include="..\..\Hud\Layout\HudPositions.cs" />
 		<Compile Include="..\..\Hud\Layout\HudArrangement.cs" />
 		<Compile Include="..\..\Hud\Looks\*.cs" Exclude="..\..\Hud\Looks\HudLookApplier.cs" />
+		<Compile Include="..\..\Shared\Audio\SampleReader.cs" />
 		<Compile Include="..\..\Shared\Dynamics\*.cs" />
 		<Compile Include="..\..\Shared\AtomicFile.cs" />
 		<Compile Include="..\..\Shared\Cadence.cs" />

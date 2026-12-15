@@ -59,6 +59,7 @@ AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee announcements: speech and sound output
 Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
+Shared/Audio/          SampleClip owns mono clip playback resources. SampleReader handles PCM reads and seeks.
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Dynamics/       Motion maths with no Unity types: Easing curves and the Spring
 Shared/Importing/      File picker and file import

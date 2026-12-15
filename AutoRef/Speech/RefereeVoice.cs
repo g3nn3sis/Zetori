@@ -6,6 +6,7 @@ using Photon.Voice;
 using Photon.Voice.Unity;
 using POpusCodec.Enums;
 using UnityEngine;
+using Zetori.Shared.Audio;
 using Zetori.AutoRef.Rules;
 using Zetori.Base;
 using Zetori.Base.Config;
@@ -41,7 +42,7 @@ namespace Zetori.AutoRef.Speech
         private readonly List<(string Text, VoiceStyle Style)> cacheOrder = new List<(string Text, VoiceStyle Style)>();
         private readonly PendingRenders<(string Text, VoiceStyle Style), RenderedLine> renders = new PendingRenders<(string Text, VoiceStyle Style), RenderedLine>();
         private Task<RenderedLine?>? pendingRender;
-        private AudioClip? playingClip;
+        private readonly SampleClip playingClip = new SampleClip();
         private AudioSource? fallbackSource;
         private readonly RefereeFeed feed = new RefereeFeed();
         private (Recorder Recorder, Recorder.InputSourceType SourceType, Func<IAudioDesc> InputFactory, SamplingRate SamplingRate, int Bitrate)? savedRecorder;
@@ -288,23 +289,15 @@ namespace Zetori.AutoRef.Speech
         {
             try
             {
-                int position = 0;
-                AudioClip clip = AudioClip.Create(
-                    ClipName, samples.Length, 1, VoiceResampler.OutputRate, false,
-                    data =>
-                    {
-                        int count = Mathf.Clamp(samples.Length - position, 0, data.Length);
-                        Array.Copy(samples, position, data, 0, count);
-                        Array.Clear(data, count, data.Length - count);
-                        position += count;
-                    },
-                    newPosition => position = newPosition);
-                playingClip = clip;
                 AudioSource source = LocalSource();
-                source.clip = clip;
+                playingClip.Load(source, ClipName, samples, VoiceResampler.OutputRate, stream: false);
                 source.Play();
             }
-            catch (Exception e) { Log.ExceptionOnce(PlaybackLogKey, e, "Playing the AutoRef call locally failed"); }
+            catch (Exception e)
+            {
+                playingClip.Release();
+                Log.ExceptionOnce(PlaybackLogKey, e, "Playing the AutoRef call locally failed");
+            }
         }
 
         private AudioSource LocalSource()
@@ -328,7 +321,7 @@ namespace Zetori.AutoRef.Speech
 
         private void FinishLine()
         {
-            ReleaseClip();
+            playingClip.Release();
             lineActive = false;
             busy = false;
         }
@@ -350,17 +343,6 @@ namespace Zetori.AutoRef.Speech
                 recorder.RestartRecording(true);
             }
             catch (Exception e) { Log.ExceptionOnce(RestoreLogKey, e, "Giving the microphone back after an AutoRef call failed"); }
-        }
-
-        private void ReleaseClip()
-        {
-            if (fallbackSource != null && fallbackSource.clip == playingClip)
-            {
-                fallbackSource.Stop();
-                fallbackSource.clip = null;
-            }
-            if (playingClip != null) Destroy(playingClip);
-            playingClip = null;
         }
 
         protected override void OnDestroy()

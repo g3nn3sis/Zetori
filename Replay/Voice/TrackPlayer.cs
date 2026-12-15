@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Shared.Audio;
 
 namespace Zetori.Replay.Voice
 {
@@ -13,7 +14,7 @@ namespace Zetori.Replay.Voice
         private readonly AudioSource source;
         private readonly string clipName;
         private VoiceSegment? playingSegment;
-        private AudioClip? clip;
+        private readonly SampleClip clip = new SampleClip();
 
         internal TrackPlayer(AudioSource source, string clipName)
         {
@@ -44,31 +45,15 @@ namespace Zetori.Replay.Voice
 
         private void Load(VoiceSegment segment)
         {
-            source.Stop();
-            ReleaseClip();
-            float[] samples = segment.ToFloats();
-            int position = 0;
-            clip = AudioClip.Create(
-                clipName, samples.Length, 1, segment.SampleRate, false,
-                data =>
-                {
-                    int count = Mathf.Clamp(samples.Length - position, 0, data.Length);
-                    Array.Copy(samples, position, data, 0, count);
-                    Array.Clear(data, count, data.Length - count);
-                    position += count;
-                },
-                newPosition => position = newPosition);
-            source.clip = clip;
+            playingSegment = null;
+            clip.Load(source, clipName, segment.ToFloats(), segment.SampleRate, stream: false);
             playingSegment = segment;
         }
 
-        private void ReleaseClip()
+        public void Dispose()
         {
-            if (clip != null) UnityEngine.Object.Destroy(clip);
-            clip = null;
+            clip.Release();
             playingSegment = null;
         }
-
-        public void Dispose() => ReleaseClip();
     }
 }
