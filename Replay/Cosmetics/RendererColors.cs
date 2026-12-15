@@ -8,6 +8,8 @@ namespace Zetori.Replay.Cosmetics
 {
     internal static class RendererColors
     {
+        private const float ColorTolerance = 0.002f;
+
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColor = Shader.PropertyToID("_Color");
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
@@ -72,5 +74,11 @@ namespace Zetori.Replay.Cosmetics
             }
             return true;
         }
+
+        internal static bool Same(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) <= ColorTolerance
+            && Mathf.Abs(a.g - b.g) <= ColorTolerance
+            && Mathf.Abs(a.b - b.b) <= ColorTolerance
+            && Mathf.Abs(a.a - b.a) <= ColorTolerance;
     }
 }

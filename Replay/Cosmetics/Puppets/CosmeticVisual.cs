@@ -9,16 +9,12 @@ namespace Zetori.Replay.Cosmetics.Puppets
     internal sealed class CosmeticVisual
     {
         private const float LeadSwitch = 0.5f;
-        private const float ColorTolerance = 0.002f;
         private const int Unset = -1;
 
         private readonly RecordedCosmetic record;
         private readonly Transform[] followers;
         private readonly bool[] followerActive;
-        private readonly Transform?[] nodes;
-        private readonly Renderer?[] renderers;
-        private readonly ParticleSystem?[] particles;
-        private readonly Light?[] lights;
+        private readonly CosmeticNode[] nodes;
         private readonly int[] particleNodes;
         private readonly Color[] templateColors;
         private readonly Color[] templateEmissions;
@@ -45,27 +41,17 @@ namespace Zetori.Replay.Cosmetics.Puppets
             this.record = record;
             this.followers = followers;
             followerActive = followers.Select(follower => follower.gameObject.activeSelf).ToArray();
-            Transform[] copied = CosmeticNodes.Of(Root);
-            int[] matches = CosmeticNodes.Align(record.NodeNames, copied);
-            int count = matches.Length;
-            nodes = new Transform?[count];
-            renderers = new Renderer?[count];
-            particles = new ParticleSystem?[count];
-            lights = new Light?[count];
+            nodes = CosmeticNodes.Bind(record.NodeNames, CosmeticNodes.Of(Root));
+            int count = nodes.Length;
             templateColors = new Color[count];
             templateEmissions = new Color[count];
             for (int i = 0; i < count; i++)
             {
-                if (matches[i] == CosmeticNodes.Unmatched) continue;
-                Transform node = copied[matches[i]];
-                nodes[i] = node;
-                renderers[i] = node.TryGetComponent(out Renderer renderer) ? renderer : null;
-                particles[i] = node.TryGetComponent(out ParticleSystem system) ? system : null;
-                lights[i] = node.TryGetComponent(out Light light) ? light : null;
-                templateColors[i] = renderer != null ? RendererColors.Main(renderer) : Color.white;
-                templateEmissions[i] = renderer != null ? RendererColors.Emission(renderer) : Color.black;
+                if (nodes[i].Transform == null) continue;
+                templateColors[i] = nodes[i].MainColor;
+                templateEmissions[i] = nodes[i].Emission;
             }
-            particleNodes = Enumerable.Range(0, count).Where(i => particles[i] != null).ToArray();
+            particleNodes = Enumerable.Range(0, count).Where(i => nodes[i].Particles != null).ToArray();
             shownColors = (Color[])templateColors.Clone();
             shownEmissions = (Color[])templateEmissions.Clone();
             tinted = new bool[count];
@@ -76,7 +62,7 @@ namespace Zetori.Replay.Cosmetics.Puppets
             for (int i = 0; i < count; i++) Show(i, record.Rest[i], record.Rest[i], 0f);
         }
 
-        internal Transform? Node(int index) => index >= 0 && index < nodes.Length ? nodes[index] : null;
+        internal Transform? Node(int index) => index >= 0 && index < nodes.Length ? nodes[index].Transform : null;
 
         internal void SetShown(bool shown)
         {
@@ -109,16 +95,17 @@ namespace Zetori.Replay.Cosmetics.Puppets
             }
             (touchedBefore, touching) = (touching, touchedBefore);
             touching.Clear();
-            foreach (int node in particleNodes) Drive(particles[node]!, (shownFlags[node] & CosmeticNodeFlags.Emitting) != 0, playing);
+            foreach (int node in particleNodes) Drive(nodes[node].Particles, (shownFlags[node] & CosmeticNodeFlags.Emitting) != 0, playing);
         }
 
         private void ClearTrails()
         {
-            for (int i = 0; i < renderers.Length; i++)
-                if (renderers[i] is TrailRenderer trail) trail.Clear();
+            for (int i = 0; i < nodes.Length; i++)
+                if (nodes[i].Renderer is TrailRenderer trail && trail != null) trail.Clear();
             foreach (int node in particleNodes)
             {
-                ParticleSystem system = particles[node]!;
+                ParticleSystem? system = nodes[node].Particles;
+                if (system == null) continue;
                 if (system.main.simulationSpace != ParticleSystemSimulationSpace.Local) system.Clear(false);
             }
         }
@@ -140,7 +127,7 @@ namespace Zetori.Replay.Cosmetics.Puppets
 
         private void Show(int index, CosmeticNodeState start, CosmeticNodeState end, float blend)
         {
-            Transform? node = nodes[index];
+            Transform? node = nodes[index].Transform;
             if (node == null) return;
             CosmeticNodeState lead = blend < LeadSwitch ? start : end;
             CosmeticNodeFlags flags = lead.Flags;
@@ -151,7 +138,7 @@ namespace Zetori.Replay.Cosmetics.Puppets
                 bool active = (flags & CosmeticNodeFlags.Active) != 0;
                 if (node.gameObject.activeSelf != active) node.gameObject.SetActive(active);
             }
-            Renderer? renderer = renderers[index];
+            Renderer? renderer = nodes[index].Renderer;
             if (renderer != null)
             {
                 bool visible = (flags & CosmeticNodeFlags.Visible) != 0;
@@ -159,17 +146,17 @@ namespace Zetori.Replay.Cosmetics.Puppets
                 if (renderer is TrailRenderer trail) trail.emitting = (flags & CosmeticNodeFlags.Trailing) != 0;
                 Tint(index, renderer, lead.Color, lead.Emission);
             }
-            Light? light = lights[index];
+            Light? light = nodes[index].Light;
             if (light != null) light.enabled = (flags & CosmeticNodeFlags.Lit) != 0;
             shownFlags[index] = flags;
         }
 
         private void Tint(int index, Renderer renderer, Color color, Color emission)
         {
-            if (Same(color, shownColors[index]) && Same(emission, shownEmissions[index])) return;
+            if (RendererColors.Same(color, shownColors[index]) && RendererColors.Same(emission, shownEmissions[index])) return;
             shownColors[index] = color;
             shownEmissions[index] = emission;
-            if (Same(color, templateColors[index]) && Same(emission, templateEmissions[index]))
+            if (RendererColors.Same(color, templateColors[index]) && RendererColors.Same(emission, templateEmissions[index]))
             {
                 if (tinted[index]) RendererColors.Clear(renderer);
                 tinted[index] = false;
@@ -179,9 +166,9 @@ namespace Zetori.Replay.Cosmetics.Puppets
             tinted[index] = true;
         }
 
-        private static void Drive(ParticleSystem system, bool emitting, bool playing)
+        private static void Drive(ParticleSystem? system, bool emitting, bool playing)
         {
-            if (!system.gameObject.activeInHierarchy) return;
+            if (system == null || !system.gameObject.activeInHierarchy) return;
             if (!playing)
             {
                 if (!system.isPaused) system.Pause(false);
@@ -195,11 +182,5 @@ namespace Zetori.Replay.Cosmetics.Puppets
             if (system.isPaused) system.Play(false);
             if (system.isEmitting) system.Stop(false, ParticleSystemStopBehavior.StopEmitting);
         }
-
-        private static bool Same(Color a, Color b) =>
-            Mathf.Abs(a.r - b.r) <= ColorTolerance
-            && Mathf.Abs(a.g - b.g) <= ColorTolerance
-            && Mathf.Abs(a.b - b.b) <= ColorTolerance
-            && Mathf.Abs(a.a - b.a) <= ColorTolerance;
     }
 }
