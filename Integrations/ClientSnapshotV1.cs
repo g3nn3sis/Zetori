@@ -5,7 +5,6 @@
 using Zetori.Base;
 using Zetori.History;
 using Zetori.Player.Performance;
-using Zetori.Player.Training;
 using Zetori.Replay;
 
 namespace Zetori.Integrations
@@ -42,11 +41,6 @@ namespace Zetori.Integrations
             FrameTimeMs = frames.Count > 0 ? frames.MeanMs(0) : null;
             OnePercentLowFps = frames.Count > 0 ? frames.LowFps : null;
             FrameSpikes = frames.Spikes;
-            var timer = RoutePractice.Route?.Timer;
-            TrainingActive = RoutePractice.Active;
-            RouteRunning = timer?.Running == true;
-            RouteElapsedSeconds = RouteRunning ? timer?.Elapsed : null;
-            RouteBestSeconds = timer != null && timer.BestTime > 0f ? timer.BestTime : null;
             Recording = ReplaySession.IsRecording;
             RecordedSeconds = ReplaySession.RecordedSeconds;
             ReplayCursorSeconds = ReplaySession.Player?.Cursor;
@@ -79,13 +73,13 @@ namespace Zetori.Integrations
 
         public int FrameSpikes { get; }
 
-        public bool TrainingActive { get; }
+        public bool TrainingActive => false;
 
-        public bool RouteRunning { get; }
+        public bool RouteRunning => false;
 
-        public float? RouteElapsedSeconds { get; }
+        public float? RouteElapsedSeconds => null;
 
-        public float? RouteBestSeconds { get; }
+        public float? RouteBestSeconds => null;
 
         public bool Recording { get; }
 

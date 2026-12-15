@@ -15,7 +15,7 @@ namespace Zetori.UI
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
             new PanelGroup("Match & World", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.Time, PanelId.MapLoader, PanelId.FunFeatures),
             new PanelGroup("Setup", PanelId.Player, PanelId.PlayerSettings, PanelId.Keybinds, PanelId.Theme, PanelId.Notifications, PanelId.Presets, PanelId.Wardrobe),
-            new PanelGroup("My Zetori", PanelId.Stats, PanelId.Training, PanelId.Performance, PanelId.Community)
+            new PanelGroup("My Zetori", PanelId.Stats, PanelId.Performance, PanelId.Community)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
@@ -26,7 +26,7 @@ namespace Zetori.UI
             new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Web, PanelId.Capture, PanelId.Replay),
             new PanelGroup("Match", IconGlyph.Whistle, PanelId.TagManager, PanelId.AutoRef, PanelId.MapLoader, PanelId.Time),
             new PanelGroup("Overlays", IconGlyph.Badge, PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
-            new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Stats, PanelId.Training, PanelId.Performance, PanelId.Community),
+            new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Stats, PanelId.Performance, PanelId.Community),
             new PanelGroup("Settings", IconGlyph.Gear, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Presets)
         };
 
@@ -58,7 +58,6 @@ namespace Zetori.UI
             PanelId.Keybinds => "Keybinds",
             PanelId.Capture => "Capture",
             PanelId.Stats => "My Profile",
-            PanelId.Training => "Training",
             PanelId.Performance => "Performance",
             PanelId.Community => "Community",
             PanelId.CheatAlerts => "Cheat Alerts",
@@ -105,7 +104,6 @@ namespace Zetori.UI
             PanelId.Notifications => "Short pop-ups on the game window or in your headset: where they sit and what they tell you about.",
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Stats => "Session stats, recent results and personal records on this PC.",
-            PanelId.Training => "Mark a start and finish, then race your best time.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
             PanelId.Community => "Pin players, try new colours and share overlay styles.",
             PanelId.FunFeatures => "Flip, spin and pose your player for everyone in a private or modded room.",
@@ -145,7 +143,6 @@ namespace Zetori.UI
             PanelId.Keybinds => IconGlyph.Keyboard,
             PanelId.Capture => IconGlyph.Record,
             PanelId.Stats => IconGlyph.Chart,
-            PanelId.Training => IconGlyph.Stopwatch,
             PanelId.Performance => IconGlyph.Level,
             PanelId.Community => IconGlyph.People,
             PanelId.CheatAlerts => IconGlyph.Shield,

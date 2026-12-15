@@ -30,7 +30,6 @@ namespace Zetori.Tests.UI
 
         [Theory]
         [InlineData((int)PanelId.Stats)]
-        [InlineData((int)PanelId.Training)]
         [InlineData((int)PanelId.Performance)]
         [InlineData((int)PanelId.Community)]
         [InlineData((int)PanelId.Replay)]

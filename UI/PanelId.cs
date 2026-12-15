@@ -38,7 +38,6 @@ namespace Zetori.UI
         Voice,
         Soundboard,
         Stats,
-        Training,
         Performance,
         Community,
         Wardrobe,

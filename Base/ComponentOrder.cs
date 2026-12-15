@@ -22,7 +22,6 @@ using Zetori.Player;
 using Zetori.Player.Local;
 using Zetori.Player.Movement;
 using Zetori.Player.Performance;
-using Zetori.Player.Training;
 using Zetori.Player.Voice;
 using Zetori.Replay;
 using Zetori.Shared.Assets;
@@ -70,7 +69,6 @@ namespace Zetori.Base
             typeof(RoomToasts),
             typeof(HeadsetToasts),
             typeof(HeadsetTip),
-            typeof(RoutePractice),
             typeof(FrameMonitor),
             typeof(MicOutput),
             typeof(TypedSpeech),

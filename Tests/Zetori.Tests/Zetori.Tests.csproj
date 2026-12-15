@@ -61,11 +61,9 @@
 		<Compile Include="..\..\History\Social\SessionPins.cs" />
 		<Compile Include="..\..\Player\PlayerCache.cs" />
 		<Compile Include="..\..\Player\Platform.cs" />
-		<Compile Include="..\..\Player\Training\PaceTrack.cs" />
 		<Compile Include="..\..\Player\Wardrobe\PreviewCache.cs" />
 		<Compile Include="..\..\Player\Wardrobe\WardrobeFilter.cs" />
 		<Compile Include="..\..\History\Profile\*.cs" />
-		<Compile Include="..\..\Player\Training\RouteTimer.cs" />
 		<Compile Include="..\..\Player\Performance\FrameHistory.cs" />
 		<Compile Include="..\..\Replay\Studio\ReplayEdit.cs" />
 		<Compile Include="..\..\Replay\Highlights\ReplayHighlight.cs" />

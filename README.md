@@ -1,6 +1,6 @@
 # Zetori
 
-Zetori is a Gorilla Tag client mod for PC. Track your progress, practise routes, edit replays
+Zetori is a Gorilla Tag client mod for PC. Track your progress, edit replays
 and run broadcasts from the desktop or in VR.
 
 Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permission under the
@@ -19,7 +19,6 @@ newer Zetori release if something breaks. Zetori downloads supporting assets at 
 
 - **My Profile:** records, badges and recent sessions update as you play.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it opens as a larger page, and **Back** returns to Your Player.
-- **Training:** set a start and finish, then race your best run with a local pace marker.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** share private room invites, pin players for the session and preview or share colour and overlay presets.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a handheld VR camera with saved spots and player tracking.
@@ -57,7 +56,7 @@ Freecam and WASD flight are desktop-only.
 
 ## Saved files
 
-Local records and your best route live in `Zetori\Profile.bin` and `Zetori\TrainingRoute.bin`.
+Local records live in `Zetori\Profile.bin`.
 Sharing a look or backing it up to personal OneDrive includes only colours and HUD styles.
 
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.

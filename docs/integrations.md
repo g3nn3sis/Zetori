@@ -17,9 +17,9 @@ private void Update()
 }
 ```
 
-A successful read copies values without exposing player names, IDs, room codes, route coordinates or file paths. The snapshot has no commands or callbacks.
+A successful read copies values without exposing player names, IDs, room codes or file paths. The snapshot has no commands or callbacks.
 
 - Session time counts time in rooms. Lifetime totals include the current session. Ignore lifetime fields when `ProfileAvailable` is false.
 - `FrameTimeMs` averages the latest completed second. `OnePercentLowFps` and `FrameSpikes` cover up to ten recent samples of about one second each. A spike takes at least twice the median frame time. Timing values are null during warmup.
-- `TrainingActive` includes waiting at the start. `RouteElapsedSeconds` is null outside a timed run. `RouteBestSeconds` is null until a best exists.
+- V1 retains four properties for compatibility after Training's removal. `TrainingActive` and `RouteRunning` always return false. `RouteElapsedSeconds` and `RouteBestSeconds` always return null.
 - `Recording` excludes the rolling clip buffer. A null `ReplayCursorSeconds` means no replay is open. A non-null cursor with `ReplayPlaying` false means playback is paused.
