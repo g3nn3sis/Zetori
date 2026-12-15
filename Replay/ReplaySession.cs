@@ -29,9 +29,7 @@ namespace Zetori.Replay
         private static ReplayRecorder? buffer;
         private static float nextForget;
         private static ReplayPlayer? player;
-        private static Task? saving;
-        private static string? savingName;
-        private static readonly HashSet<string> queuedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly ReplaySaveQueue saves = new ReplaySaveQueue(ReplayFile.Exists);
         private static Task<LoadedReplay>? loading;
         private static string? loadingName;
         private static string[] savedReplays = Array.Empty<string>();
@@ -42,7 +40,7 @@ namespace Zetori.Replay
         internal static bool IsBuffering => buffer != null;
         internal static bool IsCapturing => recorder != null || buffer != null;
         internal static bool IsReplaying => player != null;
-        internal static bool IsSaving => saving != null;
+        internal static bool IsSaving => saves.IsSaving;
         internal static bool IsLoading => loading != null;
         internal static string? LoadingName => loadingName;
         internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Replay", "Zetori replays", ReplayFile.Extension, ReplayFile.Import, Imported);
@@ -120,7 +118,7 @@ namespace Zetori.Replay
             float to = player.Edit.End;
             ReplayRecording source = player.Recording;
             CameraPath path = player.Path.Slice(from, to);
-            QueueSave(ClipPrefix + ReplayFile.NewName(), name =>
+            saves.Enqueue(ClipPrefix + ReplayFile.NewName(), name =>
             {
                 ReplayRecording clip = source.Slice(from, to);
                 if (clip.Actors.Count == 0) throw new InvalidDataException("No players were recorded in the selected range.");
@@ -130,37 +128,18 @@ namespace Zetori.Replay
         }
 
         private static void QueueSave(ReplayRecording recording, string name) =>
-            QueueSave(name, target => ReplayFile.Save(recording, target));
-
-        private static void QueueSave(string name, Action<string> save)
-        {
-            name = UnusedName(name);
-            queuedNames.Add(name);
-            Task previous = saving ?? Task.CompletedTask;
-            string? previousName = savingName;
-            savingName = name;
-            saving = previous.ContinueWith(prior =>
-            {
-                if (prior.IsFaulted) Log.Exception(prior.Exception!.GetBaseException(), $"Saving replay '{previousName}' failed");
-                save(name);
-            }, TaskScheduler.Default);
-        }
-
-        private static string UnusedName(string name)
-        {
-            string candidate = name;
-            for (int copy = 2; queuedNames.Contains(candidate) || ReplayFile.Exists(candidate); copy++) candidate = $"{name} ({copy})";
-            return candidate;
-        }
+            saves.Enqueue(name, target => ReplayFile.Save(recording, target));
 
         internal static void Play(string name)
         {
-            if (!CanPlay || queuedNames.Contains(name)) return;
+            if (!CanPlay || saves.Contains(name)) return;
             loadingName = name;
             loading = Task.Run(() => LoadedReplay.Load(name));
         }
 
-        private static bool Busy(string name) => queuedNames.Contains(name) || string.Equals(name, loadingName, StringComparison.OrdinalIgnoreCase);
+        internal static bool Busy(string name) => saves.Contains(name)
+            || string.Equals(name, loadingName, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, player?.Name, StringComparison.OrdinalIgnoreCase);
 
         internal static void Delete(string name)
         {
@@ -267,25 +246,24 @@ namespace Zetori.Replay
             return recording;
         }
 
-        private static void PollSaving()
+        private static void PollSaving(bool notify = true)
         {
-            if (saving == null || !saving.IsCompleted) return;
-            bool clip = savingName != null && savingName.StartsWith(ClipPrefix, StringComparison.Ordinal);
-            if (saving.IsFaulted)
+            while (saves.TryTake(out string name, out Exception? error))
             {
-                Log.Exception(saving.Exception!.GetBaseException(), $"Saving replay '{savingName}' failed");
-                Toast.Show(ToastTopic.Recording, clip ? "Could not save the clip" : "Could not save the replay", ToastKind.Warning);
+                listDirty = true;
+                bool clip = name.StartsWith(ClipPrefix, StringComparison.Ordinal);
+                if (error != null)
+                {
+                    Log.Exception(error, $"Saving replay '{name}' failed");
+                    if (notify) Toast.Show(ToastTopic.Recording, clip ? "Could not save the clip" : "Could not save the replay", ToastKind.Warning);
+                }
+                else
+                {
+                    Log.Info($"Saved replay '{name}'.");
+                    LastSaved = name;
+                    if (notify) Toast.Show(ToastTopic.Recording, clip ? "Clip saved" : "Replay saved", ToastKind.Success);
+                }
             }
-            else
-            {
-                Log.Info($"Saved replay '{savingName}'.");
-                LastSaved = savingName;
-                Toast.Show(ToastTopic.Recording, clip ? "Clip saved" : "Replay saved", ToastKind.Success);
-            }
-            saving = null;
-            savingName = null;
-            queuedNames.Clear();
-            listDirty = true;
         }
 
         private static string Imported(string name)
@@ -342,12 +320,8 @@ namespace Zetori.Replay
             ExitReplay();
             StopRecording();
             StopBuffer();
-            if (saving == null) return;
-            try
-            {
-                if (!saving.Wait(QuitSaveTimeout)) Log.Warning("Saving the replay did not finish before quitting.");
-            }
-            catch (AggregateException e) { Log.Exception(e.GetBaseException(), "Saving the replay failed"); }
+            if (!saves.Wait(QuitSaveTimeout)) Log.Warning("Saving the replay did not finish before quitting.");
+            PollSaving(notify: false);
         }
     }
 }

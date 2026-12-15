@@ -72,9 +72,10 @@ namespace Zetori.UI.Panels
         {
             using (panel.Row())
             {
-                panel.Button(name, () => ReplaySession.Play(name), () => BeginRename(name), ReplaySession.CanPlay);
+                bool available = !ReplaySession.Busy(name);
+                panel.Button(name, () => ReplaySession.Play(name), () => BeginRename(name), available && ReplaySession.CanPlay);
                 panel.Hint(AutoRefController.IsRunning ? ReplayBlockedByAutoRef : PlayReplayHint);
-                panel.Button("x", () => ReplaySession.Delete(name));
+                panel.Button("x", () => ReplaySession.Delete(name), available);
                 panel.Hint("Delete this replay.");
             }
         }
