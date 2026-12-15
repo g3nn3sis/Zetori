@@ -32,7 +32,7 @@ namespace Zetori.Hud.Overlays
 
         protected override bool Active => enabled && (ReplaySession.Player is ReplayPlayer replay
             ? replay.Spectated != null
-            : PhotonNetwork.InRoom && NetworkedPlayerManager.selectedPlayer != null);
+            : PhotonNetwork.InRoom && NetworkedPlayerManager.SelectedPlayer != null);
 
         protected override int SortingOrder => 5001;
 
@@ -80,11 +80,11 @@ namespace Zetori.Hud.Overlays
 
         private static float? LiveClosest()
         {
-            VRRig? target = NetworkedPlayerManager.selectedPlayer;
+            VRRig? target = NetworkedPlayerManager.SelectedPlayer;
             if (target == null) return null;
             float best = float.PositiveInfinity;
             Vector3 from = target.transform.position;
-            foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
+            foreach (VRRig rig in NetworkedPlayerManager.ActiveRigs)
             {
                 if (rig == null || rig == target || !RigTagState.IsLava(rig)) continue;
                 float distance = Vector3.Distance(from, rig.transform.position);

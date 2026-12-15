@@ -39,10 +39,10 @@ namespace Zetori.Player.Local
         {
             gameVSyncCount = QualitySettings.vSyncCount;
             ApplyVSync();
-            CasterConfig.DisableVSync.SettingChanged += (_, _) => ApplyVSync();
+            WatchSetting(CasterConfig.DisableVSync, ApplyVSync);
             gameFrameRate = Application.targetFrameRate;
-            CasterConfig.UncapFps.SettingChanged += (_, _) => RestoreFrameRate();
-            CasterConfig.DisableAfkKick.SettingChanged += (_, _) => afkKickPending = true;
+            WatchSetting(CasterConfig.UncapFps, RestoreFrameRate);
+            WatchSetting(CasterConfig.DisableAfkKick, () => afkKickPending = true);
         }
 
         internal void Update()

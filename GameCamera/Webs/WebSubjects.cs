@@ -32,13 +32,12 @@ namespace Zetori.GameCamera.Webs
 
         private static void AddRigs(List<WebSubject> subjects)
         {
-            VRRig[]? rigs = NetworkedPlayerManager.activeRigs;
-            if (rigs == null) return;
+            RigRoster rigs = NetworkedPlayerManager.ActiveRigs;
             AddRigs(subjects, rigs, true);
             if (subjects.Count == 0) AddRigs(subjects, rigs, false);
         }
 
-        private static void AddRigs(List<WebSubject> subjects, VRRig[] rigs, bool othersOnly)
+        private static void AddRigs(List<WebSubject> subjects, RigRoster rigs, bool othersOnly)
         {
             foreach (VRRig rig in rigs)
             {

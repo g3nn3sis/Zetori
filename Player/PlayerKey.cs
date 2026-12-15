@@ -6,6 +6,8 @@ namespace Zetori.Player
 {
     internal static class PlayerKey
     {
+        private const string ActorPrefix = "actor:";
+
         internal static string? Of(VRRig rig)
         {
             NetPlayer? player = rig.Creator;
@@ -13,6 +15,6 @@ namespace Zetori.Player
         }
 
         internal static string Of(NetPlayer player) =>
-            string.IsNullOrEmpty(player.UserId) ? $"actor:{player.ActorNumber}" : player.UserId;
+            string.IsNullOrEmpty(player.UserId) ? $"{ActorPrefix}{player.ActorNumber}" : player.UserId;
     }
 }

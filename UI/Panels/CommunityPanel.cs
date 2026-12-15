@@ -82,36 +82,34 @@ namespace Zetori.UI.Panels
                 return;
             }
             invite = null;
-            if (CanInvite)
+            if (InviteCode != null)
             {
                 panel.Button("Copy Invite", CopyInvite);
                 panel.Hint("Copy the private room code to share with friends.");
             }
-            VRRig[]? rigs = NetworkedPlayerManager.activeRigs;
             bool found = false;
-            if (rigs != null)
+            foreach (VRRig rig in NetworkedPlayerManager.ActiveRigs)
             {
-                foreach (VRRig rig in rigs)
-                {
-                    if (rig == null || rig.isOfflineVRRig || rig.Creator == null || !rig.Creator.InRoom) continue;
-                    string id = rig.Creator.UserId;
-                    if (string.IsNullOrEmpty(id)) continue;
-                    found = true;
-                    panel.HorizontalArea(rows.GetValue(rig, CreateRow));
-                }
+                if (!LiveRoom.IsRemote(rig)) continue;
+                string id = rig.Creator.UserId;
+                if (string.IsNullOrEmpty(id)) continue;
+                found = true;
+                panel.HorizontalArea(rows.GetValue(rig, CreateRow));
             }
             if (!found) panel.Label("Join a room with other players to pin or spectate them.");
             panel.Button("Clear Pins", SessionPins.Clear);
             panel.Hint("Forget all pinned players. Pins are also cleared when the game closes.");
         }
 
-        private static bool CanInvite => !StreamerMode.HidesRoomCodes && PhotonNetwork.InRoom
-            && PhotonNetwork.CurrentRoom is { IsVisible: false, Name.Length: > 0 };
+        private static string? InviteCode => !StreamerMode.HidesRoomCodes && LiveRoom.Current is { IsVisible: false, Name.Length: > 0 } room
+            ? room.Name
+            : null;
 
         private static void CopyInvite()
         {
-            if (!CanInvite) return;
-            GUIUtility.systemCopyBuffer = RoomInvite.Create(PhotonNetwork.CurrentRoom.Name);
+            string? code = InviteCode;
+            if (code == null) return;
+            GUIUtility.systemCopyBuffer = RoomInvite.Create(code);
             status = "Private room invite copied.";
         }
 

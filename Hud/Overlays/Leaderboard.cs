@@ -78,13 +78,13 @@ namespace Zetori.Hud.Overlays
 
         private static int ShowLive(LeaderboardView board, bool showFps, bool showIcons)
         {
-            VRRig[] rigs = NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>();
-            VRRig? selected = NetworkedPlayerManager.selectedPlayer;
+            RigRoster rigs = NetworkedPlayerManager.ActiveRigs;
+            VRRig? selected = NetworkedPlayerManager.SelectedPlayer;
             int shown = 0;
             VRRig? local = NetworkedPlayerManager.LocalRig;
             if (local != null) FillLive(board, shown++, LocalKeyLabel, local, local.Creator?.NickName ?? local.playerNameVisible ?? "Player", selected, showFps, showIcons);
             int otherIndex = 0;
-            for (int i = 0; i < rigs.Length; i++)
+            for (int i = 0; i < rigs.Count; i++)
             {
                 VRRig rig = rigs[i];
                 if (!NetworkedPlayerManager.IsOtherPlayer(rig)) continue;
@@ -97,8 +97,8 @@ namespace Zetori.Hud.Overlays
 
         private static void FillLive(LeaderboardView board, int index, string number, VRRig rig, string name, VRRig? selected, bool showFps, bool showIcons)
         {
-            int fps = showFps ? Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig)) : 0;
-            int platform = showIcons ? NetworkedPlayerManager.GetPlatform(rig) : 0;
+            int fps = showFps ? RigFrameRate.Read(rig) : 0;
+            int platform = showIcons ? RigPlatform.Resolve(rig) : 0;
             Fill(board, index, number, name, RigTagState.IsTagged(rig), rig == selected, showFps, fps, showIcons, platform, RigSkin.Of(rig));
         }
 

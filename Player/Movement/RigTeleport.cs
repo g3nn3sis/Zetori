@@ -48,8 +48,8 @@ namespace Zetori.Player.Movement
         }
 
         internal static VRRig? SpectatedPlayer =>
-            CameraManager.RunsSpectator && NetworkedPlayerManager.IsOtherPlayer(NetworkedPlayerManager.selectedPlayer)
-                ? NetworkedPlayerManager.selectedPlayer
+            CameraManager.RunsSpectator && NetworkedPlayerManager.IsOtherPlayer(NetworkedPlayerManager.SelectedPlayer)
+                ? NetworkedPlayerManager.SelectedPlayer
                 : null;
 
         internal static void ToView()

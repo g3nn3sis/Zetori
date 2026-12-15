@@ -146,7 +146,7 @@ namespace Zetori.Replay
 
         private static AudioMixerGroup? FindVoiceMixer()
         {
-            foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
+            foreach (VRRig rig in NetworkedPlayerManager.ActiveRigs)
             {
                 AudioSource? voice = rig != null ? VoiceOf(rig) : null;
                 if (voice != null && voice.outputAudioMixerGroup != null) return voice.outputAudioMixerGroup;

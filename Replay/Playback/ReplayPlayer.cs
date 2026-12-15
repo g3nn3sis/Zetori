@@ -94,7 +94,7 @@ namespace Zetori.Replay.Playback
             string name = local.Creator?.NickName ?? local.playerNameVisible ?? string.Empty;
             foreach (ReplayActor actor in recording.Actors)
                 if (actor.IsLocal && actor.Platform == Platform.Unknown && actor.Name == name)
-                    actor.Platform = NetworkedPlayerManager.GetPlatform(local);
+                    actor.Platform = RigPlatform.Resolve(local);
         }
 
         private static List<ReplayPuppet> BuildPuppets(ReplayRecording recording, CosmeticLibrary cosmetics)

@@ -7,6 +7,7 @@ using Zetori.Player.Local;
 using GorillaNetworking;
 using Photon.Pun;
 using UnityEngine;
+using Zetori.Player;
 
 namespace Zetori.UI.Panels
 {
@@ -38,7 +39,7 @@ namespace Zetori.UI.Panels
 
         private void DrawSavedRooms(IPanelSurface panel)
         {
-            string current = PlayerHistory.CurrentRoom;
+            string current = LiveRoom.Name;
             string candidate = current.Length > 0 ? current : roomToJoin;
             panel.Button(current.Length > 0 ? "Save This Room" : "Save Code", () => RoomBook.Save(candidate), candidate.Length > 0 && !RoomBook.IsSaved(candidate));
             panel.Hint("Remember this room code in the list below.");
@@ -66,8 +67,8 @@ namespace Zetori.UI.Panels
 
         private static string RoomStatus()
         {
-            var room = PhotonNetwork.CurrentRoom;
-            return PhotonNetwork.InRoom && room != null
+            var room = LiveRoom.Current;
+            return room != null
                 ? $"In room: {StreamerMode.RoomCode(room.Name)} ({room.PlayerCount}/{room.MaxPlayers})"
                 : "Not in a room";
         }

@@ -4,7 +4,6 @@
 
 using UnityEngine;
 using Zetori.Base;
-using Zetori.History;
 using Zetori.Replay;
 using Zetori.UI.Toasts;
 
@@ -47,12 +46,12 @@ namespace Zetori.Player.Training
             if (!(Position is Vector3 start)) return;
             Stop();
             Draft = start;
-            room = PlayerHistory.CurrentRoom;
+            room = LiveRoom.Name;
         }
 
         internal static void SetFinish()
         {
-            if (!(Position is Vector3 finish) || !(Draft is Vector3 start) || room != PlayerHistory.CurrentRoom) return;
+            if (!(Position is Vector3 finish) || !(Draft is Vector3 start) || room != LiveRoom.Name) return;
             if (Vector3.Distance(start, finish) < TrainingRoute.MinimumLength) return;
             var next = new TrainingRoute(start, finish);
             if (!Save(next)) return;
@@ -79,7 +78,7 @@ namespace Zetori.Player.Training
         internal static void Begin()
         {
             Stop();
-            room = PlayerHistory.CurrentRoom;
+            room = LiveRoom.Name;
             Active = Route != null && Position.HasValue;
         }
 
@@ -108,7 +107,7 @@ namespace Zetori.Player.Training
         internal void Update()
         {
             if (!Active && !Draft.HasValue) return;
-            if (room != PlayerHistory.CurrentRoom || !(Position is Vector3 position))
+            if (room != LiveRoom.Name || !(Position is Vector3 position))
             {
                 Stop();
                 return;

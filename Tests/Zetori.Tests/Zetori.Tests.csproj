@@ -46,6 +46,8 @@
 		<Compile Include="..\..\Base\Community\LookBackup.cs" />
 		<Compile Include="..\..\History\Social\RoomInvite.cs" />
 		<Compile Include="..\..\History\Social\SessionPins.cs" />
+		<Compile Include="..\..\Player\PlayerCache.cs" />
+		<Compile Include="..\..\Player\Platform.cs" />
 		<Compile Include="..\..\Player\Training\PaceTrack.cs" />
 		<Compile Include="..\..\Player\Wardrobe\WardrobeFilter.cs" />
 		<Compile Include="..\..\History\Profile\*.cs" />

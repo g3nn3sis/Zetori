@@ -5,6 +5,7 @@
 using Photon.Pun;
 using Zetori.Base.Config;
 using Zetori.Hud.Overlays;
+using Zetori.Player;
 
 namespace Zetori.UI.Panels
 {
@@ -23,15 +24,17 @@ namespace Zetori.UI.Panels
 
         internal static string Summary()
         {
-            if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null) return Offline;
-            string kind = PhotonNetwork.CurrentRoom.IsVisible ? "Public" : "Private";
+            var room = LiveRoom.Current;
+            if (room == null) return Offline;
+            string kind = room.IsVisible ? "Public" : "Private";
             return PhotonNetwork.IsMasterClient ? $"{kind}, you host" : $"{kind} room";
         }
 
         private static string RoomStatus()
         {
-            if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null) return $"{Offline}. Host tools are for rooms you host.";
-            string kind = PhotonNetwork.CurrentRoom.IsVisible ? "Public room" : "Private room";
+            var room = LiveRoom.Current;
+            if (room == null) return $"{Offline}. Host tools are for rooms you host.";
+            string kind = room.IsVisible ? "Public room" : "Private room";
             string host = PhotonNetwork.IsMasterClient ? "you are the host" : $"{PhotonNetwork.MasterClient?.NickName ?? "someone else"} is the host";
             return $"{kind}, {host}. The scoreboard shows on your stream; taking control of tags needs an infection room you host.";
         }

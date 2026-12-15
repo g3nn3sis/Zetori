@@ -13,7 +13,6 @@ using Zetori.AutoRef.Speech;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Cheats.Signals;
-using Zetori.History;
 using Zetori.Hud.Overlays;
 using Zetori.Player;
 using Zetori.Replay;
@@ -44,14 +43,14 @@ namespace Zetori.AutoRef
 
         public float Now => Time.unscaledTime;
 
-        public string Room => PlayerHistory.CurrentRoom;
+        public string Room => LiveRoom.Name;
 
         public string? Blocker
         {
             get
             {
                 if (ReplaySession.IsReplaying) return InReplay;
-                if (PlayerHistory.CurrentRoom.Length == 0) return NotInRoom;
+                if (LiveRoom.Name.Length == 0) return NotInRoom;
                 if (!TagManagerControl.InInfectionRoom) return NotInfection;
                 if (!InForest) return NotInForest;
                 return null;
@@ -150,7 +149,7 @@ namespace Zetori.AutoRef
 
         private static PlayerTraits TraitsOf(VRRig rig)
         {
-            string platform = Platform.Name(NetworkedPlayerManager.GetPlatform(rig));
+            string platform = Platform.Name(RigPlatform.Resolve(rig));
             int signals = CheatSignals.For(rig)?.Count ?? 0;
             return new PlayerTraits(platform.Length > 0 ? platform : PlayerTraits.UnknownPlatform, Worn(rig), ZetoriUsers.IsUser(rig), signals);
         }

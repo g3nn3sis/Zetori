@@ -213,7 +213,7 @@ namespace Zetori.Replay.Recording
                 JointPositions = new PackedPosition[skeleton.JointCount],
                 JointScales = new ushort[skeleton.JointCount],
                 Material = rig.setMatIndex,
-                Fps = Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig)),
+                Fps = RigFrameRate.Read(rig),
                 Tag = RigTagState.Of(rig),
                 Cosmetics = cosmetics,
                 Skin = skin,
@@ -253,13 +253,13 @@ namespace Zetori.Replay.Recording
         private static void CapturePlatform(Binding binding)
         {
             if (binding.PlatformConfirmed) return;
-            if (NetworkedPlayerManager.TryGetKnownPlatform(binding.Rig, out int known))
+            if (RigPlatform.TryGetConfirmed(binding.Rig, out int known))
             {
                 binding.Actor.Platform = known;
                 binding.PlatformConfirmed = true;
                 return;
             }
-            NetworkedPlayerManager.GetPlatform(binding.Rig);
+            RigPlatform.Resolve(binding.Rig);
         }
 
         private static CosmeticPose[] CaptureCosmetics(Binding binding)
@@ -362,7 +362,7 @@ namespace Zetori.Replay.Recording
         private static void SettlePlatform(Binding binding)
         {
             if (binding.PlatformConfirmed || binding.Actor.Platform != 0) return;
-            binding.Actor.Platform = NetworkedPlayerManager.GetPlatform(binding.Rig);
+            binding.Actor.Platform = RigPlatform.Resolve(binding.Rig);
         }
 
         private void Release(string key, float now, bool announce)

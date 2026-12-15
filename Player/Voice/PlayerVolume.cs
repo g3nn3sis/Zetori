@@ -15,18 +15,22 @@ namespace Zetori.Player.Voice
         internal const float Normal = 1f;
         private const float RefreshInterval = 0.25f;
 
-        private static readonly Dictionary<string, float> volumes = new Dictionary<string, float>();
+        private static readonly PlayerCache<float> volumes = new PlayerCache<float>();
 
         private float nextRefresh;
 
-        internal static float Of(VRRig rig) => PlayerKey.Of(rig) is string key && volumes.TryGetValue(key, out float volume) ? volume : Normal;
+        internal static float Of(VRRig rig)
+        {
+            NetPlayer? player = rig.Creator;
+            return player == null ? Normal : volumes.Get(player.UserId, player.ActorNumber, LiveRoom.Current) ?? Normal;
+        }
 
         internal static void Set(VRRig rig, float volume)
         {
-            if (rig.isOfflineVRRig || PlayerKey.Of(rig) is not string key) return;
+            NetPlayer? player = rig.Creator;
+            if (rig.isOfflineVRRig || player == null) return;
             volume = Mathf.Clamp(volume, Minimum, Maximum);
-            if (Mathf.Approximately(volume, Normal)) volumes.Remove(key);
-            else volumes[key] = volume;
+            volumes.Set(player.UserId, player.ActorNumber, LiveRoom.Current, Mathf.Approximately(volume, Normal) ? null : volume);
             Apply(rig, volume);
         }
 

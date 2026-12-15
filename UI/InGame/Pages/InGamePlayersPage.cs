@@ -111,16 +111,14 @@ namespace Zetori.UI.InGame.Pages
         private static string Describe(VRRig rig)
         {
             string tagged = TagManagerControl.IsTagged(rig) ? "  [tagged]" : string.Empty;
-            return $"{Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig))} FPS  {InGameDetails.PlatformText(NetworkedPlayerManager.GetPlatform(rig))}{tagged}{InGameSignalReport.RowSuffix(CheatSignals.For(rig))}";
+            return $"{RigFrameRate.Read(rig)} FPS  {InGameDetails.PlatformText(RigPlatform.Resolve(rig))}{tagged}{InGameSignalReport.RowSuffix(CheatSignals.For(rig))}";
         }
 
         private void Refresh()
         {
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + RefreshInterval;
-            rows = VRRigCache.ActiveRigs
-                .Where(rig => rig != null && rig.Creator != null && rig.Creator.InRoom)
-                .OrderBy(rig => rig.isOfflineVRRig ? 0 : 1)
+            rows = LiveRoom.PlayersLocalFirst()
                 .ThenByDescending(rig => SessionPins.Contains(rig.Creator.UserId))
                 .ThenBy(rig => TagManagerControl.NameOf(rig.Creator), StringComparer.OrdinalIgnoreCase)
                 .Select(CreateRow)

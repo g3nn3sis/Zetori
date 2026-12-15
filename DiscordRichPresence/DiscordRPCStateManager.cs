@@ -10,9 +10,9 @@ using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
 using Zetori.Shared;
 using GorillaGameModes;
-using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
+using Zetori.Player;
 
 namespace Zetori.DiscordRichPresence
 {
@@ -69,7 +69,7 @@ namespace Zetori.DiscordRichPresence
         private void PublishPresence(DiscordRPCWrapper client, float now)
         {
             bool loading = GorillaTagger.Instance == null;
-            Room? room = !loading && PhotonNetwork.InRoom && !ReplaySession.IsReplaying ? PhotonNetwork.CurrentRoom : null;
+            Room? room = !loading && !ReplaySession.IsReplaying ? LiveRoom.Current : null;
             string details = loading ? "Loading Gorilla Tag" : Details();
             string state = loading ? LargeImageText : State(room);
             string? partyId = PartyIdFor(room);

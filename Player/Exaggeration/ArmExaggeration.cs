@@ -40,7 +40,7 @@ namespace Zetori.Player.Exaggeration
             {
                 if (!Active || VrCameraRig.HeadsetActive || ReplaySession.IsCapturing || ReplaySession.IsReplaying) return null;
                 if (CameraManager.ActiveMode != CameraMode.Spectator) return null;
-                VRRig? rig = NetworkedPlayerManager.selectedPlayer;
+                VRRig? rig = NetworkedPlayerManager.SelectedPlayer;
                 return rig != null && !rig.isLocal ? rig : null;
             }
         }

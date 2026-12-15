@@ -143,7 +143,7 @@ namespace Zetori.GameCamera
                 RunReplaySpectator(camera, replay);
                 return;
             }
-            VRRig? target = NetworkedPlayerManager.selectedPlayer;
+            VRRig? target = NetworkedPlayerManager.SelectedPlayer;
             if (target == null) return;
             try { SpectatorCamera.Run(camera, target); }
             catch (Exception e) { Log.ExceptionOnce("spectator-camera", e, "Moving the spectator camera failed"); }

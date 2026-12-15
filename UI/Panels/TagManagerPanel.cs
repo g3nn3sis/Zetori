@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.Player;
 using Zetori.TagManager;
 using UnityEngine;
 
@@ -83,9 +84,7 @@ namespace Zetori.UI.Panels
         {
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + RefreshInterval;
-            rows = VRRigCache.ActiveRigs
-                .Where(rig => rig != null && rig.Creator != null && rig.Creator.InRoom)
-                .OrderBy(rig => rig.isOfflineVRRig ? 0 : 1)
+            rows = LiveRoom.PlayersLocalFirst()
                 .ThenBy(rig => TagManagerControl.NameOf(rig.Creator), StringComparer.OrdinalIgnoreCase)
                 .ToArray();
         }

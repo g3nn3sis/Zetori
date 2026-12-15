@@ -14,6 +14,7 @@ using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame.Interaction;
 using Zetori.UI.Panels;
+using Zetori.Player;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -310,16 +311,16 @@ namespace Zetori.UI.InGame.Pages
 
         private static string RoomStatus()
         {
-            var room = PhotonNetwork.CurrentRoom;
-            return PhotonNetwork.InRoom && room != null
+            var room = LiveRoom.Current;
+            return room != null
                 ? $"{StreamerMode.RoomCode(room.Name)}  {room.PlayerCount}/{room.MaxPlayers}  {PhotonNetwork.GetPing()} ms"
                 : Offline;
         }
 
         private static string RoomSummary()
         {
-            var room = PhotonNetwork.CurrentRoom;
-            return PhotonNetwork.InRoom && room != null ? $"Code {StreamerMode.RoomCode(room.Name)}" : Offline;
+            var room = LiveRoom.Current;
+            return room != null ? $"Code {StreamerMode.RoomCode(room.Name)}" : Offline;
         }
 
         private static string PlayersSummary()
@@ -329,8 +330,8 @@ namespace Zetori.UI.InGame.Pages
                 int recorded = InGamePlayersPage.RecordedCount(replay);
                 return recorded == 1 ? "1 in replay" : $"{recorded} in replay";
             }
-            var room = PhotonNetwork.CurrentRoom;
-            if (!PhotonNetwork.InRoom || room == null) return Offline;
+            var room = LiveRoom.Current;
+            if (room == null) return Offline;
             return room.PlayerCount == 1 ? "1 player" : $"{room.PlayerCount} players";
         }
     }

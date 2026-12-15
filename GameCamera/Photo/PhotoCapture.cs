@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Globalization;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -189,7 +188,7 @@ namespace Zetori.GameCamera.Photo
         {
             headCosmetics = null;
             if (ReplaySession.Player is ReplayPlayer replay) return replay.Spectated?.Body;
-            VRRig? rig = NetworkedPlayerManager.selectedPlayer;
+            VRRig? rig = NetworkedPlayerManager.SelectedPlayer;
             if (rig == null) return null;
             headCosmetics = RigRenderers.HeadCosmetics(rig);
             return rig.transform;

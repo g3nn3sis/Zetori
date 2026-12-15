@@ -14,6 +14,7 @@ using Zetori.GameCamera.Vr;
 using Zetori.Replay;
 using Zetori.TagManager;
 using Zetori.UI.Tips;
+using Zetori.Player;
 
 namespace Zetori.UI.Discovery
 {
@@ -169,7 +170,7 @@ namespace Zetori.UI.Discovery
 
         private static bool InRoom => PhotonNetwork.InRoom;
 
-        private static bool InCrowdedRoom => PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null && PhotonNetwork.CurrentRoom.PlayerCount >= CrowdSize;
+        private static bool InCrowdedRoom => LiveRoom.Current?.PlayerCount >= CrowdSize;
 
         private static bool AnyUnopenedPanel
         {

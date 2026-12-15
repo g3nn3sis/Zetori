@@ -53,7 +53,7 @@ namespace Zetori.Hud.Overlays
             get
             {
                 if (ReplaySession.Player is ReplayPlayer replay) return replay.Spectated?.Body;
-                VRRig? selected = NetworkedPlayerManager.selectedPlayer;
+                VRRig? selected = NetworkedPlayerManager.SelectedPlayer;
                 return PhotonNetwork.InRoom && selected != null ? selected.transform : null;
             }
         }

@@ -5,6 +5,7 @@
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.Player;
 
 namespace Zetori.UI.Toasts
 {
@@ -30,7 +31,7 @@ namespace Zetori.UI.Toasts
 
         private void Scan()
         {
-            Photon.Realtime.Room? current = PhotonNetwork.InRoom ? PhotonNetwork.CurrentRoom : null;
+            Photon.Realtime.Room? current = LiveRoom.Current;
             string name = current?.Name ?? string.Empty;
             if (name != room) ChangeRoom(current, name);
             else if (current != null) TrackRoom(current);

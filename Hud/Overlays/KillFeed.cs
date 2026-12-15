@@ -141,7 +141,7 @@ namespace Zetori.Hud.Overlays
 
         private void Detect()
         {
-            VRRig[] rigs = NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>();
+            RigRoster rigs = NetworkedPlayerManager.ActiveRigs;
             foreach (VRRig rig in rigs)
             {
                 if (rig == null || rig.isOfflineVRRig) continue;
@@ -155,11 +155,11 @@ namespace Zetori.Hud.Overlays
             Forget(rigs);
         }
 
-        private void Forget(VRRig[] rigs)
+        private void Forget(RigRoster rigs)
         {
             List<VRRig>? stale = null;
             foreach (VRRig rig in taggedState.Keys)
-                if (rig == null || Array.IndexOf(rigs, rig) < 0)
+                if (rig == null || rigs.IndexOf(rig) < 0)
                     (stale ??= new List<VRRig>()).Add(rig!);
             if (stale == null) return;
             foreach (VRRig rig in stale) taggedState.Remove(rig);

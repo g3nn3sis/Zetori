@@ -148,7 +148,7 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawActionRow()
         {
-            bool spectating = NetworkedPlayerManager.selectedPlayer == rig;
+            bool spectating = NetworkedPlayerManager.SelectedPlayer == rig;
             surface.Button(spectating ? SpectatingLabel : SpectateLabel, spectate, !spectating);
             surface.Button(VrCameraDirector.IsFilming(rig) ? FilmingLabel : FilmLabel, film);
             MuteToggle.Draw(surface, line);
@@ -174,7 +174,7 @@ namespace Zetori.UI.InGame.Pages
             string nameHex = ColorUtility.ToHtmlStringRGB(NameColor(target));
             builder.Clear();
             AddDetail("Name", DisplayFormat.NoParse(TagManagerControl.NameOf(player)), nameHex);
-            AddDetail("Platform", InGameDetails.PlatformText(NetworkedPlayerManager.GetPlatform(target)));
+            AddDetail("Platform", InGameDetails.PlatformText(RigPlatform.Resolve(target)));
             AddDetail("FPS", FrameRateText(target));
             AddDetail("Ping", PingText());
             AddDetail("Color", InGameDetails.ColorCode(color), nameHex);
@@ -192,7 +192,7 @@ namespace Zetori.UI.InGame.Pages
 
         private string FrameRateText(VRRig target)
         {
-            int frameRate = Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(target));
+            int frameRate = RigFrameRate.Read(target);
             int refreshRate = container != null ? container.PlayerStats.TargetFPS : 0;
             if (refreshRate > 0) return $"{frameRate} of {refreshRate} Hz";
             return refreshRate < 0 ? $"{frameRate}, uncapped" : frameRate.ToString(CultureInfo.InvariantCulture);

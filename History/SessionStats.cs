@@ -164,7 +164,7 @@ namespace Zetori.History
 
         private bool TrackRoom(float deltaTime)
         {
-            string current = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : string.Empty;
+            string current = LiveRoom.Name;
             if (current != room)
             {
                 if (room.Length > 0) Checkpoint();

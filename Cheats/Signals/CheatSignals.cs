@@ -88,7 +88,7 @@ namespace Zetori.Cheats.Signals
 
         internal static void ObserveSync(VRRig rig, bool flaggedTeleport, double serverTime)
         {
-            if (!IsRemote(rig)) return;
+            if (!LiveRoom.IsRemote(rig)) return;
             RecordOf(rig.Creator.ActorNumber).Timing.ObserveSync(Time.unscaledTime, serverTime, PhotonNetwork.Time, rig.syncPos, ScaleOf(rig), ++syncs, flaggedTeleport);
         }
 
@@ -159,7 +159,7 @@ namespace Zetori.Cheats.Signals
 
         private static bool TrackRoom()
         {
-            string current = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : string.Empty;
+            string current = LiveRoom.Name;
             if (current != room)
             {
                 room = current;
@@ -178,7 +178,7 @@ namespace Zetori.Cheats.Signals
             {
                 if (rig == null || rig.Creator == null) continue;
                 Track(rig, now);
-                if (IsRemote(rig)) RecordOf(rig.Creator.ActorNumber).Watch(deltaTime);
+                if (LiveRoom.IsRemote(rig)) RecordOf(rig.Creator.ActorNumber).Watch(deltaTime);
             }
         }
 
@@ -189,7 +189,7 @@ namespace Zetori.Cheats.Signals
             rates.Clear();
             foreach (VRRig rig in VRRigCache.ActiveRigs)
             {
-                if (!IsRemote(rig) || !(For(rig) is SignalRecord record) || now - record.Created < TrafficJoinGrace) continue;
+                if (!LiveRoom.IsRemote(rig) || !(For(rig) is SignalRecord record) || now - record.Created < TrafficJoinGrace) continue;
                 int actor = rig.Creator.ActorNumber;
                 rates[actor] = Mathf.RoundToInt((counts.TryGetValue(actor, out int count) ? count : 0) / window);
             }
@@ -228,13 +228,11 @@ namespace Zetori.Cheats.Signals
         {
             foreach (VRRig rig in VRRigCache.ActiveRigs)
             {
-                if (!IsRemote(rig)) continue;
+                if (!LiveRoom.IsRemote(rig)) continue;
                 SignalRecord record = RecordOf(rig.Creator.ActorNumber);
                 record.ObserveProfile(ModKeys(rig.Creator.ActorNumber), QuestOverrides(rig));
             }
         }
-
-        private static bool IsRemote(VRRig? rig) => rig != null && !rig.isOfflineVRRig && rig.Creator != null && rig.Creator.InRoom;
 
         private static SignalRecord RecordOf(int actor)
         {

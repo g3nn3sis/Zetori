@@ -128,7 +128,7 @@ namespace Zetori.UI.Panels
         {
             CameraManager.audioListener = panel.Toggle("Audio Listener", CameraManager.audioListener);
             panel.Hint(CasterConfig.AudioListener);
-            NetworkedPlayerManager.registerNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.registerNewRigs);
+            NetworkedPlayerManager.RegisterNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.RegisterNewRigs);
             panel.Hint(CasterConfig.RegisterNewRigs);
             CasterConfig.DiscordPresence.Value = panel.Toggle("Discord Presence", CasterConfig.DiscordPresence.Value);
             panel.Hint(CasterConfig.DiscordPresence);
@@ -146,7 +146,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.DisableVSync);
             CasterConfig.UncapFps.Value = panel.Toggle("Uncap FPS", CasterConfig.UncapFps.Value);
             panel.Hint(CasterConfig.UncapFps);
-            NetworkedPlayerManager.bodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.bodyLerping, 0.1f, 2.5f, "F2", "x");
+            NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
             panel.Hint(CasterConfig.BodyLerping);
         }
 

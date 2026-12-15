@@ -219,7 +219,7 @@ namespace Zetori.NameTags
 
         private void ShowLive(Quaternion facing, TMP_FontAsset? font, in TagStyle style)
         {
-            foreach (VRRig rig in NetworkedPlayerManager.activeRigs ?? Array.Empty<VRRig>())
+            foreach (VRRig rig in NetworkedPlayerManager.ActiveRigs)
             {
                 if (rig == null || rig.isOfflineVRRig || rig.Creator == null) continue;
                 Show(rig, rig.transform, LiveInfo(rig), facing, font, style);
@@ -245,14 +245,14 @@ namespace Zetori.NameTags
 
         private static TagInfo LiveInfo(VRRig rig)
         {
-            bool visible = !(CameraManager.RunsSpectator &&NetworkedPlayerManager.selectedPlayer == rig && SpectatorCamera.IsFirstPerson);
+            bool visible = !(CameraManager.RunsSpectator && NetworkedPlayerManager.SelectedPlayer == rig && SpectatorCamera.IsFirstPerson);
             if (!visible) return default;
             return new TagInfo(
                 true,
                 rig.Creator.NickName ?? string.Empty,
                 NameColor(RigTagState.Of(rig), rig.playerColor),
-                hzDisplay ? Mathf.RoundToInt(NetworkedPlayerManager.GetFPS(rig)) : 0,
-                platformIndicator ? NetworkedPlayerManager.GetPlatform(rig) : 0,
+                hzDisplay ? RigFrameRate.Read(rig) : 0,
+                platformIndicator ? RigPlatform.Resolve(rig) : 0,
                 zetoriIndicator && ZetoriUsers.IsUser(rig));
         }
 
