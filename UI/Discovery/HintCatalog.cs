@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using FluxUI.Onboarding;
 using BepInEx.Configuration;
 using Photon.Pun;
 using UnityEngine.InputSystem;
 using Zetori.AutoRef;
 using Zetori.Base.Config;
-using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
@@ -25,100 +25,100 @@ namespace Zetori.UI.Discovery
 
         private static readonly string ClipNeedsInstantReplayLine = SeenLine(ClipNeedsInstantReplay);
 
-        internal static FeatureHint[] Build(HintSignals signals) => new[]
+        internal static FeatureHint<PanelId>[] Build(HintSignals signals) => new[]
         {
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 ClipNeedsInstantReplay,
                 () => $"{KeyText(CasterConfig.ClipKey)} saves the last moments only while Instant Replay is on. Turn it on in Capture to keep them ready to save.",
                 PanelId.Capture,
                 () => signals.ClipPressedRecently,
                 () => CasterConfig.InstantReplay.Value,
                 0f, true),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "SpectateKeys",
                 () => $"Press 1 to 9 to watch another player (hold Shift for 10 to 19), 0 to watch yourself, or {KeyText(CasterConfig.PreviousPlayerKey)} and {KeyText(CasterConfig.NextPlayerKey)} to step through everyone. The Leaderboard shows each player's number.",
                 PanelId.Leaderboard,
                 () => InCrowdedRoom && CameraManager.ActiveMode == CameraMode.Spectator,
                 () => signals.SwitchedPlayerByKey,
                 30f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "FreecamFly",
                 () => $"Hold the right mouse button to look around, and fly with {KeyText(CasterConfig.FlyForwardKey)}, {KeyText(CasterConfig.FlyLeftKey)}, {KeyText(CasterConfig.FlyBackKey)} and {KeyText(CasterConfig.FlyRightKey)}. {KeyText(CasterConfig.FlyUpKey)} and {KeyText(CasterConfig.FlyDownKey)} go up and down.",
                 PanelId.FreecamCamera,
                 () => CameraManager.ActiveMode == CameraMode.Freecam && !VrCameraRig.HeadsetActive,
                 () => signals.FlewFreecam,
                 6f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "Overlays",
                 () => "Viewers can't tell who's who yet. Turn on NameTags, the Leaderboard or the MiniMap.",
                 PanelId.Nametag,
                 () => InCrowdedRoom && !AnyOverlayOn,
                 () => AnyOverlayOn,
                 90f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "TagManager",
                 () => "You're the host of this infection room. Tag Manager lets you run the tag game yourself.",
                 PanelId.TagManager,
                 () => TagManagerControl.CanControl,
                 () => ExploredPanels.IsExplored(PanelId.TagManager),
                 20f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "WatchClip",
                 () => "Saved. Open Replay to watch it back from any angle and jump between highlights.",
                 PanelId.Replay,
                 () => signals.ReplaySavedRecently,
                 () => signals.PlayedReplay,
                 2f, true),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "PhotoBackground",
                 () => "Photos can also show just the spectated player on a transparent or green-screen background, ready for a thumbnail.",
                 PanelId.Capture,
                 () => signals.PhotoSavedRecently && CasterConfig.PhotoBackground.Value == PhotoBackground.Scene,
                 () => CasterConfig.PhotoBackground.Value != PhotoBackground.Scene,
                 2f, true),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "Search",
                 () => $"Looking for a setting? Press {KeyText(CasterConfig.SearchKey)} to search every panel.",
                 null,
                 () => ExploredPanels.ExploredThisLaunch >= 4,
                 () => signals.OpenedSearch,
                 3f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "InstantReplay",
                 () => $"Turn on Instant Replay in Capture and {KeyText(CasterConfig.ClipKey)} saves the last moments whenever something great happens.",
                 PanelId.Capture,
                 () => InCrowdedRoom && !CasterConfig.InstantReplay.Value && !ReplaySession.IsRecording && !ReplaySession.IsReplaying,
                 () => CasterConfig.InstantReplay.Value || TipsSeen.Contains(ClipNeedsInstantReplayLine),
                 300f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "EditHud",
                 () => $"Press {KeyText(CasterConfig.EditHudKey)} to drag and resize the overlays with the mouse.",
                 null,
                 () => InRoom && AnyOverlayOn,
                 () => signals.EditedHud,
                 60f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "CameraWeb",
                 () => "Camera Webs are fixed camera spots around the map that turn to follow the action by themselves.",
                 PanelId.Web,
                 () => InRoom && CameraManager.ActiveMode == CameraMode.Freecam,
                 () => signals.UsedWebCamera,
                 180f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "AutoRef",
                 () => "Running a scrim? AutoRef can referee it by voice: teams, positions, timing and score.",
                 PanelId.AutoRef,
                 () => InRoom && CasterConfig.ScoreboardEnabled.Value && !AutoRefController.Enabled,
                 () => signals.EnabledAutoRef || ExploredPanels.IsExplored(PanelId.AutoRef),
                 120f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "Presets",
                 () => "Save this setup as a preset, then set it as the default so it loads every time you start.",
                 PanelId.Presets,
                 () => SettingsHistory.CanUndo && signals.PresetCount == 0,
                 () => signals.PresetCount > 0,
                 300f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "HidePanels",
                 () => $"Press {KeyText(CasterConfig.MenuKey)} to hide the panels for a clean view, and again to bring them back.",
                 null,
@@ -127,37 +127,37 @@ namespace Zetori.UI.Discovery
                 600f)
         };
 
-        internal static FeatureHint[] BuildVr(VrHintSignals signals) => new[]
+        internal static FeatureHint<PanelId>[] BuildVr(VrHintSignals signals) => new[]
         {
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "VrCameraTablet",
                 () => "Double-press A on your right controller to bring up the camera tablet.",
                 null,
                 () => CameraManager.ActiveMode == CameraMode.Camera,
                 () => signals.ToggledTablet,
                 60f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "VrMovePanel",
                 () => "Grip a handle on the Zetori panel to move it wherever you like.",
                 null,
                 () => signals.PanelOpenings >= 2,
                 () => signals.HeldPanel,
                 2f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "VrPlayers",
                 () => "Double-press X and open Players to change anyone's volume, spectate or film them, or mute and report them.",
                 null,
                 () => InCrowdedRoom,
                 () => signals.VisitedPlayers,
                 120f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "VrCameraShots",
                 () => "The VR Camera page switches between first person, third person, follow and handheld shots, and saves camera spots.",
                 null,
                 () => signals.SawTablet && InRoom,
                 () => signals.VisitedVrCamera,
                 180f),
-            new FeatureHint(
+            new FeatureHint<PanelId>(
                 "VrUnopened",
                 () => "Panels you haven't opened yet have a dot on the Zetori panel's home page.",
                 null,
@@ -166,7 +166,7 @@ namespace Zetori.UI.Discovery
                 300f)
         };
 
-        internal static string SeenLine(string id) => "Hint:" + id;
+        internal static string SeenLine(string id) => FeatureHint<PanelId>.Key(id);
 
         private static bool InRoom => PhotonNetwork.InRoom;
 

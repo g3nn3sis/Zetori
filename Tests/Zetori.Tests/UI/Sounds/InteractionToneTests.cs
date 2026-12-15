@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.UI.Sounds;
+using FluxUI.Audio;
 
 namespace Zetori.Tests.UI.Sounds
 {

@@ -25,7 +25,12 @@ namespace Zetori.Base.Config
 
         private static readonly Dictionary<ConfigEntryBase, object> known = new Dictionary<ConfigEntryBase, object>();
         private static readonly List<Step> steps = new List<Step>();
-        private static bool undoing;
+        private static readonly List<Step> undone = new List<Step>();
+        private static bool applying;
+
+        internal static bool CanRedo => undone.Count > 0;
+
+        internal static string NextRedo => CanRedo ? Describe(undone[undone.Count - 1]) : string.Empty;
 
         internal static bool CanUndo => steps.Count > 0;
 
@@ -38,21 +43,31 @@ namespace Zetori.Base.Config
             config.SettingChanged += (_, args) => Record(args.ChangedSetting);
         }
 
-        internal static void Clear() => steps.Clear();
-
-        internal static void Undo()
+        internal static void Clear()
         {
-            if (steps.Count == 0) return;
-            Step step = steps[steps.Count - 1];
-            string description = Describe(step);
-            steps.RemoveAt(steps.Count - 1);
-            undoing = true;
+            steps.Clear();
+            undone.Clear();
+        }
+
+        internal static void Undo() => Transfer(steps, undone, "Undid");
+
+        internal static void Redo() => Transfer(undone, steps, "Redid");
+
+        private static void Transfer(List<Step> source, List<Step> target, string action)
+        {
+            if (source.Count == 0 || applying) return;
+            Step step = source[source.Count - 1];
+            var inverse = new Step { Frame = -1, LastChange = float.NegativeInfinity };
+            foreach (ConfigEntryBase entry in step.Before.Keys) inverse.Before.Add(entry, entry.BoxedValue);
+            applying = true;
             try
             {
                 foreach (KeyValuePair<ConfigEntryBase, object> pair in step.Before) pair.Key.BoxedValue = pair.Value;
             }
-            finally { undoing = false; }
-            Toast.Show(ToastTopic.Presets, $"Undid: {description}");
+            finally { applying = false; }
+            source.RemoveAt(source.Count - 1);
+            target.Add(inverse);
+            Toast.Show(ToastTopic.Presets, $"{action}: {Describe(step)}");
         }
 
         internal static bool Tracked(ConfigEntryBase entry) => !UntrackedSections.Contains(entry.Definition.Section) && entry.Definition.Key != FontNameKey;
@@ -63,7 +78,8 @@ namespace Zetori.Base.Config
             object now = entry.BoxedValue;
             if (!known.TryGetValue(entry, out object before)) before = entry.DefaultValue;
             known[entry] = now;
-            if (undoing || Equals(before, now)) return;
+            if (applying || Equals(before, now)) return;
+            undone.Clear();
             Step step = StepFor(entry);
             if (!step.Before.ContainsKey(entry)) step.Before[entry] = before;
             step.LastChange = Time.unscaledTime;

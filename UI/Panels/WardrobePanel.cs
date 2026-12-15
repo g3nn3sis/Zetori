@@ -7,7 +7,6 @@ using Zetori.Base;
 using Zetori.Player;
 using Zetori.Player.Wardrobe;
 using Zetori.Replay;
-using Zetori.UI.InGame;
 using Zetori.UI.InGame.Pages;
 
 namespace Zetori.UI.Panels
@@ -53,8 +52,11 @@ namespace Zetori.UI.Panels
             internal string Hint { get; }
             internal Action Select { get; }
 
+            internal readonly Thumbnail Thumbnail;
+
             internal Tile(WardrobeItem item, WardrobePanel owner)
             {
+                Thumbnail = (out Texture texture, out Rect uv, out float aspect) => WardrobeThumbnail.TryGet(item, out texture, out uv, out aspect);
                 Item = item;
                 Select = () => owner.SelectInHeadset(this);
                 Hint = item.Name + (item.Sided ? " - Right-click or tap to choose a hand." : " - Select to equip or remove.");
@@ -359,7 +361,7 @@ namespace Zetori.UI.Panels
                     DrawHandMenu(panel, area, item);
                     continue;
                 }
-                if (panel.ItemTile(area, item, !WardrobeInventory.Busy))
+                if (panel.ItemTile(area, item.Name, item.Equipped, item.Sided, !WardrobeInventory.Busy, tile.Thumbnail))
                 {
                     if (item.Sided)
                     {
@@ -399,7 +401,7 @@ namespace Zetori.UI.Panels
                     continue;
                 }
                 Tile tile = items[i];
-                surface.Cosmetic(tile.Item, tile.Select, !WardrobeInventory.Busy);
+                surface.Tile(tile.Item.Name, tile.Item.Equipped, tile.Thumbnail, tile.Select, !WardrobeInventory.Busy);
                 surface.Hint(tile.Hint);
             }
         }

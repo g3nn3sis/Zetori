@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using FluxUI.Onboarding;
 using GorillaLocomotion;
 using TMPro;
 using UnityEngine;
@@ -11,6 +12,7 @@ using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Replay;
+using Zetori.UI.Loading;
 
 namespace Zetori.UI.Tips
 {
@@ -22,16 +24,12 @@ namespace Zetori.UI.Tips
         private const float Height = -0.08f;
         private const float RowPitch = 0.04f;
         private const float FontSize = 0.2f;
-        private const float FirstDelay = 4f;
-        private const float ShownSeconds = 12f;
-        private const float RepeatSeconds = 90f;
-        private const float FadeSeconds = 0.6f;
+        private readonly TipCadence cadence = new TipCadence();
 
         private static readonly Vector2 RowSize = new Vector2(1.2f, RowPitch);
         private static readonly Vector3 Position = new Vector3(0f, Height, Distance);
 
         private HeadsetText? text;
-        private float eligibleSince = float.NegativeInfinity;
 
         protected override void Awake()
         {
@@ -51,16 +49,8 @@ namespace Zetori.UI.Tips
             GTPlayer? player = GTPlayer.Instance;
             Camera? headset = player != null ? player.mainCamera : null;
             text.Headset = headset;
-            float now = Time.unscaledTime;
-            if (headset == null || !Eligible)
-            {
-                eligibleSince = float.NegativeInfinity;
-                text.Hide();
-                return;
-            }
-            if (float.IsNegativeInfinity(eligibleSince)) eligibleSince = now;
-            float opacity = Opacity(now - eligibleSince - FirstDelay);
-            if (opacity <= 0f)
+            float opacity = cadence.Opacity(Time.unscaledTime, headset != null && Eligible);
+            if (headset == null || opacity <= 0f)
             {
                 text.Hide();
                 return;
@@ -76,21 +66,13 @@ namespace Zetori.UI.Tips
         }
 
         private static bool Eligible =>
-            CasterConfig.ShowTips.Value && VrCameraRig.HeadsetActive && !ReplaySession.IsReplaying && !TipsSeen.InGamePanelOpened;
+            !LoadingScreen.Showing && CasterConfig.ShowTips.Value && VrCameraRig.HeadsetActive && !ReplaySession.IsReplaying && !TipsSeen.InGamePanelOpened;
 
         private static void SetRow(HeadsetText text, int index, string line, float opacity)
         {
             TextMeshPro row = text.RowAt(index);
             if (row.text != line) row.text = line;
             row.alpha = opacity;
-        }
-
-        private static float Opacity(float elapsed)
-        {
-            if (elapsed < 0f) return 0f;
-            float phase = elapsed % RepeatSeconds;
-            if (phase >= ShownSeconds) return 0f;
-            return Mathf.Clamp01(Mathf.Min(phase, ShownSeconds - phase) / FadeSeconds);
         }
 
         protected override void OnDestroy()

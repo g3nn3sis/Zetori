@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.UI.Discovery;
+using FluxUI.Onboarding;
 
 namespace Zetori.Tests.UI.Discovery
 {

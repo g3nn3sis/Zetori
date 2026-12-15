@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.UI.InGame.Feedback;
+using FluxUI.VR.Feedback;
 
 namespace Zetori.Tests.UI.InGame.Feedback
 {

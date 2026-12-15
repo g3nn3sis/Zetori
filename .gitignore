@@ -3,7 +3,6 @@
 bin/
 obj/
 dist/
-.wrangler/
 Libs/
 *.user
 *.suo

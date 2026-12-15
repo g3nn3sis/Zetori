@@ -2,45 +2,74 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
+using FluxUI.Loading;
+using UnityEngine.InputSystem;
 using Zetori.Base;
-using Zetori.Base.Remote;
+using Zetori.GameCamera.Vr;
 
 namespace Zetori.UI.Loading
 {
     internal static class LoadingScreen
     {
-        private const float FillPerSecond = 4f;
-        private const float LongestFillStep = 0.1f;
-
         private static readonly LoadingProgress progress = new LoadingProgress();
-        private static readonly float[] filled = new float[LoadingSteps.Count];
-        private static LoadingStep[] steps = Array.Empty<LoadingStep>();
+        private static readonly LoadingStep[] steps = new LoadingStep[LoadingSteps.Count];
         private static LoadingCard? card;
+        private static HeadsetLoadingCard? headset;
+        private static bool bothPressed;
 
         internal static bool Showing => !progress.Finished;
 
         internal static void Tick(float dt)
         {
-            if (!Showing)
+            if (!Showing) return;
+            LoadingSteps.Read(steps);
+            progress.Tick(dt, LoadingStep.AllSettled(steps), ContinueRequested());
+            if (Showing)
             {
-                Close();
+                card ??= new LoadingCard(DesktopHost.Instance, $"v{PluginInfo.Version}", LoadingBackdrop.Create(LoadingCard.Width, LoadingCard.Height), Footer);
+                if (VrCameraRig.HeadsetActive)
+                {
+                    try
+                    {
+                        headset ??= new HeadsetLoadingCard();
+                        headset.Show(card.Backdrop, steps, progress.CanContinue);
+                    }
+                    catch (Exception e) { Log.ExceptionOnce("loading-headset", e, "Showing the headset loading card failed"); }
+                }
+                else headset?.Hide();
                 return;
             }
-            steps = LoadingSteps.Read();
-            for (int i = 0; i < steps.Length; i++)
-                filled[i] = Mathf.MoveTowards(filled[i], steps[i].Fraction, Mathf.Min(dt, LongestFillStep) * FillPerSecond);
-            if (RemoteAssets.Settled) progress.Tick(dt, steps.All(step => step.Settled));
-            card ??= new LoadingCard();
+            Close();
+            Log.Info($"Loading screen closed: {string.Join(", ", steps.Select(step => $"{step.Name} {step.State}"))}.");
         }
 
-        internal static void Draw() => card?.Draw(steps, filled);
-
-        private static void Close()
+        private static bool ContinueRequested()
         {
-            if (card == null) return;
-            Log.Info($"Loading screen closed: {string.Join(", ", steps.Select(step => $"{step.Name} {step.State}"))}.");
-            card.Dispose();
+            ControllerInputPoller? input = ControllerInputPoller.instance;
+            bool pressed = input != null && input.leftControllerPrimaryButton && input.rightControllerPrimaryButton;
+            bool requested = pressed && !bothPressed;
+            bothPressed = pressed;
+            return progress.CanContinue && (requested || Keyboard.current?.enterKey.wasPressedThisFrame == true);
+        }
+
+        internal static void Draw() => card?.Draw(steps, progress.CanContinue, ColorSpace.Current.Color);
+
+        internal static string Footer(IReadOnlyList<LoadingStep> steps, bool canContinue)
+        {
+            bool failed = false;
+            for (int i = 0; i < steps.Count; i++)
+            {
+                if (!steps[i].Settled) return canContinue ? "Continue without waiting: press Enter or both VR primary buttons" : "Waiting for startup checks";
+                failed |= steps[i].Failed;
+            }
+            return failed ? "Opening controls with limited services" : "Opening controls";
+        }
+
+        internal static void Close()
+        {
+            headset?.Dispose();
+            headset = null;
+            card?.Dispose();
             card = null;
         }
     }

@@ -15,6 +15,7 @@ using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
+using Zetori.UI.Panels;
 using Zetori.UI.Sounds;
 using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
@@ -55,8 +56,9 @@ namespace Zetori.UI
 
         internal void Update()
         {
+            if (LoadingScreen.Showing) return;
+            DesktopThemeEditor.Sync();
             Toast.Feed.Tick(Time.unscaledDeltaTime);
-            if (!UpdateCheck.Settled) return;
             TickUpdatePrompt();
             if (UpdatePromptHoldsPanels) return;
             panels ??= new PanelOrchestrator();
@@ -77,11 +79,15 @@ namespace Zetori.UI
             if (CasterConfig.KeyPressed(CasterConfig.EditHudKey)) HudEditor.Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.HideBroadcastHudKey)) BroadcastHud.Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.SearchKey)) panels.OpenSearch();
-            if (CasterConfig.KeyPressed(CasterConfig.UndoKey) && CtrlHeld) SettingsHistory.Undo();
+            if (CasterConfig.KeyPressed(CasterConfig.UndoKey) && CtrlHeld)
+            {
+                if (Keyboard.current.shiftKey.isPressed) SettingsHistory.Redo();
+                else SettingsHistory.Undo();
+            }
             if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
-            idle.Tick(hints != null && hints.KeepsPanelsAwake);
+            idle.Tick(DesktopThemeEditor.Visible || (hints != null && hints.KeepsPanelsAwake));
             panelsShown = Visible && !idle.Hidden;
             (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
             panels.Reveal(panelsShown, Time.unscaledDeltaTime);
@@ -133,7 +139,7 @@ namespace Zetori.UI
 
         internal void LateUpdate()
         {
-            if (panels == null) return;
+            if (LoadingScreen.Showing || panels == null) return;
             inGamePanel ??= new InGamePanel(panels);
             try { inGamePanel.Tick(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel", e, "Updating the in-game panel failed"); }
@@ -170,9 +176,10 @@ namespace Zetori.UI
 
         internal void OnGUI()
         {
+            if (LoadingScreen.Showing) return;
             if (Event.current.type == EventType.Repaint) PanelOrchestrator.ClearCoveredAreas();
             if (panels != null) DrawLayers(panels);
-            if (!LoadingScreen.Showing) DrawPrompts();
+            DrawPrompts();
             Toast.Feed.Draw();
             panels?.DrawHoverHelp();
         }
@@ -207,6 +214,7 @@ namespace Zetori.UI
                 {
                     BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
                     orchestrator.Draw();
+                    if (panelsShown) DesktopThemeEditor.Draw();
                 }
             }
             finally
@@ -240,6 +248,8 @@ namespace Zetori.UI
             hints?.Dispose();
             hints = null;
             Toast.Feed.Dispose();
+            DesktopThemeEditor.Close();
+            DesktopHost.Instance.Dispose();
             base.OnDestroy();
         }
     }

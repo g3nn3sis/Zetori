@@ -6,6 +6,9 @@ namespace Zetori.Base
 {
     internal static class EmbeddedResources
     {
+        internal static IEnumerable<string> Names(string prefix) =>
+            typeof(EmbeddedResources).Assembly.GetManifestResourceNames().Where(name => name.StartsWith(prefix, StringComparison.Ordinal));
+
         internal static byte[]? Read(string name)
         {
             using Stream? stream = typeof(EmbeddedResources).Assembly.GetManifestResourceStream(name);

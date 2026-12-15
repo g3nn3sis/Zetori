@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
-using Zetori.Base.Remote;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
@@ -37,9 +36,9 @@ namespace Zetori.Shared.Assets
 
         private static string WriteBundled()
         {
-            foreach (string resource in RemoteAssets.Names(ResourcePrefix))
+            foreach (string resource in EmbeddedResources.Names(ResourcePrefix))
             {
-                byte[]? bytes = RemoteAssets.Read(resource);
+                byte[]? bytes = EmbeddedResources.Read(resource);
                 if (bytes == null) continue;
                 try { SessionFiles.Write(SessionFolder, resource.Substring(ResourcePrefix.Length), bytes); }
                 catch (Exception e) { Log.Exception(e, $"Writing font {resource} failed"); }

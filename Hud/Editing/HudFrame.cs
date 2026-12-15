@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI;
 using Zetori.UI.Gradients;
 
 namespace Zetori.Hud.Editing
@@ -35,7 +34,7 @@ namespace Zetori.Hud.Editing
         {
             if (PanelGradient.Active)
             {
-                PanelSkin.DrawGradientRect(target, span, alpha);
+                PanelSkin.DrawGradientRect(PanelGradient.Ramp, target, span, alpha);
                 return;
             }
             Color previous = PanelSkin.Tint(PanelSkin.WithAlpha(UI.ColorSpace.Current.Color, alpha));

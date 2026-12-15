@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Hud;
-using Zetori.UI.Gradients;
 
 namespace Zetori.Base.Community
 {

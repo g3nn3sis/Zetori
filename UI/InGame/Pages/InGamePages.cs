@@ -12,7 +12,6 @@ using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
-using Zetori.UI.InGame.Interaction;
 using Zetori.UI.Panels;
 using Zetori.Player;
 
@@ -285,7 +284,7 @@ namespace Zetori.UI.InGame.Pages
         private void DrawBrand()
         {
             surface.Weighted(BrandWeight);
-            surface.Brand(BrandName, BrandVersion, IconGlyph.Zetori);
+            surface.Brand(BrandName, BrandVersion, (int)IconGlyph.Zetori);
         }
 
         private void DrawNavigation(string label, Action navigate, string title, Color titleColor)

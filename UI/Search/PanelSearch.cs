@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using FluxUI.Search;
 using System.Text;
 using UnityEngine;
 using Zetori.Base.Config.Keys;
@@ -31,7 +32,7 @@ namespace Zetori.UI.Search
         private readonly Action drawSuggestions;
         private IPanelSurface? suggestSurface;
         private SearchIndex? index;
-        private SearchEntry[] results = Array.Empty<SearchEntry>();
+        private SearchEntry<PanelId>[] results = Array.Empty<SearchEntry<PanelId>>();
         private string query = string.Empty;
         private string searched = string.Empty;
 
@@ -43,7 +44,7 @@ namespace Zetori.UI.Search
         {
             this.reveal = reveal;
             content = new PanelContent(owner);
-            panel = new Panel(Width, Title, IconGlyph.Zetori, ColorSpace.Current.Color);
+            panel = DesktopHost.Create(Width, Title, IconGlyph.Zetori, ColorSpace.Current.Color);
             drawContent = DrawContent;
             close = Close;
             drawSuggestions = DrawSuggestions;
@@ -64,7 +65,7 @@ namespace Zetori.UI.Search
             Open = true;
             query = string.Empty;
             searched = string.Empty;
-            results = Array.Empty<SearchEntry>();
+            results = Array.Empty<SearchEntry<PanelId>>();
             index = null;
             panel.SetAccent(ColorSpace.Current.Color);
             panel.Expanded = true;
@@ -164,7 +165,7 @@ namespace Zetori.UI.Search
         private void Choose(int slot)
         {
             if (slot >= results.Length) return;
-            SearchEntry chosen = results[slot];
+            SearchEntry<PanelId> chosen = results[slot];
             Close();
             reveal(chosen.Panel, chosen.Fold);
         }

@@ -55,6 +55,29 @@ namespace Zetori.Tests.Base.Config
         }
 
         [Fact]
+        public void RedoRestoresTheGroupAndNewChangesDiscardTheRedoBranch()
+        {
+            ApplyLook(true, HudStyle.Classic, 0.65f, -64f);
+            NextFrame();
+            scale.Value = 1.25f;
+            SettingsHistory.Undo();
+            SettingsHistory.Undo();
+            SettingsHistory.Redo();
+            Assert.True(enabled.Value);
+            Assert.Equal(HudStyle.Classic, style.Value);
+            Assert.Equal(0.65f, scale.Value);
+            Assert.Equal(-64f, offsetY.Value);
+            Assert.True(SettingsHistory.CanRedo);
+            SettingsHistory.Redo();
+            Assert.Equal(1.25f, scale.Value);
+            SettingsHistory.Undo();
+            scale.Value = 1.5f;
+            Assert.False(SettingsHistory.CanRedo);
+            SettingsHistory.Redo();
+            Assert.Equal(1.5f, scale.Value);
+        }
+
+        [Fact]
         public void ChangesInTheFrameOfAMergedDragJoinTheSameStep()
         {
             scale.Value = 0.8f;

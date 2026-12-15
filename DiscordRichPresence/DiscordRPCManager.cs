@@ -17,7 +17,6 @@ namespace Zetori.DiscordRichPresence
             try
             {
                 Client = DiscordRPCWrapper.Start(ApplicationId, Connected, Failed);
-                if (Client == null) Log.Warning($"Discord Rich Presence is off: {DiscordRPCWrapper.AssemblyName} did not download.");
             }
             catch (Exception e) { Log.Exception(e, "Starting Discord Rich Presence failed"); }
         }

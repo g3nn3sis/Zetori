@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
-using Zetori.Base.Config.Keys;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 

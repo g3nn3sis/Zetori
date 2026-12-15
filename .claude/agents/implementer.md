@@ -18,7 +18,7 @@ Rules:
 - Reuse helpers in `Shared/` and the area root before writing new ones.
 - Do not commit, push, create branches or touch `External/`.
 - After your edits, run `dotnet build Zetori.csproj -c Release -nologo -v q -clp:NoSummary`
-  (never with `-p:UploadRemoteAssets=false`) and fix every error and warning until it is green.
+  and fix every error and warning until it is green.
   If you touched `AutoRef/Rules/`, also run `dotnet test Tests/Zetori.Tests -c Release -nologo -v q`.
 
 Report back, and nothing else:

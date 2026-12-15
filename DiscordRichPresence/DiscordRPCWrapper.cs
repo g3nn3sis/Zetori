@@ -4,14 +4,12 @@
 
 using System.Reflection;
 using Zetori.Base;
-using Zetori.Base.Remote;
 
 namespace Zetori.DiscordRichPresence
 {
     internal sealed class DiscordRPCWrapper : IDisposable
     {
-        internal const string AssemblyName = "DiscordRPC";
-
+        private const string AssemblyResource = "Zetori.DiscordRPC.dll";
         private const string ClientType = "Zetori.Tools.DiscordRPC.PresenceClient";
 
         private readonly IDisposable client;
@@ -29,10 +27,10 @@ namespace Zetori.DiscordRichPresence
 
         internal bool IsConnected => connected();
 
-        internal static DiscordRPCWrapper? Start(string applicationId, Action<string, string> ready, Action<string> error)
+        internal static DiscordRPCWrapper Start(string applicationId, Action<string, string> ready, Action<string> error)
         {
-            Assembly? assembly = RemoteAssembly.Load(AssemblyName);
-            if (assembly == null) return null;
+            byte[] bytes = EmbeddedResources.Read(AssemblyResource) ?? throw new FileNotFoundException("The embedded DiscordRPC assembly is missing.", AssemblyResource);
+            Assembly assembly = Assembly.Load(bytes);
             Type type = assembly.GetType(ClientType, true);
             var client = (IDisposable)Activator.CreateInstance(type, applicationId, ready, error, (Action<string>)Log.Debug, (Action<string, string>)Log.WarningOnce);
             try

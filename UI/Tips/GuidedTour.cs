@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using FluxUI.Onboarding;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using UnityEngine;
@@ -16,12 +16,9 @@ namespace Zetori.UI.Tips
         private const string Title = "Getting Started";
         private const float PresetPollSeconds = 1f;
 
-        private readonly PanelOrchestrator panels;
         private readonly PromptPanel prompt = new PromptPanel(Title, true);
-        private readonly TourStep[] steps;
-        private readonly Action next;
-        private readonly Action skip;
-        private int step = -1;
+        private readonly TourProgress<PanelId> progress;
+        private readonly Action<IPanelSurface> draw;
         private bool panelsWereHidden;
         private CameraMode startMode;
         private bool[] overlaysAtStart = Array.Empty<bool>();
@@ -29,7 +26,7 @@ namespace Zetori.UI.Tips
         private int presetCount;
         private float nextPresetPoll;
 
-        internal bool Finished { get; private set; }
+        internal bool Finished => progress.Finished;
 
         internal static bool Wanted => CasterConfig.ShowTips.Value && (LaunchHistory.FirstLaunch || TipsSeen.TourPending);
 
@@ -37,75 +34,40 @@ namespace Zetori.UI.Tips
 
         internal GuidedTour(PanelOrchestrator panels)
         {
-            this.panels = panels;
-            next = Advance;
-            skip = Finish;
-            steps = new[]
+            var steps = new[]
             {
-                new TourStep(
+                new TourStep<PanelId>(
                     () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the panels, then press it again to bring them back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
-                new TourStep(
+                new TourStep<PanelId>(
                     () => "Pick a camera mode in the Camera panel. Spectator follows a player and Freecam flies on its own.",
                     PanelId.Camera, () => startMode = CameraManager.mode, () => CameraManager.mode != startMode),
-                new TourStep(
+                new TourStep<PanelId>(
                     () => "Turn on an overlay for your stream, such as the Leaderboard, NameTags or the Scoreboard.",
                     PanelId.Leaderboard, () => overlaysAtStart = Overlays(), OverlayTurnedOn),
-                new TourStep(
+                new TourStep<PanelId>(
                     () => "Save your setup as a preset in the Presets panel, then pick it as the default so it loads every time.",
                     PanelId.Presets, BeginPresetStep, PresetSaved),
-                new TourStep(
+                new TourStep<PanelId>(
                     () => $"That's it. Press {KeyNames.Of(CasterConfig.SearchKey.Value)} to search for any setting, and rest the mouse on a setting to see what it does.",
                     null, () => { }, () => false)
             };
+            progress = new TourProgress<PanelId>(steps, panels.Reveal, TipsSeen.MarkTourFinished);
+            draw = new TourControls<PanelId>(progress).Draw;
             TipsSeen.MarkTourPending();
         }
-
-        private bool LastStep => step == steps.Length - 1;
 
         internal void Tick(float dt)
         {
             if (Finished || !Shown) return;
-            if (step < 0) Enter(0);
-            if (steps[step].Done()) Advance();
+            progress.Tick();
             if (!Finished) prompt.Tick(dt);
         }
 
         internal void Draw()
         {
-            if (Finished || !Shown || step < 0) return;
-            prompt.Draw(DrawContent);
-        }
-
-        private void DrawContent(IPanelSurface surface)
-        {
-            surface.Label($"Step {step + 1} of {steps.Length}");
-            surface.Label(steps[step].Text());
-            using (surface.Row())
-            {
-                if (!LastStep) surface.Button("Skip Tour", skip);
-                surface.Button(LastStep ? "Done" : "Next", next);
-            }
-        }
-
-        private void Advance()
-        {
-            if (LastStep) Finish();
-            else Enter(step + 1);
-        }
-
-        private void Enter(int index)
-        {
-            step = index;
-            TourStep current = steps[step];
-            current.Begin();
-            if (current.Target is PanelId target) panels.Reveal(target);
-        }
-
-        private void Finish()
-        {
-            Finished = true;
-            TipsSeen.MarkTourFinished();
+            if (Finished || !Shown || progress.Index < 0) return;
+            prompt.Draw(draw);
         }
 
         private bool PanelsCameBack()

@@ -11,8 +11,6 @@ namespace Zetori.Shared
     {
         internal const string BinaryContent = "application/octet-stream";
 
-        private const int CopyBufferSize = 16384;
-
         private static string UserAgent => $"{PluginInfo.Name}/{PluginInfo.Version}";
 
         internal static string GetText(string url, string accept, int timeoutMilliseconds)
@@ -20,21 +18,6 @@ namespace Zetori.Shared
             using HttpWebResponse response = Send(url, accept, timeoutMilliseconds);
             using var reader = new StreamReader(response.GetResponseStream());
             return reader.ReadToEnd();
-        }
-
-        internal static byte[] GetBytes(string url, int timeoutMilliseconds, Action<int> received)
-        {
-            using HttpWebResponse response = Send(url, BinaryContent, timeoutMilliseconds);
-            using Stream source = response.GetResponseStream();
-            using var target = new MemoryStream(response.ContentLength > 0 ? (int)response.ContentLength : 0);
-            var buffer = new byte[CopyBufferSize];
-            int count;
-            while ((count = source.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                target.Write(buffer, 0, count);
-                received(count);
-            }
-            return target.ToArray();
         }
 
         internal static void Download(string url, string path, int timeoutMilliseconds)

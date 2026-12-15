@@ -5,7 +5,6 @@
 using Xunit;
 using Zetori.Base.Community;
 using Zetori.Hud;
-using Zetori.UI.Gradients;
 
 namespace Zetori.Tests.Base.Community
 {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using FluxUI.Onboarding;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
@@ -21,21 +22,24 @@ namespace Zetori.UI.Discovery
         private readonly PanelOrchestrator panels;
         private readonly HintSignals signals = new HintSignals();
         private readonly VrHintSignals vrSignals = new VrHintSignals();
-        private readonly HintFlow desktop;
-        private readonly HintFlow vr;
-        private readonly HintCard card;
+        private readonly HintFlow<PanelId> desktop;
+        private readonly HintFlow<PanelId> vr;
+        private readonly HintCard<PanelId> card;
         private readonly HeadsetHint headsetHint = new HeadsetHint();
-        private FeatureHint? onCard;
-        private FeatureHint? inHeadset;
+        private FeatureHint<PanelId>? onCard;
+        private FeatureHint<PanelId>? inHeadset;
         private float nextEvaluation;
 
         internal FeatureHints(PanelOrchestrator panels)
         {
             this.panels = panels;
-            desktop = new HintFlow(HintCatalog.Build(signals));
-            vr = new HintFlow(HintCatalog.BuildVr(vrSignals));
-            card = new HintCard(panels);
+            desktop = new HintFlow<PanelId>(HintCatalog.Build(signals), TipsSeen.History, CheckFailed);
+            vr = new HintFlow<PanelId>(HintCatalog.BuildVr(vrSignals), TipsSeen.History, CheckFailed);
+            card = HintCard.Create(panels);
         }
+
+        private static void CheckFailed(string id, Exception error) =>
+            Log.ExceptionOnce("hint-" + id, error, $"Checking the {id} hint failed");
 
         internal bool KeepsPanelsAwake => card.Hovered || (card.Open && card.ShownSeconds < ReadSeconds);
 
@@ -61,8 +65,8 @@ namespace Zetori.UI.Discovery
             if (vr.Showing && !headsetHint.Open) CloseFinished(vr, ref inHeadset, now);
             if (now < nextEvaluation) return;
             nextEvaluation = now + EvaluateSeconds;
-            if (desktop.Evaluate(now, allowed) is FeatureHint hint) Show(hint);
-            if (vr.Evaluate(now, vrAllowed) is FeatureHint vrHint) ShowInHeadset(vrHint);
+            if (desktop.Evaluate(now, allowed) is FeatureHint<PanelId> hint) Show(hint);
+            if (vr.Evaluate(now, vrAllowed) is FeatureHint<PanelId> vrHint) ShowInHeadset(vrHint);
         }
 
         internal void Draw() => card.Draw();
@@ -92,21 +96,21 @@ namespace Zetori.UI.Discovery
             CasterConfig.FeatureHints.Value && VrCameraRig.HeadsetActive && !ReplaySession.IsReplaying
             && TipsSeen.InGamePanelOpened && (inGamePanel == null || !inGamePanel.IsOpen);
 
-        private static void CloseFinished(HintFlow flow, ref FeatureHint? shownHint, float now)
+        private static void CloseFinished(HintFlow<PanelId> flow, ref FeatureHint<PanelId>? shownHint, float now)
         {
             if (shownHint != null) TipsSeen.Add(shownHint.SeenLine);
             shownHint = null;
             flow.Close(now);
         }
 
-        private static void CloseForced(HintFlow flow, ref FeatureHint? shownHint, float shownSeconds, float now)
+        private static void CloseForced(HintFlow<PanelId> flow, ref FeatureHint<PanelId>? shownHint, float shownSeconds, float now)
         {
             if (shownHint != null && shownSeconds >= ReadSeconds) TipsSeen.Add(shownHint.SeenLine);
             shownHint = null;
             flow.Close(now);
         }
 
-        private void Show(FeatureHint hint)
+        private void Show(FeatureHint<PanelId> hint)
         {
             onCard = hint;
             try { card.Show(hint.Text(), hint.Target); }
@@ -117,7 +121,7 @@ namespace Zetori.UI.Discovery
             }
         }
 
-        private void ShowInHeadset(FeatureHint hint)
+        private void ShowInHeadset(FeatureHint<PanelId> hint)
         {
             inHeadset = hint;
             try { headsetHint.Show(hint.Text()); }

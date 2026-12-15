@@ -4,7 +4,7 @@
 
 using Xunit;
 using Zetori.GameCamera.Vr;
-using Zetori.Shared.Dynamics;
+using FluxUI.Dynamics;
 
 namespace Zetori.Tests.GameCamera.Vr
 {

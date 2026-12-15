@@ -4,14 +4,16 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.Base.Remote;
+using Zetori.Base;
+using Zetori.Hud;
+using Zetori.UI.Icons;
 using Zetori.Shared.Assets;
 using Zetori.Shared.Vr;
 using Zetori.UI.Gradients;
 
 namespace Zetori.UI.InGame
 {
-    internal sealed class InGameModel : IDisposable, IGrabbable
+    internal sealed class InGameModel : IDisposable, IGrabbable, IVrPanelModel
     {
         private const string ModelName = "In-Game Panel";
         private const string MeshResource = "Zetori.Models.in_game_panel.zmdl";
@@ -56,9 +58,16 @@ namespace Zetori.UI.InGame
         private bool hiddenFromView;
 
         public Transform Root => root.transform;
-        internal Transform Content { get; }
-        internal Transform Keyboard { get; }
-        internal Mesh Quad { get; }
+        public Color SurfaceColor => FaceColor;
+        public ColorWheel Wheel => DesktopHost.Instance.Wheel;
+        public GradientRamp Gradient => PanelGradient.Ramp;
+        public TMPro.TMP_FontAsset? Font => HudFonts.VrPanelFont;
+
+        public Mesh? CreateIcon(int id) => IconLibrary.CreateMesh((IconGlyph)id);
+
+        public Transform Content { get; }
+        public Transform Keyboard { get; }
+        public Mesh Quad { get; }
         internal bool Shown => root.activeSelf;
 
         private InGameModel(string rootName)
@@ -90,7 +99,7 @@ namespace Zetori.UI.InGame
             }
         }
 
-        internal Material CreateMaterial(Color color)
+        public Material CreateMaterial(Color color)
         {
             var material = new Material(UberShader.ReferenceMaterial);
             material.SetColor(BaseColorProperty, color);
@@ -98,16 +107,16 @@ namespace Zetori.UI.InGame
             return material;
         }
 
-        internal void Adopt(Mesh mesh) => meshes.Add(mesh);
+        public void Adopt(Mesh mesh) => meshes.Add(mesh);
 
-        internal Mesh CreateQuad()
+        public Mesh CreateQuad()
         {
-            Mesh mesh = NewQuad();
+            Mesh mesh = VrPanelModel.NewQuad();
             meshes.Add(mesh);
             return mesh;
         }
 
-        internal void Register(Renderer renderer)
+        public void Register(Renderer renderer)
         {
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
@@ -161,7 +170,7 @@ namespace Zetori.UI.InGame
             if (Keyboard.localPosition != hinge) Keyboard.localPosition = hinge;
         }
 
-        internal void SetKeyboardOpen(float amount)
+        public void SetKeyboardOpen(float amount)
         {
             if (amount == shownKeyboardOpen) return;
             shownKeyboardOpen = amount;
@@ -188,7 +197,7 @@ namespace Zetori.UI.InGame
 
         private void Build()
         {
-            byte[] data = RemoteAssets.Read(MeshResource) ?? throw new FileNotFoundException("The in-game panel model is missing.", MeshResource);
+            byte[] data = EmbeddedResources.Read(MeshResource) ?? throw new FileNotFoundException("The in-game panel model is missing.", MeshResource);
             Dictionary<string, ModelPart> parts = ModelFile.Read(data, ModelName);
             foreach (ModelPart part in parts.Values) meshes.Add(part.Mesh);
             Material body = CreateMaterial(BodyColor);
@@ -304,20 +313,6 @@ namespace Zetori.UI.InGame
             plane.localPosition = new Vector3(0f, KeyboardHingeHeight, KeyboardHingeDepth);
             plane.localRotation = Quaternion.Euler(KeyboardTilt, 0f, 0f);
             return plane;
-        }
-
-        private static Mesh NewQuad()
-        {
-            var mesh = new Mesh
-            {
-                name = "_Zetori In-Game Panel Quad",
-                vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f) },
-                normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back },
-                uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) },
-                triangles = new[] { 0, 3, 2, 0, 2, 1 }
-            };
-            mesh.RecalculateBounds();
-            return mesh;
         }
 
         public void Dispose()

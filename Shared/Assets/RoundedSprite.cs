@@ -10,7 +10,7 @@ namespace Zetori.Shared.Assets
     {
         internal static Sprite Create(int size, int cornerRadius, int sliceBorder, float pixelsPerUnit)
         {
-            Texture2D texture = UI.Textures.CreateTexture(size, size, Color.white, Color.white, 0, cornerRadius);
+            Texture2D texture = FluxUI.Textures.CreateTexture(size, size, Color.white, Color.white, 0, cornerRadius);
             texture.hideFlags = HideFlags.HideAndDontSave;
             var rect = new Rect(0f, 0f, size, size);
             var borders = new Vector4(sliceBorder, sliceBorder, sliceBorder, sliceBorder);

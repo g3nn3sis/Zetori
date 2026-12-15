@@ -16,7 +16,7 @@
 - Defaults (`Voice` empty, pitch 1, effect None) must produce a render script and samples identical to today's.
 - Never rename existing config keys or `PanelId` members.
 - **Do not commit code.** The working tree already holds unrelated uncommitted work in several of these files. Do not revert or reformat it.
-- Verify with `dotnet build Zetori.csproj -c Release` and `dotnet test Tests/Zetori.Tests -c Release`. Never pass `-p:UploadRemoteAssets=false`.
+- Verify with `dotnet build Zetori.csproj -c Release` and `dotnet test Tests/Zetori.Tests -c Release`.
 
 ## Review Focus
 

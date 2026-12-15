@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.Shared;
+using FluxUI.Storage;
 
 namespace Zetori.Tests.Shared
 {

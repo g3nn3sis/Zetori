@@ -15,7 +15,7 @@
 - Follow `CLAUDE.md`: no comments, license header on new files, warnings are errors.
 - Do not commit; the main session reviews first.
 - With both toggles off, the view behaves exactly as before (head turn rate 14, position snapped).
-- Build: `dotnet build Zetori.csproj -c Release`. Tests: `dotnet test Tests/Zetori.Tests -c Release`. Never pass `-p:UploadRemoteAssets=false`.
+- Build: `dotnet build Zetori.csproj -c Release`. Tests: `dotnet test Tests/Zetori.Tests -c Release`.
 
 ## Review Focus
 

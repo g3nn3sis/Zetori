@@ -3,10 +3,8 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx;
-using System.Collections;
 using UnityEngine;
 using Zetori.Base.Config;
-using Zetori.Base.Remote;
 using Zetori.Player.Movement;
 using Zetori.UI.Loading;
 using Zetori.Updates;
@@ -23,6 +21,13 @@ namespace Zetori.Base
         void Awake()
         {
             Log.Init(Logger);
+            UiAssembly.Load();
+            Initialize();
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private void Initialize()
+        {
             bool returningUser = Directory.Exists(DataFolders.Root) || File.Exists(Config.ConfigFilePath);
             CasterConfig.Bind(ConfigStorage.Open(Config.ConfigFilePath, MetadataHelper.GetMetadata(this)));
             settingsReady = true;
@@ -31,15 +36,13 @@ namespace Zetori.Base
             StaleVersions.Remove();
             SessionFiles.Clear();
             LegacyExtracts.Remove();
-            RemoteAssets.Begin();
             UpdateCheck.Begin();
             WhatsNew.Begin();
         }
 
-        IEnumerator Start()
+        void Start()
         {
-            yield return new WaitUntil(() => RemoteAssets.Settled);
-            if (stopped) yield break;
+            if (stopped) return;
             ComponentHost.Prepare();
             try { HarmonyPatches.ApplyHarmonyPatches(); }
             catch (Exception e) { Log.Exception(e, "Applying Harmony patches failed"); }
@@ -65,6 +68,7 @@ namespace Zetori.Base
         {
             if (stopped) return;
             stopped = true;
+            LoadingScreen.Close();
             if (settingsReady) CasterConfig.SaveOnExit();
             ComponentHost.Stop();
             try { HarmonyPatches.RemoveHarmonyPatches(); }

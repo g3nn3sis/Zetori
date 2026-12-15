@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-namespace Zetori.Base.Remote
+namespace Zetori.Base
 {
     internal static class LegacyExtracts
     {
@@ -12,7 +12,7 @@ namespace Zetori.Base.Remote
 
         internal static void Remove()
         {
-            foreach (string name in RemoteAssets.Names(FontPrefix))
+            foreach (string name in EmbeddedResources.Names(FontPrefix))
                 Delete(Path.Combine(DataFolders.Fonts, name.Substring(FontPrefix.Length)));
             Delete(Path.Combine(DataFolders.Tools, FFmpegFile));
             Delete(Path.Combine(DataFolders.Tools, FFmpegFile + PartialSuffix));

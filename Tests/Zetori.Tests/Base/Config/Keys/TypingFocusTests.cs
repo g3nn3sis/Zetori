@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.Base.Config.Keys;
+using FluxUI.Keys;
 
 namespace Zetori.Tests.Base.Config.Keys
 {

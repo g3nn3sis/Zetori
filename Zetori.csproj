@@ -2,6 +2,7 @@
 
 	<PropertyGroup>
 		<TargetFramework>net48</TargetFramework>
+		<ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
 		<LangVersion>latest</LangVersion>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
@@ -14,6 +15,14 @@
 
 	<!-- Nothing uses System.Net.Http, so drop the implicit using instead of pulling in a package for it. -->
 	<ItemGroup>
+		<Using Include="FluxUI" />
+		<Using Include="FluxUI.VR" />
+		<Using Include="FluxUI.VR.Interaction" />
+		<Using Include="FluxUI.VR.Visuals" />
+		<Using Include="FluxUI.Audio" />
+		<Using Include="FluxUI.Toasts" />
+		<Using Include="FluxUI.Keys" />
+		<Using Include="FluxUI.Gradients" />
 		<Using Remove="System.Net.Http" />
 	</ItemGroup>
 
@@ -22,12 +31,12 @@
 		<Compile Remove=".claude\**\*.cs" />
 	</ItemGroup>
 
-	<!-- The vendored DiscordRPC client builds as its own assembly (Tools\DiscordRPC) that Zetori downloads at launch. Zetori does not
-	     reference it, so no Zetori type can name a DiscordRPC type: such a type fails to load while the download is pending. -->
 	<ItemGroup>
 		<Compile Remove="External\**;Tools\**;Tests\**" />
 		<None Remove="External\**;Tools\**;Tests\**" />
-		<ProjectReference Include="Tools\DiscordRPC\DiscordRPC.csproj" ReferenceOutputAssembly="false" OutputItemType="RemoteAssemblyOutput" Private="false" />
+		<ProjectReference Include="$(FluxUIRoot)/VR/FluxUI.VR.csproj" AdditionalProperties="GameAssemblyPath=$(GameAssemblyPath)" Private="false" />
+		<ProjectReference Include="$(FluxUIRoot)/FluxUI.csproj" AdditionalProperties="GameAssemblyPath=$(GameAssemblyPath)" Private="false" />
+		<ProjectReference Include="Tools\DiscordRPC\DiscordRPC.csproj" ReferenceOutputAssembly="false" OutputItemType="DiscordRPCOutput" Private="false" />
 	</ItemGroup>
 
 	<!-- Game and BepInEx assemblies are compile-time only; Private=false keeps them out of the build output. -->
@@ -93,22 +102,12 @@
 		<Reference Include="UnityEngine.TextRenderingModule" HintPath="$(GameAssemblyPath)\UnityEngine.TextRenderingModule.dll" />
 	</ItemGroup>
 
-	<!-- Panel title icons as SVG, rasterized for the desktop panels and tessellated for the in-game panel by UI\Icons.
-	     The panel draws them on its first frame, so they stay embedded, as does the loading screen's banner, which shows while the other assets download. -->
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Loading\banner.jpg" LogicalName="Zetori.Loading.banner.jpg" />
-	</ItemGroup>
-
-	<!-- Assets hosted on R2 instead of embedded (see Directory.Build.targets). The build pins each file's SHA-256 in an
-	     embedded manifest and, when a hash is new, uploads the file to $(RemoteBucket)/$(RemotePrefix)/<hash> with
-	     wrangler (-p:UploadRemoteAssets=false skips it). -->
-	<ItemGroup>
-		<RemoteAsset Include="Resources\Icons\meta.png" LogicalName="Zetori.Icons.meta.png" />
-		<RemoteAsset Include="Resources\Icons\steam.png" LogicalName="Zetori.Icons.steam.png" />
-		<RemoteAsset Include="Resources\Icons\zetori.png" LogicalName="Zetori.Icons.zetori.png" />
-		<RemoteAsset Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />
-		<RemoteAsset Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
+		<EmbeddedResource Include="Resources\Icons\*.png" LogicalName="Zetori.Icons.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
 	</ItemGroup>
 
 </Project>

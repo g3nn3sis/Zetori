@@ -59,7 +59,7 @@ namespace Zetori.Replay.Timeline
 
         private readonly int scrubHint = "ZetoriReplayScrub".GetHashCode();
         private readonly int dragHint = "ZetoriReplayTimelineDrag".GetHashCode();
-        private readonly PanelSkin skin = new PanelSkin();
+        private readonly PanelSkin skin = new PanelSkin(DesktopHost.Instance);
         private GUIStyle? buttonStyle, clockStyle, tooltipStyle;
         private bool resumeAfterScrub;
         private float barY = DockY(Edge);

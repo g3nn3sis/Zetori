@@ -9,6 +9,8 @@
 		<RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
 	</PropertyGroup>
 	<ItemGroup>
+		<Using Include="FluxUI" />
+		<Using Include="FluxUI.Gradients" />
 		<PackageReference Include="BepInEx.BaseLib" Version="5.4.21" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="xunit" Version="2.9.3" />
@@ -31,7 +33,6 @@
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScope.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScopes.cs" />
-		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
 		<Compile Include="..\..\UI\Toasts\ToastTopic.cs" />
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
 		<Compile Include="..\..\AutoRef\Speech\PendingRenders.cs" />
@@ -48,13 +49,10 @@
 		<Compile Include="..\..\Mic\MicMix.cs" />
 		<Compile Include="..\..\Mic\MicHold.cs" />
 		<Compile Include="..\..\Mic\Soundboard\SoundFileUrl.cs" />
-		<Compile Include="..\..\UI\PanelRow.cs" />
-		<Compile Include="..\..\UI\PanelFolds.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelCatalog.cs" />
 		<Compile Include="..\..\UI\PanelGroup.cs" />
 		<Compile Include="..\..\UI\Icons\IconGlyph.cs" />
-		<Compile Include="..\..\UI\Gradients\GradientDirection.cs" />
 		<Compile Include="..\..\Base\Community\LookCode.cs" />
 		<Compile Include="..\..\Base\Community\LookBackup.cs" />
 		<Compile Include="..\..\History\Social\RoomInvite.cs" />
@@ -68,13 +66,7 @@
 		<Compile Include="..\..\Replay\Studio\ReplayEdit.cs" />
 		<Compile Include="..\..\Replay\Highlights\ReplayHighlight.cs" />
 		<Compile Include="..\..\Replay\Highlights\HighlightKind.cs" />
-		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
 		<Compile Include="..\..\UI\PanelLayout.cs" />
-		<Compile Include="..\..\UI\PanelPress.cs" />
-		<Compile Include="..\..\UI\PanelPressOutcome.cs" />
-		<Compile Include="..\..\UI\Discovery\HintState.cs" />
-		<Compile Include="..\..\UI\Discovery\HintSchedule.cs" />
-		<Compile Include="..\..\UI\Discovery\HintLines.cs" />
 		<Compile Include="..\..\Hud\Layout\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />
@@ -87,13 +79,18 @@
 		<Compile Include="..\..\Hud\Layout\HudArrangement.cs" />
 		<Compile Include="..\..\Hud\Looks\*.cs" Exclude="..\..\Hud\Looks\HudLookApplier.cs" />
 		<Compile Include="..\..\Shared\Audio\SampleReader.cs" />
-		<Compile Include="..\..\Shared\Dynamics\*.cs" />
-		<Compile Include="..\..\Shared\AtomicFile.cs" />
 		<Compile Include="..\..\Shared\Cadence.cs" />
-		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
-		<Compile Include="..\..\UI\Sounds\InteractionCue.cs" />
-		<Compile Include="..\..\UI\Sounds\InteractionTone.cs" />
 		<Compile Include="..\..\UI\InGame\Pages\HomeShortcut*.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
 	</ItemGroup>
+	<ItemGroup>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>PluginDirectory</_Parameter1>
+			<_Parameter2>$(MSBuildThisFileDirectory)..\..\bin\$(Configuration)\net48</_Parameter2>
+		</AssemblyAttribute>
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Include="$(FluxUIRoot)/Tests/*.cs" />
+	</ItemGroup>
+	<Import Project="$(FluxUIRoot)/Tests/Logic.props" />
 </Project>

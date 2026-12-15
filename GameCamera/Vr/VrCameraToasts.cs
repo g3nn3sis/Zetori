@@ -5,7 +5,6 @@
 using TMPro;
 using UnityEngine;
 using Zetori.Hud;
-using Zetori.UI.InGame;
 using Zetori.UI.Toasts;
 using Zetori.UI.Toasts.Spatial;
 

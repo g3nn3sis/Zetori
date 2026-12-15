@@ -5,7 +5,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using Zetori.Shared;
-using Zetori.Shared.Dynamics;
+using FluxUI.Dynamics;
 using Zetori.Shared.Vr;
 using Zetori.UI.Gradients;
 using Zetori.UI.Icons;

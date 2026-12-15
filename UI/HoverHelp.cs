@@ -24,7 +24,7 @@ namespace Zetori.UI
         private bool repainted;
         private float hoveredSince;
         private float height;
-        private readonly PanelSkin skin = new PanelSkin();
+        private readonly PanelSkin skin = new PanelSkin(DesktopHost.Instance);
         private GUIStyle? style;
 
         private bool Showing => hovered != null && CasterConfig.HoverHelp.Value && Time.unscaledTime - hoveredSince >= Delay;

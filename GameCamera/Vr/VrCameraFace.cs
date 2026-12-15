@@ -7,7 +7,6 @@ using UnityEngine;
 using Zetori.Base;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame;
-using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.GameCamera.Vr
 {
@@ -63,9 +62,9 @@ namespace Zetori.GameCamera.Vr
 
         internal void Paint(Color accent)
         {
-            VrCameraDrawing.Paint(brandIcon, InGameTheme.LiftedIcon(InGameTheme.AccentAt(BrandIconCenter, accent)));
+            VrCameraDrawing.Paint(brandIcon, InGameTheme.LiftedIcon(InGameTheme.AccentAt(BrandIconCenter, accent, Zetori.UI.Gradients.PanelGradient.Ramp)));
             for (int i = 0; i < rules.Length; i++)
-                VrCameraDrawing.Paint(rules[i], Color.Lerp(InGameModel.FaceColor, InGameTheme.AccentAt(ruleCenters[i], accent), InGameTheme.RuleTint));
+                VrCameraDrawing.Paint(rules[i], Color.Lerp(InGameModel.FaceColor, InGameTheme.AccentAt(ruleCenters[i], accent, Zetori.UI.Gradients.PanelGradient.Ramp), InGameTheme.RuleTint));
         }
 
         private static Vector3 OnFace(Vector2 center) => new Vector3(center.x, center.y, InGameMetrics.TextDepth);

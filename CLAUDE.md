@@ -44,10 +44,9 @@ Every feature has its own folder. A feature's folder sits at the root, or inside
 belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 
 ```
-Base/                  Plugin bootstrap: BaseLoader, ComponentHost, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, LaunchHistory
+Base/                  Plugin bootstrap: BaseLoader, ComponentHost, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, SessionFiles, LegacyExtracts, LaunchHistory
 Base/Config/           CasterConfig, presets and preset keys, undo history, the config file format and cleanup
 Base/Config/Keys/      Key binds, key scopes and conflict detection
-Base/Remote/           Assets and assemblies downloaded from R2 at launch: manifest, hash-checked download, session temp files, remote assembly loading
 AutoRef/               AutoRef, the automatic scrim referee: its component, settings and panel state
 AutoRef/Rules/         Pure referee rules with no Unity types, compiled into the test project: Match, RefereeSession, the host and output interfaces and the model they share
 AutoRef/Rules/Colors/      Referee colours and colour naming
@@ -58,10 +57,9 @@ AutoRef/Rules/Teams/       Team detection, rules, setup, picking and splitting
 AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee announcements: speech and sound output
-Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
+Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
 Shared/Audio/          SampleClip owns mono clip playback resources. SampleReader handles PCM reads and seeks.
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
-Shared/Dynamics/       Motion maths with no Unity types: Easing curves and the Spring
 Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
 Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerCache, RigPlatform, RigFrameRate, Zetori users
@@ -107,33 +105,33 @@ Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths
 Replay/Timeline/       Replay timeline bar
-UI/                    IMGUI panel system: CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, Panel, HoverHelp, theme, scaling, DisplayFormat
+UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
-UI/Icons/              Panel icons: SVG reader, rasterizer (desktop textures), tessellator (in-game meshes)
+UI/Icons/              Panel icon catalogue and embedded resource adapter for the library SVG renderer
 UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
 UI/Toasts/Spatial/     The same toasts as objects in the 3D scene: the headset view, and the stack the camera tablet shows
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
-UI/Loading/            Startup loading screen: the banner card, download and game loading progress, its timing
+UI/Loading/            Startup loading screen: the banner card, game loading progress, its timing
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
 UI/Discovery/          Feature discovery: dots on panels never opened, one-off contextual tip cards and their schedule
 UI/Panels/             What each panel draws, classes drawing one panel or a related set of panels
 UI/Panels/AutoRef/     The AutoRef panels, their controls, the condition editor and the substitution picker
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
-UI/InGame/             In-game VR panel: world-space surface, layout, model
-UI/InGame/Feedback/    Per-element hover, press, reveal and scroll-glide state for the in-game panel
-UI/InGame/Interaction/ Finger pointer, hands, press, keyboard
+UI/InGame/             In-game VR shell and model
+UI/InGame/Interaction/ Game hand tracking and haptics
 UI/InGame/Pages/       Player, players, recorded-player and report pages
-UI/InGame/Visuals/     Drawing of icons, images, clips, text styles and the wireframe
+UI/InGame/Visuals/     Game-specific wireframe
 Updates/               Update check and install, What's New release notes
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
 Tests/                 Zetori.Tests: xunit project for the pure-logic code (anything that runs without a Unity scene); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
-Resources/             Assets: panel icons (SVG in Icons/Panels/, embedded); icons, fonts and models are hosted on R2
-Tools/                 DiscordRPC/ project: the vendored client plus PresenceClient, built as the downloaded DiscordRPC.dll
+Resources/             Embedded icons, loading banner, fonts and models
+../FluxUI/             Sibling checkout outside this repository, found through FluxUIRoot (see docs/FluxUI.md). Versioned IMGUI library embedded in Zetori: panel rendering, input, layout, SVG icons, search, themes, controls, motion maths, interaction audio and optional VR surfaces. Its Tests/ are also compiled into Zetori.Tests; its Demo/ is an optional BepInEx demo
+Tools/DiscordRPC/      Project: the vendored client plus PresenceClient, built as the embedded DiscordRPC.dll
 ```
 
 Namespaces mirror folders: `Zetori.<Folder>.<Sub>` (e.g. `Zetori.Hud.Overlays`, `Zetori.UI.Panels`).
-There is no `Classes.` segment. One top-level type per file, named after the type.
+There is no `Classes.` segment. One top-level type per file, named after the type. The sibling FluxUI library uses FluxUI as its root namespace and Type.Feature.cs for partial types.
 
 ### Where code goes
 
@@ -154,7 +152,7 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 - **Helpers that several areas use and no single feature owns go in `Shared/`.** Before writing a
   helper, look in `Shared/` and the area root, and reuse or extend what is there instead of
   copying it into another class.
-- Use `Shared/AtomicFile` to replace saved data. Create the parent directory first and use
+- Use `FluxUI.Storage.AtomicFile` to replace saved data. Create the parent directory first and use
   `WriteAllText`, `WriteAllLines` or `Write` with a stream callback. For a new file that must
   never overwrite another save, pass `overwrite: false` and handle a `false` result.
 - Reserve replay names through `ReplaySaveQueue` for both queued writes and picker imports.
@@ -205,15 +203,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 
 ## Gotchas
 
-- Assets other than the panel SVGs and the loading screen's banner are not embedded. A new one is a `<RemoteAsset>` item in `Zetori.csproj`
-  and is read with `RemoteAssets.Read`. Every remote asset downloads at launch. The build
-  pins its SHA-256 in the DLL and uploads it to R2 with `wrangler` whenever its hash is new (markers in
-  `obj/remote-uploaded/`, shared by Debug and Release; delete them to force a re-upload, `-p:UploadRemoteAssets=false` to skip). Zetori's components and Harmony patches start only once the downloads settle. `LoadingScreen` (`UI/Loading/`),
-  drawn by `BaseLoader`, shows their progress and then the game's own loading; it can only use config and the UI framework, since no component may exist yet.
-- `Zetori.csproj` does not reference DiscordRPC, so no Zetori type can name a DiscordRPC type (a field, base type or
-  signature naming one makes that type fail to load while the download is pending, which also breaks any mod or game
-  code that scans all types). Zetori calls it only through `Tools/DiscordRPC/PresenceClient`, bound by reflection in
-  `DiscordRPCWrapper` with plain .NET types; extend Rich Presence there.
+- Add plugin assets as `<EmbeddedResource>` items in `Zetori.csproj` and read them through `EmbeddedResources`.
+  Unity loads bundled fonts from temporary session files. The loading screen tracks game startup.
+- The build embeds DiscordRPC.dll in the plugin. Keep the client isolated behind `DiscordRPCWrapper`,
+  which loads the assembly from memory and binds `Tools/DiscordRPC/PresenceClient` by reflection.
 - `NetworkedPlayerManager.ActiveRigs` is an empty `RigRoster` until the first poll. Check
   each Unity object before use. `SelectedPlayer` and `LocalRig` can be null. Use `LiveRoom`
   for current room queries and `PlayerCache<T>` for user settings with room-local actor fallbacks.

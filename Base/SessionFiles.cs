@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-namespace Zetori.Base.Remote
+namespace Zetori.Base
 {
     internal static class SessionFiles
     {

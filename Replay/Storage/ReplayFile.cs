@@ -5,7 +5,7 @@
 using Zetori.Base;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Cosmetics;
-using Zetori.Shared;
+using FluxUI.Storage;
 using Zetori.Shared.Importing;
 using System.Globalization;
 using System.IO.Compression;

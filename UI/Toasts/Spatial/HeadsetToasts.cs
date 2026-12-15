@@ -21,8 +21,8 @@ namespace Zetori.UI.Toasts.Spatial
         private const float MetresPerCentimetre = 0.01f;
         private const float ScreenDepthRatio = 1.5f;
 
-        private readonly SpatialToastStack headsetStack = new SpatialToastStack(true, ToastFeed.MaximumWidth);
-        private readonly SpatialToastStack screenStack = new SpatialToastStack(true, ToastFeed.MaximumWidth);
+        private readonly SpatialToastStack headsetStack = new SpatialToastStack(true, ToastRenderer.MaximumWidth);
+        private readonly SpatialToastStack screenStack = new SpatialToastStack(true, ToastRenderer.MaximumWidth);
         private Transform? headsetRoot;
         private Transform? screenRoot;
         private Camera? headset;

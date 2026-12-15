@@ -2,45 +2,20 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using FluxUI.Presets;
+
 namespace Zetori.Base.Config
 {
     internal static class PresetCatalog
     {
-        private static readonly char[] InvalidCharacters = Path.GetInvalidFileNameChars();
+        internal static PresetStore At(string folder) => new PresetStore(folder, DataFolders.ConfigExtension, DataFolders.DefaultConfigName);
 
-        internal static IEnumerable<string> ConfigFiles(string folder)
-        {
-            if (!Directory.Exists(folder)) return Array.Empty<string>();
-            return Directory.GetFiles(folder, "*" + DataFolders.ConfigExtension)
-                .Where(path => string.Equals(Path.GetExtension(path), DataFolders.ConfigExtension, StringComparison.OrdinalIgnoreCase));
-        }
+        internal static IEnumerable<string> ConfigFiles(string folder) => At(folder).ConfigFiles();
 
-        internal static bool IsPreset(string name) =>
-            !string.IsNullOrWhiteSpace(name) && name.IndexOfAny(InvalidCharacters) < 0 &&
-            !string.Equals(name, DataFolders.DefaultConfigName, StringComparison.OrdinalIgnoreCase);
+        internal static bool IsPreset(string name) => PresetStore.IsAllowed(name, DataFolders.DefaultConfigName);
 
-        internal static string[] Names(string folder) => ConfigFiles(folder)
-            .Select(Path.GetFileNameWithoutExtension)
-            .Where(IsPreset)
-            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        internal static string[] Names(string folder) => At(folder).Names();
 
-        internal static string? Step(string[] names, string? current, int step)
-        {
-            int index = 0;
-            if (current != null)
-            {
-                for (int i = 0; i < names.Length; i++)
-                {
-                    if (!string.Equals(names[i], current, StringComparison.OrdinalIgnoreCase)) continue;
-                    index = i + 1;
-                    break;
-                }
-            }
-            int count = names.Length + 1;
-            int next = (int)(((long)index + step) % count);
-            if (next < 0) next += count;
-            return next == 0 ? null : names[next - 1];
-        }
+        internal static string? Step(string[] names, string? current, int step) => PresetStore.Step(names, current, step);
     }
 }

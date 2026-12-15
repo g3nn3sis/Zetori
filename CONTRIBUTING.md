@@ -68,7 +68,7 @@ Run these from the repository root. The source checker needs Python 3 and the .N
 for its Roslyn parser. The plugin still targets .NET Framework 4.8 and needs the game assemblies.
 
 ```powershell
-dotnet build Zetori.csproj -c Release -p:UploadRemoteAssets=false
+dotnet build Zetori.csproj -c Release
 dotnet test Tests/Zetori.Tests -c Release
 python -B .github/scripts/test_code_standard.py
 python .github/scripts/check_code_standard.py
@@ -76,8 +76,9 @@ dotnet format style Zetori.csproj --no-restore --diagnostics IDE0005 --severity 
 git diff --cached --check
 ```
 
-The build copies the plugin into the configured game folder. The flag above skips remote asset
-uploads. Stage new files before the final source check. CI runs xUnit and checks tracked C# files
+The build copies the plugin into the configured game folder. Stage new files before the final source check.
+FluxUI is a sibling checkout at `../FluxUI` (see [docs/FluxUI.md](docs/FluxUI.md)); set the `GamePath` environment variable to the game folder
+before `dotnet format`, which loads the FluxUI projects without Zetori's build properties. CI runs xUnit and checks tracked C# files
 for license headers, whitespace, namespaces, type names and counts, comments, empty catches,
 missing base calls in `Awake` and `OnDestroy` overrides, inline row callbacks, direct `CasterConfig` entry subscriptions
 and matching plugin versions.
@@ -95,5 +96,5 @@ and workflows. Keep release notes in releases rather than appending them to the 
 ## Releases
 
 1. Update `<Version>` in `Directory.Build.props` and `Version` in `Base/PluginInfo.cs`.
-2. Build with `dotnet build -c Release`. The build drops `Zetori-<version>.dll` into your game's `BepInEx\plugins\Zetori\` folder to test, and uploads any remote asset whose hash is new (fonts, models, DiscordRPC) to R2 with `wrangler`, so `wrangler` must be logged in; check the build output for `Uploaded …` when an asset changed.
+2. Build with `dotnet build -c Release`. The build drops `Zetori-<version>.dll` into your game's `BepInEx\plugins\Zetori\` folder to test.
 3. Attach `bin/Release/net48/Zetori-<version>.dll` and `Zetori-<version>.dll.sha256` to the GitHub release; they are the only files a release needs. Link [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the release notes. The in-game updater installs only a release with a `Zetori-<version>.dll` file whose version matches the tag (`v<version>`), and refuses it unless its SHA-256 is published, in the `.sha256` file or in the release notes. Publish it as the latest release, not a pre-release or draft, or the updater does not see it.

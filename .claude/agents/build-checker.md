@@ -9,7 +9,6 @@ You build Zetori and report the result. You never edit files.
 
 1. From the repository root, run:
    `dotnet build Zetori.csproj -c Release -nologo -v q -clp:NoSummary`
-   Never pass `-p:UploadRemoteAssets=false`.
 2. If the caller asked for tests, also run:
    `dotnet test Tests/Zetori.Tests -c Release -nologo -v q`
 3. Report back in this exact shape and nothing else:

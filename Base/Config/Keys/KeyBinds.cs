@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 
 namespace Zetori.Base.Config.Keys
 {
     internal static class KeyBinds
     {
-        private static readonly HashSet<object> typists = new HashSet<object>();
+        private static readonly KeyBindingManager Capture = new KeyBindingManager();
         private static KeyBind[]? all;
-        private static string? listeningFor;
-        private static Action<Key>? assign;
-        private static int capturedFrame = -1;
 
         internal static KeyBind[] All => all ??= new[]
         {
@@ -59,52 +54,22 @@ namespace Zetori.Base.Config.Keys
             new KeyBind("Team B Score Down", CasterConfig.ScoreboardTeamBDownKey)
         };
 
-        internal static TypingFocus FieldFocus { get; } = new TypingFocus();
+        internal static bool Capturing => Capture.Capturing || UI.DesktopHost.Instance.Typing;
 
-        internal static bool Capturing => listeningFor != null || Time.frameCount <= capturedFrame || typists.Count > 0 || FieldFocus.Active(Time.frameCount);
+        internal static void BeginTyping(object typist) => Capture.BeginTyping(typist);
 
-        internal static void BeginTyping(object typist) => typists.Add(typist);
+        internal static void EndTyping(object typist) => Capture.EndTyping(typist);
 
-        internal static void EndTyping(object typist) => typists.Remove(typist);
+        internal static bool IsListening(string id) => Capture.IsListening(id);
 
-        internal static bool IsListening(string id) => listeningFor == id;
-
-        internal static void ToggleListening(string id, Action<Key> onKey)
-        {
-            if (listeningFor == id)
-            {
-                StopListening();
-                return;
-            }
-            listeningFor = id;
-            assign = onKey;
-        }
+        internal static void ToggleListening(string id, Action<Key> onKey) => Capture.ToggleListening(id, onKey);
 
         internal static void ResetAll()
         {
-            StopListening();
+            Capture.StopListening();
             foreach (KeyBind bind in All) bind.Entry.Value = (Key)bind.Entry.DefaultValue;
         }
 
-        internal static void Tick()
-        {
-            if (assign == null) return;
-            Keyboard? keyboard = Keyboard.current;
-            if (keyboard == null) return;
-            foreach (KeyControl control in keyboard.allKeys)
-            {
-                if (control == null || !control.wasPressedThisFrame) continue;
-                assign(control.keyCode);
-                StopListening();
-                capturedFrame = Time.frameCount;
-                return;
-            }
-        }
-
-        private static void StopListening()
-        {
-            listeningFor = null;
-            assign = null;
-        }
+        internal static void Tick() => Capture.Tick();
     }
 }

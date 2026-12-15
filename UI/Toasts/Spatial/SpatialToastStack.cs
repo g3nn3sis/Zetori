@@ -4,80 +4,25 @@
 
 using TMPro;
 using UnityEngine;
+using Zetori.Base.Config;
+using Zetori.UI.Gradients;
 
 namespace Zetori.UI.Toasts.Spatial
 {
     internal sealed class SpatialToastStack : IDisposable
     {
-        private readonly Dictionary<ToastEntry, SpatialToastView> views = new Dictionary<ToastEntry, SpatialToastView>();
-        private readonly List<ToastEntry> departed = new List<ToastEntry>();
-        private readonly bool drawnOnTop;
-        private readonly float maximumWidth;
-        private SpatialToastAssets? assets;
-        private Transform? anchor;
+        private readonly FluxUI.VR.Toasts.SpatialToastStack stack;
 
-        internal SpatialToastStack(bool drawnOnTop, float maximumWidth)
-        {
-            this.drawnOnTop = drawnOnTop;
-            this.maximumWidth = maximumWidth;
-        }
+        internal SpatialToastStack(bool drawnOnTop, float maximumWidth) =>
+            stack = new FluxUI.VR.Toasts.SpatialToastStack(drawnOnTop, maximumWidth);
 
-        internal void Show(Transform parent, TMP_FontAsset font, IReadOnlyList<ToastEntry> entries, float direction)
-        {
-            if (anchor != parent)
-            {
-                Clear();
-                anchor = parent;
-            }
-            assets ??= new SpatialToastAssets(font, drawnOnTop);
-            RemoveDeparted(entries);
-            foreach (ToastEntry entry in entries)
-            {
-                if (!views.TryGetValue(entry, out SpatialToastView view))
-                {
-                    view = new SpatialToastView(parent, assets, entry, maximumWidth);
-                    views.Add(entry, view);
-                }
-                view.Show(entry, direction);
-            }
-        }
+        internal void Show(Transform parent, TMP_FontAsset font, IReadOnlyList<ToastEntry> entries, float direction) =>
+            stack.Show(parent, font, entries, direction, ColorSpace.Current.Color, CasterConfig.PanelOpacity.Value, PanelGradient.Ramp);
 
-        internal void SetHidden(bool hidden)
-        {
-            foreach (SpatialToastView view in views.Values) view.SetHidden(hidden);
-        }
+        internal void SetHidden(bool hidden) => stack.SetHidden(hidden);
 
-        internal void Clear()
-        {
-            if (views.Count == 0) return;
-            foreach (SpatialToastView view in views.Values) view.Dispose();
-            views.Clear();
-        }
+        internal void Clear() => stack.Clear();
 
-        private void RemoveDeparted(IReadOnlyList<ToastEntry> entries)
-        {
-            departed.Clear();
-            foreach (ToastEntry entry in views.Keys)
-                if (!Contains(entries, entry)) departed.Add(entry);
-            foreach (ToastEntry entry in departed)
-            {
-                views[entry].Dispose();
-                views.Remove(entry);
-            }
-        }
-
-        private static bool Contains(IReadOnlyList<ToastEntry> entries, ToastEntry wanted)
-        {
-            for (int i = 0; i < entries.Count; i++)
-                if (entries[i] == wanted) return true;
-            return false;
-        }
-
-        public void Dispose()
-        {
-            Clear();
-            assets?.Dispose();
-            assets = null;
-        }
+        public void Dispose() => stack.Dispose();
     }
 }

@@ -6,7 +6,6 @@ using TMPro;
 using UnityEngine;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame;
-using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.GameCamera.Vr
 {
@@ -91,7 +90,7 @@ namespace Zetori.GameCamera.Vr
 
         internal void Paint(bool lit, bool available, Color accent)
         {
-            Color tint = InGameTheme.AccentAt(center, accent);
+            Color tint = InGameTheme.AccentAt(center, accent, Zetori.UI.Gradients.PanelGradient.Ramp);
             VrCameraDrawing.Paint(background, Background(lit, available, tint));
             label.color = !available ? InGameTheme.DisabledTextColor : lit ? InGameTheme.TextOn(tint) : InGameTheme.TextColor;
             if (icon != null)

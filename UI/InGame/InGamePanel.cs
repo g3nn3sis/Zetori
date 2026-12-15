@@ -11,7 +11,7 @@ using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Replay;
-using Zetori.Shared.Dynamics;
+using FluxUI.Dynamics;
 using Zetori.Shared.Vr;
 using Zetori.UI.Gradients;
 using Zetori.UI.InGame.Interaction;
@@ -200,6 +200,7 @@ namespace Zetori.UI.InGame
             VrHand hand = pointer.IsLeft ? grip.Left : grip.Right;
             Transform plane = pointer.Plane == InGamePlane.Keyboard ? panel.Keyboard : panel.Content;
             Vector3 local = plane.InverseTransformPoint(hand.Finger.position);
+            pointer.HoldSeconds = CasterConfig.InGameHoldTime.Value;
             InGamePress press = pointer.Update(local, hand == grip.Holder, surface, layout, now);
             if (press == InGamePress.None) return;
             if (press == InGamePress.Hold) InteractionSounds.Play(InteractionCue.Alternate);

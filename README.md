@@ -13,7 +13,7 @@ Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permiss
 3. Start the game. Press `Esc` for the desktop panels, or double-press the left controller's `X` button for the VR panel.
 
 Each release targets the game version current at publication. After a game update, check for a
-newer Zetori release if something breaks. Zetori downloads supporting assets at launch.
+newer Zetori release if something breaks. The plugin DLL includes all supporting assets.
 
 ## Features
 
@@ -79,6 +79,8 @@ Set `GamePath` in `Directory.Build.props` if your game is outside the default St
 ```powershell
 dotnet build .\Zetori.csproj -c Release --nologo
 ```
+
+See the [FluxUI integration guide](docs/FluxUI.md) for reusing the controls in another mod.
 
 The build copies the versioned DLL into the game's `BepInEx\plugins\Zetori\` folder.
 See [the integration guide](docs/integrations.md) for read-only access from another BepInEx plugin,

@@ -62,7 +62,7 @@ namespace Zetori.UI.InGame.Pages
         internal void DrawTabs()
         {
             for (int i = 0; i < tabs.Length; i++)
-                surface.Tab(tabs[i].Title, tabs[i].Icon, i == shownTab, i != shownTab && HasUnexplored(tabs[i]), selectTab[i]);
+                surface.Tab(tabs[i].Title, (int)tabs[i].Icon, i == shownTab, i != shownTab && HasUnexplored(tabs[i]), selectTab[i]);
         }
 
         internal void DrawCards()
@@ -162,7 +162,7 @@ namespace Zetori.UI.InGame.Pages
         private void DrawCard(int index)
         {
             InGameSection section = sections[index];
-            surface.Card(section.Title, details[index], section.Icon, openSection[index], section.Unexplored);
+            surface.Card(section.Title, details[index], (int)section.Icon, openSection[index], section.Unexplored);
             surface.Hint(section.Tip);
         }
 

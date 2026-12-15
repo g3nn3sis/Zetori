@@ -7,7 +7,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Base.Config.Keys;
 using Zetori.Hud.Looks;
 using Zetori.UI;
 

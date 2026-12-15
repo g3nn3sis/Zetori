@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
-using Zetori.Base.Remote;
 using TMPro;
 using UnityEngine;
 
@@ -59,10 +58,10 @@ namespace Zetori.Shared.Assets
 
         private static Texture2D? LoadTexture(string resourceName)
         {
-            byte[]? bytes = RemoteAssets.Read(resourceName);
+            byte[]? bytes = EmbeddedResources.Read(resourceName);
             if (bytes == null)
             {
-                Log.Error($"Missing downloaded image {resourceName}.");
+                Log.Error($"Missing embedded image {resourceName}.");
                 return null;
             }
             return ImageDecoder.Decode(resourceName, bytes);

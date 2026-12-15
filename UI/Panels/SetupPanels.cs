@@ -11,7 +11,6 @@ using Zetori.Player.Exaggeration;
 using Zetori.Player.Local;
 using Zetori.Player.Movement;
 using Zetori.Replay;
-using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -167,6 +166,13 @@ namespace Zetori.UI.Panels
         internal void DrawUiControl(IPanelSurface panel)
         {
             DrawUiScale(panel);
+            if (panel is not InGameSurface)
+            {
+                panel.Button("Desktop Theme Editor", DesktopThemeEditor.Open);
+                panel.Hint("Preview, import or export a desktop theme. The headset keeps its existing style.");
+                CasterConfig.DesktopThemeEnabled.Value = panel.Toggle("Use Desktop Theme", CasterConfig.DesktopThemeEnabled.Value);
+                panel.Hint(CasterConfig.DesktopThemeEnabled);
+            }
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
             if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);
@@ -208,6 +214,9 @@ namespace Zetori.UI.Panels
             bool canUndo = SettingsHistory.CanUndo;
             panel.Button(canUndo ? $"Undo: {SettingsHistory.NextUndo}" : "Nothing To Undo", SettingsHistory.Undo, canUndo);
             panel.Hint($"Put back the last setting change. Ctrl+{KeyNames.Of(CasterConfig.UndoKey.Value)} does the same.");
+            bool canRedo = SettingsHistory.CanRedo;
+            panel.Button(canRedo ? $"Redo: {SettingsHistory.NextRedo}" : "Nothing To Redo", SettingsHistory.Redo, canRedo);
+            panel.Hint($"Reapply the last undone change. Ctrl+Shift+{KeyNames.Of(CasterConfig.UndoKey.Value)} does the same.");
         }
 
         private void DrawThemes(IPanelSurface panel)

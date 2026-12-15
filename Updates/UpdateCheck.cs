@@ -15,6 +15,10 @@ namespace Zetori.Updates
         private static readonly Stopwatch elapsed = new Stopwatch();
         private static Task<ReleaseInfo?>? check;
 
+        internal static bool Pending => check != null && !check.IsCompleted;
+
+        internal static bool Failed { get; private set; }
+
         internal static bool Settled => check == null || check.IsCompleted || elapsed.Elapsed >= PanelWait;
 
         internal static ReleaseInfo? Offered
@@ -38,12 +42,18 @@ namespace Zetori.Updates
             try
             {
                 ReleaseInfo? latest = ReleaseInfo.Parse(Http.GetText(GitHubReleases.Latest, GitHubReleases.Accept, GitHubReleases.TimeoutMilliseconds));
-                if (latest == null || latest.Version <= PluginFiles.Running) return null;
+                if (latest == null)
+                {
+                    Failed = true;
+                    return null;
+                }
+                if (latest.Version <= PluginFiles.Running) return null;
                 Log.Info($"{PluginInfo.Name} {latest.Version} is available.");
                 return latest;
             }
             catch (Exception e)
             {
+                Failed = true;
                 Log.Info($"Checking for updates failed: {e.Message}");
                 return null;
             }
