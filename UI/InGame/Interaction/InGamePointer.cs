@@ -70,12 +70,13 @@ namespace Zetori.UI.InGame.Interaction
         internal void Reset()
         {
             Cancel();
+            previewTappedAt = float.NegativeInfinity;
             Hovered = Nothing;
             Reach = 0f;
         }
 
         private bool StillTargeted(InGameSurface surface) =>
-            Target < surface.Count && surface[Target].Kind == targetKind && surface[Target].Plane == Plane && surface[Target].Text == targetText;
+            Target < surface.Count && surface[Target].Pressable && surface[Target].Kind == targetKind && surface[Target].Plane == Plane && surface[Target].Text == targetText;
 
         private InGamePress Begin(InGameSurface surface, InGameLayout layout, Vector2 point, float now)
         {

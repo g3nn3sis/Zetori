@@ -17,9 +17,8 @@ using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.InGame.Pages
 {
-    internal sealed class InGamePlayerPage : IDisposable
+    internal sealed class InGamePlayerPage
     {
-        private const float ViewHeight = 0.18f;
         private const float DetailsInterval = 0.25f;
         private const float LineLookupInterval = 1f;
         private const float TalkingLoudness = 0.05f;
@@ -38,19 +37,17 @@ namespace Zetori.UI.InGame.Pages
         private static readonly float SignalsHeight = InGameMetrics.BlockHeight(InGameSignalReport.Lines);
 
         private readonly InGameSurface surface;
-        private readonly InGameMirror mirror = new InGameMirror();
+        private readonly InGamePlayerPreview preview;
         private readonly InGameReportMenu report;
         private readonly StringBuilder builder = new StringBuilder();
         private readonly StringBuilder signalBuilder = new StringBuilder();
-        private readonly Action viewRow;
         private readonly Action actionRow;
         private readonly Action spectate;
         private readonly Action film;
+        private readonly Action togglePin;
         private VRRig? rig;
         private RigContainer? container;
         private GorillaPlayerScoreboardLine? line;
-        private Texture? view;
-        private Vector2 orbit;
         private int actorNumber = NoActor;
         private string details = string.Empty;
         private string signalHeading = string.Empty;
@@ -58,14 +55,15 @@ namespace Zetori.UI.InGame.Pages
         private float nextDetails;
         private float nextLineLookup;
 
-        internal InGamePlayerPage(InGameSurface surface)
+        internal InGamePlayerPage(InGameSurface surface, InGamePlayerPreview preview)
         {
             this.surface = surface;
             report = new InGameReportMenu(surface);
-            viewRow = DrawViewRow;
+            this.preview = preview;
             actionRow = DrawActionRow;
             spectate = Spectate;
             film = Film;
+            togglePin = TogglePin;
         }
 
         internal string Title => Present ? DisplayFormat.NoParse(TagManagerControl.NameOf(rig!.Creator)) : DefaultTitle;
@@ -80,7 +78,7 @@ namespace Zetori.UI.InGame.Pages
             actorNumber = target.Creator != null ? target.Creator.ActorNumber : NoActor;
             container = target.GetComponent<RigContainer>();
             line = null;
-            orbit = default;
+            preview.ResetOrbit();
             nextDetails = 0f;
             nextLineLookup = 0f;
         }
@@ -89,7 +87,7 @@ namespace Zetori.UI.InGame.Pages
         {
             if (ReplaySession.IsReplaying || !Present)
             {
-                Conceal();
+                preview.Conceal();
                 surface.Label(ReplaySession.IsReplaying ? HiddenByReplay : LeftRoom);
                 return;
             }
@@ -107,14 +105,13 @@ namespace Zetori.UI.InGame.Pages
                 details = Describe(current);
                 DescribeSignals(current);
             }
-            view = mirror.Follow(current, orbit);
-            surface.HorizontalArea(viewRow);
+            preview.Draw(current, details);
             if (!current.isOfflineVRRig) DrawSignals();
             surface.HorizontalArea(actionRow);
             if (current.isOfflineVRRig) return;
             if (!string.IsNullOrEmpty(current.Creator.UserId))
             {
-                surface.Button(SessionPins.Contains(current.Creator.UserId) ? "Unpin" : "Pin for Session", TogglePin);
+                surface.Button(SessionPins.Contains(current.Creator.UserId) ? "Unpin" : "Pin for Session", togglePin);
                 surface.Hint("Show this player first in the list until you close the game. Pins stay on this PC.");
             }
             DrawVolume(current);
@@ -147,15 +144,7 @@ namespace Zetori.UI.InGame.Pages
             if (!Mathf.Approximately(chosen, volume)) PlayerVolume.Set(target, chosen);
         }
 
-        internal void Conceal() => mirror.Conceal();
-
         internal void ResetReport() => report.Reset();
-
-        private void DrawViewRow()
-        {
-            orbit = surface.Preview(view!, ViewHeight, orbit);
-            surface.Block(details, ViewHeight);
-        }
 
         private void DrawActionRow()
         {
@@ -231,7 +220,5 @@ namespace Zetori.UI.InGame.Pages
         private static string DurationText(float seconds) => seconds > 0f ? DisplayFormat.Clock(seconds) : InGameDetails.Unknown;
 
         private static Color NameColor(VRRig target) => InGameDetails.Legible(target.playerColor);
-
-        public void Dispose() => mirror.Dispose();
     }
 }

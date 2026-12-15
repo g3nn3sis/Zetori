@@ -48,6 +48,7 @@ namespace Zetori.UI.InGame.Pages
 
         private readonly InGameSurface surface;
         private readonly InGameKeyboard keyboard;
+        private readonly InGamePlayerPreview preview;
         private readonly InGamePlayerPage playerPage;
         private readonly InGameRecordedPlayerPage recordedPlayerPage;
         private readonly WardrobePanel wardrobe;
@@ -75,8 +76,9 @@ namespace Zetori.UI.InGame.Pages
             this.surface = surface;
             this.close = close;
             keyboard = new InGameKeyboard(surface);
-            playerPage = new InGamePlayerPage(surface);
-            recordedPlayerPage = new InGameRecordedPlayerPage(surface);
+            preview = new InGamePlayerPreview(surface);
+            playerPage = new InGamePlayerPage(surface, preview);
+            recordedPlayerPage = new InGameRecordedPlayerPage(surface, preview);
             playersPage = new InGamePlayersPage(surface, OpenPlayer, OpenRecordedPlayer);
             wardrobe = owner.Wardrobe;
             var tabs = new List<InGameHomeTab>();
@@ -134,8 +136,7 @@ namespace Zetori.UI.InGame.Pages
             else if (page == RecordedPlayerPage) DrawRecordedPlayer();
             else if (page == WardrobePage) DrawWardrobe();
             else DrawSection(sections[page]);
-            if (page != PlayerPage) playerPage.Conceal();
-            if (page != RecordedPlayerPage) recordedPlayerPage.Conceal();
+            if (page != PlayerPage && page != RecordedPlayerPage) preview.Conceal();
             if (surface.Editing)
             {
                 surface.EnterRegion(InGameRegion.Keyboard);
@@ -151,8 +152,7 @@ namespace Zetori.UI.InGame.Pages
         internal void Conceal()
         {
             ResetReports();
-            playerPage.Conceal();
-            recordedPlayerPage.Conceal();
+            preview.Conceal();
         }
 
         private void ResetReports()
@@ -306,11 +306,7 @@ namespace Zetori.UI.InGame.Pages
             home.RefreshDetails();
         }
 
-        public void Dispose()
-        {
-            playerPage.Dispose();
-            recordedPlayerPage.Dispose();
-        }
+        public void Dispose() => preview.Dispose();
 
         private static string RoomStatus()
         {

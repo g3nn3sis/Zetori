@@ -10,9 +10,8 @@ using Zetori.Replay.Playback;
 
 namespace Zetori.UI.InGame.Pages
 {
-    internal sealed class InGameRecordedPlayerPage : IDisposable
+    internal sealed class InGameRecordedPlayerPage
     {
-        private const float ViewHeight = 0.18f;
         private const float DetailsInterval = 0.25f;
         private const string DefaultTitle = "Player";
         private const string Ended = "The replay has ended.";
@@ -24,21 +23,18 @@ namespace Zetori.UI.InGame.Pages
         private const string No = "No";
 
         private readonly InGameSurface surface;
-        private readonly InGameMirror mirror = new InGameMirror();
+        private readonly InGamePlayerPreview preview;
         private readonly StringBuilder builder = new StringBuilder();
-        private readonly Action viewRow;
         private readonly Action spectate;
         private ReplayPlayer? replay;
         private ReplayPuppet? puppet;
-        private Texture? view;
-        private Vector2 orbit;
         private string details = string.Empty;
         private float nextDetails;
 
-        internal InGameRecordedPlayerPage(InGameSurface surface)
+        internal InGameRecordedPlayerPage(InGameSurface surface, InGamePlayerPreview preview)
         {
             this.surface = surface;
-            viewRow = DrawViewRow;
+            this.preview = preview;
             spectate = Spectate;
         }
 
@@ -50,7 +46,7 @@ namespace Zetori.UI.InGame.Pages
         {
             replay = source;
             puppet = target;
-            orbit = default;
+            preview.ResetOrbit();
             nextDetails = 0f;
         }
 
@@ -60,13 +56,13 @@ namespace Zetori.UI.InGame.Pages
             {
                 replay = null;
                 puppet = null;
-                Conceal();
+                preview.Conceal();
                 surface.Label(Ended);
                 return;
             }
             if (!puppet.Visible)
             {
-                Conceal();
+                preview.Conceal();
                 surface.Label(Absent);
                 return;
             }
@@ -76,19 +72,10 @@ namespace Zetori.UI.InGame.Pages
                 nextDetails = now + DetailsInterval;
                 details = Describe(replay, puppet);
             }
-            view = mirror.Follow(puppet.Body, puppet.Body.localScale.x, orbit);
-            surface.HorizontalArea(viewRow);
+            preview.Draw(puppet.Body, details);
             bool spectating = replay.IsSpectating(puppet);
             surface.Button(spectating ? SpectatingLabel : SpectateLabel, spectate, !spectating);
             surface.Label(Note);
-        }
-
-        internal void Conceal() => mirror.Conceal();
-
-        private void DrawViewRow()
-        {
-            orbit = surface.Preview(view!, ViewHeight, orbit);
-            surface.Block(details, ViewHeight);
         }
 
         private void Spectate()
@@ -142,7 +129,5 @@ namespace Zetori.UI.InGame.Pages
             if (actor.Frames.Count == 0) return InGameDetails.Unknown;
             return $"{DisplayFormat.Clock(actor.Frames[0].Time)} to {DisplayFormat.Clock(actor.Frames[actor.Frames.Count - 1].Time)}";
         }
-
-        public void Dispose() => mirror.Dispose();
     }
 }
