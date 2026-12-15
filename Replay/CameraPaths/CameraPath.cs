@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Replay.Storage;
 using Zetori.Shared;
 
 namespace Zetori.Replay.CameraPaths
@@ -149,7 +150,7 @@ namespace Zetori.Replay.CameraPaths
         internal static CameraPath Read(BinaryReader reader)
         {
             var path = new CameraPath();
-            int count = BinaryIO.ReadCount(reader);
+            int count = ReplayCount.Read(reader);
             for (int i = 0; i < count; i++)
             {
                 float time = reader.ReadSingle();

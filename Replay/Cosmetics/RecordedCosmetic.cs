@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Shared;
+using Zetori.Replay.Storage;
 
 namespace Zetori.Replay.Cosmetics
 {
@@ -43,7 +43,7 @@ namespace Zetori.Replay.Cosmetics
         internal static RecordedCosmetic Read(BinaryReader reader)
         {
             var cosmetic = new RecordedCosmetic(CosmeticKey.Read(reader));
-            int count = BinaryIO.ReadCount(reader);
+            int count = ReplayCount.Read(reader);
             if (count > ushort.MaxValue) throw new InvalidDataException("Too many cosmetic parts.");
             var names = new string[count];
             var rest = new CosmeticNodeState[count];

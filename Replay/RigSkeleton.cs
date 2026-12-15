@@ -158,8 +158,8 @@ namespace Zetori.Replay
         internal static RigSkeleton Read(BinaryReader reader)
         {
             string bodyMeshName = reader.ReadString();
-            int boneCount = BinaryIO.ReadCount(reader);
-            int count = BinaryIO.ReadCount(reader);
+            int boneCount = ReplayCount.Read(reader);
+            int count = ReplayCount.Read(reader);
             if (boneCount > count) throw new InvalidDataException("More bones than joints.");
             var names = new string[count];
             var parents = new int[count];

@@ -2,24 +2,27 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
-using Zetori.Shared;
+using Zetori.Replay.Storage;
 
 namespace Zetori.Replay.Voice
 {
     internal sealed class VoiceSegment
     {
         private const float SampleRange = short.MaxValue;
+        private const int MaxInitialSamples = 65536;
 
-        private readonly List<short> samples = new List<short>();
+        private readonly List<short> samples;
 
         internal float Start { get; }
         internal int SampleRate { get; }
         internal int Length => samples.Count;
         internal float End => Start + samples.Count / (float)SampleRate;
 
-        internal VoiceSegment(float start, int sampleRate)
+        internal VoiceSegment(float start, int sampleRate) : this(start, sampleRate, new List<short>()) { }
+
+        private VoiceSegment(float start, int sampleRate, List<short> samples)
         {
+            this.samples = samples;
             Start = start;
             SampleRate = sampleRate;
         }
@@ -27,22 +30,21 @@ namespace Zetori.Replay.Voice
         internal void Append(float[] buffer, int count)
         {
             for (int i = 0; i < count; i++)
-                samples.Add((short)Mathf.RoundToInt(Mathf.Clamp(buffer[i], -1f, 1f) * SampleRange));
+                samples.Add((short)Math.Round(Math.Max(-1f, Math.Min(1f, buffer[i])) * SampleRange));
         }
 
         internal VoiceSegment? Slice(float from, float to)
         {
-            int first = Mathf.Clamp(Mathf.CeilToInt((from - Start) * SampleRate), 0, samples.Count);
-            int end = Mathf.Clamp(Mathf.FloorToInt((to - Start) * SampleRate), 0, samples.Count);
+            if (from >= End || to <= Start || from >= to) return null;
+            int first = from <= Start ? 0 : (int)Math.Ceiling((from - Start) * SampleRate);
+            int end = to >= End ? samples.Count : Math.Min(samples.Count, (int)Math.Floor((to - Start) * SampleRate));
             if (end <= first) return null;
-            var slice = new VoiceSegment(Start + first / (float)SampleRate - from, SampleRate);
-            slice.samples.AddRange(samples.GetRange(first, end - first));
-            return slice;
+            return new VoiceSegment(Start + first / (float)SampleRate - from, SampleRate, samples.GetRange(first, end - first));
         }
 
         internal void TrimEnd(int count)
         {
-            int keep = Mathf.Max(0, samples.Count - count);
+            int keep = Math.Max(0, samples.Count - count);
             samples.RemoveRange(keep, samples.Count - keep);
             samples.TrimExcess();
         }
@@ -59,8 +61,8 @@ namespace Zetori.Replay.Voice
         {
             var segment = new VoiceSegment(reader.ReadSingle(), reader.ReadInt32());
             if (segment.SampleRate <= 0) throw new InvalidDataException("Invalid voice sample rate.");
-            int count = BinaryIO.ReadCount(reader);
-            segment.samples.Capacity = count;
+            int count = ReplayCount.Read(reader);
+            segment.samples.Capacity = Math.Min(count, MaxInitialSamples);
             for (int i = 0; i < count; i++) segment.samples.Add(reader.ReadInt16());
             return segment;
         }

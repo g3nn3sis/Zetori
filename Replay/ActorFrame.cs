@@ -67,7 +67,7 @@ namespace Zetori.Replay
 
         private static CosmeticPose[] ReadCosmetics(BinaryReader reader, ReplayActor actor, List<CosmeticNodeChange> scratch)
         {
-            int count = BinaryIO.ReadCount(reader);
+            int count = ReplayCount.Read(reader);
             if (count == 0) return Array.Empty<CosmeticPose>();
             var cosmetics = new CosmeticPose[count];
             for (int i = 0; i < count; i++) cosmetics[i] = CosmeticPose.Read(reader, actor.Cosmetics, actor.Skeleton.JointCount, scratch);

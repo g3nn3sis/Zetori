@@ -16,6 +16,9 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
+		<Compile Include="..\..\Replay\Storage\ReplayCount.cs" />
+		<Compile Include="..\..\Replay\Voice\VoiceTrack.cs" />
+		<Compile Include="..\..\Replay\Voice\VoiceSegment.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceBuffer.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceMix.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayRename.cs" />

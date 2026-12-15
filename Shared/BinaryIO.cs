@@ -8,8 +8,6 @@ namespace Zetori.Shared
 {
     internal static class BinaryIO
     {
-        private const int MaxCount = 256 * 1024 * 1024;
-
         internal static void Write(BinaryWriter writer, Vector3 value)
         {
             writer.Write(value.x);
@@ -19,12 +17,5 @@ namespace Zetori.Shared
 
         internal static Vector3 ReadVector3(BinaryReader reader) =>
             new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-
-        internal static int ReadCount(BinaryReader reader)
-        {
-            int count = reader.ReadInt32();
-            if (count < 0 || count > MaxCount) throw new InvalidDataException($"Implausible count {count}.");
-            return count;
-        }
     }
 }

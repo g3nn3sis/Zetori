@@ -169,13 +169,13 @@ namespace Zetori.Replay.Storage
         {
             int version = ReadVersion(reader);
             var recording = new ReplayRecording { Duration = reader.ReadSingle() };
-            int environments = BinaryIO.ReadCount(reader);
+            int environments = ReplayCount.Read(reader);
             for (int i = 0; i < environments; i++)
                 recording.Environment.Add((reader.ReadSingle(), new EnvironmentState(reader.ReadInt32(), reader.ReadBoolean())));
-            int events = BinaryIO.ReadCount(reader);
+            int events = ReplayCount.Read(reader);
             for (int i = 0; i < events; i++)
                 recording.Events.Add(new ReplayEvent(reader.ReadSingle(), (ReplayEventKind)reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()));
-            int actors = BinaryIO.ReadCount(reader);
+            int actors = ReplayCount.Read(reader);
             bool hasCosmetics = version != LastVersionWithoutCosmetics;
             bool hasHandTaps = version == FormatVersion || version == LastVersionWithoutHandTapSounds;
             bool hasHandTapSounds = version == FormatVersion;
@@ -199,7 +199,7 @@ namespace Zetori.Replay.Storage
             int platform = reader.ReadInt32();
             var actor = new ReplayActor(id, name, color, RigSkeleton.Read(reader), isLocal) { Platform = platform };
             if (hasCosmetics) actor.ReadCosmetics(reader);
-            int frames = BinaryIO.ReadCount(reader);
+            int frames = ReplayCount.Read(reader);
             actor.Frames.Capacity = frames;
             var scratch = new List<CosmeticNodeChange>();
             for (int i = 0; i < frames; i++) actor.Frames.Add(ActorFrame.Read(reader, actor, hasCosmetics, scratch));

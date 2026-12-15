@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
-using Zetori.Shared;
+using Zetori.Replay.Storage;
 
 namespace Zetori.Replay.Voice
 {
@@ -21,14 +20,15 @@ namespace Zetori.Replay.Voice
 
         internal void Append(float chunkEnd, float[] buffer, int count, int sampleRate)
         {
-            if (count <= 0) return;
+            if (count <= 0 || sampleRate <= 0) return;
             bool silent = Peak(buffer, count) < SilenceThreshold;
             float chunkStart = chunkEnd - count / (float)sampleRate;
-            if (open != null && chunkStart - open.End > MaxJoinGap) Close();
+            if (open != null && (open.SampleRate != sampleRate || chunkStart - open.End > MaxJoinGap)) Close();
             if (open == null)
             {
                 if (silent) return;
-                open = new VoiceSegment(Mathf.Max(0f, chunkStart), sampleRate);
+                float earliest = segments.Count == 0 ? 0f : segments[segments.Count - 1].End;
+                open = new VoiceSegment(Math.Max(earliest, chunkStart), sampleRate);
                 segments.Add(open);
             }
             trailingSilence = silent ? trailingSilence + count : 0;
@@ -72,7 +72,7 @@ namespace Zetori.Replay.Voice
 
         internal void Read(BinaryReader reader)
         {
-            int count = BinaryIO.ReadCount(reader);
+            int count = ReplayCount.Read(reader);
             for (int i = 0; i < count; i++) segments.Add(VoiceSegment.Read(reader));
         }
 
@@ -93,7 +93,7 @@ namespace Zetori.Replay.Voice
         private static float Peak(float[] buffer, int count)
         {
             float peak = 0f;
-            for (int i = 0; i < count; i++) peak = Mathf.Max(peak, Mathf.Abs(buffer[i]));
+            for (int i = 0; i < count; i++) peak = Math.Max(peak, Math.Abs(buffer[i]));
             return peak;
         }
     }
