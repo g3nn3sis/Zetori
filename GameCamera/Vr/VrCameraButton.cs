@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using FluxUI.Dynamics;
+using Zetori.Shared.Dynamics;
 
 namespace Zetori.GameCamera.Vr
 {

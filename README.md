@@ -9,20 +9,22 @@ Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permiss
 ## Install
 
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64) into your Gorilla Tag folder and start the game once.
-2. Download `Zetori-<version>.dll`, `FluxUI.dll` and `FluxUI.VR.dll` from the [latest release](https://github.com/g3nn3sis/Zetori/releases/latest) and place them together in `Gorilla Tag\BepInEx\plugins\Zetori\`. Remove older Zetori DLLs.
-3. Start the game. Press `Esc` for the desktop panels, or double-press the left controller's `X` button for the VR panel.
+2. Download `Zetori-<version>.dll` from the [latest release](https://github.com/g3nn3sis/Zetori/releases/latest) and place it in `Gorilla Tag\BepInEx\plugins\Zetori\`. Delete any older Zetori DLL, including one directly in `BepInEx\plugins\`.
+3. Start the game. The desktop panels open after loading; press `Esc` to hide or show them. In VR, double-press the left controller's `X` button for the VR panel.
 
-Each release targets the game version current at publication. After a game update, check for a
-newer Zetori release if something breaks. The plugin DLL includes all supporting assets.
+Each release targets the game version current at publication. At launch Zetori checks GitHub for a
+newer release: **Update** downloads it, verifies its SHA-256 and applies it after a restart, and
+**Ignore** skips that version. The plugin DLL includes all supporting assets.
 
 ## Features
 
 - **My Profile:** records, badges and recent sessions update as you play.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it opens as a larger page, and **Back** returns to Your Player.
 - **Performance:** check frame times, 1% lows and recent stutters.
-- **Community:** share private room invites, pin players for the session and preview or share colour and overlay presets.
-- **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a handheld VR camera with saved spots and player tracking.
+- **Community:** share private room invites, pin players for the session and preview or share looks (accent colour, gradient and HUD styles).
+- **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
+- **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
 - **Room tools:** saved rooms and tag management for any infection room you host, plus player details, mute/report controls, voice volume and session stats in the VR panel.
@@ -42,17 +44,17 @@ full control list and the Presets panel to save a setup.
 | --- | --- |
 | `Esc` | Show or hide desktop panels |
 | `/` | Search panels and settings |
-| `0` / `1`–`9` | Spectate yourself / another player |
+| `0` / `1`–`9` (`Shift` for 10–19) | Spectate yourself / another player |
 | `[` / `]` | Previous / next player |
 | Hold right mouse + `WASD` | Fly in Freecam; `Space` / `Left Shift` moves up / down |
 | `F6` | Edit HUD positions and sizes |
-| `P` / `,` / `.` | Pause replay / step back / step forward |
-| `F7` / `F8` / `F9` | Add recording marker / save clip / take photo |
-| `Ctrl` + `Z` | Undo a setting change |
-| Double-press left `X` / right `A` | Toggle VR panel / camera tablet |
+| `P` / `,` / `.` / `F1` | Pause replay / step back / step forward / show or hide the timeline |
+| `F7` / `F8` / `F9` | Add recording marker / save clip (needs Instant Replay or a recording) / take photo |
+| `Ctrl` + `Z` / `Ctrl` + `Shift` + `Z` | Undo / redo a setting change |
+| Double-press left `X` / right `A` | Toggle VR panel / camera tablet (with Stream From Camera on) |
 
 In VR, touch controls to use them and grip the panel handles or camera side bars to move them.
-Tap **SAVE SPOT** on the tablet to save its position and angle. In **Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
+Tap **SAVE SPOT** on the tablet to save its position and angle. In **Settings → Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
 Freecam and WASD flight are desktop-only.
 
 ## Saved files
@@ -62,7 +64,13 @@ Sharing a look or backing it up to personal OneDrive includes only colours and H
 
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and camera webs in
-`Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`.
+`Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`, and your own
+TTF or OTF fonts go in `Zetori\Fonts\`.
+
+## Privacy
+
+In a room, Zetori sets a player property with its version that others in the room can read.
+Discord Rich Presence is on by default; turn it off with Discord Presence in General.
 
 ## Troubleshooting
 
@@ -80,7 +88,7 @@ Set `GamePath` in `Directory.Build.props` if your game is outside the default St
 dotnet build .\Zetori.csproj -c Release --nologo
 ```
 
-See the [FluxUI integration guide](docs/FluxUI.md) for reusing the controls in another mod.
+See the [UI guide](docs/UI.md) for desktop theme settings and UI development.
 
 The build copies the versioned DLL into the game's `BepInEx\plugins\Zetori\` folder.
 See [the integration guide](docs/integrations.md) for read-only access from another BepInEx plugin,

@@ -25,7 +25,7 @@ namespace Zetori.CodeStandard
             string expected = ExpectedNamespace(path);
             if (root.Members.Count != 1 || root.Members[0] is not NamespaceDeclarationSyntax space || space.Name.ToString() != expected)
                 yield return $"expected one block-scoped namespace {expected}";
-            else if (space.Members.Count != 1 || TypeName(space.Members[0]) != ExpectedType(path))
+            else if (space.Members.Count != 1 || TypeName(space.Members[0]) != ExpectedType(path, space.Members[0]))
                 yield return $"expected one top-level type named {Path.GetFileNameWithoutExtension(path)}";
 
             foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
@@ -75,7 +75,14 @@ namespace Zetori.CodeStandard
             _ => null
         };
 
-        private static string ExpectedType(string path) => Path.GetFileNameWithoutExtension(path);
+        private static string ExpectedType(string path, MemberDeclarationSyntax member)
+        {
+            string name = Path.GetFileNameWithoutExtension(path);
+            if (member is TypeDeclarationSyntax type && type.Modifiers.Any(SyntaxKind.PartialKeyword) &&
+                name.Split('.') is [var root, var feature] && SyntaxFacts.IsValidIdentifier(feature))
+                return root;
+            return name;
+        }
 
         private static string ExpectedNamespace(string path) => path switch
         {

@@ -5,6 +5,7 @@
 using Zetori.Base.Config;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.UI.Panels.Controls
 {

@@ -10,13 +10,19 @@ LICENSE_HEADER = [
 ]
 EXCLUDED_ROOTS = ("External/",)
 CHECKER = Path(__file__).resolve().parent / "CodeStandard"
+ROOT = Path(__file__).resolve().parents[2]
 
 
-def tracked_source_files():
+def source_files(root=ROOT):
+    root = Path(root)
     output = subprocess.run(
-        ["git", "ls-files", "-z", "*.cs"], capture_output=True, encoding="utf-8", check=True
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", "*.cs"],
+        cwd=root, capture_output=True, encoding="utf-8", check=True
     ).stdout
-    return [path for path in output.split("\0") if path and not path.startswith(EXCLUDED_ROOTS)]
+    return sorted({
+        path for path in output.split("\0")
+        if path and not path.startswith(EXCLUDED_ROOTS) and (root / path).is_file()
+    })
 
 
 def source_problems(paths, cwd=None):
@@ -26,7 +32,7 @@ def source_problems(paths, cwd=None):
         input="\n".join(paths),
         stdout=subprocess.PIPE,
         encoding="utf-8",
-        cwd=cwd,
+        cwd=cwd or ROOT,
         check=True,
     )
     return result.stdout.splitlines()
@@ -61,8 +67,8 @@ def whitespace_problems(text, lines):
 
 
 def version_problems():
-    props = Path("Directory.Build.props").read_text(encoding="utf-8-sig")
-    plugin_info = Path("Base/PluginInfo.cs").read_text(encoding="utf-8-sig")
+    props = (ROOT / "Directory.Build.props").read_text(encoding="utf-8-sig")
+    plugin_info = (ROOT / "Base/PluginInfo.cs").read_text(encoding="utf-8-sig")
     props_version = re.search(r"<Version>([^<]+)</Version>", props)
     plugin_version = re.search(r'Version\s*=\s*"([^"]+)"', plugin_info)
     if not props_version or not plugin_version:
@@ -77,9 +83,9 @@ def version_problems():
 
 def main():
     failures = []
-    paths = tracked_source_files()
+    paths = source_files()
     for path in paths:
-        text, lines = read_lines(path)
+        text, lines = read_lines(ROOT / path)
         for problem in header_problems(lines) + whitespace_problems(text, lines):
             failures.append(f"{path}: {problem}")
     failures.extend(source_problems(paths))

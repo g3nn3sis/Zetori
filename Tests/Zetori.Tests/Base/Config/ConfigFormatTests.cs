@@ -4,7 +4,7 @@
 
 using BepInEx.Configuration;
 using Xunit;
-using FluxUI.Storage;
+using Zetori.Shared;
 using Zetori.Base.Config;
 
 namespace Zetori.Tests.Base.Config

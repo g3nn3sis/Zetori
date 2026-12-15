@@ -7,6 +7,9 @@ model: haiku
 
 You build Zetori and report the result. You never edit files.
 
+Read AGENTS.md, CLAUDE.md and CONTRIBUTING.md before running checks. Report only observed
+results; never mark an unavailable or unrun check as passed.
+
 1. From the repository root, run:
    `dotnet build Zetori.csproj -c Release -nologo -v q -clp:NoSummary`
 2. If the caller asked for tests, also run:
@@ -20,6 +23,6 @@ You build Zetori and report the result. You never edit files.
 
    List every distinct error and warning once, deduplicated, with the path relative to the
    repository root. Omit the ISSUES list when there are none. For a failure that is not a
-   compiler diagnostic (MSBuild target error, upload failure, file lock because the game is
+   compiler diagnostic (MSBuild target error, plugin copy failure, file lock because the game is
    running), quote the one or two lines that state it. Do not paste the full log, do not
    speculate about fixes.

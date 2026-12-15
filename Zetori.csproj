@@ -15,14 +15,7 @@
 
 	<!-- Nothing uses System.Net.Http, so drop the implicit using instead of pulling in a package for it. -->
 	<ItemGroup>
-		<Using Include="FluxUI" />
-		<Using Include="FluxUI.VR" />
-		<Using Include="FluxUI.VR.Interaction" />
-		<Using Include="FluxUI.VR.Visuals" />
-		<Using Include="FluxUI.Audio" />
-		<Using Include="FluxUI.Toasts" />
-		<Using Include="FluxUI.Keys" />
-		<Using Include="FluxUI.Gradients" />
+		<Using Include="Zetori.UI.Desktop" />
 		<Using Remove="System.Net.Http" />
 	</ItemGroup>
 
@@ -34,8 +27,6 @@
 	<ItemGroup>
 		<Compile Remove="External\**;Tools\**;Tests\**" />
 		<None Remove="External\**;Tools\**;Tests\**" />
-		<PackageReference Include="FluxUI" Version="$(FluxUIVersion)" />
-		<PackageReference Include="FluxUI.VR" Version="$(FluxUIVersion)" />
 		<ProjectReference Include="Tools\DiscordRPC\DiscordRPC.csproj" ReferenceOutputAssembly="false" OutputItemType="DiscordRPCOutput" Private="false" />
 	</ItemGroup>
 

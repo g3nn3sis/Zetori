@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+python_path=$(git config --get zetori.python || printf '%s' python)
+exec "$python_path" Tools/verify.py --staged

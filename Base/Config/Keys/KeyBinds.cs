@@ -60,7 +60,7 @@ namespace Zetori.Base.Config.Keys
 
         internal static void EndTyping(object typist) => Capture.EndTyping(typist);
 
-        internal static bool IsListening(string id) => Capture.IsListening(id);
+        internal static bool KeepListening(string id) => Capture.KeepListening(id);
 
         internal static void ToggleListening(string id, Action<Key> onKey) => Capture.ToggleListening(id, onKey);
 

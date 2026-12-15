@@ -14,6 +14,7 @@ using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
 using Zetori.Player;
+using Zetori.UI.InGame.Interaction;
 
 namespace Zetori.UI.InGame.Pages
 {

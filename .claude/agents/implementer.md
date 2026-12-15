@@ -7,7 +7,8 @@ model: sonnet
 
 You implement one change in the Zetori repository, exactly as the brief describes.
 
-Before editing, read CLAUDE.md in the repository root and follow it: folder and namespace layout,
+Before editing, read AGENTS.md, CLAUDE.md and CONTRIBUTING.md in the repository root,
+and any applicable nested AGENTS.md. Follow the shared rules: folder and namespace layout,
 license header on new files, no explanatory comments, `internal sealed` by default, nullable
 annotations honoured, config rules, panel and HUD conventions.
 
@@ -19,7 +20,9 @@ Rules:
 - Do not commit, push, create branches or touch `External/`.
 - After your edits, run `dotnet build Zetori.csproj -c Release -nologo -v q -clp:NoSummary`
   and fix every error and warning until it is green.
-  If you touched `AutoRef/Rules/`, also run `dotnet test Tests/Zetori.Tests -c Release -nologo -v q`.
+  Then run `dotnet test Tests/Zetori.Tests -c Release -nologo -v q` and fix every failure.
+- Before reporting completion, run `python Tools/verify.py`. Report any failed or unavailable
+  checks accurately; never bypass hooks or weaken checks to make the change pass.
 
 Report back, and nothing else:
 

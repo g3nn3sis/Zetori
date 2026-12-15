@@ -11,14 +11,14 @@ using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Replay;
-using FluxUI.Dynamics;
+using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
-using Zetori.UI.Gradients;
-using Zetori.UI.InGame.Interaction;
 using Zetori.UI.InGame.Pages;
+using Zetori.UI.Tips;
+using Zetori.UI.InGame.Interaction;
 using Zetori.UI.InGame.Visuals;
 using Zetori.UI.Sounds;
-using Zetori.UI.Tips;
+using Zetori.UI.Gradients;
 
 namespace Zetori.UI.InGame
 {

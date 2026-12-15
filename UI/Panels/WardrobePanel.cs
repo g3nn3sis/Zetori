@@ -8,6 +8,7 @@ using Zetori.Player;
 using Zetori.Player.Wardrobe;
 using Zetori.Replay;
 using Zetori.UI.InGame.Pages;
+using Zetori.UI.InGame;
 
 namespace Zetori.UI.Panels
 {

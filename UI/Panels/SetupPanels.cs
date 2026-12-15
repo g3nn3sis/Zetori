@@ -14,6 +14,7 @@ using Zetori.Replay;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Zetori.UI.InGame;
 
 namespace Zetori.UI.Panels
 {
@@ -168,8 +169,8 @@ namespace Zetori.UI.Panels
             DrawUiScale(panel);
             if (panel is not InGameSurface)
             {
-                panel.Button("Desktop Theme Editor", DesktopThemeEditor.Open);
-                panel.Hint("Preview, import or export a desktop theme. The headset keeps its existing style.");
+                DesktopThemeEditor.Visible = panel.Toggle("Desktop Theme Editor", DesktopThemeEditor.Visible);
+                panel.Hint("Turn on to preview a desktop theme. Turn off to close the editor and discard unsaved changes.");
                 CasterConfig.DesktopThemeEnabled.Value = panel.Toggle("Use Desktop Theme", CasterConfig.DesktopThemeEnabled.Value);
                 panel.Hint(CasterConfig.DesktopThemeEnabled);
             }
@@ -297,7 +298,7 @@ namespace Zetori.UI.Panels
         private void DrawPresetKey(IPanelSurface panel, int slot)
         {
             string id = PresetKeyId(slot);
-            string key = KeyBinds.IsListening(id) ? "Press a key" : KeyNames.Of(PresetKeys.KeyOf(slot));
+            string key = KeyBinds.KeepListening(id) ? "Press a key" : KeyNames.Of(PresetKeys.KeyOf(slot));
             using (panel.Row())
             {
                 panel.Button($"Key {slot + 1}: {PresetKeys.PresetOf(slot) ?? NoDefaultPreset}", presetKeyNext[slot], presetKeyPrevious[slot]);

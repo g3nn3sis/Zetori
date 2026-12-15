@@ -5,11 +5,11 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using Zetori.Shared;
-using FluxUI.Dynamics;
+using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
-using Zetori.UI.Gradients;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame;
+using Zetori.UI.Gradients;
 
 namespace Zetori.GameCamera.Vr
 {

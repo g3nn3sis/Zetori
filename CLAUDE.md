@@ -3,11 +3,15 @@
 Instructions for an AI agent (or any new contributor) working in this repository. Read this
 before changing code.
 
+Shared agent workflow: @AGENTS.md
+Contribution and verification rules: @CONTRIBUTING.md
+
 ## What this is
 
 Zetori is a **BepInEx plugin for Gorilla Tag** (a Unity VR game) that turns the game into
 a spectator/casting tool: free/orbit camera, nametags, minimap, leaderboard, scoreboard,
-closest-lava readout, Discord Rich Presence, and an in-game IMGUI control panel. Target
+closest-lava readout, Discord Rich Presence, and control panels (IMGUI on desktop, mesh and
+TextMeshPro in VR). Target
 framework is **net48**; it builds to a single `Zetori-<version>.dll`.
 
 ## The one rule that shapes everything
@@ -44,10 +48,11 @@ Every feature has its own folder. A feature's folder sits at the root, or inside
 belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 
 ```
-Base/                  Plugin bootstrap: BaseLoader, ComponentHost, ObjectComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, SessionFiles, LegacyExtracts, LaunchHistory
+Base/                  Plugin bootstrap: BaseLoader, ComponentHost, ObjectComponent, PollingComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, SessionFiles, LegacyExtracts, LaunchHistory
 Base/Config/           CasterConfig, presets and preset keys, undo history, the config file format and cleanup
-Base/Config/Keys/      Key binds, key scopes and conflict detection
-AutoRef/               AutoRef, the automatic scrim referee: its component, settings and panel state
+Base/Config/Keys/      Key binds, scopes, conflict detection, key capture, key names and typing focus
+Base/Community/        Shareable look codes (colour, gradient, HUD styles) and their OneDrive backup
+AutoRef/               AutoRef, the automatic scrim referee: its component and settings, the game-side host and output, and the arena bound outlines
 AutoRef/Rules/         Pure referee rules with no Unity types, compiled into the test project: Match, RefereeSession, the host and output interfaces and the model they share
 AutoRef/Rules/Colors/      Referee colours and colour naming
 AutoRef/Rules/Conditions/  Player properties, comparisons and conditions
@@ -56,9 +61,10 @@ AutoRef/Rules/Rounds/      Halves, countdowns, grace waits, place holds, substit
 AutoRef/Rules/Teams/       Team detection, rules, setup, picking and splitting
 AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
-AutoRef/Speech/        Referee announcements: speech and sound output
-Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
+AutoRef/Speech/        Referee speech and sound output, and dictation (speech recognition)
+Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, Cadence, DisplayNames, FlightInput, Smoothing, Http, DiskChangeCheck
 Shared/Audio/          SampleClip owns mono clip playback resources. SampleReader handles PCM reads and seeks.
+Shared/Dynamics/       Easing, spring and transition maths
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
@@ -68,13 +74,17 @@ Player/Rig/            Rig skin and swatch textures, tag state
 Player/Movement/       WASD flight, Teleport Here
 Player/Exaggeration/   Rig Exaggeration and its patch
 Player/Voice/          Microphone device, per-player volume
+Player/Performance/    Frame time history and monitor
+Player/Wardrobe/       Owned cosmetics: inventory, filter, thumbnails and model previews
 Player/Moderation/     Mute and report through the game's scoreboard
 History/               Players met, saved rooms, session stats
+History/Profile/       Lifetime and recent session records, badges
+History/Social/        Room invite text and session player pins
 Cheats/                Cheat alerts, shown as notifications
 Cheats/Signals/        Cheat and mod signal detection and the patches that feed them
 Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, HudFlow, styles, colours, build helpers, headset-only text
 Hud/Layout/            Where an overlay sits: slots, positions, arrangements
-Hud/Looks/             One-click Broadcast looks: the styles, fonts and colours each one applies
+Hud/Looks/             One-click HUD looks in the HUD editor: which overlays each shows, with style, position, scale and offset
 Hud/Styles/            Pill base and kinds shared by every style
 Hud/Styles/Classic/    Classic building blocks: pill, rounded box
 Hud/Styles/Broadcast/  Broadcast building blocks: pill, fade band, slash
@@ -91,7 +101,7 @@ TagManager/            Tag Manager and its patches
 FunFeatures/           Fun Features: poses on your own rig that the room sees, and the patch that applies them
 World/                 Time of day and weather
 GameCamera/            Spectator camera: CameraManager, CameraWrapper, CameraMode
-GameCamera/Modes/      One class per camera mode
+GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera modes, and their shared HeadView
 GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid
 GameCamera/Vr/         VR camera tablet
 GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen markers
@@ -105,33 +115,41 @@ Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths
 Replay/Timeline/       Replay timeline bar
+Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat
+UI/Desktop/            Desktop panels, layout, controls and styling
+UI/Desktop/Controls/   Raw IMGUI widgets for desktop only
+UI/Desktop/Styling/    Desktop theme: its file format, editor, icon packs and installed fonts
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
-UI/Icons/              Panel icon catalogue and embedded resource adapter for the library SVG renderer
+UI/Icons/              Panel icons: the glyph catalogue, SVG reader, rasterizer and mesh tessellator
 UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
 UI/Toasts/Spatial/     The same toasts as objects in the 3D scene: the headset view, and the stack the camera tablet shows
 UI/Search/             Panel search: the search box, the index built by drawing every panel into a recording surface
 UI/Loading/            Startup loading screen: the banner card, game loading progress, its timing
+UI/Onboarding/         Shared tour, prompt and tip logic
+UI/Sounds/             Interaction cues and their synthesised tones
 UI/Tips/               First-run tips: headset reminder to open the in-game panel, the Getting Started tour, tips already seen
-UI/Discovery/          Feature discovery: dots on panels never opened, one-off contextual tip cards and their schedule
+UI/Discovery/          Feature discovery: dots on panels never opened, and the catalogue of one-off desktop and headset tips
 UI/Panels/             What each panel draws, classes drawing one panel or a related set of panels
 UI/Panels/AutoRef/     The AutoRef panels, their controls, the condition editor and the substitution picker
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
-UI/InGame/             In-game VR shell and model
-UI/InGame/Interaction/ Game hand tracking and haptics
-UI/InGame/Pages/       Player, players, recorded-player and report pages
-UI/InGame/Visuals/     Game-specific wireframe
+UI/InGame/             In-game VR panel: shell, model, InGameSurface and its elements, layout and metrics
+UI/InGame/Feedback/    Element feedback, reveal and scroll glide
+UI/InGame/Interaction/ Game hand tracking, pointer, press and keyboard input, haptics
+UI/InGame/Pages/       Home, sections, players, recorded-player, report and mirror pages
+UI/InGame/Visuals/     VR panel drawing: element visuals, text styles, icons, images, theme, clipping and wireframe
 Updates/               Update check and install, What's New release notes
+Integrations/          ClientSnapshotV1, the public read-only API for other plugins (docs/integrations.md)
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
 Tests/                 Zetori.Tests: xunit project for the pure-logic code (anything that runs without a Unity scene); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
 Resources/             Embedded icons, loading banner, fonts and models
-(FluxUI package)       Not in this repository. The FluxUI and FluxUI.VR NuGet packages come from the FluxUI repository at ../FluxUI, packed into ../FluxUI/nupkg and restored through nuget.config (see docs/FluxUI.md). Versioned IMGUI library: panel rendering, input, layout, SVG icons, search, themes, controls, motion maths, interaction audio and optional VR surfaces. Its tests and demo live in that repository; the build copies FluxUI.dll and FluxUI.VR.dll next to the plugin
+docs/                  The UI and integration guides, and showcase media
 Tools/DiscordRPC/      Project: the vendored client plus PresenceClient, built as the embedded DiscordRPC.dll
 ```
 
 Namespaces mirror folders: `Zetori.<Folder>.<Sub>` (e.g. `Zetori.Hud.Overlays`, `Zetori.UI.Panels`).
-There is no `Classes.` segment. One top-level type per file, named after the type. The FluxUI library uses FluxUI as its root namespace and Type.Feature.cs for partial types.
+There is no `Classes.` segment. One top-level type per file, named after the type. UI/Desktop uses Type.Feature.cs for partial types.
 
 ### Where code goes
 
@@ -142,7 +160,7 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
   or `GameCamera/`). Name the folder after the feature, never after a type inside it: a
   `Leaderboard/` folder makes the namespace `Leaderboard` shadow the `Leaderboard` class.
 - **Code several features of one area share goes at that area's root**: `Replay/` holds the
-  recording model the recorder and player both use; `UI/` holds `UiScale`, `Textures` and
+  recording model the recorder and player both use; `UI/` holds `UiScale` and
   `DisplayFormat` for the desktop and in-game panels.
 - **A folder that outgrows a flat list splits by sub-feature, one folder per variant or option** (`AutoRef/Rules/Teams/`,
   `UI/InGame/Pages/`, `Hud/Overlays/Classic/`, `GameCamera/Modes/`). A style, mode or option that has its own classes gets its
@@ -152,7 +170,7 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 - **Helpers that several areas use and no single feature owns go in `Shared/`.** Before writing a
   helper, look in `Shared/` and the area root, and reuse or extend what is there instead of
   copying it into another class.
-- Use `FluxUI.Storage.AtomicFile` to replace saved data. Create the parent directory first and use
+- Use `Zetori.Shared.AtomicFile` to replace saved data. Create the parent directory first and use
   `WriteAllText`, `WriteAllLines` or `Write` with a stream callback. For a new file that must
   never overwrite another save, pass `overwrite: false` and handle a `false` result.
 - Reserve replay names through `ReplaySaveQueue` for both queued writes and picker imports.
@@ -169,8 +187,9 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 
 ## Code standard
 
-Run the [verification commands](CONTRIBUTING.md#verification) before committing. The source
-checker reads tracked files, so stage new files before the final check.
+Run `python Tools/verify.py` before declaring coding work complete and before committing.
+The source checker includes tracked and nonignored untracked C# files. See the
+[verification commands](CONTRIBUTING.md#verification) and [commit gate](docs/agent-rules.md).
 
 Professional, production-grade C#. **No explanatory comments** — the code must document itself
 through precise naming, small cohesive methods, and clear structure. If a piece of logic needs a
@@ -180,17 +199,21 @@ usage notice); a new `.cs` file must carry it verbatim, matching the existing fi
 applies to all of the mod's own code, everything outside `External/`; the vendored `External/`
 tree is left exactly as upstream ships it.)
 
-Whitespace is consistent and deliberate: four-space indentation, braces on their own line, a
+Whitespace is consistent and deliberate: four-space indentation, braces of multiline blocks on their own line, a
 single blank line between members (never two or more), no trailing whitespace, exactly one
 newline at end of file. Keep related code grouped and ordered the same way across features.
 
 ## Conventions
 
 - Block-scoped namespaces mirroring folders (`Zetori.<Folder>.<Sub>`).
-- `internal` and `sealed` by default; `public` only when required.
+- Types are `internal` and `sealed` by default; a type is `public` only when code outside the plugin
+  needs it (`Integrations/`, the Discord client).
 - Nullable reference types are **on**; honour the annotations.
 - Log through `Log`; per-frame failures use `Log.*Once`. Never an empty `catch`.
-- Every user-facing setting goes in `CasterConfig`. **Never rename an existing config
+- Every user-facing setting goes in `CasterConfig`. The exceptions have their own files: the desktop
+  theme (`Configs/DesktopTheme.xml`), preset slot keys (`PresetKeys.txt`) and the default preset
+  (`PresetDefaults.txt`). Undo and Restore Defaults skip the `Layout` and `Updates` sections and
+  `Font Name`. **Never rename an existing config
   section/key** — it is a saved-data contract. Every entry is bound in `CasterConfig.Bind`;
   at startup any key no longer bound is deleted from `Default.cfg` and every preset, so removing
   a binding removes its saved value everywhere. Config is for settings the user changes in the
@@ -216,29 +239,36 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Every panel is a collapsible title bar (`Panel`); a feature's fine-tuning sits in a fold under it
   (`FoldToggle` for a feature with a switch, `Fold` for a plain group, content in `Indented`); folds start closed, last the session,
   never nest, and the panel's master switch and most-used settings stay outside them. With `CasterConfig.SnapPanels` on (the default), panels sit in a column slot stacked from the top or bottom of the screen (`PanelLayout`, pure logic with no Unity types so
-  it can be exercised outside the game) and never overlap; dragging one reorders the slots live. With it off, panels stay where they are dropped and may overlap. A new panel needs a `PanelId`, a title, a one-line description, an icon, a group and, unless desktop-only, an in-game tab in `PanelCatalog` (`Groups` are the desktop default columns, `InGameTabs` the in-game home tabs), and a draw
-  method wired in `PanelContent.For`. Never rename a `PanelId` member — it is the saved `Layout` key.
+  it can be exercised outside the game) and never overlap (except Wardrobe, which starts closed and floats outside the columns); dragging one reorders the slots live. With it off, panels stay where they are dropped and may overlap. A new panel needs a `PanelId`, a title, a one-line description, an icon, a group and, unless desktop-only, an in-game tab in `PanelCatalog` (`Groups` are the desktop default columns, `InGameTabs` the in-game home tabs), and a draw
+  method wired in `PanelContent.Content`. Never rename a `PanelId` member: it is saved in the `Layout` position keys and in
+  `TipsSeen.txt` (`PanelCatalog.PositionKey` keeps `Wasd` on its old `Freecam` key).
 - Every setting control is followed by `panel.Hint(entry)` (or `panel.Hint("…")` for a plain button), which feeds the
   desktop hover help, the in-game footer and the search index. A panel with settings lists their entries in
-  `PanelSettings.For`, which gives it a Reset Panel button.
+  `PanelSettings.For`, which gives it a Reset Panel button. Use the entry overload for a setting: it is also what resets the
+  setting when its desktop slider is double-clicked.
 - A new key bind goes in `KeyBinds.All` with the `KeyScope` it is read in, so the Keybinds panel only warns about keys
-  that clash while both are live.
-- Panel content draws against `IPanelSurface`, implemented by the desktop `Panel` and the in-game VR
-  `InGameSurface`, so every desktop panel also appears on the in-game panel's home page, except those in `PanelCatalog.DesktopOnly` and the AutoRef parts, which show inside the AutoRef page. Draw methods
-  must only use the interface; anything desktop-specific breaks the in-game panel.
+  that clash while both are live. The preset slot keys are the exception: `PresetKeys` stores them and `KeyConflicts` adds them.
+- Panel content draws against `IPanelSurface`, implemented by the desktop `Panel`, the in-game VR `InGameSurface` and
+  `SearchSurface`, which records labels for panel search, so a new interface member needs all three. Every desktop panel
+  also appears on the in-game panel's home page, except those in `PanelCatalog.DesktopOnly`, the AutoRef parts, which show
+  inside the AutoRef page, and Wardrobe, which has its own page opened from Your Player. Draw methods use the interface;
+  where a control cannot be shared, branch on the surface type and give both sides a path. Search draws panels with every
+  fold open, so a draw method must be safe to run with nothing showing.
 - A panel icon is an SVG on a 24-unit viewBox in `Resources/Icons/Panels/`, named after its `IconGlyph` member in lower case.
   `SvgReader` reads `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon` and `g` with `fill`, `stroke` and `stroke-width`;
   strokes always get round caps and joins. Desktop panels rasterize it to a texture, the in-game panel tessellates it into a mesh.
-- A canvas HUD overlay subclasses `HudOverlay` in `Hud/` (`Active`, `ShownWhileEditing`, `SortingOrder`, `Style`, `Build`,
-  `Arrange`, `Refresh`); the base owns the canvas, showing, hiding, font and teardown, and rebuilds the overlay when its
-  `Style` or `Flow` changes. The HUD is built in code, with no asset bundle: `Build` creates the Classic or Broadcast view
-  and sets `Placement` to make it editable. `Arrange` only places it, so the HUD editor can show it with nothing to display.
+- A canvas HUD overlay subclasses `HudOverlay` in `Hud/` (`Active`, `ShownWhileEditing`, `SortingOrder`, `Style`, `Font`,
+  `Build`, `Arrange`, `Refresh`); the base owns the canvas, showing, hiding, font and teardown, and rebuilds the overlay when its
+  `Style` or `Flow` changes. The HUD is built in code, with no asset bundle: `Build` creates the view for the requested
+  `HudStyle` (Classic or Broadcast, plus League for the scoreboard) and sets `Placement` to make it editable. `Arrange` only places it, so the HUD editor can show it with nothing to display.
   The overlay itself goes in `Hud/Overlays/`; each style's view of it goes in that style's folder
   (`Hud/Overlays/Classic/`, `Hud/Overlays/Broadcast/`, `Hud/Overlays/League/`), and a style's shared building
   blocks in `Hud/Styles/<Style>/`. Derive custom mesh graphics from `HudGraphic` and
   implement `BuildMesh`. The base clears the mesh, supplies the pixel-adjusted rectangle
   and disables raycasts. Use `HudBuild.Image` for noninteractive images.
-  Give each new style a folder under both overlays and styles.
+  A new style goes in `HudStyle` and in `HudStyles.Shared` or `ForScoreboard`, with its views in `Hud/Overlays/<Style>/`
+  and, only if overlays share building blocks, `Hud/Styles/<Style>/`. Handle it in each `Create` factory, which otherwise
+  falls back to Broadcast.
 - Features are auto-discovered by reflection — a new `ObjectComponent` subclass runs with no
   registration, so an incomplete one still loads. Guard with `enabled`.
 - `ComponentHost` owns the persistent root and discovers features. `ComponentOrder` pins the
@@ -250,7 +280,29 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   detaches listeners before `OnShutdown`. Call `base.Awake()` in overrides.
 - Override `OnShutdown` for work that must run once on either quit or destruction, such as
   flushing pending saves. For Unity resource teardown override `OnDestroy` and call
-  `base.OnDestroy()`. Keep the loader responsible for saving global settings.
+  `base.OnDestroy()`. Do not save global settings yourself: `CasterConfig` autosaves them (ticked by
+  `CasterConfigSaver`, unless Autosave is off) and `BaseLoader` saves on exit.
+- `Zetori.UI.Desktop` is a global using in both project files, so `Panel` and `IPanelSurface` need no `using`.
+- The test project compiles an explicit source list. Add each testable file, and any new dependency of a listed one, to
+  `Tests/Zetori.Tests/Zetori.Tests.csproj`, and keep the test doubles' signatures in step.
+- `DesktopTheme.xml` is a saved-data contract: every attribute is required on load, so a new `Theme` property must be
+  read with a fallback, or existing files fail to load and Desktop Theme is switched off.
+- With Desktop Theme on, `PanelHost.Theme` overrides the accent, opacity, density, font, animation speed and title icons
+  of desktop panels. The VR panel ignores it. See [docs/UI.md](docs/UI.md).
+- Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
+- `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not
+  `panel.TextField`) brackets itself with `KeyBinds.BeginTyping`/`EndTyping`, as `PanelSearch` does.
+- `InGameSurface` applies a tap on the next draw, matching it by element position and kind (and label for toggles,
+  buttons, cards, tiles and tabs), so controls that appear, vanish or relabel between draws can lose or misroute it. Its
+  `ScrollArea` ignores the height and just draws.
+- `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a
+  `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.
+- Desktop controls already play interaction cues through `DesktopHost`; elsewhere call `InteractionSounds.Play`, which
+  honours the setting.
+- `BaseLoader` drives the loading screen itself. Components can already be running behind it, so anything that draws or
+  reads input checks `LoadingScreen.Showing`.
+- `AtlasFont` reaches into Unity TextCore internals by reflection to give IMGUI the bundled fonts; a game Unity upgrade
+  can break it.
 
 ## Documentation
 
@@ -261,7 +313,10 @@ repeated explanations and release-by-release additions.
 
 ## Working with agents
 
-The main session (Opus) designs, writes briefs and reviews; it does not do bulk coding itself.
+When the host supports delegation, the main session designs, writes briefs and reviews;
+implementation and verification can use the agents below. The model names apply to Claude Code.
+Other hosts use their available equivalents, or perform the work directly when delegation is
+unavailable. Every worker follows the same repository rules.
 
 - **Implementation** goes to the `implementer` agent (Sonnet) with a complete brief: the files and
   types to touch, the exact behaviour, what must not change, and what done looks like. Independent
@@ -278,3 +333,5 @@ The main session (Opus) designs, writes briefs and reviews; it does not do bulk 
 - [AGENTS.md](AGENTS.md) — entry point / map of these docs
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution policy, code style, release steps
 - [README.md](README.md) — what the mod does, install, controls, build-from-source
+- [docs/UI.md](docs/UI.md) — desktop theme and UI checks
+- [docs/integrations.md](docs/integrations.md) — the read-only API for other plugins

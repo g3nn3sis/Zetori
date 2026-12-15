@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using FluxUI.Loading;
 using GorillaLocomotion;
 using GorillaNetworking;
 using UnityEngine.XR;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using Zetori.Updates;
-using static FluxUI.Loading.LoadingStep;
+using static Zetori.UI.Loading.LoadingStep;
 
 namespace Zetori.UI.Loading
 {

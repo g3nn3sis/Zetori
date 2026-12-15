@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using FluxUI.Presets;
 using Zetori.Shared;
 using Zetori.Shared.Importing;
 using Zetori.UI.Toasts;

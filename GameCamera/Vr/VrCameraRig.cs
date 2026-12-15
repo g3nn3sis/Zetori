@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.XR;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Modes;
-using FluxUI.Dynamics;
+using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
 using Zetori.UI.Loading;
 using Zetori.UI.Sounds;
@@ -44,7 +44,7 @@ namespace Zetori.GameCamera.Vr
         private readonly HandGrip grip = new HandGrip();
         private readonly VrCameraView view = new VrCameraView();
         private readonly VrCameraCosmetics cosmetics = new VrCameraCosmetics();
-        private readonly FluxUI.PanelMotion motion = new FluxUI.PanelMotion();
+        private readonly Zetori.UI.Desktop.PanelMotion motion = new Zetori.UI.Desktop.PanelMotion();
         private readonly PopTransition opening = new PopTransition();
         private VrCameraModel? model;
         private bool deployed;
@@ -198,7 +198,7 @@ namespace Zetori.GameCamera.Vr
 
         private void StepOpening(VrCameraModel camera, bool visible, float scale, float deltaTime)
         {
-            if (visible != opening.Open) motion.Kick(visible ? FluxUI.PanelMotion.OpenKick : FluxUI.PanelMotion.CloseKick);
+            if (visible != opening.Open) motion.Kick(visible ? Zetori.UI.Desktop.PanelMotion.OpenKick : Zetori.UI.Desktop.PanelMotion.CloseKick);
             opening.Step(visible, deltaTime);
             motion.Tick(deltaTime, Vector2.zero, false);
             camera.SetScale(scale * opening.Scale, motion.Scale);
@@ -269,7 +269,7 @@ namespace Zetori.GameCamera.Vr
             if (tookHold == null) return;
             Vibrate(tagger, tookHold.IsLeft);
             InteractionSounds.Play(InteractionCue.Grab);
-            motion.Kick(FluxUI.PanelMotion.GrabKick);
+            motion.Kick(Zetori.UI.Desktop.PanelMotion.GrabKick);
         }
 
         private void UpdateButtons(GorillaTagger tagger, VrCameraModel camera, float now, float deltaTime)

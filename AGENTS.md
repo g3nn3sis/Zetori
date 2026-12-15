@@ -3,6 +3,10 @@
 Entry point for AI agents and contributors working on **Zetori**, a BepInEx spectator/
 casting plugin for Gorilla Tag (net48, builds to a single `Zetori-<version>.dll`).
 
+Before editing, read this file, `CLAUDE.md` and `CONTRIBUTING.md`, then any `AGENTS.md`
+inside the directories you will change. Read linked feature documentation when relevant.
+These are shared repository rules for every agent, regardless of the model or editor.
+
 Start here, then follow the right door:
 
 | You want to… | Read |
@@ -42,3 +46,15 @@ Start here, then follow the right door:
   [CLAUDE.md](CLAUDE.md#git).
 
 **Working instructions are in [CLAUDE.md](CLAUDE.md). Read it before changing code.**
+
+## Required workflow
+
+- Preserve existing uncommitted work. Inspect `git status` and the affected code before editing.
+- Include the applicable rules and required checks in any delegated task; review its diff yourself.
+- Run `python Tools/verify.py` before declaring coding work complete. Fix failures caused by your
+  changes; report unrelated failures and unavailable checks accurately. Never report an unrun check as passed.
+- Install the local commit gate once per clone with `python Tools/install-hooks.py`. Do not disable
+  hooks, weaken checks or edit the rules to make a failing change pass.
+- Report what changed, which checks passed and what still needs testing in Unity.
+
+See [agent rule enforcement](docs/agent-rules.md) for supported entry points, setup and limitations.

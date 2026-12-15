@@ -24,7 +24,7 @@ namespace Zetori.UI
         private readonly Panel[] panels = new Panel[PanelCount];
         private readonly ConfigEntry<string>[] positions = new ConfigEntry<string>[PanelCount];
         private readonly Action<IPanelSurface>[] drawContent = new Action<IPanelSurface>[PanelCount];
-        private readonly FluxUI.Framework.PanelWorkspace workspace;
+        private readonly PanelWorkspace workspace;
         private readonly HoverHelp hoverHelp = new HoverHelp();
         private readonly PanelSearch search;
         private bool replayLayout;
@@ -64,7 +64,7 @@ namespace Zetori.UI
                 drawContent[i] = content.For(id);
                 positions[i] = CasterConfig.PanelPosition(id);
             }
-            workspace = new FluxUI.Framework.PanelWorkspace(DesktopHost.Instance, panels, i => positions[i].Value,
+            workspace = new PanelWorkspace(DesktopHost.Instance, panels, i => positions[i].Value,
                 (i, value) => positions[i].Value = value, PanelWidth, Margin, Gap, false);
             for (int i = 0; i < PanelCount; i++)
             {

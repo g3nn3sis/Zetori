@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using FluxUI.Onboarding;
+using Zetori.UI.Onboarding;
 using BepInEx.Configuration;
 using Photon.Pun;
 using UnityEngine.InputSystem;
@@ -15,6 +15,7 @@ using Zetori.Replay;
 using Zetori.TagManager;
 using Zetori.UI.Tips;
 using Zetori.Player;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.UI.Discovery
 {

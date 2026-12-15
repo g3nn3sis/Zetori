@@ -26,5 +26,11 @@ jobs:
       - name: Test code standard checks
         run: python -B .github/scripts/test_code_standard.py
 
+      - name: Test verification tooling
+        run: python -B Tools/test_verification.py
+
+      - name: Check shared agent instruction entry points
+        run: python -B .github/scripts/check_agent_instructions.py
+
       - name: Check C# structure, comments, error handling, headers, whitespace and version
         run: python .github/scripts/check_code_standard.py

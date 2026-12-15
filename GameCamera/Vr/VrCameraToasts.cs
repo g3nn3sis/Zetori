@@ -7,6 +7,7 @@ using UnityEngine;
 using Zetori.Hud;
 using Zetori.UI.Toasts;
 using Zetori.UI.Toasts.Spatial;
+using Zetori.UI.InGame;
 
 namespace Zetori.GameCamera.Vr
 {

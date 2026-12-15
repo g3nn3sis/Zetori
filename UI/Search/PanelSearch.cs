@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using FluxUI.Search;
 using System.Text;
 using UnityEngine;
-using Zetori.Base.Config.Keys;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.UI.Search
 {

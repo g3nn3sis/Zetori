@@ -21,7 +21,7 @@ namespace Zetori.UI.Loading
                 Log.Error($"The loading screen has no banner: {BannerResource} could not be read.");
                 return null;
             }
-            try { return FluxUI.Loading.BannerTexture.Compose(banner, width, height); }
+            try { return BannerTexture.Compose(banner, width, height); }
             finally { UnityEngine.Object.Destroy(banner); }
         }
     }

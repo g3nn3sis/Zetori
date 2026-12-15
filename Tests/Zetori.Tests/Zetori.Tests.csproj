@@ -9,10 +9,8 @@
 		<RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
 	</PropertyGroup>
 	<ItemGroup>
-		<Using Include="FluxUI" />
-		<Using Include="FluxUI.Gradients" />
+		<Using Include="Zetori.UI.Desktop" />
 		<PackageReference Include="BepInEx.BaseLib" Version="5.4.21" />
-		<PackageReference Include="FluxUI" Version="$(FluxUIVersion)" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
@@ -34,6 +32,58 @@
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScope.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScopes.cs" />
+		<Compile Include="..\..\Base\Config\PresetSelection.cs" />
+		<Compile Include="..\..\Base\Config\PresetShortcuts.cs" />
+		<Compile Include="..\..\Base\Config\PresetStore.cs" />
+		<Compile Include="..\..\Base\Config\Keys\ShortcutMap.cs" />
+		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
+		<Compile Include="..\..\Base\Config\Keys\ListeningBind.cs" />
+		<Compile Include="..\..\UI\Desktop\Styling\ThemeFile.cs" />
+		<Compile Include="..\..\UI\Desktop\PanelRow.cs" />
+		<Compile Include="..\..\UI\Desktop\PanelFolds.cs" />
+		<Compile Include="..\..\UI\Icons\IconContour.cs" />
+		<Compile Include="..\..\UI\Icons\IconGeometry.cs" />
+		<Compile Include="..\..\UI\Icons\IconGraphic.cs" />
+		<Compile Include="..\..\UI\Icons\IconPathBuilder.cs" />
+		<Compile Include="..\..\UI\Icons\IconRasterizer.cs" />
+		<Compile Include="..\..\UI\Icons\IconShape.cs" />
+		<Compile Include="..\..\UI\Icons\IconTessellator.cs" />
+		<Compile Include="..\..\UI\Icons\SvgPathData.cs" />
+		<Compile Include="..\..\UI\Icons\SvgReader.cs" />
+		<Compile Include="..\..\UI\Gradients\GradientDirection.cs" />
+		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
+		<Compile Include="..\..\UI\Loading\LoadingStep.cs" />
+		<Compile Include="..\..\UI\Desktop\PanelLayout.cs" />
+		<Compile Include="..\..\UI\Desktop\Controls\SortableTable.cs" />
+		<Compile Include="..\..\UI\Desktop\PanelPress.cs" />
+		<Compile Include="..\..\UI\Desktop\PanelPressOutcome.cs" />
+		<Compile Include="..\..\Shared\Dynamics\Easing.cs" />
+		<Compile Include="..\..\Shared\Dynamics\PopTransition.cs" />
+		<Compile Include="..\..\Shared\Dynamics\Spring.cs" />
+		<Compile Include="..\..\Shared\AtomicFile.cs" />
+		<Compile Include="..\..\UI\Desktop\Binding.cs" />
+		<Compile Include="..\..\UI\Desktop\EditHistory.cs" />
+		<Compile Include="..\..\UI\Desktop\Translations.cs" />
+		<Compile Include="..\..\UI\Desktop\LayoutStore.cs" />
+		<Compile Include="..\..\UI\InGame\Feedback\InGameElementFeedback.cs" />
+		<Compile Include="..\..\UI\InGame\Feedback\InGameFeedbackBank.cs" />
+		<Compile Include="..\..\UI\InGame\Feedback\InGameReveal.cs" />
+		<Compile Include="..\..\UI\InGame\Feedback\InGameScrollGlide.cs" />
+		<Compile Include="..\..\UI\Sounds\InteractionCue.cs" />
+		<Compile Include="..\..\UI\Sounds\InteractionTone.cs" />
+		<Compile Include="..\..\UI\Onboarding\DiscoveryTracker.cs" />
+		<Compile Include="..\..\UI\Onboarding\FeatureHint.cs" />
+		<Compile Include="..\..\UI\Onboarding\HintFlow.cs" />
+		<Compile Include="..\..\UI\Onboarding\HintLines.cs" />
+		<Compile Include="..\..\UI\Onboarding\HintSchedule.cs" />
+		<Compile Include="..\..\UI\Onboarding\HintState.cs" />
+		<Compile Include="..\..\UI\Onboarding\TipCadence.cs" />
+		<Compile Include="..\..\UI\Onboarding\TipHistory.cs" />
+		<Compile Include="..\..\UI\Onboarding\TourProgress.cs" />
+		<Compile Include="..\..\UI\Onboarding\TourStep.cs" />
+		<Compile Include="..\..\UI\Toasts\ToastQueue.cs" />
+		<Compile Include="..\..\UI\Toasts\ToastKind.cs" />
+		<Compile Include="..\..\UI\Toasts\ToastEntry.cs" />
 		<Compile Include="..\..\UI\Toasts\ToastTopic.cs" />
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />
 		<Compile Include="..\..\AutoRef\Speech\PendingRenders.cs" />

@@ -12,3 +12,4 @@
 *.blend binary
 *.sh text eol=lf
 *.exe binary
+.githooks/* text eol=lf

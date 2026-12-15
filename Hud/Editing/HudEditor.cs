@@ -9,6 +9,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Hud.Looks;
 using Zetori.UI;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.Hud.Editing
 {

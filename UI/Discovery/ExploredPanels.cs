@@ -3,11 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
-using FluxUI.Onboarding;
+using Zetori.UI.Onboarding;
 using Zetori.Base.Config;
-using Zetori.Base.Config.Keys;
 using Zetori.Replay.Storage;
 using Zetori.UI.Tips;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.UI.Discovery
 {

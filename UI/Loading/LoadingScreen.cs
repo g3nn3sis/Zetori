@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using FluxUI.Loading;
 using UnityEngine.InputSystem;
 using Zetori.Base;
-using Zetori.GameCamera.Vr;
 
 namespace Zetori.UI.Loading
 {
@@ -14,7 +12,6 @@ namespace Zetori.UI.Loading
         private static readonly LoadingProgress progress = new LoadingProgress();
         private static readonly LoadingStep[] steps = new LoadingStep[LoadingSteps.Count];
         private static LoadingCard? card;
-        private static HeadsetLoadingCard? headset;
         private static bool bothPressed;
 
         internal static bool Showing => !progress.Finished;
@@ -27,16 +24,6 @@ namespace Zetori.UI.Loading
             if (Showing)
             {
                 card ??= new LoadingCard(DesktopHost.Instance, $"v{PluginInfo.Version}", LoadingBackdrop.Create(LoadingCard.Width, LoadingCard.Height), Footer);
-                if (VrCameraRig.HeadsetActive)
-                {
-                    try
-                    {
-                        headset ??= new HeadsetLoadingCard();
-                        headset.Show(card.Backdrop, steps, progress.CanContinue);
-                    }
-                    catch (Exception e) { Log.ExceptionOnce("loading-headset", e, "Showing the headset loading card failed"); }
-                }
-                else headset?.Hide();
                 return;
             }
             Close();
@@ -67,8 +54,6 @@ namespace Zetori.UI.Loading
 
         internal static void Close()
         {
-            headset?.Dispose();
-            headset = null;
             card?.Dispose();
             card = null;
         }

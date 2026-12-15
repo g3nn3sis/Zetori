@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame;
+using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.GameCamera.Vr
 {

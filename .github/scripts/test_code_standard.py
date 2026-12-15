@@ -1,11 +1,25 @@
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from check_code_standard import LICENSE_HEADER, source_problems
+from check_code_standard import LICENSE_HEADER, source_files, source_problems
 
 
 class SourceChecksTest(unittest.TestCase):
+    def test_source_discovery_includes_new_files_and_skips_deleted_and_ignored_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", directory], check=True)
+            (root / ".gitignore").write_text("Ignored.cs\n", encoding="utf-8")
+            for name in ("Tracked.cs", "Deleted.cs", "New.cs", "Ignored.cs"):
+                (root / name).write_text("", encoding="utf-8")
+            (root / "External").mkdir()
+            (root / "External/Vendor.cs").write_text("", encoding="utf-8")
+            subprocess.run(["git", "add", "Tracked.cs", "Deleted.cs", "External"], cwd=root, check=True)
+            (root / "Deleted.cs").unlink()
+            self.assertEqual(source_files(root), ["New.cs", "Tracked.cs"])
+
     def test_syntax_rules(self):
         samples = {
             "Base/Container.cs": r'''namespace Zetori.Base {
@@ -24,6 +38,9 @@ class SourceChecksTest(unittest.TestCase):
             "Hud/Views.cs": "namespace Zetori.Hud { class Views {} enum Extra {} }",
             "Shared/Point.cs": "namespace Zetori.Shared { record Position(int X); }",
             "Player/Name.cs": "namespace Zetori.Player { class Name {} } // text",
+            "UI/Panel.Window.cs": "namespace Zetori.UI { partial class Panel {} }",
+            "UI/Panel.Invalid.cs": "namespace Zetori.UI { class Panel {} }",
+            "UI/Panel.Other.cs": "namespace Zetori.UI { partial class Other {} }",
             "UI/Label.cs": "namespace Zetori.UI { /* text */ class Label {} }",
             "Base/Feature.cs": """namespace Zetori.Base {
                 class Feature : ObjectComponent {
@@ -58,6 +75,8 @@ class SourceChecksTest(unittest.TestCase):
             "Hud/Views.cs: expected one top-level type named Views",
             "Shared/Point.cs: expected one top-level type named Point",
             "Player/Name.cs: line 4: comment outside the license header",
+            "UI/Panel.Invalid.cs: expected one top-level type named Panel.Invalid",
+            "UI/Panel.Other.cs: expected one top-level type named Panel.Other",
             "UI/Label.cs: line 4: comment outside the license header",
             "Base/Feature.cs: line 7: missing base.OnDestroy()",
             "Base/Feature.cs: line 8: use WatchSetting for component settings",

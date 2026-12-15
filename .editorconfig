@@ -14,11 +14,14 @@ indent_style = tab
 [*.{md,yml,yaml,json}]
 indent_size = 2
 
+[.githooks/*]
+end_of_line = lf
+
 # Zetori C# house style (see CONTRIBUTING.md): four-space indents, Allman braces,
 # file-scoped usings outside the namespace. Kept at suggestion level so `dotnet format`
 # can apply them without turning the normal build's zero-warning promise into errors.
 [*.cs]
-# Braces on their own line, everywhere.
+# Braces of multiline blocks go on their own line.
 csharp_style_namespace_declarations = block_scoped:suggestion
 csharp_using_directive_placement = outside_namespace:suggestion
 csharp_new_line_before_open_brace = all
@@ -37,6 +40,6 @@ dotnet_style_qualification_for_property = false:suggestion
 dotnet_style_qualification_for_method = false:suggestion
 dotnet_style_qualification_for_event = false:suggestion
 
-# Flag unused usings and members so the build stays tidy.
+# Flag unused usings and fields that could be readonly.
 dotnet_diagnostic.IDE0005.severity = suggestion
 dotnet_style_readonly_field = true:suggestion

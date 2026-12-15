@@ -22,11 +22,10 @@
 	</Target>
 	<Target Name="CopyToPlugins" AfterTargets="WritePluginHash" Condition="'$(MSBuildProjectName)' == 'Zetori'">
 		<ItemGroup>
-			<PluginLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll' and ('%(Filename)' == 'FluxUI' or '%(Filename)' == 'FluxUI.VR')" />
 			<StalePluginBuild Include="$(PluginsPath)\$(ProjectName)\$(ProjectName).dll;$(PluginsPath)\$(ProjectName)\$(ProjectName)-*.dll;$(PluginsPath)\$(ProjectName)\$(ProjectName)-*.dll.sha256" Exclude="$(PluginsPath)\$(ProjectName)\$(TargetFileName);$(PluginsPath)\$(ProjectName)\$(TargetFileName).sha256" />
 		</ItemGroup>
 		<Delete Files="@(StalePluginBuild)" />
-		<Copy SourceFiles="$(TargetPath);$(TargetPath).sha256;@(PluginLibrary)" DestinationFolder="$(PluginsPath)\$(ProjectName)" />
+		<Copy SourceFiles="$(TargetPath);$(TargetPath).sha256" DestinationFolder="$(PluginsPath)\$(ProjectName)" />
 		<Message Text="Copied to $(PluginsPath)\$(ProjectName)" Importance="high" />
 	</Target>
 </Project>

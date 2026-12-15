@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using FluxUI.Search;
 using Zetori.Base;
 using Zetori.UI.Panels;
 
@@ -10,7 +9,7 @@ namespace Zetori.UI.Search
 {
     internal sealed class SearchIndex
     {
-        private readonly SearchIndex<PanelId> index = new SearchIndex<PanelId>();
+        private readonly SearchCatalog<PanelId> index = new SearchCatalog<PanelId>();
 
         internal SearchIndex(PanelContent content)
         {

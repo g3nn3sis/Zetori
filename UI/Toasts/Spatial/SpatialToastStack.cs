@@ -11,10 +11,10 @@ namespace Zetori.UI.Toasts.Spatial
 {
     internal sealed class SpatialToastStack : IDisposable
     {
-        private readonly FluxUI.VR.Toasts.SpatialToastStack stack;
+        private readonly SpatialToastRenderer stack;
 
         internal SpatialToastStack(bool drawnOnTop, float maximumWidth) =>
-            stack = new FluxUI.VR.Toasts.SpatialToastStack(drawnOnTop, maximumWidth);
+            stack = new SpatialToastRenderer(drawnOnTop, maximumWidth);
 
         internal void Show(Transform parent, TMP_FontAsset font, IReadOnlyList<ToastEntry> entries, float direction) =>
             stack.Show(parent, font, entries, direction, ColorSpace.Current.Color, CasterConfig.PanelOpacity.Value, PanelGradient.Ramp);
