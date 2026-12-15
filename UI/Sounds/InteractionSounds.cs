@@ -43,6 +43,7 @@ namespace Zetori.UI.Sounds
 
         internal static void Play(InteractionCue cue)
         {
+            if (!CasterConfig.InteractionSoundsEnabled.Value) return;
             InteractionSounds? player = instance;
             if (player == null || !player.isActiveAndEnabled || player.source == null) return;
             float volume = CasterConfig.InteractionVolume.Value;

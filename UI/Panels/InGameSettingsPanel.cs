@@ -31,6 +31,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.InGamePanelSize);
             CasterConfig.InGamePanelHaptics.Value = panel.Toggle("Haptics", CasterConfig.InGamePanelHaptics.Value);
             panel.Hint(CasterConfig.InGamePanelHaptics);
+            InteractionSoundControls.Draw(panel);
             CasterConfig.InGamePanelOnStream.Value = panel.Toggle("Show On Stream", CasterConfig.InGamePanelOnStream.Value);
             panel.Hint(CasterConfig.InGamePanelOnStream);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);

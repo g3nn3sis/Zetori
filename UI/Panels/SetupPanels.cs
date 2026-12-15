@@ -169,8 +169,7 @@ namespace Zetori.UI.Panels
             DrawUiScale(panel);
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
-            CasterConfig.InteractionVolume.Value = panel.Slider("Interaction Volume", CasterConfig.InteractionVolume.Value, 0f, 1f, "P0");
-            panel.Hint(CasterConfig.InteractionVolume);
+            if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
             CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);
