@@ -4,7 +4,6 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
-using Zetori.UI.Effects;
 
 namespace Zetori.UI.InGame.Interaction
 {
@@ -27,7 +26,6 @@ namespace Zetori.UI.InGame.Interaction
         private float pressedAt;
         private float previewTappedAt = float.NegativeInfinity;
         private Vector2 draggedFrom;
-        private TouchBurst burst;
 
         internal bool IsLeft { get; }
         internal InGamePlane Plane { get; }
@@ -36,10 +34,6 @@ namespace Zetori.UI.InGame.Interaction
         internal bool Scrolling => scrolling;
         internal float Reach { get; private set; }
         internal Vector2 Cursor { get; private set; }
-        internal Vector2 Contact { get; private set; }
-        internal TouchBurst Burst => burst;
-
-        internal float HoldProgress(float now) => clickOnRelease ? Mathf.Clamp01((now - pressedAt) / CasterConfig.InGameHoldTime.Value) : 0f;
 
         internal InGamePointer(bool isLeft, InGamePlane plane)
         {
@@ -70,13 +64,7 @@ namespace Zetori.UI.InGame.Interaction
             if (Target != Nothing) return Continue(surface, surface[Target], point, now);
             if (!armed || distance > TouchDistance) return InGamePress.None;
             armed = false;
-            InGamePress press = Begin(surface, layout, point, now);
-            if (press != InGamePress.None && CasterConfig.InteractionEffects.Value)
-            {
-                Contact = point;
-                burst.Start(now, false);
-            }
-            return press;
+            return Begin(surface, layout, point, now);
         }
 
         internal void Reset()
@@ -149,11 +137,6 @@ namespace Zetori.UI.InGame.Interaction
             if (!clickOnRelease || now - pressedAt < CasterConfig.InGameHoldTime.Value) return InGamePress.None;
             clickOnRelease = false;
             surface.QueueHold(element);
-            if (CasterConfig.InteractionEffects.Value)
-            {
-                Contact = point;
-                burst.Start(now, true);
-            }
             return InGamePress.Hold;
         }
 

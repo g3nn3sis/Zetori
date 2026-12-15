@@ -4,7 +4,6 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.Base.Config;
 using Zetori.Shared;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
@@ -69,8 +68,6 @@ namespace Zetori.GameCamera.Vr
         private VrCameraTile rollLockTile = null!;
         private VrCameraTile smoothingTile = null!;
         private VrCameraFace face = null!;
-        private VrCameraSparks leftSparks = null!;
-        private VrCameraSparks rightSparks = null!;
         private VrCameraToasts toasts = null!;
         private Renderer screenRenderer = null!;
         private Color accent = UI.ColorSpace.Current.Color;
@@ -187,13 +184,6 @@ namespace Zetori.GameCamera.Vr
 
         internal void PunchScreen(float direction) => VrCameraScreenPunch.Kick(ref screenPunch, direction);
 
-        internal void ShowTouch(VrHand hand, float now, bool strong)
-        {
-            if (!CasterConfig.InteractionEffects.Value) return;
-            VrCameraSparks sparks = hand.IsLeft ? leftSparks : rightSparks;
-            sparks.Start(Root.InverseTransformPoint(hand.Finger.position), accent, now, strong);
-        }
-
         internal void RelaxButtons(float deltaTime)
         {
             for (int i = 0; i < buttons.Count; i++) buttons[i].Relax(deltaTime);
@@ -201,10 +191,6 @@ namespace Zetori.GameCamera.Vr
 
         internal void UpdateEffects(float deltaTime)
         {
-            bool showSparks = shell.Shown && CasterConfig.InteractionEffects.Value;
-            float now = Time.unscaledTime;
-            leftSparks.Step(now, showSparks);
-            rightSparks.Step(now, showSparks);
             for (int i = 0; i < buttons.Count; i++) ApplyButtonGlow(buttons[i]);
             VrCameraScreenPunch.Step(ref screenPunch, deltaTime);
             ApplyScreenShape();
@@ -307,8 +293,6 @@ namespace Zetori.GameCamera.Vr
             rollLockTile = Pressable(VrCameraTile.Action(shell, IconGlyph.Level, "ROLL LOCK", new Vector2(RollLockColumn, ActionRow)));
             smoothingTile = Pressable(VrCameraTile.Action(shell, IconGlyph.Smooth, "SMOOTH", new Vector2(SmoothingColumn, ActionRow)));
             face = new VrCameraFace(shell);
-            leftSparks = new VrCameraSparks(shell);
-            rightSparks = new VrCameraSparks(shell);
             toasts = new VrCameraToasts(Root, ScreenCenter, ScreenSize);
 
             var lens = new GameObject("lens");

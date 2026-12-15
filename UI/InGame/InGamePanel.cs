@@ -17,6 +17,7 @@ using Zetori.UI.Gradients;
 using Zetori.UI.InGame.Interaction;
 using Zetori.UI.InGame.Pages;
 using Zetori.UI.InGame.Visuals;
+using Zetori.UI.Sounds;
 using Zetori.UI.Tips;
 
 namespace Zetori.UI.InGame
@@ -200,7 +201,10 @@ namespace Zetori.UI.InGame
             Transform plane = pointer.Plane == InGamePlane.Keyboard ? panel.Keyboard : panel.Content;
             Vector3 local = plane.InverseTransformPoint(hand.Finger.position);
             InGamePress press = pointer.Update(local, hand == grip.Holder, surface, layout, now);
-            if (press == InGamePress.None || !CasterConfig.InGamePanelHaptics.Value) return;
+            if (press == InGamePress.None) return;
+            if (press == InGamePress.Hold) InteractionSounds.Play(InteractionCue.Alternate);
+            else if (pointer.Target != InGamePointer.Nothing || pointer.Scrolling) InteractionSounds.Play(InteractionCue.Tap);
+            if (!CasterConfig.InGamePanelHaptics.Value) return;
             if (press == InGamePress.Hold) tagger.StartVibration(hand.IsLeft, HoldStrength, HoldSeconds);
             else tagger.StartVibration(hand.IsLeft, TapStrength, TapSeconds);
         }
@@ -210,8 +214,10 @@ namespace Zetori.UI.InGame
             bool recording = ReplaySession.IsRecording;
             int spots = CameraSpots.SavedCount;
             action();
+            bool saved = spots != CameraSpots.SavedCount;
+            if (saved) InteractionSounds.Play(InteractionCue.Confirm);
+            if (!saved && (recording || !ReplaySession.IsRecording)) return;
             if (!CasterConfig.InGamePanelHaptics.Value) return;
-            if ((recording || !ReplaySession.IsRecording) && spots == CameraSpots.SavedCount) return;
             GorillaTagger? tagger = GorillaTagger.Instance;
             if (tagger != null) tagger.StartVibration(isLeft, HoldStrength, HoldSeconds);
         }
@@ -246,6 +252,7 @@ namespace Zetori.UI.InGame
             else
             {
                 Summon(tagger, player);
+                InteractionSounds.Play(InteractionCue.Open);
                 TipsSeen.MarkInGamePanelOpened();
             }
             if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(true, SummonStrength, SummonSeconds);
@@ -286,6 +293,7 @@ namespace Zetori.UI.InGame
 
         private void Close()
         {
+            if (open && !VrCameraDirector.SummonRequested) InteractionSounds.Play(InteractionCue.Close);
             open = false;
             grip.Release();
             surface.StopEditing();
@@ -313,7 +321,7 @@ namespace Zetori.UI.InGame
             VrHand? tookHold = grip.Hold(panel);
             if (tookHold == null) return;
             motion.Kick(PanelMotion.GrabKick);
-            if (CasterConfig.InteractionEffects.Value) rimFlash = 0.55f;
+            InteractionSounds.Play(InteractionCue.Grab);
             if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(tookHold.IsLeft, TapStrength, TapSeconds);
         }
 

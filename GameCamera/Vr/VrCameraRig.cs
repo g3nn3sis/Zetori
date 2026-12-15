@@ -10,6 +10,7 @@ using Zetori.Base.Config;
 using Zetori.GameCamera.Modes;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
+using Zetori.UI.Sounds;
 
 namespace Zetori.GameCamera.Vr
 {
@@ -151,6 +152,7 @@ namespace Zetori.GameCamera.Vr
         {
             arrivalSummonHandled = true;
             Summon(tagger, output, head, scale);
+            InteractionSounds.Play(InteractionCue.Open);
         }
 
         private void ToggleTablet(GorillaTagger tagger, CameraWrapper output, Pose head, float scale)
@@ -158,7 +160,7 @@ namespace Zetori.GameCamera.Vr
             arrivalSummonHandled = true;
             TabletToggled = true;
             if (TabletVisible) Dismiss(tagger);
-            else Summon(tagger, output, head, scale);
+            else SummonOnRequest(tagger, output, head, scale);
         }
 
         private void Dismiss(GorillaTagger tagger)
@@ -167,6 +169,7 @@ namespace Zetori.GameCamera.Vr
             grip.Release();
             view.Invalidate();
             Vibrate(tagger, false);
+            InteractionSounds.Play(InteractionCue.Close);
         }
 
         private void UpdateTablet(GorillaTagger tagger, VrCameraModel camera, Pose head, float scale, float now, float deltaTime)
@@ -263,6 +266,7 @@ namespace Zetori.GameCamera.Vr
             VrHand? tookHold = grip.Hold(camera);
             if (tookHold == null) return;
             Vibrate(tagger, tookHold.IsLeft);
+            InteractionSounds.Play(InteractionCue.Grab);
             motion.Kick(UI.PanelMotion.GrabKick);
         }
 
@@ -272,8 +276,8 @@ namespace Zetori.GameCamera.Vr
             if (savingHand != null)
             {
                 bool saved = CameraSpots.Add(new Pose(camera.Root.position, camera.Root.rotation));
-                camera.ShowTouch(savingHand, now, saved);
                 if (saved) Vibrate(tagger, savingHand.IsLeft, SaveHapticSeconds);
+                InteractionSounds.Play(saved ? InteractionCue.Confirm : InteractionCue.Tap);
             }
             if (Pressed(tagger, camera.FieldOfViewDown, now, deltaTime))
             {
@@ -319,8 +323,8 @@ namespace Zetori.GameCamera.Vr
         {
             VrHand? hand = PressingHand(button, now, deltaTime);
             if (hand == null) return false;
-            model?.ShowTouch(hand, now, false);
             Vibrate(tagger, hand.IsLeft);
+            InteractionSounds.Play(InteractionCue.Tap);
             return true;
         }
 

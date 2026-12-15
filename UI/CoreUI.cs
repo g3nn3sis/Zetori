@@ -15,6 +15,7 @@ using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
+using Zetori.UI.Sounds;
 using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
 using Zetori.UI.Loading;
@@ -67,7 +68,11 @@ namespace Zetori.UI
             if (CasterConfig.KeyPressed(CasterConfig.MenuKey))
             {
                 if (HudEditor.Editing) HudEditor.End();
-                else Visible = !Visible;
+                else
+                {
+                    Visible = !Visible;
+                    InteractionSounds.Play(Visible ? InteractionCue.Open : InteractionCue.Close);
+                }
             }
             if (CasterConfig.KeyPressed(CasterConfig.EditHudKey)) HudEditor.Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.HideBroadcastHudKey)) BroadcastHud.Toggle();

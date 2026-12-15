@@ -5,6 +5,7 @@
 using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
+using Zetori.UI.Sounds;
 
 namespace Zetori.UI.Panels.Controls
 {
@@ -23,8 +24,15 @@ namespace Zetori.UI.Panels.Controls
 
         internal static void DrawStart(IPanelSurface panel)
         {
-            panel.Button("Record", ReplaySession.StartRecording, !ReplaySession.IsReplaying && !ReplaySession.IsLoading);
+            panel.Button("Record", StartRecording, !ReplaySession.IsReplaying && !ReplaySession.IsLoading);
             panel.Hint("Record the match into a replay until you stop it.");
+        }
+
+        private static void StartRecording()
+        {
+            if (ReplaySession.IsRecording) return;
+            ReplaySession.StartRecording();
+            if (ReplaySession.IsRecording) InteractionSounds.Play(InteractionCue.Confirm);
         }
 
         internal static void DrawMarker(IPanelSurface panel)

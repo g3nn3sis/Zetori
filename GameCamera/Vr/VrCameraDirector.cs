@@ -13,8 +13,8 @@ namespace Zetori.GameCamera.Vr
         private static VRRig? subject;
         private static int subjectActor = NoActor;
         private static Pose? placement;
-        private static bool summonRequested;
 
+        internal static bool SummonRequested { get; private set; }
         internal static Pose? TabletPose { get; set; }
 
         internal static VRRig? Subject
@@ -42,12 +42,12 @@ namespace Zetori.GameCamera.Vr
             subjectActor = NoActor;
         }
 
-        internal static void RequestSummon() => summonRequested = true;
+        internal static void RequestSummon() => SummonRequested = true;
 
         internal static bool TryTakeSummon()
         {
-            bool requested = summonRequested;
-            summonRequested = false;
+            bool requested = SummonRequested;
+            SummonRequested = false;
             return requested;
         }
 
