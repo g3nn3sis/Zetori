@@ -35,7 +35,7 @@ namespace Zetori.Player.Training
             using var reader = new BinaryReader(File.OpenRead(FileName));
             int version = reader.ReadInt32();
             if (version != 1 && version != Version) throw new InvalidDataException();
-            var route = new TrainingRoute(ReadPoint(reader), ReadPoint(reader));
+            var route = new TrainingRoute(BinaryIO.ReadVector3(reader), BinaryIO.ReadVector3(reader));
             if (!(route.Length >= MinimumLength) || float.IsInfinity(route.Length)) throw new InvalidDataException();
             float previous = 0f;
             for (int i = 0; i < RouteTimer.Stages; i++)
@@ -63,20 +63,11 @@ namespace Zetori.Player.Training
             {
                 using var writer = new BinaryWriter(file);
                 writer.Write(Version);
-                WritePoint(writer, Start);
-                WritePoint(writer, Finish);
+                BinaryIO.Write(writer, Start);
+                BinaryIO.Write(writer, Finish);
                 foreach (float split in Timer.Best) writer.Write(split);
                 BestTrack.Write(writer);
             });
-        }
-
-        private static Vector3 ReadPoint(BinaryReader reader) => new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-
-        private static void WritePoint(BinaryWriter writer, Vector3 point)
-        {
-            writer.Write(point.x);
-            writer.Write(point.y);
-            writer.Write(point.z);
         }
     }
 }

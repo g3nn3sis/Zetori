@@ -10,13 +10,9 @@ namespace Zetori.Replay.Voice
 {
     internal sealed class LocalVoiceTap
     {
-        private const float BufferSeconds = 2f;
-
-        private readonly object gate = new object();
         private readonly LocalVoice voice;
         private readonly LocalVoiceFeed feed;
-        private readonly float[] pending;
-        private int count;
+        private readonly VoiceBuffer buffer;
         private bool detached;
 
         internal int SampleRate { get; }
@@ -26,7 +22,7 @@ namespace Zetori.Replay.Voice
             this.voice = voice;
             this.feed = feed;
             SampleRate = Mathf.Max(1, voice.Info.SamplingRate);
-            pending = new float[Mathf.CeilToInt(SampleRate * BufferSeconds)];
+            buffer = new VoiceBuffer(SampleRate);
         }
 
         internal bool IsAttachedTo(LocalVoice? candidate) => !detached && ReferenceEquals(voice, candidate);
@@ -51,26 +47,8 @@ namespace Zetori.Replay.Voice
             feed.Unsubscribe(this);
         }
 
-        internal void Capture(float[] samples, int length)
-        {
-            lock (gate)
-            {
-                int copied = Math.Min(length, pending.Length - count);
-                Array.Copy(samples, 0, pending, count, copied);
-                count += copied;
-            }
-        }
+        internal void Capture(float[] samples, int length) => buffer.Capture(samples, length);
 
-        internal int Drain(ref float[] into)
-        {
-            lock (gate)
-            {
-                if (into.Length < count) into = new float[pending.Length];
-                Array.Copy(pending, into, count);
-                int drained = count;
-                count = 0;
-                return drained;
-            }
-        }
+        internal int Drain(ref float[] into) => buffer.Drain(ref into);
     }
 }

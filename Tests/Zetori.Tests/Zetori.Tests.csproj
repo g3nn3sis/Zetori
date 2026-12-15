@@ -16,6 +16,8 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
+		<Compile Include="..\..\Replay\Voice\VoiceBuffer.cs" />
+		<Compile Include="..\..\Replay\Voice\VoiceMix.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayRename.cs" />
 		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />

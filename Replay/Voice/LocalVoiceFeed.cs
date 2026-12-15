@@ -10,8 +10,6 @@ namespace Zetori.Replay.Voice
 {
     internal sealed class LocalVoiceFeed : IProcessor<float>, IProcessor<short>
     {
-        private const float ShortRange = short.MaxValue;
-
         private static readonly ConditionalWeakTable<LocalVoice, LocalVoiceFeed> feeds = new ConditionalWeakTable<LocalVoice, LocalVoiceFeed>();
 
         private readonly object gate = new object();
@@ -58,13 +56,13 @@ namespace Zetori.Replay.Voice
 
         public float[] Process(float[] buf)
         {
-            Feed(buf.Length, i => buf[i]);
+            Feed(buf);
             return buf;
         }
 
         public short[] Process(short[] buf)
         {
-            Feed(buf.Length, i => buf[i] / ShortRange);
+            Feed(buf);
             return buf;
         }
 
@@ -73,20 +71,16 @@ namespace Zetori.Replay.Voice
             lock (gate) taps.Clear();
         }
 
-        private void Feed(int length, Func<int, float> sample)
+        private void Feed(Array samples)
         {
             if (!voice.TransmitEnabled || !voice.IsCurrentlyTransmitting) return;
             lock (gate)
             {
                 if (taps.Count == 0) return;
-                int frames = length / channels;
+                int frames = samples.Length / channels;
                 if (mono.Length < frames) mono = new float[frames];
-                for (int frame = 0; frame < frames; frame++)
-                {
-                    float sum = 0f;
-                    for (int c = 0; c < channels; c++) sum += sample(frame * channels + c);
-                    mono[frame] = sum / channels;
-                }
+                if (samples is float[] floats) VoiceMix.Downmix(floats, channels, mono, 0, frames, 1f);
+                else VoiceMix.Downmix((short[])samples, channels, mono, frames);
                 foreach (LocalVoiceTap tap in taps) tap.Capture(mono, frames);
             }
         }
