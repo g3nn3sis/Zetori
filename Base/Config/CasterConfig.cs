@@ -23,6 +23,7 @@ using Zetori.UI.Gradients;
 using Zetori.UI.Toasts;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace Zetori.Base.Config
 {
@@ -709,22 +710,18 @@ namespace Zetori.Base.Config
 
         internal static bool KeyPressed(ConfigEntry<Key> entry) => KeyPressed(entry.Value);
 
-        internal static bool KeyPressed(Key key)
-        {
-            Keyboard? keyboard = Keyboard.current;
-            if (key == Key.None || keyboard == null || KeyBinds.Capturing) return false;
-            try { return keyboard[key].wasPressedThisFrame; }
-            catch (ArgumentOutOfRangeException) { return false; }
-        }
+        internal static bool KeyPressed(Key key) => ActiveKey(key)?.wasPressedThisFrame == true;
 
         internal static bool KeyHeld(ConfigEntry<Key> entry) => KeyHeld(entry.Value);
 
-        internal static bool KeyHeld(Key key)
+        internal static bool KeyHeld(Key key) => ActiveKey(key)?.isPressed == true;
+
+        private static KeyControl? ActiveKey(Key key)
         {
             Keyboard? keyboard = Keyboard.current;
-            if (key == Key.None || keyboard == null || KeyBinds.Capturing) return false;
-            try { return keyboard[key].isPressed; }
-            catch (ArgumentOutOfRangeException) { return false; }
+            if (key == Key.None || keyboard == null || KeyBinds.Capturing) return null;
+            try { return keyboard[key]; }
+            catch (ArgumentOutOfRangeException) { return null; }
         }
     }
 }

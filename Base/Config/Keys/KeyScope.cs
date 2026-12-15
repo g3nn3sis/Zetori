@@ -10,6 +10,7 @@ namespace Zetori.Base.Config.Keys
         SpectatorCamera,
         WebCamera,
         Flying,
-        Replay
+        Replay,
+        Capture
     }
 }

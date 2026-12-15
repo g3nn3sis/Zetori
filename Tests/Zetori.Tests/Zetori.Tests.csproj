@@ -24,6 +24,8 @@
 		<Compile Include="..\..\Replay\Storage\ReplayRename.cs" />
 		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
+		<Compile Include="..\..\Base\Config\Keys\KeyScope.cs" />
+		<Compile Include="..\..\Base\Config\Keys\KeyScopes.cs" />
 		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
 		<Compile Include="..\..\UI\Toasts\ToastTopic.cs" />
 		<Compile Include="..\..\AutoRef\Rules\**\*.cs" />

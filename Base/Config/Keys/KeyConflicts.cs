@@ -21,33 +21,46 @@ namespace Zetori.Base.Config.Keys
                 Scope = scope;
             }
 
-            internal bool Clashes(KeyUse other) => Key != Key.None && Key == other.Key && ActiveTogether(Scope, other.Scope);
+            internal bool Clashes(KeyUse other) => Key != Key.None && Key == other.Key && KeyScopes.ActiveTogether(Scope, other.Scope);
         }
 
-        private static readonly List<string> current = new List<string>();
-        private static string[] checkedState = Array.Empty<string>();
+        private static Key[] checkedKeys = Array.Empty<Key>();
         private static string[] conflicts = Array.Empty<string>();
 
         internal static IReadOnlyList<string> Current
         {
             get
             {
-                current.Clear();
-                foreach (KeyBind bind in KeyBinds.All) current.Add(bind.Entry.Value.ToString());
+                KeyBind[] binds = KeyBinds.All;
+                int count = binds.Length + PresetKeys.SlotCount;
+                bool changed = checkedKeys.Length != count;
+                if (changed) checkedKeys = new Key[count];
+                for (int i = 0; i < binds.Length; i++)
+                    changed |= UpdateKey(i, binds[i].Entry.Value);
                 for (int slot = 0; slot < PresetKeys.SlotCount; slot++)
-                    current.Add($"{PresetKeys.KeyOf(slot)}/{PresetKeys.PresetOf(slot) != null}");
-                if (current.SequenceEqual(checkedState)) return conflicts;
-                checkedState = current.ToArray();
-                conflicts = Find(Uses());
+                    changed |= UpdateKey(binds.Length + slot, PresetKeys.PresetOf(slot) != null ? PresetKeys.KeyOf(slot) : Key.None);
+                if (changed) conflicts = Find(Uses(binds));
                 return conflicts;
             }
         }
 
-        private static List<KeyUse> Uses()
+        private static bool UpdateKey(int index, Key key)
         {
-            var uses = KeyBinds.All.Select(bind => new KeyUse(bind.Label, bind.Entry.Value, bind.Scope)).ToList();
+            if (checkedKeys[index] == key) return false;
+            checkedKeys[index] = key;
+            return true;
+        }
+
+        private static List<KeyUse> Uses(KeyBind[] binds)
+        {
+            var uses = new List<KeyUse>(checkedKeys.Length);
+            for (int i = 0; i < binds.Length; i++)
+                uses.Add(new KeyUse(binds[i].Label, checkedKeys[i], binds[i].Scope));
             for (int slot = 0; slot < PresetKeys.SlotCount; slot++)
-                if (PresetKeys.PresetOf(slot) != null) uses.Add(new KeyUse($"Preset {slot + 1}", PresetKeys.KeyOf(slot), KeyScope.Everywhere));
+            {
+                Key key = checkedKeys[binds.Length + slot];
+                if (key != Key.None) uses.Add(new KeyUse($"Preset {slot + 1}", key, KeyScope.Everywhere));
+            }
             return uses;
         }
 
@@ -81,8 +94,5 @@ namespace Zetori.Base.Config.Keys
             }
             return labels;
         }
-
-        private static bool ActiveTogether(KeyScope a, KeyScope b) =>
-            !(a == KeyScope.SpectatorCamera && b == KeyScope.WebCamera) && !(a == KeyScope.WebCamera && b == KeyScope.SpectatorCamera);
     }
 }
