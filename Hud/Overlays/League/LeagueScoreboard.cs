@@ -201,12 +201,7 @@ namespace Zetori.Hud.Overlays.League
             return block;
         }
 
-        private static Image Fill(RectTransform block)
-        {
-            Image image = block.gameObject.AddComponent<Image>();
-            image.raycastTarget = false;
-            return image;
-        }
+        private static Image Fill(RectTransform block) => HudBuild.Image(block.gameObject);
 
         private static TMP_Text Label(RectTransform block, string name, float size, string initial)
         {

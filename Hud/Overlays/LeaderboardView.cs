@@ -53,9 +53,8 @@ namespace Zetori.Hud.Overlays
         protected static Image Icon(Transform parent, float size)
         {
             RectTransform rect = HudBuild.Child(parent, "Platform");
-            Image image = rect.gameObject.AddComponent<Image>();
+            Image image = HudBuild.Image(rect.gameObject);
             image.preserveAspect = true;
-            image.raycastTarget = false;
             image.enabled = false;
             HudBuild.Size(rect.gameObject, size, size, size, size);
             return image;

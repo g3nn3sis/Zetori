@@ -19,12 +19,11 @@ namespace Zetori.Hud.Styles.Classic
 
         internal static Image Add(GameObject target)
         {
-            Image image = target.AddComponent<Image>();
+            Image image = HudBuild.Image(target);
             image.sprite = sprite != null ? sprite : sprite = RoundedSprite.Create(TextureSize, CornerRadius, SliceBorder, PixelsPerUnit);
             image.type = Image.Type.Sliced;
             image.fillCenter = true;
             image.color = HudColors.Box;
-            image.raycastTarget = false;
             return image;
         }
     }

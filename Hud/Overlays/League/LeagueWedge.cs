@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Zetori.Hud.Overlays.League
 {
-    internal sealed class LeagueWedge : MaskableGraphic
+    internal sealed class LeagueWedge : HudGraphic
     {
         private const float Feather = 14f;
 
@@ -36,16 +36,8 @@ namespace Zetori.Hud.Overlays.League
             }
         }
 
-        protected override void Awake()
+        protected override void BuildMesh(VertexHelper vh, Rect rect)
         {
-            base.Awake();
-            raycastTarget = false;
-        }
-
-        protected override void OnPopulateMesh(VertexHelper vh)
-        {
-            vh.Clear();
-            Rect rect = GetPixelAdjustedRect();
             float deepX = deepOnRight ? rect.xMax : rect.xMin;
             float tipX = deepOnRight ? rect.xMin : rect.xMax;
             float feather = deepOnRight ? -Feather : Feather;
@@ -60,7 +52,5 @@ namespace Zetori.Hud.Overlays.League
             vh.AddTriangle(3, 0, 2);
             vh.AddTriangle(2, 4, 3);
         }
-
-        private static Color32 Transparent(Color32 tint) => new Color32(tint.r, tint.g, tint.b, 0);
     }
 }

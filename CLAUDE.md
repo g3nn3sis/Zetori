@@ -239,7 +239,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   and sets `Placement` to make it editable. `Arrange` only places it, so the HUD editor can show it with nothing to display.
   The overlay itself goes in `Hud/Overlays/`; each style's view of it goes in that style's folder
   (`Hud/Overlays/Classic/`, `Hud/Overlays/Broadcast/`, `Hud/Overlays/League/`), and a style's shared building
-  blocks in `Hud/Styles/<Style>/`. A new style is a new folder in each, never more files in a flat list.
+  blocks in `Hud/Styles/<Style>/`. Derive custom mesh graphics from `HudGraphic` and
+  implement `BuildMesh`. The base clears the mesh, supplies the pixel-adjusted rectangle
+  and disables raycasts. Use `HudBuild.Image` for noninteractive images.
+  Give each new style a folder under both overlays and styles.
 - Features are auto-discovered by reflection — a new `ObjectComponent` subclass runs with no
   registration, so an incomplete one still loads. Guard with `enabled`.
 - `ComponentHost` owns the persistent root and discovers features. `ComponentOrder` pins the

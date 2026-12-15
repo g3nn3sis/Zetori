@@ -23,6 +23,13 @@ namespace Zetori.Hud
             return rect;
         }
 
+        internal static Image Image(GameObject target)
+        {
+            Image image = target.AddComponent<Image>();
+            image.raycastTarget = false;
+            return image;
+        }
+
         internal static TextMeshProUGUI Text(Transform parent, string name, float size, Color color, TextAlignmentOptions alignment, FontStyles style)
         {
             TextMeshProUGUI text = Child(parent, name).gameObject.AddComponent<TextMeshProUGUI>();
