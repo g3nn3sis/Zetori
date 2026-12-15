@@ -102,7 +102,7 @@ namespace Zetori.UI.Search
             return color;
         }
 
-        public void HorizontalArea(Action draw) => draw();
+        public PanelRow Row() => default;
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
         {

@@ -39,18 +39,10 @@ namespace Zetori.UI.Panels
             }
             if (ReplaySession.IsRecording)
             {
-                panel.Label($"Recording {ReplayTimeline.Format(ReplaySession.RecordedSeconds)} / {ReplayTimeline.Format(ReplaySession.MaxSeconds)}");
-                panel.HorizontalArea(() =>
-                {
-                    panel.Button("Stop Recording", ReplaySession.StopRecording);
-                    panel.Hint("Stop recording and save the replay.");
-                    panel.Button("Add Marker", ReplaySession.AddMarker);
-                    panel.Hint(CasterConfig.MarkerKey);
-                });
+                RecordingControls.DrawActive(panel);
                 return;
             }
-            panel.Button("Record", ReplaySession.StartRecording, !ReplaySession.IsLoading);
-            panel.Hint("Record the match into a replay until you stop it.");
+            RecordingControls.DrawStart(panel);
             ImportControls.Draw(panel, ReplaySession.Importer, "Import Replay", "Pick a .gcreplay file, from Downloads by default, and move it into the Zetori Replays folder so it can be played.");
             if (ReplaySession.IsSaving) panel.Label("Saving replay...");
             if (ReplaySession.IsLoading) panel.Label($"Loading {ReplaySession.LoadingName}...");

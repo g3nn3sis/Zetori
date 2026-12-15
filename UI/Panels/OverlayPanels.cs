@@ -75,8 +75,7 @@ namespace Zetori.UI.Panels
 
         internal static void DrawScoreboard(IPanelSurface panel)
         {
-            Scoreboard.enabled = panel.Toggle("Scoreboard", Scoreboard.enabled);
-            panel.Hint(CasterConfig.ScoreboardEnabled);
+            ScoreboardControls.DrawToggle(panel);
             StylePicker.Draw(panel, CasterConfig.ScoreboardStyle, HudStyles.ForScoreboard);
             if (CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
             DrawPlacement(panel, HudSlot.Scoreboard, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
@@ -92,17 +91,7 @@ namespace Zetori.UI.Panels
 
             void DrawTimer()
             {
-                panel.Label($"Timer: {Scoreboard.HalfName} {Scoreboard.TimeString}");
-                panel.HorizontalArea(() =>
-                {
-                    panel.Button(Scoreboard.Running ? "Pause" : "Start", Scoreboard.ToggleRun, !Scoreboard.Driven);
-                    panel.Hint("Start or pause the scoreboard timer.");
-                    panel.Button("Switch Half", Scoreboard.SwitchHalf, !Scoreboard.Driven);
-                    panel.Hint(CasterConfig.ScoreboardHalfKey);
-                    panel.Button("Reset", Scoreboard.ResetTimer, !Scoreboard.Driven);
-                    panel.Hint("Reset the scoreboard timer.");
-                });
-                if (Scoreboard.Driven) panel.Label("AutoRef is running the clock and score.");
+                ScoreboardControls.DrawTimer(panel);
                 panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
                 panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
             }

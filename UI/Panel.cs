@@ -570,7 +570,7 @@ namespace Zetori.UI
                     else GUI.Label(preview, "Preview unavailable", buttonStyle);
                 }
                 Hint("Drag to look around your player. Double-click to face forward.");
-                if (footer != null) HorizontalArea(footer);
+                if (footer != null) this.HorizontalArea(footer);
             }
             finally { GUILayout.EndVertical(); }
             GUILayout.Space(gap);
@@ -1379,11 +1379,10 @@ namespace Zetori.UI
             GUI.color = previous;
         }
 
-        public void HorizontalArea(Action draw)
+        public PanelRow Row()
         {
             GUILayout.BeginHorizontal(GUILayout.ExpandWidth(true));
-            try { draw(); }
-            finally { GUILayout.EndHorizontal(); }
+            return new PanelRow(GUILayout.EndHorizontal);
         }
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)

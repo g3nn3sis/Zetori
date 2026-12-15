@@ -324,11 +324,12 @@ namespace Zetori.UI.Panels
                 DrawGrid(desktop, items, wearing);
                 return;
             }
+            if (drawing == null) return;
             drawingWearing = wearing;
             headsetItems = items;
             for (headsetFirst = 0; headsetFirst < items.Count; headsetFirst += HeadsetColumns)
             {
-                drawing!.HorizontalArea(drawHeadsetRow);
+                drawing.HorizontalArea(drawHeadsetRow);
                 if (headsetMenu == null || headsetWearing != wearing) continue;
                 for (int i = headsetFirst; i < Math.Min(items.Count, headsetFirst + HeadsetColumns); i++)
                 {

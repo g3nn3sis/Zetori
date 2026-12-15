@@ -7,13 +7,12 @@ using Zetori.Base.Config;
 using Zetori.GameCamera.Photo;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
 {
     internal static class CapturePanel
     {
-        private const string RecordHelp = "Record the match into a replay until you stop it.";
-
         private static readonly (PhotoBackground Background, string Label)[] Backgrounds =
         {
             (PhotoBackground.Scene, "Scene"),
@@ -60,26 +59,14 @@ namespace Zetori.UI.Panels
 
         private static void DrawRecording(IPanelSurface panel)
         {
-            if (ReplaySession.IsRecording)
-            {
-                panel.Label($"Recording {ReplayTimeline.Format(ReplaySession.RecordedSeconds)} / {ReplayTimeline.Format(ReplaySession.MaxSeconds)}");
-                panel.HorizontalArea(() =>
-                {
-                    panel.Button("Stop Recording", ReplaySession.StopRecording);
-                    panel.Hint("Stop recording and save the replay.");
-                    panel.Button("Add Marker", ReplaySession.AddMarker);
-                    panel.Hint(CasterConfig.MarkerKey);
-                });
-            }
+            if (ReplaySession.IsRecording) RecordingControls.DrawActive(panel);
             else
             {
-                panel.HorizontalArea(() =>
+                using (panel.Row())
                 {
-                    panel.Button("Record", ReplaySession.StartRecording, !ReplaySession.IsReplaying && !ReplaySession.IsLoading);
-                    panel.Hint(RecordHelp);
-                    panel.Button("Add Marker", ReplaySession.AddMarker, ReplaySession.IsBuffering);
-                    panel.Hint(CasterConfig.MarkerKey);
-                });
+                    RecordingControls.DrawStart(panel);
+                    RecordingControls.DrawMarker(panel);
+                }
             }
             if (ReplaySession.LastMarker > 0) panel.Label($"Last marker: {ReplaySession.LastMarker}");
             if (ReplaySession.IsSaving) panel.Label("Saving replay...");

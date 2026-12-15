@@ -78,6 +78,7 @@ namespace Zetori.UI.InGame
         private InGameRegion region;
         private int nextGroup;
         private int rowDepth;
+        private Action? endRow;
         private int rowGroup;
         private int controlStart;
         private float nextWeight = DefaultWeight;
@@ -284,8 +285,7 @@ namespace Zetori.UI.InGame
         {
             controlStart = Count;
             open = folds.IsOpen(label);
-            BeginRow();
-            try
+            using (Row())
             {
                 nextWeight = TrackWeight;
                 InGameElement toggle = Add(InGameElementKind.Toggle, $"{label}: {(value ? "On" : "Off")}", InGameMetrics.ButtonHeight, interactable);
@@ -299,7 +299,6 @@ namespace Zetori.UI.InGame
                     open = !open;
                 }
             }
-            finally { EndRow(); }
             return value;
         }
 
@@ -312,13 +311,11 @@ namespace Zetori.UI.InGame
             bool steppable = interactable && count > 0;
             Label($"{label}: {(selected >= 0 && selected < count ? options[selected] : NoChoiceText)}");
             int result = selected;
-            BeginRow();
-            try
+            using (Row())
             {
                 if (Clicked(PreviousText, steppable)) result = Wrapped(selected, -1, count);
                 if (Clicked(NextText, steppable)) result = Wrapped(selected, 1, count);
             }
-            finally { EndRow(); }
             controlStart = start;
             return result;
         }
@@ -336,8 +333,7 @@ namespace Zetori.UI.InGame
             int start = Count;
             Label($"{label}: {value.ToString(format, CultureInfo.InvariantCulture)}{unit}");
             float increment = Mathf.Max(step, (max - min) * SliderStep);
-            BeginRow();
-            try
+            using (Row())
             {
                 if (Stepped(StepDown, interactable)) value -= increment;
                 nextWeight = TrackWeight;
@@ -347,7 +343,6 @@ namespace Zetori.UI.InGame
                 value = Mathf.Clamp(value, min, max);
                 track.Fraction = Mathf.InverseLerp(min, max, value);
             }
-            finally { EndRow(); }
             controlStart = start;
             return value;
         }
@@ -428,11 +423,10 @@ namespace Zetori.UI.InGame
         private static bool SameColor(Color a, Color b) =>
             Mathf.Abs(a.r - b.r) <= ColorTolerance && Mathf.Abs(a.g - b.g) <= ColorTolerance && Mathf.Abs(a.b - b.b) <= ColorTolerance;
 
-        public void HorizontalArea(Action draw)
+        public PanelRow Row()
         {
-            BeginRow();
-            try { draw(); }
-            finally { EndRow(); }
+            if (rowDepth++ == 0) rowGroup = nextGroup++;
+            return new PanelRow(endRow ??= EndRow);
         }
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
@@ -542,11 +536,6 @@ namespace Zetori.UI.InGame
             }
             taken = default;
             return false;
-        }
-
-        private void BeginRow()
-        {
-            if (rowDepth++ == 0) rowGroup = nextGroup++;
         }
 
         private void EndRow() => rowDepth--;

@@ -39,7 +39,7 @@ namespace Zetori.UI
 
         Color ColorPicker(Color color);
 
-        void HorizontalArea(Action draw);
+        PanelRow Row();
 
         Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw);
 

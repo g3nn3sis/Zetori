@@ -41,6 +41,7 @@
 		<Compile Include="..\..\Mic\MicMix.cs" />
 		<Compile Include="..\..\Mic\MicHold.cs" />
 		<Compile Include="..\..\Mic\Soundboard\SoundFileUrl.cs" />
+		<Compile Include="..\..\UI\PanelRow.cs" />
 		<Compile Include="..\..\UI\PanelFolds.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelCatalog.cs" />

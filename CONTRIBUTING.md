@@ -33,6 +33,9 @@ Follow **Build from source** in the [README](README.md). Test every change in ga
   Use `RigPlatform.TryGetConfirmed` when a guess would be misleading. Use `PlayerKey.Of`
   for identifiers and `PlayerCache<T>` for per-user values. Anonymous actor numbers are
   scoped to one room instance, even when the next room has the same name.
+- Group controls with `using (panel.Row())`. This closes the row on early returns or
+  exceptions and avoids a capturing callback. Use `panel.HorizontalArea(draw)` when
+  the feature already owns a reusable draw delegate.
 - Keep panel controls in `UI/Panels/` and draw through `IPanelSurface`. Give controls a
   `panel.Hint` and include resettable entries in `PanelSettings.For`. Keep rules and
   persistence in the owning feature. Preserve existing config keys, section names and `PanelId` values.
