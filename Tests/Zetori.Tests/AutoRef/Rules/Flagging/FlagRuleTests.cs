@@ -154,6 +154,7 @@ namespace Zetori.Tests.AutoRef.Rules.Flagging
             Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 16f, 1f)));
             Assert.Contains("b1", output.Tagged);
             Assert.Contains("b1", output.Frozen);
+            Assert.False(match.IsBenched("b1"));
 
             match.UpdateSettings(new MatchSettings());
             match.Observe(new[] { Player("b1"), Player("b2") });
@@ -181,10 +182,12 @@ namespace Zetori.Tests.AutoRef.Rules.Flagging
             var match = Live(new MatchSettings { FlagRules = new[] { FlagRule.FarTag.WithAction(FlagAction.BlockPlayer) } });
             Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
             Assert.Contains("b1", match.Benched);
+            Assert.True(match.IsBenched("b1"));
 
             match.ReturnPlayer("b1");
 
             Assert.DoesNotContain("b1", match.Benched);
+            Assert.False(match.IsBenched("b1"));
             Assert.Contains(RefLines.PlayerReturns("b1"), output.Said);
         }
 
@@ -544,6 +547,38 @@ namespace Zetori.Tests.AutoRef.Rules.Flagging
             Assert.Single(match.Warnings);
             Assert.Contains(RefLines.TeamWarning("Steam player", "a1", "white", 1, 2), output.Said);
             Assert.Contains(RefereeMarks.Encode(RefereeMark.PlayerFlagged, 1), output.Marks);
+        }
+
+        [Fact]
+        public void SameNamedPlayerRulesApplyIndependentlyAndSurviveReload()
+        {
+            var condition = new PlayerCondition(PlayerProperty.Name, Comparison.Is, "b1");
+            var rules = new[] { new FlagRule("Check", FlagAction.Note, condition), new FlagRule("Check", FlagAction.Warn, condition) };
+            var match = Live(new MatchSettings { FlagRules = rules });
+            var players = new[] { Player("b1") };
+
+            match.Observe(players);
+            Assert.Single(match.Warnings);
+            Assert.Single(output.Said, RefLines.Noted("Check", "b1"));
+            match.UpdateSettings(new MatchSettings { FlagRules = RuleCodec.DecodeRules(RuleCodec.Encode(rules)) });
+            match.Observe(players);
+            Assert.Single(match.Warnings);
+            Assert.Single(output.Said, RefLines.Noted("Check", "b1"));
+        }
+
+        [Fact]
+        public void SameNamedDistanceRulesEscalateSeparatelyAcrossReloads()
+        {
+            var condition = new PlayerCondition(PlayerProperty.TagDistance, Comparison.Above, "5");
+            var rule = new FlagRule("Distance", new[] { FlagAction.Note, FlagAction.BlockTag }, condition);
+            var rules = new[] { rule, rule.WithCondition(condition.WithComparison(Comparison.Below)) };
+            var match = Live(new MatchSettings { FlagRules = rules });
+
+            Assert.True(match.IsTagAllowed(new TagAttempt("a1", "b1", 20f, 6f)));
+            Assert.True(match.IsTagAllowed(new TagAttempt("a2", "b1", 21f, 2f)));
+            match.UpdateSettings(new MatchSettings { FlagRules = RuleCodec.DecodeRules(RuleCodec.Encode(rules)) });
+            Assert.False(match.IsTagAllowed(new TagAttempt("a1", "b1", 22f, 6f)));
+            Assert.False(match.IsTagAllowed(new TagAttempt("a2", "b1", 23f, 2f)));
         }
 
         [Fact]

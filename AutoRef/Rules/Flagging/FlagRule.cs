@@ -9,7 +9,7 @@ using Zetori.AutoRef.Rules.Conditions;
 
 namespace Zetori.AutoRef.Rules.Flagging
 {
-    internal sealed class FlagRule
+    internal sealed class FlagRule : IEquatable<FlagRule>
     {
         public const string FarTagName = "Far tag";
         public const int MaxSteps = 3;
@@ -44,6 +44,15 @@ namespace Zetori.AutoRef.Rules.Flagging
         public PlayerCondition Condition { get; }
 
         public bool Escalates => Condition.OnTags;
+
+        public bool Equals(FlagRule? other) => ReferenceEquals(this, other) ||
+            other != null && Name == other.Name && Condition.Property == other.Condition.Property &&
+            Condition.Comparison == other.Condition.Comparison && Condition.Value == other.Condition.Value &&
+            Steps.SequenceEqual(other.Steps);
+
+        public override bool Equals(object? obj) => Equals(obj as FlagRule);
+
+        public override int GetHashCode() => (Name, Condition.Property, Condition.Comparison, Condition.Value).GetHashCode();
 
         public string Title => Name.Trim().Length > 0 ? Name.Trim() : Condition.Describe();
 

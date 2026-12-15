@@ -70,7 +70,7 @@ namespace Zetori.UI.Panels.AutoRef
         {
             IEnumerable<string> names = match.Roster
                 .Where(player => match.SideOf(player.Key) == side)
-                .Select(player => match.Benched.Contains(player.Key) ? $"{player.Name} (sitting out)" : player.Name);
+                .Select(player => match.IsBenched(player.Key) ? $"{player.Name} (sitting out)" : player.Name);
             panel.Label($"{AutoRefControls.TeamTitle(match, side)}: {string.Join(AutoRefControls.NameSeparator, names)}");
         }
 

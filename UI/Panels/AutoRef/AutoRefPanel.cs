@@ -157,8 +157,8 @@ namespace Zetori.UI.Panels.AutoRef
                 });
             }
             bool running = AutoRefController.IsRunning;
-            if (running && match.CanWarn) DrawPlayerButtons(panel, match.Roster.Where(player => !match.Benched.Contains(player.Key)).ToList(), "Warn", AutoRefController.IssueWarning, WarnHint);
-            if (running) DrawPlayerButtons(panel, match.Roster.Where(player => match.Benched.Contains(player.Key)).ToList(), "Return", AutoRefController.ReturnPlayer, ReturnHint);
+            if (running && match.CanWarn) DrawPlayerButtons(panel, match.Roster.Where(player => !match.IsBenched(player.Key)).ToList(), "Warn", AutoRefController.IssueWarning, WarnHint);
+            if (running) DrawPlayerButtons(panel, match.Roster.Where(player => match.IsBenched(player.Key)).ToList(), "Return", AutoRefController.ReturnPlayer, ReturnHint);
         }
 
         private static void DrawWarning(IPanelSurface panel, Match match, WarningEntry entry)
