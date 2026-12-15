@@ -15,27 +15,13 @@ namespace Zetori.Base.Config
 
         private static readonly DiskChangeCheck folder = new DiskChangeCheck(() => DataFolders.Configs);
 
-        internal static string? Directory => DataFolders.Configs;
-
         internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Preset", "Zetori presets", Extension, Import, name => $"preset '{name}'");
 
         internal static bool ChangedOnDisk() => folder.Changed();
 
-        internal static bool IsReserved(string name) => string.Equals(name, DataFolders.DefaultConfigName, StringComparison.OrdinalIgnoreCase);
-
         internal static string[] Names()
         {
-            string? dir = Directory;
-            if (dir == null || !System.IO.Directory.Exists(dir)) return Array.Empty<string>();
-            try
-            {
-                string[] names = System.IO.Directory.GetFiles(dir, "*" + Extension)
-                    .Select(Path.GetFileNameWithoutExtension)
-                    .Where(n => !IsReserved(n))
-                    .ToArray();
-                Array.Sort(names, StringComparer.OrdinalIgnoreCase);
-                return names;
-            }
+            try { return PresetCatalog.Names(DataFolders.Configs); }
             catch (Exception e)
             {
                 Log.Exception(e, "Listing presets failed");
@@ -46,13 +32,12 @@ namespace Zetori.Base.Config
         internal static bool Save(string rawName)
         {
             string name = Sanitize(rawName);
-            string? dir = Directory;
-            if (name.Length == 0 || IsReserved(name) || dir == null) return false;
+            if (!PresetCatalog.IsPreset(name)) return false;
             try
             {
                 string snapshot = CasterConfig.SaveSnapshot();
-                System.IO.Directory.CreateDirectory(dir);
-                AtomicFile.WriteAllText(Path.Combine(dir, name + Extension), snapshot);
+                Directory.CreateDirectory(DataFolders.Configs);
+                AtomicFile.WriteAllText(PathOf(name), snapshot);
                 Log.Info($"Saved preset '{name}'.");
                 Toast.Show(ToastTopic.Presets, $"Preset saved: {name}", ToastKind.Success);
                 return true;
@@ -78,9 +63,8 @@ namespace Zetori.Base.Config
 
         private static bool LoadQuietly(string name)
         {
-            string? dir = Directory;
-            if (dir == null) return false;
-            string path = Path.Combine(dir, name + Extension);
+            if (!PresetCatalog.IsPreset(name)) return false;
+            string path = PathOf(name);
             if (!File.Exists(path)) return false;
             try
             {
@@ -107,11 +91,10 @@ namespace Zetori.Base.Config
         internal static bool Rename(string name, string rawNewName)
         {
             string newName = Sanitize(rawNewName);
-            string? dir = Directory;
-            if (dir == null || newName.Length == 0 || IsReserved(name) || IsReserved(newName)) return false;
+            if (!PresetCatalog.IsPreset(name) || !PresetCatalog.IsPreset(newName)) return false;
             if (newName == name) return true;
-            string source = Path.Combine(dir, name + Extension);
-            string target = Path.Combine(dir, newName + Extension);
+            string source = PathOf(name);
+            string target = PathOf(newName);
             try
             {
                 if (!File.Exists(source)) return false;
@@ -131,9 +114,8 @@ namespace Zetori.Base.Config
 
         internal static void Delete(string name)
         {
-            string? dir = Directory;
-            if (dir == null || IsReserved(name)) return;
-            string path = Path.Combine(dir, name + Extension);
+            if (!PresetCatalog.IsPreset(name)) return;
+            string path = PathOf(name);
             try
             {
                 if (File.Exists(path)) File.Delete(path);
@@ -148,6 +130,8 @@ namespace Zetori.Base.Config
             }
         }
 
+        private static string PathOf(string name) => Path.Combine(DataFolders.Configs, name + Extension);
+
         private static string Import(string source)
         {
             ImportedFile.RequireExtension(source, Extension);
@@ -156,11 +140,11 @@ namespace Zetori.Base.Config
             string name = Path.GetFileNameWithoutExtension(source);
             if (ImportedFile.IsIn(source, folder))
             {
-                if (IsReserved(name)) throw new InvalidDataException("The Default settings file is not a preset.");
+                if (!PresetCatalog.IsPreset(name)) throw new InvalidDataException("The Default settings file is not a preset.");
                 return name;
             }
             string sanitized = Sanitize(name);
-            if (sanitized.Length == 0 || IsReserved(sanitized)) sanitized = ImportedName;
+            if (!PresetCatalog.IsPreset(sanitized)) sanitized = ImportedName;
             string imported = ImportedFile.MoveInto(source, folder, sanitized, Extension, (original, copy) => $"{original} {copy}");
             Log.Info($"Imported preset '{imported}' from '{source}'.");
             return imported;

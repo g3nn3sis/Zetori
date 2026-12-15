@@ -10,8 +10,7 @@ namespace Zetori.Base.Config
     {
         internal static void RemoveUnusedSettings(HashSet<(string Section, string Key)> known)
         {
-            if (!Directory.Exists(DataFolders.Configs)) return;
-            foreach (string path in Directory.GetFiles(DataFolders.Configs, "*" + DataFolders.ConfigExtension))
+            foreach (string path in PresetCatalog.ConfigFiles(DataFolders.Configs))
             {
                 try { RemoveUnusedSettings(path, known); }
                 catch (Exception e) { Log.Exception(e, $"Removing unused settings from {Path.GetFileName(path)} failed"); }

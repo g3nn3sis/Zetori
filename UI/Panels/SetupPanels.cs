@@ -244,7 +244,7 @@ namespace Zetori.UI.Panels
 
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the preset to save.");
-            panel.Button("Save Preset", SaveCurrentPreset, presetName.Trim().Length > 0 && !Presets.IsReserved(presetName.Trim()));
+            panel.Button("Save Preset", SaveCurrentPreset, PresetCatalog.IsPreset(presetName.Trim()));
             panel.Hint("Save every setting under the name above, to load again later.");
             if (ImportControls.Draw(panel, Presets.Importer, "Import Preset", "Pick a .cfg preset, from Downloads by default, and move it into the Zetori Configs folder so it can be loaded.")) presetsDirty = true;
 
@@ -299,25 +299,13 @@ namespace Zetori.UI.Panels
 
         private static string PresetKeyId(int slot) => $"preset-key-{slot}";
 
-        private void StepPresetKey(int slot, int step)
-        {
-            string? current = PresetKeys.PresetOf(slot);
-            int index = current == null ? -1 : Array.FindIndex(presetNames, name => string.Equals(name, current, StringComparison.OrdinalIgnoreCase));
-            int choices = presetNames.Length + 1;
-            int next = (index + 1 + step + choices) % choices - 1;
-            PresetKeys.SetPreset(slot, next < 0 ? null : presetNames[next]);
-        }
+        private void StepPresetKey(int slot, int step) =>
+            PresetKeys.SetPreset(slot, PresetCatalog.Step(presetNames, PresetKeys.PresetOf(slot), step));
 
         private static string DefaultPresetName(PresetPlatform platform) => PresetDefaults.Get(platform) ?? NoDefaultPreset;
 
-        private void StepDefaultPreset(PresetPlatform platform, int step)
-        {
-            string? current = PresetDefaults.Get(platform);
-            int index = current == null ? -1 : Array.FindIndex(presetNames, name => string.Equals(name, current, StringComparison.OrdinalIgnoreCase));
-            int choices = presetNames.Length + 1;
-            int next = (index + 1 + step + choices) % choices - 1;
-            PresetDefaults.Set(platform, next < 0 ? null : presetNames[next]);
-        }
+        private void StepDefaultPreset(PresetPlatform platform, int step) =>
+            PresetDefaults.Set(platform, PresetCatalog.Step(presetNames, PresetDefaults.Get(platform), step));
 
         private void DrawRenameRow(IPanelSurface panel, string name)
         {
@@ -325,7 +313,7 @@ namespace Zetori.UI.Panels
             {
                 renameText = panel.TextField(renameText, PresetNameLength, Presets.Sanitize);
                 panel.Hint("Type a new name for this preset.");
-                panel.Button("Save", () => CommitRename(name), renameText.Trim().Length > 0 && !Presets.IsReserved(renameText.Trim()));
+                panel.Button("Save", () => CommitRename(name), PresetCatalog.IsPreset(renameText.Trim()));
                 panel.Hint("Save the new preset name.");
                 panel.Button("x", () => renaming = null);
                 panel.Hint("Cancel renaming.");

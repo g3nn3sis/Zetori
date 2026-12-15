@@ -42,10 +42,10 @@ namespace Zetori.Base.Config
             string? legacyFolder = Path.GetDirectoryName(legacyConfigPath);
             string presets = legacyFolder != null ? Path.Combine(legacyFolder, LegacyPresetFolder) : string.Empty;
             if (presets.Length == 0 || !Directory.Exists(presets)) return;
-            foreach (string preset in Directory.GetFiles(presets, "*" + DataFolders.ConfigExtension))
+            foreach (string preset in PresetCatalog.ConfigFiles(presets))
             {
                 string destination = Path.Combine(DataFolders.Configs, Path.GetFileName(preset));
-                if (Presets.IsReserved(Path.GetFileNameWithoutExtension(preset)) || File.Exists(destination)) continue;
+                if (!PresetCatalog.IsPreset(Path.GetFileNameWithoutExtension(preset)) || File.Exists(destination)) continue;
                 File.Move(preset, destination);
             }
             if (!Directory.EnumerateFileSystemEntries(presets).Any()) Directory.Delete(presets);

@@ -15,6 +15,9 @@
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 	<ItemGroup>
+		<Compile Include="..\..\Base\PluginInfo.cs" />
+		<Compile Include="..\..\Base\DataFolders.cs" />
+		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayCount.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceTrack.cs" />
