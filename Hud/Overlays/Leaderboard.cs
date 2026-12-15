@@ -21,7 +21,7 @@ namespace Zetori.Hud.Overlays
 
         private const float SmallestFittedScale = 0.5f;
         private const string LocalKeyLabel = "0";
-        private static readonly string[] KeyLabels = Enumerable.Range(1, NetworkedPlayerManager.KeyedOtherPlayers).Select(number => number.ToString()).ToArray();
+        private static readonly string[] KeyLabels = Enumerable.Range(1, SpectatorKeys.KeyedOtherPlayers).Select(number => number.ToString()).ToArray();
 
         private LeaderboardView? view;
 

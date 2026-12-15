@@ -7,6 +7,7 @@ using Zetori.Base.Config;
 using Zetori.FunFeatures;
 using Zetori.GameCamera;
 using Zetori.Replay;
+using Zetori.Shared;
 using Zetori.UI;
 using GorillaLocomotion;
 using UnityEngine;
@@ -22,10 +23,9 @@ namespace Zetori.Player.Movement
         internal static float MovementSpeed { get => CasterConfig.MovementSpeed.Value; set => CasterConfig.MovementSpeed.Value = value; }
         internal static float MouseSensitivity { get => CasterConfig.MouseSpeed.Value; set => CasterConfig.MouseSpeed.Value = value; }
 
-        private const float MaxPitch = 80f;
         private const float ClickRange = 500f;
 
-        private float yaw, pitch;
+        private readonly FlightInput input = new FlightInput();
         private bool flying;
         private bool clickBlocked;
         private bool clickHeld;
@@ -91,9 +91,7 @@ namespace Zetori.Player.Movement
             Cursor.visible = !fly;
             if (fly)
             {
-                Vector3 euler = tagger.headCollider.transform.rotation.eulerAngles;
-                yaw = euler.y;
-                pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, euler.x), -MaxPitch, MaxPitch);
+                input.Align(tagger.headCollider.transform.rotation);
             }
             else SetNoClip(false);
         }
@@ -101,22 +99,11 @@ namespace Zetori.Player.Movement
         private void Fly(GTPlayer player, GorillaTagger tagger, Mouse mouse)
         {
             Quaternion facing = FunPose.UprightRotation(tagger.offlineVRRig.transform);
-            Vector3 forward = facing * Vector3.forward;
-            Vector3 right = facing * Vector3.right;
-            Vector3 up = facing * Vector3.up;
-            Vector3 direction = Vector3.zero;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyForwardKey)) direction += forward;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyBackKey)) direction -= forward;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyRightKey)) direction += right;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyLeftKey)) direction -= right;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyUpKey)) direction += up;
-            if (CasterConfig.KeyHeld(CasterConfig.FlyDownKey)) direction -= up;
+            Vector3 direction = FlightInput.Direction(facing, facing * Vector3.up);
             player.transform.position += Vector3.ClampMagnitude(direction, 1f) * (MovementSpeed * Time.deltaTime);
 
-            Vector2 delta = mouse.delta.ReadValue();
-            yaw += delta.x * MouseSensitivity;
-            pitch = Mathf.Clamp(pitch - delta.y * MouseSensitivity, -MaxPitch, MaxPitch);
-            tagger.headCollider.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            input.Look(mouse, MouseSensitivity);
+            tagger.headCollider.transform.rotation = input.Rotation;
 
             SetNoClip(CasterConfig.KeyHeld(CasterConfig.NoClipKey));
         }

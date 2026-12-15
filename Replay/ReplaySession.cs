@@ -328,9 +328,9 @@ namespace Zetori.Replay
             if (CasterConfig.KeyPressed(CasterConfig.ReplayPauseKey)) replay.TogglePlaying();
             if (CasterConfig.KeyPressed(CasterConfig.FrameBackKey)) replay.StepFrame(-1);
             else if (CasterConfig.KeyPressed(CasterConfig.FrameForwardKey)) replay.StepFrame(1);
-            if (NetworkedPlayerManager.TryReadPlayerKey(out int otherIndex))
+            if (SpectatorKeys.TryRead(out int otherIndex))
             {
-                if (otherIndex == NetworkedPlayerManager.LocalPlayerKey) replay.SpectateLocal();
+                if (otherIndex == SpectatorKeys.LocalPlayerKey) replay.SpectateLocal();
                 else replay.SpectateOther(otherIndex);
             }
             if (CasterConfig.KeyPressed(CasterConfig.NextPlayerKey)) replay.SpectateNext(1);

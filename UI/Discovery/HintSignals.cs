@@ -78,7 +78,7 @@ namespace Zetori.UI.Discovery
         }
 
         private static bool SwitchPlayerKeyPressed() =>
-            NetworkedPlayerManager.TryReadPlayerKey(out _)
+            SpectatorKeys.TryRead(out _)
             || CasterConfig.KeyPressed(CasterConfig.NextPlayerKey)
             || CasterConfig.KeyPressed(CasterConfig.PreviousPlayerKey);
 
