@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using Zetori.Base;
 using Zetori.Player.Local;
 
@@ -60,7 +61,7 @@ namespace Zetori.History
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllLines(SavedPath, list);
+                AtomicFile.WriteAllLines(SavedPath, list);
             }
             catch (Exception e) { Log.Exception(e, "Saving the saved rooms failed"); }
         }

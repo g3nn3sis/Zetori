@@ -15,6 +15,8 @@
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 	<ItemGroup>
+		<Compile Include="..\..\Replay\Storage\ReplayRename.cs" />
+		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
 		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
 		<Compile Include="..\..\UI\Toasts\ToastTopic.cs" />
@@ -70,6 +72,7 @@
 		<Compile Include="..\..\Hud\Layout\HudArrangement.cs" />
 		<Compile Include="..\..\Hud\Looks\*.cs" Exclude="..\..\Hud\Looks\HudLookApplier.cs" />
 		<Compile Include="..\..\Shared\Dynamics\*.cs" />
+		<Compile Include="..\..\Shared\AtomicFile.cs" />
 		<Compile Include="..\..\Shared\Cadence.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />

@@ -155,21 +155,23 @@ namespace Zetori.Replay
 
         internal static void Play(string name)
         {
-            if (!CanPlay || name == savingName) return;
+            if (!CanPlay || queuedNames.Contains(name)) return;
             loadingName = name;
             loading = Task.Run(() => LoadedReplay.Load(name));
         }
 
+        private static bool Busy(string name) => queuedNames.Contains(name) || string.Equals(name, loadingName, StringComparison.OrdinalIgnoreCase);
+
         internal static void Delete(string name)
         {
-            if (name == loadingName || name == savingName) return;
+            if (Busy(name)) return;
             ReplayFile.Delete(name);
             listDirty = true;
         }
 
         internal static bool Rename(string name, string newName)
         {
-            if (name == loadingName || name == savingName) return false;
+            if (Busy(name) || Busy(newName)) return false;
             if (!ReplayFile.Rename(name, newName)) return false;
             listDirty = true;
             return true;

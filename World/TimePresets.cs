@@ -119,7 +119,7 @@ namespace Zetori.World
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllLines(SavedPath, list.Select(Format));
+                AtomicFile.WriteAllLines(SavedPath, list.Select(Format));
             }
             catch (Exception e) { Log.Exception(e, "Saving the time presets failed"); }
         }

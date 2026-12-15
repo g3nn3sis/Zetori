@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using UnityEngine.InputSystem;
 
 namespace Zetori.Base.Config
@@ -94,7 +95,7 @@ namespace Zetori.Base.Config
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllLines(DataFolders.PresetKeys, Enumerable.Range(0, SlotCount).Select(slot => $"{slot + 1}{Separator}{keys[slot]}{Separator}{names[slot]}"));
+                AtomicFile.WriteAllLines(DataFolders.PresetKeys, Enumerable.Range(0, SlotCount).Select(slot => $"{slot + 1}{Separator}{keys[slot]}{Separator}{names[slot]}"));
             }
             catch (Exception e) { Log.Exception(e, "Saving the preset keys failed"); }
         }

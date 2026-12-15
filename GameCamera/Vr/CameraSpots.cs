@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using System.Globalization;
 using UnityEngine;
 using Zetori.Base;
@@ -79,7 +80,7 @@ namespace Zetori.GameCamera.Vr
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllLines(FilePath, list.Select(spot => Format(spot.Name, spot.Pose)));
+                AtomicFile.WriteAllLines(FilePath, list.Select(spot => Format(spot.Name, spot.Pose)));
             }
             catch (Exception e) { Log.Exception(e, "Saving the camera spots failed"); }
         }

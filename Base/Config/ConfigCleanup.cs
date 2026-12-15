@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Text;
+using Zetori.Shared;
 
 namespace Zetori.Base.Config
 {
@@ -23,7 +23,7 @@ namespace Zetori.Base.Config
             string text = File.ReadAllText(path);
             int unused = ConfigFormat.StoredKeys(text).Count(key => !known.Contains(key));
             if (unused == 0) return;
-            File.WriteAllText(path, ConfigFormat.KeepKeys(text, known), new UTF8Encoding(false));
+            AtomicFile.WriteAllText(path, ConfigFormat.KeepKeys(text, known));
             Log.Info($"Removed {unused} unused {(unused == 1 ? "setting" : "settings")} from {Path.GetFileName(path)}.");
         }
     }

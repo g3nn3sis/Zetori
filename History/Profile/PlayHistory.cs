@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
+
 namespace Zetori.History.Profile
 {
     internal sealed class PlayHistory
@@ -54,23 +56,14 @@ namespace Zetori.History.Profile
         {
             if (Recent.Count == 0) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            string temporary = path + ".tmp";
-            try
+            AtomicFile.Write(path, file =>
             {
-                using (var writer = new BinaryWriter(File.Create(temporary)))
-                {
-                    writer.Write(Version);
-                    Lifetime.Write(writer);
-                    writer.Write(Recent.Count);
-                    foreach (var session in Recent) session.Write(writer);
-                }
-                if (File.Exists(path)) File.Replace(temporary, path, null);
-                else File.Move(temporary, path);
-            }
-            finally
-            {
-                File.Delete(temporary);
-            }
+                using var writer = new BinaryWriter(file);
+                writer.Write(Version);
+                Lifetime.Write(writer);
+                writer.Write(Recent.Count);
+                foreach (var session in Recent) session.Write(writer);
+            });
         }
     }
 }

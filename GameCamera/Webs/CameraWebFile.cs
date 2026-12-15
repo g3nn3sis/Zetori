@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using Zetori.Base;
 using System.Globalization;
 using UnityEngine;
@@ -41,7 +42,7 @@ namespace Zetori.GameCamera.Webs
                 Directory.CreateDirectory(DataFolders.Webs);
                 var lines = new List<string>(nodes.Count + 1) { Header };
                 foreach (Vector3 node in nodes) lines.Add(Format(node));
-                File.WriteAllLines(PathOf(name), lines);
+                AtomicFile.WriteAllLines(PathOf(name), lines);
                 Log.Info($"Saved web '{name}' with {nodes.Count} nodes.");
                 return true;
             }

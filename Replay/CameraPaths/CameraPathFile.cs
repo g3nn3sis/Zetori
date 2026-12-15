@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using Zetori.Base;
 using System.Text;
 
@@ -41,26 +42,15 @@ namespace Zetori.Replay.CameraPaths
                     return;
                 }
                 Directory.CreateDirectory(DataFolders.Replays);
-                using var file = new FileStream(PathOf(name), FileMode.Create, FileAccess.Write);
-                using var writer = new BinaryWriter(file, Encoding.UTF8);
-                writer.Write(Magic);
-                writer.Write(FormatVersion);
-                cameraPath.Write(writer);
+                AtomicFile.Write(PathOf(name), file =>
+                {
+                    using var writer = new BinaryWriter(file, Encoding.UTF8);
+                    writer.Write(Magic);
+                    writer.Write(FormatVersion);
+                    cameraPath.Write(writer);
+                });
             }
             catch (Exception e) { Log.Exception(e, $"Saving the camera path of replay '{name}' failed"); }
-        }
-
-        internal static void Rename(string name, string newName)
-        {
-            string source = PathOf(name);
-            if (!File.Exists(source)) return;
-            string target = PathOf(newName);
-            try
-            {
-                if (!string.Equals(source, target, StringComparison.OrdinalIgnoreCase) && File.Exists(target)) File.Delete(target);
-                File.Move(source, target);
-            }
-            catch (Exception e) { Log.Exception(e, $"Renaming the camera path of replay '{name}' failed"); }
         }
 
         internal static void Delete(string name)
@@ -71,6 +61,6 @@ namespace Zetori.Replay.CameraPaths
             catch (Exception e) { Log.Exception(e, $"Deleting the camera path of replay '{name}' failed"); }
         }
 
-        private static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);
+        internal static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);
     }
 }

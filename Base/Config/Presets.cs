@@ -47,13 +47,12 @@ namespace Zetori.Base.Config
         {
             string name = Sanitize(rawName);
             string? dir = Directory;
-            string? live = CasterConfig.ConfigFilePath;
-            if (name.Length == 0 || IsReserved(name) || dir == null || live == null) return false;
+            if (name.Length == 0 || IsReserved(name) || dir == null) return false;
             try
             {
-                CasterConfig.ForceSave();
+                string snapshot = CasterConfig.SaveSnapshot();
                 System.IO.Directory.CreateDirectory(dir);
-                File.Copy(live, Path.Combine(dir, name + Extension), true);
+                AtomicFile.WriteAllText(Path.Combine(dir, name + Extension), snapshot);
                 Log.Info($"Saved preset '{name}'.");
                 Toast.Show(ToastTopic.Presets, $"Preset saved: {name}", ToastKind.Success);
                 return true;
@@ -80,14 +79,12 @@ namespace Zetori.Base.Config
         private static bool LoadQuietly(string name)
         {
             string? dir = Directory;
-            string? live = CasterConfig.ConfigFilePath;
-            if (dir == null || live == null) return false;
+            if (dir == null) return false;
             string path = Path.Combine(dir, name + Extension);
             if (!File.Exists(path)) return false;
             try
             {
-                File.WriteAllText(live, ConfigFormat.StripComments(File.ReadAllText(path)));
-                CasterConfig.Reload();
+                CasterConfig.ApplyPreset(path);
                 Log.Info($"Loaded preset '{name}'.");
                 return true;
             }
@@ -154,7 +151,7 @@ namespace Zetori.Base.Config
         private static string Import(string source)
         {
             ImportedFile.RequireExtension(source, Extension);
-            if (!ConfigFormat.StoredKeys(File.ReadAllText(source)).Any(CasterConfig.IsBound)) throw new InvalidDataException("Not a Zetori preset.");
+            CasterConfig.ReadPreset(source);
             string folder = DataFolders.Configs;
             string name = Path.GetFileNameWithoutExtension(source);
             if (ImportedFile.IsIn(source, folder))

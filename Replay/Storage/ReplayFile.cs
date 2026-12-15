@@ -17,7 +17,6 @@ namespace Zetori.Replay.Storage
     internal static class ReplayFile
     {
         internal const string Extension = ".gcreplay";
-        private const string TemporaryExtension = ".tmp";
         private const uint Magic = 0x50524347;
         private const int FormatVersion = 11;
         private const int LastVersionWithoutHandTaps = 9;
@@ -29,7 +28,7 @@ namespace Zetori.Replay.Storage
 
         internal static string NewName() => DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
 
-        internal static bool Exists(string name) => File.Exists(PathOf(name));
+        internal static bool Exists(string name) => File.Exists(PathOf(name)) || File.Exists(CameraPathFile.PathOf(name));
 
         internal static string[] Names()
         {
@@ -52,22 +51,13 @@ namespace Zetori.Replay.Storage
         internal static void Save(ReplayRecording recording, string name)
         {
             Directory.CreateDirectory(DataFolders.Replays);
-            string path = PathOf(name);
-            string temporary = path + TemporaryExtension;
-            try
+            bool saved = AtomicFile.Write(PathOf(name), file =>
             {
-                using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write))
-                using (var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.Fastest))
-                using (var writer = new BinaryWriter(zip, Encoding.UTF8))
-                    Write(writer, recording);
-            }
-            catch
-            {
-                File.Delete(temporary);
-                throw;
-            }
-            if (File.Exists(path)) File.Replace(temporary, path, null);
-            else File.Move(temporary, path);
+                using var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.Fastest);
+                using var writer = new BinaryWriter(zip, Encoding.UTF8);
+                Write(writer, recording);
+            }, overwrite: false);
+            if (!saved) throw new IOException($"Replay '{name}' already exists.");
         }
 
         internal static ReplayRecording Load(string name)
@@ -86,10 +76,7 @@ namespace Zetori.Replay.Storage
             string target = PathOf(newName);
             try
             {
-                if (!File.Exists(source)) return false;
-                if (!string.Equals(newName, name, StringComparison.OrdinalIgnoreCase) && File.Exists(target)) return false;
-                File.Move(source, target);
-                CameraPathFile.Rename(name, newName);
+                if (!ReplayRename.TryMove(source, target, CameraPathFile.PathOf(name), CameraPathFile.PathOf(newName))) return false;
                 Log.Info($"Renamed replay '{name}' to '{newName}'.");
                 return true;
             }

@@ -58,7 +58,7 @@ AutoRef/Rules/Teams/       Team detection, rules, setup, picking and splitting
 AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee announcements: speech and sound output
-Shared/                Helpers no single feature owns: BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
+Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, DisplayNames, Smoothing, Http, DiskChangeCheck
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Dynamics/       Motion maths with no Unity types: Easing curves and the Spring
 Shared/Importing/      File picker and file import
@@ -153,6 +153,11 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 - **Helpers that several areas use and no single feature owns go in `Shared/`.** Before writing a
   helper, look in `Shared/` and the area root, and reuse or extend what is there instead of
   copying it into another class.
+- Use `Shared/AtomicFile` to replace saved data. Create the parent directory first and use
+  `WriteAllText`, `WriteAllLines` or `Write` with a stream callback. For a new file that must
+  never overwrite another save, pass `overwrite: false` and handle a `false` result.
+- Run `dotnet test Tests/Zetori.Tests -c Release` alongside the Release build. Add a regression
+  test for each bug reproducible without a Unity scene.
 - **A type stays with the feature that owns it** even when other features read it
   (`CameraManager`, `ReplaySession`, `NetworkedPlayerManager`, `CasterConfig`, `UI.ColorSpace`).
 - **Panel draw code stays in `UI/Panels/`**; a feature folder holds no panel code.

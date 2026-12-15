@@ -16,11 +16,11 @@ using Zetori.Hud;
 using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays.League;
 using Zetori.Replay.Timeline;
+using Zetori.Shared;
 using Zetori.Shared.Assets;
 using Zetori.UI;
 using Zetori.UI.Gradients;
 using Zetori.UI.Toasts;
-using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -585,8 +585,7 @@ namespace Zetori.Base.Config
             try { ConfigCleanup.RemoveUnusedSettings(boundKeys); }
             catch (Exception e) { Log.Exception(e, "Removing unused settings failed"); }
 
-            try { Write(config); }
-            catch (Exception e) { Log.Exception(e, "Saving the config failed"); }
+            ForceSave();
 
             config.SettingChanged += (_, _) =>
             {
@@ -630,9 +629,7 @@ namespace Zetori.Base.Config
             return keys;
         }
 
-        internal static string? ConfigFilePath => file?.ConfigFilePath;
-
-        internal static bool IsBound((string Section, string Key) key) => boundKeys.Contains(key);
+        internal static string ReadPreset(string path) => ConfigFormat.ReadPreset(path, boundKeys);
 
         internal static void Tick()
         {
@@ -651,35 +648,49 @@ namespace Zetori.Base.Config
 
         internal static void ForceSave()
         {
-            if (file == null) return;
+            try { SaveSnapshot(); }
+            catch (Exception e) { Log.ExceptionOnce("config-save", e, "Saving the config failed"); }
+        }
+
+        internal static string SaveSnapshot()
+        {
+            if (file == null) throw new InvalidOperationException("Settings are not bound.");
+            dirty = true;
+            lastChange = Time.unscaledTime;
+            string snapshot = ConfigFormat.Serialize(file);
+            AtomicFile.WriteAllText(file.ConfigFilePath, snapshot);
             dirty = false;
-            try { Write(file); }
-            catch (Exception e) { Log.Exception(e, "Saving the config failed"); }
+            return snapshot;
         }
 
-        private static void Write(ConfigFile config)
+        internal static void ApplyPreset(string path)
         {
-            config.Save();
-            string path = config.ConfigFilePath;
-            File.WriteAllText(path, ConfigFormat.KeepKeys(File.ReadAllText(path), BoundKeys(config)), new UTF8Encoding(false));
-        }
-
-        internal static void Reload()
-        {
-            if (file == null) return;
+            if (file == null) throw new InvalidOperationException("Settings are not bound.");
+            string preset = ReadPreset(path);
+            string previous = ConfigFormat.Serialize(file);
+            string ignoredUpdate = IgnoredUpdate.Value;
+            AtomicFile.WriteAllText(file.ConfigFilePath, preset);
             try
             {
-                HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(File.ReadAllText(file.ConfigFilePath));
-                string ignoredUpdate = IgnoredUpdate.Value;
-                using (FontChoices.Suspend())
-                {
-                    file.Reload();
-                    ResetUnstored(file, stored);
-                }
-                FontChoices.Resolve();
+                Reload(file, preset);
                 IgnoredUpdate.Value = ignoredUpdate;
             }
-            catch (Exception e) { Log.Exception(e, "Reloading the config failed"); }
+            catch
+            {
+                AtomicFile.WriteAllText(file.ConfigFilePath, previous);
+                Reload(file, previous);
+                throw;
+            }
+        }
+
+        private static void Reload(ConfigFile config, string text)
+        {
+            using (FontChoices.Suspend())
+            {
+                config.Reload();
+                ResetUnstored(config, ConfigFormat.StoredKeys(text));
+            }
+            FontChoices.Resolve();
         }
 
         internal static void RestoreDefaults()

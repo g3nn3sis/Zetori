@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
+
 namespace Zetori.Base.Config
 {
     internal static class PresetDefaults
@@ -66,7 +68,7 @@ namespace Zetori.Base.Config
 
         private static void Save()
         {
-            try { File.WriteAllLines(DataFolders.PresetDefaults, Selected.Select(pair => $"{pair.Key}{Separator}{pair.Value}")); }
+            try { AtomicFile.WriteAllLines(DataFolders.PresetDefaults, Selected.Select(pair => $"{pair.Key}{Separator}{pair.Value}")); }
             catch (Exception e) { Log.Exception(e, "Saving the default presets failed"); }
         }
     }

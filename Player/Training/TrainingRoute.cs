@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using UnityEngine;
 using Zetori.Base;
 
@@ -58,18 +59,15 @@ namespace Zetori.Player.Training
         internal void Save()
         {
             Directory.CreateDirectory(DataFolders.Root);
-            string path = FileName;
-            string temporary = path + ".tmp";
-            using (var writer = new BinaryWriter(File.Create(temporary)))
+            AtomicFile.Write(FileName, file =>
             {
+                using var writer = new BinaryWriter(file);
                 writer.Write(Version);
                 WritePoint(writer, Start);
                 WritePoint(writer, Finish);
                 foreach (float split in Timer.Best) writer.Write(split);
                 BestTrack.Write(writer);
-            }
-            if (File.Exists(path)) File.Replace(temporary, path, null);
-            else File.Move(temporary, path);
+            });
         }
 
         private static Vector3 ReadPoint(BinaryReader reader) => new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());

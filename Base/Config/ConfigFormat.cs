@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using System.Text;
 
 namespace Zetori.Base.Config
@@ -13,15 +14,29 @@ namespace Zetori.Base.Config
         private const char SectionEndMarker = ']';
         private const char ValueSeparator = '=';
 
-        internal static string StripComments(string text)
+        internal static string Serialize(ConfigFile config)
         {
-            var result = new StringBuilder(text.Length);
-            foreach (string content in ContentLines(text))
+            var result = new StringBuilder();
+            foreach (var group in config.GroupBy(pair => pair.Key.Section).OrderBy(group => group.Key))
             {
-                if (content[0] == SectionMarker && result.Length > 0) result.Append(Environment.NewLine);
-                result.Append(content).Append(Environment.NewLine);
+                if (result.Length > 0) result.AppendLine();
+                result.Append(SectionMarker).Append(group.Key).Append(SectionEndMarker).AppendLine();
+                foreach (var pair in group)
+                {
+                    string value = pair.Value.GetSerializedValue().TrimEnd();
+                    result.Append(pair.Key.Key).Append(" =");
+                    if (value.Length > 0) result.Append(' ').Append(value);
+                    result.AppendLine();
+                }
             }
             return result.ToString();
+        }
+
+        internal static string ReadPreset(string path, HashSet<(string Section, string Key)> known)
+        {
+            string settings = KeepKeys(File.ReadAllText(path), known);
+            if (settings.Length == 0) throw new InvalidDataException("Not a Zetori preset.");
+            return settings;
         }
 
         internal static string KeepKeys(string text, HashSet<(string Section, string Key)> keep)

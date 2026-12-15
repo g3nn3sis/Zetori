@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
 using Zetori.Base;
 
 namespace Zetori.UI.Tips
@@ -68,7 +69,7 @@ namespace Zetori.UI.Tips
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllLines(DataFolders.TipsSeen, lines.OrderBy(line => line, StringComparer.Ordinal));
+                AtomicFile.WriteAllLines(DataFolders.TipsSeen, lines.OrderBy(line => line, StringComparer.Ordinal));
             }
             catch (Exception e) { Log.Exception(e, "Saving the tips already seen failed"); }
         }
