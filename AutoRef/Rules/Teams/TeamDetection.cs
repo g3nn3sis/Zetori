@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Collections.Generic;
 using Zetori.AutoRef.Rules.Colors;
 
 namespace Zetori.AutoRef.Rules.Teams

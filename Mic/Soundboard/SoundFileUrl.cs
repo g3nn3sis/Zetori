@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System;
-using System.Linq;
-
 namespace Zetori.Mic.Soundboard
 {
     internal static class SoundFileUrl

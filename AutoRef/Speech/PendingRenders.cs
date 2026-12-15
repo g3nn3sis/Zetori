@@ -2,11 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
 namespace Zetori.AutoRef.Speech
 {
     internal sealed class PendingRenders<TKey, TResult> where TResult : class

@@ -2,10 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace Zetori.AutoRef.Rules.Flagging
 {
     internal static class FlagRules
