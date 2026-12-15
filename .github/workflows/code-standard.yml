@@ -19,5 +19,12 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Check license headers, whitespace and version
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test code standard checks
+        run: python -B .github/scripts/test_code_standard.py
+
+      - name: Check C# structure, comments, error handling, headers, whitespace and version
         run: python .github/scripts/check_code_standard.py

@@ -12,15 +12,76 @@ Thanks for helping. Bug reports, fixes and new caster features are all welcome.
 
 Follow **Build from source** in the [README](README.md). Test every change in game before opening a pull request, and say in the pull request what you tested.
 
+## Feature ownership
+
+- Put a feature and its Harmony patches in its feature folder. Put helpers shared by related
+  features at the area root. Check `Shared/` before introducing a cross-feature helper.
+  The [repository map](CLAUDE.md#layout) lists the existing owners.
+- Inherit `ObjectComponent` for persistent Unity features. `ComponentHost` discovers concrete
+  components and owns the persistent object. `ComponentOrder` pins creation order. Add a type
+  there when startup order matters. Remaining types follow in ordinal order by full name.
+- Call `base.Awake()` in overrides. Subscribe once in `Awake` or `Start` with
+  `WatchSetting(entry, callback)`. The base detaches those listeners before `OnShutdown`.
+  Pair other event registrations with removal. Use `OnShutdown` for work that must run once
+  on quit or destruction, such as flushing a recording. Release Unity resources in `OnDestroy`
+  and ensure `base.OnDestroy()` runs even if cleanup fails.
+- Read room identity through `LiveRoom.Current` or `LiveRoom.Name`. Use
+  `NetworkedPlayerManager.ActiveRigs` for the polled spectator roster. It starts empty and
+  respects Register New Rigs. Use `LiveRoom.PlayersLocalFirst()` for live player menus
+  that need current membership regardless of polling. Sort on refresh, outside frame loops.
+- Use `RigFrameRate.Read` for integer FPS and `RigPlatform.Resolve` for a display estimate.
+  Use `RigPlatform.TryGetConfirmed` when a guess would be misleading. Use `PlayerKey.Of`
+  for identifiers and `PlayerCache<T>` for per-user values. Anonymous actor numbers are
+  scoped to one room instance, even when the next room has the same name.
+- Keep panel controls in `UI/Panels/` and draw through `IPanelSurface`. Give controls a
+  `panel.Hint` and include resettable entries in `PanelSettings.For`. Keep rules and
+  persistence in the owning feature. Preserve existing config keys, section names and `PanelId` values.
+- Use `Shared/AtomicFile` for saved data. Create the parent directory first. Use
+  `WriteAllText`, `WriteAllLines` or `Write` with a stream callback. For create-only saves,
+  pass `overwrite: false` and handle a `false` result before reporting success.
+
 ## Code style
 
-- Match the surrounding code: four-space indents, braces on their own line, `internal` unless something needs to be public.
-- Log through `Log` (BepInEx), never `Console.WriteLine` or `Debug.Log`. Code that runs every frame reports failures with `Log.WarningOnce` or `Log.ExceptionOnce`.
-- Never leave a `catch` block empty.
-- Every user-facing setting goes in `CasterConfig` so it is saved. Only UI settings belong there — internal tuning values (animation timing, lerp damping, layout spacing, thresholds) stay as `const` in their class, not in the config.
-- Write self-documenting, comment-free code: make it readable through naming and structure
-  rather than comments. Consistent whitespace — four-space indent, one blank line between
-  members, no trailing whitespace. (The vendored `External/` tree is left as upstream ships it.)
+- Start every owned C# file with the three license lines from [ObjectComponent.cs](Base/ObjectComponent.cs).
+  Use descriptive names and small methods. Omit other comments. Leave `External/` unchanged.
+- Use one top-level type per file and match its name to the filename. Use a block-scoped
+  namespace matching the folder under `Zetori`. Tests mirror the source under `Zetori.Tests`.
+  Only test doubles that stand in for external or plugin types use the original namespace.
+- Default to `internal` and `sealed`. Respect nullable annotations and Unity's destroyed-object
+  checks. Keep imports outside the namespace and remove unused imports.
+- Follow [.editorconfig](.editorconfig). Use four spaces for C#, opening braces on their own
+  lines for multiline blocks, one blank line between members, no trailing whitespace and
+  one final newline. Group related fields together.
+- Keep frame loops allocation-free. Cache delegates and reflection lookups. Use `Log` for
+  diagnostics, with `WarningOnce` or `ExceptionOnce` for repeated failures. Never leave
+  a catch block empty.
+- Bind user-facing settings in `CasterConfig.Bind`. Keep internal tuning constants in the
+  owning class. Read keybinds through `CasterConfig.KeyPressed` and `KeyHeld` and register
+  new bindings and their scopes in `KeyBinds.All`.
+
+## Verification
+
+Run these from the repository root. The source checker needs Python 3 and the .NET 10 SDK
+for its Roslyn parser. The plugin still targets .NET Framework 4.8 and needs the game assemblies.
+
+```powershell
+dotnet build Zetori.csproj -c Release -p:UploadRemoteAssets=false
+dotnet test Tests/Zetori.Tests -c Release
+python -B .github/scripts/test_code_standard.py
+python .github/scripts/check_code_standard.py
+dotnet format style Zetori.csproj --no-restore --diagnostics IDE0005 --severity info --verify-no-changes
+git diff --cached --check
+```
+
+The build copies the plugin into the configured game folder. The flag above skips remote asset
+uploads. Stage new files before the final source check. CI runs xUnit and checks tracked C# files
+for license headers, whitespace, namespaces, type names and counts, comments, empty catches,
+missing base calls in `Awake` and `OnDestroy` overrides, direct `CasterConfig` entry subscriptions
+and matching plugin versions.
+
+Add regression tests for defects that can run without a Unity scene. Review resource ownership,
+frame allocations, settings compatibility and UI behavior manually. Check the affected features
+in game and record any checks you could not run.
 
 ## Documentation
 

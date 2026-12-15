@@ -18,10 +18,11 @@ Start here, then follow the right door:
   do not turn the README into a panel-by-panel manual or changelog.
 - **Build:** `dotnet build Zetori.csproj -c Release` — a successful build copies the DLL
   into the game's `BepInEx\plugins\Zetori\`.
-- **The game can't be launched from here.** The compiler is the only safety net, so keep the
-  build green after every change; it is warnings-as-errors.
+- **The game can't be launched from here.** Build with warnings as errors after each change.
+  Run `dotnet test Tests/Zetori.Tests -c Release` and the [code checks](CONTRIBUTING.md#verification)
+  before committing. Document anything that still needs testing in Unity.
 - **Code standard: professional, production-grade, and comment-free.** Code documents itself
-  through naming and structure — no explanatory comments in the mod's own source. Whitespace is
+  through naming and structure — keep the required license header and omit explanatory comments. Whitespace is
   consistent: four-space indent, one blank line between members, no trailing whitespace, single
   trailing newline. The vendored `External/` tree is exempt (left as upstream). See
   [CLAUDE.md](CLAUDE.md#code-standard).
@@ -32,7 +33,8 @@ Start here, then follow the right door:
   [CLAUDE.md](CLAUDE.md#where-code-goes).
 - A feature is just a class that subclasses `ObjectComponent` — it is auto-discovered by
   reflection and attached to the persistent `_Zetori` object. No registry; creation order is
-  pinned in `Base/ComponentOrder` so it never depends on file layout.
+  pinned in `Base/ComponentOrder`. Use `WatchSetting` for subscriptions and `OnShutdown`
+  for cleanup that must run once. See [feature ownership](CONTRIBUTING.md#feature-ownership).
 - Settings live in `CasterConfig`; never rename an existing section/key. Don't edit
   `External/` (vendored). Keep per-frame code allocation-free.
 - **Git:** commit directly on `master` — no per-feature local branches merged back in. Never

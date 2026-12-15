@@ -19,6 +19,8 @@ indent_size = 2
 # can apply them without turning the normal build's zero-warning promise into errors.
 [*.cs]
 # Braces on their own line, everywhere.
+csharp_style_namespace_declarations = block_scoped:suggestion
+csharp_using_directive_placement = outside_namespace:suggestion
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
@@ -29,7 +31,7 @@ csharp_style_var_for_built_in_types = false:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_elsewhere = false:suggestion
 
-# `this.` is never used.
+# Omit redundant instance qualifiers. Keep them when a parameter shadows a member.
 dotnet_style_qualification_for_field = false:suggestion
 dotnet_style_qualification_for_property = false:suggestion
 dotnet_style_qualification_for_method = false:suggestion

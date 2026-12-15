@@ -9,13 +9,27 @@ LICENSE_HEADER = [
     "// Unauthorized use, modification, or distribution is prohibited. See LICENSE.",
 ]
 EXCLUDED_ROOTS = ("External/",)
+CHECKER = Path(__file__).resolve().parent / "CodeStandard"
 
 
 def tracked_source_files():
     output = subprocess.run(
-        ["git", "ls-files", "*.cs"], capture_output=True, text=True, check=True
+        ["git", "ls-files", "-z", "*.cs"], capture_output=True, encoding="utf-8", check=True
     ).stdout
-    return [path for path in output.splitlines() if not path.startswith(EXCLUDED_ROOTS)]
+    return [path for path in output.split("\0") if path and not path.startswith(EXCLUDED_ROOTS)]
+
+
+def source_problems(paths, cwd=None):
+    subprocess.run(["dotnet", "build", CHECKER, "-c", "Release", "-v:q"], check=True)
+    result = subprocess.run(
+        ["dotnet", CHECKER / "bin/Release/net10.0/CodeStandard.dll"],
+        input="\n".join(paths),
+        stdout=subprocess.PIPE,
+        encoding="utf-8",
+        cwd=cwd,
+        check=True,
+    )
+    return result.stdout.splitlines()
 
 
 def read_lines(path):
@@ -63,10 +77,12 @@ def version_problems():
 
 def main():
     failures = []
-    for path in tracked_source_files():
+    paths = tracked_source_files()
+    for path in paths:
         text, lines = read_lines(path)
         for problem in header_problems(lines) + whitespace_problems(text, lines):
             failures.append(f"{path}: {problem}")
+    failures.extend(source_problems(paths))
     failures.extend(version_problems())
     for failure in failures:
         print(f"::error::{failure}")

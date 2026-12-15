@@ -12,7 +12,7 @@ framework is **net48**; it builds to a single `Zetori-<version>.dll`.
 
 ## The one rule that shapes everything
 
-**The game cannot be launched from here.** The compiler is the entire safety net. Therefore:
+**The game cannot be launched from here.** Use the compiler, xUnit suite and source checks together.
 
 - After **every** code change, run the Release build and keep it green.
 - The build is configured **warnings-as-errors** — a new warning fails the build. Keep it at
@@ -63,7 +63,7 @@ Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Dynamics/       Motion maths with no Unity types: Easing curves and the Spring
 Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
-Player/                Networked players: rig list, platform, PlayerKey, Zetori users, frame-rate thresholds
+Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerCache, RigPlatform, RigFrameRate, Zetori users
 Player/Local/          Local player manager, local rig patches, head movement
 Player/Rig/            Rig skin and swatch textures, tag state
 Player/Movement/       WASD flight, Teleport Here
@@ -167,6 +167,9 @@ There is no `Classes.` segment. One top-level type per file, named after the typ
 
 ## Code standard
 
+Run the [verification commands](CONTRIBUTING.md#verification) before committing. The source
+checker reads tracked files, so stage new files before the final check.
+
 Professional, production-grade C#. **No explanatory comments** — the code must document itself
 through precise naming, small cohesive methods, and clear structure. If a piece of logic needs a
 comment to be understood, rename it or extract it until it doesn't. The one exception is the
@@ -207,7 +210,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   signature naming one makes that type fail to load while the download is pending, which also breaks any mod or game
   code that scans all types). Zetori calls it only through `Tools/DiscordRPC/PresenceClient`, bound by reflection in
   `DiscordRPCWrapper` with plain .NET types; extend Rich Presence there.
-- `NetworkedPlayerManager.activeRigs` can be null; the camera/rig may not exist yet.
+- `NetworkedPlayerManager.ActiveRigs` is an empty `RigRoster` until the first poll. Check
+  each Unity object before use. `SelectedPlayer` and `LocalRig` can be null. Use `LiveRoom`
+  for current room queries and `PlayerCache<T>` for user settings with room-local actor fallbacks.
+  See [feature ownership](CONTRIBUTING.md#feature-ownership) for the service boundaries.
 - UI is authored at 1080p through `UiScale`; it must look right from 720p to 4K.
 - Input uses the new Input System via `CasterConfig.KeyPressed/KeyHeld`, not legacy `Input`.
 - Every panel is a collapsible title bar (`Panel`); a feature's fine-tuning sits in a fold under it
@@ -237,6 +243,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   registration, so an incomplete one still loads. Guard with `enabled`.
 - `ComponentHost` owns the persistent root and discovers features. `ComponentOrder` pins the
   creation order. Unlisted components follow in ordinal order by fully qualified name.
+- Subscribe to settings with `WatchSetting(entry, callback)` during initialization. The base
+  detaches listeners before `OnShutdown`. Call `base.Awake()` in overrides.
 - Override `OnShutdown` for work that must run once on either quit or destruction, such as
   flushing pending saves. For Unity resource teardown override `OnDestroy` and call
   `base.OnDestroy()`. Keep the loader responsible for saving global settings.
