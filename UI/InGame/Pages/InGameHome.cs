@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Photon.Pun;
 using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.GameCamera;
+using Zetori.Player;
+using Zetori.Replay;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -17,6 +22,13 @@ namespace Zetori.UI.InGame.Pages
         private readonly Action[] openSection;
         private readonly Action[] selectTab;
         private readonly Action[][] cardRows;
+        private readonly int players;
+        private readonly int camera;
+        private readonly int host;
+        private readonly int replay;
+        private readonly Action toggleScoreboard = () => CasterConfig.ScoreboardEnabled.Value = !CasterConfig.ScoreboardEnabled.Value;
+        private readonly Action toggleNames = () => CasterConfig.NameTags.Value = !CasterConfig.NameTags.Value;
+        private readonly Action toggleMap = () => CasterConfig.MiniMapEnabled.Value = !CasterConfig.MiniMapEnabled.Value;
         private int shownTab;
         private int? requestedTab;
 
@@ -25,6 +37,10 @@ namespace Zetori.UI.InGame.Pages
             this.surface = surface;
             this.sections = sections;
             this.tabs = tabs;
+            players = Array.FindIndex(sections, section => section.Title == InGamePages.PlayersTitle);
+            camera = Array.FindIndex(sections, section => section.Title == InGamePages.VrCameraTitle);
+            host = Array.FindIndex(sections, section => section.Title == InGamePages.HostTitle);
+            replay = Array.FindIndex(sections, section => section.Panel == PanelId.Replay);
             details = new string[sections.Length];
             openSection = new Action[sections.Length];
             for (int i = 0; i < sections.Length; i++)
@@ -51,7 +67,55 @@ namespace Zetori.UI.InGame.Pages
 
         internal void DrawCards()
         {
+            DrawShortcuts();
             foreach (Action row in cardRows[shownTab]) surface.HorizontalArea(row);
+        }
+
+        private void DrawShortcuts()
+        {
+            var row = new HomeShortcutRow(CasterConfig.InGameShortcut1.Value, CasterConfig.InGameShortcut2.Value, CasterConfig.InGameShortcut3.Value);
+            if (row.Contains(HomeShortcut.Context))
+                row = row.Resolve(
+                    ReplaySession.IsRecording || ReplaySession.IsReplaying,
+                    CameraManager.RunsSpectator && LiveRoom.IsRemote(NetworkedPlayerManager.SelectedPlayer),
+                    LiveRoom.Current != null && PhotonNetwork.IsMasterClient);
+            if (row.Empty) return;
+            using (surface.Row())
+            {
+                DrawShortcut(row.First);
+                DrawShortcut(row.Second);
+                DrawShortcut(row.Third);
+            }
+        }
+
+        private void DrawShortcut(HomeShortcut shortcut)
+        {
+            switch (shortcut)
+            {
+                case HomeShortcut.Players: DrawLink(players); break;
+                case HomeShortcut.Camera: DrawLink(camera); break;
+                case HomeShortcut.Host: DrawLink(host); break;
+                case HomeShortcut.Replay: DrawLink(replay); break;
+                case HomeShortcut.Scoreboard:
+                    surface.Button(CasterConfig.ScoreboardEnabled.Value ? "Score: On" : "Score: Off", toggleScoreboard);
+                    surface.Hint(CasterConfig.ScoreboardEnabled);
+                    break;
+                case HomeShortcut.Names:
+                    surface.Button(CasterConfig.NameTags.Value ? "Names: On" : "Names: Off", toggleNames);
+                    surface.Hint(CasterConfig.NameTags);
+                    break;
+                case HomeShortcut.Minimap:
+                    surface.Button(CasterConfig.MiniMapEnabled.Value ? "Map: On" : "Map: Off", toggleMap);
+                    surface.Hint(CasterConfig.MiniMapEnabled);
+                    break;
+            }
+        }
+
+        private void DrawLink(int index)
+        {
+            if (index < 0) return;
+            surface.Button(sections[index].Title, openSection[index]);
+            surface.Hint(sections[index].Tip);
         }
 
         internal bool ApplyRequestedTab()

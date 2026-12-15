@@ -30,6 +30,7 @@ namespace Zetori.GameCamera.Vr
         private static readonly Vector2 ModeSize = new Vector2(0.0875f, 0.0429f);
         private static readonly Vector2 ActionSize = new Vector2(0.1004f, 0.080f);
         private static readonly Vector2 StepSize = new Vector2(0.030f, 0.025f);
+        private static readonly Vector2 SaveSpotSize = new Vector2(0.080f, 0.025f);
         private static readonly Vector2 MinimumPressHalfSize = new Vector2(0.022f, 0.018f);
 
         private readonly InGameModel shell;
@@ -70,6 +71,14 @@ namespace Zetori.GameCamera.Vr
             var box = new Vector2(ActionSize.x - ActionLabelMargin, ActionSize.y * ActionLabelRatio);
             tile.AddLabel(text, new Vector2(0f, -ActionSize.y * ActionLabelDrop), box, ActionFontSize, TextAlignmentOptions.Center);
             tile.AddStrip(ActionSize);
+            return tile;
+        }
+
+        internal static VrCameraTile SaveSpot(InGameModel shell, Vector2 center)
+        {
+            const string label = "SAVE SPOT";
+            var tile = new VrCameraTile(shell, label, center, SaveSpotSize);
+            tile.AddLabel(label, Vector2.zero, SaveSpotSize, ModeFontSize, TextAlignmentOptions.Center);
             return tile;
         }
 

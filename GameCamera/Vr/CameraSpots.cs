@@ -6,6 +6,7 @@ using Zetori.Shared;
 using System.Globalization;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.UI.Toasts;
 
 namespace Zetori.GameCamera.Vr
 {
@@ -22,11 +23,22 @@ namespace Zetori.GameCamera.Vr
 
         internal static IReadOnlyList<(string Name, Pose Pose)> All => spots ??= Load();
 
-        internal static void Add(Pose pose)
+        internal static int SavedCount { get; private set; }
+
+        internal static bool Add(Pose pose)
         {
             List<(string Name, Pose Pose)> list = spots ??= Load();
-            list.Add((NamePrefix + NextNumber(list).ToString(CultureInfo.InvariantCulture), pose));
-            Save(list);
+            string name = NamePrefix + NextNumber(list).ToString(CultureInfo.InvariantCulture);
+            list.Add((name, pose));
+            if (!Save(list))
+            {
+                list.RemoveAt(list.Count - 1);
+                Toast.Show(ToastTopic.Photos, "Camera spot could not be saved", ToastKind.Warning);
+                return false;
+            }
+            SavedCount++;
+            Toast.Show(ToastTopic.Photos, $"{name} saved", ToastKind.Success);
+            return true;
         }
 
         internal static void Remove(int index)
@@ -75,14 +87,19 @@ namespace Zetori.GameCamera.Vr
             return true;
         }
 
-        private static void Save(List<(string Name, Pose Pose)> list)
+        private static bool Save(List<(string Name, Pose Pose)> list)
         {
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
                 AtomicFile.WriteAllLines(FilePath, list.Select(spot => Format(spot.Name, spot.Pose)));
+                return true;
             }
-            catch (Exception e) { Log.Exception(e, "Saving the camera spots failed"); }
+            catch (Exception e)
+            {
+                Log.Exception(e, "Saving the camera spots failed");
+                return false;
+            }
         }
 
         private static string Format(string name, Pose pose)

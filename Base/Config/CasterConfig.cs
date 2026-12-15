@@ -20,6 +20,7 @@ using Zetori.Shared;
 using Zetori.Shared.Assets;
 using Zetori.UI;
 using Zetori.UI.Gradients;
+using Zetori.UI.InGame.Pages;
 using Zetori.UI.Toasts;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -303,9 +304,15 @@ namespace Zetori.Base.Config
 
         internal const float MinimumInGamePanelSize = 0.75f;
         internal const float MaximumInGamePanelSize = 1.5f;
+        internal const float MinimumHoldTime = 0.35f;
+        internal const float MaximumHoldTime = 1.2f;
 
         internal static ConfigEntry<float> InGamePanelSize = null!;
         internal static ConfigEntry<bool> InGamePanelHaptics = null!;
+        internal static ConfigEntry<float> InGameHoldTime = null!;
+        internal static ConfigEntry<HomeShortcut> InGameShortcut1 = null!;
+        internal static ConfigEntry<HomeShortcut> InGameShortcut2 = null!;
+        internal static ConfigEntry<HomeShortcut> InGameShortcut3 = null!;
         internal static ConfigEntry<bool> InGamePanelOnStream = null!;
 
         internal static ConfigEntry<string> IgnoredUpdate = null!;
@@ -573,7 +580,12 @@ namespace Zetori.Base.Config
             AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, save with the Presets panel's Save Settings button or by saving a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");
-            InGamePanelHaptics = config.Bind("In-Game Panel", "Haptics", true, "Vibrate the controller when a finger presses the in-game panel.");
+            InGamePanelHaptics = config.Bind("In-Game Panel", "Haptics", true, "Feel taps on the panel and camera tablet, with a stronger pulse when you start recording or save a spot.");
+            InGameHoldTime = Range(config, "In-Game Panel", "Hold Time", 0.6f, MinimumHoldTime, MaximumHoldTime, "How long to touch a panel button for its alternate action. Increase this if holds trigger by accident.");
+            const string shortcutTip = "Pin a page or overlay switch to Home. Context suggests Replay, Players or Host as you use them. Off hides this slot.";
+            InGameShortcut1 = config.Bind("In-Game Panel", "Shortcut 1", HomeShortcut.Off, shortcutTip);
+            InGameShortcut2 = config.Bind("In-Game Panel", "Shortcut 2", HomeShortcut.Off, shortcutTip);
+            InGameShortcut3 = config.Bind("In-Game Panel", "Shortcut 3", HomeShortcut.Off, shortcutTip);
             InGamePanelOnStream = config.Bind("In-Game Panel", "Show On Stream", false, "Let the Spectator, Freecam and Web views see the in-game panel. The VR camera view always shows it.");
 
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");

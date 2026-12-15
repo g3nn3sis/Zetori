@@ -63,11 +63,11 @@ namespace Zetori.UI.Panels
         private static void DrawSpots(IPanelSurface panel)
         {
             panel.Button("Save Spot", SaveSpot, VrCameraDirector.TabletPose.HasValue);
-            panel.Hint("Remember where the tablet is.");
+            panel.Hint("Save the tablet's position and angle. You can also grip a side bar and tap SAVE SPOT on the tablet with your free hand.");
             IReadOnlyList<(string Name, Pose Pose)> spots = CameraSpots.All;
             if (spots.Count == 0)
             {
-                panel.Label("No saved spots. Save Spot remembers where the tablet is; tap a spot to put the tablet back there.");
+                panel.Label("Grip a side bar, aim the tablet and tap SAVE SPOT on it. Tap a saved spot here to bring the tablet back there.");
                 return;
             }
             for (int i = 0; i < spots.Count; i++)

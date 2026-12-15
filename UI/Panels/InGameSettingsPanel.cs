@@ -2,13 +2,17 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.UI.InGame.Pages;
 using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
 {
     internal sealed class InGameSettingsPanel
     {
+        private static readonly string[] ShortcutNames = { "Off", "Context", "Players", "VR Camera", "Host", "Replay", "Scoreboard", "Nametags", "Minimap" };
+
         private readonly Action recenter;
         private readonly Action close;
         private readonly Action placementRow;
@@ -37,7 +41,22 @@ namespace Zetori.UI.Panels
             drawing = panel;
             try { panel.HorizontalArea(placementRow); }
             finally { drawing = null; }
+            if (panel.Fold("Home Shortcuts"))
+            {
+                DrawShortcut(panel, "Slot 1", CasterConfig.InGameShortcut1);
+                DrawShortcut(panel, "Slot 2", CasterConfig.InGameShortcut2);
+                DrawShortcut(panel, "Slot 3", CasterConfig.InGameShortcut3);
+            }
+            CasterConfig.InGameHoldTime.Value = panel.Slider("Hold Time", CasterConfig.InGameHoldTime.Value, CasterConfig.MinimumHoldTime, CasterConfig.MaximumHoldTime, "F2", "s", 0.05f);
+            panel.Hint(CasterConfig.InGameHoldTime);
             panel.Label("Double press left primary to open or close this panel. Grip a side handle to move it; it stays where you leave it. Hold a button to do what right-clicking it does on desktop.");
+        }
+
+        private static void DrawShortcut(IPanelSurface panel, string label, ConfigEntry<HomeShortcut> entry)
+        {
+            int choice = panel.Choice(label, (int)entry.Value, ShortcutNames);
+            panel.Hint(entry);
+            if (choice != (int)entry.Value) entry.Value = (HomeShortcut)choice;
         }
 
         private void DrawPlacementRow()

@@ -28,7 +28,7 @@ namespace Zetori.UI.InGame.Pages
         private const string RoomTitle = "Room";
         internal const string PlayersTitle = "Players";
         internal const string VrCameraTitle = "VR Camera";
-        private const string HostTitle = "Host";
+        internal const string HostTitle = "Host";
         private const string HomeLabel = "Home";
         private const string BackLabel = "Back";
         private const string SummonCameraLabel = "Camera Here";
@@ -37,7 +37,7 @@ namespace Zetori.UI.InGame.Pages
         private const string PlayersTip = "Everyone in the room: spectate, mute or report them, and see their cheat signals.";
         private const string VrCameraTip = "Stream from the camera tablet, pick its shot and set its field of view.";
         private const string HostTip = "Run your own matches: the scoreboard, match timer and Tag Manager.";
-        private const string PanelTip = "Size, haptics, tips and placement of this panel.";
+        private const string PanelTip = "Pin Home shortcuts, adjust hold time, size and haptics, or move this panel.";
         private const string Offline = "Not in a room";
         private const float TitleWeight = 3f;
         private const float BrandWeight = 4f;

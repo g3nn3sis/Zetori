@@ -50,8 +50,9 @@ namespace Zetori.UI.InGame
             internal readonly string Text;
             internal readonly float Fraction;
             internal readonly Vector2 Point;
+            internal readonly bool IsLeft;
 
-            internal QueuedInteraction(InteractionType type, InGameElement element, float fraction, Vector2 point = default)
+            internal QueuedInteraction(InteractionType type, InGameElement element, float fraction, Vector2 point = default, bool isLeft = false)
             {
                 Type = type;
                 Index = element.Index;
@@ -59,6 +60,7 @@ namespace Zetori.UI.InGame
                 Text = element.Text;
                 Fraction = fraction;
                 Point = point;
+                IsLeft = isLeft;
             }
 
             internal bool Targets(InteractionType type, InGameElement element) =>
@@ -69,6 +71,7 @@ namespace Zetori.UI.InGame
                 || kind == InGameElementKind.Tab;
         }
 
+        private readonly Action<Action, bool> pressButton;
         private readonly List<InGameElement> elements = new List<InGameElement>();
         private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
         private readonly List<QueuedInteraction> queued = new List<QueuedInteraction>();
@@ -87,6 +90,11 @@ namespace Zetori.UI.InGame
         private bool menuChosen;
         private string editText = string.Empty;
         private int editMaxLength;
+
+        internal InGameSurface(Action<Action, bool> pressButton)
+        {
+            this.pressButton = pressButton;
+        }
 
         internal InGameFrame Frame { get; private set; }
         internal bool HasSide { get; private set; }
@@ -208,7 +216,7 @@ namespace Zetori.UI.InGame
             StopEditing();
         }
 
-        internal void QueueClick(InGameElement element) => queued.Add(new QueuedInteraction(InteractionType.Click, element, 0f));
+        internal void QueueClick(InGameElement element, bool isLeft) => queued.Add(new QueuedInteraction(InteractionType.Click, element, 0f, isLeft: isLeft));
 
         internal void QueueHold(InGameElement element) => queued.Add(new QueuedInteraction(InteractionType.Hold, element, 0f));
 
@@ -449,7 +457,7 @@ namespace Zetori.UI.InGame
             element.HasAlternate = onHold != null;
             if (!interactable) return element;
             if (onHold != null && Take(InteractionType.Hold, element, out _)) onHold();
-            else if (Take(InteractionType.Click, element, out _)) onClick?.Invoke();
+            else if (TakeInteraction(InteractionType.Click, element, out QueuedInteraction click) && onClick != null) pressButton(onClick, click.IsLeft);
             return element;
         }
 

@@ -91,6 +91,7 @@
 		<Compile Include="..\..\Shared\AtomicFile.cs" />
 		<Compile Include="..\..\Shared\Cadence.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\*.cs" />
+		<Compile Include="..\..\UI\InGame\Pages\HomeShortcut*.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
 	</ItemGroup>
 </Project>

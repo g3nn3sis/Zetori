@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Base.Config;
 
 namespace Zetori.UI.InGame.Interaction
 {
@@ -15,7 +16,6 @@ namespace Zetori.UI.InGame.Interaction
         private const float HoverDistance = 0.06f;
         private const float BehindLimit = 0.05f;
         private const float EdgeTolerance = 0.012f;
-        private const float HoldSeconds = 0.6f;
         private const float DoubleTapSeconds = 0.4f;
 
         private bool armed = true;
@@ -111,7 +111,7 @@ namespace Zetori.UI.InGame.Interaction
                     clickOnRelease = true;
                     break;
                 default:
-                    surface.QueueClick(element);
+                    surface.QueueClick(element, IsLeft);
                     break;
             }
             return InGamePress.Tap;
@@ -134,7 +134,7 @@ namespace Zetori.UI.InGame.Interaction
                 Drag(surface, element, point);
                 return InGamePress.None;
             }
-            if (!clickOnRelease || now - pressedAt < HoldSeconds) return InGamePress.None;
+            if (!clickOnRelease || now - pressedAt < CasterConfig.InGameHoldTime.Value) return InGamePress.None;
             clickOnRelease = false;
             surface.QueueHold(element);
             return InGamePress.Hold;
@@ -142,7 +142,7 @@ namespace Zetori.UI.InGame.Interaction
 
         private void BeginDrag(InGameSurface surface, InGameElement element, Vector2 point, float now)
         {
-            if (now - previewTappedAt < DoubleTapSeconds) surface.QueueClick(element);
+            if (now - previewTappedAt < DoubleTapSeconds) surface.QueueClick(element, IsLeft);
             previewTappedAt = now;
             draggedFrom = point;
         }
@@ -159,7 +159,7 @@ namespace Zetori.UI.InGame.Interaction
             InGamePress press = InGamePress.None;
             if (clickOnRelease && Target != Nothing)
             {
-                surface.QueueClick(surface[Target]);
+                surface.QueueClick(surface[Target], IsLeft);
                 press = InGamePress.Tap;
             }
             Cancel();

@@ -51,7 +51,7 @@ namespace Zetori.UI.InGame
             new InGamePointer(true, InGamePlane.Keyboard),
             new InGamePointer(false, InGamePlane.Keyboard)
         };
-        private readonly InGameSurface surface = new InGameSurface();
+        private readonly InGameSurface surface = new InGameSurface(PressButton);
         private readonly InGameLayout layout = new InGameLayout();
         private readonly PanelMotion motion = new PanelMotion();
         private readonly PopTransition transition = new PopTransition();
@@ -203,6 +203,17 @@ namespace Zetori.UI.InGame
             if (press == InGamePress.None || !CasterConfig.InGamePanelHaptics.Value) return;
             if (press == InGamePress.Hold) tagger.StartVibration(hand.IsLeft, HoldStrength, HoldSeconds);
             else tagger.StartVibration(hand.IsLeft, TapStrength, TapSeconds);
+        }
+
+        private static void PressButton(Action action, bool isLeft)
+        {
+            bool recording = ReplaySession.IsRecording;
+            int spots = CameraSpots.SavedCount;
+            action();
+            if (!CasterConfig.InGamePanelHaptics.Value) return;
+            if ((recording || !ReplaySession.IsRecording) && spots == CameraSpots.SavedCount) return;
+            GorillaTagger? tagger = GorillaTagger.Instance;
+            if (tagger != null) tagger.StartVibration(isLeft, HoldStrength, HoldSeconds);
         }
 
         private string HoveredHint()

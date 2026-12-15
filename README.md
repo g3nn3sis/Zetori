@@ -52,6 +52,7 @@ full control list and the Presets panel to save a setup.
 | Double-press left `X` / right `A` | Toggle VR panel / camera tablet |
 
 In VR, touch controls to use them and grip the panel handles or camera side bars to move them.
+Tap **SAVE SPOT** on the tablet to save its position and angle. In **Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
 Freecam and WASD flight are desktop-only.
 
 ## Saved files

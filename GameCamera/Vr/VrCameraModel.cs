@@ -36,6 +36,7 @@ namespace Zetori.GameCamera.Vr
         private const float CosmeticsColumn = -0.0519f;
         private const float RollLockColumn = 0.0519f;
         private const float SmoothingColumn = 0.1558f;
+        private const float SaveSpotColumn = 0.018f;
         private const float FieldOfViewDownColumn = 0.090f;
         private const float FieldOfViewUpColumn = 0.191f;
         private const float TintThreshold = 0.01f;
@@ -59,6 +60,7 @@ namespace Zetori.GameCamera.Vr
         private readonly RenderTexture previewTexture;
         private readonly Cadence previewCadence = new Cadence(PreviewRate);
         private VrCameraTile[] modeTiles = Array.Empty<VrCameraTile>();
+        private VrCameraTile saveSpotTile = null!;
         private VrCameraTile fieldOfViewDownTile = null!;
         private VrCameraTile fieldOfViewUpTile = null!;
         private VrCameraTile flipTile = null!;
@@ -82,6 +84,7 @@ namespace Zetori.GameCamera.Vr
         public Transform Root => shell.Root;
         internal Transform Lens { get; private set; } = null!;
         internal VrCameraButton[] ModeButtons { get; private set; } = Array.Empty<VrCameraButton>();
+        internal VrCameraButton SaveSpotButton => saveSpotTile.Button;
         internal VrCameraButton FieldOfViewDown => fieldOfViewDownTile.Button;
         internal VrCameraButton FieldOfViewUp => fieldOfViewUpTile.Button;
         internal VrCameraButton FlipButton => flipTile.Button;
@@ -205,6 +208,7 @@ namespace Zetori.GameCamera.Vr
             cosmeticsTile.Paint(cosmeticsOn, firstPerson, accent);
             rollLockTile.Paint(rollLockOn, firstPerson, accent);
             smoothingTile.Paint(smoothingOn, firstPerson, accent);
+            saveSpotTile.Paint(false, true, accent);
             fieldOfViewDownTile.Paint(false, true, accent);
             fieldOfViewUpTile.Paint(false, true, accent);
             face.Paint(accent);
@@ -281,6 +285,7 @@ namespace Zetori.GameCamera.Vr
                 Pressable(VrCameraTile.Mode(shell, IconGlyph.Camcorder, "HAND", new Vector2(ModeColumn, HandModeRow)))
             };
             ModeButtons = Array.ConvertAll(modeTiles, tile => tile.Button);
+            saveSpotTile = Pressable(VrCameraTile.SaveSpot(shell, new Vector2(SaveSpotColumn, VrCameraFace.HeaderRow)));
             fieldOfViewDownTile = Pressable(VrCameraTile.Step(shell, "-", new Vector2(FieldOfViewDownColumn, VrCameraFace.HeaderRow)));
             fieldOfViewUpTile = Pressable(VrCameraTile.Step(shell, "+", new Vector2(FieldOfViewUpColumn, VrCameraFace.HeaderRow)));
             flipTile = Pressable(VrCameraTile.Action(shell, IconGlyph.Flip, "FLIP", new Vector2(FlipColumn, ActionRow)));

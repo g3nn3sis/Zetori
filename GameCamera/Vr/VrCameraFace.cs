@@ -18,7 +18,7 @@ namespace Zetori.GameCamera.Vr
         private const float BrandIconAcross = -0.194f;
         private const float BrandIconSize = 0.026f;
         private const float BrandLeft = -0.176f;
-        private const float BrandRight = 0.068f;
+        private const float BrandRight = -0.030f;
         private const float BrandBoxHeight = 0.03f;
         private const float BrandFontSize = 0.31f;
         private const string BrandDetail = "CAMERA";

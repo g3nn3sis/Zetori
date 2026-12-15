@@ -25,6 +25,7 @@ namespace Zetori.GameCamera.Vr
         private const float MaximumFieldOfView = 130f;
         private const float HapticStrength = 0.2f;
         private const float HapticSeconds = 0.04f;
+        private const float SaveHapticSeconds = 0.09f;
         private const float FollowerMoveRate = 4f;
         private const float FollowerTurnRate = 8f;
         private const float HeadTurnRate = 14f;
@@ -165,7 +166,7 @@ namespace Zetori.GameCamera.Vr
             deployed = false;
             grip.Release();
             view.Invalidate();
-            tagger.StartVibration(false, HapticStrength, HapticSeconds);
+            Vibrate(tagger, false);
         }
 
         private void UpdateTablet(GorillaTagger tagger, VrCameraModel camera, Pose head, float scale, float now, float deltaTime)
@@ -228,7 +229,7 @@ namespace Zetori.GameCamera.Vr
                 + Vector3.down * (SummonDrop * scale);
             model.Root.SetPositionAndRotation(position, VrCameraShots.LookAt(head.position, position, head.rotation));
             view.Invalidate();
-            tagger.StartVibration(false, HapticStrength, HapticSeconds);
+            Vibrate(tagger, false);
         }
 
         private void Place(GorillaTagger tagger, CameraWrapper output, Pose spot)
@@ -242,7 +243,7 @@ namespace Zetori.GameCamera.Vr
             if (Mode != VrCameraMode.Handheld) Mode = VrCameraMode.Handheld;
             model.Root.SetPositionAndRotation(spot.position, spot.rotation);
             view.Invalidate();
-            tagger.StartVibration(false, HapticStrength, HapticSeconds);
+            Vibrate(tagger, false);
         }
 
         private void FilmSubject(VrCameraModel camera, float deltaTime)
@@ -261,12 +262,15 @@ namespace Zetori.GameCamera.Vr
         {
             VrHand? tookHold = grip.Hold(camera);
             if (tookHold == null) return;
-            tagger.StartVibration(tookHold.IsLeft, HapticStrength, HapticSeconds);
+            Vibrate(tagger, tookHold.IsLeft);
             motion.Kick(UI.PanelMotion.GrabKick);
         }
 
         private void UpdateButtons(GorillaTagger tagger, VrCameraModel camera, float now, float deltaTime)
         {
+            VrHand? savingHand = PressingHand(camera.SaveSpotButton, now, deltaTime);
+            if (savingHand != null && CameraSpots.Add(new Pose(camera.Root.position, camera.Root.rotation)))
+                Vibrate(tagger, savingHand.IsLeft, SaveHapticSeconds);
             if (Pressed(tagger, camera.FieldOfViewDown, now, deltaTime))
             {
                 ChangeFieldOfView(-FieldOfViewStep);
@@ -302,15 +306,26 @@ namespace Zetori.GameCamera.Vr
             view.Invalidate();
         }
 
+        private static void Vibrate(GorillaTagger tagger, bool left, float seconds = HapticSeconds)
+        {
+            if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(left, HapticStrength, seconds);
+        }
+
         private bool Pressed(GorillaTagger tagger, VrCameraButton button, float now, float deltaTime)
+        {
+            VrHand? hand = PressingHand(button, now, deltaTime);
+            if (hand == null) return false;
+            Vibrate(tagger, hand.IsLeft);
+            return true;
+        }
+
+        private VrHand? PressingHand(VrCameraButton button, float now, float deltaTime)
         {
             VrHand? nearest = null;
             float proximity = float.PositiveInfinity;
             ConsiderFinger(grip.Left, button, ref nearest, ref proximity);
             ConsiderFinger(grip.Right, button, ref nearest, ref proximity);
-            bool pressed = button.Update(proximity, now, deltaTime);
-            if (pressed && nearest != null) tagger.StartVibration(nearest.IsLeft, HapticStrength, HapticSeconds);
-            return pressed;
+            return button.Update(proximity, now, deltaTime) ? nearest : null;
         }
 
         private void ConsiderFinger(VrHand hand, VrCameraButton button, ref VrHand? nearest, ref float proximity)
