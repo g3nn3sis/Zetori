@@ -9,6 +9,7 @@ using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame;
+using Zetori.UI.InGame.Visuals;
 using Zetori.UI.Gradients;
 
 namespace Zetori.GameCamera.Vr
@@ -275,7 +276,7 @@ namespace Zetori.GameCamera.Vr
         {
             shell.Show();
             var screenPosition = new Vector3(ScreenCenter.x, ScreenCenter.y, InGameMetrics.QuadDepth);
-            screenRenderer = VrCameraDrawing.Quad(shell, "screen", Root, screenPosition, ScreenSize, CreateScreenMaterial());
+            screenRenderer = SurfaceDrawing.Quad(shell, "screen", Root, screenPosition, ScreenSize, CreateScreenMaterial());
 
             modeTiles = new[]
             {

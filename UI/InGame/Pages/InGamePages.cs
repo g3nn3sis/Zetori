@@ -254,6 +254,16 @@ namespace Zetori.UI.InGame.Pages
             }
         };
 
+        internal void OpenPanel(PanelId id)
+        {
+            for (int i = 0; i < sections.Length; i++)
+            {
+                if (sections[i].Panel != id) continue;
+                Open(i);
+                return;
+            }
+        }
+
         private void Open(int index)
         {
             requestedPage = index;

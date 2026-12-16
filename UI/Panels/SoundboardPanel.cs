@@ -23,6 +23,7 @@ namespace Zetori.UI.Panels
 
         internal void Draw(IPanelSurface panel)
         {
+            SoundPacksPanel.Draw(panel);
             string status = SoundboardPlayer.Status;
             string notice = MicOutput.Notice;
             if (ImportControls.Draw(panel, SoundLibrary.Importer, "Add Sound", AddHint)) SoundLibrary.Refresh();

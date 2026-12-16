@@ -84,6 +84,8 @@ namespace Zetori.UI.InGame
             Quad = CreateQuad();
         }
 
+        internal static InGameModel CreateSurface(string rootName) => new InGameModel(rootName);
+
         internal static InGameModel Create(string rootName)
         {
             var model = new InGameModel(rootName);

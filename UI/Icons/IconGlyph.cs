@@ -44,6 +44,7 @@ namespace Zetori.UI.Icons
         Flip,
         Level,
         Smooth,
-        Shirt
+        Shirt,
+        Watch
     }
 }

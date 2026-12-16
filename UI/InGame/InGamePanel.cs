@@ -17,6 +17,7 @@ using Zetori.UI.InGame.Pages;
 using Zetori.UI.Tips;
 using Zetori.UI.InGame.Interaction;
 using Zetori.UI.InGame.Visuals;
+using Zetori.UI.InGame.Watch;
 using Zetori.UI.Sounds;
 using Zetori.UI.Gradients;
 
@@ -57,6 +58,7 @@ namespace Zetori.UI.InGame
         private readonly PanelMotion motion = new PanelMotion();
         private readonly PopTransition transition = new PopTransition();
         private readonly InGamePages pages;
+        private readonly WristWatch watch;
         private InGameModel? model;
         private InGameVisuals? visuals;
         private InGameHands? hands;
@@ -70,6 +72,7 @@ namespace Zetori.UI.InGame
         internal InGamePanel(PanelOrchestrator owner)
         {
             pages = new InGamePages(surface, owner, Recenter, Close);
+            watch = new WristWatch(OpenFromWatch);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
         }
 
@@ -91,6 +94,7 @@ namespace Zetori.UI.InGame
         {
             if (!VrCameraRig.HeadsetActive)
             {
+                watch.Hide();
                 HideNow();
                 HideReplayBody();
                 return;
@@ -98,12 +102,18 @@ namespace Zetori.UI.InGame
             GorillaTagger? tagger = GorillaTagger.Instance;
             GTPlayer? player = GTPlayer.Instance;
             ControllerInputPoller? input = ControllerInputPoller.instance;
-            if (tagger == null || player == null || input == null || tagger.offlineVRRig == null) return;
+            if (tagger == null || player == null || input == null || tagger.offlineVRRig == null)
+            {
+                watch.Hide();
+                return;
+            }
 
             float now = Time.unscaledTime;
             grip.Sync(tagger, input);
             UpdateReplayBody(tagger, player, now);
             if (summonPress.Update(input.leftControllerPrimaryButton, now)) Toggle(tagger, player);
+            if (open) watch.Hide();
+            else watch.Tick(tagger, player, grip, now);
             if (model == null || visuals == null) return;
 
             transition.Step(open, Time.unscaledDeltaTime);
@@ -284,6 +294,14 @@ namespace Zetori.UI.InGame
             grip.Release();
         }
 
+        private void OpenFromWatch(PanelId panel)
+        {
+            watch.Hide();
+            pages.OpenPanel(panel);
+            Recenter();
+            TipsSeen.MarkInGamePanelOpened();
+        }
+
         private void Recenter()
         {
             GorillaTagger? tagger = GorillaTagger.Instance;
@@ -330,6 +348,7 @@ namespace Zetori.UI.InGame
         {
             GTPlayer? player = GTPlayer.Instance;
             bool headset = player != null && camera == player.mainCamera;
+            watch.SetHiddenFromView(!headset || PhotoCapture.Renders(camera));
             if (model != null && model.Shown) model.SetHiddenFromView(PhotoCapture.Renders(camera) || (!headset && !ShownOffHeadset));
             if (hands != null && hands.Shown) hands.SetHiddenFromView(!headset);
             if (wireframe == null || !wireframe.Shown) return;
@@ -341,6 +360,7 @@ namespace Zetori.UI.InGame
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
             pages.Dispose();
+            watch.Dispose();
             model?.Dispose();
             model = null;
             visuals = null;

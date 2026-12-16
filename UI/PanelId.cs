@@ -41,6 +41,7 @@ namespace Zetori.UI
         Performance,
         Community,
         Wardrobe,
+        Watch,
         Count
     }
 }

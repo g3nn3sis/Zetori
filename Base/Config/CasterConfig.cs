@@ -226,6 +226,17 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> SoundboardVolume = null!;
         internal static ConfigEntry<bool> SoundboardHearMyself = null!;
         internal static ConfigEntry<bool> SoundboardLoop = null!;
+        internal static ConfigEntry<string> SoundPack = null!;
+        internal static ConfigEntry<bool> MusicEnabled = null!;
+        internal static ConfigEntry<bool> WristWatch = null!;
+        internal static ConfigEntry<bool> WatchRightHand = null!;
+        internal static ConfigEntry<float> WatchSize = null!;
+        internal static ConfigEntry<bool> WatchLightStrap = null!;
+        internal static ConfigEntry<bool> WatchSportCase = null!;
+        internal static ConfigEntry<string> WatchSound1 = null!;
+        internal static ConfigEntry<string> WatchSound2 = null!;
+        internal static ConfigEntry<string> WatchSound3 = null!;
+        internal static ConfigEntry<bool> WatchDigital = null!;
         internal static ConfigEntry<TeamSource> AutoRefTeamSource = null!;
         internal static ConfigEntry<bool> AutoRefEvenTeams = null!;
         internal static ConfigEntry<bool> AutoRefCoinToss = null!;
@@ -530,6 +541,18 @@ namespace Zetori.Base.Config
             SoundboardVolume = Range(config, "Soundboard", "Volume", 0.5f, 0f, 1f, "How loud the sounds are.");
             SoundboardHearMyself = config.Bind("Soundboard", "Hear Myself", true, "Also play each sound on this computer so you hear what you send.");
             SoundboardLoop = config.Bind("Soundboard", "Loop", false, "Repeat the sound until you press Stop or turn this off.");
+            SoundPack = config.Bind("Sound Packs", "Pack", string.Empty, "Local sound effects for this PC. An empty selection keeps the game's sounds.");
+            MusicEnabled = config.Bind("Music", "Windows Media", false, "Use Windows media controls to show and control the current track on this PC. Music stays out of the room mic.");
+            WristWatch = config.Bind("Watch", "Enabled", false, "Wear a watch in VR. Raise your wrist and tap its face with the other hand.");
+            WatchRightHand = config.Bind("Watch", "Right Wrist", false, "Move the watch to your right wrist.");
+            WatchSize = Range(config, "Watch", "Size", 1f, 0.8f, 1.5f, "Change the size of the watch and its touch targets.");
+            WatchLightStrap = config.Bind("Watch", "Light Strap", false, "Choose a light or dark band. The case uses your interface accent.");
+            WatchDigital = config.Bind("Watch", "Digital Face", true, "Show a digital clock or a dial with moving hands.");
+            WatchSportCase = config.Bind("Watch", "Sport Case", false, "Choose the rounded watch or a reinforced square case with a segmented band.");
+            const string watchSoundTip = "Tap this sound on the watch under Apps > Sounds to play it through the room mic.";
+            WatchSound1 = config.Bind("Watch", "Sound 1", string.Empty, watchSoundTip);
+            WatchSound2 = config.Bind("Watch", "Sound 2", string.Empty, watchSoundTip);
+            WatchSound3 = config.Bind("Watch", "Sound 3", string.Empty, watchSoundTip);
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");

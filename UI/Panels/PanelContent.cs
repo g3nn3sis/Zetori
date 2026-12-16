@@ -67,6 +67,7 @@ namespace Zetori.UI.Panels
             PanelId.FunFeatures => FunPanel.Draw,
             PanelId.Voice => VoicePanel.Draw,
             PanelId.Soundboard => soundboard.Draw,
+            PanelId.Watch => WatchPanel.Draw,
             _ => DrawNothing
         };
 

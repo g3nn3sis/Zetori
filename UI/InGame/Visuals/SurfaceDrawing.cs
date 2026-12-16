@@ -6,11 +6,10 @@ using TMPro;
 using UnityEngine;
 using Zetori.Hud;
 using Zetori.UI.Icons;
-using Zetori.UI.InGame;
 
-namespace Zetori.GameCamera.Vr
+namespace Zetori.UI.InGame.Visuals
 {
-    internal static class VrCameraDrawing
+    internal static class SurfaceDrawing
     {
         private const float MinimumFontSize = 0.04f;
         private const int TextSortingOrder = 1;
@@ -58,7 +57,7 @@ namespace Zetori.GameCamera.Vr
             if (material.GetColor(BaseColorProperty) != color) material.SetColor(BaseColorProperty, color);
         }
 
-        private static Renderer Place(InGameModel shell, string name, Transform parent, Vector3 position, Mesh mesh, Material material)
+        internal static Renderer Place(InGameModel shell, string name, Transform parent, Vector3 position, Mesh mesh, Material material)
         {
             var partObject = new GameObject(name);
             partObject.transform.SetParent(parent, false);

@@ -47,6 +47,7 @@ namespace Zetori.UI.Panels
                 FinishOperation();
             }
             if (!ReplaySession.IsReplaying && panel.Fold("Room & invites")) panel.Indented(DrawPlayers);
+            InspectorPanel.Draw(panel);
             panel.Button("Preview from Clipboard", Paste);
             panel.Hint("Copy a ZetoriLook1 code first. Previewing leaves your settings unchanged.");
             panel.Button("Copy My Look", Copy);

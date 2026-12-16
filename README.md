@@ -21,13 +21,15 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 - **My Profile:** records, badges and recent sessions update as you play.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it opens as a larger page, and **Back** returns to Your Player.
 - **Performance:** check frame times, 1% lows and recent stutters.
-- **Community:** share private room invites, pin players for the session and preview or share looks (accent colour, gradient and HUD styles).
+- **Community:** inspect worn cosmetics and ownership, save player colours, share room invites, pin players and share HUD looks.
+- **Watch & Music:** raise either wrist in VR for the clock, battery levels, shortcuts and three soundboard favourites. Control a compatible Windows media player from the watch or panels.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
-- **Room tools:** saved rooms and tag management for any infection room you host, plus player details, mute/report controls, voice volume and session stats in the VR panel.
+- **Room tools:** hop public lobbies, select a map and mode, save room codes and manage tags in infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
+- **[Sound packs](docs/sound-packs.md):** preview local effects in **Soundboard → Sound Packs**, try Zetori Arcade or load your own sounds.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
 - **Fun features:** flip, spin and pose your own player for the whole room to see. Desktop only, in private rooms and modded lobbies.
@@ -56,6 +58,8 @@ full control list and the Presets panel to save a setup.
 In VR, touch controls to use them and grip the panel handles or camera side bars to move them.
 Tap **SAVE SPOT** on the tablet to save its position and angle. In **Settings → Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
 Freecam and WASD flight are desktop-only.
+
+See [room, inspector and watch controls](docs/player-tools.md) for matchmaking limits, pointing in VR and setting up Windows music.
 
 ## Saved files
 

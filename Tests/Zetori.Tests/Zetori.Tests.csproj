@@ -18,6 +18,14 @@
 	<ItemGroup>
 		<Compile Include="..\..\Base\PluginInfo.cs" />
 		<Compile Include="..\..\Base\DataFolders.cs" />
+		<Compile Include="..\..\Player\Lobbies\LobbyRequest.cs" />
+		<Compile Include="..\..\Player\Inspection\PlayerPalette.cs" />
+		<Compile Include="..\..\SoundPacks\SoundPackFiles.cs" />
+		<Compile Include="..\..\SoundPacks\PackCue.cs" />
+		<Compile Include="..\..\SoundPacks\ArcadeSounds.cs" />
+		<Compile Include="..\..\SoundPacks\RoundSounds.cs" />
+		<Compile Include="..\..\Music\MediaState.cs" />
+		<Compile Include="..\..\UI\InGame\Watch\WatchTouch.cs" />
 		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
 		<Compile Include="..\..\Base\PollingComponent.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />

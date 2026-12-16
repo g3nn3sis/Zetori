@@ -15,7 +15,7 @@ namespace Zetori.UI
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
             new PanelGroup("Match & World", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.Time, PanelId.MapLoader, PanelId.FunFeatures),
             new PanelGroup("Setup", PanelId.Player, PanelId.PlayerSettings, PanelId.Keybinds, PanelId.Theme, PanelId.Notifications, PanelId.Presets, PanelId.Wardrobe),
-            new PanelGroup("My Zetori", PanelId.Stats, PanelId.Performance, PanelId.Community)
+            new PanelGroup("My Zetori", PanelId.Stats, PanelId.Performance, PanelId.Community, PanelId.Watch)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
@@ -26,7 +26,7 @@ namespace Zetori.UI
             new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Web, PanelId.Capture, PanelId.Replay),
             new PanelGroup("Match", IconGlyph.Whistle, PanelId.TagManager, PanelId.AutoRef, PanelId.MapLoader, PanelId.Time),
             new PanelGroup("Overlays", IconGlyph.Badge, PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap, PanelId.CheatAlerts),
-            new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Stats, PanelId.Performance, PanelId.Community),
+            new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Stats, PanelId.Performance, PanelId.Community, PanelId.Watch),
             new PanelGroup("Settings", IconGlyph.Gear, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Presets)
         };
 
@@ -69,12 +69,13 @@ namespace Zetori.UI
             PanelId.FunFeatures => "Fun Features",
             PanelId.Voice => "Voice",
             PanelId.Soundboard => "Soundboard",
+            PanelId.Watch => "Watch & Music",
             _ => id.ToString()
         };
 
         internal static string Description(PanelId id) => id switch
         {
-            PanelId.Main => "Join a room by code or a public room, leave, and keep saved room codes.",
+            PanelId.Main => "Hop public lobbies, choose a map and mode, or join and save a room code.",
             PanelId.Replay => "Record a match, edit clips and review highlights.",
             PanelId.Capture => "Clip the last moments, record, and take 4K photos.",
             PanelId.Camera => "Camera mode, field of view, orbit distance and smoothing.",
@@ -105,10 +106,11 @@ namespace Zetori.UI
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Stats => "Session stats, recent results and personal records on this PC.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
-            PanelId.Community => "Pin players, try new colours and share overlay styles.",
+            PanelId.Community => "Inspect cosmetics, save player colours, pin players and share overlay styles.",
             PanelId.FunFeatures => "Flip, spin and pose your player for everyone in a private or modded room.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
-            PanelId.Soundboard => "Play your own sound files to the room through your mic.",
+            PanelId.Soundboard => "Choose local sound packs or play soundboard files through your mic.",
+            PanelId.Watch => "Wear a VR watch, check batteries and control music on this PC.",
             _ => string.Empty
         };
 
@@ -149,6 +151,7 @@ namespace Zetori.UI
             PanelId.FunFeatures => IconGlyph.Sparkles,
             PanelId.Voice => IconGlyph.Megaphone,
             PanelId.Soundboard => IconGlyph.Speaker,
+            PanelId.Watch => IconGlyph.Watch,
             _ => IconGlyph.Zetori
         };
 

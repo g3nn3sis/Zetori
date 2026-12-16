@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
+using Zetori.Shared.Audio;
 using Photon.Voice.Unity;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ namespace Zetori.Player.Voice
             if (Time.unscaledTime < nextPollTime) return;
             nextPollTime = Time.unscaledTime + PollInterval;
             if (readOnMainThread) ReadOnMainThread();
-            else pendingRead = Task.Run(() => DefaultCaptureDevice.CurrentId());
+            else pendingRead = Task.Run(AudioEndpoint.CaptureId);
         }
 
         private void FinishBackgroundRead(Task<string?> read)
@@ -47,7 +48,7 @@ namespace Zetori.Player.Voice
         private void ReadOnMainThread()
         {
             string? deviceId;
-            try { deviceId = DefaultCaptureDevice.CurrentId(); }
+            try { deviceId = AudioEndpoint.CaptureId(); }
             catch (Exception e)
             {
                 Log.Exception(e, "Reading the default microphone failed");

@@ -13,6 +13,7 @@ using Zetori.Player.Moderation;
 using Zetori.Player.Voice;
 using Zetori.Replay;
 using Zetori.TagManager;
+using Zetori.UI.Panels;
 using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.InGame.Pages
@@ -38,6 +39,7 @@ namespace Zetori.UI.InGame.Pages
 
         private readonly InGameSurface surface;
         private readonly InGamePlayerPreview preview;
+        private readonly InspectorPanel inspector;
         private readonly InGameReportMenu report;
         private readonly StringBuilder builder = new StringBuilder();
         private readonly StringBuilder signalBuilder = new StringBuilder();
@@ -60,6 +62,7 @@ namespace Zetori.UI.InGame.Pages
             this.surface = surface;
             report = new InGameReportMenu(surface);
             this.preview = preview;
+            inspector = new InspectorPanel(surface);
             actionRow = DrawActionRow;
             spectate = Spectate;
             film = Film;
@@ -108,6 +111,7 @@ namespace Zetori.UI.InGame.Pages
             preview.Draw(current, details);
             if (!current.isOfflineVRRig) DrawSignals();
             surface.HorizontalArea(actionRow);
+            inspector.DrawFor(current);
             if (current.isOfflineVRRig) return;
             if (!string.IsNullOrEmpty(current.Creator.UserId))
             {

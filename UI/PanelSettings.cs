@@ -116,7 +116,13 @@ namespace Zetori.UI
                 CasterConfig.SpeechVoice, CasterConfig.SpeechRate, CasterConfig.SpeechPitch, CasterConfig.SpeechEffect, CasterConfig.SpeechVolume,
                 CasterConfig.SpeechHearMyself, CasterConfig.SpeechLoop
             },
-            PanelId.Soundboard => new ConfigEntryBase[] { CasterConfig.SoundboardVolume, CasterConfig.SoundboardHearMyself, CasterConfig.SoundboardLoop },
+            PanelId.Soundboard => new ConfigEntryBase[] { CasterConfig.SoundboardVolume, CasterConfig.SoundboardHearMyself, CasterConfig.SoundboardLoop, CasterConfig.SoundPack },
+            PanelId.Watch => new ConfigEntryBase[]
+            {
+                CasterConfig.MusicEnabled, CasterConfig.WristWatch, CasterConfig.WatchRightHand, CasterConfig.WatchSize,
+                CasterConfig.WatchLightStrap, CasterConfig.WatchDigital, CasterConfig.WatchSportCase,
+                CasterConfig.WatchSound1, CasterConfig.WatchSound2, CasterConfig.WatchSound3
+            },
             _ => Array.Empty<ConfigEntryBase>()
         };
     }

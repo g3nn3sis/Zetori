@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Player.Lobbies;
 using GorillaNetworking;
 using Photon.Pun;
 using UnityEngine;
@@ -94,6 +95,7 @@ namespace Zetori.Player.Local
 
         internal static void AttemptRoomJoin(string roomToJoin, JoinType joinType)
         {
+            if (PublicLobbies.Busy) return;
             string room = NormalizeName(roomToJoin);
             if (room.Length == 0) return;
             try { PhotonNetworkController.Instance.AttemptToJoinSpecificRoomAsync(room, joinType, delegate { }); }

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.SoundPacks;
 using Object = UnityEngine.Object;
 
 namespace Zetori.UI.Sounds
@@ -62,7 +63,7 @@ namespace Zetori.UI.Sounds
             float now = Time.unscaledTime;
             if (cue == InteractionCue.Tap && now < nextTap) return;
             nextTap = now + MinimumInterval;
-            source.PlayOneShot(clips[(int)cue]!, Mathf.Clamp01(Volume));
+            source.PlayOneShot(SoundPackPlayer.Clip(PackCue.Interface) ?? clips[(int)cue]!, Mathf.Clamp01(Volume));
         }
 
         public void Dispose()

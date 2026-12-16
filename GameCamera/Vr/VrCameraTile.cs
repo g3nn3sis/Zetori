@@ -51,7 +51,7 @@ namespace Zetori.GameCamera.Vr
             cap.SetParent(shell.Root, false);
             cap.localPosition = new Vector3(center.x, center.y, CapDepth);
             background = shell.CreateMaterial(InGameTheme.IdleColor);
-            Renderer face = VrCameraDrawing.Quad(shell, "face", cap, Vector3.zero, size, background);
+            Renderer face = SurfaceDrawing.Quad(shell, "face", cap, Vector3.zero, size, background);
             Button = new VrCameraButton(cap, face, Vector2.Max(size * 0.5f, MinimumPressHalfSize));
         }
 
@@ -92,10 +92,10 @@ namespace Zetori.GameCamera.Vr
         internal void Paint(bool lit, bool available, Color accent)
         {
             Color tint = InGameTheme.AccentAt(center, accent, Zetori.UI.Gradients.PanelGradient.Ramp);
-            VrCameraDrawing.Paint(background, Background(lit, available, tint));
+            SurfaceDrawing.Paint(background, Background(lit, available, tint));
             label.color = !available ? InGameTheme.DisabledTextColor : lit ? InGameTheme.TextOn(tint) : InGameTheme.TextColor;
             if (icon != null)
-                VrCameraDrawing.Paint(icon, !available ? InGameTheme.DisabledTextColor : lit ? InGameTheme.TextOn(tint) : InGameTheme.LiftedIcon(tint));
+                SurfaceDrawing.Paint(icon, !available ? InGameTheme.DisabledTextColor : lit ? InGameTheme.TextOn(tint) : InGameTheme.LiftedIcon(tint));
             PaintStrip(available && !lit, tint);
         }
 
@@ -109,18 +109,18 @@ namespace Zetori.GameCamera.Vr
         {
             if (strip == null) return;
             if (strip.gameObject.activeSelf != shown) strip.gameObject.SetActive(shown);
-            if (shown) VrCameraDrawing.Paint(strip.sharedMaterial, Color.Lerp(InGameTheme.IdleColor, tint, InGameTheme.TileStripTint));
+            if (shown) SurfaceDrawing.Paint(strip.sharedMaterial, Color.Lerp(InGameTheme.IdleColor, tint, InGameTheme.TileStripTint));
         }
 
         private void AddIcon(IconGlyph glyph, Vector2 offset, float size)
         {
             icon = shell.CreateMaterial(InGameTheme.TextColor);
-            VrCameraDrawing.Icon(shell, glyph, cap, new Vector3(offset.x, offset.y, ContentDepth), size, icon);
+            SurfaceDrawing.Icon(shell, glyph, cap, new Vector3(offset.x, offset.y, ContentDepth), size, icon);
         }
 
         private void AddLabel(string text, Vector2 offset, Vector2 box, float fontSize, TextAlignmentOptions alignment)
         {
-            label = VrCameraDrawing.Text(shell, "label", cap, new Vector3(offset.x, offset.y, ContentDepth), box, fontSize, alignment);
+            label = SurfaceDrawing.Text(shell, "label", cap, new Vector3(offset.x, offset.y, ContentDepth), box, fontSize, alignment);
             label.text = text;
         }
 
@@ -128,7 +128,7 @@ namespace Zetori.GameCamera.Vr
         {
             var position = new Vector3(0f, (InGameTheme.TileStripHeight - size.y) * 0.5f, StripDepth);
             var area = new Vector2(size.x, InGameTheme.TileStripHeight);
-            strip = VrCameraDrawing.Quad(shell, "strip", cap, position, area, shell.CreateMaterial(InGameTheme.IdleColor));
+            strip = SurfaceDrawing.Quad(shell, "strip", cap, position, area, shell.CreateMaterial(InGameTheme.IdleColor));
         }
     }
 }

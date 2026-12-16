@@ -32,6 +32,7 @@ namespace Zetori.Tests.UI
         [InlineData((int)PanelId.Stats)]
         [InlineData((int)PanelId.Performance)]
         [InlineData((int)PanelId.Community)]
+        [InlineData((int)PanelId.Watch)]
         [InlineData((int)PanelId.Replay)]
         [InlineData((int)PanelId.Capture)]
         public void ClientPanelsAvailableInHeadset(int index)

@@ -40,14 +40,14 @@ namespace Zetori.GameCamera.Vr
         internal VrCameraFace(InGameModel shell)
         {
             brandIcon = shell.CreateMaterial(InGameTheme.TextColor);
-            VrCameraDrawing.Icon(shell, IconGlyph.Zetori, shell.Root, OnFace(BrandIconCenter), BrandIconSize, brandIcon);
+            SurfaceDrawing.Icon(shell, IconGlyph.Zetori, shell.Root, OnFace(BrandIconCenter), BrandIconSize, brandIcon);
             var brandCenter = new Vector2((BrandLeft + BrandRight) * 0.5f, HeaderRow);
             var brandBox = new Vector2(BrandRight - BrandLeft, BrandBoxHeight);
-            TextMeshPro brand = VrCameraDrawing.Text(shell, "brand", shell.Root, OnFace(brandCenter), brandBox, BrandFontSize, TextAlignmentOptions.Left);
+            TextMeshPro brand = SurfaceDrawing.Text(shell, "brand", shell.Root, OnFace(brandCenter), brandBox, BrandFontSize, TextAlignmentOptions.Left);
             brand.fontStyle = FontStyles.Bold;
             brand.text = InGameTheme.BrandMarkup(PluginInfo.Name.ToUpperInvariant(), BrandDetail);
             var readoutCenter = new Vector2(ReadoutAcross, HeaderRow);
-            readout = VrCameraDrawing.Text(shell, "field of view", shell.Root, OnFace(readoutCenter), ReadoutBox, ReadoutFontSize, TextAlignmentOptions.Center);
+            readout = SurfaceDrawing.Text(shell, "field of view", shell.Root, OnFace(readoutCenter), ReadoutBox, ReadoutFontSize, TextAlignmentOptions.Center);
             readout.color = InGameTheme.LabelColor;
             AddRule(shell, 0, UpperRuleRow);
             AddRule(shell, RuleSegments, LowerRuleRow);
@@ -63,9 +63,9 @@ namespace Zetori.GameCamera.Vr
 
         internal void Paint(Color accent)
         {
-            VrCameraDrawing.Paint(brandIcon, InGameTheme.LiftedIcon(InGameTheme.AccentAt(BrandIconCenter, accent, Zetori.UI.Gradients.PanelGradient.Ramp)));
+            SurfaceDrawing.Paint(brandIcon, InGameTheme.LiftedIcon(InGameTheme.AccentAt(BrandIconCenter, accent, Zetori.UI.Gradients.PanelGradient.Ramp)));
             for (int i = 0; i < rules.Length; i++)
-                VrCameraDrawing.Paint(rules[i], Color.Lerp(InGameModel.FaceColor, InGameTheme.AccentAt(ruleCenters[i], accent, Zetori.UI.Gradients.PanelGradient.Ramp), InGameTheme.RuleTint));
+                SurfaceDrawing.Paint(rules[i], Color.Lerp(InGameModel.FaceColor, InGameTheme.AccentAt(ruleCenters[i], accent, Zetori.UI.Gradients.PanelGradient.Ramp), InGameTheme.RuleTint));
         }
 
         private static Vector3 OnFace(Vector2 center) => new Vector3(center.x, center.y, InGameMetrics.TextDepth);
@@ -78,7 +78,7 @@ namespace Zetori.GameCamera.Vr
             {
                 var center = new Vector2(InGameMetrics.Left + segment * (i + 0.5f), row);
                 Material material = shell.CreateMaterial(InGameModel.FaceColor);
-                VrCameraDrawing.Quad(shell, "rule", shell.Root, new Vector3(center.x, center.y, InGameMetrics.QuadDepth), size, material);
+                SurfaceDrawing.Quad(shell, "rule", shell.Root, new Vector3(center.x, center.y, InGameMetrics.QuadDepth), size, material);
                 rules[first + i] = material;
                 ruleCenters[first + i] = center;
             }
