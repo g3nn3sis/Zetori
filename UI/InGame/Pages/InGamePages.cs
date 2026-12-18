@@ -85,6 +85,14 @@ namespace Zetori.UI.InGame.Pages
             var tabs = new List<InGameHomeTab>();
             sections = BuildSections(new PanelContent(owner), _ => playersPage.Draw(), recenter, close, tabs);
             home = new InGameHome(surface, sections, tabs.ToArray(), Open);
+            var glyphs = new List<int>();
+            foreach (InGameSection section in sections) glyphs.Add((int)section.Icon);
+            foreach (InGameHomeTab tab in tabs)
+            {
+                glyphs.Add((int)tab.Icon);
+                WarmCards = Math.Max(WarmCards, tab.End - tab.First);
+            }
+            WarmGlyphs = glyphs.ToArray();
             playersSection = Array.FindIndex(sections, section => section.Title == PlayersTitle);
             goHome = () => requestedPage = Home;
             backToPlayers = () => requestedPage = playersSection;
@@ -92,6 +100,10 @@ namespace Zetori.UI.InGame.Pages
             summonCamera = SummonCamera;
             headerRow = DrawHeaderRow;
         }
+
+        internal int[] WarmGlyphs { get; }
+
+        internal int WarmCards { get; private set; }
 
         internal bool ShowsPlayers => page == PlayerPage || (page >= 0 && sections[page].Title == PlayersTitle);
 

@@ -25,6 +25,8 @@ namespace Zetori.UI.InGame
     internal sealed class InGamePanel : IDisposable
     {
         private const string RootName = "_Zetori In-Game Panel";
+        private const int WarmVisualsPerCard = 4;
+        private const int WarmIconsPerCard = 2;
         private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
@@ -268,6 +270,7 @@ namespace Zetori.UI.InGame
             {
                 model = InGameModel.Create(RootName);
                 visuals = new InGameVisuals(model);
+                visuals.Warm(pages.WarmGlyphs, pages.WarmCards * WarmVisualsPerCard, pages.WarmCards * WarmIconsPerCard);
             }
             Pose head = HeadView.Eyes(tagger.offlineVRRig);
             float scale = player.scale;

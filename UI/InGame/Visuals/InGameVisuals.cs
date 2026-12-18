@@ -74,6 +74,7 @@ namespace Zetori.UI.InGame.Visuals
         private readonly List<InGameIcon> icons = new List<InGameIcon>();
         private readonly List<InGameImage> images = new List<InGameImage>();
         private readonly Dictionary<int, Mesh?> iconMeshes = new Dictionary<int, Mesh?>();
+        private readonly List<int> warmGlyphs = new List<int>();
         private readonly InGameFeedbackBank feedback = new InGameFeedbackBank();
         private readonly InGameReveal mainReveal = new InGameReveal();
         private readonly InGameReveal menuReveal = new InGameReveal();
@@ -81,6 +82,8 @@ namespace Zetori.UI.InGame.Visuals
         private Spring keyboardSwing = default;
         private TMP_FontAsset? font;
         private Transform canvas;
+        private int warmVisualTarget;
+        private int warmIconTarget;
         private int used;
         private int iconsUsed;
         private int imagesUsed;
@@ -100,6 +103,32 @@ namespace Zetori.UI.InGame.Visuals
         {
             this.model = model;
             canvas = model.Content;
+        }
+
+        public void Warm(IReadOnlyList<int> glyphs, int visualTarget, int iconTarget)
+        {
+            warmGlyphs.Clear();
+            foreach (int glyph in glyphs)
+                if (!iconMeshes.ContainsKey(glyph) && !warmGlyphs.Contains(glyph)) warmGlyphs.Add(glyph);
+            warmVisualTarget = Mathf.Max(warmVisualTarget, visualTarget);
+            warmIconTarget = Mathf.Max(warmIconTarget, iconTarget);
+        }
+
+        private void WarmStep()
+        {
+            if (warmGlyphs.Count > 0)
+            {
+                int glyph = warmGlyphs[warmGlyphs.Count - 1];
+                warmGlyphs.RemoveAt(warmGlyphs.Count - 1);
+                IconMesh(glyph);
+                return;
+            }
+            if (pool.Count < warmVisualTarget)
+            {
+                AddVisual();
+                return;
+            }
+            if (icons.Count < warmIconTarget) AddIcon();
         }
 
         public void RestartReveal()
@@ -137,6 +166,7 @@ namespace Zetori.UI.InGame.Visuals
                 DrawElements(surface, layout, pointers, InGamePlane.Keyboard, false, 0f);
                 DrawReticles(pointers, InGamePlane.Keyboard);
             }
+            WarmStep();
             for (int i = 0; i < used; i++) pool[i].EndFrame();
             for (int i = used; i < pool.Count; i++) pool[i].Hide();
             for (int i = 0; i < iconsUsed; i++) icons[i].EndFrame();
@@ -588,26 +618,30 @@ namespace Zetori.UI.InGame.Visuals
 
         private InGameVisual Next()
         {
-            if (used == pool.Count)
-            {
-                var visual = new InGameVisual(model.Content, model.Quad, model.CreateMaterial(InGameTheme.IdleColor), font);
-                model.Register(visual.QuadRenderer);
-                model.Register(visual.TextRenderer);
-                pool.Add(visual);
-            }
+            if (used == pool.Count) AddVisual();
             InGameVisual next = pool[used++];
             next.BeginFrame(canvas, clip, pose);
             return next;
         }
 
+        private void AddVisual()
+        {
+            var visual = new InGameVisual(model.Content, model.Quad, model.CreateMaterial(InGameTheme.IdleColor), font);
+            model.Register(visual.QuadRenderer);
+            model.Register(visual.TextRenderer);
+            pool.Add(visual);
+        }
+
+        private void AddIcon()
+        {
+            var icon = new InGameIcon(model.Content, model.CreateMaterial(InGameTheme.TextColor));
+            model.Register(icon.Renderer);
+            icons.Add(icon);
+        }
+
         private InGameIcon NextIcon()
         {
-            if (iconsUsed == icons.Count)
-            {
-                var icon = new InGameIcon(model.Content, model.CreateMaterial(InGameTheme.TextColor));
-                model.Register(icon.Renderer);
-                icons.Add(icon);
-            }
+            if (iconsUsed == icons.Count) AddIcon();
             InGameIcon next = icons[iconsUsed++];
             next.BeginFrame(canvas, clip, pose);
             return next;
