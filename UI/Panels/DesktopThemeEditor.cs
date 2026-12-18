@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Styling;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Shared.Assets;
-using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Icons;
 using Zetori.UI.Onboarding;
 
@@ -34,7 +34,7 @@ namespace Zetori.UI.Panels
             {
                 if (value == Visible) return;
                 if (value) Open();
-                else EndPreview();
+                else cancel = true;
             }
         }
 
@@ -102,12 +102,12 @@ namespace Zetori.UI.Panels
             }
             editor = new ThemeEditor(preview, Path.Combine(DataFolders.Root, "Theme.xml"), Fonts());
             apply = cancel = false;
-            var panel = DesktopHost.Create(Mathf.Min(PromptWindow.Width, UiScale.Width), "Desktop Theme Editor", IconGlyph.Sliders, preview.Accent);
-            window = new PromptWindow(DesktopHost.Instance, panel, cover: PanelOrchestrator.Cover);
+            var panel = DesktopHost.Create(PromptWindow.Width, "Desktop Theme Editor", IconGlyph.Sliders);
+            window = new PromptWindow(panel);
             drawSettings = () =>
             {
                 if (status.Length > 0) panel.Label(status);
-                editor.Draw(panel);
+                panel.DrawTheme(editor);
             };
             scroll = Vector2.zero;
         }
@@ -129,7 +129,7 @@ namespace Zetori.UI.Panels
                 panel.Button("Cancel", () => cancel = true);
                 panel.Hint("Discard the preview and restore the previous theme.");
             }
-            float height = Mathf.Clamp(UiScale.Height - WindowMargin, Panel.HeaderHeight, SettingsHeight);
+            float height = Mathf.Clamp(UiScale.Height - WindowMargin, preview!.FontSize + 13f, SettingsHeight);
             scroll = panel.ScrollArea(scroll, height, 32, drawSettings!);
         }
 

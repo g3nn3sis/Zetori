@@ -4,8 +4,8 @@
 
 using System.Xml;
 using System.Xml.Linq;
+using Rinoka.Styling;
 using Xunit;
-using Zetori.UI.Desktop.Styling;
 
 namespace Zetori.Tests.UI.Desktop.Styling
 {

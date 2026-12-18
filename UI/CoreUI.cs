@@ -90,9 +90,9 @@ namespace Zetori.UI
             idle.Tick(DesktopThemeEditor.Visible || (hints != null && hints.KeepsPanelsAwake));
             panelsShown = Visible && !idle.Hidden;
             (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
-            panels.Reveal(panelsShown, Time.unscaledDeltaTime);
+            panels.Reveal(panelsShown);
             timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, Time.unscaledDeltaTime / FadeDuration);
-            if (panels.Present) panels.Tick(Time.unscaledDeltaTime, Fade(timelineProgress));
+            if (panelsShown) panels.Tick(timelineProgress > 0f);
         }
 
         private void TickUpdatePrompt()
@@ -177,7 +177,6 @@ namespace Zetori.UI
         internal void OnGUI()
         {
             if (LoadingScreen.Showing) return;
-            if (Event.current.type == EventType.Repaint) PanelOrchestrator.ClearCoveredAreas();
             if (panels != null) DrawLayers(panels);
             DrawPrompts();
             Toast.Feed.Draw();
@@ -197,25 +196,21 @@ namespace Zetori.UI
             if (CasterConfig.PhotoThirdsGrid.Value) ThirdsGrid.Draw();
             ReplayPlayer? replay = ReplaySession.Player;
             bool showTimeline = replay != null && timelineProgress > 0f;
-            bool showPanels = orchestrator.Present;
-            if (!showTimeline && !showPanels) return;
             Matrix4x4 previousMatrix = GUI.matrix;
             Color previousColor = GUI.color;
             bool previousEnabled = GUI.enabled;
-            UiScale.Begin();
             try
             {
                 if (showTimeline)
                 {
+                    UiScale.Begin();
                     BeginLayer(previousColor, previousEnabled, timelineProgress, TimelineVisible);
                     (timeline ??= new ReplayTimeline()).Draw(replay!);
+                    GUI.matrix = previousMatrix;
                 }
-                if (showPanels)
-                {
-                    BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
-                    orchestrator.Draw();
-                    if (panelsShown) DesktopThemeEditor.Draw();
-                }
+                BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
+                orchestrator.Draw();
+                if (panelsShown) DesktopThemeEditor.Draw();
             }
             finally
             {

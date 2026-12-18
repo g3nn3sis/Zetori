@@ -70,8 +70,14 @@ namespace Zetori.UI.Panels.Controls
             CasterConfig.PanelGradient.Value = panel.Toggle("Panel Gradient", CasterConfig.PanelGradient.Value);
             panel.Hint(CasterConfig.PanelGradient);
             if (!CasterConfig.PanelGradient.Value) return;
+            if (panel is Panel desktop && PanelGradient.Active)
+            {
+                Rect preview = desktop.Reserve(24f);
+                if (Event.current.type == EventType.Repaint) PanelGradient.Ramp.DrawRect(preview, preview, 1f);
+                Panel.CustomHint(preview, "The headset and HUD editor use the full gradient. Desktop borders blend the first and last colours horizontally.");
+            }
             panel.Button($"Direction: {DirectionName(CasterConfig.PanelGradientDirection.Value)}", nextDirection, previousDirection);
-            panel.Hint("Which way the gradient runs across each panel. Right click to step back.");
+            panel.Hint("Which way the gradient runs in the headset and HUD editor. Right click to step back.");
             CasterConfig.PanelGradientAnimated.Value = panel.Toggle("Animate Gradient", CasterConfig.PanelGradientAnimated.Value);
             panel.Hint(CasterConfig.PanelGradientAnimated);
             Load();

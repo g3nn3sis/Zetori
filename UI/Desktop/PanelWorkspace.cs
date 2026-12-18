@@ -3,348 +3,251 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Base.Config;
+using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop
 {
-    internal sealed class PanelWorkspace
+    internal sealed class PanelWorkspace : IDisposable
     {
-        private readonly float PanelWidth;
-        private readonly float Margin;
-        private readonly float Gap;
-        private float ColumnPitch => PanelWidth + Gap;
-        private float RowPitch => Panel.HeaderHeight + Gap;
-        private const float PositionSmoothTime = 0.1f;
-        private const float PanelRevealSeconds = 0.34f;
-        private const float MaximumStagger = 0.22f;
-        private const float HideSpeed = 1.7f;
-        private const float RevealSpan = PanelRevealSeconds + MaximumStagger;
-
-        private readonly PanelHost host;
+        private const int Count = (int)PanelId.Count;
+        private const int Wardrobe = (int)PanelId.Wardrobe;
+        internal const float PanelWidth = 160f;
+        internal const float Margin = 8f;
+        internal const float Gap = 6f;
+        private const float Pitch = PanelWidth + Gap;
+        private readonly DesktopMenu desktop;
+        private readonly DesktopMenu wardrobe;
         private readonly Panel[] panels;
-        private readonly PanelLayout<int> layout;
-        private readonly int[] columnOf;
-        private readonly float[] rowOf;
-        private readonly float[] heights;
-        private readonly Vector2[] freePositions;
-        private readonly Vector2[] velocities;
-        private readonly bool[] visible;
-        private readonly bool[] wide;
-        private readonly bool[] detached;
-        private readonly bool[] dropped;
-        private readonly Vector2[] defaults;
-        private readonly float[] stackedY;
-        private readonly Func<int, string?> read;
-        private readonly Action<int, string> write;
-        private int? floating;
-        private int? raised;
-        private int fittedColumns = int.MaxValue;
-        private int originColumn;
-        private int originIndex;
-        private bool originBottom;
-        private bool slotBottom;
-        private int slotColumn;
-        private int slotIndex;
-        private bool placed;
-        private bool placeInstantly;
-        private float stepTime;
-        private float revealClock = RevealSpan;
+        private readonly PanelLayout layout = new PanelLayout(Count);
+        private readonly int[] columns = new int[Count];
+        private readonly float[] rows = new float[Count];
+        private readonly float[] heights = new float[Count];
+        private readonly float[] stackedY = new float[Count];
+        private readonly bool[] visible = new bool[Count];
+        private readonly Vector2[] defaults = new Vector2[Count];
+        private readonly Vector2[] saved = new Vector2[Count];
+        private bool wardrobeMoved;
+        private bool snapping;
+        private bool constrained;
+        private bool refresh;
+        private bool shown;
+        private PanelId? leader;
+        private float top;
+        private float bottom;
+        private float width;
 
-        private float Width => Screen.width / host.Scale;
-        private float Height => Screen.height / host.Scale;
-        public bool Present => revealClock > 0f;
-        public bool Snapping { get; private set; }
-
-        public PanelWorkspace(PanelHost host, Panel[] panels, Func<int, string?> read, Action<int, string> write,
-            float panelWidth, float margin = 8f, float gap = 6f, bool initiallyVisible = true)
+        internal PanelWorkspace(Panel[] panels, PanelContent content)
         {
-            if (panels.Length == 0 || panelWidth <= 0f || gap < 0f || margin < 0f) throw new ArgumentException("Invalid panel grid.");
-            this.host = host;
             this.panels = panels;
-            this.read = read;
-            this.write = write;
-            PanelWidth = panelWidth;
-            Margin = margin;
-            Gap = gap;
-            if (!initiallyVisible) revealClock = 0f;
-            int count = panels.Length;
-            layout = new PanelLayout<int>(count, count, i => i, i => i);
-            columnOf = new int[count];
-            rowOf = new float[count];
-            heights = new float[count];
-            freePositions = new Vector2[count];
-            velocities = new Vector2[count];
-            visible = new bool[count];
-            wide = new bool[count];
-            detached = new bool[count];
-            dropped = new bool[count];
-            defaults = new Vector2[count];
-            stackedY = new float[count];
-            for (int i = 0; i < count; i++)
-            {
-                visible[i] = true;
-                SetDefault(i, 0, i);
-            }
-            Restore(true);
-        }
-
-        public void SetDefault(int index, int column, int row, bool bottom = false)
-        {
-            defaults[index] = new Vector2(Margin + column * ColumnPitch, (bottom ? PanelLayout<int>.BottomRow : Margin) + row * RowPitch);
-        }
-
-        public void SetWide(int index)
-        {
-            wide[index] = true;
-            layout.SetWide(index);
-        }
-
-        public void SetDetached(int index) => detached[index] = true;
-
-        public void Restore(bool snapping)
-        {
-            Snapping = snapping;
+            Panel detached = panels[Wardrobe];
+            desktop = new DesktopMenu(DesktopHost.Instance, "desktop", PanelWidth, Array.FindAll(panels, panel => panel != detached));
+            wardrobe = new DesktopMenu(DesktopHost.Instance, "wardrobe", detached.Width, new[] { detached });
+            wardrobe.Menu.SnapPanels = false;
+            wardrobe.Moved += Moved;
+            desktop.Moved += Moved;
+            panels[(int)PanelId.Main].Expanded = true;
+            PanelId[][] groups = PanelCatalog.Columns;
+            for (int column = 0; column < groups.Length; column++)
+                for (int row = 0; row < groups[column].Length; row++)
+                {
+                    PanelId id = groups[column][row];
+                    int i = (int)id;
+                    int? lower = PanelCatalog.BottomColumn(id);
+                    defaults[i] = lower.HasValue ? GridPoint(lower.Value, 0, true) : GridPoint(column, row, false);
+                    if (PanelCatalog.IsWide(id)) layout.SetWide(id);
+                    if (i == Wardrobe)
+                    {
+                        detached.Register(wardrobe, id.ToString(), 0, content.For(id));
+                        continue;
+                    }
+                    Panel panel = panels[i];
+                    panel.Register(desktop, id.ToString(), lower ?? column, content.For(id));
+                    desktop.Workspace.SetPanelWidth(panel.Id, panel.Width);
+                    visible[i] = PanelVisibility.IsShown(id);
+                    layout.SetHidden(id, !visible[i]);
+                    if (!visible[i]) desktop.Workspace.ClosePanel(panel.Id);
+                }
             Restore();
         }
 
-        private void Restore()
+        private Vector2 GridPoint(int column, int row, bool lower) =>
+            new Vector2(Margin + column * Pitch, (lower ? PanelLayout.BottomRow : 0f) + Margin + row * (panels[0].HeaderHeight + Gap));
+
+        internal void Restore()
         {
-            for (int i = 0; i < panels.Length; i++)
+            snapping = CasterConfig.SnapPanels.Value;
+            for (int i = 0; i < Count; i++)
             {
-                Vector2 point = PositionFormat.TryParse(read(i) ?? string.Empty, out Vector2 saved) ? saved : defaults[i];
-                freePositions[i] = point;
-                columnOf[i] = Mathf.RoundToInt((point.x - Margin) / ColumnPitch);
-                rowOf[i] = point.y;
-                dropped[i] = false;
+                bool found = PositionFormat.TryParse(CasterConfig.PanelPosition((PanelId)i).Value, out Vector2 point);
+                saved[i] = found ? point : defaults[i];
+                if (i == Wardrobe) wardrobeMoved = found;
             }
-            layout.Arrange(columnOf, rowOf);
-            for (int i = 0; i < panels.Length; i++)
-                if (detached[i]) layout.Lift(i);
-            floating = null;
+            refresh = true;
+            desktop.Reload();
+            wardrobe.Reload();
         }
 
-        public void Reset()
+        internal void Reset()
         {
-            for (int i = 0; i < panels.Length; i++) write(i, string.Empty);
+            for (int i = 0; i < Count; i++) CasterConfig.PanelPosition((PanelId)i).Value = string.Empty;
             Restore();
         }
 
-        public void SetVisible(int index, bool value, bool openOnShow = true)
+        internal void Open(PanelId id)
         {
-            if (value && !visible[index] && openOnShow) Open(index);
-            visible[index] = value;
-            layout.SetHidden(index, !value);
+            Panel panel = panels[(int)id];
+            if (panel.Expanded) (id == PanelId.Wardrobe ? wardrobe : desktop).Open(panel);
+            else panel.Expanded = true;
         }
 
-        public void Open(int index)
+        internal void Show(bool value)
         {
-            panels[index].Expanded = true;
-            raised = index;
+            shown = value;
+            desktop.Show(value);
+            wardrobe.Show(value && visible[Wardrobe]);
         }
 
-        public void Reveal(bool show, float dt)
+        private bool UpdateVisibility()
         {
-            revealClock = Mathf.MoveTowards(revealClock, show ? RevealSpan : 0f, dt * host.Speed * (show ? 1f : HideSpeed));
-        }
-
-        private float RevealOf(int index)
-        {
-            Rect area = panels[index].Rect;
-            float spread = Mathf.Clamp01((area.x / Mathf.Max(1f, Width) + area.y / Mathf.Max(1f, Height)) * 0.5f);
-            return Mathf.Clamp01((revealClock - spread * MaximumStagger) / PanelRevealSeconds);
-        }
-
-        public float Presence
-        {
-            get
+            bool special = false;
+            for (int i = 0; i < Count; i++)
             {
-                float t = Mathf.Clamp01(revealClock / PanelRevealSeconds);
-                return t * t * (3f - 2f * t);
+                var id = (PanelId)i;
+                bool active = PanelVisibility.IsShown(id);
+                if (visible[i] != active)
+                {
+                    visible[i] = active;
+                    layout.SetHidden(id, !active);
+                    if (active) Open(id);
+                    else if (i != Wardrobe) desktop.Workspace.ClosePanel(panels[i].Id);
+                    refresh = true;
+                }
+                if (active && PanelCatalog.IsWide(id)) special = true;
+            }
+            return special;
+        }
+
+        internal void Tick(PanelId? first, float upper, float lower)
+        {
+            bool special = UpdateVisibility() || first.HasValue;
+            bool snap = CasterConfig.SnapPanels.Value;
+            if (snap != snapping)
+            {
+                if (!snap) CapturePositions();
+                snapping = snap;
+                refresh = true;
+            }
+            if (first != leader || upper != top || lower != bottom || width != UiScale.Width || constrained != special)
+                refresh = true;
+            leader = first;
+            top = upper;
+            bottom = lower;
+            width = UiScale.Width;
+            constrained = special;
+            if (visible[Wardrobe]) PlaceWardrobe();
+            if (special && snapping)
+                for (int i = 0; i < Count; i++)
+                    if (i != Wardrobe && visible[i] && heights[i] != panels[i].Height) refresh = true;
+            if (!refresh) return;
+            refresh = false;
+            bool nativeSnap = snapping && !special;
+            if (desktop.Menu.SnapPanels != nativeSnap) desktop.Reload();
+            desktop.Menu.SnapPanels = nativeSnap;
+            if (special && snapping) Arrange();
+            for (int i = 0; i < Count; i++)
+            {
+                if (i == Wardrobe) continue;
+                Vector2 point = saved[i];
+                if (special && snapping && visible[i]) point = new Vector2(Margin + columns[i] * Pitch, stackedY[i]);
+                else if (!snapping && leader.HasValue) point.y = Mathf.Max(point.y, top);
+                heights[i] = panels[i].Height;
+                desktop.Place(panels[i], point);
             }
         }
 
-        public void Tick(float dt, bool snapping, int? leader = null, float? topEdge = null, float? bottomEdge = null)
+        private void PlaceWardrobe()
         {
-            placeInstantly = !placed;
-            stepTime = dt * host.Speed;
-            placed = true;
-            for (int i = 0; i < panels.Length; i++)
-            {
-                panels[i].Animate(dt);
-                heights[i] = panels[i].Rect.height;
-            }
-            if (snapping != Snapping)
-            {
-                Snapping = snapping;
-                if (snapping) Restore();
-                else CaptureFreePositions();
-            }
-            float top = topEdge ?? Margin;
-            float bottom = bottomEdge ?? Height - Margin;
-            if (snapping) PlaceSnapped(leader, top, bottom);
-            else PlaceFree(topEdge ?? 0f);
-            for (int i = 0; i < panels.Length; i++)
-                if (detached[i]) PositionDetached(i, top, bottom);
+            Panel panel = panels[Wardrobe];
+            Vector2 point = wardrobeMoved ? saved[Wardrobe] : new Vector2(width - panel.Width - Margin, top);
+            point.y = Mathf.Clamp(point.y, top, Mathf.Max(top, bottom - panel.Height));
+            point.x = Mathf.Clamp(point.x, 0, Mathf.Max(0, width - panel.Width));
+            wardrobe.Place(panel, point);
         }
 
-        public void Draw(Action<IPanelSurface>[] content)
+        private void Arrange()
         {
-            for (int i = 0; i < panels.Length; i++)
+            for (int i = 0; i < Count; i++)
             {
-                if (!visible[i]) continue;
-                panels[i].Draw(content[i], RevealOf(i));
-                if (!panels[i].IsDragging) continue;
-                panels[i].ClampToScreen();
-                if (detached[i]) dropped[i] = true;
+                columns[i] = Mathf.RoundToInt((saved[i].x - Margin) / Pitch);
+                rows[i] = saved[i].y;
+                heights[i] = panels[i].Height;
+            }
+            layout.Arrange(columns, rows);
+            layout.Lift(PanelId.Wardrobe);
+            layout.Fit(Mathf.FloorToInt((UiScale.Width - Margin + Gap) / Pitch));
+            layout.Place(leader, heights, Gap, top, bottom, null, stackedY);
+            for (int column = 0; column < layout.ColumnCount; column++)
+            {
+                IReadOnlyList<PanelId> stack = layout.Stacked(column);
+                for (int row = 0; row < stack.Count; row++) columns[(int)stack[row]] = column;
             }
         }
 
-        public void RaisePending()
+        private void CapturePositions()
         {
-            if (raised is not int front) return;
-            panels[front].BringToFront();
-            raised = null;
+            Arrange();
+            for (int i = 0; i < Count; i++)
+                if (i != Wardrobe && visible[i]) Save(i, new Vector2(Margin + columns[i] * Pitch, stackedY[i]));
         }
 
-        private void Save(int index, Vector2 point) => write(index, PositionFormat.Format(point));
-
-        private void PositionDetached(int index, float top, float bottom)
+        private void Save(int index, Vector2 point)
         {
-            Panel panel = panels[index];
-            if (panel.IsDragging) return;
-            Rect area = panel.Rect;
-            Vector2 target = string.IsNullOrEmpty(read(index))
-                ? new Vector2(Width - area.width - Margin, top)
-                : freePositions[index];
-            if (dropped[index]) target = area.position;
-            target.x = Mathf.Clamp(target.x, 0f, Mathf.Max(0f, Width - area.width));
-            target.y = Mathf.Clamp(target.y, top, Mathf.Max(top, bottom - area.height));
-            panel.SetPosition(target);
-            if (!dropped[index]) return;
-            dropped[index] = false;
-            StoreFreePosition(index);
+            saved[index] = point;
+            CasterConfig.PanelPosition((PanelId)index).Value = PositionFormat.Format(point);
         }
 
-        private void CaptureFreePositions()
+        private void Moved(Panel panel, Vector2 point)
         {
-            floating = null;
-            for (int i = 0; i < panels.Length; i++)
-                if (!detached[i] && visible[i]) StoreFreePosition(i);
-        }
-
-        private void StoreFreePosition(int index)
-        {
-            freePositions[index] = panels[index].Rect.position;
-            Save(index, freePositions[index]);
-        }
-
-        private void PlaceSnapped(int? leader, float top, float bottom)
-        {
-            int usableColumns = Mathf.FloorToInt((Width - Margin + Gap) / ColumnPitch);
-            if (usableColumns > fittedColumns && floating == null) Restore();
-            fittedColumns = usableColumns;
-            layout.Fit(usableColumns);
-            TrackFloating(leader, top, bottom);
-            (int, int, bool, float)? opening = null;
-            if (floating is int dragged) opening = (slotColumn, slotIndex, slotBottom, heights[dragged]);
-            layout.Place(leader, heights, Gap, top, bottom, opening, stackedY);
-            for (int column = 0; column < layout.ColumnCount; column++) GlideColumn(column);
-        }
-
-        private void GlideColumn(int column)
-        {
-            float x = Margin + column * ColumnPitch;
-            IReadOnlyList<int> stack = layout.Stacked(column);
-            for (int i = 0; i < stack.Count; i++)
+            int index = Array.IndexOf(panels, panel);
+            if (!visible[index]) return;
+            if (index == Wardrobe) wardrobeMoved = true;
+            if (index == Wardrobe || !constrained || !snapping)
             {
-                int id = stack[i];
-                if (visible[id]) Glide(id, new Vector2(x, stackedY[id]));
-            }
-        }
-
-        private void PlaceFree(float minimumY)
-        {
-            int? dragged = DraggedPanel();
-            if (floating is int released && dragged != released) StoreFreePosition(released);
-            floating = dragged;
-            for (int i = 0; i < panels.Length; i++)
-            {
-                if (detached[i] || !visible[i]) continue;
-                if (floating == i) velocities[i] = Vector2.zero;
-                else Glide(i, FreeTarget(i, minimumY));
-            }
-        }
-
-        private void Glide(int index, Vector2 target)
-        {
-            Panel panel = panels[index];
-            if (placeInstantly)
-            {
-                velocities[index] = Vector2.zero;
-                panel.SetPosition(target);
+                Save(index, point);
+                if (constrained && index != Wardrobe) refresh = true;
                 return;
             }
-            panel.SetPosition(Vector2.SmoothDamp(panel.Rect.position, target, ref velocities[index], PositionSmoothTime, Mathf.Infinity, stepTime));
-        }
-
-        private Vector2 FreeTarget(int index, float minimumY)
-        {
-            Rect target = panels[index].Rect;
-            target.position = new Vector2(freePositions[index].x, Mathf.Max(freePositions[index].y, minimumY));
-            return host.ClampToScreen(target).position;
-        }
-
-        private void TrackFloating(int? leader, float top, float bottom)
-        {
-            int? dragged = DraggedPanel();
-            if (floating is int released && dragged != floating) Dock(released, leader);
-            if (dragged is int lifted && floating == null) Lift(lifted);
-            if (floating is not int id) return;
-            Rect rect = panels[id].Rect;
-            bool wide = this.wide[id];
-            float anchorX = wide ? rect.x + PanelWidth * 0.5f : rect.center.x;
-            int lastColumn = wide ? Mathf.Max(0, layout.ColumnCount - 2) : layout.ColumnCount - 1;
-            slotColumn = Mathf.Clamp(Mathf.FloorToInt((anchorX - Margin + Gap * 0.5f) / ColumnPitch), 0, lastColumn);
-            slotBottom = rect.center.y > Height * 0.5f;
-            slotIndex = slotBottom
-                ? layout.SlotIndex(slotColumn, leader, heights, Gap, bottom, rect.yMax + Gap * 0.5f, true)
-                : layout.SlotIndex(slotColumn, leader, heights, Gap, top, rect.y - Gap * 0.5f);
-        }
-
-        private int? DraggedPanel()
-        {
-            for (int i = 0; i < panels.Length; i++)
-                if (!detached[i] && panels[i].IsDragging && visible[i]) return i;
-            return null;
-        }
-
-        private void Lift(int id)
-        {
-            layout.Find(id, out originColumn, out originIndex);
-            originBottom = layout.IsBottomDocked(id);
+            var id = (PanelId)index;
             layout.Lift(id);
-            floating = id;
-            velocities[id] = Vector2.zero;
-        }
-
-        private void Dock(int id, int? leader)
-        {
-            floating = null;
-            layout.Dock(id, Mathf.Min(slotColumn, layout.ColumnCount - 1), slotIndex, leader, slotBottom);
-            layout.Find(id, out int column, out int index);
-            if (column != originColumn || index != originIndex || slotBottom != originBottom) SaveLayout();
-        }
-
-        private void SaveLayout()
-        {
-            for (int column = 0; column < layout.ColumnCapacity; column++)
+            int last = Mathf.Max(0, layout.ColumnCount - (PanelCatalog.IsWide(id) ? 2 : 1));
+            int column = Mathf.Clamp(Mathf.RoundToInt((point.x - Margin) / Pitch), 0, last);
+            bool lower = point.y + panel.Height * 0.5f > UiScale.Height * 0.5f;
+            int slot = lower
+                ? layout.SlotIndex(column, leader, heights, Gap, bottom, point.y + panel.Height + Gap * 0.5f, true)
+                : layout.SlotIndex(column, leader, heights, Gap, top, point.y - Gap * 0.5f);
+            layout.Dock(id, column, slot, leader, lower);
+            for (int lane = 0; lane < layout.ColumnCount; lane++)
             {
-                IReadOnlyList<int> stacked = layout.Stacked(column);
-                for (int row = 0; row < stacked.Count; row++)
-                {
-                    float edge = layout.IsBottomDocked(stacked[row]) ? PanelLayout<int>.BottomRow : 0f;
-                    Save(stacked[row], new Vector2(Margin + column * ColumnPitch, edge + Margin + row * RowPitch));
-                }
+                IReadOnlyList<PanelId> stack = layout.Stacked(lane);
+                for (int row = 0; row < stack.Count; row++)
+                    Save((int)stack[row], GridPoint(lane, row, layout.IsBottomDocked(stack[row])));
             }
+            refresh = true;
+        }
+
+        internal void Draw()
+        {
+            desktop.Show(shown);
+            desktop.Draw();
+            wardrobe.Show(shown && visible[Wardrobe]);
+            if (visible[Wardrobe]) wardrobe.Draw();
+        }
+
+        public void Dispose()
+        {
+            wardrobe.Dispose();
+            desktop.Dispose();
         }
     }
 }

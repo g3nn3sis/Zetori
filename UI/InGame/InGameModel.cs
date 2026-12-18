@@ -59,7 +59,7 @@ namespace Zetori.UI.InGame
 
         public Transform Root => root.transform;
         public Color SurfaceColor => FaceColor;
-        public ColorWheel Wheel => DesktopHost.Instance.Wheel;
+        public ColorWheel Wheel { get; } = new ColorWheel();
         public GradientRamp Gradient => PanelGradient.Ramp;
         public TMPro.TMP_FontAsset? Font => HudFonts.VrPanelFont;
 
@@ -327,6 +327,7 @@ namespace Zetori.UI.InGame
 
         public void Dispose()
         {
+            Wheel.Dispose();
             foreach (Material material in materials)
                 if (material != null) UnityEngine.Object.Destroy(material);
             materials.Clear();

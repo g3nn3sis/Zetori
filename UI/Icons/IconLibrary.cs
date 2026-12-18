@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Text;
+using Rinoka.Icons;
 using UnityEngine;
 using Zetori.Base;
 
@@ -29,7 +30,7 @@ namespace Zetori.UI.Icons
             return graphic;
         }
 
-        private static IconGraphic? Load(IconGlyph glyph)
+        internal static string? Svg(IconGlyph glyph)
         {
             string resource = ResourcePrefix + glyph.ToString().ToLowerInvariant() + ResourceExtension;
             byte[]? data = EmbeddedResources.Read(resource);
@@ -38,10 +39,17 @@ namespace Zetori.UI.Icons
                 Log.Error($"Missing embedded icon {resource}.");
                 return null;
             }
-            try { return SvgIcon.Parse(Encoding.UTF8.GetString(data)); }
+            return Encoding.UTF8.GetString(data);
+        }
+
+        private static IconGraphic? Load(IconGlyph glyph)
+        {
+            string? svg = Svg(glyph);
+            if (svg == null) return null;
+            try { return SvgIcon.Parse(svg); }
             catch (Exception e)
             {
-                Log.Exception(e, $"Reading the icon {resource} failed");
+                Log.Exception(e, $"Reading the icon {glyph} failed");
                 return null;
             }
         }

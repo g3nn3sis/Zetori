@@ -2,72 +2,110 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Styling;
 using UnityEngine;
-using Zetori.UI.Desktop.Styling;
-using Zetori.Base.Config.Keys;
+using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.UI.Gradients;
+using Zetori.UI.Sounds;
 
 namespace Zetori.UI.Desktop
 {
     internal sealed class PanelHost : IDisposable
     {
-        private readonly GradientRamp fallback;
-        private readonly Theme? original;
-        private GradientRamp? themed;
-        private float scale = 1f;
-        private int revisionOffset;
+        private readonly Theme standard = new Theme();
+        private readonly List<DesktopMenu> menus = new List<DesktopMenu>();
+        private Theme? custom;
 
-        public PanelHost(Theme theme)
+        internal PanelHost() => standard.ShapeText = Rendering.Display;
+
+        internal PanelRenderContext<IPanelSurface> Rendering { get; } = new PanelRenderContext<IPanelSurface>();
+
+        internal PanelKeyboard Keyboard { get; } = new PanelKeyboard();
+
+        internal bool Navigating => Keyboard.Active(Time.frameCount);
+
+        internal Theme Theme => custom ?? standard;
+
+        internal bool Typing
         {
-            original = Theme = theme;
-            fallback = new GradientRamp(theme);
+            get
+            {
+                foreach (DesktopMenu menu in menus)
+                    if (menu.Typing) return true;
+                return false;
+            }
         }
 
-        public PanelHost(GradientRamp gradient)
+        internal bool PointerOverUI
         {
-            fallback = gradient;
+            get
+            {
+                foreach (DesktopMenu menu in menus)
+                    if (menu.PointerOverUI) return true;
+                return false;
+            }
         }
 
-        public Theme? Theme { get; private set; }
-        public GradientRamp Gradient => themed ?? fallback;
-        public ColorWheel Wheel { get; } = new ColorWheel();
-        internal int Revision => revisionOffset + (Theme?.Revision ?? 0);
+        internal float Scale => UiScale.Factor;
 
-        public void SetTheme(Theme? theme)
+        internal DesktopMenu? Selected { get; set; }
+
+        internal void Register(DesktopMenu menu)
         {
-            theme ??= original;
-            if (ReferenceEquals(Theme, theme)) return;
-            revisionOffset = Revision + 1;
-            themed?.Dispose();
-            Theme = theme;
-            themed = theme == null || ReferenceEquals(theme, original) ? null : new GradientRamp(theme);
+            menus.Add(menu);
+            Selected ??= menu;
         }
 
-        public Action<string, bool>? Tooltip { get; set; }
-        public Action<bool>? Click { get; set; }
-        public Action<string, Exception>? Error { get; set; }
-        public Func<float>? ScaleProvider { get; set; }
-        public Func<float>? OpacityProvider { get; set; }
-        public Func<bool>? CompactProvider { get; set; }
-        public float Scale { get => ScaleProvider?.Invoke() ?? scale; set => scale = Mathf.Max(0.01f, value); }
-        public bool Typing => FieldFocus.Active(Time.frameCount);
-        internal TypingFocus FieldFocus { get; } = new TypingFocus();
-        internal float Opacity => Theme?.Opacity ?? OpacityProvider?.Invoke() ?? 1f;
-        internal bool Compact => Theme?.Compact ?? CompactProvider?.Invoke() ?? false;
-        internal float Speed => Theme?.AnimationSpeed ?? 1f;
-
-        internal Rect ClampToScreen(Rect rect)
+        internal void Deselect(DesktopMenu menu)
         {
-            rect.x = Mathf.Clamp(rect.x, 0f, Mathf.Max(0f, Screen.width / Scale - rect.width));
-            rect.y = Mathf.Clamp(rect.y, 0f, Mathf.Max(0f, Screen.height / Scale - rect.height));
-            return rect;
+            if (Selected != menu) return;
+            Selected = null;
+            foreach (DesktopMenu other in menus)
+                if (other != menu && other.Menu.IsVisible)
+                {
+                    Selected = other;
+                    break;
+                }
+        }
+
+        internal void Remove(DesktopMenu menu)
+        {
+            menus.Remove(menu);
+            Deselect(menu);
+        }
+
+        internal static void Click(bool alternate) => InteractionSounds.Play(alternate ? InteractionCue.Alternate : InteractionCue.Tap);
+
+        internal static void Error(string title, Exception error) => Log.ExceptionOnce($"panel-{title}", error, $"Drawing the {title} panel failed");
+
+        internal void SetTheme(Theme? theme)
+        {
+            if (custom != theme)
+            {
+                if (custom != null) custom.ShapeText = null;
+                custom = theme;
+                if (custom != null) custom.ShapeText = Rendering.Display;
+            }
+            if (custom != null) return;
+            standard.Compact = CasterConfig.CompactPanels.Value;
+            standard.Opacity = CasterConfig.PanelOpacity.Value;
+            standard.Gradient = PanelGradient.Active;
+            standard.Animated = PanelGradient.Animated;
+            if (standard.Gradient)
+            {
+                IReadOnlyList<Color> stops = PanelGradient.Stops;
+                standard.Accent = stops[0];
+                standard.Secondary = stops[stops.Count - 1];
+            }
+            else standard.Accent = ColorSpace.Current.Color;
         }
 
         public void Dispose()
         {
-            Wheel.Dispose();
-            themed?.Dispose();
-            fallback.Dispose();
+            while (menus.Count > 0) menus[menus.Count - 1].Dispose();
+            standard.Dispose();
+            PanelGradient.Ramp.Dispose();
         }
     }
 }

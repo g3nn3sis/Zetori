@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Styling;
 using UnityEngine;
 using Zetori.Base.Config;
 
@@ -15,27 +16,26 @@ namespace Zetori.UI
         private const int FontSize = 11;
 
         private static string? reported;
-        private static bool reportedByPrompt;
 
         private readonly int windowId = Panel.NextWindowId();
         private readonly GUIContent content = new GUIContent();
         private string? hovered;
-        private bool hoveredByPrompt;
         private bool repainted;
         private float hoveredSince;
         private float height;
-        private readonly PanelSkin skin = new PanelSkin(DesktopHost.Instance);
+        private readonly GUI.WindowFunction drawWindow;
+        private Theme? styledTheme;
+        private int styledRevision = -1;
         private GUIStyle? style;
+
+        internal HoverHelp() => drawWindow = DrawWindow;
 
         private bool Showing => hovered != null && CasterConfig.HoverHelp.Value && Time.unscaledTime - hoveredSince >= Delay;
 
-        internal bool FromPrompt => hovered != null && hoveredByPrompt;
-
-        internal static void Report(string text, bool fromPrompt = false)
+        internal static void Report(string text)
         {
             if (text.Length == 0) return;
             reported = text;
-            reportedByPrompt = fromPrompt;
         }
 
         internal void Draw()
@@ -48,19 +48,16 @@ namespace Zetori.UI
                 Advance();
             }
             if (!Showing) return;
-            skin.Ensure(UiScale.Factor, CasterConfig.PanelOpacity.Value, ColorSpace.Current.Color);
-            EnsureStyle();
-            GUI.Window(windowId, Place(Event.current.mousePosition), DrawWindow, GUIContent.none, GUIStyle.none);
+            Theme theme = DesktopHost.Instance.Theme;
+            EnsureStyle(theme);
+            GUI.Window(windowId, Place(Event.current.mousePosition), drawWindow, GUIContent.none, theme.Skin.box);
             GUI.BringWindowToFront(windowId);
         }
 
         private void Advance()
         {
             string? next = reported;
-            bool nextByPrompt = reportedByPrompt;
             reported = null;
-            reportedByPrompt = false;
-            hoveredByPrompt = nextByPrompt;
             if (next == hovered) return;
             hovered = next;
             hoveredSince = Time.unscaledTime;
@@ -80,15 +77,13 @@ namespace Zetori.UI
 
         private void DrawWindow(int id)
         {
-            var area = new Rect(0f, 0f, Width, height);
-            skin.DrawControl(area, true, 0f);
-            GUI.Label(area, content, style);
+            GUI.Label(new Rect(0f, 0f, Width, height), content, style);
         }
 
-        private void EnsureStyle()
+        private void EnsureStyle(Theme theme)
         {
-            if (style != null) return;
-            style = new GUIStyle(GUI.skin.label)
+            if (styledTheme == theme && styledRevision == theme.Revision) return;
+            style ??= new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.UpperLeft,
                 fontSize = FontSize,
@@ -97,9 +92,17 @@ namespace Zetori.UI
                 padding = new RectOffset(7, 7, 5, 5),
                 margin = new RectOffset(0, 0, 0, 0)
             };
-            style.normal.textColor = Color.white;
+            DesktopHost.ApplyText(style, theme);
+            height = 0f;
+            styledTheme = theme;
+            styledRevision = theme.Revision;
         }
 
-        public void Dispose() => skin.Dispose();
+        public void Dispose()
+        {
+            reported = null;
+            styledTheme = null;
+            style = null;
+        }
     }
 }

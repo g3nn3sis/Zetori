@@ -39,7 +39,7 @@ namespace Zetori.UI.Loading
             return progress.CanContinue && (requested || Keyboard.current?.enterKey.wasPressedThisFrame == true);
         }
 
-        internal static void Draw() => card?.Draw(steps, progress.CanContinue, ColorSpace.Current.Color);
+        internal static void Draw() => card?.Draw(steps, progress.CanContinue);
 
         internal static string Footer(IReadOnlyList<LoadingStep> steps, bool canContinue)
         {

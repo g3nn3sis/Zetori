@@ -22,11 +22,16 @@ namespace Zetori.UI.Panels
         private readonly InGameMirror mirror = new InGameMirror();
         private readonly WardrobeFilter<Tile> filter = new WardrobeFilter<Tile>();
         private readonly List<Tile> tiles = new List<Tile>();
+        private readonly Dictionary<IReadOnlyList<Tile>, (float Offset, int First, int End)> grids = new();
         private readonly Action drawCollection;
+        private readonly Action drawCategory;
+        private readonly Action drawWearing;
         private readonly Action drawSearch;
         private readonly Action drawOutfit;
         private readonly Action drawHeadsetRow;
         private readonly Action drawHands;
+        private readonly Action selectDesktopLeft;
+        private readonly Action selectDesktopRight;
         private Texture? preview;
         private IPanelSurface? drawing;
         private IReadOnlyList<Tile>? headsetItems;
@@ -46,6 +51,10 @@ namespace Zetori.UI.Panels
         private bool active;
         private Vector2 orbit;
         private Vector2 scroll;
+        private Vector2 collectionOrigin;
+        private float collectionHeight;
+        private bool resetTileFocus;
+        private string drawingCategory = string.Empty;
 
         private sealed class Tile
         {
@@ -59,7 +68,7 @@ namespace Zetori.UI.Panels
             {
                 Thumbnail = (out Texture texture, out Rect uv, out float aspect) => WardrobeThumbnail.TryGet(item, out texture, out uv, out aspect);
                 Item = item;
-                Select = () => owner.SelectInHeadset(this);
+                Select = () => owner.Select(this);
                 Hint = item.Name + (item.Sided ? " - Right-click or tap to choose a hand." : " - Select to equip or remove.");
             }
         }
@@ -69,10 +78,14 @@ namespace Zetori.UI.Panels
         internal WardrobePanel()
         {
             drawCollection = DrawCollection;
+            drawCategory = DrawCategory;
+            drawWearing = DrawWearing;
             drawOutfit = DrawOutfit;
             drawSearch = DrawSearch;
             drawHeadsetRow = DrawHeadsetRow;
             drawHands = DrawHands;
+            selectDesktopLeft = () => SelectDesktopHand(true);
+            selectDesktopRight = () => SelectDesktopHand(false);
         }
 
         internal void OpenHeadset()
@@ -178,9 +191,15 @@ namespace Zetori.UI.Panels
             DrawClearOutfit(panel);
             panel.HorizontalArea(drawSearch);
             RefreshStaleGroups();
-            float height = Mathf.Clamp(UiScale.Height - 430f, 210f, 470f);
+            if (resetTileFocus)
+            {
+                panel.ClearNavigation();
+                resetTileFocus = false;
+            }
+            collectionHeight = Mathf.Clamp(UiScale.Height - 430f, 210f, 470f);
             Vector2 previous = scroll;
-            scroll = panel.ScrollArea(scroll, height, 32, drawCollection);
+            scroll = panel.ScrollArea(scroll, collectionHeight, 32, drawCollection);
+            if (previous != scroll) panel.ClearNavigation();
             if (dismissMenu || previous != scroll) desktopMenu = null;
         }
 
@@ -272,6 +291,7 @@ namespace Zetori.UI.Panels
 
         private void RefreshGroups()
         {
+            resetTileFocus = true;
             if (query != appliedQuery) scroll = Vector2.zero;
             desktopMenu = null;
             headsetMenu = null;
@@ -298,19 +318,29 @@ namespace Zetori.UI.Panels
                 panel.Label("No matching cosmetics.");
                 return;
             }
-            if (!filter.Searching && panel.Fold("Wearing")) Unfold(DrawWearing);
+            if (panel is Panel desktop)
+            {
+                desktop.TrackCollection(scroll, collectionHeight);
+                collectionOrigin = GUIUtility.GUIToScreenPoint(scroll);
+            }
+            if (!filter.Searching && panel.Fold("Wearing")) Unfold(drawWearing);
             for (int i = 0; i < filter.Categories.Count; i++)
             {
-                string category = filter.Categories[i];
-                if (filter.Searching) panel.Label(category);
-                else if (!panel.Fold(category)) continue;
-                Unfold(() => DrawItems(filter.Items(category), false));
+                drawingCategory = filter.Categories[i];
+                if (filter.Searching)
+                {
+                    panel.Label(drawingCategory);
+                    DrawCategory();
+                }
+                else if (panel.Fold(drawingCategory)) Unfold(drawCategory);
             }
         }
 
+        private void DrawCategory() => DrawItems(filter.Items(drawingCategory), false);
+
         private void Unfold(Action draw)
         {
-            if (drawing is Panel desktop) desktop.Unfold(draw);
+            if (drawing is Panel desktop) desktop.Indented(draw);
             else draw();
         }
 
@@ -322,13 +352,13 @@ namespace Zetori.UI.Panels
 
         private void DrawItems(IReadOnlyList<Tile> items, bool wearing)
         {
+            drawingWearing = wearing;
             if (drawing is Panel desktop)
             {
-                DrawGrid(desktop, items, wearing);
+                DrawGrid(desktop, items);
                 return;
             }
             if (drawing == null) return;
-            drawingWearing = wearing;
             headsetItems = items;
             for (headsetFirst = 0; headsetFirst < items.Count; headsetFirst += HeadsetColumns)
             {
@@ -344,50 +374,73 @@ namespace Zetori.UI.Panels
             }
         }
 
-        private void DrawGrid(Panel panel, IReadOnlyList<Tile> items, bool wearing)
+        private void DrawGrid(Panel panel, IReadOnlyList<Tile> items)
         {
             int rows = (items.Count + DesktopColumns - 1) / DesktopColumns;
-            Rect grid = panel.ItemGrid(rows, out float pitch);
-            Rect view = panel.VisibleItems;
-            int first = Mathf.Max(0, Mathf.FloorToInt((view.yMin - grid.y) / pitch));
-            int end = Mathf.Min(rows, Mathf.CeilToInt((view.yMax - grid.y) / pitch));
-            float width = (grid.width - 5f) / DesktopColumns;
-            for (int index = first * DesktopColumns; index < Math.Min(end * DesktopColumns, items.Count); index++)
+            float pitch = panel.TilePitch;
+            var (first, end) = VisibleRows(items, rows, pitch);
+            if (first > 0) Panel.TileSpace(first * pitch);
+            for (int row = first; row < end; row++)
             {
-                Rect area = new Rect(grid.x + index % DesktopColumns * width, grid.y + index / DesktopColumns * pitch, width, pitch);
-                Tile tile = items[index];
-                WardrobeItem item = tile.Item;
-                if (desktopMenu == tile && desktopWearing == wearing)
+                using (panel.Row())
                 {
-                    DrawHandMenu(panel, area, item);
-                    continue;
-                }
-                if (panel.ItemTile(area, item.Name, item.Equipped, item.Sided, !WardrobeInventory.Busy, tile.Thumbnail))
-                {
-                    if (item.Sided)
+                    for (int column = 0; column < DesktopColumns; column++)
                     {
-                        desktopMenu = tile;
-                        desktopWearing = wearing;
-                        dismissMenu = false;
+                        int index = row * DesktopColumns + column;
+                        GUILayout.BeginVertical();
+                        try
+                        {
+                            if (index < items.Count) DrawTile(panel, items[index], pitch);
+                            else Panel.TileSpace(pitch);
+                        }
+                        finally { GUILayout.EndVertical(); }
                     }
-                    else WardrobeInventory.Toggle(item, false);
                 }
-                panel.Hint(tile.Hint);
             }
+            if (end < rows) Panel.TileSpace((rows - end) * pitch);
         }
 
-        private void DrawHandMenu(Panel panel, Rect area, WardrobeItem item)
+        private (int First, int End) VisibleRows(IReadOnlyList<Tile> items, int rows, float pitch)
         {
-            if (area.Contains(Event.current.mousePosition)) dismissMenu = false;
-            Rect option = panel.TileMenu(area, item.Name);
-            bool left = panel.TileOption(option, LeftLabel(item));
+            Rect start = Panel.TileSpace(0f);
+            bool measured = grids.TryGetValue(items, out var grid);
+            if (Event.current.type == EventType.Layout && measured)
+            {
+                float top = scroll.y - grid.Offset;
+                int first = Mathf.Clamp(Mathf.FloorToInt(top / pitch), 0, rows);
+                int end = Mathf.Clamp(Mathf.CeilToInt((top + collectionHeight) / pitch), 0, rows);
+                if (first != grid.First || end != grid.End) resetTileFocus = true;
+                grids[items] = grid = (grid.Offset, first, end);
+            }
+            if (Event.current.type == EventType.Repaint)
+            {
+                grid.Offset = scroll.y + start.y - GUIUtility.ScreenToGUIPoint(collectionOrigin).y;
+                grids[items] = grid;
+            }
+            return (Math.Min(rows, grid.First), Math.Min(rows, grid.End));
+        }
+
+        private void DrawTile(Panel panel, Tile tile, float pitch)
+        {
+            WardrobeItem item = tile.Item;
+            if (desktopMenu != tile || desktopWearing != drawingWearing)
+            {
+                panel.ItemTile(pitch, item.Name, tile.Hint, item.Equipped, item.Sided, !WardrobeInventory.Busy, tile.Thumbnail, tile.Select);
+                return;
+            }
+            if (panel.TileMenu(pitch, item.Name)) dismissMenu = false;
+            panel.Button(LeftLabel(item), selectDesktopLeft, !WardrobeInventory.Busy);
             panel.Hint(item.Name);
-            option.y += option.height + 2f;
-            bool right = panel.TileOption(option, RightLabel(item));
+            panel.Button(RightLabel(item), selectDesktopRight, !WardrobeInventory.Busy);
             panel.Hint(item.Name);
-            if (!left && !right) return;
+        }
+
+        private void SelectDesktopHand(bool left)
+        {
+            if (desktopMenu == null) return;
+            WardrobeInventory.Toggle(desktopMenu.Item, left);
             desktopMenu = null;
-            WardrobeInventory.Toggle(item, left);
+            resetTileFocus = true;
         }
 
         private void DrawHeadsetRow()
@@ -407,11 +460,18 @@ namespace Zetori.UI.Panels
             }
         }
 
-        private void SelectInHeadset(Tile tile)
+        private void Select(Tile tile)
         {
+            if (drawing is Panel && tile.Item.Sided)
+            {
+                desktopMenu = tile;
+                desktopWearing = drawingWearing;
+                dismissMenu = false;
+                return;
+            }
             if (!tile.Item.Sided)
             {
-                headsetMenu = null;
+                if (drawing is InGameSurface) headsetMenu = null;
                 WardrobeInventory.Toggle(tile.Item, false);
                 return;
             }

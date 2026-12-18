@@ -30,7 +30,6 @@ namespace Zetori.UI.Loading
 
         private readonly int windowId = Panel.NextWindowId();
         private readonly PanelHost host;
-        private readonly PanelSkin skin;
         private readonly Texture2D? backdrop;
         private readonly string version;
         private readonly Func<IReadOnlyList<LoadingStep>, bool, string> footer;
@@ -44,7 +43,6 @@ namespace Zetori.UI.Loading
         public LoadingCard(PanelHost host, string version, Texture2D? backdrop = null, Func<IReadOnlyList<LoadingStep>, bool, string>? footer = null)
         {
             this.host = host;
-            skin = new PanelSkin(host);
             this.version = version;
             this.backdrop = backdrop;
             this.footer = footer ?? Footer;
@@ -60,7 +58,7 @@ namespace Zetori.UI.Loading
         public static Color Indicator(LoadingStep step) => step.Failed ? new Color(1f, 0.48f, 0.4f)
             : step.Settled ? new Color(0.44f, 0.91f, 0.73f) : new Color(1f, 0.78f, 0.39f);
 
-        public void Draw(IReadOnlyList<LoadingStep> shownSteps, bool allowContinue, Color32? accent = null)
+        public void Draw(IReadOnlyList<LoadingStep> shownSteps, bool allowContinue)
         {
             if (shownSteps.Count > Columns * 2) throw new ArgumentOutOfRangeException(nameof(shownSteps));
             Matrix4x4 previous = GUI.matrix;
@@ -70,7 +68,7 @@ namespace Zetori.UI.Loading
             {
                 steps = shownSteps;
                 canContinue = allowContinue;
-                skin.Ensure(scale, host.Opacity, accent ?? host.Theme?.Accent ?? Color.white);
+                host.SetTheme(null);
                 EnsureStyles();
                 var window = new Rect(
                     (Screen.width / scale - Width) * 0.5f - ShadowMargin, (Screen.height / scale - Height) * 0.5f - ShadowMargin,
@@ -84,9 +82,9 @@ namespace Zetori.UI.Loading
         private void DrawContents(int id)
         {
             var card = new Rect(ShadowMargin, ShadowMargin, Width, Height);
-            skin.DrawShadow(card, 1f);
+            DesktopDecoration.Shadow(card, host.Theme);
             if (backdrop != null) GUI.DrawTexture(card, backdrop);
-            else skin.DrawFrame(card);
+            else DesktopDecoration.Background(card, host.Theme.Skin.window);
             GUI.Label(new Rect(card.x, card.y + VersionTop, card.width - VersionInset, RowHeight), version, versionStyle);
             for (int i = 0; i < steps.Count; i++)
             {
@@ -112,11 +110,12 @@ namespace Zetori.UI.Loading
         {
             Color indicator = Indicator(step);
             float top = column.y + NameTop;
-            skin.DrawPill(new Rect(column.x, top + (RowHeight - IndicatorSize) * 0.5f, IndicatorSize, IndicatorSize), indicator);
+            DesktopDecoration.Dot(column.x + IndicatorSize * 0.5f, top + RowHeight * 0.5f, IndicatorSize, indicator);
             GUI.Label(new Rect(column.x + LabelInset, top, column.width - LabelInset, RowHeight), step.Name, nameStyle);
-            Color previous = PanelSkin.Tint(new Color(1f, 1f, 1f, step.Settled ? 1f : PendingAlpha));
-            GUI.Label(new Rect(column.x + LabelInset, column.y + StateTop, column.width - LabelInset, RowHeight), step.State, stateStyle);
-            GUI.color = previous;
+            Color previous = GUI.color;
+            if (!step.Settled) GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * PendingAlpha);
+            try { GUI.Label(new Rect(column.x + LabelInset, column.y + StateTop, column.width - LabelInset, RowHeight), step.State, stateStyle); }
+            finally { GUI.color = previous; }
         }
 
         private void EnsureStyles()
@@ -145,7 +144,6 @@ namespace Zetori.UI.Loading
 
         public void Dispose()
         {
-            skin.Dispose();
             if (backdrop != null) UnityEngine.Object.Destroy(backdrop);
         }
     }

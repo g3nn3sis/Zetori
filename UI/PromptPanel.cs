@@ -10,8 +10,7 @@ namespace Zetori.UI
     internal sealed class PromptPanel : PromptWindow
     {
         internal PromptPanel(string title, bool docksBottom = false)
-            : base(DesktopHost.Instance, DesktopHost.Create(Width, title, IconGlyph.Zetori, ColorSpace.Current.Color),
-                docksBottom, () => ColorSpace.Current.Color, PanelOrchestrator.Cover)
+            : base(DesktopHost.Create(Width, title, IconGlyph.Zetori), docksBottom)
         {
         }
     }

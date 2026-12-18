@@ -1,5 +1,7 @@
 # Third-party notices
 
+[Rinoka.Source](https://www.nuget.org/packages/Rinoka.Source) provides the desktop UI. Copyright (c) 2026 Rinoka contributors. Its source compiles into the plugin, which includes the MIT license as the embedded resource `Rinoka.LICENSE`.
+
 `External/DiscordRPC` contains code from [discord-rpc-csharp](https://github.com/Lachee/discord-rpc-csharp), copyright 2021 Lachee, licensed under MIT. Its license is included at `External/DiscordRPC/LICENSE`. It is built as `DiscordRPC.dll`, which is embedded in the Zetori plugin DLL and loaded from memory.
 
 Gorilla Tag, Unity, BepInEx, Harmony, and other game or framework assemblies are build dependencies. They are not included in a release.

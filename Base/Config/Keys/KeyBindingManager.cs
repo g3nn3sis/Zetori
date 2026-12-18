@@ -15,7 +15,11 @@ namespace Zetori.Base.Config.Keys
         private Action<Key>? assign;
         private int capturedFrame = -1;
 
-        public bool Capturing => listening.Active || Time.frameCount <= capturedFrame || typists.Count > 0;
+        private bool Rebinding => listening.Active || Time.frameCount <= capturedFrame;
+
+        public bool Capturing => Rebinding || typists.Count > 0;
+
+        public bool CanNavigate(object panel) => !Rebinding && (typists.Count == 0 || typists.Count == 1 && typists.Contains(panel));
 
         public void BeginTyping(object typist) => typists.Add(typist);
 

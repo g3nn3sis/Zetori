@@ -10,7 +10,6 @@ namespace Zetori.Shared.Importing
     {
         private readonly string title;
         private readonly string description;
-        private readonly IReadOnlyList<string> extensions;
         private readonly Func<string, T> read;
         private readonly Func<T, string> apply;
         private Task<T?>? running;
@@ -24,18 +23,30 @@ namespace Zetori.Shared.Importing
         {
             this.title = title;
             this.description = description;
-            this.extensions = extensions;
+            Extensions = extensions;
             this.read = read;
             this.apply = apply;
+            PickForHeadset = StartPicker;
         }
 
+        internal IReadOnlyList<string> Extensions { get; }
+        internal Action PickForHeadset { get; }
         internal bool IsRunning => running != null;
         internal string? Status { get; private set; }
 
-        internal void Start()
+        internal void ClearStatus() => Status = null;
+
+        internal void Start(string source)
         {
-            if (running != null) return;
-            Status = null;
+            if (IsRunning) return;
+            ClearStatus();
+            running = Task.Run<T?>(() => read(source));
+        }
+
+        private void StartPicker()
+        {
+            if (IsRunning) return;
+            ClearStatus();
             try
             {
                 IntPtr owner = FilePicker.ActiveWindow();
@@ -78,7 +89,7 @@ namespace Zetori.Shared.Importing
         {
             try
             {
-                string? source = FilePicker.Pick(owner, title, description, extensions);
+                string? source = FilePicker.Pick(owner, title, description, Extensions);
                 result.SetResult(source == null ? null : read(source));
             }
             catch (Exception e)

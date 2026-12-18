@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Text;
+using Rinoka.Search;
 using UnityEngine;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
@@ -20,13 +21,14 @@ namespace Zetori.UI.Search
 
         private static readonly string[] Suggestions = { "Replay", "Photo", "Webs", "Scoreboard" };
 
-        private readonly Action<PanelId, string> reveal;
+        private readonly Action<PanelId, IReadOnlyList<string>> reveal;
         private readonly PanelContent content;
         private readonly Panel panel;
         private readonly Action<IPanelSurface> drawContent;
         private readonly Action close;
         private readonly Action[] choose = new Action[MaximumResults];
         private readonly Action[] suggest = new Action[Suggestions.Length];
+        private readonly string[] resultLabels = new string[MaximumResults];
         private readonly string[] suggestHints = Array.ConvertAll(Suggestions, word => $"Search for {word}.");
         private readonly Action drawSuggestions;
         private IPanelSurface? suggestSurface;
@@ -37,13 +39,11 @@ namespace Zetori.UI.Search
 
         internal bool Open { get; private set; }
 
-        internal Rect Area => panel.Rect;
-
-        internal PanelSearch(PanelOrchestrator owner, Action<PanelId, string> reveal)
+        internal PanelSearch(PanelOrchestrator owner, Action<PanelId, IReadOnlyList<string>> reveal)
         {
             this.reveal = reveal;
             content = new PanelContent(owner);
-            panel = DesktopHost.Create(Width, Title, IconGlyph.Zetori, ColorSpace.Current.Color);
+            panel = DesktopHost.Create(Width, Title, IconGlyph.Zetori);
             drawContent = DrawContent;
             close = Close;
             drawSuggestions = DrawSuggestions;
@@ -66,10 +66,9 @@ namespace Zetori.UI.Search
             searched = string.Empty;
             results = Array.Empty<SearchEntry<PanelId>>();
             index = null;
-            panel.SetAccent(ColorSpace.Current.Color);
             panel.Expanded = true;
             panel.FocusField();
-            KeyBinds.BeginTyping(this);
+            KeyBinds.BeginTyping(panel);
         }
 
         internal void Close()
@@ -77,10 +76,11 @@ namespace Zetori.UI.Search
             if (!Open) return;
             Open = false;
             panel.Expanded = false;
-            KeyBinds.EndTyping(this);
+            panel.Hide();
+            KeyBinds.EndTyping(panel);
         }
 
-        internal void Tick(float dt)
+        internal void Tick()
         {
             if (!Open) return;
             if (!panel.Expanded)
@@ -88,24 +88,22 @@ namespace Zetori.UI.Search
                 Close();
                 return;
             }
-            panel.SetAccent(ColorSpace.Current.Color);
-            panel.Animate(dt);
-            panel.SetPosition(new Vector2((UiScale.Width - Width) * 0.5f, Top));
+            panel.SetPosition(new Vector2((UiScale.Width - panel.Rect.width) * 0.5f, Top));
+            panel.ClampToScreen();
         }
 
         internal void Draw()
         {
             if (!Open) return;
             panel.Draw(drawContent);
-            panel.BringToFront();
         }
 
         private void DrawContent(IPanelSurface surface)
         {
-            if (HandleKeys()) return;
-            query = surface.TextField(query, QueryLength, Normalize);
+            string input = surface.TextField(query, QueryLength);
+            if (input != query) query = Normalize(input);
             Refresh();
-            if (query.Trim().Length == 0)
+            if (string.IsNullOrWhiteSpace(query))
             {
                 surface.Label("Type a panel or setting name.");
                 suggestSurface = surface;
@@ -114,7 +112,7 @@ namespace Zetori.UI.Search
             else if (results.Length == 0) surface.Label("Nothing matches.");
             for (int i = 0; i < results.Length; i++)
             {
-                surface.Button(results[i].Shown, choose[i]);
+                surface.Button(resultLabels[i], choose[i]);
                 surface.Hint(results[i].Help);
             }
             surface.Button("Close", close);
@@ -131,20 +129,21 @@ namespace Zetori.UI.Search
             }
         }
 
-        private bool HandleKeys()
+        internal void HandleKeys()
         {
+            if (!Open || !GUI.enabled) return;
             Event current = Event.current;
-            if (current.type != EventType.KeyDown) return false;
+            if (current.type != EventType.KeyDown || DesktopHost.Instance.Typing && !panel.NavigationActive) return;
             if (current.keyCode == KeyCode.Escape)
             {
                 current.Use();
                 Close();
-                return true;
+                return;
             }
-            if (current.keyCode != KeyCode.Return && current.keyCode != KeyCode.KeypadEnter) return false;
+            if (current.keyCode != KeyCode.Return && current.keyCode != KeyCode.KeypadEnter) return;
+            if (panel.KeyboardFocused && !DesktopHost.Instance.Typing) return;
             current.Use();
             if (results.Length > 0) Choose(0);
-            return true;
         }
 
         private void Refresh()
@@ -153,6 +152,7 @@ namespace Zetori.UI.Search
             searched = query;
             index ??= new SearchIndex(content);
             results = index.Find(query, MaximumResults);
+            for (int i = 0; i < results.Length; i++) resultLabels[i] = results[i].Shown;
         }
 
         private void Suggest(string word)
@@ -166,7 +166,7 @@ namespace Zetori.UI.Search
             if (slot >= results.Length) return;
             SearchEntry<PanelId> chosen = results[slot];
             Close();
-            reveal(chosen.Panel, chosen.Fold);
+            reveal(chosen.Panel, chosen.FoldPath);
         }
 
         private static string Normalize(string text)
@@ -179,7 +179,7 @@ namespace Zetori.UI.Search
 
         public void Dispose()
         {
-            KeyBinds.EndTyping(this);
+            Close();
             panel.Dispose();
         }
     }

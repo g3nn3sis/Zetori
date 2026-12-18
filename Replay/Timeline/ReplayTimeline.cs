@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Styling;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.Replay.CameraPaths;
@@ -47,7 +48,6 @@ namespace Zetori.Replay.Timeline
         private const float TooltipGap = 2f;
         private const int FontSize = 12;
 
-        private static readonly Color RailColor = new Color(1f, 1f, 1f, 0.18f);
         private static readonly Color VoiceColor = new Color(0.45f, 0.85f, 1f, 0.9f);
         private static readonly Color TagColor = new Color(1f, 0.33f, 0.05f, 1f);
         private static readonly Color JoinColor = new Color(0.35f, 0.9f, 0.45f, 1f);
@@ -59,7 +59,9 @@ namespace Zetori.Replay.Timeline
 
         private readonly int scrubHint = "ZetoriReplayScrub".GetHashCode();
         private readonly int dragHint = "ZetoriReplayTimelineDrag".GetHashCode();
-        private readonly PanelSkin skin = new PanelSkin(DesktopHost.Instance);
+        private readonly Theme barTheme = new Theme { Opacity = BackgroundOpacity };
+        private Theme? styledTheme;
+        private int styledRevision = -1;
         private GUIStyle? buttonStyle, clockStyle, tooltipStyle;
         private bool resumeAfterScrub;
         private float barY = DockY(Edge);
@@ -110,10 +112,9 @@ namespace Zetori.Replay.Timeline
 
         internal void Draw(ReplayPlayer replay)
         {
-            skin.Ensure(UiScale.Factor, BackgroundOpacity, UI.ColorSpace.Current.Color);
-            EnsureStyles();
+            EnsureStyles(DesktopHost.Instance.Theme);
             var bar = new Rect(Margin, barY, UiScale.Width - Margin * 2f, Height);
-            skin.DrawFrame(bar);
+            DesktopDecoration.Background(bar, barTheme.Skin.window);
 
             float buttonY = bar.y + (Height - ButtonHeight) * 0.5f;
             float x = bar.x + Inset;
@@ -142,7 +143,7 @@ namespace Zetori.Replay.Timeline
 
         private bool Button(Rect area, string label)
         {
-            skin.DrawControl(area, false, 0f);
+            DesktopDecoration.Background(area, barTheme.Skin.button);
             return GUI.Button(area, label, buttonStyle);
         }
 
@@ -209,9 +210,11 @@ namespace Zetori.Replay.Timeline
             if (Event.current.type != EventType.Repaint) return;
             ReplayRecording recording = replay.Recording;
             var rail = new Rect(track.x, track.center.y - RailHeight * 0.5f, track.width, RailHeight);
-            Fill(rail, RailColor);
+            Color railColor = barTheme.Text;
+            railColor.a = 0.18f;
+            Fill(rail, railColor);
             float progress = Progress(replay.Cursor, recording);
-            skin.DrawAccentLine(new Rect(rail.x, rail.y, rail.width * progress, rail.height));
+            barTheme.DrawGradient(new Rect(rail.x, rail.y, rail.width * progress, rail.height));
 
             ReplayPuppet? spectated = replay.Camera == CameraMode.Spectator ? replay.Spectated : null;
             if (spectated != null)
@@ -244,7 +247,7 @@ namespace Zetori.Replay.Timeline
             }
 
             float knobX = rail.x + rail.width * progress;
-            Fill(new Rect(knobX - KnobWidth * 0.5f, track.center.y - KnobHeight * 0.5f, KnobWidth, KnobHeight), Color.white);
+            Fill(new Rect(knobX - KnobWidth * 0.5f, track.center.y - KnobHeight * 0.5f, KnobWidth, KnobHeight), barTheme.Text);
         }
 
         private void DrawHover(Rect track, Rect bar, ReplayPlayer replay)
@@ -254,7 +257,9 @@ namespace Zetori.Replay.Timeline
             string text = HoveredMark(track, mouse.x, replay) ?? Format(TimeAt(track, mouse.x, replay));
             float x = Mathf.Clamp(mouse.x - TooltipWidth * 0.5f, bar.x, bar.xMax - TooltipWidth);
             float y = NearestEdge(bar.y) == TimelineEdge.Top ? bar.yMax + TooltipGap : bar.y - TooltipGap - TooltipHeight;
-            GUI.Label(new Rect(x, y, TooltipWidth, TooltipHeight), text, tooltipStyle);
+            var area = new Rect(x, y, TooltipWidth, TooltipHeight);
+            DesktopDecoration.Background(area, barTheme.Skin.box);
+            GUI.Label(area, text, tooltipStyle);
         }
 
         private static string? HoveredMark(Rect track, float mouseX, ReplayPlayer replay)
@@ -295,17 +300,33 @@ namespace Zetori.Replay.Timeline
             GUI.color = previous;
         }
 
-        private void EnsureStyles()
+        private void EnsureStyles(Theme theme)
         {
-            if (buttonStyle != null) return;
-            buttonStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize };
-            buttonStyle.normal.textColor = buttonStyle.hover.textColor = buttonStyle.active.textColor = Color.white;
-            clockStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize, fontStyle = FontStyle.Bold };
-            clockStyle.normal.textColor = Color.white;
-            tooltipStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize - 1, clipping = TextClipping.Clip };
-            tooltipStyle.normal.textColor = Color.white;
+            if (styledTheme == theme && styledRevision == theme.Revision) return;
+            barTheme.Accent = theme.Accent;
+            barTheme.Secondary = theme.Secondary;
+            barTheme.Gradient = theme.Gradient;
+            barTheme.Animated = theme.Animated;
+            barTheme.ReducedMotion = theme.ReducedMotion;
+            barTheme.AnimationSpeed = theme.AnimationSpeed;
+            barTheme.Background = theme.Background;
+            barTheme.Button = theme.Button;
+            barTheme.Field = theme.Field;
+            barTheme.Text = theme.Text;
+            barTheme.Glass = theme.Glass;
+            barTheme.CornerRadius = theme.CornerRadius;
+            barTheme.ControlRadius = theme.ControlRadius;
+            barTheme.Border = theme.Border;
+            buttonStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize };
+            clockStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize, fontStyle = FontStyle.Bold };
+            tooltipStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = FontSize - 1, clipping = TextClipping.Clip };
+            DesktopHost.ApplyText(buttonStyle, theme);
+            DesktopHost.ApplyText(clockStyle, theme);
+            DesktopHost.ApplyText(tooltipStyle, theme);
+            styledTheme = theme;
+            styledRevision = theme.Revision;
         }
 
-        public void Dispose() => skin.Dispose();
+        public void Dispose() => barTheme.Dispose();
     }
 }

@@ -2,26 +2,16 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.UI.Desktop.Styling;
 using UnityEngine;
 
 namespace Zetori.UI.Gradients
 {
     internal sealed class GradientRamp : IDisposable
     {
-        private readonly Theme? theme;
-        private readonly Func<bool>? enabled;
-        private readonly Func<bool>? animated;
-        private readonly Func<GradientDirection>? direction;
-        private readonly Func<string>? colors;
-        private int revision = -1;
-
-        public GradientRamp(Theme theme)
-        {
-            this.theme = theme;
-            RestSampler = RestingSample;
-            CycleSampler = t => SampleCycle(t * CycleTextureLengths * Period);
-        }
+        private readonly Func<bool> enabled;
+        private readonly Func<bool> animated;
+        private readonly Func<GradientDirection> direction;
+        private readonly Func<string> colors;
 
         public GradientRamp(Func<bool> enabled, Func<bool> animated, Func<GradientDirection> direction, Func<string> colors)
         {
@@ -36,6 +26,7 @@ namespace Zetori.UI.Gradients
         public const int MinimumStops = 2;
         public const int MaximumStops = 10;
         public const int RampLength = 256;
+        private const float DiagonalRowHeight = 2f;
         private const int TextureLength = 256;
         private const int CycleTextureLengths = 2;
         private const float ScrollSpeed = 0.2f;
@@ -53,11 +44,11 @@ namespace Zetori.UI.Gradients
         private int phaseFrame = -1;
         private float phase;
 
-        public bool Active => (theme?.Gradient ?? enabled!()) && Stops.Count >= MinimumStops;
+        public bool Active => enabled() && Stops.Count >= MinimumStops;
 
-        public bool Animated => Active && (theme?.Animated ?? animated!());
+        public bool Animated => Active && animated();
 
-        public GradientDirection Direction => direction?.Invoke() ?? GradientDirection.Horizontal;
+        public GradientDirection Direction => direction();
 
         public int Version { get; private set; }
 
@@ -65,20 +56,7 @@ namespace Zetori.UI.Gradients
         {
             get
             {
-                if (theme != null)
-                {
-                    if (theme.Revision != revision)
-                    {
-                        stops.Clear();
-                        stops.Add(theme.Accent);
-                        stops.Add(theme.Secondary);
-                        revision = theme.Revision;
-                        Version++;
-                        DestroyTextures();
-                    }
-                    return stops;
-                }
-                string saved = colors!();
+                string saved = colors();
                 if (!ReferenceEquals(saved, parsedFrom)) Parse(saved);
                 return stops;
             }
@@ -89,7 +67,6 @@ namespace Zetori.UI.Gradients
             get
             {
                 if (!Animated) return 0f;
-                if (theme != null) return -theme.Phase * Period;
                 int frame = Time.frameCount;
                 if (frame == phaseFrame) return phase;
                 phaseFrame = frame;
@@ -100,21 +77,21 @@ namespace Zetori.UI.Gradients
 
         private float Period => Stops.Count / (Stops.Count - 1f);
 
-        public Texture2D Horizontal
+        private Texture2D Horizontal
         {
             get
             {
                 SyncTextures();
-                return horizontal ??= Textures.CreateGradient(Sampler, TextureLength * TextureLengthFactor, false);
+                return horizontal ??= CreateGradient(Sampler, TextureLength * TextureLengthFactor, false);
             }
         }
 
-        public Texture2D Vertical
+        private Texture2D Vertical
         {
             get
             {
                 SyncTextures();
-                return vertical ??= Textures.CreateGradient(Sampler, TextureLength * TextureLengthFactor, true);
+                return vertical ??= CreateGradient(Sampler, TextureLength * TextureLengthFactor, true);
             }
         }
 
@@ -133,9 +110,9 @@ namespace Zetori.UI.Gradients
             for (int i = 0; i < RampLength; i++) ramp[i] = Sample(i / (RampLength - 1f));
         }
 
-        private Color RestingSample(float t) => Textures.Sample(Stops, t);
+        private Color RestingSample(float t) => Sample(Stops, t);
 
-        public Rect HorizontalRange(float start, float end)
+        private Rect HorizontalRange(float start, float end)
         {
             if (!Animated)
             {
@@ -146,7 +123,7 @@ namespace Zetori.UI.Gradients
             return new Rect(cycleStart, 0f, cycleWidth, 1f);
         }
 
-        public Rect VerticalRange(float top, float bottom)
+        private Rect VerticalRange(float top, float bottom)
         {
             if (!Animated)
             {
@@ -165,9 +142,9 @@ namespace Zetori.UI.Gradients
             _ => u
         };
 
-        public float HorizontalCoordinate(float t) => (0.5f + Mathf.Clamp01(t) * (TextureLength - 1)) / TextureLength;
+        private static float HorizontalCoordinate(float t) => (0.5f + Mathf.Clamp01(t) * (TextureLength - 1)) / TextureLength;
 
-        public float VerticalCoordinate(float t) => 1f - HorizontalCoordinate(t);
+        private static float VerticalCoordinate(float t) => 1f - HorizontalCoordinate(t);
 
         public static string ToHex(IReadOnlyList<Color> colors)
         {
@@ -201,7 +178,7 @@ namespace Zetori.UI.Gradients
         private Color SampleCycle(float position)
         {
             float wrapped = Mathf.Repeat(position, Period);
-            if (wrapped <= 1f) return Textures.Sample(Stops, wrapped);
+            if (wrapped <= 1f) return Sample(Stops, wrapped);
             return Color.Lerp(Stops[Stops.Count - 1], Stops[0], (wrapped - 1f) / (Period - 1f));
         }
 
@@ -211,6 +188,77 @@ namespace Zetori.UI.Gradients
             float low = Mathf.Repeat(Mathf.Min(start, end) - Phase, Period) / length;
             float width = (end - start) / length;
             return (end >= start ? low : low - width, width);
+        }
+
+        private static Texture2D CreateGradient(Func<float, Color> sampler, int length, bool vertical)
+        {
+            var texture = new Texture2D(vertical ? 1 : length, vertical ? length : 1, TextureFormat.ARGB32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[length];
+            for (int i = 0; i < length; i++)
+            {
+                float t = (i + 0.5f) / length;
+                pixels[i] = sampler(vertical ? 1f - t : t);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private static Color Sample(IReadOnlyList<Color> stops, float t)
+        {
+            if (stops.Count == 0) return Color.white;
+            if (stops.Count == 1) return stops[0];
+            float position = Mathf.Clamp01(t) * (stops.Count - 1);
+            int index = Mathf.Min(Mathf.FloorToInt(position), stops.Count - 2);
+            return Color.Lerp(stops[index], stops[index + 1], position - index);
+        }
+
+        internal void DrawRect(Rect target, Rect span, float alpha)
+        {
+            if (target.width <= 0f || target.height <= 0f) return;
+            Color previous = GUI.color;
+            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * alpha);
+            try { DrawStrips(target, span); }
+            finally { GUI.color = previous; }
+        }
+
+        private void DrawStrips(Rect target, Rect span)
+        {
+            GradientDirection direction = Direction;
+            if (direction == GradientDirection.Vertical || (direction != GradientDirection.Horizontal && target.height > target.width))
+            {
+                float u = RelativeX(span, target.center.x);
+                DrawVerticalEdge(target, Position(u, RelativeY(span, target.yMin)), Position(u, RelativeY(span, target.yMax)));
+                return;
+            }
+            int rows = direction == GradientDirection.Horizontal ? 1 : Mathf.Max(1, Mathf.CeilToInt(target.height / DiagonalRowHeight));
+            float rowHeight = target.height / rows;
+            for (int i = 0; i < rows; i++)
+            {
+                var strip = new Rect(target.x, target.y + rowHeight * i, target.width, rowHeight);
+                float v = RelativeY(span, strip.center.y);
+                DrawHorizontalEdge(strip, Position(RelativeX(span, strip.xMin), v), Position(RelativeX(span, strip.xMax), v));
+            }
+        }
+
+        private static float RelativeX(Rect span, float x) => span.width > 0f ? Mathf.Clamp01((x - span.x) / span.width) : 0f;
+
+        private static float RelativeY(Rect span, float y) => span.height > 0f ? Mathf.Clamp01((y - span.y) / span.height) : 0f;
+
+        private void DrawHorizontalEdge(Rect area, float start, float end)
+        {
+            if (area.width <= 0f) return;
+            GUI.DrawTextureWithTexCoords(area, Horizontal, HorizontalRange(start, end));
+        }
+
+        private void DrawVerticalEdge(Rect area, float top, float bottom)
+        {
+            if (area.height <= 0f) return;
+            GUI.DrawTextureWithTexCoords(area, Vertical, VerticalRange(top, bottom));
         }
 
         private void SyncTextures()

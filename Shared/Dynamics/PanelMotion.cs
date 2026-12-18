@@ -4,7 +4,7 @@
 
 using UnityEngine;
 
-namespace Zetori.UI.Desktop
+namespace Zetori.Shared.Dynamics
 {
     internal sealed class PanelMotion
     {

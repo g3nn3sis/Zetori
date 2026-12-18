@@ -34,12 +34,12 @@ namespace Zetori.Hud.Editing
         {
             if (PanelGradient.Active)
             {
-                PanelSkin.DrawGradientRect(PanelGradient.Ramp, target, span, alpha);
+                PanelGradient.Ramp.DrawRect(target, span, alpha);
                 return;
             }
-            Color previous = PanelSkin.Tint(PanelSkin.WithAlpha(UI.ColorSpace.Current.Color, alpha));
-            GUI.DrawTexture(target, Texture2D.whiteTexture);
-            GUI.color = previous;
+            Color tint = UI.ColorSpace.Current.Color;
+            tint.a = alpha;
+            GUI.DrawTexture(target, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, GUI.color * tint, 0f, 0f);
         }
 
         private static GUIStyle NameStyle => nameStyle ??= CreateNameStyle();

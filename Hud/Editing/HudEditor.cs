@@ -28,6 +28,7 @@ namespace Zetori.Hud.Editing
         private static Key lookHintsKey;
         private static PromptPanel? prompt;
         private static bool panelsWereVisible;
+        private static bool closeRequested;
 
         private readonly List<Graphic> graphics = new List<Graphic>();
         private readonly List<(HudPlacement Placement, Rect Area)> boxes = new List<(HudPlacement Placement, Rect Area)>();
@@ -61,6 +62,7 @@ namespace Zetori.Hud.Editing
         internal static void End()
         {
             if (!Editing) return;
+            closeRequested = false;
             Editing = false;
             CoreUI.Visible = panelsWereVisible;
             prompt?.Dispose();
@@ -75,6 +77,7 @@ namespace Zetori.Hud.Editing
 
         internal void Update()
         {
+            if (closeRequested) End();
             if (!Editing) dragging = null;
             prompt?.Tick(Time.unscaledDeltaTime);
         }
@@ -86,10 +89,11 @@ namespace Zetori.Hud.Editing
             try
             {
                 if (Event.current.type == EventType.Layout) Measure();
-                HandleInput();
+                bool overPrompt = prompt?.Hovered == true;
+                if (dragging != null || !overPrompt) HandleInput();
                 Vector2 mouse = Event.current.mousePosition;
                 foreach ((HudPlacement placement, Rect area) in boxes)
-                    HudFrame.Draw(area, placement.Name, placement == dragging || (dragging == null && area.Contains(mouse)));
+                    HudFrame.Draw(area, placement.Name, placement == dragging || (dragging == null && !overPrompt && area.Contains(mouse)));
             }
             catch (Exception e) { Log.ExceptionOnce("hud-editor", e, "Drawing the HUD layout editor failed"); }
             finally { GUI.matrix = previous; }
@@ -102,7 +106,7 @@ namespace Zetori.Hud.Editing
             surface.Label("Apply Look");
             looksSurface = surface;
             surface.HorizontalArea(drawLooks!);
-            surface.Button("Done", End);
+            surface.Button("Done", () => closeRequested = true);
         }
 
         private void DrawLooks()
@@ -131,7 +135,7 @@ namespace Zetori.Hud.Editing
             Vector2 mouse = current.mousePosition;
             switch (current.type)
             {
-                case EventType.MouseDown when dragging == null && (prompt == null || !prompt.Contains(mouse)):
+                case EventType.MouseDown when dragging == null:
                     if (!(Hit(mouse) is HudPlacement pressed)) return;
                     if (current.button == 0) BeginDrag(pressed, mouse);
                     else if (current.button == 1) pressed.Reset();

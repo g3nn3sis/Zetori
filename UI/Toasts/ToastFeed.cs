@@ -16,7 +16,7 @@ namespace Zetori.UI.Toasts
         internal const float Height = ToastRenderer.Height;
 
         private readonly ToastQueue queue = new ToastQueue();
-        private readonly ToastRenderer renderer = new ToastRenderer(DesktopHost.Instance) { Cover = PanelOrchestrator.Cover };
+        private readonly ToastRenderer renderer = new ToastRenderer(DesktopHost.Instance);
 
         internal IReadOnlyList<ToastEntry> Entries => queue.Entries;
 
@@ -27,6 +27,9 @@ namespace Zetori.UI.Toasts
 
         internal void Tick(float deltaTime) => queue.Tick(deltaTime);
 
+        internal bool Contains(Vector2 screenPosition) =>
+            Entries.Count > 0 && !ScreenMatchesHeadset && renderer.Contains(screenPosition);
+
         internal void Draw()
         {
             if (Entries.Count == 0 || ScreenMatchesHeadset) return;
@@ -35,7 +38,7 @@ namespace Zetori.UI.Toasts
             renderer.PauseOnHover = !VrCameraRig.HeadsetActive;
             renderer.TopInset = TimelineInset(true);
             renderer.BottomInset = TimelineInset(false);
-            renderer.Draw(queue, DesktopHost.Instance.Theme?.Accent ?? ColorSpace.Current.Color);
+            renderer.Draw(queue);
         }
 
         private static float TimelineInset(bool top) =>

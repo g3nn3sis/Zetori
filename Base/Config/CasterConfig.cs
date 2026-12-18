@@ -741,7 +741,7 @@ namespace Zetori.Base.Config
         private static KeyControl? ActiveKey(Key key)
         {
             Keyboard? keyboard = Keyboard.current;
-            if (key == Key.None || keyboard == null || KeyBinds.Capturing) return null;
+            if (key == Key.None || keyboard == null || KeyBinds.Captures(key)) return null;
             try { return keyboard[key]; }
             catch (ArgumentOutOfRangeException) { return null; }
         }

@@ -8,47 +8,58 @@ namespace Zetori.UI.Desktop
 {
     internal sealed partial class Panel
     {
+        private static readonly GUILayoutOption[] StretchTile = { GUILayout.ExpandWidth(true) };
+        private GUILayoutOption[]? previewColumn;
+        private float previewWidth;
+        private bool pointerInCollection;
+
         public void BesidePreview(Texture? image, ref Vector2 orbit, Action? footer, Action<IPanelSurface> controls)
         {
-            float width = ContentWidth * 0.54f;
             const float gap = 8f;
-            GUILayout.BeginHorizontal();
-            GUILayout.BeginVertical(GUILayout.Width(width));
-            try
+            float available = Surface.AvailableWidth();
+            float width = available * 0.54f;
+            if (previewColumn == null || previewWidth != width)
             {
-                Rect preview = GUILayoutUtility.GetRect(width, width, GUILayout.ExpandWidth(false));
-                lastControl = preview;
-                if (image != null) DragPreview(preview, ref orbit);
-                if (Event.current.type == EventType.Repaint)
-                {
-                    skin.DrawControl(preview, true, 0f);
-                    if (image != null) GUI.DrawTexture(Shrunk(preview, PreviewMargin), image, ScaleMode.ScaleToFit);
-                    else GUI.Label(preview, "Preview unavailable", buttonStyle);
-                }
-                Hint("Drag to look around your player. Double-click to face forward.");
-                if (footer != null) this.HorizontalArea(footer);
+                previewWidth = width;
+                previewColumn = new[] { GUILayout.Width(width) };
             }
-            finally { GUILayout.EndVertical(); }
-            GUILayout.Space(gap);
-            GUILayout.BeginVertical();
-            indent += width + gap;
-            try { controls(this); }
-            finally
+            using (Row())
             {
-                indent -= width + gap;
-                GUILayout.EndVertical();
-                GUILayout.EndHorizontal();
+                GUILayout.BeginVertical(previewColumn);
+                try
+                {
+                    Rect preview = Reserve(width);
+                    DragPreview(preview, image != null, ref orbit);
+                    if (Event.current.type == EventType.Repaint)
+                    {
+                        GUI.skin.box.Draw(preview, GUIContent.none, false, false, false, false);
+                        if (image != null) Rinoka.Controls.Widgets.Image(preview, image);
+                        else GUI.Label(preview, "Preview unavailable");
+                        if (image != null) CustomHint(preview, "Drag to look around your player. Double-click to face forward.");
+                    }
+                    if (footer != null) this.HorizontalArea(footer);
+                }
+                finally { GUILayout.EndVertical(); }
+                GUILayout.Space(gap);
+                GUILayout.BeginVertical();
+                try { controls(this); }
+                finally { GUILayout.EndVertical(); }
             }
         }
 
-        private static void DragPreview(Rect area, ref Vector2 orbit)
+        private static void DragPreview(Rect area, bool available, ref Vector2 orbit)
         {
             int id = GUIUtility.GetControlID(FocusType.Passive, area);
             Event current = Event.current;
+            if (!available || !GUI.enabled || current.type == EventType.Ignore)
+            {
+                if (GUIUtility.hotControl == id) GUIUtility.hotControl = 0;
+                return;
+            }
             switch (current.GetTypeForControl(id))
             {
                 case EventType.MouseDown:
-                    if (!GUI.enabled || current.button != 0 || !area.Contains(current.mousePosition)) return;
+                    if (current.button != 0 || !area.Contains(current.mousePosition)) return;
                     GUIUtility.hotControl = id;
                     if (current.clickCount == 2) orbit = Vector2.zero;
                     current.Use();
@@ -66,74 +77,83 @@ namespace Zetori.UI.Desktop
             }
         }
 
-        public Rect ItemGrid(int rows, out float pitch)
+        private static float TileButtonHeight => GUI.skin.button.fixedHeight + GUI.skin.button.margin.top;
+
+        internal float TilePitch
         {
-            pitch = compact || Screen.height / host.Scale < 930f ? 76f : 90f;
-            return NextRect(rows * pitch);
+            get
+            {
+                float minimum = host.Theme.Compact || Screen.height / host.Scale < 930f ? 76f : 90f;
+                return Mathf.Max(minimum, TileButtonHeight * 3f + 8f);
+            }
         }
 
-        public Rect VisibleItems => scrollViewport;
-
-        public bool ItemTile(Rect area, string name, bool equipped, bool sided, bool enabled, Thumbnail thumbnail)
+        internal void TrackCollection(Vector2 scroll, float height)
         {
-            lastControl = area;
+            var viewport = new Rect(scroll.x, scroll.y, Surface.AvailableWidth(), height);
+            pointerInCollection = viewport.Contains(Event.current.mousePosition);
+        }
+
+        internal static void CustomHint(Rect area, string text)
+        {
+            if (GUI.enabled && Event.current.type == EventType.Repaint && area.Contains(Event.current.mousePosition))
+                HoverHelp.Report(text);
+        }
+
+        internal static Rect TileSpace(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height, StretchTile);
+
+        private static Rect TileBody(float height)
+        {
+            Rect area = TileSpace(height);
+            area.xMin++;
+            area.xMax--;
+            area.yMin++;
+            return area;
+        }
+
+        internal void ItemTile(float pitch, string name, string hint, bool equipped, bool sided, bool enabled, Thumbnail thumbnail, Action select)
+        {
             bool previous = GUI.enabled;
-            GUI.enabled = previous && enabled;
+            GUI.enabled &= enabled;
             try
             {
-                Rect tile = Shrunk(area);
+                Rect image = TileBody(pitch - TileButtonHeight);
                 Event current = Event.current;
-                if (sided && GUI.enabled && current.type == EventType.MouseDown && current.button == 1 &&
-                    tile.Contains(current.mousePosition) && InViewport(current.mousePosition))
+                bool hover = GUI.enabled && pointerInCollection && image.Contains(current.mousePosition);
+                if (sided && hover && current.type == EventType.MouseDown && current.button == 1)
                 {
                     current.Use();
-                    return true;
+                    select();
                 }
-                DrawButtonSurface(IsPressed(tile) ? Shrunk(tile) : tile, HighlightOf(tile));
+                if (GUI.Button(image, GUIContent.none, GUIStyle.none)) select();
                 if (current.type == EventType.Repaint)
                 {
-                    if (equipped) skin.DrawFocusRing(tile);
-                    Rect caption = tile;
-                    if (Expanded && layerEnabled && thumbnail(out Texture texture, out Rect uv, out float aspect))
+                    GUI.skin.button.Draw(image, GUIContent.none, hover, false, equipped, false);
+                    if (pointerInCollection) CustomHint(image, hint);
+                    if (previous && image.width > 8f && thumbnail(out Texture texture, out Rect uv, out float aspect))
                     {
-                        float height = Mathf.Min((tile.width - 8f) / aspect, tile.height - ButtonHeight - 6f);
+                        float height = Mathf.Min((image.width - 8f) / aspect, image.height - 6f);
                         Vector2 size = new Vector2(height * aspect, height);
-                        Vector2 center = tile.center - Vector2.up * (ButtonHeight * 0.5f);
-                        GUI.DrawTextureWithTexCoords(new Rect(center - size * 0.5f, size), texture, uv);
-                        caption.yMin = tile.yMax - ButtonHeight;
+                        GUI.DrawTextureWithTexCoords(new Rect(image.center - size * 0.5f, size), texture, uv);
                     }
-                    buttonStyle!.fontSize = FittingFontSize(name, tile.width - 6f, buttonStyle);
-                    GUI.Label(caption, name, buttonStyle);
-                    if (equipped) skin.DrawTickbox(new Rect(tile.xMax - PanelSkin.TickboxSize - TickboxMargin, tile.y + TickboxMargin, PanelSkin.TickboxSize, PanelSkin.TickboxSize));
                 }
-                return GUI.Button(tile, GUIContent.none, GUIStyle.none);
+                if (sided) Button(name, select, select);
+                else Button(name, select);
+                Hint(hint);
             }
             finally { GUI.enabled = previous; }
         }
 
-        public Rect TileMenu(Rect area, string title)
+        internal bool TileMenu(float pitch, string title)
         {
+            Rect heading = TileBody(pitch - TileButtonHeight * 2f);
             if (Event.current.type == EventType.Repaint)
             {
-                Rect tile = Shrunk(area);
-                skin.DrawControl(tile, true, 0f);
-                skin.DrawFocusRing(tile);
-                buttonStyle!.fontSize = FittingFontSize(title, tile.width - 6f, buttonStyle);
-                GUI.Label(new Rect(tile.x, tile.y, tile.width, ButtonHeight), title, buttonStyle);
+                GUI.skin.button.Draw(heading, GUIContent.none, false, false, true, false);
+                GUI.Label(heading, title);
             }
-            return new Rect(area.x + 4f, area.y + ButtonHeight + 1f, area.width - 8f, (area.height - ButtonHeight - 7f) * 0.5f);
-        }
-
-        public bool TileOption(Rect area, string text)
-        {
-            lastControl = area;
-            DrawButtonSurface(area, HighlightOf(area));
-            if (Event.current.type == EventType.Repaint)
-            {
-                buttonStyle!.fontSize = FittingFontSize(text, area.width - 6f, buttonStyle);
-                GUI.Label(area, text, buttonStyle);
-            }
-            return GUI.Button(area, GUIContent.none, GUIStyle.none);
+            heading.height = pitch;
+            return GUI.enabled && pointerInCollection && heading.Contains(Event.current.mousePosition);
         }
     }
 }

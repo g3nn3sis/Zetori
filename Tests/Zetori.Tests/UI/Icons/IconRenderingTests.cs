@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Icons;
 using Xunit;
 using Zetori.UI.Icons;
 
@@ -20,6 +21,24 @@ namespace Zetori.Tests.UI.Icons
             Assert.NotEmpty(geometry.Triangles);
             Assert.Equal(0, geometry.Triangles.Length % 3);
             Assert.All(geometry.Triangles, index => Assert.InRange(index, 0, geometry.VertexCount - 1));
+        }
+
+        [Fact]
+        public void EveryPanelGlyphHasVisibleCoverageAndAUsableMesh()
+        {
+            var assembly = typeof(IconRenderingTests).Assembly;
+            foreach (IconGlyph glyph in Enum.GetValues(typeof(IconGlyph)))
+            {
+                string resource = $"Zetori.Icons.Panels.{glyph.ToString().ToLowerInvariant()}.svg";
+                using var stream = assembly.GetManifestResourceStream(resource);
+                Assert.NotNull(stream);
+                using var reader = new StreamReader(stream);
+                var graphic = SvgReader.Read(reader.ReadToEnd());
+                Assert.Contains(IconRasterizer.Coverage(graphic, 14), alpha => alpha > 0f);
+                var mesh = IconTessellator.Tessellate(graphic);
+                Assert.NotEmpty(mesh.Triangles);
+                Assert.All(mesh.Triangles, index => Assert.InRange(index, 0, mesh.VertexCount - 1));
+            }
         }
 
         [Fact]

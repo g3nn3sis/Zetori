@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Shared.Assets;
 
 namespace Zetori.UI.Loading
 {
@@ -49,11 +50,9 @@ namespace Zetori.UI.Loading
         private static Color Shaped(Color color, int x, int y, int width, int height)
         {
             const int corner = CornerRadius * PixelsPerUnit;
-            float outer = Textures.RoundedCoverage(x, y, width, height, corner);
-            float inner = Textures.RoundedCoverage(
-                x - PixelsPerUnit, y - PixelsPerUnit, width - PixelsPerUnit * 2, height - PixelsPerUnit * 2, corner - PixelsPerUnit);
-            Color edged = Color.Lerp(color, Color.white, Mathf.Clamp01(outer - inner) * EdgeAlpha);
-            edged.a = outer;
+            var mask = new RoundedMask(x, y, width, height, corner);
+            Color edged = Color.Lerp(color, Color.white, mask.Outline(PixelsPerUnit) * EdgeAlpha);
+            edged.a = mask.Coverage;
             return edged;
         }
 

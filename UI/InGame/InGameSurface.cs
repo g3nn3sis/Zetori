@@ -73,8 +73,8 @@ namespace Zetori.UI.InGame
         private readonly Dictionary<int, (Color Color, Vector3 Hsv)> pickedColors = new Dictionary<int, (Color Color, Vector3 Hsv)>();
         private readonly List<QueuedInteraction> queued = new List<QueuedInteraction>();
         private readonly List<QueuedInteraction> pending = new List<QueuedInteraction>();
-        private readonly Dictionary<int, PanelFolds> foldsByPage = new Dictionary<int, PanelFolds>();
-        private PanelFolds folds = new PanelFolds();
+        private readonly Dictionary<int, HashSet<string>> foldsByPage = new Dictionary<int, HashSet<string>>();
+        private HashSet<string> folds = new HashSet<string>(StringComparer.Ordinal);
         private InGameRegion region;
         private int nextGroup;
         private int rowDepth;
@@ -156,7 +156,7 @@ namespace Zetori.UI.InGame
 
         public void ShowFoldsFor(int page)
         {
-            if (!foldsByPage.TryGetValue(page, out PanelFolds shown)) foldsByPage[page] = shown = new PanelFolds();
+            if (!foldsByPage.TryGetValue(page, out HashSet<string> shown)) foldsByPage[page] = shown = new HashSet<string>(StringComparer.Ordinal);
             folds = shown;
         }
 
@@ -272,15 +272,20 @@ namespace Zetori.UI.InGame
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
         }
 
+        private void FlipFold(string title)
+        {
+            if (!folds.Add(title)) folds.Remove(title);
+        }
+
         public bool Fold(string title)
         {
             controlStart = Count;
-            bool open = folds.IsOpen(title);
+            bool open = folds.Contains(title);
             InGameElement element = Add(InGameElementKind.Button, $"{title} {(open ? "-" : "+")}", InGameMetrics.ButtonHeight, true);
             element.Active = open;
             if (Take(InteractionType.Click, element, out _))
             {
-                folds.Flip(title);
+                FlipFold(title);
                 open = !open;
             }
             return open;
@@ -289,7 +294,7 @@ namespace Zetori.UI.InGame
         public bool FoldToggle(string label, bool value, out bool open, bool interactable = true)
         {
             controlStart = Count;
-            open = folds.IsOpen(label);
+            open = folds.Contains(label);
             using (Row())
             {
                 nextWeight = TrackWeight;
@@ -300,7 +305,7 @@ namespace Zetori.UI.InGame
                 chevron.Active = open;
                 if (Take(InteractionType.Click, chevron, out _))
                 {
-                    folds.Flip(label);
+                    FlipFold(label);
                     open = !open;
                 }
             }

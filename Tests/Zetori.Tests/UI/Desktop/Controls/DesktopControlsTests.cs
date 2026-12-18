@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Controls;
 using Xunit;
-using Zetori.UI.Desktop.Controls;
 
 namespace Zetori.Tests.UI.Desktop.Controls
 {

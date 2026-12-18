@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Rinoka.Styling;
 using UnityEngine;
 
 namespace Zetori.UI.Toasts
@@ -26,15 +27,15 @@ namespace Zetori.UI.Toasts
         private static readonly Color RecordingColor = new Color32(232, 56, 56, 255);
 
         private readonly PanelHost host;
-        private readonly PanelSkin skin;
+        private readonly List<Rect> bounds = new List<Rect>();
         private readonly GUIContent label = new GUIContent();
         private GUIStyle? style;
+        private Theme? theme;
         private int revision = -1;
 
         public ToastRenderer(PanelHost host)
         {
             this.host = host ?? throw new ArgumentNullException(nameof(host));
-            skin = new PanelSkin(host);
         }
 
         public ToastCorner Corner { get; set; } = ToastCorner.TopRight;
@@ -42,27 +43,42 @@ namespace Zetori.UI.Toasts
         public float TopInset { get; set; }
         public float BottomInset { get; set; }
         public bool PauseOnHover { get; set; } = true;
-        public Action<Rect>? Cover { get; set; }
 
-        public void Draw(ToastQueue queue, Color accent)
+        internal bool Contains(Vector2 screenPosition)
         {
+            foreach (Rect area in bounds)
+                if (area.Contains(screenPosition)) return true;
+            return false;
+        }
+
+        public void Draw(ToastQueue queue)
+        {
+            if (Event.current.type == EventType.Repaint) bounds.Clear();
             var entries = queue.Entries;
             if (entries.Count == 0) return;
             float size = Mathf.Clamp(Scale, 0.1f, 10f);
             float scale = host.Scale * size;
-            if (revision != host.Revision)
+            if (theme == null || theme != host.Theme || revision != theme.Revision)
             {
-                revision = host.Revision;
-                style = null;
+                theme = host.Theme;
+                revision = theme.Revision;
+                style ??= new GUIStyle(GUI.skin.label)
+                {
+                    alignment = TextAnchor.MiddleLeft,
+                    fontSize = FontSize,
+                    wordWrap = false,
+                    richText = false,
+                    clipping = TextClipping.Clip
+                };
+                DesktopHost.ApplyText(style, theme);
             }
-            skin.Ensure(scale, host.Opacity, accent);
-            Color info = host.Gradient.Active ? host.Gradient.Sample(0.5f) : accent;
+            Color info = theme.Sample(0.5f);
             Matrix4x4 previousMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             Color previousColor = GUI.color;
             try
             {
-                for (int i = 0, count = entries.Count; i < count; i++) DrawEntry(entries[i], size, previousColor, info);
+                for (int i = 0, count = entries.Count; i < count; i++) DrawEntry(entries[i], size, previousColor, theme, info);
             }
             finally
             {
@@ -71,7 +87,7 @@ namespace Zetori.UI.Toasts
             }
         }
 
-        private void DrawEntry(ToastEntry entry, float size, Color baseColor, Color info)
+        private void DrawEntry(ToastEntry entry, float size, Color baseColor, Theme currentTheme, Color info)
         {
             (float alpha, float offset) = ToastQueue.Motion(entry);
             label.text = entry.Message;
@@ -79,19 +95,23 @@ namespace Zetori.UI.Toasts
             Event current = Event.current;
             bool pointed = !entry.Leaving && area.Contains(current.mousePosition);
             entry.Hovered = pointed && PauseOnHover;
-            if (current.type == EventType.Repaint) Cover?.Invoke(new Rect(area.x * size, area.y * size, area.width * size, area.height * size));
+            if (current.type == EventType.Repaint)
+            {
+                float scale = host.Scale * size;
+                bounds.Add(new Rect(area.x * scale, Screen.height - area.yMax * scale, area.width * scale, area.height * scale));
+            }
             if (current.type == EventType.MouseDown && current.button == 0 && pointed)
             {
                 entry.Leaving = true;
                 current.Use();
             }
             GUI.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * alpha);
-            skin.DrawShadow(area, alpha);
-            skin.DrawFrame(area);
-            skin.DrawDisc(new Rect(area.x + DiscInset - DiscDiameter * 0.5f, area.center.y - DiscDiameter * 0.5f, DiscDiameter, DiscDiameter), KindColor(entry.Kind, info));
-            GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), label, Style());
+            DesktopDecoration.Shadow(area, currentTheme, alpha);
+            DesktopDecoration.Background(area, currentTheme.Skin.window);
+            DesktopDecoration.Dot(area.x + DiscInset, area.center.y, DiscDiameter, KindColor(entry.Kind, info));
+            GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), label, style);
             float progress = Mathf.Clamp01(entry.Remaining / entry.Duration);
-            skin.DrawAccentLine(new Rect(area.x + ProgressInset, area.yMax - ProgressBottom, (area.width - ProgressInset * 2f) * progress, ProgressThickness));
+            currentTheme.DrawGradient(new Rect(area.x + ProgressInset, area.yMax - ProgressBottom, (area.width - ProgressInset * 2f) * progress, ProgressThickness));
         }
 
         private Rect Place(ToastEntry entry, float size, float offset)
@@ -99,7 +119,7 @@ namespace Zetori.UI.Toasts
             ToastCorner corner = Corner;
             bool right = corner == ToastCorner.BottomRight || corner == ToastCorner.TopRight;
             bool top = corner == ToastCorner.TopRight || corner == ToastCorner.TopLeft;
-            float width = Mathf.Clamp(TextInset + Style().CalcSize(label).x + TextPadding, MinimumWidth, MaximumWidth);
+            float width = Mathf.Clamp(TextInset + style!.CalcSize(label).x + TextPadding, MinimumWidth, MaximumWidth);
             float x = right ? Screen.width / host.Scale / size - Margin - width + offset : Margin - offset;
             float y = top
                 ? Margin + TopInset / size + entry.Lift
@@ -118,17 +138,11 @@ namespace Zetori.UI.Toasts
             }
         }
 
-        private GUIStyle Style() => style ??= new GUIStyle(GUI.skin.label)
+        public void Dispose()
         {
-            alignment = TextAnchor.MiddleLeft,
-            fontSize = FontSize,
-            font = host.Theme?.Font ?? GUI.skin.label.font,
-            wordWrap = false,
-            richText = false,
-            clipping = TextClipping.Clip,
-            normal = { textColor = host.Theme?.Text ?? Color.white },
-        };
-
-        public void Dispose() => skin.Dispose();
+            label.text = string.Empty;
+            style = null;
+            theme = null;
+        }
     }
 }

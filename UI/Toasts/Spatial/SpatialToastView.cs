@@ -62,10 +62,12 @@ namespace Zetori.UI.Toasts.Spatial
         {
             float progress = Mathf.Clamp01(entry.Remaining / entry.Duration);
             float lineWidth = (width - ToastRenderer.ProgressInset * 2f) * progress;
-            float shade = PanelSkin.BackgroundShade / 255f;
-            shadow.color = new Color(1f, 1f, 1f, PanelSkin.ShadowAlpha * alpha * alpha);
+            const float shade = 10f / 255f;
+            shadow.color = new Color(1f, 1f, 1f, 0.5f * alpha * alpha);
             fill.color = new Color(shade, shade, shade, opacity * alpha);
-            disc.color = PanelSkin.WithAlpha(ToastRenderer.KindColor(entry.Kind, ramp?.Active == true ? ramp.Sample(0.5f) : accent), alpha);
+            Color indicator = ToastRenderer.KindColor(entry.Kind, ramp?.Active == true ? ramp.Sample(0.5f) : accent);
+            indicator.a = alpha;
+            disc.color = indicator;
             text.alpha = alpha;
             line.transform.localPosition = new Vector3(ToastRenderer.ProgressInset + lineWidth * 0.5f - width * 0.5f,
                 ToastRenderer.ProgressBottom - ToastRenderer.ProgressThickness * 0.5f - ToastRenderer.Height * 0.5f, 0f);
@@ -78,7 +80,8 @@ namespace Zetori.UI.Toasts.Spatial
             else
             {
                 Restore();
-                ring.color = line.color = PanelSkin.WithAlpha(accent, accent.a * alpha);
+                accent.a *= alpha;
+                ring.color = line.color = accent;
             }
             SizeLine(lineWidth);
         }
@@ -103,8 +106,8 @@ namespace Zetori.UI.Toasts.Spatial
             var size = new Vector2(width, ToastRenderer.Height);
             shadow.drawMode = fill.drawMode = ring.drawMode = SpriteDrawMode.Sliced;
             fill.size = ring.size = size;
-            shadow.size = size + Vector2.one * (PanelSkin.ShadowBlur * 2f);
-            shadow.transform.localPosition = new Vector3(0f, -PanelSkin.ShadowOffset, 0f);
+            shadow.size = size + Vector2.one * (SpatialToastAssets.ShadowBlur * 2f);
+            shadow.transform.localPosition = new Vector3(0f, -SpatialToastAssets.ShadowOffset, 0f);
             disc.transform.localPosition = new Vector3(ToastRenderer.DiscInset - width * 0.5f, 0f, 0f);
             var textSize = new Vector2(width - ToastRenderer.TextInset - ToastRenderer.TextPadding, ToastRenderer.Height);
             text.rectTransform.sizeDelta = textSize;

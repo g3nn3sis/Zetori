@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Shared.Assets;
 using Zetori.UI.Gradients;
 
 namespace Zetori.UI.Toasts.Spatial
@@ -53,8 +54,8 @@ namespace Zetori.UI.Toasts.Spatial
 
         private static (int Index, Vector2 Position, float Coverage)[] RingShape(int width, int height)
         {
-            const int corner = PanelSkin.CornerRadius * SpatialToastAssets.PixelsPerUnit;
-            const int border = PanelSkin.BorderThickness * SpatialToastAssets.PixelsPerUnit;
+            const int corner = SpatialToastAssets.CornerRadius * SpatialToastAssets.PixelsPerUnit;
+            const int border = SpatialToastAssets.BorderThickness * SpatialToastAssets.PixelsPerUnit;
             var shape = new List<(int Index, Vector2 Position, float Coverage)>();
             for (int y = 0; y < height; y++)
             {
@@ -63,19 +64,11 @@ namespace Zetori.UI.Toasts.Spatial
                 {
                     if (x == corner && !edgeRow) x = width - corner;
                     bool straightEdge = x >= corner && x < width - corner;
-                    float coverage = straightEdge ? 1f : RoundedRingCoverage(x, y, width, height, corner, border);
+                    float coverage = straightEdge ? 1f : new RoundedMask(x, y, width, height, corner).Outline(border);
                     if (coverage > 0f) shape.Add((y * width + x, new Vector2((x + 0.5f) / width, 1f - (y + 0.5f) / height), coverage));
                 }
             }
             return shape.ToArray();
-        }
-
-        private static float RoundedRingCoverage(int x, int y, int width, int height, int corner, int border)
-        {
-            float outer = Textures.RoundedCoverage(x, y, width, height, corner);
-            bool inside = x >= border && y >= border && x < width - border && y < height - border;
-            float inner = inside ? Textures.RoundedCoverage(x - border, y - border, width - border * 2, height - border * 2, corner - border) : 0f;
-            return Mathf.Clamp01(outer - inner);
         }
 
         private void BakeRing(GradientRamp gradient)

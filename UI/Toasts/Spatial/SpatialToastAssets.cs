@@ -5,12 +5,17 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Zetori.Shared.Assets;
 
 namespace Zetori.UI.Toasts.Spatial
 {
     internal sealed class SpatialToastAssets : IDisposable
     {
         internal const int PixelsPerUnit = 3;
+        internal const int CornerRadius = 12;
+        internal const int BorderThickness = 2;
+        internal const int ShadowBlur = 10;
+        internal const float ShadowOffset = 3f;
 
         private static readonly int GuiZTestMode = Shader.PropertyToID("unity_GUIZTestMode");
 
@@ -24,13 +29,14 @@ namespace Zetori.UI.Toasts.Spatial
             SpriteMaterial.SetFloat(GuiZTestMode, depthTest);
             if (drawnOnTop) TextMaterial.renderQueue = SpriteMaterial.renderQueue = (int)RenderQueue.Overlay;
 
-            const int corner = PanelSkin.CornerRadius * PixelsPerUnit;
-            const int shadowCorner = (PanelSkin.CornerRadius + PanelSkin.ShadowBlur) * PixelsPerUnit;
+            const int corner = CornerRadius * PixelsPerUnit;
+            const int shadowCorner = (CornerRadius + ShadowBlur) * PixelsPerUnit;
             const int frameSize = corner * 2 + 2;
-            Fill = Sliced(Textures.CreateTexture(frameSize, frameSize, Color.white, Color.white, 0, corner), corner);
-            Ring = Sliced(Textures.CreateRing(frameSize, PanelSkin.BorderThickness * PixelsPerUnit, corner), corner);
-            Shadow = Sliced(Textures.CreateShadow(shadowCorner * 2 + 2, corner, PanelSkin.ShadowBlur * PixelsPerUnit), shadowCorner);
-            Disc = Plain(Textures.CreateDisc((int)ToastRenderer.DiscDiameter * PixelsPerUnit), PixelsPerUnit);
+            const int diameter = (int)ToastRenderer.DiscDiameter * PixelsPerUnit;
+            Fill = RoundedSprite.Create(frameSize, corner, corner, PixelsPerUnit);
+            Ring = RoundedSprite.Create(frameSize, corner, corner, PixelsPerUnit, outline: BorderThickness * PixelsPerUnit);
+            Shadow = RoundedSprite.Create(shadowCorner * 2 + 2, corner, shadowCorner, PixelsPerUnit, blur: ShadowBlur * PixelsPerUnit);
+            Disc = RoundedSprite.Create(diameter, diameter / 2, 0, PixelsPerUnit);
             Texture2D white = Texture2D.whiteTexture;
             Line = Sprite.Create(white, new Rect(0f, 0f, white.width, white.height), new Vector2(0.5f, 0.5f), white.width);
         }
@@ -43,12 +49,6 @@ namespace Zetori.UI.Toasts.Spatial
         internal Sprite Shadow { get; }
         internal Sprite Disc { get; }
         internal Sprite Line { get; }
-
-        private static Sprite Sliced(Texture2D texture, int border) => Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-            new Vector2(0.5f, 0.5f), PixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
-
-        private static Sprite Plain(Texture2D texture, float pixelsPerUnit) => Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-            new Vector2(0.5f, 0.5f), pixelsPerUnit);
 
         public void Dispose()
         {
