@@ -20,18 +20,6 @@ namespace Zetori.UI
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
 
-        internal static readonly PanelGroup[] InGameTabs =
-        {
-            new PanelGroup("Room", IconGlyph.Zetori, PanelId.Main, PanelId.MapLoader, PanelId.Time),
-            new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Web, PanelId.Capture),
-            new PanelGroup("Match", IconGlyph.Whistle, PanelId.TagManager, PanelId.AutoRef, PanelId.Replay),
-            new PanelGroup("Overlays", IconGlyph.Badge, PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.MiniMap),
-            new PanelGroup("Alerts", IconGlyph.Bell, PanelId.KillFeed, PanelId.ClosestLava, PanelId.CheatAlerts, PanelId.Notifications),
-            new PanelGroup("Audio", IconGlyph.Speaker, PanelId.Voice, PanelId.Soundboard, PanelId.Watch),
-            new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Wardrobe, PanelId.Stats, PanelId.Community),
-            new PanelGroup("Settings", IconGlyph.Gear, PanelId.PlayerSettings, PanelId.Theme, PanelId.Presets, PanelId.Performance)
-        };
-
         internal static readonly PanelId[] AutoRefParts = { PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags };
 
         internal static string Title(PanelId id) => id switch

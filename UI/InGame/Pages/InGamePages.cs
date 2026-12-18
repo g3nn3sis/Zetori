@@ -217,7 +217,7 @@ namespace Zetori.UI.InGame.Pages
             var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary);
             var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, PanelContent.WithTip(PanelTip, new InGameSettingsPanel(recenter, close).Draw), PanelTip);
             var list = new List<InGameSection>();
-            foreach (PanelGroup tab in PanelCatalog.InGameTabs)
+            foreach (PanelGroup tab in InGameHomeTabs.All)
             {
                 int first = list.Count;
                 foreach (PanelId id in tab.Panels)
