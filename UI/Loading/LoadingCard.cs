@@ -11,22 +11,26 @@ namespace Zetori.UI.Loading
         public const int Width = 480;
         public const int Height = 258;
         private const float ShadowMargin = 16f;
-        private const float Side = 18f;
+        public const float Side = 18f;
         private const float ColumnGap = 8f;
         private const int Columns = 3;
         private const float GroupHeight = 44f;
-        private const float IndicatorSize = 6f;
-        private const float LabelInset = 12f;
+        public const float IndicatorSize = 6f;
+        public const float LabelInset = 12f;
         public const float FooterTop = 228f;
         public const float NameTop = 145f;
         public const float StateTop = 160f;
         public const float RowHeight = 16f;
-        private const float VersionTop = 8f;
-        private const float VersionInset = 14f;
-        private const float NameAlpha = 0.55f;
-        private const float PendingAlpha = 0.8f;
-        private const int NameFontSize = 11;
-        private const int StateFontSize = 12;
+        public const float BarTop = 250f;
+        public const float BarThickness = 3f;
+        public const float BarInset = 18f;
+        public const float BarTrackAlpha = 0.18f;
+        public const float VersionTop = 8f;
+        public const float VersionInset = 14f;
+        public const float NameAlpha = 0.55f;
+        public const float PendingAlpha = 0.8f;
+        public const int NameFontSize = 11;
+        public const int StateFontSize = 12;
 
         private readonly int windowId = Panel.NextWindowId();
         private readonly PanelHost host;
@@ -36,6 +40,7 @@ namespace Zetori.UI.Loading
         private readonly GUI.WindowFunction render;
         private IReadOnlyList<LoadingStep> steps = Array.Empty<LoadingStep>();
         private bool canContinue;
+        private float shown;
         private GUIStyle? nameStyle;
         private GUIStyle? stateStyle;
         private GUIStyle? versionStyle;
@@ -55,10 +60,12 @@ namespace Zetori.UI.Loading
             return new Rect(Side + index % Columns * (width + ColumnGap), index / Columns * GroupHeight, width, GroupHeight);
         }
 
-        public static Color Indicator(LoadingStep step) => step.Failed ? new Color(1f, 0.48f, 0.4f)
-            : step.Settled ? new Color(0.44f, 0.91f, 0.73f) : new Color(1f, 0.78f, 0.39f);
+        public static readonly Color Ready = new Color(0.44f, 0.91f, 0.73f);
 
-        public void Draw(IReadOnlyList<LoadingStep> shownSteps, bool allowContinue)
+        public static Color Indicator(LoadingStep step) => step.Failed ? new Color(1f, 0.48f, 0.4f)
+            : step.Settled ? Ready : new Color(1f, 0.78f, 0.39f);
+
+        public void Draw(IReadOnlyList<LoadingStep> shownSteps, bool allowContinue, float completion)
         {
             if (shownSteps.Count > Columns * 2) throw new ArgumentOutOfRangeException(nameof(shownSteps));
             Matrix4x4 previous = GUI.matrix;
@@ -68,6 +75,7 @@ namespace Zetori.UI.Loading
             {
                 steps = shownSteps;
                 canContinue = allowContinue;
+                shown = completion;
                 host.SetTheme(null);
                 EnsureStyles();
                 var window = new Rect(
@@ -93,6 +101,21 @@ namespace Zetori.UI.Loading
                 DrawStep(cell, steps[i]);
             }
             GUI.Label(new Rect(card.x + Side, card.y + FooterTop, card.width - Side * 2f, RowHeight), footer(steps, canContinue), nameStyle);
+            DrawBar(card);
+        }
+
+        private void DrawBar(Rect card)
+        {
+            var track = new Rect(card.x + BarInset, card.y + BarTop, card.width - BarInset * 2f, BarThickness);
+            Color previous = GUI.color;
+            try
+            {
+                GUI.color = new Color(1f, 1f, 1f, BarTrackAlpha);
+                GUI.DrawTexture(track, Texture2D.whiteTexture);
+                GUI.color = Ready;
+                GUI.DrawTexture(new Rect(track.x, track.y, track.width * Mathf.Clamp01(shown), track.height), Texture2D.whiteTexture);
+            }
+            finally { GUI.color = previous; }
         }
 
         public static string Footer(IReadOnlyList<LoadingStep> steps, bool canContinue)
@@ -100,7 +123,7 @@ namespace Zetori.UI.Loading
             bool failed = false;
             for (int i = 0; i < steps.Count; i++)
             {
-                if (!steps[i].Settled) return canContinue ? "Continue without waiting" : "Waiting for startup checks";
+                if (steps[i].Blocking && !steps[i].Settled) return canContinue ? "Continue without waiting" : steps[i].State;
                 failed |= steps[i].Failed;
             }
             return failed ? "Ready with limited services" : "Ready";

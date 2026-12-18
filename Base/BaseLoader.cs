@@ -53,6 +53,8 @@ namespace Zetori.Base
             LoadingScreen.Tick(Time.unscaledDeltaTime);
         }
 
+        void LateUpdate() => LoadingScreen.Follow(Time.unscaledDeltaTime);
+
         void OnGUI() => LoadingScreen.Draw();
 
         void OnDestroy() => Shutdown();

@@ -15,6 +15,10 @@ namespace Zetori.Base
 
         internal static bool CanStart => root == null && !stopped;
 
+        internal static int FeatureCount { get; private set; }
+
+        internal static bool Failed { get; private set; }
+
         internal static void Prepare() => stopped = false;
 
         internal static void Start()
@@ -29,10 +33,12 @@ namespace Zetori.Base
                     .ToArray();
                 root = new GameObject($"_{PluginInfo.Name}", components);
                 UnityEngine.Object.DontDestroyOnLoad(root);
+                FeatureCount = components.Length;
             }
             catch (Exception e)
             {
                 Stop();
+                Failed = true;
                 Log.Exception(e, "Creating the Zetori components failed");
             }
         }
@@ -40,6 +46,7 @@ namespace Zetori.Base
         internal static void Stop()
         {
             stopped = true;
+            FeatureCount = 0;
             if (root != null) UnityEngine.Object.Destroy(root);
             root = null;
         }
