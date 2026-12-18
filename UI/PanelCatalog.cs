@@ -69,7 +69,7 @@ namespace Zetori.UI
             PanelId.FunFeatures => "Fun Features",
             PanelId.Voice => "Voice",
             PanelId.Soundboard => "Soundboard",
-            PanelId.Watch => "Watch & Music",
+            PanelId.Watch => "Music",
             _ => id.ToString()
         };
 
@@ -110,7 +110,7 @@ namespace Zetori.UI
             PanelId.FunFeatures => "Flip, spin and pose your player for everyone in a private or modded room.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
             PanelId.Soundboard => "Choose local sound packs or play soundboard files through your mic.",
-            PanelId.Watch => "Wear a VR watch, check batteries and control music on this PC.",
+            PanelId.Watch => "Show and control the current Windows media track on this PC.",
             _ => string.Empty
         };
 
@@ -151,7 +151,7 @@ namespace Zetori.UI
             PanelId.FunFeatures => IconGlyph.Sparkles,
             PanelId.Voice => IconGlyph.Megaphone,
             PanelId.Soundboard => IconGlyph.Speaker,
-            PanelId.Watch => IconGlyph.Watch,
+            PanelId.Watch => IconGlyph.Music,
             _ => IconGlyph.Zetori
         };
 

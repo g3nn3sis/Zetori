@@ -1,4 +1,4 @@
-# Room, inspector and watch controls
+# Room, inspector and music controls
 
 ## Public lobbies
 
@@ -14,20 +14,10 @@ Open **Community → Cosmetic inspector** and choose a player. In VR, line up yo
 
 The list shows what the player is wearing and which items you own. **Save colour** keeps the swatch on this PC. **Apply** changes the colour other players see on your gorilla. **Community → Saved player colours** holds up to 12 swatches in `Zetori\PlayerColours.txt`.
 
-## VR watch
-
-In **You → Watch & Music**, enable **VR Watch**. Close the panel, raise your chosen wrist across your body and look at it. Touch a button with your other hand, then lift your finger before the next tap. Under **Watch style**, choose your wrist, case, strap, face and size. The case follows your interface accent.
-
-The face shows local time and how long the game has been running. The **L**, **VR** and **R** readouts show controller and headset charge. A dash means the VR runtime has no reading.
-
-- **Room** opens the room controls. **Apps → Inspect** opens Community.
-- Pick up to three files under **Watch & Music → Soundboard favourites**. **Apps → Sounds** plays them through your room microphone. **Stop** stops the current sound. [Sound packs](sound-packs.md) play locally.
-- **Music** opens the current track, cover art, timing and supported playback controls. If Windows Media is off, this shortcut opens its settings.
-
 ## Windows music
 
-Start playback in a Windows media app and enable **Windows Media** under **Watch & Music**. This also works on desktop without a watch. Windows chooses the current session. Some apps omit artwork, timing or specific playback commands.
+Start playback in a Windows media app and enable **Windows Media** under **Music**. Windows chooses the current session. Some apps omit artwork, timing or specific playback commands.
 
 **Volume app** defaults to automatic matching. If the volume buttons stay disabled, select the player in the list of apps on your default Windows audio output. This choice resets when the current media app changes. The buttons change the selected app's mixer volume in five percentage point steps. For a browser, this may affect multiple tabs.
 
-While enabled, Zetori runs a local Windows PowerShell helper to read the [Windows media session](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssession) and send playback commands. It uses the player already running on your PC. No music account credentials are needed. The watch is headset-only. Track information can appear in a capture of your open control panels.
+While enabled, Zetori runs a local Windows PowerShell helper to read the [Windows media session](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssession) and send playback commands. It uses the player already running on your PC. No music account credentials are needed. Track information can appear in a capture of your open control panels.

@@ -22,7 +22,7 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it opens as a larger page, and **Back** returns to Your Player.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** inspect worn cosmetics and ownership, save player colours, share room invites, pin players and share HUD looks.
-- **Watch & Music:** raise either wrist in VR for the clock, battery levels, shortcuts and three soundboard favourites. Control a compatible Windows media player from the watch or panels.
+- **Music:** show and control the current track of a compatible Windows media player.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
@@ -59,7 +59,7 @@ In VR, touch controls to use them and grip the panel handles or camera side bars
 Tap **SAVE SPOT** on the tablet to save its position and angle. In **Settings → Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
 Freecam and WASD flight are desktop-only.
 
-See [room, inspector and watch controls](docs/player-tools.md) for matchmaking limits, pointing in VR and setting up Windows music.
+See [room, inspector and music controls](docs/player-tools.md) for matchmaking limits, pointing in VR and setting up Windows music.
 
 ## Saved files
 

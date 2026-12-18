@@ -25,7 +25,6 @@
 		<Compile Include="..\..\SoundPacks\ArcadeSounds.cs" />
 		<Compile Include="..\..\SoundPacks\RoundSounds.cs" />
 		<Compile Include="..\..\Music\MediaState.cs" />
-		<Compile Include="..\..\UI\InGame\Watch\WatchTouch.cs" />
 		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
 		<Compile Include="..\..\Base\PollingComponent.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
