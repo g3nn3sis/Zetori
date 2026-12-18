@@ -133,6 +133,22 @@ namespace Zetori.UI.InGame
             UpdateContent(tagger, model, visuals, accent, now);
         }
 
+        internal bool Prepare()
+        {
+            GorillaTagger? tagger = GorillaTagger.Instance;
+            GTPlayer? player = GTPlayer.Instance;
+            if (tagger == null || player == null) return false;
+            EnsureModel();
+            if (model == null || visuals == null) return false;
+            if (visuals.Warming)
+            {
+                WarmUp(tagger, player, model, visuals, Time.unscaledTime);
+                return false;
+            }
+            HideNow();
+            return true;
+        }
+
         private void UpdateReplayBody(GorillaTagger tagger, GTPlayer player, float now)
         {
             if (!ReplaySession.IsReplaying)

@@ -139,10 +139,32 @@ namespace Zetori.UI
 
         internal void LateUpdate()
         {
-            if (LoadingScreen.Showing || panels == null) return;
+            if (LoadingScreen.Showing)
+            {
+                PrepareInGamePanel();
+                return;
+            }
+            if (panels == null) return;
             inGamePanel ??= new InGamePanel(panels);
             try { inGamePanel.Tick(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel", e, "Updating the in-game panel failed"); }
+        }
+
+        private void PrepareInGamePanel()
+        {
+            HeadsetPreparation preparation = HeadsetPreparation.Current;
+            if (!preparation.Wants(VrCameraRig.HeadsetActive) || preparation.PanelReady) return;
+            try
+            {
+                panels ??= new PanelOrchestrator();
+                inGamePanel ??= new InGamePanel(panels);
+                if (inGamePanel.Prepare()) preparation.MarkPanelReady();
+            }
+            catch (Exception e)
+            {
+                preparation.Fail();
+                Log.ExceptionOnce("in-game-panel-prepare", e, "Preparing the in-game panel failed");
+            }
         }
 
         private void ApplyDefaultPreset(PanelOrchestrator orchestrator)

@@ -75,6 +75,7 @@
 		<Compile Include="..\..\Base\Config\Keys\ListeningBind.cs" />
 		<EmbeddedResource Include="..\..\Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
 		<Compile Include="..\..\UI\Gradients\GradientDirection.cs" />
+		<Compile Include="..\..\UI\Loading\HeadsetPreparation.cs" />
 		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
 		<Compile Include="..\..\UI\Loading\LoadingStep.cs" />
 		<Compile Include="..\..\UI\Desktop\DesktopLayout.cs" />

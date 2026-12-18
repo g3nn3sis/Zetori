@@ -117,6 +117,13 @@ namespace Zetori.GameCamera.Vr
             }
         }
 
+        internal void Prepare(CameraWrapper output)
+        {
+            if (model != null) return;
+            model = VrCameraModel.Create(output.Camera);
+            model.Hide();
+        }
+
         internal void PutAway()
         {
             VrCameraDirector.TabletPose = null;

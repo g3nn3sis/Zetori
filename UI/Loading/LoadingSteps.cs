@@ -58,7 +58,12 @@ namespace Zetori.UI.Loading
         private static LoadingStep Features(bool gameReady)
         {
             const string name = "Zetori";
-            if (ComponentHost.IsRunning) return Done(name, featuresRunning ??= $"{ComponentHost.FeatureCount} features running");
+            if (ComponentHost.IsRunning)
+            {
+                HeadsetPreparation preparation = HeadsetPreparation.Current;
+                if (!preparation.Complete(VrCameraRig.HeadsetActive)) return Waiting(name, preparation.State, 0.5f + preparation.Progress * 0.5f);
+                return Done(name, featuresRunning ??= $"{ComponentHost.FeatureCount} features running");
+            }
             if (ComponentHost.Failed) return Unavailable(name, "Start failed");
             return gameReady ? Waiting(name, "Starting features", 0.5f) : Waiting(name, "Waiting for the game");
         }

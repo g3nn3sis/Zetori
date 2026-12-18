@@ -10,6 +10,7 @@ using Zetori.Player;
 using Zetori.Player.Movement;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
+using Zetori.UI.Loading;
 using UnityEngine;
 
 namespace Zetori.GameCamera
@@ -35,6 +36,7 @@ namespace Zetori.GameCamera
             RunsSpectator = false;
             LimitDesktopControls();
             if (!EnsureCamera()) return;
+            if (LoadingScreen.Showing) PrepareVrCamera(camera!);
             bool listens = audioListener && !HeadsetHearsGame;
             if (RunsVrCamera)
             {
@@ -104,6 +106,23 @@ namespace Zetori.GameCamera
             camera.Apply(fieldOfView, nearClipPlane, listens);
             try { vrRig.Tick(camera); }
             catch (Exception e) { Log.ExceptionOnce("vr-camera", e, "Updating the VR camera failed"); }
+        }
+
+        private void PrepareVrCamera(CameraWrapper output)
+        {
+            HeadsetPreparation preparation = HeadsetPreparation.Current;
+            if (!preparation.Wants(VrCameraRig.HeadsetActive) || preparation.TabletReady) return;
+            try
+            {
+                vrRig ??= new VrCameraRig();
+                vrRig.Prepare(output);
+                preparation.MarkTabletReady();
+            }
+            catch (Exception e)
+            {
+                preparation.Fail();
+                Log.ExceptionOnce("vr-camera-prepare", e, "Preparing the VR camera failed");
+            }
         }
 
         private void PutVrCameraAway()
