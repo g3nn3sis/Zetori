@@ -27,6 +27,7 @@ namespace Zetori.UI.InGame
         private const string RootName = "_Zetori In-Game Panel";
         private const int WarmVisualsPerCard = 4;
         private const int WarmIconsPerCard = 2;
+        private const float WarmDepth = 5000f;
         private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
@@ -109,12 +110,14 @@ namespace Zetori.UI.InGame
             grip.Sync(tagger, input);
             UpdateReplayBody(tagger, player, now);
             if (summonPress.Update(input.leftControllerPrimaryButton, now)) Toggle(tagger, player);
+            EnsureModel();
             if (model == null || visuals == null) return;
 
             transition.Step(open, Time.unscaledDeltaTime);
             if (transition.Closed)
             {
-                HideNow();
+                if (visuals.Warming) WarmUp(tagger, player, model, visuals, now);
+                else HideNow();
                 return;
             }
             model.Show();
@@ -266,12 +269,8 @@ namespace Zetori.UI.InGame
 
         private void Summon(GorillaTagger tagger, GTPlayer player)
         {
-            if (model == null)
-            {
-                model = InGameModel.Create(RootName);
-                visuals = new InGameVisuals(model);
-                visuals.Warm(pages.WarmGlyphs, pages.WarmCards * WarmVisualsPerCard, pages.WarmCards * WarmIconsPerCard);
-            }
+            EnsureModel();
+            if (model == null) return;
             Pose head = HeadView.Eyes(tagger.offlineVRRig);
             float scale = player.scale;
             Vector3 position = head.position
@@ -288,6 +287,22 @@ namespace Zetori.UI.InGame
             }
             open = true;
             grip.Release();
+        }
+
+        private void EnsureModel()
+        {
+            if (model != null) return;
+            model = InGameModel.Create(RootName);
+            visuals = new InGameVisuals(model);
+            visuals.Warm(pages.WarmGlyphs, pages.WarmCards * WarmVisualsPerCard, pages.WarmCards * WarmIconsPerCard);
+        }
+
+        private void WarmUp(GorillaTagger tagger, GTPlayer player, InGameModel panel, InGameVisuals drawn, float now)
+        {
+            panel.Root.position = player.transform.position + Vector3.down * WarmDepth;
+            panel.Show();
+            panel.SetScale(0f, Vector2.one);
+            UpdateContent(tagger, panel, drawn, ColorSpace.Current.Color, now);
         }
 
         private void Recenter()

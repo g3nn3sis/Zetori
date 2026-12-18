@@ -114,6 +114,8 @@ namespace Zetori.UI.InGame.Visuals
             warmIconTarget = Mathf.Max(warmIconTarget, iconTarget);
         }
 
+        public bool Warming => warmGlyphs.Count > 0 || pool.Count < warmVisualTarget || icons.Count < warmIconTarget;
+
         private void WarmStep()
         {
             if (warmGlyphs.Count > 0)
