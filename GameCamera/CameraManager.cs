@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Modes;
@@ -10,6 +11,7 @@ using Zetori.Player;
 using Zetori.Player.Movement;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
+using Zetori.Shared;
 using Zetori.UI.Loading;
 using UnityEngine;
 
@@ -114,9 +116,11 @@ namespace Zetori.GameCamera
             if (!preparation.Wants(VrCameraRig.HeadsetActive) || preparation.TabletReady) return;
             try
             {
+                Stopwatch watch = StartupTiming.Begin();
                 vrRig ??= new VrCameraRig();
                 vrRig.Prepare(output);
                 preparation.MarkTabletReady();
+                StartupTiming.Report("building the camera tablet", watch);
             }
             catch (Exception e)
             {

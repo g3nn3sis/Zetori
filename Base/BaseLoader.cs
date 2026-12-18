@@ -6,6 +6,7 @@ using BepInEx;
 using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Player.Movement;
+using Zetori.Shared;
 using Zetori.UI.Loading;
 using Zetori.Updates;
 
@@ -49,6 +50,7 @@ namespace Zetori.Base
 
         void Update()
         {
+            FrameHitchLog.Tick(Time.unscaledDeltaTime, LoadingScreen.Showing ? "loading screen" : "in game");
             LaunchSpawn.Capture();
             LoadingScreen.Tick(Time.unscaledDeltaTime);
         }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
@@ -13,6 +14,7 @@ using Zetori.Hud.Editing;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
+using Zetori.Shared;
 using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
 using Zetori.UI.Panels;
@@ -156,9 +158,11 @@ namespace Zetori.UI
             if (!preparation.Wants(VrCameraRig.HeadsetActive) || preparation.PanelReady) return;
             try
             {
+                Stopwatch watch = StartupTiming.Begin();
                 panels ??= new PanelOrchestrator();
                 inGamePanel ??= new InGamePanel(panels);
                 if (inGamePanel.Prepare()) preparation.MarkPanelReady();
+                StartupTiming.Report("preparing the in-game panel", watch);
             }
             catch (Exception e)
             {

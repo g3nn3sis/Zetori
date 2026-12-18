@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Diagnostics;
 using UnityEngine;
+using Zetori.Shared;
 
 namespace Zetori.Base
 {
@@ -31,8 +33,16 @@ namespace Zetori.Base
                     .OrderBy(ComponentOrder.Of)
                     .ThenBy(type => type.FullName, StringComparer.Ordinal)
                     .ToArray();
-                root = new GameObject($"_{PluginInfo.Name}", components);
+                Stopwatch total = StartupTiming.Begin();
+                root = new GameObject($"_{PluginInfo.Name}");
+                foreach (Type component in components)
+                {
+                    Stopwatch watch = StartupTiming.Begin();
+                    root.AddComponent(component);
+                    StartupTiming.Report(component.Name, watch);
+                }
                 UnityEngine.Object.DontDestroyOnLoad(root);
+                StartupTiming.Report($"starting {components.Length} features", total);
                 FeatureCount = components.Length;
             }
             catch (Exception e)
