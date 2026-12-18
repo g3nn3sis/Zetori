@@ -20,7 +20,7 @@ namespace Zetori.UI.InGame
         public const float SideWidth = 0.25f;
         public const float SideGap = 0.008f;
         public const float RailWidth = 0.094f;
-        public const float RailTabHeight = 0.036f;
+        public const float RailTabHeight = 0.026f;
 
         public const float ButtonHeight = 0.025f;
         public const float TitleHeight = 0.025f;

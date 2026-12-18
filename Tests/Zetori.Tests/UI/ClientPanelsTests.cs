@@ -23,9 +23,16 @@ namespace Zetori.Tests.UI
         public void HeadsetTabsHoldEveryHeadsetPanelOnce()
         {
             var headsetPanels = Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i)
-                .Where(id => !PanelCatalog.DesktopOnly(id) && !PanelCatalog.OpensHidden(id));
+                .Where(id => !PanelCatalog.DesktopOnly(id) && !PanelCatalog.IsAutoRefPart(id));
             var tabbed = PanelCatalog.InGameTabs.SelectMany(tab => tab.Panels).OrderBy(id => id);
             Assert.Equal(headsetPanels, tabbed);
+        }
+
+        [Fact]
+        public void HeadsetTabsStayShortEnoughForTheRail()
+        {
+            Assert.InRange(PanelCatalog.InGameTabs.Length, 1, 8);
+            Assert.All(PanelCatalog.InGameTabs, tab => Assert.InRange(tab.Panels.Length, 1, 4));
         }
 
         [Theory]

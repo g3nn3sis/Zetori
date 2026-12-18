@@ -19,7 +19,7 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 ## Features
 
 - **My Profile:** records, badges and recent sessions update as you play.
-- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it opens as a larger page, and **Back** returns to Your Player.
+- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** inspect worn cosmetics and ownership, save player colours, share room invites, pin players and share HUD looks.
 - **Music:** show and control the current track of a compatible Windows media player.

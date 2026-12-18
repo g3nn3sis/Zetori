@@ -251,7 +251,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Panel content draws against `IPanelSurface`, implemented by the desktop `Panel`, the in-game VR `InGameSurface` and
   `SearchSurface`, which records labels for panel search, so a new interface member needs all three. Every desktop panel
   also appears on the in-game panel's home page, except those in `PanelCatalog.DesktopOnly`, the AutoRef parts, which show
-  inside the AutoRef page, and Wardrobe, which has its own page opened from Your Player. Draw methods use the interface;
+  inside the AutoRef page. Wardrobe is a card on the You tab that opens its own expanded page. Draw methods use the interface;
   where a control cannot be shared, branch on the surface type and give both sides a path. Search draws panels with every
   fold open, so a draw method must be safe to run with nothing showing.
 - A panel icon is an SVG on a 24-unit viewBox in `Resources/Icons/Panels/`, named after its `IconGlyph` member in lower case.

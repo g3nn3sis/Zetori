@@ -278,8 +278,9 @@ namespace Zetori.UI.InGame.Pages
 
         private void Open(int index)
         {
-            requestedPage = index;
             if (sections[index].Panel is PanelId id) ExploredPanels.MarkExplored(id);
+            if (sections[index].Panel == PanelId.Wardrobe) wardrobe.OpenHeadset();
+            else requestedPage = index;
         }
 
         private void DrawHeaderRow()
