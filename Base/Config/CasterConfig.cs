@@ -9,6 +9,7 @@ using Zetori.AutoRef.Rules.Teams;
 using Zetori.AutoRef.Rules.Warnings;
 using Zetori.AutoRef.Speech;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
@@ -55,6 +56,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> RotationSmoothing = null!;
         internal static ConfigEntry<float> OrbitSpeed = null!;
         internal static ConfigEntry<bool> OrbitAutoRotate = null!;
+        internal static ConfigEntry<OrbitPart> OrbitFollows = null!;
         internal static ConfigEntry<float> BodyLerping = null!;
         internal static ConfigEntry<bool> RigExaggeration = null!;
         internal static ConfigEntry<float> RigExaggerationAmount = null!;
@@ -345,6 +347,7 @@ namespace Zetori.Base.Config
             RotationSmoothing = Range(config, "Camera", "Rotation Smoothing", 0f, 0f, MaximumRotationSmoothing, "How much the orbit camera's rotation lags behind. 0 follows instantly.");
             OrbitSpeed = Range(config, "Camera", "Orbit Speed", 150f, 10f, 600f, "Arrow key orbit speed in degrees per second.");
             OrbitAutoRotate = config.Bind("Camera", "Auto Orbit", false, "Slowly rotate the orbit camera around the spectated player with no input. Arrow keys still steer on top.");
+            OrbitFollows = config.Bind("Camera", "Orbit Follows", OrbitPart.Body, "Which part of the spectated player the orbit camera's rotation follows: Body turns with their body, Head turns with where they look.");
             BodyLerping = Range(config, "Camera", "Body Lerping", 1f, 0.1f, 2.5f, "Multiplier on how quickly other players' rigs move to their networked position.");
             RigExaggeration = config.Bind("Camera", "Rig Exaggeration", false, "Make the spectated player's arm movements bigger on your screen only.");
             RigExaggerationAmount = Range(config, "Camera", "Rig Exaggeration Amount", 1.5f, 1f, 3f, "How much the spectated player's arm movements are multiplied.");

@@ -38,7 +38,7 @@ namespace Zetori.GameCamera.Modes
                 return;
             }
             Vector3 pivot = body.position;
-            Quaternion orbit = Quaternion.Euler(OrbitPitch, FunPose.UprightRotation(body).eulerAngles.y + OrbitYaw, 0f);
+            Quaternion orbit = Quaternion.Euler(OrbitPitch, FollowedYaw(body, eyes) + OrbitYaw, 0f);
             Vector3 desired = pivot + orbit * Vector3.back * (HeadDistance * OrbitDistanceScale);
             Quaternion look = Quaternion.LookRotation(pivot - desired, Vector3.up);
             float positionStep = Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);
@@ -47,6 +47,11 @@ namespace Zetori.GameCamera.Modes
                 Vector3.Lerp(camera.Transform.position, desired, positionStep),
                 Quaternion.Slerp(camera.Transform.rotation, look, rotationStep));
         }
+
+        private static float FollowedYaw(Transform body, Pose eyes) =>
+            CasterConfig.OrbitFollows.Value == OrbitPart.Head
+                ? eyes.rotation.eulerAngles.y
+                : FunPose.UprightRotation(body).eulerAngles.y;
 
         private const float AutoRotateScale = 0.2f;
 

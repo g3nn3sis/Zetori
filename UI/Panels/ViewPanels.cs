@@ -74,8 +74,22 @@ namespace Zetori.UI.Panels
             }
         }
 
+        private static readonly (OrbitPart Part, string Label)[] OrbitParts =
+        {
+            (OrbitPart.Body, "Body"),
+            (OrbitPart.Head, "Head")
+        };
+
         private static void DrawOrbit(IPanelSurface panel)
         {
+            using (panel.Row())
+            {
+                foreach ((OrbitPart part, string label) in OrbitParts)
+                {
+                    panel.Button(label, () => CasterConfig.OrbitFollows.Value = part, CasterConfig.OrbitFollows.Value != part);
+                    panel.Hint(CasterConfig.OrbitFollows);
+                }
+            }
             CasterConfig.OrbitSpeed.Value = panel.Slider("Orbit Speed", CasterConfig.OrbitSpeed.Value, 10f, 600f, "F0", "°/s");
             panel.Hint(CasterConfig.OrbitSpeed);
             CasterConfig.OrbitAutoRotate.Value = panel.Toggle("Auto Orbit", CasterConfig.OrbitAutoRotate.Value);
