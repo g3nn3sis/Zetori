@@ -45,6 +45,7 @@ namespace Zetori.UI.Icons
         Level,
         Smooth,
         Shirt,
-        Music
+        Music,
+        Gauge
     }
 }

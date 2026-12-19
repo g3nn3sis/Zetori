@@ -42,6 +42,23 @@ namespace Zetori.Tests.UI.Icons
         }
 
         [Fact]
+        public void PanelGlyphsDrawCurvesWithCubicsBecauseTheArcRendererMisplacesCentres()
+        {
+            var assembly = typeof(IconRenderingTests).Assembly;
+            foreach (IconGlyph glyph in Enum.GetValues(typeof(IconGlyph)))
+            {
+                string resource = $"Zetori.Icons.Panels.{glyph.ToString().ToLowerInvariant()}.svg";
+                using var stream = assembly.GetManifestResourceStream(resource);
+                Assert.NotNull(stream);
+                using var reader = new StreamReader(stream);
+                var document = System.Xml.Linq.XDocument.Parse(reader.ReadToEnd());
+                var elements = document.Descendants().ToList();
+                Assert.DoesNotContain(elements, element => element.Name.LocalName == "rect" && (element.Attribute("rx") != null || element.Attribute("ry") != null));
+                Assert.DoesNotContain(elements, element => element.Name.LocalName == "path" && ((string?)element.Attribute("d") ?? string.Empty).Any(c => c == 'a' || c == 'A'));
+            }
+        }
+
+        [Fact]
         public void InvalidViewBoxIsRejected()
         {
             Assert.Throws<FormatException>(() => SvgReader.Read("<svg viewBox='0 0 0 24'/>"));

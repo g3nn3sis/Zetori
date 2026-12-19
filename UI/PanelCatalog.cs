@@ -135,7 +135,7 @@ namespace Zetori.UI
             PanelId.Keybinds => IconGlyph.Keyboard,
             PanelId.Capture => IconGlyph.Record,
             PanelId.Stats => IconGlyph.Chart,
-            PanelId.Performance => IconGlyph.Level,
+            PanelId.Performance => IconGlyph.Gauge,
             PanelId.Community => IconGlyph.People,
             PanelId.CheatAlerts => IconGlyph.Shield,
             PanelId.FunFeatures => IconGlyph.Sparkles,
