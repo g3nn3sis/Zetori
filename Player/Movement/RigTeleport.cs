@@ -110,6 +110,7 @@ namespace Zetori.Player.Movement
             {
                 Face(player, tagger, facing);
                 player.TeleportTo(head, player.transform.rotation, false, true);
+                TagHold.Local.Teleported(Time.unscaledTime);
                 return true;
             }
             catch (Exception e)

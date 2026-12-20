@@ -100,7 +100,9 @@ namespace Zetori.Player.Movement
         {
             Quaternion facing = FunPose.UprightRotation(tagger.offlineVRRig.transform);
             Vector3 direction = FlightInput.Direction(facing, facing * Vector3.up);
-            player.transform.position += Vector3.ClampMagnitude(direction, 1f) * (MovementSpeed * Time.deltaTime);
+            Vector3 velocity = Vector3.ClampMagnitude(direction, 1f) * MovementSpeed;
+            player.transform.position += velocity * Time.deltaTime;
+            TagHold.Local.Flew(velocity.magnitude, Time.unscaledTime);
 
             input.Look(mouse, MouseSensitivity);
             tagger.headCollider.transform.rotation = input.Rotation;

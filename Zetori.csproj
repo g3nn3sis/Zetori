@@ -65,6 +65,9 @@
 		<Reference Include="PhotonVoice.API" HintPath="$(GameAssemblyPath)\PhotonVoice.API.dll" />
 		<Reference Include="PhotonUnityNetworking" HintPath="$(GameAssemblyPath)\PhotonUnityNetworking.dll" />
 
+		<!-- PlayFab: the game's own player name and room code check -->
+		<Reference Include="PlayFab" HintPath="$(GameAssemblyPath)\PlayFab.dll" />
+
 		<!-- Unity packages -->
 		<!-- Addressables load other players' cosmetics for replay playback -->
 		<Reference Include="Unity.Addressables" HintPath="$(GameAssemblyPath)\Unity.Addressables.dll" />

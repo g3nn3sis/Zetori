@@ -5,6 +5,7 @@
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player.Lobbies;
+using Zetori.UI.Toasts;
 using GorillaNetworking;
 using Photon.Pun;
 using UnityEngine;
@@ -98,6 +99,15 @@ namespace Zetori.Player.Local
             if (PublicLobbies.Busy) return;
             string room = NormalizeName(roomToJoin);
             if (room.Length == 0) return;
+            string origin = LiveRoom.Name;
+            NameScreening.RoomCodes.Submit(room, () =>
+            {
+                if (!PublicLobbies.Busy && LiveRoom.Name == origin) JoinScreenedRoom(room, joinType);
+            });
+        }
+
+        private static void JoinScreenedRoom(string room, JoinType joinType)
+        {
             try { PhotonNetworkController.Instance.AttemptToJoinSpecificRoomAsync(room, joinType, delegate { }); }
             catch (Exception e) { Log.Exception(e, $"Joining room {room} failed"); }
         }
@@ -137,11 +147,25 @@ namespace Zetori.Player.Local
             string name = NormalizeName(requestedName);
             if (name.Length == 0 || GorillaComputer.instance == null) return;
             if (PhotonNetwork.LocalPlayer != null && PhotonNetwork.LocalPlayer.NickName == name) return;
+            if (!CustomNamesAllowed)
+            {
+                Toast.Show(ToastTopic.Room, "Custom names are turned off in the game.", ToastKind.Warning);
+                return;
+            }
+            NameScreening.PlayerNames.Submit(name, () => ApplyScreenedName(name));
+        }
+
+        private static bool CustomNamesAllowed =>
+            GorillaComputer.instance.NametagsEnabled && KIDManager.HasPermissionToUseFeature(EKIDFeatures.Custom_Nametags);
+
+        private static void ApplyScreenedName(string name)
+        {
             try
             {
                 GorillaComputer.instance.currentName = name;
                 GorillaComputer.instance.savedName = name;
-                PhotonNetwork.LocalPlayer!.NickName = name;
+                NetworkSystem.Instance.SetMyNickName(name);
+                GorillaComputer.instance.SetLocalNameTagText(name);
                 PlayerPrefs.SetString("playerName", name);
                 PlayerPrefs.Save();
                 if (NetworkSystem.Instance.InRoom) SendColorRpc();

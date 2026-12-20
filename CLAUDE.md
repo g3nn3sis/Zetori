@@ -69,9 +69,9 @@ Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
 Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerCache, RigPlatform, RigFrameRate, Zetori users
-Player/Local/          Local player manager, local rig patches, head movement
+Player/Local/          Local player manager, name and room code screening, local rig patches, head movement
 Player/Rig/            Rig skin and swatch textures, tag state
-Player/Movement/       WASD flight, Teleport Here
+Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
 Player/Exaggeration/   Rig Exaggeration and its patch
 Player/Voice/          Microphone device, per-player volume
 Player/Performance/    Frame time history and monitor

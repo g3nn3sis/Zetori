@@ -48,6 +48,9 @@
 		<Compile Include="..\..\Base\PluginInfo.cs" />
 		<Compile Include="..\..\Base\DataFolders.cs" />
 		<Compile Include="..\..\Player\Lobbies\LobbyRequest.cs" />
+		<Compile Include="..\..\Player\Local\NameVerdict.cs" />
+		<Compile Include="..\..\Player\Local\NameVerdicts.cs" />
+		<Compile Include="..\..\Player\Movement\TagHold.cs" />
 		<Compile Include="..\..\Player\Inspection\PlayerPalette.cs" />
 		<Compile Include="..\..\SoundPacks\SoundPackFiles.cs" />
 		<Compile Include="..\..\SoundPacks\PackCue.cs" />

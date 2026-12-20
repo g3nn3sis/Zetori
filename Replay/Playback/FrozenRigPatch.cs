@@ -3,7 +3,9 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using HarmonyLib;
+using UnityEngine;
 using Zetori.Base;
+using Zetori.Player.Movement;
 
 namespace Zetori.Replay.Playback
 {
@@ -34,6 +36,7 @@ namespace Zetori.Replay.Playback
 
         private static void Hold(ref InputStruct sent)
         {
+            TagHold.Local.SentFrozenBody(Time.unscaledTime);
             if (frozen is not InputStruct pose)
             {
                 frozen = sent;
