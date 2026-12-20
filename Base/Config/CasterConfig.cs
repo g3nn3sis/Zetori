@@ -488,7 +488,7 @@ namespace Zetori.Base.Config
             KillFeedOffsetY = Range(config, "KillFeed", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
             KillFeedPosition = config.Bind("KillFeed", "Position", HudPosition.TopRight, "Corner the kill feed sits in: BottomLeft, BottomRight or TopRight. Only one overlay can use a corner.");
 
-            TagManagerEnabled = config.Bind("Tag Manager", "Enabled", false, "Take full control of the room's tag game while you are master.");
+            TagManagerEnabled = config.Bind("Tag Manager", "Enabled", false, "Take full control of the tag game in a private room you are master of.");
             TagManagerRefereeOnly = config.Bind("Tag Manager", "Only Me Tagged", false, "Keep yourself as the only tagged player. Nobody else can be tagged until this is off.");
             TagManagerPlayerTags = config.Bind("Tag Manager", "Player Tags", false, "Let players tag each other normally. Off means only this panel changes who is tagged.");
             TagManagerLocalFirst = config.Bind("Tag Manager", "Me First Each Round", false, "With Take Control on, keep the normal game's rounds running but have it pick you instead of a random player whenever it starts a round or needs a new tagged player. Only Me Tagged and Player Tags are off while this is on.");

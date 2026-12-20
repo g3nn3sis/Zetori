@@ -24,18 +24,15 @@ namespace Zetori.TagManager
 
         internal static Func<NetPlayer, NetPlayer, bool>? Referee { get; set; }
 
-        internal static bool CanControl =>
-            !ReplaySession.IsReplaying &&
-            InRoom &&
-            Network!.IsMasterClient &&
-            TagManager != null;
+        internal static bool CanControl => Policy.CanControl;
 
         internal static string Status
         {
             get
             {
                 if (ReplaySession.IsReplaying) return "Unavailable in replay.";
-                if (Network == null || !Network.InRoom) return "Join a room to control tags.";
+                if (Network == null || !Network.InRoom) return "Join a private room to control tags.";
+                if (!Network.SessionIsPrivate) return "Only works in private rooms.";
                 if (!Network.IsMasterClient) return "Only the room's master can control tags. Host the room to referee.";
                 if (TagManager == null) return "Only works in an infection tag room.";
                 if (Referee != null) return "AutoRef is refereeing.";
@@ -92,7 +89,7 @@ namespace Zetori.TagManager
         {
             get
             {
-                if (!CasterConfig.TagManagerLocalFirst.Value || !Active) return -1;
+                if (!Policy.PicksLocalFirst) return -1;
                 NetPlayer? local = LocalPlayer;
                 return GameMode.ParticipatingPlayers.FindIndex(player => SamePlayer(player, local));
             }
@@ -102,9 +99,29 @@ namespace Zetori.TagManager
 
         private static bool InRoom => Network != null && Network.InRoom;
 
-        private static bool Active => (Referee != null || CasterConfig.TagManagerEnabled.Value) && CanControl;
+        private static TagControlPolicy Policy
+        {
+            get
+            {
+                NetworkSystem? network = Network;
+                bool inRoom = network != null && network.InRoom;
+                return new TagControlPolicy(
+                    replaying: ReplaySession.IsReplaying,
+                    inRoom: inRoom,
+                    privateRoom: inRoom && network!.SessionIsPrivate,
+                    master: inRoom && network!.IsMasterClient,
+                    infectionRoom: inRoom && TagManager != null,
+                    takeControl: CasterConfig.TagManagerEnabled.Value,
+                    refereed: Referee != null,
+                    localFirst: CasterConfig.TagManagerLocalFirst.Value,
+                    refereeOnly: CasterConfig.TagManagerRefereeOnly.Value,
+                    playerTags: CasterConfig.TagManagerPlayerTags.Value);
+            }
+        }
 
-        private static bool HoldsTags => Active && (Referee != null || !CasterConfig.TagManagerLocalFirst.Value);
+        private static bool Active => Policy.Active;
+
+        private static bool HoldsTags => Policy.HoldsTags;
 
         private static GorillaTagManager? TagManager =>
             GorillaGameManager.instance is GorillaTagManager manager && manager.GameType() == GameModeType.Infection ? manager : null;
@@ -112,7 +129,7 @@ namespace Zetori.TagManager
         internal static bool Controls(GorillaTagManager manager) => HoldsTags && ReferenceEquals(manager, TagManager);
 
         internal static bool BlocksPlayerTags(GorillaTagManager manager) =>
-            Controls(manager) && (CasterConfig.TagManagerRefereeOnly.Value || !CasterConfig.TagManagerPlayerTags.Value);
+            Policy.BlocksPlayerTags && ReferenceEquals(manager, TagManager);
 
         internal static bool AllowsPlayerTag(GorillaTagManager manager, NetPlayer? tagged, NetPlayer? tagger)
         {
@@ -127,10 +144,10 @@ namespace Zetori.TagManager
             }
         }
 
-        internal static bool BlocksLocalTags(GorillaTagManager manager) => Referee != null || BlocksPlayerTags(manager);
+        internal static bool BlocksLocalTags(GorillaTagManager manager) =>
+            Policy.BlocksLocalTags && ReferenceEquals(manager, TagManager);
 
-        internal static bool HandlesPlayerLeaving(GorillaTagManager manager) =>
-            Controls(manager) || (InRoom && manager.isCurrentlyTag && manager.currentIt == null);
+        internal static bool HandlesPlayerLeaving(GorillaTagManager manager) => Controls(manager);
 
         internal void LateUpdate()
         {

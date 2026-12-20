@@ -28,7 +28,7 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
-- **Room tools:** hop public lobbies, select a map and mode, save room codes and manage tags in infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
+- **Room tools:** hop public lobbies, select a map and mode, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **[Sound packs](docs/sound-packs.md):** preview local effects in **Soundboard → Sound Packs**, try Zetori Arcade or load your own sounds.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
