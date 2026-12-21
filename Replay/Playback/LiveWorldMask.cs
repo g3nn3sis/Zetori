@@ -49,7 +49,7 @@ namespace Zetori.Replay.Playback
         {
             VRRig? local = NetworkedPlayerManager.LocalRig;
             int signature = local != null ? local.GetInstanceID() : 0;
-            foreach (VRRig rig in NetworkedPlayerManager.ActiveRigs)
+            foreach (VRRig rig in VRRigCache.ActiveRigs)
                 if (rig != null) signature = unchecked(signature * 31 + rig.GetInstanceID());
             return signature;
         }
@@ -62,7 +62,7 @@ namespace Zetori.Replay.Playback
             sources.Clear();
             VRRig? local = NetworkedPlayerManager.LocalRig;
             if (local != null) Collect(local);
-            foreach (VRRig rig in NetworkedPlayerManager.ActiveRigs)
+            foreach (VRRig rig in VRRigCache.ActiveRigs)
                 if (rig != null && rig != local) Collect(rig);
         }
 

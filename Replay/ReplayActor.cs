@@ -22,7 +22,7 @@ namespace Zetori.Replay
 
         internal int Id { get; }
         internal string Name { get; }
-        internal Color Color { get; }
+        internal Color Color { get; set; }
         internal RigSkeleton Skeleton { get; }
         internal List<ActorFrame> Frames { get; } = new List<ActorFrame>();
         internal VoiceTrack Voice { get; private set; } = new VoiceTrack();

@@ -4,6 +4,7 @@
 
 using Zetori.Base;
 using Zetori.Player;
+using Zetori.UI;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,8 +15,8 @@ namespace Zetori.Replay.Playback
     {
         private const string Title = "REPLAY   PLAYERS: ";
         private const string ColumnHeader = "\n  PLAYER     COLOR";
-        private const string NameStart = "\n <color=#ffffff><noparse>";
-        private const string NameEnd = "</noparse></color>";
+        private const string NameStart = "\n <color=#ffffff>";
+        private const string NameEnd = "</color>";
         private const int CompactRosterSize = 10;
         private const string ShowFailureKey = "replay-scoreboard";
         private const string ShowFailure = "Showing the replay on the scoreboard failed";
@@ -86,7 +87,7 @@ namespace Zetori.Replay.Playback
             foreach (ReplayPuppet puppet in replay.Puppets)
                 if (puppet.Visible) roster.Add((puppet, puppet.Current.Material));
             composer.Clear().Append(Title).Append(roster.Count).Append(ColumnHeader);
-            foreach ((ReplayPuppet puppet, _) in roster) composer.Append(NameStart).Append(puppet.Actor.Name).Append(NameEnd);
+            foreach ((ReplayPuppet puppet, _) in roster) composer.Append(NameStart).Append(DisplayFormat.NoParse(puppet.Actor.Name)).Append(NameEnd);
             boardText = composer.ToString();
         }
 

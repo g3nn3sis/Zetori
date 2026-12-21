@@ -220,6 +220,7 @@ namespace Zetori.Replay.Recording
             };
             CaptureJoints(binding, skeleton, root, rootRotation, rootScale, frame);
             binding.Actor.Frames.Add(frame);
+            binding.Actor.Color = rig.playerColor;
             CapturePlatform(binding);
             DetectTag(binding, frame.Tag, now);
             DetectSignals(binding, now);
