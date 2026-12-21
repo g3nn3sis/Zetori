@@ -125,12 +125,9 @@ namespace Zetori.Player.Movement
                 return;
             }
             foreach (MeshCollider collider in disabledColliders)
-                if (StillDisabledByUs(collider)) collider.enabled = true;
+                if (collider != null) collider.enabled = true;
             disabledColliders.Clear();
         }
-
-        private static bool StillDisabledByUs(MeshCollider? collider) =>
-            collider != null && !collider.enabled && collider.gameObject.activeInHierarchy;
 
         private void Click(GorillaTagger tagger, Mouse mouse)
         {

@@ -168,7 +168,7 @@ namespace Zetori.Player.Local
                 GorillaComputer.instance.SetLocalNameTagText(name);
                 PlayerPrefs.SetString("playerName", name);
                 PlayerPrefs.Save();
-                if (NetworkSystem.Instance.InRoom) SendColorRpc();
+                if (NetworkSystem.Instance.InRoom) SendAppearance(GorillaTagger.Instance.offlineVRRig.playerColor);
                 Log.Info($"Changed name to {name}.");
             }
             catch (Exception e) { Log.Exception(e, "Changing the name failed"); }
@@ -184,13 +184,14 @@ namespace Zetori.Player.Local
                 PlayerPrefs.SetFloat("blueValue", Blue);
                 PlayerPrefs.Save();
                 GorillaTagger.Instance.UpdateColor(Red, Green, Blue);
-                if (NetworkSystem.Instance.InRoom) SendColorRpc();
+                if (GorillaComputer.instance != null) GorillaComputer.instance.UpdateColor(Red, Green, Blue);
+                if (NetworkSystem.Instance.InRoom) SendAppearance(new Color(Red, Green, Blue));
                 Log.Info($"Changed color to {Red:F2}, {Green:F2}, {Blue:F2}.");
             }
             catch (Exception e) { Log.Exception(e, "Changing the color failed"); }
         }
 
-        private static void SendColorRpc() =>
-            GorillaTagger.Instance.myVRRig.SendRPC("RPC_InitializeNoobMaterial", RpcTarget.All, new object[] { Red, Green, Blue });
+        private static void SendAppearance(Color color) =>
+            GorillaTagger.Instance.myVRRig.SendRPC("RPC_InitializeNoobMaterial", RpcTarget.All, new object[] { color.r, color.g, color.b });
     }
 }
