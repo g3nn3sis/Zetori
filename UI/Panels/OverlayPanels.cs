@@ -4,6 +4,7 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.Hud;
 using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays;
@@ -92,8 +93,8 @@ namespace Zetori.UI.Panels
             void DrawTimer()
             {
                 ScoreboardControls.DrawTimer(panel);
-                panel.Label($"Timer: {CasterConfig.ScoreboardStartKey.Value} start / {CasterConfig.ScoreboardPauseKey.Value} pause / {CasterConfig.ScoreboardHalfKey.Value} switch half / {CasterConfig.ScoreboardResetKey.Value} reset");
-                panel.Label($"Score: {CasterConfig.ScoreboardTeamAUpKey.Value}/{CasterConfig.ScoreboardTeamADownKey.Value} team A, {CasterConfig.ScoreboardTeamBUpKey.Value}/{CasterConfig.ScoreboardTeamBDownKey.Value} team B");
+                panel.Label($"Timer: {KeyNames.Of(CasterConfig.ScoreboardStartKey.Value)} start / {KeyNames.Of(CasterConfig.ScoreboardPauseKey.Value)} pause / {KeyNames.Of(CasterConfig.ScoreboardHalfKey.Value)} switch half / {KeyNames.Of(CasterConfig.ScoreboardResetKey.Value)} reset");
+                panel.Label($"Score: {KeyNames.Of(CasterConfig.ScoreboardTeamAUpKey.Value)}/{KeyNames.Of(CasterConfig.ScoreboardTeamADownKey.Value)} team A, {KeyNames.Of(CasterConfig.ScoreboardTeamBUpKey.Value)}/{KeyNames.Of(CasterConfig.ScoreboardTeamBDownKey.Value)} team B");
             }
         }
 

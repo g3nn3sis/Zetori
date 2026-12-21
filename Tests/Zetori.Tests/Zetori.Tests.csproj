@@ -156,6 +156,7 @@
 		<Compile Include="..\..\Hud\Looks\*.cs" Exclude="..\..\Hud\Looks\HudLookApplier.cs" />
 		<Compile Include="..\..\Shared\Audio\SampleReader.cs" />
 		<Compile Include="..\..\Shared\Cadence.cs" />
+		<Compile Include="..\..\Shared\DiskChangeCheck.cs" />
 		<Compile Include="..\..\UI\InGame\Pages\HomeShortcut*.cs" />
 		<Compile Include="..\..\UI\InGame\Pages\InGameHomeTabs.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />

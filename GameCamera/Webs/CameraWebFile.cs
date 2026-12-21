@@ -16,6 +16,8 @@ namespace Zetori.GameCamera.Webs
         private const char Separator = ' ';
         private const int Axes = 3;
 
+        internal static DiskChangeCheck WatchFolder() => new DiskChangeCheck(() => DataFolders.Webs);
+
         internal static string[] Names()
         {
             string folder = DataFolders.Webs;

@@ -105,7 +105,7 @@ namespace Zetori.UI.InGame.Pages
             surface.Weighted(DetailWeight);
             surface.Label(Describe(rig));
             MuteToggle.Draw(surface, line);
-            report.Draw(line);
+            report.Draw(rig.Creator, line);
         }
 
         private static string Describe(VRRig rig)
@@ -123,6 +123,7 @@ namespace Zetori.UI.InGame.Pages
                 .ThenBy(rig => TagManagerControl.NameOf(rig.Creator), StringComparer.OrdinalIgnoreCase)
                 .Select(CreateRow)
                 .ToArray();
+            report.KeepOpenOnlyFor(rows.Select(row => row.Rig.Creator));
         }
 
         private Row CreateRow(VRRig rig)

@@ -10,6 +10,7 @@ using Zetori.Hud;
 
 namespace Zetori.Tests.Base.Config
 {
+    [Collection("Time")]
     public sealed class SettingsHistoryTests : IDisposable
     {
         private const float SecondsBetweenFrames = 10f;

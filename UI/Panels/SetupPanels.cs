@@ -11,6 +11,7 @@ using Zetori.Player.Exaggeration;
 using Zetori.Player.Local;
 using Zetori.Player.Movement;
 using Zetori.Replay;
+using Zetori.Shared;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,6 +26,7 @@ namespace Zetori.UI.Panels
         private const string PresetRowHelp = "Load this preset. Right click to rename it.";
 
         private readonly PanelOrchestrator owner;
+        private readonly DiskChangeCheck presetFolder = Presets.WatchFolder();
         private readonly GradientControls gradient = new GradientControls();
         private readonly CustomColorControls customColors = new CustomColorControls();
         private readonly Action[] themeButtons;
@@ -239,7 +241,7 @@ namespace Zetori.UI.Panels
 
         internal void DrawPresets(IPanelSurface panel)
         {
-            if (presetsDirty || Presets.ChangedOnDisk()) RefreshPresets();
+            if (presetsDirty || presetFolder.Changed()) RefreshPresets();
 
             bool autoSave = panel.Toggle("Autosave", CasterConfig.AutoSave.Value);
             panel.Hint(CasterConfig.AutoSave);

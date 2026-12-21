@@ -14,11 +14,10 @@ namespace Zetori.Base.Config
         private const string ImportedName = "Imported Preset";
 
         private static readonly PresetStore Store = PresetCatalog.At(DataFolders.Configs);
-        private static readonly DiskChangeCheck folder = new DiskChangeCheck(() => DataFolders.Configs);
 
         internal static FileImport<string> Importer { get; } = new FileImport<string>("Import Preset", "Zetori presets", Extension, Import, name => $"preset '{name}'");
 
-        internal static bool ChangedOnDisk() => folder.Changed();
+        internal static DiskChangeCheck WatchFolder() => new DiskChangeCheck(() => DataFolders.Configs);
 
         internal static string[] Names()
         {

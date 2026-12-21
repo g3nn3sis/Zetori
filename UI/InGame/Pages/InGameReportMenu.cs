@@ -39,20 +39,19 @@ namespace Zetori.UI.InGame.Pages
             }
         }
 
-        internal void Draw(GorillaPlayerScoreboardLine? line)
+        internal void Draw(NetPlayer? player, GorillaPlayerScoreboardLine? line)
         {
-            if (!PlayerReport.CanReport(line))
+            if (player == null || !PlayerReport.CanReport(line))
             {
-                openFor = null;
+                if (openFor == player) openFor = null;
                 surface.Dropdown(ReportLabel, false, options, interactable: false);
                 return;
             }
-            NetPlayer player = line!.linePlayer;
             bool open = openFor == player;
             drawingLine = line;
             try
             {
-                bool stillOpen = surface.Dropdown(PlayerReport.HasReportedAny(line) ? ReportedLabel : ReportLabel, open, options);
+                bool stillOpen = surface.Dropdown(PlayerReport.HasReportedAny(line!) ? ReportedLabel : ReportLabel, open, options);
                 if (stillOpen) openFor = player;
                 else if (open) openFor = null;
             }
@@ -60,6 +59,11 @@ namespace Zetori.UI.InGame.Pages
         }
 
         internal void Reset() => openFor = null;
+
+        internal void KeepOpenOnlyFor(IEnumerable<NetPlayer?> players)
+        {
+            if (openFor != null && !players.Contains(openFor)) openFor = null;
+        }
 
         private void DrawOptions()
         {

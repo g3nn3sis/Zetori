@@ -3,9 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Webs;
+using Zetori.Shared;
 using UnityEngine;
 
 namespace Zetori.UI.Panels
@@ -14,6 +16,7 @@ namespace Zetori.UI.Panels
     {
         private const int WebNameLength = 24;
 
+        private readonly DiskChangeCheck webFolder = CameraWebFile.WatchFolder();
         private Vector2 scroll;
         private string webName = string.Empty;
         private string[] webNames = Array.Empty<string>();
@@ -24,7 +27,7 @@ namespace Zetori.UI.Panels
         internal void Draw(IPanelSurface panel)
         {
             CameraWeb.Sync();
-            if (websDirty) RefreshWebs();
+            if (websDirty || webFolder.Changed()) RefreshWebs();
             int nodes = CameraWeb.Nodes.Count;
             panel.Label(Status(nodes));
             panel.Button("Use Web Camera", CameraManager.UseWeb, CameraManager.ActiveMode != CameraMode.Web);
@@ -61,7 +64,7 @@ namespace Zetori.UI.Panels
             panel.Button($"Edit Nodes: {(editing ? "On" : "Off")}", () => WebCamera.SetEditing(!editing));
             panel.Hint("Fly the camera around to place and remove the web's nodes.");
             if (!editing) return;
-            panel.Label($"Hold right mouse to fly. {CasterConfig.WebPlaceNodeKey.Value} adds a node, {CasterConfig.WebRemoveNodeKey.Value} removes the nearest.");
+            panel.Label($"Hold right mouse to fly. {KeyNames.Of(CasterConfig.WebPlaceNodeKey.Value)} adds a node, {KeyNames.Of(CasterConfig.WebRemoveNodeKey.Value)} removes the nearest.");
             panel.Button("Add Node Here", AddNodeAtCamera);
             panel.Hint("Place a node at the camera.");
             panel.Button("Remove Nearest", RemoveNodeNearestCamera, nodes > 0);

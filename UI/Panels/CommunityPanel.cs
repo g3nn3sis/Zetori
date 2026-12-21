@@ -11,6 +11,7 @@ using Zetori.Player;
 using Zetori.Player.Local;
 using Zetori.Replay;
 using Zetori.TagManager;
+using Zetori.UI.InGame;
 using UnityEngine;
 
 namespace Zetori.UI.Panels
@@ -39,7 +40,7 @@ namespace Zetori.UI.Panels
         {
             if (operation != null)
             {
-                if (!operation.IsCompleted)
+                if (!operation.IsCompleted || !CanChangeLayout(panel))
                 {
                     panel.Label("Accessing OneDrive folder...");
                     return;
@@ -67,6 +68,8 @@ namespace Zetori.UI.Panels
             if (BackupPath != null && panel.Fold("Personal OneDrive")) panel.Indented(DrawBackup);
             else confirming = false;
         }
+
+        private static bool CanChangeLayout(IPanelSurface panel) => panel is InGameSurface || Event.current.type == EventType.Layout;
 
         private static void DrawPlayers()
         {

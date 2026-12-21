@@ -161,6 +161,7 @@ namespace Zetori.Replay
             try { player.Dispose(); }
             catch (Exception e) { Log.Exception(e, "Leaving the replay failed"); }
             player = null;
+            FrozenRigPatch.Thaw();
             ReplayScoreboard.RestoreLive();
             Toast.Show(ToastTopic.Replays, "Replay closed");
         }

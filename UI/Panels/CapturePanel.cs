@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.Base.Config.Keys;
 using Zetori.GameCamera.Photo;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
@@ -26,7 +27,7 @@ namespace Zetori.UI.Panels
             DrawInstantReplay(panel);
             DrawRecording(panel);
             DrawPhoto(panel);
-            panel.Label($"Keys: {CasterConfig.ClipKey.Value} clip, {CasterConfig.MarkerKey.Value} marker, {CasterConfig.PhotoKey.Value} photo");
+            panel.Label($"Keys: {KeyNames.Of(CasterConfig.ClipKey.Value)} clip, {KeyNames.Of(CasterConfig.MarkerKey.Value)} marker, {KeyNames.Of(CasterConfig.PhotoKey.Value)} photo");
         }
 
         internal static string Summary()

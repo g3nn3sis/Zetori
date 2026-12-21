@@ -15,6 +15,13 @@ namespace Zetori.Replay.Playback
         private const string TargetMethod = "SerializeWriteShared";
 
         private static InputStruct? frozen;
+        private static bool thawing;
+
+        internal static void Thaw()
+        {
+            thawing |= frozen != null;
+            frozen = null;
+        }
 
         static bool Prepare()
         {
@@ -28,8 +35,8 @@ namespace Zetori.Replay.Playback
             if (!__instance.isOfflineVRRig) return;
             try
             {
+                if (thawing) Release(__instance);
                 if (ReplaySession.IsReplaying) Hold(ref __result);
-                else if (frozen != null) Release(__instance);
             }
             catch (Exception e) { Log.ExceptionOnce("replay-freeze", e, "Freezing your body for other players during the replay failed"); }
         }
@@ -56,7 +63,7 @@ namespace Zetori.Replay.Playback
 
         private static void Release(VRRig rig)
         {
-            frozen = null;
+            thawing = false;
             rig.FlagJustTeleported();
         }
     }

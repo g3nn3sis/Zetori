@@ -156,7 +156,7 @@ namespace Zetori.UI.InGame.Pages
             surface.Button(spectating ? SpectatingLabel : SpectateLabel, spectate, !spectating);
             surface.Button(VrCameraDirector.IsFilming(rig) ? FilmingLabel : FilmLabel, film);
             MuteToggle.Draw(surface, line);
-            report.Draw(line);
+            report.Draw(rig != null ? rig.Creator : null, line);
         }
 
         private void Spectate()

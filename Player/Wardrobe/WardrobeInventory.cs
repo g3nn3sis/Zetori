@@ -181,7 +181,7 @@ namespace Zetori.Player.Wardrobe
 
         private static void TryApply(CosmeticsController controller, WardrobeItem item, bool leftHand)
         {
-            if (!items.Contains(item) || !controller.IsOwnedByPlayFabID(item.Id) ||
+            if (!items.Exists(owned => owned.Id == item.Id) || !controller.IsOwnedByPlayFabID(item.Id) ||
                 !controller.allCosmeticsDict.TryGetValue(item.Id, out CosmeticItem cosmetic) || !Wearable(cosmetic))
             {
                 CancelPending();
