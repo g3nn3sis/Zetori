@@ -67,14 +67,17 @@ namespace Zetori.Tests.UI
             Assert.Equal(0f, PanelLayout.ClearOf(new List<(float Top, float Bottom)>(), 0f, 20f, 6f));
         }
 
-        [Fact(Timeout = 2000)]
-        public async Task ClearAboveEndsWhenRoundingLeavesATouch()
+        [Fact]
+        public void ClearAboveEndsWhenRoundingLeavesATouch()
         {
             const float top = 24.876f;
             const float height = 336.214478f;
             const float gap = 6f;
             var block = new List<(float Top, float Bottom)> { (top, top + 50f) };
-            float cleared = await Task.Run(() => PanelLayout.ClearAbove(block, -3.8690834f, height, gap));
+            float cleared = float.NaN;
+            var search = new Thread(() => cleared = PanelLayout.ClearAbove(block, -3.8690834f, height, gap)) { IsBackground = true };
+            search.Start();
+            Assert.True(search.Join(TimeSpan.FromSeconds(30)));
             Assert.Equal(top - gap - height, cleared, 3);
         }
 

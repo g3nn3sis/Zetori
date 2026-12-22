@@ -7,6 +7,7 @@ using Zetori.Replay.Storage;
 
 namespace Zetori.Tests.Replay.Storage
 {
+    [Collection(BackgroundSaveCollection.Name)]
     public sealed class ReplaySaveQueueTests
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
