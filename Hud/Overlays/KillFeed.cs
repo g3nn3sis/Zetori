@@ -148,7 +148,7 @@ namespace Zetori.Hud.Overlays
                 bool tagged = RigTagState.IsTagged(rig);
                 if (taggedState.TryGetValue(rig, out bool was))
                 {
-                    if (tagged && !was) Push(rig.Creator?.NickName ?? "Player", RigSkin.Of(rig));
+                    if (tagged && !was) Push(PlayerNames.Of(rig), RigSkin.Of(rig));
                 }
                 taggedState[rig] = tagged;
             }

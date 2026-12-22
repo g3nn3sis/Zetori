@@ -173,8 +173,7 @@ namespace Zetori.Replay.Recording
                 return returning;
             }
             id = recording.Actors.Count;
-            string name = rig.Creator?.NickName ?? rig.playerNameVisible ?? "Player";
-            var actor = new ReplayActor(id, name, rig.playerColor, skeleton, key == LocalKey);
+            var actor = new ReplayActor(id, PlayerNames.Of(rig), rig.playerColor, skeleton, key == LocalKey);
             recording.Actors.Add(actor);
             actorIds[key] = id;
             recording.Events.Add(new ReplayEvent(now, ReplayEventKind.Joined, id));

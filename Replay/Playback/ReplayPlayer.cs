@@ -74,6 +74,7 @@ namespace Zetori.Replay.Playback
             Path = loaded.Path;
             try
             {
+                foreach (ReplayActor actor in Recording.Actors) actor.Name = PlayerNames.Show(actor.Name);
                 RecallLocalPlatform(Recording);
                 puppets = BuildPuppets(Recording, cosmetics);
                 RigLerp = DefaultRigLerp;
@@ -91,7 +92,7 @@ namespace Zetori.Replay.Playback
         {
             VRRig? local = NetworkedPlayerManager.LocalRig;
             if (local == null) return;
-            string name = local.Creator?.NickName ?? local.playerNameVisible ?? string.Empty;
+            string name = PlayerNames.Of(local);
             foreach (ReplayActor actor in recording.Actors)
                 if (actor.IsLocal && actor.Platform == Platform.Unknown && actor.Name == name)
                     actor.Platform = RigPlatform.Resolve(local);

@@ -21,7 +21,7 @@ namespace Zetori.Replay
         private readonly List<CosmeticSoundTrack> sounds = new List<CosmeticSoundTrack>();
 
         internal int Id { get; }
-        internal string Name { get; }
+        internal string Name { get; set; }
         internal Color Color { get; set; }
         internal RigSkeleton Skeleton { get; }
         internal List<ActorFrame> Frames { get; } = new List<ActorFrame>();

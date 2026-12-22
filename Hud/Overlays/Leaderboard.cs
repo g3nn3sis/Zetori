@@ -82,7 +82,7 @@ namespace Zetori.Hud.Overlays
             VRRig? selected = NetworkedPlayerManager.SelectedPlayer;
             int shown = 0;
             VRRig? local = NetworkedPlayerManager.LocalRig;
-            if (local != null) FillLive(board, shown++, LocalKeyLabel, local, local.Creator?.NickName ?? local.playerNameVisible ?? "Player", selected, showFps, showIcons);
+            if (local != null) FillLive(board, shown++, LocalKeyLabel, local, PlayerNames.Of(local), selected, showFps, showIcons);
             int otherIndex = 0;
             for (int i = 0; i < rigs.Count; i++)
             {
@@ -90,7 +90,7 @@ namespace Zetori.Hud.Overlays
                 if (!NetworkedPlayerManager.IsOtherPlayer(rig)) continue;
                 int keyOrdinal = otherIndex++;
                 if (rig.Creator == null) continue;
-                FillLive(board, shown++, KeyLabel(keyOrdinal), rig, rig.Creator.NickName ?? "Player", selected, showFps, showIcons);
+                FillLive(board, shown++, KeyLabel(keyOrdinal), rig, PlayerNames.Of(rig), selected, showFps, showIcons);
             }
             return shown;
         }

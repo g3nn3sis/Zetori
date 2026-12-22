@@ -249,7 +249,7 @@ namespace Zetori.NameTags
             if (!visible) return default;
             return new TagInfo(
                 true,
-                rig.Creator.NickName ?? string.Empty,
+                PlayerNames.Of(rig),
                 NameColor(RigTagState.Of(rig), rig.playerColor),
                 hzDisplay ? RigFrameRate.Read(rig) : 0,
                 platformIndicator ? RigPlatform.Resolve(rig) : 0,
