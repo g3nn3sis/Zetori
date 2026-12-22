@@ -68,7 +68,7 @@ Shared/Dynamics/       Easing, spring and transition maths
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
-Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerCache, RigPlatform, RigFrameRate, Zetori users
+Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerNames (names as the game allows them to be shown), PlayerCache, RigPlatform, RigFrameRate, Zetori users
 Player/Local/          Local player manager, name and room code screening, local rig patches, head movement
 Player/Rig/            Rig skin and swatch textures, tag state
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
@@ -247,7 +247,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `PanelSettings.For`, which gives it a Reset Panel button. Use the entry overload for a setting: it is also what resets the
   setting when its desktop slider is double-clicked.
 - A new key bind goes in `KeyBinds.All` with the `KeyScope` it is read in, so the Keybinds panel only warns about keys
-  that clash while both are live. The preset slot keys are the exception: `PresetKeys` stores them and `KeyConflicts` adds them.
+  that clash while both are live. The preset slot keys are the exception: `PresetKeys` stores them and `KeyConflicts` adds them,
+  along with the fixed number keys in `SpectatorKeys`.
 - Panel content draws against `IPanelSurface`, implemented by the desktop `Panel`, the in-game VR `InGameSurface` and
   `SearchSurface`, which records labels for panel search, so a new interface member needs all three. Every desktop panel
   also appears on the in-game panel's home page, except those in `PanelCatalog.DesktopOnly`, the AutoRef parts, which show
