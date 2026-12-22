@@ -22,7 +22,6 @@ namespace Zetori.AutoRef
 {
     internal sealed class GameRefereeHost : IRefereeHost
     {
-        private const string FallbackName = "Player";
         private const string InReplay = "Unavailable in replay.";
         private const string NotInRoom = "Join a room to referee a match.";
         private const string NotInfection = "Only works in an infection tag room.";
@@ -84,7 +83,7 @@ namespace Zetori.AutoRef
             foreach (var (rig, player) in RemotePlayers())
             {
                 Color color = rig.playerColor;
-                contestants.Add(new Contestant(PlayerKey.Of(player), NameOf(player), new RefColor(color.r, color.g, color.b), TraitsOf(rig)));
+                contestants.Add(new Contestant(PlayerKey.Of(player), PlayerNames.Show(player.NickName), new RefColor(color.r, color.g, color.b), TraitsOf(rig)));
             }
             return contestants;
         }
@@ -98,7 +97,7 @@ namespace Zetori.AutoRef
                 var body = Point(rig.transform.position);
                 bool inTaggerZone = ForestZones.InTaggerZone(body, HandPoint(rig.leftHand, body), HandPoint(rig.rightHand, body));
                 bool inRunnerZone = ForestZones.InRunnerZone(body);
-                present[key] = new PlayerSnapshot(key, inTaggerZone, inRunnerZone, TagManagerControl.IsTagged(rig), NameOf(player));
+                present[key] = new PlayerSnapshot(key, inTaggerZone, inRunnerZone, TagManagerControl.IsTagged(rig), PlayerNames.Show(player.NickName));
             }
             return new FieldSnapshot(now, TagManagerControl.CanControl, RefereeVoice.Speaking, present);
         }
@@ -196,7 +195,5 @@ namespace Zetori.AutoRef
                 yield return (rig, player);
             }
         }
-
-        private static string NameOf(NetPlayer player) => string.IsNullOrEmpty(player.NickName) ? FallbackName : player.NickName;
     }
 }

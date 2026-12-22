@@ -36,7 +36,7 @@ namespace Zetori.UI.Panels
             var room = LiveRoom.Current;
             if (room == null) return $"{Offline}. Host tools are for rooms you host.";
             string kind = room.IsVisible ? "Public room" : "Private room";
-            string host = PhotonNetwork.IsMasterClient ? "you are the host" : $"{PhotonNetwork.MasterClient?.NickName ?? "someone else"} is the host";
+            string host = PhotonNetwork.IsMasterClient ? "you are the host" : $"{(PhotonNetwork.MasterClient is { } master ? PlayerNames.Show(master.NickName) : "someone else")} is the host";
             return $"{kind}, {host}. The scoreboard shows on your stream; taking control of tags needs a private infection room you host.";
         }
 

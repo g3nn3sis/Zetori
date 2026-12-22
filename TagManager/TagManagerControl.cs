@@ -6,6 +6,7 @@ using System.Reflection;
 using HarmonyLib;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Player;
 using Zetori.Replay;
 using GorillaGameModes;
 using UnityEngine;
@@ -15,7 +16,6 @@ namespace Zetori.TagManager
     internal sealed class TagManagerControl : ObjectComponent
     {
         private const float EnforceInterval = 0.25f;
-        private const string FallbackName = "Player";
         private const string LocalName = "You";
         private const string NobodyTagged = "None";
         private const string NameSeparator = ", ";
@@ -248,9 +248,8 @@ namespace Zetori.TagManager
 
         internal static string NameOf(NetPlayer? player)
         {
-            if (player == null) return FallbackName;
-            if (player.IsLocal) return LocalName;
-            return string.IsNullOrEmpty(player.NickName) ? FallbackName : player.NickName;
+            if (player is { IsLocal: true }) return LocalName;
+            return PlayerNames.Show(player?.NickName);
         }
 
         internal static int PickFirstTagged(int minInclusive, int maxExclusive)

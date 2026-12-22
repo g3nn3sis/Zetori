@@ -79,6 +79,6 @@ namespace Zetori.UI.Toasts
         }
 
         private static string NameOf(Photon.Realtime.Player player) =>
-            string.IsNullOrWhiteSpace(player.NickName) ? UnnamedPlayer : player.NickName;
+            string.IsNullOrWhiteSpace(player.NickName) ? UnnamedPlayer : PlayerNames.Show(player.NickName);
     }
 }
