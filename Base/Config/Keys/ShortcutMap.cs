@@ -9,13 +9,15 @@ namespace Zetori.Base.Config.Keys
         private readonly List<(string Label, Func<TKey> Read, TScope Scope)> entries = new List<(string, Func<TKey>, TScope)>();
         private readonly Func<TScope, TScope, bool> overlaps;
         private readonly TKey unbound;
+        private readonly Func<TKey, string> nameOf;
         private TKey[] checkedKeys = Array.Empty<TKey>();
         private string[] conflicts = Array.Empty<string>();
 
-        public ShortcutMap(Func<TScope, TScope, bool> overlaps, TKey unbound = default)
+        public ShortcutMap(Func<TScope, TScope, bool> overlaps, TKey unbound = default, Func<TKey, string>? nameOf = null)
         {
             this.overlaps = overlaps ?? throw new ArgumentNullException(nameof(overlaps));
             this.unbound = unbound;
+            this.nameOf = nameOf ?? (key => key.ToString());
         }
 
         public void Add(string label, Func<TKey> read, TScope scope) =>
@@ -59,7 +61,7 @@ namespace Zetori.Base.Config.Keys
                         break;
                     }
                 }
-                if (labels.Count > 1) found.Add($"{key}: {string.Join(", ", labels)}");
+                if (labels.Count > 1) found.Add($"{nameOf(key)}: {string.Join(", ", labels)}");
             }
             return found.ToArray();
         }

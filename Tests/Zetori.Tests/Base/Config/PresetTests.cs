@@ -66,6 +66,16 @@ namespace Zetori.Tests.Base.Config
             Assert.Empty(map.Conflicts);
         }
 
+        [Fact]
+        public void ConflictsUseTheGivenKeyNames()
+        {
+            var map = new ShortcutMap<ConsoleKey, int>((_, _) => true, nameOf: key => key.ToString().Substring(1));
+            map.Add("Select Player 1", () => ConsoleKey.D1, 0);
+            Assert.Empty(map.Conflicts);
+            map.Add("Photo", () => ConsoleKey.D1, 0);
+            Assert.Equal("1: Select Player 1, Photo", Assert.Single(map.Conflicts));
+        }
+
         public void Dispose()
         {
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
