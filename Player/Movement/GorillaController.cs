@@ -28,13 +28,15 @@ namespace Zetori.Player.Movement
         private readonly FlightInput input = new FlightInput();
         private bool flying;
         private bool clickBlocked;
-        private bool clickHeld;
+        private bool clickQueued;
         private bool noClipActive;
         private Rigidbody? heldBody;
         private readonly List<MeshCollider> disabledColliders = new List<MeshCollider>();
 
         internal void FixedUpdate()
         {
+            bool clicked = clickQueued;
+            clickQueued = false;
             GTPlayer? player = GTPlayer.Instance;
             if (player == null || player.playerRigidBody == null) return;
             if (flying || !XRSettings.isDeviceActive) Float(player.playerRigidBody);
@@ -42,7 +44,7 @@ namespace Zetori.Player.Movement
             Mouse? mouse = Mouse.current;
             if (mouseClick && !flying && mouse != null && GorillaTagger.Instance != null)
             {
-                try { Click(GorillaTagger.Instance, mouse); }
+                try { Click(GorillaTagger.Instance, mouse, clicked); }
                 catch (Exception e) { Log.ExceptionOnce("mouse-click", e, "Mouse click failed"); }
             }
         }
@@ -74,6 +76,7 @@ namespace Zetori.Player.Movement
             GorillaTagger? tagger = GorillaTagger.Instance;
             Mouse? mouse = Mouse.current;
             Keyboard? keyboard = Keyboard.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) QueueClick(mouse);
             if (player == null || tagger == null || tagger.offlineVRRig == null || mouse == null || keyboard == null) return;
             try
             {
@@ -129,12 +132,15 @@ namespace Zetori.Player.Movement
             disabledColliders.Clear();
         }
 
-        private void Click(GorillaTagger tagger, Mouse mouse)
+        private void QueueClick(Mouse mouse)
         {
-            bool pressed = mouse.leftButton.isPressed;
-            if (pressed && !clickHeld) clickBlocked = PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
-            clickHeld = pressed;
-            if (!pressed || clickBlocked) return;
+            clickBlocked = PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
+            clickQueued = true;
+        }
+
+        private void Click(GorillaTagger tagger, Mouse mouse, bool clicked)
+        {
+            if (clickBlocked || (!clicked && !mouse.leftButton.isPressed)) return;
             Camera? view = CameraManager.camera?.Camera ?? Camera.main;
             if (view == null) return;
             Ray ray = view.ScreenPointToRay(mouse.position.ReadValue());
