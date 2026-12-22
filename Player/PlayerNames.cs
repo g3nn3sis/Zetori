@@ -14,10 +14,11 @@ namespace Zetori.Player
 
         internal static string Show(string? name) => filter.Show(name);
 
-        private static bool AllowedByGame(string name)
+        private static bool? AllowedByGame(string name)
         {
             GorillaComputer? computer = GorillaComputer.instance;
-            return computer == null || computer.CheckAutoBanListForName(name);
+            if (computer == null || !computer.initialized) return null;
+            return computer.CheckAutoBanListForName(name);
         }
     }
 }

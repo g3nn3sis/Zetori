@@ -61,6 +61,17 @@ namespace Zetori.Tests.Player
         }
 
         [Fact]
+        public void NamesSeenBeforeTheGameCanCheckThemAreCheckedLater()
+        {
+            bool? verdict = null;
+            var filter = new NameFilter(_ => verdict);
+            Assert.Equal("BANNED", filter.Show("banned"));
+            Assert.Equal(NameFilter.Replacement, filter.Show("<b>"));
+            verdict = false;
+            Assert.Equal(NameFilter.Replacement, filter.Show("banned"));
+        }
+
+        [Fact]
         public void EachNameIsCheckedOnce()
         {
             int checks = 0;
