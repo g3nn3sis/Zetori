@@ -19,14 +19,15 @@ namespace Zetori.History
 
         internal static IReadOnlyList<string> Saved => saved ??= LoadSaved();
 
+        internal static bool IsFull => Saved.Count >= MaximumSaved;
+
         internal static bool IsSaved(string code) => Saved.Contains(code, StringComparer.OrdinalIgnoreCase);
 
         internal static void Save(string code)
         {
             string room = LocalPlayerManager.NormalizeName(code);
-            if (room.Length == 0 || IsSaved(room)) return;
+            if (room.Length == 0 || IsFull || IsSaved(room)) return;
             List<string> list = saved ??= LoadSaved();
-            if (list.Count >= MaximumSaved) list.RemoveAt(list.Count - 1);
             list.Insert(0, room);
             WriteSaved(list);
         }

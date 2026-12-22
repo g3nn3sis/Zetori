@@ -77,10 +77,11 @@ namespace Zetori.UI.Panels
             timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the time preset to save.");
             string name = timePresetName.Trim();
-            panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0);
+            panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0 && TimePresets.HasRoomFor(name));
             panel.Hint("Save the current time of day and rain under the name above.");
+            if (name.Length > 0 && !TimePresets.HasRoomFor(name)) panel.Label("Your time presets are full. Delete one to save another.");
             ImportControls.Draw(panel, TimePresets.Importer, "Import Time Presets", "Pick a TimePresets.txt file, from Downloads by default, and add its time presets to yours.");
-            IReadOnlyList<TimePresets.TimePreset> saved = TimePresets.Saved;
+            IReadOnlyList<TimePreset> saved = TimePresets.Saved;
             if (saved.Count == 0)
             {
                 panel.Label("No time presets saved.");
@@ -88,7 +89,7 @@ namespace Zetori.UI.Panels
             }
             timePresetScroll = panel.ScrollArea(timePresetScroll, Panel.ListHeight, saved.Count, () =>
             {
-                foreach (TimePresets.TimePreset preset in saved.ToArray())
+                foreach (TimePreset preset in saved.ToArray())
                 {
                     using (panel.Row())
                     {

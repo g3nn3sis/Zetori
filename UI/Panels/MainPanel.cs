@@ -76,8 +76,10 @@ namespace Zetori.UI.Panels
         {
             string current = LiveRoom.Name;
             string candidate = current.Length > 0 ? current : roomToJoin;
-            panel.Button(current.Length > 0 ? "Save This Room" : "Save Code", () => RoomBook.Save(candidate), candidate.Length > 0 && !RoomBook.IsSaved(candidate));
+            bool unsaved = candidate.Length > 0 && !RoomBook.IsSaved(candidate);
+            panel.Button(current.Length > 0 ? "Save This Room" : "Save Code", () => RoomBook.Save(candidate), unsaved && !RoomBook.IsFull);
             panel.Hint("Remember this room code in the list below.");
+            if (unsaved && RoomBook.IsFull) panel.Label("Your saved rooms are full. Remove one to save another.");
             IReadOnlyList<string> saved = RoomBook.Saved;
             if (saved.Count == 0) return;
             savedScroll = panel.ScrollArea(savedScroll, Panel.ListHeight, saved.Count, () =>

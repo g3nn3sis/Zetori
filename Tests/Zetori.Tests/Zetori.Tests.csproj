@@ -134,6 +134,8 @@
 		<Compile Include="..\..\History\Social\SessionPins.cs" />
 		<Compile Include="..\..\Player\PlayerCache.cs" />
 		<Compile Include="..\..\Player\NameFilter.cs" />
+		<Compile Include="..\..\World\TimePreset.cs" />
+		<Compile Include="..\..\World\TimePresetMerge.cs" />
 		<Compile Include="..\..\TagManager\TagControlPolicy.cs" />
 		<Compile Include="..\..\Player\Platform.cs" />
 		<Compile Include="..\..\Player\Wardrobe\PreviewCache.cs" />
