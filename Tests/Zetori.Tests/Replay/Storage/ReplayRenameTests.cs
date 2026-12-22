@@ -36,6 +36,15 @@ namespace Zetori.Tests.Replay.Storage
         }
 
         [Fact]
+        public void MovesARecordingWithoutACameraPath()
+        {
+            File.Delete(camera);
+            Assert.True(ReplayRename.TryMove(source, target, camera, destination));
+            Assert.Equal("recording", File.ReadAllText(target));
+            Assert.False(File.Exists(destination));
+        }
+
+        [Fact]
         public void PreservesUnrelatedCameraPath()
         {
             File.WriteAllText(destination, "other");

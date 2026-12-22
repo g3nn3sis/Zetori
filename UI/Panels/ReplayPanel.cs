@@ -43,7 +43,7 @@ namespace Zetori.UI.Panels
                 return;
             }
             RecordingControls.DrawStart(panel);
-            ImportControls.Draw(panel, ReplaySession.Importer, "Import Replay", "Pick a .gcreplay file, from Downloads by default, and move it into the Zetori Replays folder so it can be played.");
+            ImportControls.Draw(panel, ReplaySession.Importer, "Import Replay", "Pick a .gcreplay file, from Downloads by default, and move it into the Zetori Replays folder so it can be played. A .gcpath camera path with the same name beside it moves too.");
             if (ReplaySession.IsSaving) panel.Label("Saving replay...");
             if (ReplaySession.IsLoading) panel.Label($"Loading {ReplaySession.LoadingName}...");
             if (AutoRefController.IsRunning) panel.Label(ReplayBlockedByAutoRef);

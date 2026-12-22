@@ -67,6 +67,8 @@ namespace Zetori.Replay.CameraPaths
             catch (Exception e) { Log.Exception(e, $"Deleting the camera path of replay '{name}' failed"); }
         }
 
+        internal static string Beside(string replayPath) => Path.ChangeExtension(replayPath, Extension);
+
         internal static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);
     }
 }

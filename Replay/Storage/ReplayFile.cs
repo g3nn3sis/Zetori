@@ -106,9 +106,15 @@ namespace Zetori.Replay.Storage
             string name = Path.GetFileNameWithoutExtension(source);
             if (ImportedFile.IsIn(source, DataFolders.Replays)) return name;
             Directory.CreateDirectory(DataFolders.Replays);
-            name = saves.Import(name, target => File.Move(source, PathOf(target)));
+            name = saves.Import(name, target => MoveIn(source, target));
             Log.Info($"Imported replay '{name}' from '{source}'.");
             return name;
+        }
+
+        private static void MoveIn(string source, string name)
+        {
+            if (!ReplayRename.TryMove(source, PathOf(name), CameraPathFile.Beside(source), CameraPathFile.PathOf(name)))
+                throw new IOException($"Replay '{name}' could not be moved into the Replays folder.");
         }
 
         private static void CheckReplay(string path)
