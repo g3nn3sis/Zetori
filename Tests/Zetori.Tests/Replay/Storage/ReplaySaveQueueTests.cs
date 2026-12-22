@@ -79,6 +79,45 @@ namespace Zetori.Tests.Replay.Storage
         }
 
         [Fact]
+        public void WaitingOutlastsItsPatienceWhileTheSaveMakesProgress()
+        {
+            var queue = new ReplaySaveQueue(_ => false);
+            TimeSpan patience = TimeSpan.FromSeconds(1);
+            queue.Enqueue("Long", _ =>
+            {
+                for (int step = 0; step < 30; step++)
+                {
+                    Thread.Sleep(100);
+                    queue.ReportProgress();
+                }
+            });
+            Assert.True(queue.Wait(patience));
+        }
+
+        [Fact]
+        public void WaitingGivesUpOnceTheSaveStalls()
+        {
+            var queue = new ReplaySaveQueue(_ => false);
+            using var started = new ManualResetEventSlim();
+            using var resume = new ManualResetEventSlim();
+            queue.Enqueue("Stuck", _ =>
+            {
+                started.Set();
+                resume.Wait(Timeout);
+            });
+            try
+            {
+                Assert.True(started.Wait(Timeout));
+                Assert.False(queue.Wait(TimeSpan.FromMilliseconds(50)));
+            }
+            finally
+            {
+                resume.Set();
+                Assert.True(queue.Wait(Timeout));
+            }
+        }
+
+        [Fact]
         public void ReservesDiskAndQueueNamesUntilResultsAreCollected()
         {
             var queue = new ReplaySaveQueue(name => name == "Run");

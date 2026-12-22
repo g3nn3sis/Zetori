@@ -48,14 +48,14 @@ namespace Zetori.Replay.Storage
             }
         }
 
-        internal static void Save(ReplayRecording recording, string name)
+        internal static void Save(ReplayRecording recording, string name, Action progressed)
         {
             Directory.CreateDirectory(DataFolders.Replays);
             bool saved = AtomicFile.Write(PathOf(name), file =>
             {
                 using var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.Fastest);
                 using var writer = new BinaryWriter(zip, Encoding.UTF8);
-                Write(writer, recording);
+                Write(writer, recording, progressed);
             }, overwrite: false);
             if (!saved) throw new IOException($"Replay '{name}' already exists.");
         }
@@ -124,7 +124,7 @@ namespace Zetori.Replay.Storage
 
         private static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);
 
-        private static void Write(BinaryWriter writer, ReplayRecording recording)
+        private static void Write(BinaryWriter writer, ReplayRecording recording, Action progressed)
         {
             writer.Write(Magic);
             writer.Write(FormatVersion);
@@ -145,10 +145,10 @@ namespace Zetori.Replay.Storage
                 writer.Write(e.Value);
             }
             writer.Write(recording.Actors.Count);
-            foreach (ReplayActor actor in recording.Actors) WriteActor(writer, actor);
+            foreach (ReplayActor actor in recording.Actors) WriteActor(writer, actor, progressed);
         }
 
-        private static void WriteActor(BinaryWriter writer, ReplayActor actor)
+        private static void WriteActor(BinaryWriter writer, ReplayActor actor, Action progressed)
         {
             writer.Write(actor.Name);
             writer.Write(actor.Color.r);
@@ -160,8 +160,13 @@ namespace Zetori.Replay.Storage
             actor.Skeleton.Write(writer);
             actor.WriteCosmetics(writer);
             writer.Write(actor.Frames.Count);
-            foreach (ActorFrame frame in actor.Frames) frame.Write(writer);
+            foreach (ActorFrame frame in actor.Frames)
+            {
+                frame.Write(writer);
+                progressed();
+            }
             actor.Voice.Write(writer);
+            progressed();
             actor.WriteSounds(writer);
             actor.WriteHandTaps(writer);
         }

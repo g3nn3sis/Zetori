@@ -11,6 +11,7 @@ namespace Zetori.Replay.Storage
         private readonly HashSet<string> reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Func<string, bool> exists;
         private Task tail = Task.CompletedTask;
+        private long progress;
 
         internal ReplaySaveQueue(Func<string, bool> exists) => this.exists = exists;
 
@@ -53,6 +54,7 @@ namespace Zetori.Replay.Storage
             string candidate = Reserve(name);
             var task = tail.ContinueWith<(string, Exception?, Exception?)>(_ =>
             {
+                ReportProgress();
                 try { save(candidate); }
                 catch (Exception e) { return (candidate, e, null); }
                 try { saveCamera?.Invoke(candidate); }
@@ -75,6 +77,18 @@ namespace Zetori.Replay.Storage
             return true;
         }
 
-        internal bool Wait(TimeSpan timeout) => tail.Wait(timeout);
+        internal void ReportProgress() => Interlocked.Increment(ref progress);
+
+        internal bool Wait(TimeSpan patience)
+        {
+            long seen;
+            do
+            {
+                seen = Interlocked.Read(ref progress);
+                if (tail.Wait(patience)) return true;
+            }
+            while (Interlocked.Read(ref progress) != seen);
+            return false;
+        }
     }
 }

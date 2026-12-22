@@ -23,7 +23,7 @@ namespace Zetori.Replay
         private const float ForgetInterval = 5f;
         private const float BufferMargin = ForgetInterval;
 
-        private static readonly TimeSpan QuitSaveTimeout = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan QuitSavePatience = TimeSpan.FromSeconds(30);
 
         private static ReplayRecorder? recorder;
         private static ReplayRecorder? buffer;
@@ -122,12 +122,12 @@ namespace Zetori.Replay
             {
                 ReplayRecording clip = source.Slice(from, to);
                 if (clip.Actors.Count == 0) throw new InvalidDataException("No players were recorded in the selected range.");
-                ReplayFile.Save(clip, name);
+                ReplayFile.Save(clip, name, saves.ReportProgress);
             }, path.IsEmpty ? null : name => CameraPathFile.Write(name, path, overwrite: false));
         }
 
         private static void QueueSave(ReplayRecording recording, string name) =>
-            saves.Enqueue(name, target => ReplayFile.Save(recording, target));
+            saves.Enqueue(name, target => ReplayFile.Save(recording, target, saves.ReportProgress));
 
         internal static void Play(string name)
         {
@@ -326,7 +326,7 @@ namespace Zetori.Replay
             ExitReplay();
             StopRecording();
             StopBuffer();
-            if (!saves.Wait(QuitSaveTimeout)) Log.Warning("Saving the replay did not finish before quitting.");
+            if (!saves.Wait(QuitSavePatience)) Log.Warning("Saving the replay stopped making progress and was abandoned on quitting.");
             PollSaving(notify: false);
         }
     }
