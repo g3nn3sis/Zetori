@@ -17,6 +17,7 @@ namespace Zetori.Zfx.Grading
         private const float MiddleGrey = 0.18f;
         private const float WarmthStrength = 0.22f;
         private const float TintStrength = 0.16f;
+        private const float HueKept = 0.75f;
 
         internal static void Bake(ZfxLook look, byte[] texels)
         {
@@ -105,9 +106,11 @@ namespace Zetori.Zfx.Grading
                 Saturate(ref r, ref g, ref b);
                 float neutralR = r, neutralG = g, neutralB = b;
                 Compress(ref neutralR, ref neutralG, ref neutralB);
-                r = Lerp(neutralR, Film(r), filmic);
-                g = Lerp(neutralG, Film(g), filmic);
-                b = Lerp(neutralB, Film(b), filmic);
+                float peak = Math.Max(r, Math.Max(g, b));
+                float kept = peak > 0f ? Film(peak) / peak : 0f;
+                r = Lerp(neutralR, Lerp(Film(r), r * kept, HueKept), filmic);
+                g = Lerp(neutralG, Lerp(Film(g), g * kept, HueKept), filmic);
+                b = Lerp(neutralB, Lerp(Film(b), b * kept, HueKept), filmic);
                 SplitTone(ref r, ref g, ref b);
                 r = Faded(r);
                 g = Faded(g);

@@ -69,6 +69,16 @@ namespace Zetori.Tests.Zfx
         }
 
         [Fact]
+        public void FilmicCurveKeepsPlayerColoursRecognisable()
+        {
+            ZfxLook look = Plain();
+            look[ZfxControl.Filmic] = 1f;
+            (int r, int g, int b) = At(Bake(look), 30, 14, 2);
+            Assert.True(r > g + 60, $"Orange turned yellow: {r}, {g}, {b}");
+            Assert.True(g > b);
+        }
+
+        [Fact]
         public void EveryPresetKeepsGreysInOrder()
         {
             foreach (ZfxPreset preset in ZfxPresets.All)

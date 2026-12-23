@@ -28,7 +28,7 @@ namespace Zetori.Zfx.Looks
             new ZfxPreset("Golden Hour", "Warm low sun, long shadows and glowing air.",
                 (ZfxControl.Occlusion, 0.7f), (ZfxControl.Bounce, 1.1f), (ZfxControl.SkyLight, 0.5f), (ZfxControl.SunLight, 1f), (ZfxControl.SunShadows, 0.75f),
                 (ZfxControl.Fog, 0.28f), (ZfxControl.SunRays, 1.1f), (ZfxControl.Bloom, 0.65f), (ZfxControl.BloomThreshold, 1.1f), (ZfxControl.BloomSpread, 0.75f),
-                (ZfxControl.Exposure, -0.22f), (ZfxControl.Contrast, 0.14f), (ZfxControl.Temperature, 0.5f), (ZfxControl.Vibrance, 0.2f), (ZfxControl.Filmic, 0.6f),
+                (ZfxControl.Exposure, -0.22f), (ZfxControl.Contrast, 0.14f), (ZfxControl.Temperature, 0.36f), (ZfxControl.Vibrance, 0.12f), (ZfxControl.Filmic, 0.6f),
                 (ZfxControl.ShadowHue, 265f), (ZfxControl.ShadowTint, 0.28f), (ZfxControl.HighlightHue, 36f), (ZfxControl.HighlightTint, 0.4f), (ZfxControl.Vignette, 0.2f)),
             new ZfxPreset("Moonlit", "Cold blue night with bright lamps and stars that glow.",
                 (ZfxControl.Occlusion, 0.8f), (ZfxControl.Bounce, 1f), (ZfxControl.SkyLight, 0.65f), (ZfxControl.SunLight, 0.35f), (ZfxControl.SunShadows, 0.6f),

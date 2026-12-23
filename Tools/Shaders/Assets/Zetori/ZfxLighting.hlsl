@@ -392,13 +392,13 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
         color *= lerp(1.0, occlusion, _ZfxLighting.x * fade);
 
         float3 above = ZfxSkyLight(normalize(normal + float3(0.0, 0.35, 0.0)), 6.0);
-        float3 tint = above / max(ZfxLuma(above), 0.02);
+        float3 tint = lerp(1.0, above / max(ZfxLuma(above), 0.02), 0.5);
         float brightness = saturate(ZfxLuma(above) * 1.6);
         color *= lerp(1.0, tint * lerp(0.45, 1.08, brightness), _ZfxRelight.x);
 
         float lit = saturate(dot(normal, _ZfxSunDirection.xyz));
         float exposed = smoothstep(0.12, 0.5, peak);
-        float headroom = lerp(1.0, 0.3, smoothstep(0.45, 0.95, peak));
+        float headroom = lerp(1.0, 0.16, smoothstep(0.4, 0.9, peak));
         color *= lerp(1.0, lerp(1.0, shadow, 0.72), saturate(lit * 2.0) * _ZfxSunDirection.w);
         color += albedo * _ZfxSunColor.rgb * (lit * shadow * exposed * headroom * _ZfxSunColor.a * 1.8 * lerp(occlusion, 1.0, 0.5));
         color += albedo * light.rgb * (_ZfxLighting.y * 2.6 * fade * headroom);
