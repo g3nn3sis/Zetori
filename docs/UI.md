@@ -1,60 +1,69 @@
 # Desktop UI
 
-Zetori uses [Rinoka.Source](https://www.nuget.org/packages/Rinoka.Source) for desktop
-windows, controls, search, themes and SVG icons. NuGet restores the source during a normal
-build. The game only needs `Zetori-<version>.dll`, which also contains `Rinoka.LICENSE`.
+Zetori draws its desktop windows, controls, search, themes and SVG icons itself. The window
+framework is in `UI/Desktop/Workspace/`. It started as the MIT-licensed Rinoka library, whose
+license is embedded in the plugin as `Rinoka.LICENSE`.
 
 ## Panel integration
 
-Keep panel content in `UI/Panels/`. Draw through `Rinoka.IPanelSurface` so the same content
-works with the desktop adapter, the headset's `InGameSurface` and Rinoka's search index.
+Keep panel content in `UI/Panels/`. Draw through `IPanelSurface` so the same content works with
+the desktop `Panel`, the headset's `InGameSurface` and the search index's `SearchSurface`.
 Search opens folds while collecting labels and hints. Wrap each fold's contents in
 `panel.Indented` so a search result can reopen all its parent folds. Put actions in callbacks
 and follow each setting control with `panel.Hint(entry)` to support search, hover help and
 slider reset.
 
-Register desktop content through `SettingsMenu.AddPanel(...).Live(...)`. Each callback
-receives the current Rinoka surface. The Zetori adapter keeps the callback bound across
-Unity GUI passes and restores the previous surface after nested draws or exceptions.
+`Panel.Register` adds a panel to its `DockUI`. The panel stays bound to its content across Unity
+GUI passes and restores the previous surface after nested draws or exceptions.
 Keep theme disposal queued for the next update. Unity can run a window callback after
-`Menu.Draw` returns.
+`DockUI.Draw` returns.
 
-Rinoka owns windows, standard docking, resizing, focus, keyboard navigation, help for
-standard controls and themes. Zetori enables keyboard navigation on Tab or Shift+Tab so
-camera and replay shortcuts keep working after mouse clicks. Search uses
+## Window framework
+
+`DockUI` owns windows, docking, resizing, focus, keyboard navigation and help for standard
+controls. Each of its panels is a `PanelWindow`, an IMGUI window and its controls. `WindowGrid`
+places the windows and `ColumnLayout` holds the column rules, with no Unity types so tests can
+cover them. `WindowHost` holds what the windows of one `DockUI` share.
+
+`DesktopMenu` wraps a `DockUI` and connects it to Zetori's settings. It enables keyboard navigation
+on Tab or Shift+Tab so camera and replay shortcuts keep working after mouse clicks. Search uses
 `SearchCatalog<PanelId>` with Zetori's suggestions, shortcuts and nested fold paths.
-Custom graphics and deferred draws that miss the menu's tooltip pass use a separate
+Custom graphics and deferred draws that miss the workspace's tooltip pass use a separate
 hover window.
 
 The wardrobe has a separate free-floating menu so it can keep its width without
 changing the main grid. Snapped panels in a column share its width. During
 AutoRef and replay, `PanelWorkspace` uses free windows to allow two-column panels,
-put Replay Studio first and reserve space for the timeline. Zetori also keeps its
-stacked notifications, headset controls, player preview and variable-height wardrobe
-categories.
+put Replay Studio first and reserve space for the timeline.
 
-Zetori's existing layout keys remain the source of saved positions and presets.
-`DesktopLayout` translates them to Rinoka layout files, kept in `Zetori\Layouts` for the
+Zetori's layout keys remain the source of saved positions and presets.
+`DesktopLayout` translates them to `DockUI` layout files, kept in `Zetori\Layouts` for the
 main panels (named layouts from the Panel List live beside them) and in Unity's temporary
 cache for the other menus. It alternates files because `DockUI.SwitchLayout` saves the
 outgoing workspace before loading the incoming one. Zetori applies a snapshot only when
-every registered panel has one valid row. Rinoka's other lines are its window state: tabs,
+every registered panel has one valid row. The rows that start with `@` are window state: tabs,
 sizes, pins and closed panels, saved as `Window State` so presets carry them. A panel closed
-there is also hidden in `PanelVisibility`. The runtime calls only public package APIs. The
-test project links Unity-independent package sources to check layout compatibility
-and other behavior.
+there is also hidden in `PanelVisibility`.
 
-When upgrading, change `RinokaVersion` in `Directory.Build.props`, check the source list in
-`Tests/Zetori.Tests/Zetori.Tests.csproj` and run `python Tools/verify.py`. Keep all
-integration changes in Zetori.
+IMGUI rules the framework relies on:
+
+- Window contents must stay the same between a Layout event and the events after it. Queue
+  structural changes with `DockUI.Later`.
+- Unity can give a mouse release to another window. Dragged tabs and windows also check whether
+  the button is still held.
+- Measuring text is slow, so `PanelWindow` caches measurements until the theme or scale changes.
+- Unity rounds each texture to device pixels separately. `SkinMath.Slice` keeps the parts of a
+  rounded shape on whole pixels so they stay joined.
+- Read effect values while drawing. `Theme.SkinRevision` ignores them, so changing one does not
+  rebuild textures.
 
 ## Styles and window features
 
-**Interface → Themes** has a **Style** picker (Zetori's own look plus Rinoka's other
-presets, Ember by default) and folds for glass, light and screen effects. Choosing a style writes its values
+**Interface → Themes** has a **Style** picker (Ember by default) and folds for glass, light and
+screen effects. Choosing a style writes its values
 to the `Panel Style` settings in one undo step.
 
-**Panel Windows** and **Panel Motion** switch on Rinoka's window features (header menu,
+**Panel Windows** and **Panel Motion** switch on the window features (header menu,
 close, maximize and pin buttons, tabs, right docking, resizing, floating menus, panel list,
 snap distance) and tune panel animation. Everything is off by default. The main panel and
 the AutoRef parts cannot be closed. These apply to the main desktop panels, not the headset,
@@ -62,7 +71,7 @@ wardrobe or HUD editor.
 
 ## Desktop colours
 
-For the panel gradient, Rinoka draws a horizontal blend between the first and
+For the panel gradient, desktop panels draw a horizontal blend between the first and
 last colours. **Interface → Themes** previews all colour stops and the selected direction.
 The headset and HUD editor use the full gradient.
 

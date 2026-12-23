@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop
@@ -44,7 +45,7 @@ namespace Zetori.UI.Desktop
             Panel detached = panels[Wardrobe];
             desktop = new DesktopMenu(DesktopHost.Instance, "desktop", PanelWidth, Array.FindAll(panels, panel => panel != detached), true);
             wardrobe = new DesktopMenu(DesktopHost.Instance, "wardrobe", detached.Width, new[] { detached });
-            wardrobe.Menu.SnapPanels = false;
+            wardrobe.Workspace.Snapping = false;
             wardrobe.Moved += Moved;
             desktop.Moved += Moved;
             desktop.OpenChanged += OpenChanged;
@@ -68,7 +69,7 @@ namespace Zetori.UI.Desktop
                     Panel panel = panels[i];
                     panel.Register(desktop, id.ToString(), lower ?? column, content.For(id));
                     desktop.Workspace.SetPanelWidth(panel.Id, panel.Width);
-                    Rinoka.PanelOptions options = desktop.Workspace.Options(panel.Id);
+                    PanelOptions options = desktop.Workspace.Options(panel.Id);
                     options.Listed = PanelVisibility.Listed(id);
                     options.CanClose = PanelVisibility.Closable(id);
                 }
@@ -203,8 +204,8 @@ namespace Zetori.UI.Desktop
             if (!refresh) return;
             refresh = false;
             bool nativeSnap = snapping && !special;
-            if (desktop.Menu.SnapPanels != nativeSnap) desktop.Reload();
-            desktop.Menu.SnapPanels = nativeSnap;
+            if (desktop.Workspace.Snapping != nativeSnap) desktop.Reload();
+            desktop.Workspace.Snapping = nativeSnap;
             if (special && snapping) Arrange();
             for (int i = 0; i < Count; i++)
             {

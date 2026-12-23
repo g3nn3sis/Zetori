@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.UI.Desktop.Styling;
 
 namespace Zetori.UI
 {
@@ -17,7 +17,7 @@ namespace Zetori.UI
 
         private static string? reported;
 
-        private readonly int windowId = Panel.NextWindowId();
+        private readonly int windowId = WindowIds.Next();
         private readonly GUIContent content = new GUIContent();
         private string? hovered;
         private bool repainted;

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
@@ -60,7 +59,7 @@ namespace Zetori.UI.Desktop
             if (Selected != menu) return;
             Selected = null;
             foreach (DesktopMenu other in menus)
-                if (other != menu && other.Menu.IsVisible)
+                if (other != menu && other.Workspace.Visible)
                 {
                     Selected = other;
                     break;

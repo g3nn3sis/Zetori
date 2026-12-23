@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Rinoka.Shared;
+using Zetori.Base.Config.Keys;
 
 namespace Zetori.Tests.Base.Config.Keys
 {
@@ -39,13 +39,14 @@ namespace Zetori.Tests.Base.Config.Keys
         }
 
         [Fact]
-        public void PressingAwayFromTheFieldReleasesItOnce()
+        public void PressingAwayFromTheFieldReleasesItUntilTypingFinishes()
         {
             var focus = new TypingFocus();
             focus.Report(Field, false, 5);
             focus.Press(6);
-            Assert.True(focus.TakeRelease());
-            Assert.False(focus.TakeRelease());
+            Assert.True(focus.ReleaseRequested);
+            Assert.True(focus.Finish(Field, Field));
+            Assert.False(focus.ReleaseRequested);
         }
 
         [Fact]
@@ -54,7 +55,7 @@ namespace Zetori.Tests.Base.Config.Keys
             var focus = new TypingFocus();
             focus.Report(Field, true, 5);
             focus.Press(6);
-            Assert.False(focus.TakeRelease());
+            Assert.False(focus.ReleaseRequested);
         }
 
         [Fact]
@@ -63,7 +64,7 @@ namespace Zetori.Tests.Base.Config.Keys
             var focus = new TypingFocus();
             focus.Report(Field, false, 5);
             focus.Press(9);
-            Assert.False(focus.TakeRelease());
+            Assert.False(focus.ReleaseRequested);
         }
     }
 }

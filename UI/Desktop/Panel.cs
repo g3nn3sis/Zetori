@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
 using UnityEngine;
 using Zetori.Base.Config;
 
@@ -11,7 +10,6 @@ namespace Zetori.UI.Desktop
     internal sealed partial class Panel : IPanelSurface, IDisposable
     {
         internal const float ListHeight = 160f;
-        private static int nextId = -0x5A450000;
         private readonly PanelHost host;
         private readonly Action<IPanelSurface> render;
         private readonly string? svg;
@@ -70,14 +68,12 @@ namespace Zetori.UI.Desktop
 
         internal Rect Rect => new Rect(position.x, position.y, Mathf.Min(Width, UiScale.Width), Height);
 
-        internal static int NextWindowId() => nextId++;
-
         internal void Register(DesktopMenu owner, string id, int column, Action<IPanelSurface> draw)
         {
             menu = owner;
             Id = id;
             content = draw;
-            owner.Menu.AddPanel(id, Title, column, expanded, svg).Live(render);
+            owner.Workspace.AddPanel(id, Title, render, column, expanded, svg);
         }
 
         internal void SetMarked(bool marked)
@@ -86,8 +82,6 @@ namespace Zetori.UI.Desktop
         }
 
         internal void ClearNavigation() => menu?.ClearNavigation();
-
-        internal void DrawTheme(ThemeEditor editor) => editor.Draw(Surface);
 
         internal Rect Reserve(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height);
 
@@ -114,7 +108,7 @@ namespace Zetori.UI.Desktop
                 menu.Moved += (_, _) => Moved = true;
                 Register(menu, "window", 0, draw);
                 menu.Workspace.PinPanel(Id);
-                menu.Menu.SnapPanels = false;
+                menu.Workspace.Snapping = false;
             }
             content = draw;
             menu.Show(true);

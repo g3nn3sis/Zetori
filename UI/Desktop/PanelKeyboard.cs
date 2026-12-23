@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Command = Rinoka.NavigationCommand;
+using Command = Zetori.UI.Desktop.Workspace.Navigation.NavigationCommand;
 
 namespace Zetori.UI.Desktop
 {

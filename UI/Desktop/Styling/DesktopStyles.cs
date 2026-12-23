@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
 using Zetori.Base.Config;
 
 namespace Zetori.UI.Desktop.Styling
@@ -26,7 +25,7 @@ namespace Zetori.UI.Desktop.Styling
                 DesktopStyle style = CasterConfig.Style.Style.Value;
                 if (applied != style)
                 {
-                    reference.Apply(Preset(style));
+                    reference.Apply(style);
                     applied = style;
                 }
                 return reference;
@@ -36,7 +35,7 @@ namespace Zetori.UI.Desktop.Styling
         internal static Theme ThemeOf(DesktopStyle style)
         {
             var theme = new Theme();
-            theme.Apply(Preset(style));
+            theme.Apply(style);
             return theme;
         }
 
@@ -50,20 +49,5 @@ namespace Zetori.UI.Desktop.Styling
             if (style != DesktopStyle.Zetori) CasterConfig.Theme.Value = ColorSpace.StyleName;
             else if (ColorSpace.IsStyle) CasterConfig.Theme.Value = ColorSpace.Themes[0].Name;
         }
-
-        private static ThemePreset Preset(DesktopStyle style) => style switch
-        {
-            DesktopStyle.Dark => ThemePreset.Dark,
-            DesktopStyle.Light => ThemePreset.Light,
-            DesktopStyle.HighContrast => ThemePreset.HighContrast,
-            DesktopStyle.BlueOrange => ThemePreset.BlueOrange,
-            DesktopStyle.Frost => ThemePreset.Frost,
-            DesktopStyle.LiquidGlass => ThemePreset.LiquidGlass,
-            DesktopStyle.Neon => ThemePreset.Neon,
-            DesktopStyle.Aurora => ThemePreset.Aurora,
-            DesktopStyle.Hologram => ThemePreset.Hologram,
-            DesktopStyle.Ember => ThemePreset.Ember,
-            _ => ThemePreset.Desktop
-        };
     }
 }

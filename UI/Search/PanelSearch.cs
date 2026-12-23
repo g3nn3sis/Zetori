@@ -3,11 +3,10 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Text;
-using Rinoka.Search;
 using UnityEngine;
+using Zetori.Base.Config.Keys;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
-using Zetori.Base.Config.Keys;
 
 namespace Zetori.UI.Search
 {

@@ -124,8 +124,15 @@ Replay/Timeline/       Replay timeline bar
 Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat
 UI/Desktop/            Desktop panels, layout, controls and styling
-UI/Desktop/Controls/   Raw IMGUI widgets for desktop only
-UI/Desktop/Styling/    Desktop panel styles and effects, built on Rinoka theme presets
+UI/Desktop/Styling/    Desktop panel styles, the theme they set and the IMGUI skin it generates
+UI/Desktop/Workspace/  DockUI, the desktop window framework: PanelWindow and its controls, dialogs, tooltips, the panel list
+UI/Desktop/Workspace/Docking/     Columns, snapping, resizing and dragging windows
+UI/Desktop/Workspace/Drawing/     Window and control textures, glass, glow and the other effects
+UI/Desktop/Workspace/Headers/     Title bar buttons and what fits beside the title
+UI/Desktop/Workspace/Layouts/     Layout files and named layouts
+UI/Desktop/Workspace/Navigation/  Keyboard focus and the mouse pointer
+UI/Desktop/Workspace/Popups/      Floating choice lists and header menus
+UI/Desktop/Workspace/Tabs/        Tab strips and dragging tabs
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: the glyph catalogue, SVG reader, rasterizer and mesh tessellator
 UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
@@ -289,10 +296,12 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `base.OnDestroy()`. Do not save global settings yourself: `CasterConfig` autosaves them (ticked by
   `CasterConfigSaver`, unless Autosave is off) and `BaseLoader` saves on exit.
 - `Zetori.UI.Desktop` is a global using in both project files, so `Panel` and `IPanelSurface` need no `using`.
+- `Panel` is the adapter panel code draws through. `PanelWindow` in `UI/Desktop/Workspace/` is the IMGUI window behind it;
+  a new control is drawn there and exposed through `IPanelSurface`.
 - The test project compiles an explicit source list. Add each testable file, and any new dependency of a listed one, to
   `Tests/Zetori.Tests/Zetori.Tests.csproj`, and keep the test doubles' signatures in step.
 - Desktop panel styles (`Panel Style`) and window features (`Panel Windows`) apply to desktop panels only; the VR panel
-  ignores them. Window features are off by default. What Rinoka remembers for them (tabs, sizes, pins, closed panels) is
+  ignores them. Window features are off by default. What `DockUI` remembers for them (tabs, sizes, pins, closed panels) is
   saved in `Window State` in the `Layout` section. See [docs/UI.md](docs/UI.md).
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not

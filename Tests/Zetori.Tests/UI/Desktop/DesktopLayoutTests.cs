@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using Xunit;
+using Zetori.UI.Desktop.Workspace.Layouts;
 
 namespace Zetori.Tests.UI.Desktop
 {
@@ -12,7 +13,7 @@ namespace Zetori.Tests.UI.Desktop
         private readonly string directory = Path.Combine(Path.GetTempPath(), "Zetori-" + Guid.NewGuid().ToString("N"));
 
         [Fact]
-        public void ExistingPositionsAndBottomDockingRoundTripThroughThePackage()
+        public void ExistingPositionsAndBottomDockingRoundTripThroughTheWorkspace()
         {
             var savedCulture = CultureInfo.CurrentCulture;
             try

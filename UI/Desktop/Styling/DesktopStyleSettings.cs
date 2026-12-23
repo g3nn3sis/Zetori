@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
-using Rinoka.Styling;
 
 namespace Zetori.UI.Desktop.Styling
 {

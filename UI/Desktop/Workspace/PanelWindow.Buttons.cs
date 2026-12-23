@@ -1,0 +1,198 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using Zetori.UI.Desktop.Workspace.Navigation;
+using Zetori.Shared.Dynamics;
+
+namespace Zetori.UI.Desktop.Workspace
+{
+    internal sealed partial class PanelWindow
+    {
+        private string? currentFold;
+        private float indent;
+        private int scrollDepth;
+        private int buttonNumber;
+
+        private bool AdjustWithWheel(Event input) => input.type == EventType.ScrollWheel &&
+            input.delta.y != 0 && (input.control || !scrollContent && scrollDepth == 0);
+
+        private bool Press(Rect area, ControlRole role = ControlRole.Button) =>
+            GUI.Button(area, GUIContent.none, GUIStyle.none) | Navigation.Take(area, !popup && host.Typing, out _, role);
+
+        private bool Activate(Rect area, string caption, bool available = true)
+        {
+            bool state = GUI.enabled;
+            try
+            {
+                GUI.enabled &= available;
+                bool sunk = Surface(area, sink: true);
+                bool clicked = Press(area);
+                if (sunk) area.y += PressSink;
+                Caption(area, caption, flat!);
+                return clicked;
+            }
+            finally { GUI.enabled = state; }
+        }
+
+        internal bool ActionButton(string text) => Activate(Reserve(Line), text);
+
+        public void Button(string text, Action? onClick, bool interactable = true)
+        {
+            if (Activate(Reserve(Line), text, interactable)) onClick?.Invoke();
+        }
+
+        public void Button(string text, Action? onClick, Action onRightClick, bool interactable = true)
+        {
+            var area = Reserve(Line);
+            Event e = Event.current;
+            if (interactable && GUI.enabled && e.type == EventType.MouseDown && e.button == 1 && Over(area))
+            {
+                e.Use();
+                onRightClick();
+            }
+            if (Activate(area, text, interactable)) onClick?.Invoke();
+            else if (Navigation.Context && interactable) onRightClick();
+        }
+
+        public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true)
+        {
+            bool previous = GUI.enabled;
+            GUI.enabled &= interactable;
+            try
+            {
+                if (on != "On" || off != "Off")
+                {
+                    Rect caption = Description(label, 0.7f);
+                    Rect strip = Reserve(Line);
+                    last = Rect.MinMaxRect(caption.x, caption.y, strip.xMax, strip.yMax);
+                    toggleCaptions[0] = on;
+                    toggleCaptions[1] = off;
+                    return Segments(strip, value ? 0 : 1, toggleCaptions) == 0;
+                }
+                Rect area = Reserve(Line);
+                Surface(area);
+                bool clicked = Press(area, ControlRole.Other);
+                PaintSwitch(area, label, value);
+                return clicked ? !value : value;
+            }
+            finally { GUI.enabled = previous; }
+        }
+
+        public bool Fold(string title)
+        {
+            currentFold = title;
+            Rect area = Reserve(Line);
+            Surface(area);
+            if (Press(area, ControlRole.Other)) current.Folds.Flip(title);
+            PaintFold(area, title);
+            Caption(FoldBody(area), title, rowLabel!);
+            return current.Folds.IsShown(title);
+        }
+
+        private Rect FoldBody(Rect area)
+        {
+            area.x += FoldAreaWidth;
+            area.width = Mathf.Max(1, area.width - FoldAreaWidth);
+            return area;
+        }
+
+        public bool FoldToggle(string label, bool value, out bool open, bool interactable = true)
+        {
+            currentFold = label;
+            bool previous = GUI.enabled;
+            GUI.enabled &= interactable;
+            try
+            {
+                Rect area = Reserve(Line);
+                Rect body = FoldBody(area);
+                var chevron = new Rect(area.x, area.y, FoldAreaWidth, area.height);
+                Surface(area);
+                if (Press(chevron, ControlRole.Other)) current.Folds.Flip(label);
+                open = current.Folds.IsShown(label);
+                PaintFold(area, label);
+                bool clicked = Press(body, ControlRole.Other);
+                PaintSwitch(body, label, value);
+                return clicked ? !value : value;
+            }
+            finally { GUI.enabled = previous; }
+        }
+
+        public void Indented(Action draw)
+        {
+            const float inset = 10;
+            string? title = currentFold;
+            currentFold = null;
+            float amount = title == null ? 1 : Easing.SmoothStep(current.Folds.Revealed(title));
+            bool sliding = amount < 1;
+            bool outer = pointerInside;
+            Color before = GUI.color;
+            bool enabled = GUI.enabled;
+            if (sliding)
+            {
+                current.FoldHeights.TryGetValue(title!, out float height);
+                float size = Mathf.Max(1, height * amount);
+                GUILayout.BeginScrollView(Vector2.zero, false, false, GUIStyle.none, GUIStyle.none, GUILayout.Height(size));
+                pointerInside = Over(new Rect(0, 0, Width, size));
+                GUI.color *= new Color(1, 1, 1, amount);
+                GUI.enabled &= current.Folds.IsOpen(title!);
+            }
+            try
+            {
+                using (Row())
+                {
+                    GUILayout.Space(inset);
+                    GUILayout.BeginVertical();
+                    indent += inset;
+                    try { draw(); }
+                    finally
+                    {
+                        indent -= inset;
+                        GUILayout.EndVertical();
+                    }
+                }
+                if (title != null && Event.current.type == EventType.Repaint)
+                    current.FoldHeights[title] = GUILayoutUtility.GetLastRect().height;
+            }
+            finally
+            {
+                pointerInside = outer;
+                if (sliding) GUILayout.EndScrollView();
+                GUI.color = before;
+                GUI.enabled = enabled;
+            }
+        }
+
+        public PanelRow Row()
+        {
+            GUILayout.BeginHorizontal();
+            return new PanelRow(GUILayout.EndHorizontal);
+        }
+
+        public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
+        {
+            float size = Mathf.Min(maximumHeight, buttonRows * (Line + Gap));
+            var next = GUILayout.BeginScrollView(scroll, GUILayout.Height(size));
+            bool outer = pointerInside;
+            pointerInside = Over(new Rect(next.x, next.y, Width, size));
+            scrollDepth++;
+            int start = Navigation.Cursor;
+            float extent = 0;
+            try
+            {
+                draw();
+                Navigation.FollowScroll(ref next, start, size);
+                if (Event.current.type == EventType.Repaint) extent = GUILayoutUtility.GetLastRect().yMax;
+            }
+            finally
+            {
+                scrollDepth--;
+                pointerInside = outer;
+                GUILayout.EndScrollView();
+            }
+            if (Event.current.type == EventType.Repaint) PaintScrollFades(GUILayoutUtility.GetLastRect(), next.y, extent);
+            return next;
+        }
+    }
+}

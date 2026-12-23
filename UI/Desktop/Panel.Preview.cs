@@ -33,7 +33,7 @@ namespace Zetori.UI.Desktop
                     if (Event.current.type == EventType.Repaint)
                     {
                         GUI.skin.box.Draw(preview, GUIContent.none, false, false, false, false);
-                        if (image != null) Rinoka.Controls.Widgets.Image(preview, image);
+                        if (image != null) GUI.DrawTexture(preview, image, ScaleMode.ScaleToFit);
                         else GUI.Label(preview, "Preview unavailable");
                         if (image != null) CustomHint(preview, "Drag to look around your player. Double-click to face forward.");
                     }

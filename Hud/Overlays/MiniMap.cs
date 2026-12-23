@@ -30,7 +30,7 @@ namespace Zetori.Hud.Overlays
         private const float EditMaximumSize = 520f;
         private const float HeadsetRedrawRate = 30f;
 
-        private readonly int windowId = Zetori.UI.Desktop.Panel.NextWindowId();
+        private readonly int windowId = Zetori.UI.Desktop.WindowIds.Next();
         private readonly Cadence headsetRedraw = new Cadence(HeadsetRedrawRate);
         private Camera? topViewCamera;
         private RenderTexture? renderTexture;

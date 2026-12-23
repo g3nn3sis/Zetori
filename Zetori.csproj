@@ -16,9 +16,6 @@
 	<!-- Nothing uses System.Net.Http, so drop the implicit using instead of pulling in a package for it. -->
 	<ItemGroup>
 		<Using Include="Zetori.UI.Desktop" />
-		<Using Include="Rinoka.IPanelSurface" Alias="IPanelSurface" />
-		<Using Include="Rinoka.PanelRow" Alias="PanelRow" />
-		<Using Include="Rinoka.PanelSurfaceExtensions" Static="true" />
 		<Using Remove="System.Net.Http" />
 	</ItemGroup>
 
@@ -112,11 +109,8 @@
 		<EmbeddedResource Include="Resources\Loading\banner.jpg" LogicalName="Zetori.Loading.banner.jpg" />
 		<EmbeddedResource Include="Resources\Icons\*.png" LogicalName="Zetori.Icons.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Licenses\Rinoka.txt" LogicalName="Rinoka.LICENSE" />
 		<EmbeddedResource Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Rinoka.Source" Version="$(RinokaVersion)" PrivateAssets="all" />
 	</ItemGroup>
 
 </Project>

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
+using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.Tests.UI.Desktop
 {
@@ -16,8 +17,9 @@ namespace Zetori.Tests.UI.Desktop
         [InlineData(NavigationCommand.Activate)]
         [InlineData(NavigationCommand.Increase)]
         [InlineData(NavigationCommand.Decrease)]
-        public void MouseSelectionDoesNotGiveActionsToTheClickedControl(NavigationCommand action)
+        public void MouseSelectionDoesNotGiveActionsToTheClickedControl(object command)
         {
+            var action = (NavigationCommand)command;
             keyboard.Observe(home, 1, true);
             Assert.False(keyboard.Accept(home, 1, action, false));
             Assert.True(keyboard.Accept(home, 2, NavigationCommand.Next, false));

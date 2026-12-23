@@ -7,46 +7,59 @@
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
 		<RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
-		<RinokaSource>$(PkgRinoka_Source)\contentFiles\cs\$(TargetFramework)\Rinoka</RinokaSource>
 	</PropertyGroup>
 	<ItemGroup>
-		<Using Include="Rinoka" />
 		<Using Include="Zetori.UI.Desktop" />
 		<PackageReference Include="BepInEx.BaseLib" Version="5.4.21" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-		<PackageReference Include="Rinoka.Source" Version="$(RinokaVersion)" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 	<ItemGroup>
-		<Compile Include="$(RinokaSource)\Binding.cs" />
-		<Compile Include="$(RinokaSource)\DockSide.cs" />
-		<Compile Include="$(RinokaSource)\Identifiers.cs" />
-		<Compile Include="$(RinokaSource)\Controls\SortableTable.cs" />
-		<Compile Include="$(RinokaSource)\EditHistory.cs" />
-		<Compile Include="$(RinokaSource)\Icons\Edge.cs" />
-		<Compile Include="$(RinokaSource)\Icons\IconGeometry.cs" />
-		<Compile Include="$(RinokaSource)\Icons\IconGraphic.cs" />
-		<Compile Include="$(RinokaSource)\Icons\IconPathBuilder.cs" />
-		<Compile Include="$(RinokaSource)\Icons\IconRasterizer.cs" />
-		<Compile Include="$(RinokaSource)\Icons\IconShape.cs" />
-		<Compile Include="$(RinokaSource)\Icons\IconTessellator.cs" />
-		<Compile Include="$(RinokaSource)\Icons\Point.cs" />
-		<Compile Include="$(RinokaSource)\Icons\SvgPathData.cs" />
-		<Compile Include="$(RinokaSource)\Icons\SvgReader.cs" />
-		<Compile Include="$(RinokaSource)\LayoutStore.cs" />
-		<Compile Include="$(RinokaSource)\LayoutRecord.cs" />
-		<Compile Include="$(RinokaSource)\NavigationCommand.cs" />
-		<Compile Include="$(RinokaSource)\NumericText.cs" />
-		<Compile Include="$(RinokaSource)\PanelSnapshot.cs" />
-		<Compile Include="$(RinokaSource)\PanelFolds.cs" />
-		<Compile Include="$(RinokaSource)\PanelPress.cs" />
-		<Compile Include="$(RinokaSource)\PanelPressOutcome.cs" />
-		<Compile Include="$(RinokaSource)\PanelRow.cs" />
-		<Compile Include="$(RinokaSource)\Shared\AtomicFile.cs" />
-		<Compile Include="$(RinokaSource)\Shared\TypingFocus.cs" />
-		<Compile Include="$(RinokaSource)\Styling\ThemeFile.cs" />
-		<Compile Include="$(RinokaSource)\Translations.cs" />
+		<Compile Include="..\..\UI\Desktop\PanelRow.cs" />
+		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
+		<Compile Include="..\..\UI\Icons\Edge.cs" />
+		<Compile Include="..\..\UI\Icons\IconGeometry.cs" />
+		<Compile Include="..\..\UI\Icons\IconGraphic.cs" />
+		<Compile Include="..\..\UI\Icons\IconPathBuilder.cs" />
+		<Compile Include="..\..\UI\Icons\IconRasterizer.cs" />
+		<Compile Include="..\..\UI\Icons\IconShape.cs" />
+		<Compile Include="..\..\UI\Icons\IconTessellator.cs" />
+		<Compile Include="..\..\UI\Icons\Point.cs" />
+		<Compile Include="..\..\UI\Icons\SvgPathData.cs" />
+		<Compile Include="..\..\UI\Icons\SvgReader.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\ChangeReport.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\HeightSpring.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\MeasureCache.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\NumericText.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\PanelChange.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\PanelFolds.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\PanelMetrics.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\PanelPress.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\PanelPressOutcome.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\WindowReveal.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Docking\ColumnLayout.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Docking\DockSide.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Docking\DockingOptions.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Docking\EdgeZones.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Docking\SnapMath.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Docking\WindowEdge.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\EffectMath.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\SkinMath.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Headers\HeaderFit.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Headers\HeaderLayout.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\Identifiers.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\LayoutNames.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\LayoutRecord.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\LayoutStore.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\PanelSnapshot.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Navigation\FocusOrder.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Navigation\NavigationCommand.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Popups\MenuEntry.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Popups\PopupPlacement.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Popups\PopupState.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Tabs\TabStrip.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Tabs\TabStripLayout.cs" />
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\Base\PluginInfo.cs" />

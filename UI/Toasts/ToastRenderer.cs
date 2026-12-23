@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
 using UnityEngine;
+using Zetori.UI.Desktop.Styling;
 
 namespace Zetori.UI.Toasts
 {

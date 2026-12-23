@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Configuration;
-using Rinoka.Styling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.UI.Desktop.Styling;
-using Command = Rinoka.NavigationCommand;
+using Zetori.UI.Desktop.Workspace;
+using Zetori.UI.Desktop.Workspace.Navigation;
+using Command = Zetori.UI.Desktop.Workspace.Navigation.NavigationCommand;
 
 namespace Zetori.UI.Desktop
 {
@@ -43,26 +43,24 @@ namespace Zetori.UI.Desktop
             locations = new Vector2[panels.Length];
             string folder = primary ? DataFolders.Layouts : Path.Combine(Application.temporaryCachePath, "Zetori", "Layouts");
             layout = new DesktopLayout(folder, name);
-            Menu = new SettingsMenu("Zetori." + name, width, layout.Current)
+            Workspace = new DockUI(width, layout.Current)
             {
-                OnError = PanelHost.Error,
+                Error = PanelHost.Error,
+                Click = PanelHost.Click,
                 Scale = UiScale.Multiplier
             };
-            Workspace.Click = PanelHost.Click;
-            Menu.Docking.AllowTabDrop = false;
+            Workspace.Docking.AllowTabDrop = false;
             if (primary) Workspace.PanelChanged = Report;
             host.Register(this);
         }
 
-        internal SettingsMenu Menu { get; }
-
-        internal Rinoka.DockUI Workspace => Menu.Workspace;
+        internal DockUI Workspace { get; }
 
         internal bool Drawing { get; private set; }
 
-        internal bool Typing => Menu.IsTyping && lastFrame >= Time.frameCount - 1;
+        internal bool Typing => Workspace.Typing && lastFrame >= Time.frameCount - 1;
 
-        internal bool PointerOverUI => lastFrame >= Time.frameCount - 1 && Menu.IsPointerOverMenu;
+        internal bool PointerOverUI => lastFrame >= Time.frameCount - 1 && Workspace.PointerOverUI;
 
         internal event Action<Panel, Vector2>? Moved;
 
@@ -80,30 +78,30 @@ namespace Zetori.UI.Desktop
             dirty = true;
         }
 
-        private void Report(string id, Rinoka.PanelChange change)
+        private void Report(string id, PanelChange change)
         {
             foreach (Panel panel in panels)
             {
                 if (panel.Id != id) continue;
-                if (change is Rinoka.PanelChange.Expanded or Rinoka.PanelChange.Collapsed)
-                    panel.ReflectExpanded(change == Rinoka.PanelChange.Expanded);
-                else if (change is Rinoka.PanelChange.Opened or Rinoka.PanelChange.Closed)
-                    OpenChanged?.Invoke(panel, change == Rinoka.PanelChange.Opened);
+                if (change is PanelChange.Expanded or PanelChange.Collapsed)
+                    panel.ReflectExpanded(change == PanelChange.Expanded);
+                else if (change is PanelChange.Opened or PanelChange.Closed)
+                    OpenChanged?.Invoke(panel, change == PanelChange.Opened);
             }
         }
 
         internal void Show(bool visible)
         {
-            if (!visible && Menu.IsVisible)
+            if (!visible && Workspace.Visible)
             {
                 ClearNavigation();
                 host.Deselect(this);
             }
-            Menu.IsVisible = visible;
+            Workspace.Visible = visible;
             if (visible) host.Selected ??= this;
         }
 
-        internal void Open(Panel panel) => Menu.OpenPanel(panel.Id);
+        internal void Open(Panel panel) => Workspace.OpenPanel(panel.Id);
 
         internal void ClearNavigation()
         {
@@ -155,7 +153,7 @@ namespace Zetori.UI.Desktop
         {
             syncAt = -1;
             readStamp = File.GetLastWriteTimeUtc(layout.Current);
-            if (!layout.Refresh(!Menu.SnapPanels))
+            if (!layout.Refresh(!Workspace.Snapping))
             {
                 if (layout.Cleared) ResetRequested?.Invoke();
                 return;
@@ -183,26 +181,24 @@ namespace Zetori.UI.Desktop
                 applied = theme;
             }
             revision = theme.Revision;
-            Menu.Theme.FontSize = theme.FontSize;
-            Menu.Theme.AnimationSpeed = theme.AnimationSpeed;
-            Menu.Theme.ReducedMotion = theme.ReducedMotion;
-            Menu.Theme.Field = theme.Field;
-            Menu.Theme.Text = theme.Text;
-            Menu.Theme.Accent = theme.Accent;
-            Menu.Theme.FontName = theme.FontName;
-            Menu.Theme.FontSource = theme.FontSource;
-            Menu.Theme.Secondary = theme.Secondary;
-            Menu.Theme.Button = theme.Button;
-            Menu.Theme.Background = theme.Background;
-            Menu.Theme.Opacity = DesktopStyles.Reference.Opacity;
-            CasterConfig.Style.ApplyTo(Menu.Theme);
-            if (!primary) Menu.Theme.SceneBlur = Menu.Theme.SceneDim = 0f;
+            Workspace.Theme.FontSize = theme.FontSize;
+            Workspace.Theme.AnimationSpeed = theme.AnimationSpeed;
+            Workspace.Theme.ReducedMotion = theme.ReducedMotion;
+            Workspace.Theme.Field = theme.Field;
+            Workspace.Theme.Text = theme.Text;
+            Workspace.Theme.Accent = theme.Accent;
+            Workspace.Theme.Secondary = theme.Secondary;
+            Workspace.Theme.Button = theme.Button;
+            Workspace.Theme.Background = theme.Background;
+            Workspace.Theme.Opacity = DesktopStyles.Reference.Opacity;
+            CasterConfig.Style.ApplyTo(Workspace.Theme);
+            if (!primary) Workspace.Theme.SceneBlur = Workspace.Theme.SceneDim = 0f;
         }
 
         private void ApplyWindows()
         {
             DesktopWindowSettings settings = CasterConfig.Windows;
-            Rinoka.WindowOptions windows = Workspace.Windows;
+            WindowOptions windows = Workspace.Windows;
             if (windows.Remember && !settings.Remember) Ungroup();
             windows.Remember = settings.Remember;
             windows.HeaderMenu = settings.HeaderMenu.Value;
@@ -212,10 +208,10 @@ namespace Zetori.UI.Desktop
             windows.DragTabs = settings.DraggableTabs.Value;
             windows.EdgeResize = settings.ResizableEdges.Value;
             windows.FloatingMenus = settings.FloatingMenus.Value;
-            Menu.Docking.AllowTabDrop = settings.DraggableTabs.Value;
-            Menu.Docking.AllowRightDocking = settings.RightDocking.Value;
-            Menu.Docking.ResizeColumns = settings.ResizableColumns.Value;
-            Menu.Docking.SnapDistance = settings.SnapDistance.Value;
+            Workspace.Docking.AllowTabDrop = settings.DraggableTabs.Value;
+            Workspace.Docking.AllowRightDocking = settings.RightDocking.Value;
+            Workspace.Docking.ResizeColumns = settings.ResizableColumns.Value;
+            Workspace.Docking.SnapDistance = settings.SnapDistance.Value;
             Workspace.Animations.DragStretch = settings.DragStretch.Value;
             Workspace.Animations.KickStrength = settings.Bounce.Value;
             Workspace.Animations.RevealOvershoot = settings.RevealOvershoot.Value;
@@ -251,7 +247,7 @@ namespace Zetori.UI.Desktop
         private void Prepare()
         {
             lastFrame = Time.frameCount;
-            Menu.Scale = UiScale.Multiplier;
+            Workspace.Scale = UiScale.Multiplier;
             ApplyTheme();
             if (primary)
             {
@@ -267,13 +263,13 @@ namespace Zetori.UI.Desktop
                     PanelHost.Error("Layout", error);
                 }
             }
-            if (focusStep == 0 || !Menu.IsVisible) return;
+            if (focusStep == 0 || !Workspace.Visible) return;
             if (Typing || Mouse.current?.leftButton.wasPressedThisFrame == true)
             {
                 focusStep = 0;
                 return;
             }
-            if (Menu.Inspector.Focused?.Role == "Text" || focusStep == 4 && Menu.Inspector.Focused == null)
+            if (Workspace.Focused?.Role == ControlRole.Text || focusStep == 4 && Workspace.Focused == null)
             {
                 Workspace.Navigate(Command.Activate);
                 focusStep = 0;
@@ -290,7 +286,7 @@ namespace Zetori.UI.Desktop
             {
                 focusStep = 0;
                 host.Keyboard.Observe(this, frame, false);
-                pressed = Menu.IsPointerOverMenu;
+                pressed = Workspace.PointerOverUI;
                 if (pressed) host.Selected = this;
             }
             if (pressed && (input.rawType == EventType.MouseUp || Mouse.current?.leftButton.wasReleasedThisFrame == true))
@@ -298,15 +294,15 @@ namespace Zetori.UI.Desktop
                 pressed = false;
                 syncAt = frame + 1;
             }
-            bool active = Menu.IsVisible && GUI.enabled && host.Selected == this && KeyBinds.CanNavigate(panels.Length == 1 ? panels[0] : this);
+            bool active = Workspace.Visible && GUI.enabled && host.Selected == this && KeyBinds.CanNavigate(panels.Length == 1 ? panels[0] : this);
             host.Keyboard.Observe(this, frame, active);
             if (active && input.type == EventType.KeyDown && !input.alt && input.keyCode == KeyCode.Tab)
             {
                 focusStep = 0;
                 host.Keyboard.Accept(this, frame, input.shift ? Command.Previous : Command.Next, Typing);
             }
-            Menu.Navigation.Keyboard = active && (Typing || host.Keyboard.Owns(this, frame));
-            if (Menu.Navigation.Keyboard && input.type == EventType.KeyDown && input.keyCode is KeyCode.Return or KeyCode.KeypadEnter or KeyCode.Space)
+            Workspace.Keyboard = active && (Typing || host.Keyboard.Owns(this, frame));
+            if (Workspace.Keyboard && input.type == EventType.KeyDown && input.keyCode is KeyCode.Return or KeyCode.KeypadEnter or KeyCode.Space)
                 syncAt = frame + 1;
             if (active && input.type == EventType.KeyDown && input.keyCode == KeyCode.Escape)
                 host.Keyboard.Accept(this, frame, Command.Cancel, Typing);
@@ -318,7 +314,7 @@ namespace Zetori.UI.Desktop
             if (lastFrame != Time.frameCount || dirty && Event.current.type == EventType.Layout) Prepare();
             HandleInput();
             Drawing = true;
-            try { Menu.Draw(); }
+            try { Workspace.Draw(); }
             finally { Drawing = false; }
             if (primary) Poll();
             if (dirty || syncAt < 0 || Time.frameCount < syncAt || Event.current.type != EventType.Repaint) return;
@@ -330,7 +326,7 @@ namespace Zetori.UI.Desktop
         {
             ClearNavigation();
             host.Remove(this);
-            Menu.Dispose();
+            Workspace.Dispose();
         }
     }
 }

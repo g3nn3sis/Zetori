@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+namespace Zetori.UI.Desktop.Workspace
+{
+    internal sealed class PanelFolds
+    {
+        internal const float SlideSeconds = .18f;
+
+        private sealed class Gate
+        {
+            internal bool Target;
+            internal float Amount;
+        }
+
+        private readonly Dictionary<string, Gate> gates = new();
+
+        private Gate State(string name)
+        {
+            if (!gates.TryGetValue(name, out var gate)) gates.Add(name, gate = new Gate());
+            return gate;
+        }
+
+        internal bool IsOpen(string name) => State(name).Target;
+
+        internal void Open(string name) => State(name).Target = true;
+
+        internal float Revealed(string name) => State(name).Amount;
+
+        internal bool IsShown(string name) => Revealed(name) > 0 || IsOpen(name);
+
+        internal void Flip(string name)
+        {
+            var gate = State(name);
+            gate.Target ^= true;
+        }
+
+        internal void Advance(float elapsed)
+        {
+            foreach (var gate in gates.Values)
+            {
+                float step = elapsed / SlideSeconds;
+                gate.Amount = gate.Target ? Math.Min(1, gate.Amount + step) : Math.Max(0, gate.Amount - step);
+            }
+        }
+    }
+}

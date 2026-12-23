@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
 using UnityEngine;
+using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Icons;
 
 namespace Zetori.UI
@@ -17,7 +17,7 @@ namespace Zetori.UI
 
         internal static void ApplyText(GUIStyle style, Theme theme)
         {
-            style.font = theme.Font ?? GUI.skin.label.font;
+            style.font = GUI.skin.label.font;
             style.normal.textColor = style.hover.textColor = style.active.textColor = style.focused.textColor = theme.Text;
         }
     }

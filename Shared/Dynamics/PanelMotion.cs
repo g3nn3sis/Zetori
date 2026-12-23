@@ -37,13 +37,15 @@ namespace Zetori.Shared.Dynamics
 
         public void Kick(Vector2 impulse) => deformationSpeed += impulse;
 
-        public void Tick(float dt, Vector2 moved, bool dragging)
+        public void Reset() => deformation = deformationSpeed = velocity = Vector2.zero;
+
+        public void Tick(float dt, Vector2 moved, bool dragging, float stretch = 1f)
         {
             if (dt <= 0f) return;
             Vector2 measured = dragging ? moved / dt : Vector2.zero;
             velocity = Vector2.Lerp(velocity, measured, 1f - Mathf.Exp(-VelocityResponse * dt));
             if (!dragging && velocity.magnitude < RestVelocity) velocity = Vector2.zero;
-            Vector2 target = new Vector2(Stretch(velocity.x), Stretch(velocity.y));
+            Vector2 target = new Vector2(Stretch(velocity.x, stretch), Stretch(velocity.y, stretch));
             int steps = Mathf.Clamp(Mathf.CeilToInt(dt / StepSeconds), 1, 32);
             float step = dt / steps;
             for (int i = 0; i < steps; i++)
@@ -55,7 +57,7 @@ namespace Zetori.Shared.Dynamics
             Settle(target);
         }
 
-        private static float Stretch(float speed) => Mathf.Min(Mathf.Abs(speed) * StretchPerSpeed, MaximumStretch);
+        private static float Stretch(float speed, float amount) => Mathf.Min(Mathf.Abs(speed) * StretchPerSpeed * amount, MaximumStretch);
 
         private void Settle(Vector2 target)
         {

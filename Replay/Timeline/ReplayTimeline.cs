@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Rinoka.Styling;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.InputSystem;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.Replay.CameraPaths;
@@ -10,9 +12,7 @@ using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Voice;
 using Zetori.UI;
-using UnityEngine;
-using System.Globalization;
-using UnityEngine.InputSystem;
+using Zetori.UI.Desktop.Styling;
 
 namespace Zetori.Replay.Timeline
 {

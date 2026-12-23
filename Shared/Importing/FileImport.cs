@@ -10,6 +10,7 @@ namespace Zetori.Shared.Importing
     {
         private readonly string title;
         private readonly string description;
+        private readonly IReadOnlyList<string> extensions;
         private readonly Func<string, T> read;
         private readonly Func<T, string> apply;
         private Task<T?>? running;
@@ -23,35 +24,25 @@ namespace Zetori.Shared.Importing
         {
             this.title = title;
             this.description = description;
-            Extensions = extensions;
+            this.extensions = extensions;
             this.read = read;
             this.apply = apply;
-            PickForHeadset = StartPicker;
+            Pick = StartPicker;
         }
 
-        internal IReadOnlyList<string> Extensions { get; }
-        internal Action PickForHeadset { get; }
+        internal Action Pick { get; }
         internal bool IsRunning => running != null;
         internal string? Status { get; private set; }
-
-        internal void ClearStatus() => Status = null;
-
-        internal void Start(string source)
-        {
-            if (IsRunning) return;
-            ClearStatus();
-            running = Task.Run<T?>(() => read(source));
-        }
 
         private void StartPicker()
         {
             if (IsRunning) return;
-            ClearStatus();
+            Status = null;
             try
             {
                 IntPtr owner = FilePicker.ActiveWindow();
                 var result = new TaskCompletionSource<T?>();
-                var thread = new Thread(() => Pick(owner, result)) { IsBackground = true, Name = $"Zetori {title}" };
+                var thread = new Thread(() => PickAndRead(owner, result)) { IsBackground = true, Name = $"Zetori {title}" };
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 running = result.Task;
@@ -85,11 +76,11 @@ namespace Zetori.Shared.Importing
             }
         }
 
-        private void Pick(IntPtr owner, TaskCompletionSource<T?> result)
+        private void PickAndRead(IntPtr owner, TaskCompletionSource<T?> result)
         {
             try
             {
-                string? source = FilePicker.Pick(owner, title, description, Extensions);
+                string? source = FilePicker.Pick(owner, title, description, extensions);
                 result.SetResult(source == null ? null : read(source));
             }
             catch (Exception e)

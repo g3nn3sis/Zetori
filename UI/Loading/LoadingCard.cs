@@ -32,7 +32,7 @@ namespace Zetori.UI.Loading
         public const int NameFontSize = 11;
         public const int StateFontSize = 12;
 
-        private readonly int windowId = Panel.NextWindowId();
+        private readonly int windowId = WindowIds.Next();
         private readonly PanelHost host;
         private readonly Texture2D? backdrop;
         private readonly string version;
