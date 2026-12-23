@@ -10,7 +10,7 @@ namespace Zetori.Tests.Zfx
     public sealed class CoverRefreshTests
     {
         [Fact]
-        public void FirstAskIsDue() => Assert.True(Ask(new CoverRefresh()));
+        public void FirstAskIsDue() => Assert.True(Ask(new CoverRefresh(6f, 5f)));
 
         [Fact]
         public void NothingChangedIsNotDue()
@@ -62,7 +62,7 @@ namespace Zetori.Tests.Zfx
 
         private static CoverRefresh Drawn()
         {
-            var refresh = new CoverRefresh();
+            var refresh = new CoverRefresh(6f, 5f);
             Ask(refresh);
             return refresh;
         }

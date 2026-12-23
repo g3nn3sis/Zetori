@@ -44,9 +44,12 @@ Reflections fall back to the sky there.
 | Sky Light | The current sky's colours light the map |
 | Colour | A lookup table baked on a worker thread when a slider changes |
 
-World Shadows, Live Rays, Leaf Glow and Sun Dust share a cover map: the world within 40 m, seen from the sun, players left out. It is
-redrawn when you move, the light turns, the map changes, or every few seconds. It is centred on the camera on the game
-window, so a headset player far from that camera gets no World Shadows, and shafts that trees and roofs do not cut.
+World Shadows, Live Rays, Leaf Glow and Sun Dust share cover maps: the world seen from the sun, players
+left out. A sharp one reaches 40 m from the camera and a coarser one 170 m, blended where they meet.
+Own Light has the same pair seen from straight above. At most one of the four is redrawn per frame,
+when you move, the light turns, the map changes or it gets old. They are centred on the camera on the
+game window, so a headset player far from that camera gets the coarser ones, and past 170 m
+everything counts as open and lit.
 
 With Real Surfaces on, `ZfxSurface.shader` redraws every opaque object with the game's own material
 values and records base colour, normal, glow and shine, and marks players. Where that disagrees with
@@ -112,6 +115,7 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Scene presets: the map's own light must match the hour, and Natural must bring back the clock and your sky.
 - Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
 - Depth Of Field in Freecam, Web, Path and first person: the middle of the view stays sharp. Orbiting a player keeps that player sharp.
+- Look at walls and trees from across the map: no bright patch where the sharp cover map ends.
 - Push the camera into trees, walls and players: the light must not change.
 - Own Light in every map, indoors and out: no hard line where a roof begins, and lamps keep their colour.
 - World Shadows with Own Light at 0: they should not look doubled.

@@ -41,6 +41,11 @@ namespace Zetori.Zfx
         private const float CloudSpeed = 1.6f;
         private const float CloudCycle = 4096f;
         private const int SkyCoverResolution = 1024;
+        private const int FarCoverResolution = 2048;
+        private const float NearMove = 6f;
+        private const float NearAge = 5f;
+        private const float FarMove = 30f;
+        private const float FarAge = 20f;
         private const float LowestHeadsetRate = 60f;
 
         private static readonly ZfxLook PlainLook = Plain();
@@ -50,13 +55,13 @@ namespace Zetori.Zfx
         private readonly ZfxLook look = new ZfxLook();
         private readonly ZfxGovernor governor = new ZfxGovernor();
         private readonly SkyMapBaker gameSky = new SkyMapBaker();
-        private readonly CoverRefresh coverRefresh = new CoverRefresh();
+        private readonly CoverLayer nearSun = new CoverLayer("Zetori ZFX Cover", CoverSpan.Near, NearMove, NearAge);
+        private readonly CoverLayer nearSky = new CoverLayer("Zetori ZFX Sky Cover", CoverSpan.Near, NearMove, NearAge);
+        private readonly CoverLayer farSun = new CoverLayer("Zetori ZFX Far Cover", CoverSpan.FarSun, FarMove, FarAge);
+        private readonly CoverLayer farSky = new CoverLayer("Zetori ZFX Far Sky Cover", CoverSpan.FarSky, FarMove, FarAge);
         private readonly CoverSubjects coverSubjects = new CoverSubjects();
         private readonly ZfxPlayers players = new ZfxPlayers();
-        private readonly CoverRefresh skyRefresh = new CoverRefresh();
         private readonly LampFinder lamps = new LampFinder();
-        private CoverMap? cover;
-        private CoverMap? skyCover;
         private GradeTexture? grade;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
@@ -89,8 +94,10 @@ namespace Zetori.Zfx
 
         private void ForgetCover()
         {
-            coverRefresh.Forget();
-            skyRefresh.Forget();
+            nearSun.Forget();
+            nearSky.Forget();
+            farSun.Forget();
+            farSky.Forget();
             lamps.Forget();
         }
 
@@ -209,31 +216,31 @@ namespace Zetori.Zfx
 
         private void CoverWorld()
         {
-            if (!NeedsCover && !look.Uses(ZfxControl.OwnLight)) return;
-            if (!TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
-            if (look.Uses(ZfxControl.OwnLight) && Settings.RealSurfaces.Value) CoverSky(centre, layers);
-            if (!NeedsCover || environment.SunVisibility <= ZfxView.LeastSunVisibility) return;
-            Vector3 toward = environment.LightDirection;
-            if (coverRefresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime))
+            bool relights = look.Uses(ZfxControl.OwnLight) && Settings.RealSurfaces.Value;
+            bool shades = NeedsCover && environment.SunVisibility > ZfxView.LeastSunVisibility;
+            if ((!relights && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
+            DrawOneCover(centre, layers, ZfxBudget.For(quality).CoverResolution, shades, relights);
+            if (shades)
             {
-                cover ??= new CoverMap("Zetori ZFX Cover");
-                DrawCover(cover, centre, toward, ZfxBudget.For(quality).CoverResolution, layers);
+                environment.SunCover = nearSun.Texture;
+                environment.SunCoverMatrix = nearSun.WorldToMap;
+                environment.FarSunCover = farSun.Texture;
+                environment.FarSunMatrix = farSun.WorldToMap;
             }
-            if (cover == null) return;
-            environment.SunCover = cover.Texture;
-            environment.SunCoverMatrix = cover.WorldToMap;
+            if (!relights) return;
+            environment.SkyCover = nearSky.Texture;
+            environment.SkyCoverMatrix = nearSky.WorldToMap;
+            environment.FarSkyCover = farSky.Texture;
+            environment.FarSkyMatrix = farSky.WorldToMap;
         }
 
-        private void CoverSky(Vector3 centre, int layers)
+        private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool relights)
         {
-            if (skyRefresh.Due(centre.x, centre.y, centre.z, 0f, 1f, 0f, Time.unscaledTime))
-            {
-                skyCover ??= new CoverMap("Zetori ZFX Sky Cover");
-                DrawCover(skyCover, centre, Vector3.up, SkyCoverResolution, layers);
-            }
-            if (skyCover == null) return;
-            environment.SkyCover = skyCover.Texture;
-            environment.SkyCoverMatrix = skyCover.WorldToMap;
+            Vector3 toward = environment.LightDirection;
+            if (shades && nearSun.Redraw(centre, toward, resolution, layers, coverSubjects)) return;
+            if (relights && nearSky.Redraw(centre, Vector3.up, SkyCoverResolution, layers, coverSubjects)) return;
+            if (shades && farSun.Redraw(centre, toward, FarCoverResolution, layers, coverSubjects)) return;
+            if (relights) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects);
         }
 
         private void LightLamps()
@@ -265,15 +272,6 @@ namespace Zetori.Zfx
             centre = player.transform.position;
             layers = player.mainCamera.cullingMask;
             return true;
-        }
-
-        private void DrawCover(CoverMap map, Vector3 centre, Vector3 toward, int resolution, int layers)
-        {
-            try
-            {
-                map.Render(centre, toward, resolution, layers, coverSubjects.Gather());
-            }
-            catch (Exception e) { Log.ExceptionOnce("zfx-cover", e, "Drawing the ZFX cover map failed"); }
         }
 
         private SkyLighting GameSky()
@@ -385,10 +383,10 @@ namespace Zetori.Zfx
             ZoneManagement.OnZoneChange -= OnZoneChange;
             foreach (ZfxView view in views.Values) view.Dispose();
             views.Clear();
-            cover?.Dispose();
-            cover = null;
-            skyCover?.Dispose();
-            skyCover = null;
+            nearSun.Dispose();
+            nearSky.Dispose();
+            farSun.Dispose();
+            farSky.Dispose();
             gameSky.Dispose();
             grade?.Dispose();
             grade = null;

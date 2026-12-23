@@ -36,6 +36,8 @@ TEXTURE2D_X(_ZfxSurfaceNormal);
 TEXTURE2D_X(_ZfxEmission);
 TEXTURE2D_X_FLOAT(_ZfxSurfaceDepth);
 TEXTURE2D(_ZfxSkyCover);
+TEXTURE2D(_ZfxFarSunCover);
+TEXTURE2D(_ZfxFarSkyCover);
 
 float4 _ZfxUnproject[2];
 float4x4 _ZfxCameraToWorld[2];
@@ -58,6 +60,9 @@ float4 _ZfxPlayers[32];
 float4 _ZfxPlayerMoves[32];
 float _ZfxPlayerCount;
 float4x4 _ZfxSkyCoverMap;
+float4x4 _ZfxFarSunMap;
+float4x4 _ZfxFarSkyMap;
+float4 _ZfxFarCover;
 float4 _ZfxOwn;
 float4 _ZfxOwnFloor;
 float4 _ZfxLamps[24];

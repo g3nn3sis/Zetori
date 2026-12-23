@@ -268,7 +268,7 @@ namespace Zetori.Zfx.Rendering
         {
             float dust = look[ZfxControl.SunDust] * environment.SunVisibility;
             float adapted = 1f - Mathf.Exp(-EyeRate * Time.unscaledDeltaTime);
-            material.SetVector(ZfxShaderIds.WorldShadow, new Vector4(CastsWorldShadows ? look[ZfxControl.WorldShadows] : 0f, budget.ShadowTaps, 0.5f / CoverMap.HalfSize, CoverMap.DepthRange));
+            material.SetVector(ZfxShaderIds.WorldShadow, new Vector4(CastsWorldShadows ? look[ZfxControl.WorldShadows] : 0f, budget.ShadowTaps, 0.5f / CoverSpan.Near.HalfSize, CoverSpan.Near.DepthRange));
             material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
             material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, budget.DustCells > 0 ? dust : 0f, budget.DustCells, 0f));
             material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
@@ -305,6 +305,11 @@ namespace Zetori.Zfx.Rendering
             material.SetVector(ZfxShaderIds.LampSettings, new Vector4(Lamps ? environment.LampCount : 0f, look[ZfxControl.LampLight] * GlowBounce, look[ZfxControl.LampLight], 0f));
             material.SetTexture(ZfxShaderIds.SkyCover, environment.SkyCover != null ? environment.SkyCover : Texture2D.blackTexture);
             material.SetMatrix(ZfxShaderIds.SkyCoverMap, environment.SkyCoverMatrix);
+            material.SetTexture(ZfxShaderIds.FarSunCover, environment.FarSunCover != null ? environment.FarSunCover : Texture2D.blackTexture);
+            material.SetTexture(ZfxShaderIds.FarSkyCover, environment.FarSkyCover != null ? environment.FarSkyCover : Texture2D.blackTexture);
+            material.SetMatrix(ZfxShaderIds.FarSunMap, environment.FarSunMatrix);
+            material.SetMatrix(ZfxShaderIds.FarSkyMap, environment.FarSkyMatrix);
+            material.SetVector(ZfxShaderIds.FarCover, new Vector4(0.5f / CoverSpan.FarSun.HalfSize, CoverSpan.FarSun.DepthRange, environment.FarSunCover != null ? 1f : 0f, environment.FarSkyCover != null ? 1f : 0f));
             if (environment.PlayerMoves != null) material.SetVectorArray(ZfxShaderIds.PlayerMoves, environment.PlayerMoves);
             if (environment.Lamps == null || environment.LampColors == null) return;
             material.SetVectorArray(ZfxShaderIds.Lamps, environment.Lamps);

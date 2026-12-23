@@ -28,6 +28,10 @@ namespace Zetori.Zfx.Rendering
         internal float Night;
         internal Texture? SkyCover;
         internal Matrix4x4 SkyCoverMatrix;
+        internal Texture? FarSunCover;
+        internal Matrix4x4 FarSunMatrix;
+        internal Texture? FarSkyCover;
+        internal Matrix4x4 FarSkyMatrix;
         internal Vector4[]? Lamps;
         internal Vector4[]? LampColors;
         internal int LampCount;

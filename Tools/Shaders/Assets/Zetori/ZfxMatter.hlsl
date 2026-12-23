@@ -65,28 +65,33 @@ float3 ZfxFirstEye(float2 uv)
 #endif
 }
 
+float ZfxClosedBy(float above) { return step(0.35, above) * lerp(1.0, 0.75, saturate(above / 25.0)); }
+
 float ZfxOpenSky(float3 world, float turn)
 {
-    float4 clip = mul(_ZfxSkyCoverMap, float4(world + float3(0.0, 0.25, 0.0), 1.0));
-    float2 center = clip.xy * 0.5 + 0.5;
-#if UNITY_UV_STARTS_AT_TOP
-    center.y = 1.0 - center.y;
-#endif
-    if (any(center < 0.0) || any(center > 1.0)) return 1.0;
+    world.y += 0.25;
+    float3 near = ZfxCoverSpot(_ZfxSkyCoverMap, world);
+    float3 far = ZfxCoverSpot(_ZfxFarSkyMap, world);
+    float nearEdge = ZfxCoverEdge(near.xy);
+    float farEdge = _ZfxFarCover.w > 0.5 ? ZfxCoverEdge(far.xy) : 0.0;
     float closed = 0.0;
     float total = 0.0;
     for (int i = 0; i < 14; i++)
     {
         float2 offset = ZfxSpiral(i, 14, turn);
         float weight = 1.2 - dot(offset, offset) * 0.7;
-        float2 uv = center + offset * 4.5 * _ZfxWorldShadow.z;
-        float stored = SAMPLE_TEXTURE2D_LOD(_ZfxSkyCover, sampler_PointClamp, uv, 0).r;
-#if UNITY_REVERSED_Z
-        float above = (stored - saturate(clip.z)) * _ZfxWorldShadow.w;
-#else
-        float above = (saturate(clip.z) - stored) * _ZfxWorldShadow.w;
-#endif
-        closed += weight * step(0.35, above) * lerp(1.0, 0.75, saturate(above / 25.0));
+        float covered = 0.0;
+        if (nearEdge < 1.0 && farEdge > 0.0)
+        {
+            float stored = SAMPLE_TEXTURE2D_LOD(_ZfxFarSkyCover, sampler_PointClamp, far.xy + offset * 4.5 * _ZfxFarCover.x, 0).r;
+            covered = ZfxClosedBy(ZfxDepthAbove(stored, far.z, _ZfxWorldShadow.w)) * farEdge;
+        }
+        if (nearEdge > 0.0)
+        {
+            float stored = SAMPLE_TEXTURE2D_LOD(_ZfxSkyCover, sampler_PointClamp, near.xy + offset * 4.5 * _ZfxWorldShadow.z, 0).r;
+            covered = lerp(covered, ZfxClosedBy(ZfxDepthAbove(stored, near.z, _ZfxWorldShadow.w)), nearEdge);
+        }
+        closed += weight * covered;
         total += weight;
     }
     return saturate(1.0 - closed / total);

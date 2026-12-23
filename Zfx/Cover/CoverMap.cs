@@ -10,26 +10,26 @@ namespace Zetori.Zfx.Cover
 {
     internal sealed class CoverMap : IDisposable
     {
-        internal const float HalfSize = 40f;
-        internal const float DepthRange = 160f;
         private const float SteepestUp = 0.99f;
 
         private readonly Camera camera;
+        private readonly CoverSpan span;
         private readonly List<bool> wereOff = new List<bool>();
         private readonly CoverShellPass shells = new CoverShellPass();
         private RenderTexture? target;
         private bool drawn;
 
-        internal CoverMap(string name)
+        internal CoverMap(string name, CoverSpan span)
         {
+            this.span = span;
             var holder = new GameObject(name) { hideFlags = HideFlags.HideAndDontSave };
             camera = holder.AddComponent<Camera>();
             camera.enabled = false;
             camera.orthographic = true;
-            camera.orthographicSize = HalfSize;
+            camera.orthographicSize = span.HalfSize;
             camera.aspect = 1f;
             camera.nearClipPlane = 0f;
-            camera.farClipPlane = DepthRange;
+            camera.farClipPlane = span.DepthRange;
             camera.useOcclusionCulling = false;
             camera.stereoTargetEye = StereoTargetEyeMask.None;
             UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
@@ -50,7 +50,7 @@ namespace Zetori.Zfx.Cover
             drawn = false;
             camera.cullingMask = layers;
             RenderTexture destination = Target(resolution);
-            Aim(centre, toward.normalized, 2f * HalfSize / resolution);
+            Aim(centre, toward.normalized, 2f * span.HalfSize / resolution);
             var request = new UniversalRenderPipeline.SingleCameraRequest { destination = destination };
             Hide(excluded);
             try { RenderPipeline.SubmitRenderRequest(camera, request); }
@@ -86,7 +86,7 @@ namespace Zetori.Zfx.Cover
             Vector3 local = Quaternion.Inverse(facing) * centre;
             local.x = Mathf.Round(local.x / texel) * texel;
             local.y = Mathf.Round(local.y / texel) * texel;
-            camera.transform.SetPositionAndRotation(facing * local + toward * (DepthRange * 0.5f), facing);
+            camera.transform.SetPositionAndRotation(facing * local + toward * (span.DepthRange * 0.5f), facing);
         }
 
         private void Hide(IReadOnlyList<Renderer> excluded)
