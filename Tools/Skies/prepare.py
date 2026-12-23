@@ -1,4 +1,10 @@
-"""Turns a generated panorama into a seamless Zetori sky: python prepare.py source.png target.jpg"""
+"""Turns a generated panorama into a seamless Zetori sky.
+
+python prepare.py source.png target.jpg [longitude height radius]
+
+The optional numbers redraw the sun as a round disc: its place across the finished image from 0 to 1,
+its height above the horizon and its radius, both in degrees.
+"""
 
 import sys
 from pathlib import Path
@@ -56,10 +62,23 @@ def close_poles(pixels):
     return pixels
 
 
+def round_sun(pixels, longitude, height, radius):
+    rows, columns = pixels.shape[:2]
+    latitude = (0.5 - (np.arange(rows) + 0.5) / rows)[:, None] * np.pi
+    turn = ((np.arange(columns) + 0.5) / columns - longitude)[None, :] * 2 * np.pi
+    height = np.radians(height)
+    facing = np.sin(latitude) * np.sin(height) + np.cos(latitude) * np.cos(height) * np.cos(turn)
+    angle = np.degrees(np.arccos(np.clip(facing, -1, 1)))
+    disc = np.clip((radius - angle) / (radius * 0.12) + 0.5, 0, 1)[:, :, None]
+    return pixels * (1 - disc) + disc
+
+
 def main():
     source, target = Path(sys.argv[1]), Path(sys.argv[2])
     pixels = to_linear(np.asarray(Image.open(source).convert("RGB"), dtype=np.float32) / 255)
     pixels = close_poles(close_seam(pixels))
+    if len(sys.argv) > 3:
+        pixels = round_sun(pixels, *map(float, sys.argv[3:6]))
     image = Image.fromarray((to_encoded(pixels) * 255 + 0.5).astype(np.uint8))
     image.resize((WIDTH, HEIGHT), Image.LANCZOS).save(target, quality=QUALITY, subsampling=0, optimize=True)
     thumbnails = target.parent / "Thumbs"

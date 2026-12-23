@@ -13,6 +13,7 @@ namespace Zetori.Zfx.Rendering
         internal float SkyBrightness;
         internal float SkyDistance;
         internal Vector3 SunDirection;
+        internal Vector3 LightDirection;
         internal Color SunColor;
         internal float SunVisibility;
         internal Color FogColor;

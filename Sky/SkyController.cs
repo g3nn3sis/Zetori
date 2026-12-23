@@ -86,9 +86,11 @@ namespace Zetori.Sky
         private static SkyEntry? Wanted() => Settings.Mode.Value switch
         {
             SkyMode.Chosen => SkyLibrary.Find(Settings.Name.Value),
-            SkyMode.DayAndNight => TimeManager.TryReadEnvironment(out int slot, out _) ? SkyLibrary.Find(Settings.For(SkyMoments.At(slot)).Value) : Showing,
+            SkyMode.DayAndNight => TimeManager.TryReadEnvironment(out int slot, out _) ? ForMoment(SkyMoments.At(slot)) : Showing,
             _ => null
         };
+
+        private static SkyEntry? ForMoment(SkyMoment moment) => SkyLibrary.For(moment, Settings.For(moment).Value);
 
         private void Want(SkyEntry? entry)
         {
@@ -194,7 +196,7 @@ namespace Zetori.Sky
         {
             if (shown == null || map == null || surfaces.Count == 0) return null;
             SkyEntry entry = next != null && fade > 0.5f ? next.Entry : shown.Entry;
-            return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true);
+            return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.LightDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true);
         }
 
         private void ReplaceSurfaces()

@@ -126,7 +126,7 @@ Shader "Zetori/Sky"
                 {
                     float elevation = saturate(direction.y * 6.0) * saturate(1.6 - direction.y * 1.5);
                     float3 wind = float3(SkyNoise(direction * 3.0 + 11.0) - 0.5, (SkyNoise(direction * 3.0 + 37.0) - 0.5) * 0.35, SkyNoise(direction * 3.0 + 71.0) - 0.5);
-                    wind = (wind + float3(0.35, 0.0, 0.15)) * drift * elevation * 0.05;
+                    wind = (wind + float3(0.35, 0.0, 0.15)) * drift * elevation * 0.05 * smoothstep(0.997, 0.975, dot(direction, _ZetoriSkySun.xyz));
                     float phase = frac(_ZetoriSkyMotion.y);
                     float other = frac(_ZetoriSkyMotion.y + 0.5);
                     float3 first = SkyPanorama(normalize(direction - wind * (phase - 0.5)));

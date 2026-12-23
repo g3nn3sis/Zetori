@@ -8,6 +8,8 @@ namespace Zetori.Sky
 {
     internal sealed class SkyEntry
     {
+        private const float LowestLight = 16f;
+
         internal SkyEntry(string name, string source, SkyMoment moment, string description)
         {
             Name = name;
@@ -48,10 +50,14 @@ namespace Zetori.Sky
 
         internal bool Matches(SkyEntry other) => Name == other.Name && Source == other.Source;
 
-        internal Vector3 SunDirection(float rotation)
+        internal Vector3 SunDirection(float rotation) => Toward(rotation, SunHeight);
+
+        internal Vector3 LightDirection(float rotation) => Toward(rotation, Mathf.Max(SunHeight, LowestLight));
+
+        private Vector3 Toward(float rotation, float degrees)
         {
             float longitude = (SunLongitude - 0.5f - rotation) * 2f * Mathf.PI;
-            float height = SunHeight * Mathf.Deg2Rad;
+            float height = degrees * Mathf.Deg2Rad;
             float flat = Mathf.Cos(height);
             return new Vector3(Mathf.Sin(longitude) * flat, Mathf.Sin(height), Mathf.Cos(longitude) * flat);
         }

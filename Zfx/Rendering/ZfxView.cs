@@ -175,7 +175,7 @@ namespace Zetori.Zfx.Rendering
             material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, 0f));
             material.SetVector(ZfxShaderIds.Trace, new Vector4(look[ZfxControl.Radius], budget.RaySteps, budget.Rays, RayThickness));
             material.SetVector(ZfxShaderIds.Lighting, new Vector4(look[ZfxControl.Occlusion], look[ZfxControl.Bounce], OcclusionPower, LightingRange));
-            Vector3 sun = environment.SunDirection;
+            Vector3 sun = environment.LightDirection;
             material.SetVector(ZfxShaderIds.SunDirection, new Vector4(sun.x, sun.y, sun.z, look[ZfxControl.SunShadows] * environment.SunVisibility));
             Color sunColor = environment.SunColor;
             material.SetVector(ZfxShaderIds.SunColor, new Vector4(sunColor.r, sunColor.g, sunColor.b, look[ZfxControl.SunLight] * environment.SunVisibility));

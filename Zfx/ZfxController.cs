@@ -153,6 +153,7 @@ namespace Zetori.Zfx
                 SkyBrightness = sky.Brightness,
                 SkyDistance = sky.Endless ? 0f : GameSkyDistance,
                 SunDirection = sky.SunDirection,
+                LightDirection = sky.LightDirection,
                 SunColor = sky.SunColor.linear,
                 SunVisibility = Mathf.Clamp01(sky.SunLight * (1f - rain * 0.7f)),
                 FogColor = sky.Haze.linear,
