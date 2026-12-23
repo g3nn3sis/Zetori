@@ -46,6 +46,8 @@ namespace Zetori.Sky
 
         internal float HazeAmount { get; set; } = 0.25f;
 
+        internal bool Matches(SkyEntry other) => Name == other.Name && Source == other.Source;
+
         internal Vector3 SunDirection(float rotation)
         {
             float longitude = (SunLongitude - 0.5f - rotation) * 2f * Mathf.PI;

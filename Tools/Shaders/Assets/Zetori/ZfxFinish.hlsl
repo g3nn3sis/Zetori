@@ -26,7 +26,7 @@ float3 ZfxBloomSample(float2 uv)
     float soft = clamp(peak - _ZfxBloomSettings.x + knee, 0.0, 2.0 * knee);
     soft = soft * soft / (4.0 * knee + 1e-4);
     color *= max(soft, peak - _ZfxBloomSettings.x) / max(peak, 1e-4);
-    return min(color, 12.0) / (1.0 + ZfxLuma(color));
+    return min(color, 5.0) / (1.0 + ZfxLuma(color));
 }
 
 float4 ZfxBloomFilterFragment(ZfxVaryings input) : SV_Target

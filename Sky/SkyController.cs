@@ -37,6 +37,7 @@ namespace Zetori.Sky
         private float replaceAt;
         private bool mapStale = true;
         private bool matching;
+        private bool matchPending;
 
         internal static SkyEntry? Showing => instance?.shown?.Entry;
 
@@ -76,6 +77,7 @@ namespace Zetori.Sky
             Want(Wanted());
             Fade(deltaTime);
             if (shown == null) return;
+            if (matchPending) ApplyMatch(shown.Entry.Moment);
             if (replaceAt > 0f && Time.unscaledTime >= replaceAt) ReplaceSurfaces();
             spun = Mathf.Repeat(spun + Settings.Spin.Value / DegreesPerTurn / SecondsPerMinute * deltaTime, 1f);
             Paint(shown);
@@ -96,7 +98,7 @@ namespace Zetori.Sky
                 return;
             }
             SkyEntry? coming = next?.Entry ?? shown?.Entry;
-            if (coming == entry) return;
+            if (coming != null && coming.Matches(entry)) return;
             if (next != null && fade > 0f) return;
             next?.Dispose();
             next = new SkyTexture(entry);
@@ -146,11 +148,19 @@ namespace Zetori.Sky
             {
                 if (matching) CasterConfig.StickTime.Value = false;
                 matching = false;
+                matchPending = false;
                 return;
             }
-            TimeManager.Show(shown!.Entry.Moment);
-            CasterConfig.StickTime.Value = true;
+            matchPending = true;
+        }
+
+        private void ApplyMatch(SkyMoment moment)
+        {
+            if (!TimeManager.TryReadEnvironment(out _, out _)) return;
+            matchPending = false;
             matching = true;
+            TimeManager.Show(moment);
+            CasterConfig.StickTime.Value = true;
         }
 
         private void Paint(SkyTexture texture)
