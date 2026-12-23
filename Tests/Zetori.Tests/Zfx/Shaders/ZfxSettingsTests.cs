@@ -23,7 +23,8 @@ namespace Zetori.Tests.Zfx.Shaders
             (ZfxControl.WallGloss, 0f), (ZfxControl.Puddles, 0f), (ZfxControl.Roughness, 0.35f), (ZfxControl.Fog, 0.12f), (ZfxControl.FogHeight, 14f),
             (ZfxControl.FogSkyColor, 0.85f), (ZfxControl.SunRays, 0.35f), (ZfxControl.Bloom, 0.35f), (ZfxControl.BloomThreshold, 1.6f), (ZfxControl.BloomSpread, 0.6f),
             (ZfxControl.Exposure, 0f), (ZfxControl.Contrast, 0.06f), (ZfxControl.Saturation, 0.05f), (ZfxControl.Tint, 0f), (ZfxControl.Filmic, 0.35f),
-            (ZfxControl.Sharpen, 0.3f), (ZfxControl.Vignette, 0.12f), (ZfxControl.FocusBlur, 0f), (ZfxControl.MotionBlur, 0f)
+            (ZfxControl.Sharpen, 0.3f), (ZfxControl.Vignette, 0.12f), (ZfxControl.FocusBlur, 0f), (ZfxControl.MotionBlur, 0f),
+            (ZfxControl.SunLight, 0.2f), (ZfxControl.Reflections, 0.5f), (ZfxControl.LiveRays, 0.35f), (ZfxControl.Temperature, 0f)
         };
 
         private readonly ZfxSettings settings = new ZfxSettings(new ConfigFile(Path.Combine(Path.GetTempPath(), $"zetori-zfx-{Guid.NewGuid():N}.cfg"), false) { SaveOnConfigSet = false });

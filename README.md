@@ -23,7 +23,7 @@ you get the full panels, WASD flight, freecam and every casting tool. In **VR** 
 panel, the camera tablet and in-view notifications, with simpler pages for the same features. Each can
 have its own default preset, and the desktop panels still open on the game window while you play in VR.
 
-- **[ZFX Shaders](docs/zfx.md):** real sun, moon and lamp light in place of the light painted into the map, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Ten presets are ready: Natural, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
+- **[ZFX Shaders](docs/zfx.md):** sun, moon and sky light, optional lamp light, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Ten presets are ready: Natural, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
 - **[ZFX Effects](docs/zfx.md#zfx-effects):** change the amount, size, speed, brightness and colour of the game's own effects, such as fire, tag bursts, hand taps, cosmetics, splashes and rain, or hide them. Only your screen changes.
 - **Skies:** **Day & Night** moves a live sun across the sky with the game's clock, through sunset into nights with their own stars, galaxy and moon. Or pick a painted sky, or add your own 360 degree panorama.
 - **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.

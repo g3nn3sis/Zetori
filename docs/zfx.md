@@ -14,6 +14,8 @@ how the game's own effects look. Below, ZFX on its own means ZFX Shaders.
   Looks are files in `Zetori\Looks\`, so you can share them by copying one there. They are separate from
   the main presets, which neither save nor change ZFX and Skies. The look you last saved or loaded stays
   after a restart, even with Autosave off.
+- The scenes are built on Natural and change only what their hour and weather need. No preset uses **Own Light**
+  or **Lamp Light**: raise those sliders to add them.
 - **Strength** blends between the plain game and the full look.
 - **Quality** sets how many rays and steps are used, separately for the game window and the headset.
   With **Keep Frame Rate** on, ZFX steps down when the game falls behind and back up when there is room.
@@ -84,7 +86,7 @@ Everything starts as the game has it, and only your screen changes.
 - Hidden effects keep running and keep their sounds. They are only left out of the picture.
 - Own Color replaces the colour of plain particles and campfire flames. Particles drawn with a
   coloured picture, such as leaves, are only tinted.
-- Own Color and Brightness on Fire and Tagged Players also change the light ZFX Shaders casts from them.
+- Own Color and Brightness on Fire and Tagged Players also change the light ZFX Shaders casts from them when Lamp Light is on.
 - An effect that appears for the first time can take a few seconds to change.
 
 `EffectController` does nothing until a group is changed. It then looks for effects every few seconds
@@ -156,5 +158,5 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Push the camera into trees, walls and players: the light must not change.
 - Own Light in every map, indoors and out: no hard line where a roof begins, and lamps keep their colour.
 - World Shadows with Own Light at 0: they should not look doubled.
-- Lava players, campfires and glowing props light the ground around them, by day and by night.
+- Lamp Light at 1: lava players, campfires and glowing props light the ground around them, by day and by night.
 - Switch skies, load another map and pick **Game Sky**: the game's own sky must come back.

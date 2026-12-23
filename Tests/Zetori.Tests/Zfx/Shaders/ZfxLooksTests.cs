@@ -28,7 +28,7 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.Equal(ZfxPresets.All.Count, ZfxPresets.All.Select(preset => preset.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
             for (int i = 0; i < ZfxPresets.All.Count; i++)
                 for (int j = i + 1; j < ZfxPresets.All.Count; j++)
-                    Assert.False(ZfxPresets.All[i].Look.Matches(ZfxPresets.All[j].Look), $"{ZfxPresets.All[i].Name} equals {ZfxPresets.All[j].Name}");
+                    Assert.False(ZfxPresets.All[i].Look.Matches(ZfxPresets.All[j].Look) && Nullable.Equals(ZfxPresets.All[i].Sky, ZfxPresets.All[j].Sky), $"{ZfxPresets.All[i].Name} equals {ZfxPresets.All[j].Name}");
             Assert.All(ZfxPresets.All, preset => Assert.NotEmpty(preset.Description));
         }
 
@@ -72,19 +72,34 @@ namespace Zetori.Tests.Zfx.Shaders
         public void ScenesDifferInTheirSkyAndKeepColoursHonest()
         {
             ZfxPreset[] scenes = ZfxPresets.All.Where(preset => preset.Sky.HasValue).ToArray();
+            var natural = new ZfxLook();
             Assert.Equal(scenes.Length, scenes.Select(preset => preset.Sky!.Value.Serialize()).Distinct().Count());
             Assert.All(scenes, preset =>
             {
                 Assert.False(preset.Look.Uses(ZfxControl.Posterize) || preset.Look.Uses(ZfxControl.Outline) || preset.Look.Uses(ZfxControl.Fade));
-                Assert.InRange(preset.Look[ZfxControl.Temperature], -0.05f, 0.05f);
-                Assert.InRange(preset.Look[ZfxControl.Saturation], 0f, 0.1f);
+                Assert.InRange(preset.Look[ZfxControl.Temperature], natural[ZfxControl.Temperature], 0f);
+                Assert.True(preset.Look[ZfxControl.Saturation] <= natural[ZfxControl.Saturation]);
             });
         }
 
         [Theory]
-        [InlineData((int)ZfxControl.LiveRays)]
+        [InlineData((int)ZfxControl.Occlusion)]
+        [InlineData((int)ZfxControl.Bounce)]
         [InlineData((int)ZfxControl.OwnLight)]
         [InlineData((int)ZfxControl.LampLight)]
+        [InlineData((int)ZfxControl.LeafGlow)]
+        [InlineData((int)ZfxControl.Contrast)]
+        [InlineData((int)ZfxControl.Filmic)]
+        [InlineData((int)ZfxControl.Sharpen)]
+        [InlineData((int)ZfxControl.Vignette)]
+        public void ScenesAreBuiltOnNatural(int control)
+        {
+            float natural = new ZfxLook()[(ZfxControl)control];
+            Assert.All(ZfxPresets.All.Where(preset => preset.Sky.HasValue), preset => Assert.Equal(natural, preset.Look[(ZfxControl)control]));
+        }
+
+        [Theory]
+        [InlineData((int)ZfxControl.LiveRays)]
         [InlineData((int)ZfxControl.WorldShadows)]
         [InlineData((int)ZfxControl.CloudShadows)]
         [InlineData((int)ZfxControl.LeafGlow)]
