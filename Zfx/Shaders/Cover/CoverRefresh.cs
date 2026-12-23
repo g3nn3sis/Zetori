@@ -28,11 +28,11 @@ namespace Zetori.Zfx.Shaders.Cover
             this.maximumAge = maximumAge;
         }
 
-        internal bool Due(float x, float y, float z, float towardX, float towardY, float towardZ, float time)
+        internal bool Due(float x, float y, float z, float towardX, float towardY, float towardZ, float time, float slack = 1f)
         {
             float age = time - lastTime;
             bool turned = age >= TurnPause && Turned(towardX, towardY, towardZ);
-            if (drawn && !Moved(x, y, z) && !turned && age < maximumAge) return false;
+            if (drawn && !Moved(x, y, z, moveDistance * slack) && !turned && age < maximumAge * slack) return false;
             drawn = true;
             lastX = x;
             lastY = y;
@@ -46,12 +46,12 @@ namespace Zetori.Zfx.Shaders.Cover
 
         internal void Forget() => drawn = false;
 
-        private bool Moved(float x, float y, float z)
+        private bool Moved(float x, float y, float z, float distance)
         {
             float dx = x - lastX;
             float dy = y - lastY;
             float dz = z - lastZ;
-            return dx * dx + dy * dy + dz * dz >= moveDistance * moveDistance;
+            return dx * dx + dy * dy + dz * dz >= distance * distance;
         }
 
         private bool Turned(float towardX, float towardY, float towardZ) =>

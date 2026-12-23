@@ -47,6 +47,7 @@ namespace Zetori.Zfx.Shaders
         private const float FarMove = 30f;
         private const float FarAge = 20f;
         private const float LowestHeadsetRate = 60f;
+        private const float HeadsetCoverSlack = 2f;
 
         private static readonly ZfxLook PlainLook = Plain();
 
@@ -71,8 +72,11 @@ namespace Zetori.Zfx.Shaders
         private float rain;
         private Vector2 cloudOffset;
         private bool lookChanged = true;
+        private bool headsetInUse;
 
-        internal static ZfxQuality? ReducedTo { get; private set; }
+        internal static ZfxQuality? WindowReducedTo { get; private set; }
+
+        internal static ZfxQuality? HeadsetReducedTo { get; private set; }
 
         private static ZfxSettings Settings => CasterConfig.Zfx;
 
@@ -84,6 +88,8 @@ namespace Zetori.Zfx.Shaders
             WatchSetting(Settings.Strength, OnLookChanged);
             WatchSetting(Settings.ScreenQuality, governor.Reset);
             WatchSetting(Settings.HeadsetQuality, governor.Reset);
+            WatchSetting(Settings.OnScreen, governor.Reset);
+            WatchSetting(Settings.InHeadset, governor.Reset);
             WatchSetting(Settings.Enabled, ForgetHistory);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
             RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
@@ -163,22 +169,25 @@ namespace Zetori.Zfx.Shaders
 
         private void Govern(float deltaTime)
         {
-            ZfxQuality wanted = WantedQuality(VrCameraRig.HeadsetActive);
-            if (!Settings.KeepFrameRate.Value)
-            {
-                governor.Reset();
-                ReducedTo = null;
-                return;
-            }
-            governor.Observe(deltaTime, TargetFrame(), wanted);
-            ZfxQuality limited = governor.Limit(wanted);
-            ReducedTo = limited == wanted ? null : limited;
+            bool headset = VrCameraRig.HeadsetActive;
+            if (headset != headsetInUse || !Settings.KeepFrameRate.Value) governor.Reset();
+            headsetInUse = headset;
+            ZfxQuality? window = Settings.OnScreen.Value ? Settings.ScreenQuality.Value : null;
+            ZfxQuality? eyes = headset && Settings.InHeadset.Value ? Settings.HeadsetQuality.Value : null;
+            if (Settings.KeepFrameRate.Value) governor.Observe(deltaTime, TargetFrame(), window, eyes);
+            WindowReducedTo = window is { } screen && WindowQuality != screen ? WindowQuality : null;
+            HeadsetReducedTo = eyes is { } worn && HeadsetQuality != worn ? HeadsetQuality : null;
         }
 
         private static float TargetFrame() =>
             VrCameraRig.HeadsetActive ? 1f / Mathf.Max(LowestHeadsetRate, XRDevice.refreshRate) : DesktopTarget;
 
-        private static ZfxQuality WantedQuality(bool headset) => headset ? Settings.HeadsetQuality.Value : Settings.ScreenQuality.Value;
+        private ZfxQuality WindowQuality => governor.LimitWindow(Settings.ScreenQuality.Value);
+
+        private ZfxQuality HeadsetQuality => governor.LimitHeadset(Settings.HeadsetQuality.Value);
+
+        private bool ReadsSurfaces(ZfxQuality quality) =>
+            Settings.RealSurfaces.Value && ZfxBudget.ReadsSurfaces(quality, headsetInUse, look.Uses(ZfxControl.OwnLight) || look.Uses(ZfxControl.LampLight));
 
         private ZfxEnvironment Surroundings(float deltaTime)
         {
@@ -237,10 +246,11 @@ namespace Zetori.Zfx.Shaders
         private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool relights)
         {
             Vector3 toward = environment.LightDirection;
-            if (shades && nearSun.Redraw(centre, toward, resolution, layers, coverSubjects)) return;
-            if (relights && nearSky.Redraw(centre, Vector3.up, SkyCoverResolution, layers, coverSubjects)) return;
-            if (shades && farSun.Redraw(centre, toward, FarCoverResolution, layers, coverSubjects)) return;
-            if (relights) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects);
+            float slack = headsetInUse ? HeadsetCoverSlack : 1f;
+            if (shades && nearSun.Redraw(centre, toward, resolution, layers, coverSubjects, slack)) return;
+            if (relights && nearSky.Redraw(centre, Vector3.up, SkyCoverResolution, layers, coverSubjects, slack)) return;
+            if (shades && farSun.Redraw(centre, toward, FarCoverResolution, layers, coverSubjects, slack)) return;
+            if (relights) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects, slack);
         }
 
         private void LightLamps()
@@ -257,13 +267,13 @@ namespace Zetori.Zfx.Shaders
             bool headset = VrCameraRig.HeadsetActive;
             centre = default;
             layers = 0;
-            quality = governor.Limit(WantedQuality(headset));
+            quality = headset ? HeadsetQuality : WindowQuality;
             if (!Settings.OnScreen.Value && !(headset && Settings.InHeadset.Value)) return false;
             CameraWrapper? output = CameraManager.camera;
             if (Settings.OnScreen.Value && output != null && output.IsAlive)
             {
                 centre = output.Transform.position;
-                quality = governor.Limit(WantedQuality(false));
+                quality = WindowQuality;
                 layers = output.Camera.cullingMask;
                 return true;
             }
@@ -319,10 +329,10 @@ namespace Zetori.Zfx.Shaders
             if (view == null) return;
             ZfxEnvironment surroundings = environment;
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
-            ZfxQuality quality = governor.Limit(WantedQuality(headset));
+            ZfxQuality quality = headset ? HeadsetQuality : WindowQuality;
             if (!headset && Settings.SteadyPicture.Value) Shake(camera, view);
             else view.HoldStill();
-            view.Configure(look, quality, Settings.SmoothEdges.Value, Settings.RealSurfaces.Value, headset, surroundings, grade!.Texture);
+            view.Configure(look, quality, Settings.SmoothEdges.Value, ReadsSurfaces(quality), headset, surroundings, grade!.Texture);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(view);
         }
 
@@ -390,7 +400,8 @@ namespace Zetori.Zfx.Shaders
             gameSky.Dispose();
             grade?.Dispose();
             grade = null;
-            ReducedTo = null;
+            WindowReducedTo = null;
+            HeadsetReducedTo = null;
             base.OnDestroy();
         }
     }

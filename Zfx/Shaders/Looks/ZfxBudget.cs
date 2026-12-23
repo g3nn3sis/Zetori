@@ -7,6 +7,7 @@ namespace Zetori.Zfx.Shaders.Looks
     internal readonly struct ZfxBudget
     {
         private const float ReferencePixels = 1920f * 1080f;
+        private const float HeadsetPixelShare = 0.6f;
         private const float SmallestScale = 0.25f;
 
         internal readonly float TraceScale;
@@ -38,9 +39,10 @@ namespace Zetori.Zfx.Shaders.Looks
             DustCells = dustCells;
         }
 
-        internal float ScaleFor(int width, int height)
+        internal float ScaleFor(int width, int height, bool headset)
         {
-            float share = (float)Math.Sqrt(ReferencePixels / Math.Max(1f, (float)width * height));
+            float pixels = headset ? ReferencePixels * HeadsetPixelShare : ReferencePixels;
+            float share = (float)Math.Sqrt(pixels / Math.Max(1f, (float)width * height));
             return Math.Max(SmallestScale, TraceScale * Math.Min(1f, share));
         }
 
@@ -51,5 +53,8 @@ namespace Zetori.Zfx.Shaders.Looks
             ZfxQuality.Quality => new ZfxBudget(0.5f, 2, 12, 14, 28, 3, 6, 26, 24, 2048, 12, 16),
             _ => new ZfxBudget(2f / 3f, 3, 16, 20, 44, 3, 6, 36, 36, 3072, 20, 24)
         };
+
+        internal static bool ReadsSurfaces(ZfxQuality quality, bool headsetInUse, bool lightNeedsThem) =>
+            lightNeedsThem || !headsetInUse || quality >= ZfxQuality.Quality;
     }
 }

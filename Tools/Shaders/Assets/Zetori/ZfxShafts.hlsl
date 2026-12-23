@@ -45,6 +45,7 @@ float4 ZfxShaftsFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     float depth = min(ZfxHalfLinearDepth(input.uv), _ZfxShaft.y);
+    if (ZfxIsHidden(depth)) return 0.0;
     float3 eye = _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
     float3 ray = ZfxToWorldPosition(ZfxViewPosition(input.uv, depth)) - eye;
     float span = length(ray);

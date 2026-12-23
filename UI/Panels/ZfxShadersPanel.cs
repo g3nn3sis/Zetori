@@ -29,7 +29,8 @@ namespace Zetori.UI.Panels
         internal static void Draw(IPanelSurface panel)
         {
             DrawSwitch(panel, "ZFX Shaders", Settings.Enabled);
-            if (ZfxController.ReducedTo is ZfxQuality reduced) panel.Label($"Running at {reduced} to keep your frame rate");
+            if (ZfxController.HeadsetReducedTo is { } eyes) panel.Label($"Headset at {eyes} to keep your frame rate");
+            if (ZfxController.WindowReducedTo is { } screen) panel.Label($"Game window at {screen} to keep your frame rate");
             if (panel is InGameSurface surface) DrawHeadset(surface);
             else DrawDesktop(panel);
         }

@@ -19,10 +19,13 @@ how the game's own effects look. Below, ZFX on its own means ZFX Shaders.
 - **Strength** blends between the plain game and the full look.
 - **Quality** sets how many rays and steps are used, separately for the game window and the headset.
   With **Keep Frame Rate** on, ZFX steps down when the game falls behind and back up when there is room.
+  With a headset on it lowers the game window first, then the headset. If a higher level turns out too slow, it waits longer before each new try.
 - **Clear View** turns off everything that costs time or hides players. Use it for ranked play.
 - **Steady Picture** blends each frame with the last few, so edges and leaves stop shimmering.
 - **Real Surfaces** draws the map once more to read its true colours, shapes and shine. Own Light needs it.
+  With a headset on, Performance and Balanced skip it unless Own Light or Lamp Light is used.
 - Steady Picture, vignette, colour fringe, depth of field and motion blur never run in the headset.
+  Smooth Edges is skipped there when the game already smooths edges itself (MSAA).
 
 ## What the ray tracing is
 
@@ -147,6 +150,7 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Fire with Own Color at the Forest campfire: the flames keep their shape, and their light changes too.
 - Rain, a splash, a tag, a hand tap, a snowball hit, fireworks and the volcano each follow their own group.
 - Game window and headset: load every preset in Forest, then in Caves, Canyons, Clouds and Beach.
+- Headset with **Headset** off and **Window Quality** on Ultra: within a few seconds of dropped frames the panel says the game window runs lower.
 - Headset: check both eyes match, and that the panel, tablet and hands stay readable.
 - Live Rays in Forest, Canyons and Caves, both eyes, and during a replay.
 - Join a full room and watch players tag: no trails behind fast players, with Steady Picture on and off.

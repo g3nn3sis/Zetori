@@ -253,6 +253,15 @@ float3 ZfxMeterSource(float2 uv)
 #endif
 }
 
+float ZfxFirstEyeDepth(float2 uv)
+{
+#if defined(UNITY_STEREO_INSTANCING_ENABLED)
+    return LinearEyeDepth(SAMPLE_TEXTURE2D_ARRAY_LOD(_ZfxDepth, sampler_PointClamp, uv, 0, 0).r, _ZBufferParams);
+#else
+    return ZfxLinearDepth(uv);
+#endif
+}
+
 float ZfxFindFocus()
 {
     if (_ZfxFocus.x > 0.0) return log2(_ZfxFocus.x);
@@ -283,12 +292,12 @@ float4 ZfxMeterFragment(ZfxVaryings input) : SV_Target
         {
             float2 uv = (float2(x, y) + shift) / 14.0;
             float2 away = uv - 0.5;
-            float weight = exp(-dot(away, away) * 3.0);
+            float weight = ZfxIsHidden(ZfxFirstEyeDepth(uv)) ? 0.0 : exp(-dot(away, away) * 3.0);
             sum += log2(ZfxLuma(ZfxMeterSource(uv)) + 0.012) * weight;
             total += weight;
         }
     }
-    float wanted = clamp(log2(0.19) - sum / total, _ZfxEye.z, _ZfxEye.w);
+    float wanted = clamp(log2(0.19) - sum / max(total, 1e-3), _ZfxEye.z, _ZfxEye.w);
     float2 now = float2(wanted, ZfxFindFocus());
     return float4(_ZfxMatter.w < 0.5 ? now : lerp(ZfxMeterRead(0.5), now, float2(_ZfxEye.y, _ZfxFocusPull.x)), 0.0, 1.0);
 }
@@ -383,6 +392,7 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
     float2 uv = input.uv;
     float2 fromCenter = uv - 0.5;
     float3 color = ZFX_POINT(_ZfxSource, uv).rgb;
+    if (ZfxIsHidden(ZfxLinearDepth(uv))) return float4(color, 1.0);
     if (_ZfxLens.x > 0.0)
     {
         float2 shift = fromCenter * dot(fromCenter, fromCenter) * _ZfxLens.x * 0.05;

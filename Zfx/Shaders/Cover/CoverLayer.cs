@@ -27,9 +27,9 @@ namespace Zetori.Zfx.Shaders.Cover
 
         internal void Forget() => refresh.Forget();
 
-        internal bool Redraw(Vector3 centre, Vector3 toward, int resolution, int layers, CoverSubjects subjects)
+        internal bool Redraw(Vector3 centre, Vector3 toward, int resolution, int layers, CoverSubjects subjects, float slack)
         {
-            if (!refresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime)) return false;
+            if (!refresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime, slack)) return false;
             try
             {
                 map ??= new CoverMap(name, span);

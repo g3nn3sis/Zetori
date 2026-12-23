@@ -169,7 +169,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             TextureHandle shafts = CastsShafts ? RecordShafts(graph, halfDepth) : TextureHandle.nullHandle;
             TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : TextureHandle.nullHandle;
             color = RecordFinish(graph, color, depth, halfDepth, bloom, rays, shafts, meter, format);
-            if (smoothEdges) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
+            if (smoothEdges && !(headset && camera.cameraTargetDescriptor.msaaSamples > 1)) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
             resources.cameraColor = color;
             StoreMatrices();
         }
@@ -181,7 +181,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             if (slices > 1) material.EnableKeyword(StereoKeyword);
             else material.DisableKeyword(StereoKeyword);
             fullSize = SizeOf(descriptor.width, descriptor.height);
-            float scale = budget.ScaleFor(descriptor.width, descriptor.height);
+            float scale = budget.ScaleFor(descriptor.width, descriptor.height, headset);
             int halfWidth = Mathf.Max(1, Mathf.RoundToInt(descriptor.width * scale));
             int halfHeight = Mathf.Max(1, Mathf.RoundToInt(descriptor.height * scale));
             halfSize = SizeOf(halfWidth, halfHeight);
@@ -267,10 +267,11 @@ namespace Zetori.Zfx.Shaders.Rendering
         private void SetNature()
         {
             float dust = look[ZfxControl.SunDust] * environment.SunVisibility;
+            int dustCells = headset ? budget.DustCells / 2 : budget.DustCells;
             float adapted = 1f - Mathf.Exp(-EyeRate * Time.unscaledDeltaTime);
             material.SetVector(ZfxShaderIds.WorldShadow, new Vector4(CastsWorldShadows ? look[ZfxControl.WorldShadows] : 0f, budget.ShadowTaps, 0.5f / CoverSpan.Near.HalfSize, CoverSpan.Near.DepthRange));
             material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
-            material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, budget.DustCells > 0 ? dust : 0f, budget.DustCells, 0f));
+            material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, dustCells > 0 ? dust : 0f, dustCells, 0f));
             material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
             material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * Time.unscaledDeltaTime), 0f, 0f, 0f));
             material.SetMatrix(ZfxShaderIds.SteadyNow, steadyNow);

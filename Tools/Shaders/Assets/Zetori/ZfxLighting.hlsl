@@ -39,9 +39,11 @@ ZfxGeometry ZfxGeometryFragment(ZfxVaryings input)
     float2 uv = (floor(input.positionCS.xy * (_ZfxHalfSize.zw * _ZfxSize.xy) + 0.001) + 0.5) * _ZfxSize.zw;
     float depth = ZfxLinearDepth(uv);
     output.depth = depth;
+    output.normal = 0.5;
+    if (ZfxIsEmpty(depth)) return output;
     ZfxMatter matter = ZfxReadMatter(uv, depth);
     float3 normal = matter.exact > 0.5 ? matter.normal : ZfxToWorldDirection(ZfxReconstructNormal(uv, depth));
-    output.normal = ZfxIsSky(depth) ? 0.5 : float4(normal * 0.5 + 0.5, 1.0);
+    output.normal = float4(normal * 0.5 + 0.5, 1.0);
     return output;
 }
 
@@ -156,7 +158,7 @@ ZfxTraced ZfxTraceFragment(ZfxVaryings input)
     output.light = float4(0.0, 0.0, 0.0, 1.0);
     output.shadow = 1.0;
     float depth = ZfxHalfLinearDepth(input.uv);
-    if (ZfxIsSky(depth)) return output;
+    if (ZfxIsEmpty(depth)) return output;
 
     float3 normal = ZFX_POINT(_ZfxHalfNormal, input.uv).xyz * 2.0 - 1.0;
     float3 position = ZfxViewPosition(input.uv, depth);
@@ -223,7 +225,7 @@ ZfxResolved ZfxTemporalFragment(ZfxVaryings input)
     float2 shadow = ZFX_POINT(_ZfxShadow, input.uv).rg;
     output.light = current;
     output.shadow = shadow;
-    if (ZfxIsSky(depth) || _ZfxFrame.z < 0.5) return output;
+    if (ZfxIsEmpty(depth) || _ZfxFrame.z < 0.5) return output;
 
     float3 world = ZfxToWorldPosition(ZfxViewPosition(input.uv, depth));
     float4 clip = mul(_ZfxPreviousViewProjection[ZFX_EYE], float4(world, 1.0));
@@ -267,7 +269,7 @@ ZfxResolved ZfxDenoiseFragment(ZfxVaryings input)
     float depth = ZfxHalfLinearDepth(input.uv);
     output.light = ZFX_POINT(_ZfxLight, input.uv);
     output.shadow = ZFX_POINT(_ZfxShadow, input.uv).rg;
-    if (ZfxIsSky(depth)) return output;
+    if (ZfxIsEmpty(depth)) return output;
     float3 normal = ZFX_POINT(_ZfxHalfNormal, input.uv).xyz * 2.0 - 1.0;
     float3 position = ZfxViewPosition(input.uv, depth);
     float3 viewNormal = ZfxToViewDirection(normal);
@@ -328,7 +330,7 @@ float4 ZfxReflectionFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     float depth = ZfxHalfLinearDepth(input.uv);
-    if (ZfxIsSky(depth)) return 0.0;
+    if (ZfxIsEmpty(depth)) return 0.0;
     float3 normal = ZFX_POINT(_ZfxHalfNormal, input.uv).xyz * 2.0 - 1.0;
     float3 position = ZfxViewPosition(input.uv, depth);
     float3 world = ZfxToWorldPosition(position);
@@ -361,7 +363,7 @@ float4 ZfxReflectionResolveFragment(ZfxVaryings input) : SV_Target
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     float depth = ZfxHalfLinearDepth(input.uv);
     float4 center = ZFX_POINT(_ZfxReflection, input.uv);
-    if (ZfxIsSky(depth) || center.a <= 0.001) return center;
+    if (ZfxIsEmpty(depth) || center.a <= 0.001) return center;
     float4 low = center;
     float4 high = center;
     float4 sum = center;
@@ -522,6 +524,7 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
     float3 source = ZFX_POINT(_ZfxSource, input.uv).rgb;
     float3 color = ZfxExpand(source);
     float depth = ZfxLinearDepth(input.uv);
+    if (ZfxIsHidden(depth)) return float4(source, 1.0);
     if (!ZfxIsSky(depth))
     {
         float4 light;

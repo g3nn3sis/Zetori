@@ -143,6 +143,10 @@ float ZfxHalfLinearDepth(float2 uv) { return ZFX_POINT(_ZfxHalfDepth, uv).r; }
 
 bool ZfxIsSky(float linearDepth) { return linearDepth > _ZfxSky.x; }
 
+bool ZfxIsHidden(float linearDepth) { return linearDepth <= _ProjectionParams.y * 1.001; }
+
+bool ZfxIsEmpty(float linearDepth) { return ZfxIsSky(linearDepth) || ZfxIsHidden(linearDepth); }
+
 float3 ZfxViewPosition(float2 uv, float linearDepth)
 {
     float4 unproject = _ZfxUnproject[ZFX_EYE];

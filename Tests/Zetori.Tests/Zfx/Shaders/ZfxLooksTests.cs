@@ -53,11 +53,11 @@ namespace Zetori.Tests.Zfx.Shaders
         public void TracingCostStaysFlatAboveFullHd()
         {
             ZfxBudget budget = ZfxBudget.For(ZfxQuality.Balanced);
-            Assert.Equal(budget.TraceScale, budget.ScaleFor(1920, 1080), 3);
-            Assert.Equal(budget.TraceScale, budget.ScaleFor(1280, 720), 3);
-            float headset = budget.ScaleFor(2064, 2208);
+            Assert.Equal(budget.TraceScale, budget.ScaleFor(1920, 1080, false), 3);
+            Assert.Equal(budget.TraceScale, budget.ScaleFor(1280, 720, false), 3);
+            float headset = budget.ScaleFor(2064, 2208, true);
             Assert.InRange(headset * headset * 2064 * 2208, 0f, budget.TraceScale * budget.TraceScale * 1920 * 1080 * 1.01f);
-            Assert.True(budget.ScaleFor(7680, 4320) >= 0.25f);
+            Assert.True(budget.ScaleFor(7680, 4320, false) >= 0.25f);
         }
 
         [Fact]
@@ -137,6 +137,15 @@ namespace Zetori.Tests.Zfx.Shaders
                 Assert.True(budgets[i].Rays * budgets[i].RaySteps > budgets[i - 1].Rays * budgets[i - 1].RaySteps);
                 Assert.True(budgets[i].ReflectionSteps > budgets[i - 1].ReflectionSteps);
             }
+        }
+
+        [Fact]
+        public void RealSurfacesAreLeftOutOfLightLevelsWhileAHeadsetIsWorn()
+        {
+            Assert.True(ZfxBudget.ReadsSurfaces(ZfxQuality.Performance, false, false));
+            Assert.False(ZfxBudget.ReadsSurfaces(ZfxQuality.Balanced, true, false));
+            Assert.True(ZfxBudget.ReadsSurfaces(ZfxQuality.Quality, true, false));
+            Assert.True(ZfxBudget.ReadsSurfaces(ZfxQuality.Performance, true, true));
         }
     }
 }

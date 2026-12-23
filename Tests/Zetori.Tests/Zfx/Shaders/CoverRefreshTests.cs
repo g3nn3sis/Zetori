@@ -53,6 +53,15 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
+        public void SlackStretchesDistanceAndAge()
+        {
+            var refresh = Drawn();
+            Assert.False(refresh.Due(11.9f, 0f, 0f, 0f, 1f, 0f, 9.9f, 2f));
+            Assert.True(refresh.Due(12.1f, 0f, 0f, 0f, 1f, 0f, 1f, 2f));
+            Assert.True(refresh.Due(12.1f, 0f, 0f, 0f, 1f, 0f, 11f, 2f));
+        }
+
+        [Fact]
         public void ForgettingMakesItDue()
         {
             var refresh = Drawn();
