@@ -11,8 +11,8 @@ namespace Zetori.UI
     {
         internal static readonly PanelGroup[] Groups =
         {
-            new PanelGroup("Play", PanelId.Main, PanelId.MapLoader, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard, PanelId.Wardrobe),
-            new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
+            new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard, PanelId.Wardrobe),
+            new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader),
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts,

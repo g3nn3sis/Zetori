@@ -22,13 +22,19 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
-        public void DesktopColumnsHoldOnlyRelatedPanels()
+        public void DesktopColumnsMatchTheChosenDefaultLayout()
         {
-            Assert.Equal(new[] { PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time }, Column(PanelId.Zfx));
-            Assert.Equal(new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap }, Column(PanelId.Nametag));
+            PanelId[][] shown = Array.ConvertAll(PanelCatalog.Columns, column => Array.FindAll(column, id => !PanelCatalog.OpensHidden(id)));
+            Assert.Equal(new[]
+            {
+                new[] { PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard },
+                new[] { PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader },
+                new[] { PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay },
+                new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap },
+                new[] { PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts },
+                new[] { PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance }
+            }, shown);
         }
-
-        private static PanelId[] Column(PanelId id) => PanelCatalog.Columns.Single(column => column.Contains(id));
 
         [Fact]
         public void HeadsetTabsHoldEveryHeadsetPanelOnce()
