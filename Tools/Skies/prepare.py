@@ -10,6 +10,7 @@ WIDTH, HEIGHT = 4096, 2048
 SEAM = 0.07
 POLE = 0.1
 QUALITY = 90
+THUMBNAIL = (256, 128)
 
 
 def to_linear(encoded):
@@ -61,6 +62,9 @@ def main():
     pixels = close_poles(close_seam(pixels))
     image = Image.fromarray((to_encoded(pixels) * 255 + 0.5).astype(np.uint8))
     image.resize((WIDTH, HEIGHT), Image.LANCZOS).save(target, quality=QUALITY, subsampling=0, optimize=True)
+    thumbnails = target.parent / "Thumbs"
+    thumbnails.mkdir(exist_ok=True)
+    image.crop((0, int(image.height * 0.12), image.width, int(image.height * 0.56))).resize(THUMBNAIL, Image.LANCZOS).save(thumbnails / target.name, quality=86)
     print(f"{target.name}: {target.stat().st_size // 1024} KB")
 
 

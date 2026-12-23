@@ -1,7 +1,7 @@
 # Zetori
 
-Zetori is a Gorilla Tag client mod for PC. Track your progress, edit replays
-and run broadcasts from the desktop or in VR.
+Zetori is a Gorilla Tag client mod for PC, in the headset or on the desktop. Give the game
+ray-traced light and new skies, film with a VR camera, record replays, or run a whole broadcast.
 
 Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permission under the
 [license](LICENSE).
@@ -18,6 +18,12 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 
 ## Features
 
+Zetori loads as separate **functions**. Pick how you play in the **Functions** panel (**Play in VR**,
+**Play on Desktop**, **Cast**, **Create**, **Referee**, **Light** or **Everything**) or switch single
+functions. What you leave off does not run, and its panels disappear.
+
+- **[ZFX](docs/zfx.md):** ray-traced shadows, bounced light and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Twelve presets are ready to use, and quality lowers by itself to keep your frame rate.
+- **Skies:** painted skies with drifting clouds, stars and aurora that light the map to match. Pick one, let them follow the time of day, or add your own 360 degree panorama.
 - **My Profile:** records, badges and recent sessions update as you play.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.
@@ -66,7 +72,7 @@ Sharing a look includes only colours and HUD styles.
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and camera webs in
 `Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`, and your own
-TTF or OTF fonts go in `Zetori\Fonts\`.
+TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear in the Skies panel.
 
 ## Privacy
 
@@ -77,6 +83,8 @@ Discord Rich Presence is on by default; turn it off with Discord Presence in Gen
 
 - **No panels:** check `BepInEx\LogOutput.log` for `Zetori` and confirm the DLL is under `BepInEx\plugins\`.
 - **Camera does not move:** check the log for `The game's shoulder camera was not found`; a game update may require a newer release.
+- **Game runs slower:** lower the quality in **ZFX**, pick the **Clear View** preset, or unload ZFX in **Functions**.
+- **A panel is missing:** its function is not loaded. Turn it on in **Functions**, or search for it with `/`.
 - **No Discord presence:** keep Discord running and turn on Discord Presence in General; presence appears within about 30 seconds.
 - **Other problems:** [open an issue](https://github.com/g3nn3sis/Zetori/issues/new/choose) with `LogOutput.log`.
 
@@ -89,7 +97,7 @@ Set `GamePath` in `Directory.Build.props` if your game is outside the default St
 dotnet build .\Zetori.csproj -c Release --nologo
 ```
 
-See the [UI guide](docs/UI.md) for desktop theme settings and UI development.
+See the [UI guide](docs/UI.md) for UI development and [the ZFX guide](docs/zfx.md) for rebuilding the shaders.
 
 The build copies the versioned DLL into the game's `BepInEx\plugins\Zetori\` folder.
 See [the integration guide](docs/integrations.md) for read-only access from another BepInEx plugin,

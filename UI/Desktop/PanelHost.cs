@@ -15,7 +15,6 @@ namespace Zetori.UI.Desktop
     {
         private readonly Theme standard = new Theme();
         private readonly List<DesktopMenu> menus = new List<DesktopMenu>();
-        private Theme? custom;
 
         internal PanelHost() => standard.ShapeText = Rendering.Display;
 
@@ -25,7 +24,7 @@ namespace Zetori.UI.Desktop
 
         internal bool Navigating => Keyboard.Active(Time.frameCount);
 
-        internal Theme Theme => custom ?? standard;
+        internal Theme Theme => standard;
 
         internal bool Typing
         {
@@ -79,15 +78,8 @@ namespace Zetori.UI.Desktop
 
         internal static void Error(string title, Exception error) => Log.ExceptionOnce($"panel-{title}", error, $"Drawing the {title} panel failed");
 
-        internal void SetTheme(Theme? theme)
+        internal void SyncTheme()
         {
-            if (custom != theme)
-            {
-                if (custom != null) custom.ShapeText = null;
-                custom = theme;
-                if (custom != null) custom.ShapeText = Rendering.Display;
-            }
-            if (custom != null) return;
             standard.Compact = CasterConfig.CompactPanels.Value;
             standard.Opacity = CasterConfig.PanelOpacity.Value;
             standard.Gradient = PanelGradient.Active;

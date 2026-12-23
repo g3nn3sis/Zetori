@@ -45,19 +45,15 @@ When upgrading, change `RinokaVersion` in `Directory.Build.props`, check the sou
 `Tests/Zetori.Tests/Zetori.Tests.csproj` and run `python Tools/verify.py`. Keep all
 integration changes in Zetori.
 
-## Desktop themes
+## Desktop colours
 
-In **Interface**, open **Desktop Theme Editor** to preview a theme. **Save and apply** writes
-`Configs/DesktopTheme.xml`. **Cancel** discards the preview. Turn off **Use Desktop Theme**
-to return to the regular panel colours, opacity and density. The headset ignores this override.
-
-For the regular panel gradient, Rinoka 2.0 draws a horizontal blend between the first and
+For the panel gradient, Rinoka 2.0 draws a horizontal blend between the first and
 last colours. **Interface → Themes** previews all colour stops and the selected direction.
 The headset and HUD editor use the full gradient.
 
 ## In-game checks
 
-- Start with an existing config and desktop theme. Check the loading screen, prompts,
+- Start with an existing config. Check the loading screen, prompts,
   notification placement, icons and text at 720p, 1080p and 4K.
 - Drag panels with snapping on and off, switch presets and restart. Check wide panels,
   bottom docking and both timeline positions during replay.
@@ -71,9 +67,6 @@ The headset and HUD editor use the full gradient.
   Tab to a slider and check the arrows adjust it without moving the camera. Right-click
   for numeric entry and double-click the number to select it. Double-click the closed
   slider to reset it.
-- Preview a light theme with dark text. Check hover help, notifications and the replay
-  timeline. Close the preview from **Interface**, then try saving and reloading a theme.
-  Check that the headset keeps its appearance.
 - Import a file from the desktop, cancel a second selection and check the status.
   Try the headset picker and confirm the result appears in both interfaces.
 - Open the wardrobe, rotate the preview, scroll categories and try both hand options.

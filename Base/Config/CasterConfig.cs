@@ -271,7 +271,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> EditHudKey = null!;
         internal static ConfigEntry<Key> HideBroadcastHudKey = null!;
         internal static ConfigEntry<float> PanelOpacity = null!;
-        internal static ConfigEntry<bool> DesktopThemeEnabled = null!;
         internal static ConfigEntry<bool> CompactPanels = null!;
         internal static ConfigEntry<bool> Toasts = null!;
         internal static ConfigEntry<ToastCorner> ToastPosition = null!;
@@ -544,7 +543,6 @@ namespace Zetori.Base.Config
             EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
             PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
-            DesktopThemeEnabled = config.Bind("Interface", "Desktop Theme", false, "Use the saved desktop editor theme instead of the regular panel colours, opacity and density.");
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
             Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they also show in your headset view and on the camera tablet's screen.");
             ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");

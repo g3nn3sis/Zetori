@@ -105,7 +105,7 @@ namespace Zetori.Zfx.Rendering
             if (Lights || CastsRays) color = RecordLighting(graph, color, depth, white, black, format, out halfDepth);
             if (look.Uses(ZfxControl.FocusBlur) && !headset) color = RecordScreen(graph, ZfxStep.Focus, color, depth, format);
             if (look.Uses(ZfxControl.MotionBlur) && !headset) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
-            TextureHandle rays = CastsRays ? RecordRays(graph, halfDepth) : black;
+            TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : black;
             TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : black;
             color = RecordFinish(graph, color, depth, bloom, rays, format);
             if (smoothEdges) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
@@ -295,10 +295,11 @@ namespace Zetori.Zfx.Rendering
             return target;
         }
 
-        private TextureHandle RecordRays(RenderGraph graph, TextureHandle halfDepth)
+        private TextureHandle RecordRays(RenderGraph graph, TextureHandle color, TextureHandle halfDepth)
         {
             Vector4 size = Halved(halfSize);
             TextureHandle rays = Create(graph, size, GraphicsFormat.R16_SFloat, "_Zfx Sun Rays");
+            Read(ZfxShaderIds.Source, color);
             Read(ZfxShaderIds.HalfDepth, halfDepth);
             Draw(graph, ZfxStep.Rays, rays, TextureHandle.nullHandle, fullSize, size);
             return rays;

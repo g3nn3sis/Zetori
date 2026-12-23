@@ -152,13 +152,6 @@ namespace Zetori.UI.Panels
         internal void DrawUiControl(IPanelSurface panel)
         {
             DrawUiScale(panel);
-            if (panel is not InGameSurface)
-            {
-                DesktopThemeEditor.Visible = panel.Toggle("Desktop Theme Editor", DesktopThemeEditor.Visible);
-                panel.Hint("Turn on to preview a desktop theme. Turn off to close the editor and discard unsaved changes.");
-                CasterConfig.DesktopThemeEnabled.Value = panel.Toggle("Use Desktop Theme", CasterConfig.DesktopThemeEnabled.Value);
-                panel.Hint(CasterConfig.DesktopThemeEnabled);
-            }
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
             if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);

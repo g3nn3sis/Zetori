@@ -86,7 +86,8 @@ float4 ZfxRaysFragment(ZfxVaryings input) : SV_Target
         float inside = all(uv > 0.0) && all(uv < 1.0) ? 1.0 : 0.0;
         float open = ZfxIsSky(ZfxHalfLinearDepth(uv)) ? 1.0 : 0.0;
         float2 away = (uv - sun.xy) * float2(aspect, 1.0);
-        light += open * inside * weight * exp(-dot(away, away) * 11.0);
+        float bright = saturate(ZfxLuma(ZFX_LINEAR(_ZfxSource, uv).rgb) * 1.7 - 0.45);
+        light += open * inside * weight * bright * exp(-dot(away, away) * 7.0);
         total += weight;
         weight *= _ZfxRaySettings.z;
     }
@@ -205,7 +206,7 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
     {
         float luma = max(ZfxLuma(color), 1e-3);
         float level = sqrt(luma) * _ZfxStyle.z;
-        float stepped = (floor(level) + smoothstep(0.42, 0.58, frac(level))) / _ZfxStyle.z;
+        float stepped = max(floor(level) + smoothstep(0.42, 0.58, frac(level)), 0.45) / _ZfxStyle.z;
         color *= stepped * stepped / luma;
     }
     float vignette = smoothstep(0.85, 0.85 - _ZfxLens.z, length(fromCenter * float2(1.15, 1.0)) * 1.1);

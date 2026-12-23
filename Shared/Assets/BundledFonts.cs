@@ -18,11 +18,6 @@ namespace Zetori.Shared.Assets
         private const int AtlasSize = 1024;
 
         private static readonly string[] FontExtensions = { ".ttf", ".otf" };
-        private static readonly Dictionary<TMP_FontAsset, string> files = new Dictionary<TMP_FontAsset, string>();
-
-        internal static string AnyFile => files.Values.First();
-
-        internal static string? FileOf(TMP_FontAsset font) => files.TryGetValue(font, out string path) ? path : null;
 
         internal static TMP_FontAsset[] Load()
         {
@@ -33,9 +28,7 @@ namespace Zetori.Shared.Assets
             foreach (string path in FontFiles(bundledFolder).Concat(FontFiles(userFolder)).OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
             {
                 TMP_FontAsset? font = CreateFont(path);
-                if (font == null) continue;
-                fonts.Add(font);
-                files[font] = path;
+                if (font != null) fonts.Add(font);
             }
             Log.Debug($"Loaded {fonts.Count} fonts.");
             return fonts.ToArray();

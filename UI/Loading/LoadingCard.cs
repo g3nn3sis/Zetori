@@ -76,7 +76,7 @@ namespace Zetori.UI.Loading
                 steps = shownSteps;
                 canContinue = allowContinue;
                 shown = completion;
-                host.SetTheme(null);
+                host.SyncTheme();
                 EnsureStyles();
                 var window = new Rect(
                     (Screen.width / scale - Width) * 0.5f - ShadowMargin, (Screen.height / scale - Height) * 0.5f - ShadowMargin,

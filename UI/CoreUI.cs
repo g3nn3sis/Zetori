@@ -17,7 +17,6 @@ using Zetori.Replay.Timeline;
 using Zetori.Shared;
 using Zetori.UI.Discovery;
 using Zetori.UI.InGame;
-using Zetori.UI.Panels;
 using Zetori.UI.Sounds;
 using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
@@ -59,7 +58,7 @@ namespace Zetori.UI
         internal void Update()
         {
             if (LoadingScreen.Showing) return;
-            DesktopThemeEditor.Sync();
+            DesktopHost.Instance.SyncTheme();
             Toast.Feed.Tick(Time.unscaledDeltaTime);
             TickUpdatePrompt();
             if (UpdatePromptHoldsPanels) return;
@@ -89,7 +88,7 @@ namespace Zetori.UI
             if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
-            idle.Tick(DesktopThemeEditor.Visible || (hints != null && hints.KeepsPanelsAwake));
+            idle.Tick(hints != null && hints.KeepsPanelsAwake);
             panelsShown = Visible && !idle.Hidden;
             (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
             panels.Reveal(panelsShown);
@@ -236,7 +235,6 @@ namespace Zetori.UI
                 }
                 BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
                 orchestrator.Draw();
-                if (panelsShown) DesktopThemeEditor.Draw();
             }
             finally
             {
@@ -269,7 +267,6 @@ namespace Zetori.UI
             hints?.Dispose();
             hints = null;
             Toast.Feed.Dispose();
-            DesktopThemeEditor.Close();
             DesktopHost.Instance.Dispose();
             base.OnDestroy();
         }

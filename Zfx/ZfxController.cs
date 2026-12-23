@@ -48,6 +48,7 @@ namespace Zetori.Zfx
         private GradeTexture? grade;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
+        private Camera? gameWindow;
         private float nextGameSky;
         private float focus = DefaultFocus;
         private float rain;
@@ -218,11 +219,12 @@ namespace Zetori.Zfx
             return VrCameraRig.HeadsetActive && player != null && camera == player.mainCamera;
         }
 
-        private static bool IsWindow(Camera camera)
+        private bool IsWindow(Camera camera)
         {
             CameraWrapper? output = CameraManager.camera;
             if (output != null && output.IsAlive) return camera == output.Camera;
-            return CameraWrapper.IsShoulderCamera(camera);
+            if (gameWindow == null && CameraWrapper.IsShoulderCamera(camera)) gameWindow = camera;
+            return camera == gameWindow;
         }
 
         private ZfxView? ViewFor(Camera camera)
