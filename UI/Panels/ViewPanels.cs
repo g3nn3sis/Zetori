@@ -8,6 +8,7 @@ using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays;
+using Zetori.Player;
 using Zetori.Player.Movement;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
@@ -62,6 +63,8 @@ namespace Zetori.UI.Panels
             }
             CameraManager.nearClipPlane = panel.Slider("Near Clip", CameraManager.nearClipPlane, 0.01f, 0.99f);
             panel.Hint(CasterConfig.NearClipPlane);
+            NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
+            panel.Hint(CasterConfig.BodyLerping);
         }
 
         private static void DrawFollow(IPanelSurface panel)
