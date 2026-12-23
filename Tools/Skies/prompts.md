@@ -1,8 +1,20 @@
 # Sky prompts
 
-The built-in skies come from ElevenLabs image generation: model `gpt-image-2.5-sunburst`, aspect ratio
-2:1, 4K, medium quality. Each prompt is the shared opening, one sky, then the shared ending. Prepare
-the result with `prepare.py`. A catalogue entry without an image is hidden in the game.
+Three built-in skies are ElevenLabs paintings: `noon.jpg`, `sunset.jpg` and `aurora.jpg`. They were made
+with model `gpt-image-2.5-sunburst`, aspect ratio 2:1, 4K, medium quality. Each prompt is the shared
+opening, one sky, then the shared ending. Prepare the result with `prepare.py`:
+
+- `noon.png`: `--sun 0.537 40.6 1.9`
+- `sunset.png`: no options
+- `aurora.png`: `--soft`
+
+The other nine are painted by script from the untouched noon and sunset images:
+
+- `rework.py` repaints them as `dawn`, `candy`, `storm`, `lava`, `neon` and `kingdom`.
+- `space.py` paints `galaxy`, `nebula` and `giant`.
+
+Their prompts are below too, for replacing them with paintings of their own. A new image needs its real
+sun position in `Sky/SkyCatalog.cs`. A catalogue entry without an image is hidden in the game.
 
 ## Opening
 

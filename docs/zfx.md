@@ -43,12 +43,14 @@ To add your own, drop a JPG or PNG panorama that is twice as wide as it is tall 
 
 1. Prepare the image: `python Tools/Skies/prepare.py source.png Resources/Skies/name.jpg`. This closes
    the seam, smooths the poles and writes `Resources/Skies/Thumbs/name.jpg`. It needs Pillow and NumPy.
-   Add the sun's longitude, height and radius to redraw a sun that came out oval.
+   Add `--sun longitude height radius` to redraw a sun that came out oval, and `--soft` for a sky of
+   light without hard edges.
 2. Add an entry to `Sky/SkyCatalog.cs`. `SunLongitude` is the sun's place across the image from 0 to 1,
    `SunHeight` its angle above the horizon in degrees.
 
-The built-in skies are generated with ElevenLabs from the prompts in `Tools/Skies/prompts.md`. An entry whose
-image is not in the build is hidden.
+Three built-in skies are ElevenLabs paintings and nine are painted from them by script.
+`Tools/Skies/prompts.md` lists which, with the prompts and commands. An entry whose image is not in the
+build is hidden.
 
 ## Changing the shaders
 
