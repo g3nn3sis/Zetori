@@ -6,6 +6,7 @@ using Rinoka.Styling;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Gradients;
 using Zetori.UI.Sounds;
 
@@ -15,8 +16,6 @@ namespace Zetori.UI.Desktop
     {
         private readonly Theme standard = new Theme();
         private readonly List<DesktopMenu> menus = new List<DesktopMenu>();
-
-        internal PanelHost() => standard.ShapeText = Rendering.Display;
 
         internal PanelRenderContext<IPanelSurface> Rendering { get; } = new PanelRenderContext<IPanelSurface>();
 
@@ -80,17 +79,29 @@ namespace Zetori.UI.Desktop
 
         internal void SyncTheme()
         {
+            Theme style = DesktopStyles.Reference;
+            bool gradient = PanelGradient.Active;
+            bool styled = !gradient && ColorSpace.IsStyle;
             standard.Compact = CasterConfig.CompactPanels.Value;
             standard.Opacity = CasterConfig.PanelOpacity.Value;
-            standard.Gradient = PanelGradient.Active;
-            standard.Animated = PanelGradient.Animated;
-            if (standard.Gradient)
+            standard.Background = style.Background;
+            standard.Button = style.Button;
+            standard.Field = style.Field;
+            standard.Text = style.Text;
+            standard.Gradient = gradient || styled && style.Gradient;
+            standard.Animated = gradient ? PanelGradient.Animated : styled && style.Animated;
+            if (gradient)
             {
                 IReadOnlyList<Color> stops = PanelGradient.Stops;
                 standard.Accent = stops[0];
                 standard.Secondary = stops[stops.Count - 1];
             }
-            else standard.Accent = ColorSpace.Current.Color;
+            else
+            {
+                standard.Accent = ColorSpace.Current.Color;
+                standard.Secondary = style.Secondary;
+            }
+            CasterConfig.Style.ApplyTo(standard);
         }
 
         public void Dispose()

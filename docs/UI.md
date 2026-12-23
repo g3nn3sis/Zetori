@@ -27,17 +27,20 @@ Custom graphics and deferred draws that miss the menu's tooltip pass use a separ
 hover window.
 
 The wardrobe has a separate free-floating menu so it can keep its width without
-changing the main grid. Rinoka 2.0 uses one width for all snapped panels. During
+changing the main grid. Snapped panels in a column share its width. During
 AutoRef and replay, `PanelWorkspace` uses free windows to allow two-column panels,
 put Replay Studio first and reserve space for the timeline. Zetori also keeps its
 stacked notifications, headset controls, player preview and variable-height wardrobe
 categories.
 
 Zetori's existing layout keys remain the source of saved positions and presets.
-`DesktopLayout` translates them to Rinoka 2.0 layout files under Unity's temporary
-cache. It alternates files because `DockUI.SwitchLayout` saves the outgoing workspace
-before loading the incoming one. Zetori applies a snapshot only when every registered
-panel has one valid row. The runtime calls only public package APIs. The
+`DesktopLayout` translates them to Rinoka layout files, kept in `Zetori\Layouts` for the
+main panels (named layouts from the Panel List live beside them) and in Unity's temporary
+cache for the other menus. It alternates files because `DockUI.SwitchLayout` saves the
+outgoing workspace before loading the incoming one. Zetori applies a snapshot only when
+every registered panel has one valid row. Rinoka's other lines are its window state: tabs,
+sizes, pins and closed panels, saved as `Window State` so presets carry them. A panel closed
+there is also hidden in `PanelVisibility`. The runtime calls only public package APIs. The
 test project links Unity-independent package sources to check layout compatibility
 and other behavior.
 
@@ -45,9 +48,21 @@ When upgrading, change `RinokaVersion` in `Directory.Build.props`, check the sou
 `Tests/Zetori.Tests/Zetori.Tests.csproj` and run `python Tools/verify.py`. Keep all
 integration changes in Zetori.
 
+## Styles and window features
+
+**Interface → Themes** has a **Style** picker (Zetori's own look plus Rinoka's other
+presets) and folds for glass, light and screen effects. Choosing a style writes its values
+to the `Panel Style` settings in one undo step.
+
+**Panel Windows** and **Panel Motion** switch on Rinoka's window features (header menu,
+close, maximize and pin buttons, tabs, right docking, resizing, floating menus, panel list,
+snap distance) and tune panel animation. Everything is off by default. The main panel and
+the AutoRef parts cannot be closed. These apply to the main desktop panels, not the headset,
+wardrobe or HUD editor.
+
 ## Desktop colours
 
-For the panel gradient, Rinoka 2.0 draws a horizontal blend between the first and
+For the panel gradient, Rinoka draws a horizontal blend between the first and
 last colours. **Interface → Themes** previews all colour stops and the selected direction.
 The headset and HUD editor use the full gradient.
 
@@ -60,6 +75,11 @@ The headset and HUD editor use the full gradient.
 - Resize the **Edit HUD Layout** prompt over an overlay. Check that clicks and scrolling
   inside the prompt leave the overlay alone and that **Done** restores the previous
   panel visibility.
+- Try each **Style** over a bright and a dark part of the map. Check that glass styles show the game
+  behind the panels, that Zetori's own drawings stay readable on **Light**, and the frame rate with effects on.
+- Switch on the window features: close, reopen, maximize, pin, tab and right-dock panels, then restart
+  and switch presets. Start a replay with the Replay panel closed or tabbed. Turn them off and check
+  every panel comes back.
 - Search for a setting inside a closed fold and press Enter. Check that the fold opens. Tab to a
   different result and press Enter to open it. Check Escape in Search and verify shortcuts
   still work after hiding panels with reduced motion.

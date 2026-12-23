@@ -18,6 +18,10 @@ namespace Zetori.UI
             return (int)id >= hidden.Length || !hidden[(int)id];
         }
 
+        internal static bool Listed(PanelId id) => FunctionLoader.Shows(id) && !PanelCatalog.IsAutoRefPart(id);
+
+        internal static bool Closable(PanelId id) => Listed(id) && id != PanelId.Main && id != PanelId.Wardrobe;
+
         internal static void Show(PanelId id) => SetHidden(id, false);
 
         internal static void Hide(PanelId id) => SetHidden(id, true);

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
+using Zetori.UI.Desktop.Styling;
 using UnityEngine;
 
 namespace Zetori.UI
@@ -22,11 +23,14 @@ namespace Zetori.UI
         }
 
         internal const string CustomName = "Custom";
+        internal const string StyleName = "Style Colors";
 
         private static string? currentName;
         private static int currentIndex;
 
         internal static bool IsCustom => string.Equals(CasterConfig.Theme.Value, CustomName, StringComparison.OrdinalIgnoreCase);
+
+        internal static bool IsStyle => string.Equals(CasterConfig.Theme.Value, StyleName, StringComparison.OrdinalIgnoreCase);
 
         private static Color32 CustomColor => new Color(CasterConfig.CustomThemeRed.Value, CasterConfig.CustomThemeGreen.Value, CasterConfig.CustomThemeBlue.Value);
 
@@ -35,6 +39,7 @@ namespace Zetori.UI
             get
             {
                 if (IsCustom) return new Theme(CustomName, CustomColor);
+                if (IsStyle) return new Theme(StyleName, DesktopStyles.Reference.Accent);
                 string name = CasterConfig.Theme.Value;
                 if (!ReferenceEquals(name, currentName))
                 {

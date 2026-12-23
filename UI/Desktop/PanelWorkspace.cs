@@ -16,6 +16,7 @@ namespace Zetori.UI.Desktop
         internal const float Margin = 8f;
         internal const float Gap = 6f;
         private const float Pitch = PanelWidth + Gap;
+        private const float RightEdge = 100000f;
         private readonly DesktopMenu desktop;
         private readonly DesktopMenu wardrobe;
         private readonly Panel[] panels;
@@ -41,11 +42,14 @@ namespace Zetori.UI.Desktop
         {
             this.panels = panels;
             Panel detached = panels[Wardrobe];
-            desktop = new DesktopMenu(DesktopHost.Instance, "desktop", PanelWidth, Array.FindAll(panels, panel => panel != detached));
+            desktop = new DesktopMenu(DesktopHost.Instance, "desktop", PanelWidth, Array.FindAll(panels, panel => panel != detached), true);
             wardrobe = new DesktopMenu(DesktopHost.Instance, "wardrobe", detached.Width, new[] { detached });
             wardrobe.Menu.SnapPanels = false;
             wardrobe.Moved += Moved;
             desktop.Moved += Moved;
+            desktop.OpenChanged += OpenChanged;
+            desktop.ResetRequested += Reset;
+            desktop.StateChanged += SaveState;
             panels[(int)PanelId.Main].Expanded = true;
             PanelId[][] groups = PanelCatalog.Columns;
             for (int column = 0; column < groups.Length; column++)
@@ -64,11 +68,19 @@ namespace Zetori.UI.Desktop
                     Panel panel = panels[i];
                     panel.Register(desktop, id.ToString(), lower ?? column, content.For(id));
                     desktop.Workspace.SetPanelWidth(panel.Id, panel.Width);
-                    visible[i] = PanelVisibility.IsShown(id);
-                    layout.SetHidden(id, !visible[i]);
-                    if (!visible[i]) desktop.Workspace.ClosePanel(panel.Id);
+                    Rinoka.PanelOptions options = desktop.Workspace.Options(panel.Id);
+                    options.Listed = PanelVisibility.Listed(id);
+                    options.CanClose = PanelVisibility.Closable(id);
                 }
             Restore();
+            for (int i = 0; i < Count; i++)
+            {
+                if (i == Wardrobe) continue;
+                var id = (PanelId)i;
+                visible[i] = PanelVisibility.IsShown(id);
+                layout.SetHidden(id, !visible[i]);
+                if (!visible[i] && !PanelVisibility.Closable(id)) desktop.Workspace.ClosePanel(panels[i].Id);
+            }
         }
 
         private Vector2 GridPoint(int column, int row, bool lower) =>
@@ -84,13 +96,51 @@ namespace Zetori.UI.Desktop
                 if (i == Wardrobe) wardrobeMoved = found;
             }
             refresh = true;
-            desktop.Reload();
+            string state = CasterConfig.WindowState.Value;
+            ShowSaved(state);
+            desktop.LoadState(state);
             wardrobe.Reload();
+        }
+
+        private static void ShowSaved(string state)
+        {
+            HashSet<string> closed = CasterConfig.Windows.CanReopen ? WindowState.Closed(state) : new HashSet<string>();
+            for (int i = 0; i < Count; i++)
+            {
+                var id = (PanelId)i;
+                if (!PanelVisibility.Closable(id)) continue;
+                if (closed.Contains(id.ToString())) PanelVisibility.Hide(id);
+                else PanelVisibility.Show(id);
+            }
+        }
+
+        private static void ReopenAll()
+        {
+            for (int i = 0; i < Count; i++)
+                if (PanelVisibility.Closable((PanelId)i)) PanelVisibility.Show((PanelId)i);
+        }
+
+        private static void SaveState(string state)
+        {
+            if (CasterConfig.WindowState.Value != state) CasterConfig.WindowState.Value = state;
+        }
+
+        private void OpenChanged(Panel panel, bool open)
+        {
+            int index = Array.IndexOf(panels, panel);
+            var id = (PanelId)index;
+            if (!PanelVisibility.Closable(id)) return;
+            if (open) PanelVisibility.Show(id);
+            else PanelVisibility.Hide(id);
+            visible[index] = open;
+            layout.SetHidden(id, !open);
+            refresh = true;
         }
 
         internal void Reset()
         {
             for (int i = 0; i < Count; i++) CasterConfig.PanelPosition((PanelId)i).Value = string.Empty;
+            CasterConfig.WindowState.Value = string.Empty;
             Restore();
         }
 
@@ -130,6 +180,7 @@ namespace Zetori.UI.Desktop
 
         internal void Tick(PanelId? first, float upper, float lower)
         {
+            if (!CasterConfig.Windows.CanReopen) ReopenAll();
             bool special = UpdateVisibility() || first.HasValue;
             bool snap = CasterConfig.SnapPanels.Value;
             if (snap != snapping)
@@ -175,17 +226,23 @@ namespace Zetori.UI.Desktop
             wardrobe.Place(panel, point);
         }
 
+        private static int ColumnOf(float x, int fitting) => x >= RightEdge
+            ? Mathf.Max(0, fitting - 1 - Mathf.RoundToInt((x - RightEdge - Margin) / Pitch))
+            : Mathf.RoundToInt((x - Margin) / Pitch);
+
         private void Arrange()
         {
+            int fitting = Mathf.FloorToInt((UiScale.Width - Margin + Gap) / Pitch);
             for (int i = 0; i < Count; i++)
             {
-                columns[i] = Mathf.RoundToInt((saved[i].x - Margin) / Pitch);
+                if (i != Wardrobe) layout.SetHidden((PanelId)i, !visible[i] || desktop.Joined(panels[i]));
+                columns[i] = ColumnOf(saved[i].x, fitting);
                 rows[i] = saved[i].y;
                 heights[i] = panels[i].Height;
             }
             layout.Arrange(columns, rows);
             layout.Lift(PanelId.Wardrobe);
-            layout.Fit(Mathf.FloorToInt((UiScale.Width - Margin + Gap) / Pitch));
+            layout.Fit(fitting);
             layout.Place(leader, heights, Gap, top, bottom, null, stackedY);
             for (int column = 0; column < layout.ColumnCount; column++)
             {

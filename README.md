@@ -35,7 +35,7 @@ have its own default preset, and the desktop panels still open on the game windo
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
-- **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
+- **Customisation:** desktop and VR panels, HUD layout editing, themes and desktop panel styles, optional window features (tabs, close and pin buttons), keybinds, presets, time/weather controls, and Discord Rich Presence.
 
 Optional cheat alerts in the headset flag unusual behaviour; signals are hints, not proof of cheating.
 Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't

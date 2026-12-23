@@ -95,7 +95,7 @@ namespace Zetori.UI
                 CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds,
                 CasterConfig.Theme, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue,
                 CasterConfig.PanelGradient, CasterConfig.PanelGradientColors, CasterConfig.PanelGradientDirection, CasterConfig.PanelGradientAnimated
-            },
+            }.Concat(CasterConfig.Style.All).Concat(CasterConfig.Windows.All).ToArray(),
             PanelId.Notifications => new ConfigEntryBase[]
             {
                 CasterConfig.Toasts, CasterConfig.ToastPosition, CasterConfig.ToastScale, CasterConfig.ToastHeadsetScale, CasterConfig.ToastHeadsetY, CasterConfig.ToastHeadsetX, CasterConfig.ToastScreenMatchesHeadset, CasterConfig.ToastSeconds, CasterConfig.ToastLimit, CasterConfig.ToastRoom,

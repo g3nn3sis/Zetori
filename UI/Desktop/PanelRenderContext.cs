@@ -6,8 +6,6 @@ namespace Zetori.UI.Desktop
 {
     internal sealed class PanelRenderContext<TSurface> where TSurface : class
     {
-        private readonly Dictionary<string, string> markedTitles = new Dictionary<string, string>(StringComparer.Ordinal);
-
         internal TSurface? Current { get; private set; }
 
         internal TSurface? Source { get; private set; }
@@ -25,14 +23,5 @@ namespace Zetori.UI.Desktop
                 Source = previousSource;
             }
         };
-
-        internal void SetMarked(string title, bool marked)
-        {
-            if (!marked) markedTitles.Remove(title);
-            else if (!markedTitles.ContainsKey(title)) markedTitles.Add(title, "• " + title);
-        }
-
-        internal string Display(string text) =>
-            Current == null && markedTitles.TryGetValue(text, out string title) ? title : text;
     }
 }

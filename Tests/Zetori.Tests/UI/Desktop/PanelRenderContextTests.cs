@@ -59,25 +59,19 @@ namespace Zetori.Tests.UI.Desktop
         }
 
         [Fact]
-        public void PromptContextIsScopedToContentAndMarkersOnlyAffectHeaders()
+        public void PromptContextIsScopedToContent()
         {
             var context = new PanelRenderContext<object>();
             var prompt = new object();
-            context.SetMarked("Replay", true);
             var render = context.Bind(prompt, surface =>
             {
                 Assert.Same(prompt, surface);
                 Assert.Same(prompt, context.Current);
-                Assert.Equal("Replay", context.Display("Replay"));
                 throw new InvalidOperationException();
             });
 
-            Assert.Equal("• Replay", context.Display("Replay"));
             Assert.Throws<InvalidOperationException>(() => render(new object()));
             Assert.Null(context.Current);
-            Assert.Equal("• Replay", context.Display("Replay"));
-            context.SetMarked("Replay", false);
-            Assert.Equal("Replay", context.Display("Replay"));
         }
     }
 }

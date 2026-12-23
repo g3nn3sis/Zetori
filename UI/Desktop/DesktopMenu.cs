@@ -6,7 +6,10 @@ using Rinoka.Configuration;
 using Rinoka.Styling;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
+using Zetori.UI.Desktop.Styling;
 using Command = Rinoka.NavigationCommand;
 
 namespace Zetori.UI.Desktop
@@ -17,6 +20,13 @@ namespace Zetori.UI.Desktop
         private readonly Panel[] panels;
         private readonly DesktopLayout layout;
         private readonly Vector2[] locations;
+        private const string ListId = "panels";
+        private const float PollSeconds = 0.5f;
+        private readonly bool primary;
+        private string? pendingState;
+        private bool listShown;
+        private float nextPoll;
+        private DateTime readStamp;
         private Theme? applied;
         private int revision = -1;
         private bool dirty = true;
@@ -25,12 +35,14 @@ namespace Zetori.UI.Desktop
         private int lastFrame = -1;
         private int focusStep;
 
-        internal DesktopMenu(PanelHost host, string name, float width, Panel[] panels)
+        internal DesktopMenu(PanelHost host, string name, float width, Panel[] panels, bool primary = false)
         {
             this.host = host;
+            this.primary = primary;
             this.panels = panels;
             locations = new Vector2[panels.Length];
-            layout = new DesktopLayout(Path.Combine(Application.temporaryCachePath, "Zetori", "Layouts"), name);
+            string folder = primary ? DataFolders.Layouts : Path.Combine(Application.temporaryCachePath, "Zetori", "Layouts");
+            layout = new DesktopLayout(folder, name);
             Menu = new SettingsMenu("Zetori." + name, width, layout.Current)
             {
                 OnError = PanelHost.Error,
@@ -38,6 +50,7 @@ namespace Zetori.UI.Desktop
             };
             Workspace.Click = PanelHost.Click;
             Menu.Docking.AllowTabDrop = false;
+            if (primary) Workspace.PanelChanged = Report;
             host.Register(this);
         }
 
@@ -52,6 +65,27 @@ namespace Zetori.UI.Desktop
         internal bool PointerOverUI => lastFrame >= Time.frameCount - 1 && Menu.IsPointerOverMenu;
 
         internal event Action<Panel, Vector2>? Moved;
+
+        internal event Action<Panel, bool>? OpenChanged;
+
+        internal event Action<string>? StateChanged;
+
+        internal event Action? ResetRequested;
+
+        internal bool Joined(Panel panel) => Workspace.Options(panel.Id).TabHost != null;
+
+        internal void LoadState(string state)
+        {
+            pendingState = state;
+            dirty = true;
+        }
+
+        private void Report(string id, Rinoka.PanelChange change)
+        {
+            if (change != Rinoka.PanelChange.Opened && change != Rinoka.PanelChange.Closed) return;
+            foreach (Panel panel in panels)
+                if (panel.Id == id) OpenChanged?.Invoke(panel, change == Rinoka.PanelChange.Opened);
+        }
 
         internal void Show(bool visible)
         {
@@ -97,6 +131,16 @@ namespace Zetori.UI.Desktop
                 Vector2 point = locations[i];
                 layout.Set(panel.Id, point.x, point.y, panel.Expanded);
             }
+            if (pendingState != null)
+            {
+                layout.LoadState(pendingState);
+                pendingState = null;
+            }
+            else if (Workspace.Windows.Remember)
+            {
+                Workspace.SwitchLayout(layout.Current);
+                layout.CaptureState();
+            }
             Workspace.SwitchLayout(layout.Publish());
             dirty = false;
             syncAt = -1;
@@ -105,7 +149,12 @@ namespace Zetori.UI.Desktop
         private void Sync()
         {
             syncAt = -1;
-            if (!layout.Refresh()) return;
+            readStamp = File.GetLastWriteTimeUtc(layout.Current);
+            if (!layout.Refresh(!Menu.SnapPanels))
+            {
+                if (layout.Cleared) ResetRequested?.Invoke();
+                return;
+            }
             for (int i = 0; i < panels.Length; i++)
             {
                 Panel panel = panels[i];
@@ -116,6 +165,7 @@ namespace Zetori.UI.Desktop
                 panel.Restore(point, row.Expanded);
                 if (moved) Moved?.Invoke(panel, point);
             }
+            if (Workspace.Windows.Remember) StateChanged?.Invoke(layout.State);
         }
 
         private void ApplyTheme()
@@ -136,6 +186,61 @@ namespace Zetori.UI.Desktop
             Menu.Theme.Accent = theme.Accent;
             Menu.Theme.FontName = theme.FontName;
             Menu.Theme.FontSource = theme.FontSource;
+            Menu.Theme.Secondary = theme.Secondary;
+            Menu.Theme.Button = theme.Button;
+            Menu.Theme.Background = theme.Background;
+            Menu.Theme.Opacity = DesktopStyles.Reference.Opacity;
+            CasterConfig.Style.ApplyTo(Menu.Theme);
+            if (!primary) Menu.Theme.SceneBlur = Menu.Theme.SceneDim = 0f;
+        }
+
+        private void ApplyWindows()
+        {
+            DesktopWindowSettings settings = CasterConfig.Windows;
+            Rinoka.WindowOptions windows = Workspace.Windows;
+            if (windows.Remember && !settings.Remember) Ungroup();
+            windows.Remember = settings.Remember;
+            windows.HeaderMenu = settings.HeaderMenu.Value;
+            windows.CloseButton = settings.CloseButton.Value;
+            windows.MaximizeButton = settings.MaximizeButton.Value;
+            windows.PinButton = settings.PinButton.Value;
+            windows.DragTabs = settings.DraggableTabs.Value;
+            windows.EdgeResize = settings.ResizableEdges.Value;
+            windows.FloatingMenus = settings.FloatingMenus.Value;
+            Menu.Docking.AllowTabDrop = settings.DraggableTabs.Value;
+            Menu.Docking.AllowRightDocking = settings.RightDocking.Value;
+            Menu.Docking.ResizeColumns = settings.ResizableColumns.Value;
+            Menu.Docking.SnapDistance = settings.SnapDistance.Value;
+            Workspace.Animations.DragStretch = settings.DragStretch.Value;
+            Workspace.Animations.KickStrength = settings.Bounce.Value;
+            Workspace.Animations.RevealOvershoot = settings.RevealOvershoot.Value;
+        }
+
+        private void Ungroup()
+        {
+            foreach (Panel panel in panels)
+                if (Joined(panel)) Workspace.DockAsTab(panel.Id, null);
+        }
+
+        private void ShowPanelList()
+        {
+            bool wanted = CasterConfig.Windows.PanelList.Value;
+            if (wanted == listShown || Event.current.type != EventType.Layout) return;
+            if (wanted)
+            {
+                Workspace.AddPanelList(ListId);
+                Workspace.SetPanelTheme(ListId, host.Theme);
+            }
+            else Workspace.RemovePanel(ListId);
+            listShown = wanted;
+        }
+
+        private void Poll()
+        {
+            if (!Workspace.Windows.Remember || pressed || dirty || Event.current.type != EventType.Repaint) return;
+            if (Time.unscaledTime < nextPoll) return;
+            nextPoll = Time.unscaledTime + PollSeconds;
+            if (File.GetLastWriteTimeUtc(layout.Current) != readStamp) syncAt = Time.frameCount;
         }
 
         private void Prepare()
@@ -143,6 +248,11 @@ namespace Zetori.UI.Desktop
             lastFrame = Time.frameCount;
             Menu.Scale = UiScale.Multiplier;
             ApplyTheme();
+            if (primary)
+            {
+                ApplyWindows();
+                ShowPanelList();
+            }
             if (dirty && Event.current.type == EventType.Layout)
             {
                 try { Publish(); }
@@ -205,6 +315,7 @@ namespace Zetori.UI.Desktop
             Drawing = true;
             try { Menu.Draw(); }
             finally { Drawing = false; }
+            if (primary) Poll();
             if (dirty || syncAt < 0 || Time.frameCount < syncAt || Event.current.type != EventType.Repaint) return;
             try { Sync(); }
             catch (Exception error) { PanelHost.Error("Layout", error); }

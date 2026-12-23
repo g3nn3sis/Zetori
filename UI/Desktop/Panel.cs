@@ -80,7 +80,10 @@ namespace Zetori.UI.Desktop
             owner.Menu.AddPanel(id, Title, column, expanded, svg).Live(render);
         }
 
-        internal void SetMarked(bool marked) => host.Rendering.SetMarked(Title, marked);
+        internal void SetMarked(bool marked)
+        {
+            if (menu != null && !standalone) menu.Workspace.Options(Id).Badge = marked ? string.Empty : null;
+        }
 
         internal void ClearNavigation() => menu?.ClearNavigation();
 
@@ -212,7 +215,6 @@ namespace Zetori.UI.Desktop
 
         public void Dispose()
         {
-            SetMarked(false);
             if (standalone) menu?.Dispose();
             menu = null;
             content = null;

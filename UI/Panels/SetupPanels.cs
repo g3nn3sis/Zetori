@@ -12,6 +12,7 @@ using Zetori.Player.Movement;
 using Zetori.Shared;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
+using Zetori.UI.Desktop.Styling;
 using UnityEngine.InputSystem;
 using Zetori.UI.InGame;
 
@@ -166,6 +167,11 @@ namespace Zetori.UI.Panels
             if (autoHideOpen) panel.Indented(() => DrawAutoHideDelay(panel));
             DrawUndo(panel);
             if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
+            if (panel is not InGameSurface)
+            {
+                DesktopStyleControls.Draw(panel);
+                DesktopWindowControls.Draw(panel);
+            }
         }
 
         private static void DrawAutoHideDelay(IPanelSurface panel)
@@ -202,6 +208,11 @@ namespace Zetori.UI.Panels
             panel.Button(ColorSpace.CustomName, () => CasterConfig.Theme.Value = ColorSpace.CustomName, !ColorSpace.IsCustom);
             panel.Hint("Pick your own colour with the colour wheel that appears.");
             if (ColorSpace.IsCustom) customColors.Draw(panel);
+            if (CasterConfig.Style.Style.Value != DesktopStyle.Zetori)
+            {
+                panel.Button(ColorSpace.StyleName, () => CasterConfig.Theme.Value = ColorSpace.StyleName, !ColorSpace.IsStyle);
+                panel.Hint("Use the colours that come with the chosen style.");
+            }
             gradient.Draw(panel);
             themeScroll = panel.ScrollArea(themeScroll, Panel.ListHeight, ColorSpace.Themes.Length, () =>
             {

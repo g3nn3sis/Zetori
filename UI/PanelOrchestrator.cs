@@ -75,7 +75,11 @@ namespace Zetori.UI
         private bool SyncReplayLayout()
         {
             bool replaying = ReplaySession.IsReplaying;
-            if (replaying && !replayLayout) panels[(int)PanelId.Replay].Expanded = true;
+            if (replaying && !replayLayout)
+            {
+                PanelVisibility.Show(PanelId.Replay);
+                panels[(int)PanelId.Replay].Expanded = true;
+            }
             replayLayout = replaying;
             return replaying;
         }

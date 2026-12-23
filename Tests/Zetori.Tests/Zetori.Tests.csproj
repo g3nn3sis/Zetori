@@ -80,6 +80,7 @@
 		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
 		<Compile Include="..\..\UI\Loading\LoadingStep.cs" />
 		<Compile Include="..\..\UI\Desktop\DesktopLayout.cs" />
+		<Compile Include="..\..\UI\Desktop\WindowState.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelLayout.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelKeyboard.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelRenderContext.cs" />

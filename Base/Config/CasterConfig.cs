@@ -26,6 +26,7 @@ using Zetori.UI.Toasts;
 using Zetori.Base.Config.Keys;
 using Zetori.SavedLooks;
 using Zetori.Sky;
+using Zetori.UI.Desktop.Styling;
 using Zetori.Zfx.Effects;
 using Zetori.Zfx.Shaders;
 using Zetori.UI.Gradients;
@@ -45,6 +46,9 @@ namespace Zetori.Base.Config
         internal static ZfxSettings Zfx = null!;
         internal static EffectSettings Effects = null!;
         internal static SkySettings Sky = null!;
+        internal static DesktopStyleSettings Style = null!;
+        internal static DesktopWindowSettings Windows = null!;
+        internal static ConfigEntry<string> WindowState = null!;
         internal static LookSettings Look = null!;
 
         internal static ConfigEntry<CameraMode> ActiveCameraMode = null!;
@@ -560,6 +564,10 @@ namespace Zetori.Base.Config
             InGameShortcut2 = config.Bind("In-Game Panel", "Shortcut 2", HomeShortcut.Camera, shortcutTip);
             InGameShortcut3 = config.Bind("In-Game Panel", "Shortcut 3", HomeShortcut.Zfx, shortcutTip);
             InGamePanelOnStream = config.Bind("In-Game Panel", "Show On Stream", false, "Let the Spectator, Freecam and Web views see the in-game panel. The VR camera view always shows it.");
+
+            Style = new DesktopStyleSettings(config);
+            Windows = new DesktopWindowSettings(config);
+            WindowState = config.Bind("Layout", "Window State", string.Empty, "Saved tabs, sizes, pins and closed panels. Empty uses the default windows.");
 
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 

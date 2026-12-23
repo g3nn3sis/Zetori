@@ -125,7 +125,7 @@ Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat
 UI/Desktop/            Desktop panels, layout, controls and styling
 UI/Desktop/Controls/   Raw IMGUI widgets for desktop only
-UI/Desktop/Styling/    Desktop theme: its file format, editor, icon packs and installed fonts
+UI/Desktop/Styling/    Desktop panel styles and effects, built on Rinoka theme presets
 UI/Gradients/          Panel gradient: direction, presets, saved gradients
 UI/Icons/              Panel icons: the glyph catalogue, SVG reader, rasterizer and mesh tessellator
 UI/Toasts/             Toast notifications: the feed, the desktop drawing, topics and room events
@@ -216,8 +216,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   needs it (`Integrations/`, the Discord client).
 - Nullable reference types are **on**; honour the annotations.
 - Log through `Log`; per-frame failures use `Log.*Once`. Never an empty `catch`.
-- Every user-facing setting goes in `CasterConfig`. The exceptions have their own files: the desktop
-  theme (`Configs/DesktopTheme.xml`), preset slot keys (`PresetKeys.txt`) and the default preset
+- Every user-facing setting goes in `CasterConfig`. The exceptions have their own files: preset slot keys (`PresetKeys.txt`) and the default preset
   (`PresetDefaults.txt`). Undo and Restore Defaults skip the `Layout` and `Updates` sections and
   `Font Name`. **Never rename an existing config
   section/key** — it is a saved-data contract. Every entry is bound in `CasterConfig.Bind`;
@@ -292,10 +291,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `Zetori.UI.Desktop` is a global using in both project files, so `Panel` and `IPanelSurface` need no `using`.
 - The test project compiles an explicit source list. Add each testable file, and any new dependency of a listed one, to
   `Tests/Zetori.Tests/Zetori.Tests.csproj`, and keep the test doubles' signatures in step.
-- `DesktopTheme.xml` is a saved-data contract: every attribute is required on load, so a new `Theme` property must be
-  read with a fallback, or existing files fail to load and Desktop Theme is switched off.
-- With Desktop Theme on, `PanelHost.Theme` overrides the accent, opacity, density, font, animation speed and title icons
-  of desktop panels. The VR panel ignores it. See [docs/UI.md](docs/UI.md).
+- Desktop panel styles (`Panel Style`) and window features (`Panel Windows`) apply to desktop panels only; the VR panel
+  ignores them. Window features are off by default. What Rinoka remembers for them (tabs, sizes, pins, closed panels) is
+  saved in `Window State` in the `Layout` section. See [docs/UI.md](docs/UI.md).
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not
   `panel.TextField`) brackets itself with `KeyBinds.BeginTyping`/`EndTyping`, as `PanelSearch` does.
@@ -340,5 +338,5 @@ unavailable. Every worker follows the same repository rules.
 - [AGENTS.md](AGENTS.md) — entry point / map of these docs
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution policy, code style, release steps
 - [README.md](README.md) — what the mod does, install, controls, build-from-source
-- [docs/UI.md](docs/UI.md) — desktop theme and UI checks
+- [docs/UI.md](docs/UI.md) — desktop panel integration, styles and UI checks
 - [docs/integrations.md](docs/integrations.md) — the read-only API for other plugins
