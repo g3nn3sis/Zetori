@@ -1,0 +1,68 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Xunit;
+using Zetori.Zfx.Cover;
+
+namespace Zetori.Tests.Zfx
+{
+    public sealed class CoverRefreshTests
+    {
+        [Fact]
+        public void FirstAskIsDue() => Assert.True(Ask(new CoverRefresh()));
+
+        [Fact]
+        public void NothingChangedIsNotDue()
+        {
+            var refresh = Drawn();
+            Assert.False(Ask(refresh, time: 1f));
+        }
+
+        [Fact]
+        public void MovingSixMetresIsDue()
+        {
+            var refresh = Drawn();
+            Assert.False(Ask(refresh, x: 5.9f));
+            Assert.True(Ask(refresh, x: 6.1f));
+            Assert.False(Ask(refresh, x: 6.1f));
+        }
+
+        [Fact]
+        public void SunTurningTwoDegreesIsDue()
+        {
+            var refresh = Drawn();
+            Assert.False(Ask(refresh, degrees: 1.5f));
+            Assert.True(Ask(refresh, degrees: 2.5f));
+        }
+
+        [Fact]
+        public void OldMapsAreDueAfterFiveSeconds()
+        {
+            var refresh = Drawn();
+            Assert.False(Ask(refresh, time: 4.9f));
+            Assert.True(Ask(refresh, time: 5f));
+        }
+
+        [Fact]
+        public void ForgettingMakesItDue()
+        {
+            var refresh = Drawn();
+            refresh.Forget();
+            Assert.True(Ask(refresh));
+        }
+
+        private static CoverRefresh Drawn()
+        {
+            var refresh = new CoverRefresh();
+            Ask(refresh);
+            return refresh;
+        }
+
+        private static bool Ask(CoverRefresh refresh, float x = 0f, float degrees = 0f, float time = 0f)
+        {
+            double radians = degrees * Math.PI / 180.0;
+            return refresh.Due(x, 0f, 0f, (float)Math.Sin(radians), (float)Math.Cos(radians), 0f, time);
+        }
+    }
+}

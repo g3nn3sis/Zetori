@@ -134,6 +134,7 @@
 		<Compile Include="..\..\Sky\SkyMoments.cs" />
 		<Compile Include="..\..\Zfx\Looks\*.cs" />
 		<Compile Include="..\..\Zfx\Grading\GradeLut.cs" />
+		<Compile Include="..\..\Zfx\Cover\CoverRefresh.cs" />
 		<Compile Include="..\..\Player\Platform.cs" />
 		<Compile Include="..\..\Player\Wardrobe\PreviewCache.cs" />
 		<Compile Include="..\..\Player\Wardrobe\WardrobeFilter.cs" />
