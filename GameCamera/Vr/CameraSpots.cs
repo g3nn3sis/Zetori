@@ -33,11 +33,11 @@ namespace Zetori.GameCamera.Vr
             if (!Save(list))
             {
                 list.RemoveAt(list.Count - 1);
-                Toast.Show(ToastTopic.Photos, "Camera spot could not be saved", ToastKind.Warning);
+                Toast.Show(ToastTopic.Recording, "Camera spot could not be saved", ToastKind.Warning);
                 return false;
             }
             SavedCount++;
-            Toast.Show(ToastTopic.Photos, $"{name} saved", ToastKind.Success);
+            Toast.Show(ToastTopic.Recording, $"{name} saved", ToastKind.Success);
             return true;
         }
 

@@ -11,7 +11,6 @@ using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Replay;
@@ -201,15 +200,13 @@ namespace Zetori.Zfx
         private void Render(Camera camera)
         {
             bool headset = IsHeadset(camera);
-            bool photo = !headset && PhotoCapture.Renders(camera);
-            if (!headset && !photo && !IsWindow(camera)) return;
+            if (!headset && !IsWindow(camera)) return;
             if (headset ? !Settings.InHeadset.Value : !Settings.OnScreen.Value) return;
-            if (photo && CasterConfig.PhotoBackground.Value != PhotoBackground.Scene) return;
             ZfxView? view = ViewFor(camera);
             if (view == null) return;
             ZfxEnvironment surroundings = environment;
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
-            ZfxQuality quality = photo ? ZfxQuality.Ultra : governor.Limit(WantedQuality(headset));
+            ZfxQuality quality = governor.Limit(WantedQuality(headset));
             view.Configure(look, quality, Settings.SmoothEdges.Value, headset, surroundings, grade!.Texture);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(view);
         }

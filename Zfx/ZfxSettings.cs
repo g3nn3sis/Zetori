@@ -16,7 +16,7 @@ namespace Zetori.Zfx
         internal ZfxSettings(ConfigFile config)
         {
             Enabled = config.Bind(Section, "Enabled", true, "Ray-traced light, reflections, glow and colour on top of the game.");
-            OnScreen = config.Bind(Section, "Game Window", true, "Use ZFX on the game window and in photos.");
+            OnScreen = config.Bind(Section, "Game Window", true, "Use ZFX on the game window.");
             InHeadset = config.Bind(Section, "Headset", true, "Use ZFX in your headset view.");
             Preset = config.Bind(Section, "Preset", ZfxPresets.DefaultName, "The look last picked. Changing any slider keeps it as the starting point.");
             Strength = config.Bind(Section, "Strength", 1f, new ConfigDescription("How much of the look is used, from the plain game to the full look.", new AcceptableValueRange<float>(0f, 1f)));

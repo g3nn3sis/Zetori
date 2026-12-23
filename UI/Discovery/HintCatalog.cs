@@ -9,11 +9,8 @@ using UnityEngine.InputSystem;
 using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
-using Zetori.Replay;
 using Zetori.TagManager;
-using Zetori.UI.Tips;
 using Zetori.Player;
 using Zetori.Base.Config.Keys;
 using Zetori.Functions;
@@ -24,9 +21,6 @@ namespace Zetori.UI.Discovery
     internal static class HintCatalog
     {
         private const int CrowdSize = 3;
-        private const string ClipNeedsInstantReplay = "ClipNeedsInstantReplay";
-
-        private static readonly string ClipNeedsInstantReplayLine = SeenLine(ClipNeedsInstantReplay);
 
         internal static FeatureHint<PanelId>[] Build(HintSignals signals) => Array.ConvertAll(ForDesktop(signals), WhileLoaded);
 
@@ -36,13 +30,6 @@ namespace Zetori.UI.Discovery
 
         private static FeatureHint<PanelId>[] ForDesktop(HintSignals signals) => new[]
         {
-            new FeatureHint<PanelId>(
-                ClipNeedsInstantReplay,
-                () => $"{KeyText(CasterConfig.ClipKey)} saves the last moments only while Instant Replay is on. Turn it on in Capture to keep them ready to save.",
-                PanelId.Capture,
-                () => signals.ClipPressedRecently,
-                () => CasterConfig.InstantReplay.Value,
-                0f, true),
             new FeatureHint<PanelId>(
                 "SpectateKeys",
                 () => $"Press 1 to 9 to watch another player (hold Shift for 10 to 19), 0 to watch yourself, or {KeyText(CasterConfig.PreviousPlayerKey)} and {KeyText(CasterConfig.NextPlayerKey)} to step through everyone. The Leaderboard shows each player's number.",
@@ -79,26 +66,12 @@ namespace Zetori.UI.Discovery
                 () => signals.PlayedReplay,
                 2f, true),
             new FeatureHint<PanelId>(
-                "PhotoBackground",
-                () => "Photos can also show just the spectated player on a transparent or green-screen background, ready for a thumbnail.",
-                PanelId.Capture,
-                () => signals.PhotoSavedRecently && CasterConfig.PhotoBackground.Value == PhotoBackground.Scene,
-                () => CasterConfig.PhotoBackground.Value != PhotoBackground.Scene,
-                2f, true),
-            new FeatureHint<PanelId>(
                 "Search",
                 () => $"Looking for a setting? Press {KeyText(CasterConfig.SearchKey)} to search every panel.",
                 null,
                 () => ExploredPanels.ExploredThisLaunch >= 4,
                 () => signals.OpenedSearch,
                 3f),
-            new FeatureHint<PanelId>(
-                "InstantReplay",
-                () => $"Turn on Instant Replay in Capture and {KeyText(CasterConfig.ClipKey)} saves the last moments whenever something great happens.",
-                PanelId.Capture,
-                () => InCrowdedRoom && !CasterConfig.InstantReplay.Value && !ReplaySession.IsRecording && !ReplaySession.IsReplaying,
-                () => CasterConfig.InstantReplay.Value || TipsSeen.Contains(ClipNeedsInstantReplayLine),
-                300f),
             new FeatureHint<PanelId>(
                 "EditHud",
                 () => $"Press {KeyText(CasterConfig.EditHudKey)} to drag and resize the overlays with the mouse.",

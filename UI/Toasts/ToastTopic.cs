@@ -10,7 +10,6 @@ namespace Zetori.UI.Toasts
         Players,
         Recording,
         Replays,
-        Photos,
         Presets,
         CheatAlerts,
     }

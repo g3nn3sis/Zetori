@@ -37,7 +37,7 @@ namespace Zetori.UI.Panels.Controls
 
         internal static void DrawMarker(IPanelSurface panel)
         {
-            panel.Button("Add Marker", ReplaySession.AddMarker, ReplaySession.IsCapturing);
+            panel.Button("Add Marker", ReplaySession.AddMarker);
             panel.Hint(CasterConfig.MarkerKey);
         }
     }

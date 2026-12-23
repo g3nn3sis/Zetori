@@ -23,7 +23,7 @@ namespace Zetori.Replay.Recording
 
         static void Postfix(VRRig __instance, object effectContext, int audioClipIndex, bool isDownTap, bool isLeftHand)
         {
-            if (!ReplaySession.IsCapturing) return;
+            if (!ReplaySession.IsRecording) return;
             try
             {
                 if (!HandEffectReader.TryReadSound(effectContext, out AudioClip? clip, out float volume)) return;

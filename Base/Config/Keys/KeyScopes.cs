@@ -10,8 +10,8 @@ namespace Zetori.Base.Config.Keys
         {
             (KeyScope.SpectatorCamera, KeyScope.WebCamera) => false,
             (KeyScope.WebCamera, KeyScope.SpectatorCamera) => false,
-            (KeyScope.Capture, KeyScope.Replay) => false,
-            (KeyScope.Replay, KeyScope.Capture) => false,
+            (KeyScope.Recording, KeyScope.Replay) => false,
+            (KeyScope.Replay, KeyScope.Recording) => false,
             _ => true
         };
     }

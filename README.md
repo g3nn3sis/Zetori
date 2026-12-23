@@ -32,7 +32,6 @@ functions. What you leave off does not run, and its panels disappear.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
-- **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
 - **Room tools:** hop public lobbies, select a map and mode, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
@@ -54,7 +53,7 @@ full control list and the Presets panel to save a setup.
 | Hold right mouse + `WASD` | Fly in Freecam; `Space` / `Left Shift` moves up / down |
 | `F6` | Edit HUD positions and sizes |
 | `P` / `,` / `.` / `F1` | Pause replay / step back / step forward / show or hide the timeline |
-| `F7` / `F8` / `F9` | Add recording marker / save clip (needs Instant Replay or a recording) / take photo |
+| `F7` | Add a marker while recording |
 | `Ctrl` + `Z` / `Ctrl` + `Shift` + `Z` | Undo / redo a setting change |
 | Double-press left `X` / right `A` | Toggle VR panel / camera tablet (with Stream From Camera on) |
 
@@ -70,7 +69,7 @@ Local records live in `Zetori\Profile.bin`.
 Sharing a look includes only colours and HUD styles.
 
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
-Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and camera webs in
+Replays and clips are in `Zetori\Replays\` and camera webs in
 `Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`, and your own
 TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear in the Skies panel.
 

@@ -246,7 +246,6 @@ namespace Zetori.UI.InGame.Pages
         private static Func<string>? PanelSummary(PanelId id) => id switch
         {
             PanelId.Main => RoomSummary,
-            PanelId.Capture => CapturePanel.Summary,
             PanelId.Stats => StatsPanel.Summary,
             PanelId.Functions => FunctionsPanel.Summary,
             PanelId.Zfx => ZfxPanel.Summary,

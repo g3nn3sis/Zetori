@@ -64,7 +64,6 @@ namespace Zetori.UI.Panels
             DrawTopic(panel, "Players", CasterConfig.ToastPlayers, enabled);
             DrawTopic(panel, "Recording", CasterConfig.ToastRecording, enabled);
             DrawTopic(panel, "Replays", CasterConfig.ToastReplays, enabled);
-            DrawTopic(panel, "Photos", CasterConfig.ToastPhotos, enabled);
             DrawTopic(panel, "Presets & Undo", CasterConfig.ToastPresets, enabled);
             DrawTopic(panel, "Cheat Alerts", CasterConfig.CheatAlerts, enabled);
         }

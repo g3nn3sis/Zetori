@@ -7,7 +7,6 @@ using UnityEngine.InputSystem;
 using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
-using Zetori.GameCamera.Photo;
 using Zetori.Hud.Editing;
 using Zetori.Player;
 using Zetori.Replay;
@@ -23,10 +22,7 @@ namespace Zetori.UI.Discovery
         private static readonly string PresetsSeenLine = HintCatalog.SeenLine("Presets");
 
         private string? lastReplay = ReplaySession.LastSaved;
-        private string? lastPhoto = PhotoCapture.LastSaved;
-        private float clipPressedAt = float.NegativeInfinity;
         private float replaySavedAt = float.NegativeInfinity;
-        private float photoSavedAt = float.NegativeInfinity;
         private float nextPresetRefresh;
 
         internal bool SwitchedPlayerByKey { get; private set; }
@@ -39,18 +35,11 @@ namespace Zetori.UI.Discovery
         internal bool OpenedSearch { get; private set; }
         internal int PresetCount { get; private set; }
 
-        internal bool ClipPressedRecently => Recent(clipPressedAt);
-
-        internal bool ReplaySavedRecently => Recent(replaySavedAt);
-
-        internal bool PhotoSavedRecently => Recent(photoSavedAt);
+        internal bool ReplaySavedRecently => Time.unscaledTime - replaySavedAt <= RecentSeconds;
 
         internal void Update(PanelOrchestrator panels)
         {
-            float now = Time.unscaledTime;
-            if (ClipPressedNow()) clipPressedAt = now;
-            if (TakeNewSave(ReplaySession.LastSaved, ref lastReplay)) replaySavedAt = now;
-            if (TakeNewSave(PhotoCapture.LastSaved, ref lastPhoto)) photoSavedAt = now;
+            if (ReplayJustSaved()) replaySavedAt = Time.unscaledTime;
             SwitchedPlayerByKey |= SwitchPlayerKeyPressed();
             FlewFreecam |= CameraManager.ActiveMode == CameraMode.Freecam && Mouse.current is Mouse mouse && mouse.rightButton.isPressed;
             UsedWebCamera |= CameraManager.ActiveMode == CameraMode.Web;
@@ -62,18 +51,13 @@ namespace Zetori.UI.Discovery
             RefreshPresetCount();
         }
 
-        internal void SyncSaveBaselines()
-        {
-            lastReplay = ReplaySession.LastSaved;
-            lastPhoto = PhotoCapture.LastSaved;
-        }
+        internal void SyncSaveBaselines() => lastReplay = ReplaySession.LastSaved;
 
-        private static bool Recent(float at) => Time.unscaledTime - at <= RecentSeconds;
-
-        private static bool TakeNewSave(string? current, ref string? last)
+        private bool ReplayJustSaved()
         {
-            if (string.IsNullOrEmpty(current) || current == last) return false;
-            last = current;
+            string? current = ReplaySession.LastSaved;
+            if (string.IsNullOrEmpty(current) || current == lastReplay) return false;
+            lastReplay = current;
             return true;
         }
 
@@ -81,13 +65,6 @@ namespace Zetori.UI.Discovery
             SpectatorKeys.TryRead(out _)
             || CasterConfig.KeyPressed(CasterConfig.NextPlayerKey)
             || CasterConfig.KeyPressed(CasterConfig.PreviousPlayerKey);
-
-        private static bool ClipPressedNow() =>
-            CasterConfig.KeyPressed(CasterConfig.ClipKey)
-            && !CasterConfig.InstantReplay.Value
-            && !ReplaySession.IsRecording
-            && !ReplaySession.IsBuffering
-            && !ReplaySession.IsReplaying;
 
         private void RefreshPresetCount()
         {

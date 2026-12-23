@@ -146,14 +146,6 @@ namespace Zetori.Replay
             return slice;
         }
 
-        internal void ForgetBefore(float time)
-        {
-            Frames.RemoveRange(0, FirstFrameFrom(time));
-            HandTaps.RemoveAll(tap => tap.Time < time);
-            Voice.ForgetBefore(time);
-            foreach (CosmeticSoundTrack sound in sounds) sound.Track.ForgetBefore(time);
-        }
-
         private int FirstFrameFrom(float time)
         {
             int low = 0, high = Frames.Count;

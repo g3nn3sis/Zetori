@@ -83,13 +83,5 @@ namespace Zetori.Replay
             }
             return slice;
         }
-
-        internal void ForgetBefore(float time)
-        {
-            foreach (ReplayActor actor in Actors) actor.ForgetBefore(time);
-            Events.RemoveAll(e => e.Time < time);
-            int current = Environment.FindLastIndex(entry => entry.Time <= time);
-            if (current > 0) Environment.RemoveRange(0, current);
-        }
     }
 }

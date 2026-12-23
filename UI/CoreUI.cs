@@ -7,7 +7,6 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Hud.Editing;
@@ -218,7 +217,6 @@ namespace Zetori.UI
 
         private void DrawLayers(PanelOrchestrator orchestrator)
         {
-            if (CasterConfig.PhotoThirdsGrid.Value) ThirdsGrid.Draw();
             ReplayPlayer? replay = ReplaySession.Player;
             bool showTimeline = replay != null && timelineProgress > 0f;
             Matrix4x4 previousMatrix = GUI.matrix;

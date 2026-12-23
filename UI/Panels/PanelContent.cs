@@ -55,7 +55,6 @@ namespace Zetori.UI.Panels
             PanelId.Notifications => NotificationsPanel.Draw,
             PanelId.Presets => setup.DrawPresets,
             PanelId.Keybinds => keybinds.Draw,
-            PanelId.Capture => CapturePanel.Draw,
             PanelId.Stats => StatsPanel.Draw,
             PanelId.Performance => PerformancePanel.Draw,
             PanelId.Functions => FunctionsPanel.Draw,

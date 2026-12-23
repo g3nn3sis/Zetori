@@ -12,7 +12,6 @@ world is drawn and before the panels and overlays.
   With **Keep Frame Rate** on, ZFX steps down when the game falls behind and back up when there is room.
 - **Clear View** turns off everything that costs time or hides players. Use it for ranked play.
 - Vignette, colour fringe, depth of field and motion blur never run in the headset.
-- Transparent and green-screen photos skip ZFX so the cutout stays clean.
 
 ## What the ray tracing is
 

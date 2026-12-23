@@ -36,13 +36,6 @@ namespace Zetori.Tests.Functions
         public void EveryPanelShowsWhenEverythingIsLoaded() =>
             Assert.All(Panels, panel => Assert.True(FunctionCatalog.Shows(panel, _ => true)));
 
-        [Theory]
-        [InlineData((int)FunctionId.Camera)]
-        [InlineData((int)FunctionId.VrCamera)]
-        [InlineData((int)FunctionId.Replay)]
-        public void CaptureShowsWithAnyFunctionThatUsesIt(int function) =>
-            Assert.True(FunctionCatalog.Shows(PanelId.Capture, id => id == (FunctionId)function));
-
         [Fact]
         public void CastingPanelsNeedCasting()
         {

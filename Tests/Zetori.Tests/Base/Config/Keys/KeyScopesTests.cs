@@ -12,14 +12,14 @@ namespace Zetori.Tests.Base.Config.Keys
         [Fact]
         public void ExclusiveModesCanReuseShortcuts()
         {
-            Assert.False(KeyScopes.ActiveTogether(KeyScope.Capture, KeyScope.Replay));
+            Assert.False(KeyScopes.ActiveTogether(KeyScope.Recording, KeyScope.Replay));
             Assert.False(KeyScopes.ActiveTogether(KeyScope.SpectatorCamera, KeyScope.WebCamera));
         }
 
         [Fact]
         public void IndependentActionsStillConflict()
         {
-            Assert.True(KeyScopes.ActiveTogether(KeyScope.Flying, KeyScope.Capture));
+            Assert.True(KeyScopes.ActiveTogether(KeyScope.Flying, KeyScope.Recording));
             Assert.True(KeyScopes.ActiveTogether(KeyScope.WebCamera, KeyScope.Replay));
             Assert.True(KeyScopes.ActiveTogether(KeyScope.SpectatorCamera, KeyScope.Replay));
         }

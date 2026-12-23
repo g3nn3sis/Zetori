@@ -68,15 +68,6 @@ namespace Zetori.Replay.Recording
             binding.Actor.HandTaps.Add(new HandTap(Elapsed, isLeftHand, surface, volume, isDownTap, overridesSound, overrideClip));
         }
 
-        internal ReplayRecording Snapshot(float seconds)
-        {
-            DrainVoices();
-            float now = Elapsed;
-            return recording.Slice(Mathf.Max(0f, now - seconds), now);
-        }
-
-        internal void ForgetOlderThan(float seconds) => recording.ForgetBefore(Elapsed - seconds);
-
         internal int Mark()
         {
             markers++;

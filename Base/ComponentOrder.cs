@@ -10,7 +10,6 @@ using Zetori.Cheats.Signals;
 using Zetori.DiscordRichPresence;
 using Zetori.Functions;
 using Zetori.GameCamera;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Webs;
 using Zetori.History;
 using Zetori.Hud.Editing;
@@ -65,7 +64,6 @@ namespace Zetori.Base
             typeof(Scoreboard),
             typeof(TagManagerControl),
             typeof(CameraManager),
-            typeof(PhotoCapture),
             typeof(SkyController),
             typeof(ZfxController),
             typeof(DiscordRPCManager),

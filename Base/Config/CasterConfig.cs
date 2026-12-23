@@ -10,7 +10,6 @@ using Zetori.AutoRef.Rules.Warnings;
 using Zetori.AutoRef.Speech;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Hud.Layout;
@@ -51,10 +50,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> VrFirstPersonCosmetics = null!;
         internal static ConfigEntry<bool> VrRollLock = null!;
         internal static ConfigEntry<bool> VrSmoothing = null!;
-        internal static ConfigEntry<float> PhotoTimer = null!;
-        internal static ConfigEntry<Key> PhotoKey = null!;
-        internal static ConfigEntry<PhotoBackground> PhotoBackground = null!;
-        internal static ConfigEntry<bool> PhotoThirdsGrid = null!;
         internal static ConfigEntry<float> FieldOfView = null!;
         internal static ConfigEntry<float> NearClipPlane = null!;
         internal static ConfigEntry<bool> AudioListener = null!;
@@ -75,9 +70,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> FrameBackKey = null!;
         internal static ConfigEntry<Key> FrameForwardKey = null!;
         internal static ConfigEntry<TimelineEdge> ReplayTimelineEdge = null!;
-        internal static ConfigEntry<bool> InstantReplay = null!;
-        internal static ConfigEntry<float> ClipLength = null!;
-        internal static ConfigEntry<Key> ClipKey = null!;
         internal static ConfigEntry<Key> MarkerKey = null!;
         internal static ConfigEntry<Key> OrbitLeftKey = null!;
         internal static ConfigEntry<Key> OrbitRightKey = null!;
@@ -254,9 +246,6 @@ namespace Zetori.Base.Config
         internal const float MaximumRotationSmoothing = 0.75f;
         internal const float MinimumNameTagSize = 0.5f;
         internal const float MaximumNameTagSize = 2f;
-        internal const float MinimumClipLength = 10f;
-        internal const float MaximumClipLength = 120f;
-        internal const float MaximumPhotoTimer = 10f;
 
         internal static ConfigEntry<float> UiScale = null!;
         internal static ConfigEntry<bool> SnapPanels = null!;
@@ -285,7 +274,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> ToastPlayers = null!;
         internal static ConfigEntry<bool> ToastRecording = null!;
         internal static ConfigEntry<bool> ToastReplays = null!;
-        internal static ConfigEntry<bool> ToastPhotos = null!;
         internal static ConfigEntry<bool> ToastPresets = null!;
         internal static ConfigEntry<bool> AutoHidePanels = null!;
         internal static ConfigEntry<float> AutoHideSeconds = null!;
@@ -331,10 +319,6 @@ namespace Zetori.Base.Config
             VrFirstPersonCosmetics = config.Bind("VR Camera", "First Person Cosmetics", true, "Whether the in-game VR camera shows your own cosmetics in first person.");
             VrRollLock = config.Bind("VR Camera", "Roll Lock", false, "Keeps the in-game VR camera's first person view level when you tilt your head.");
             VrSmoothing = config.Bind("VR Camera", "Smooth Camera", false, "Very slightly smooths the in-game VR camera's first person view without bringing your body into shot.");
-            PhotoTimer = Range(config, "Photo", "Timer", 3f, 0f, MaximumPhotoTimer, "Seconds between pressing Take Photo and the photo being taken.");
-            PhotoKey = config.Bind("Photo", "Photo Key", Key.F9, "Take a 4K photo from the camera, without the panels and overlays.");
-            PhotoBackground = config.Bind("Photo", "Background", GameCamera.Photo.PhotoBackground.Scene, "Scene photographs everything; Transparent, Green and Blue show only the spectated player, on a see-through, green-screen or blue-screen background.");
-            PhotoThirdsGrid = config.Bind("Photo", "Thirds Grid", false, "Draw rule-of-thirds lines over the game window to help frame a shot. They are never in photos.");
             FieldOfView = Range(config, "Camera", "Field Of View", 100f, 10f, 130f, "How wide the spectator camera sees, in degrees.");
             NearClipPlane = Range(config, "Camera", "Near Clip", 0.01f, 0.01f, 0.99f, "Anything closer to the camera than this many metres is not drawn. Raise it to see through walls the camera brushes against.");
             AudioListener = config.Bind("Camera", "Audio Listener", true, "Hear the game from the spectator camera.");
@@ -360,10 +344,7 @@ namespace Zetori.Base.Config
             FrameBackKey = config.Bind("Replay", "Frame Back Key", Key.Comma, "Pause the replay and step back one recorded frame.");
             FrameForwardKey = config.Bind("Replay", "Frame Forward Key", Key.Period, "Pause the replay and step forward one recorded frame.");
             ReplayTimelineEdge = config.Bind("Replay", "Timeline Position", TimelineEdge.Top, "Screen edge the replay timeline docks to: Top or Bottom. Drag the timeline to move it.");
-            InstantReplay = config.Bind("Replay", "Instant Replay", false, "Keep the last moments of play in memory so Clip can save them as a replay at any time.");
-            ClipLength = Range(config, "Replay", "Clip Length", 30f, MinimumClipLength, MaximumClipLength, "How many seconds Clip saves.");
-            ClipKey = config.Bind("Replay", "Clip Key", Key.F8, "Save the last moments as a replay clip.");
-            MarkerKey = config.Bind("Replay", "Marker Key", Key.F7, "Drop a numbered marker on the replay timeline while recording or keeping an instant replay.");
+            MarkerKey = config.Bind("Replay", "Marker Key", Key.F7, "Drop a numbered marker on the replay timeline while recording.");
 
             WebName = config.Bind("Web", "Name", string.Empty, "Name of the saved camera web to use, from the Webs folder.");
             WebDynamic = config.Bind("Web", "Dynamic", true, "On picks the node nearest the action by itself, off steps through nodes with the node keys.");
@@ -555,9 +536,8 @@ namespace Zetori.Base.Config
             ToastLimit = config.Bind("Toasts", "Max Shown", 4, new ConfigDescription("How many notifications can be on screen at once. The oldest leaves first.", new AcceptableValueRange<int>(1, 8)));
             ToastRoom = config.Bind("Toasts", "Room", true, "When you join or leave a room, or become its host.");
             ToastPlayers = config.Bind("Toasts", "Players", true, "When another player joins or leaves your room.");
-            ToastRecording = config.Bind("Toasts", "Recording", true, "When recording starts or stops, a marker is added, or a clip or replay is saved.");
+            ToastRecording = config.Bind("Toasts", "Recording", true, "When recording starts or stops, a marker or camera spot is added, or a clip or replay is saved.");
             ToastReplays = config.Bind("Toasts", "Replays", true, "When a replay loads, fails to load or is closed.");
-            ToastPhotos = config.Bind("Toasts", "Photos", true, "When a photo is saved or could not be taken.");
             ToastPresets = config.Bind("Toasts", "Presets And Undo", true, "When a preset is saved, loaded or deleted, or a setting change is undone.");
             AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the panels out when the mouse has not moved for a while, and back in as soon as it moves.");
             AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the panels fade out.");

@@ -19,7 +19,7 @@ namespace Zetori.UI.Search
         private const int MaximumResults = 8;
         private const string Title = "Search";
 
-        private static readonly string[] Suggestions = { "Replay", "Photo", "Webs", "Scoreboard" };
+        private static readonly string[] Suggestions = { "Replay", "Skies", "Webs", "Scoreboard" };
 
         private readonly Action<PanelId, IReadOnlyList<string>> reveal;
         private readonly PanelContent content;

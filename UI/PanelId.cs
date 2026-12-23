@@ -26,7 +26,6 @@ namespace Zetori.UI
         Web,
         FreecamCamera,
         TagManager,
-        Capture,
         CheatAlerts,
         AutoRef,
         AutoRefMatch,

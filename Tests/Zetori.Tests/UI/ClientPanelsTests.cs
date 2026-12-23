@@ -41,7 +41,6 @@ namespace Zetori.Tests.UI
         [InlineData((int)PanelId.Performance)]
         [InlineData((int)PanelId.Community)]
         [InlineData((int)PanelId.Replay)]
-        [InlineData((int)PanelId.Capture)]
         public void ClientPanelsAvailableInHeadset(int index)
         {
             var id = (PanelId)index;

@@ -16,7 +16,7 @@ namespace Zetori.Functions
                 FunctionId.Camera, FunctionId.Flight, FunctionId.Zfx, FunctionId.Sky, FunctionId.World, FunctionId.Replay, FunctionId.Player, FunctionId.NameTags, FunctionId.Voice, FunctionId.Profile),
             new Experience("Cast", IconGlyph.Trophy, "The full broadcast desk: cameras, overlays, replays and match tools.",
                 FunctionId.Camera, FunctionId.Casting, FunctionId.NameTags, FunctionId.Replay, FunctionId.Zfx, FunctionId.Sky, FunctionId.World, FunctionId.Referee, FunctionId.Safety, FunctionId.Player, FunctionId.Voice),
-            new Experience("Create", IconGlyph.Camcorder, "Video and photos: every camera, replays, ZFX, skies, time of day and outfits.",
+            new Experience("Create", IconGlyph.Camcorder, "Video: every camera, replays, ZFX, skies, time of day and outfits.",
                 FunctionId.Camera, FunctionId.VrCamera, FunctionId.Zfx, FunctionId.Sky, FunctionId.World, FunctionId.Replay, FunctionId.Player, FunctionId.Flight),
             new Experience("Referee", IconGlyph.Whistle, "Run a scrim: AutoRef, Tag Manager, the scoreboard and cheat alerts.",
                 FunctionId.Camera, FunctionId.Casting, FunctionId.Referee, FunctionId.NameTags, FunctionId.Safety, FunctionId.Voice),

@@ -11,6 +11,6 @@ namespace Zetori.Base.Config.Keys
         WebCamera,
         Flying,
         Replay,
-        Capture
+        Recording
     }
 }

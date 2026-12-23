@@ -8,7 +8,6 @@ using UnityEngine.Rendering;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Vr;
 using Zetori.Replay;
 using Zetori.Shared.Dynamics;
@@ -367,7 +366,7 @@ namespace Zetori.UI.InGame
         {
             GTPlayer? player = GTPlayer.Instance;
             bool headset = player != null && camera == player.mainCamera;
-            if (model != null && model.Shown) model.SetHiddenFromView(PhotoCapture.Renders(camera) || (!headset && !ShownOffHeadset));
+            if (model != null && model.Shown) model.SetHiddenFromView(!headset && !ShownOffHeadset);
             if (hands != null && hands.Shown) hands.SetHiddenFromView(!headset);
             if (wireframe == null || !wireframe.Shown) return;
             wireframe.SetHiddenFromView(!headset);

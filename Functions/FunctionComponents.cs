@@ -6,7 +6,6 @@ using Zetori.AutoRef;
 using Zetori.AutoRef.Speech;
 using Zetori.Cheats;
 using Zetori.GameCamera;
-using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Webs;
 using Zetori.History;
 using Zetori.Hud.Overlays;
@@ -29,7 +28,6 @@ namespace Zetori.Functions
         private static readonly Dictionary<Type, FunctionId[]> Users = new Dictionary<Type, FunctionId[]>
         {
             [typeof(CameraManager)] = new[] { FunctionId.Camera, FunctionId.VrCamera, FunctionId.Casting, FunctionId.Replay },
-            [typeof(PhotoCapture)] = new[] { FunctionId.Camera, FunctionId.VrCamera, FunctionId.Replay },
             [typeof(ZfxController)] = new[] { FunctionId.Zfx },
             [typeof(SkyController)] = new[] { FunctionId.Sky },
             [typeof(TimeHold)] = new[] { FunctionId.World, FunctionId.Sky },

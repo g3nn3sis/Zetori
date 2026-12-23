@@ -31,7 +31,6 @@ namespace Zetori.UI.Toasts
             ToastTopic.Players => CasterConfig.ToastPlayers,
             ToastTopic.Recording => CasterConfig.ToastRecording,
             ToastTopic.Replays => CasterConfig.ToastReplays,
-            ToastTopic.Photos => CasterConfig.ToastPhotos,
             ToastTopic.Presets => CasterConfig.ToastPresets,
             ToastTopic.CheatAlerts => CasterConfig.CheatAlerts,
             _ => throw new ArgumentOutOfRangeException(nameof(topic), topic, null)

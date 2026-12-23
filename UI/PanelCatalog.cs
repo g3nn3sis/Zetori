@@ -12,7 +12,7 @@ namespace Zetori.UI
         {
             new PanelGroup("Zetori", PanelId.Main, PanelId.Functions, PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds),
             new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.Time, PanelId.MapLoader),
-            new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Capture, PanelId.Replay, PanelId.Wasd),
+            new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.Wasd),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.CheatAlerts),
             new PanelGroup("You", PanelId.Player, PanelId.Voice, PanelId.Soundboard, PanelId.Stats, PanelId.Performance, PanelId.Community, PanelId.Wardrobe)
@@ -46,7 +46,6 @@ namespace Zetori.UI
             PanelId.Notifications => "Notifications",
             PanelId.Presets => "Presets",
             PanelId.Keybinds => "Keybinds",
-            PanelId.Capture => "Capture",
             PanelId.Stats => "My Profile",
             PanelId.Performance => "Performance",
             PanelId.Functions => "Functions",
@@ -68,7 +67,6 @@ namespace Zetori.UI
         {
             PanelId.Main => "Hop public lobbies, choose a map and mode, or join and save a room code.",
             PanelId.Replay => "Record a match, edit clips and review highlights.",
-            PanelId.Capture => "Clip the last moments, record, and take 4K photos.",
             PanelId.Camera => "Camera mode, field of view, orbit distance and smoothing.",
             PanelId.FreecamCamera => "Freecam speed and sensitivity, and Teleport Here.",
             PanelId.Web => "Fixed camera spots that turn to watch the best action.",
@@ -135,7 +133,6 @@ namespace Zetori.UI
             PanelId.Notifications => IconGlyph.Bell,
             PanelId.Presets => IconGlyph.Layers,
             PanelId.Keybinds => IconGlyph.Keyboard,
-            PanelId.Capture => IconGlyph.Record,
             PanelId.Stats => IconGlyph.Chart,
             PanelId.Performance => IconGlyph.Gauge,
             PanelId.Functions => IconGlyph.Blocks,

@@ -20,14 +20,10 @@ namespace Zetori.Replay
     internal sealed class ReplaySession : ObjectComponent
     {
         private const string ClipPrefix = "Clip ";
-        private const float ForgetInterval = 5f;
-        private const float BufferMargin = ForgetInterval;
 
         private static readonly TimeSpan QuitSavePatience = TimeSpan.FromSeconds(30);
 
         private static ReplayRecorder? recorder;
-        private static ReplayRecorder? buffer;
-        private static float nextForget;
         private static ReplayPlayer? player;
         private static readonly ReplaySaveQueue saves = new ReplaySaveQueue(ReplayFile.Exists);
         private static Task<LoadedReplay>? loading;
@@ -37,8 +33,6 @@ namespace Zetori.Replay
         private static readonly DiskChangeCheck replaysFolder = new DiskChangeCheck(() => DataFolders.Replays);
 
         internal static bool IsRecording => recorder != null;
-        internal static bool IsBuffering => buffer != null;
-        internal static bool IsCapturing => recorder != null || buffer != null;
         internal static bool IsReplaying => player != null;
         internal static bool IsSaving => saves.IsSaving;
         internal static bool IsLoading => loading != null;
@@ -48,10 +42,7 @@ namespace Zetori.Replay
         internal static bool CanPlay => !IsRecording && !IsReplaying && !IsLoading && !AutoRefController.IsRunning;
         internal static float RecordedSeconds => recorder?.Elapsed ?? 0f;
         internal static float MaxSeconds => ReplayRecorder.MaxDuration;
-        internal static float ClipSeconds => CasterConfig.ClipLength.Value;
-        internal static float BufferedSeconds => buffer != null ? Mathf.Min(buffer.Elapsed, ClipSeconds) : 0f;
         internal static string? LastSaved { get; private set; }
-        internal static int LastMarker { get; private set; }
 
         internal static string[] SavedReplays
         {
@@ -67,15 +58,13 @@ namespace Zetori.Replay
         internal static void StartRecording()
         {
             if (IsRecording || IsReplaying || IsLoading) return;
-            StopBuffer();
             recorder = new ReplayRecorder();
-            LastMarker = 0;
             Log.Info("Replay recording started.");
             Toast.Show(ToastTopic.Recording, "Recording started", ToastKind.Recording);
         }
 
         internal static void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume, bool isDownTap, bool overridesSound, string overrideClip) =>
-            (recorder ?? buffer)?.RecordHandTap(rig, isLeftHand, surface, volume, isDownTap, overridesSound, overrideClip);
+            recorder?.RecordHandTap(rig, isLeftHand, surface, volume, isDownTap, overridesSound, overrideClip);
 
         internal static void StopRecording()
         {
@@ -85,31 +74,13 @@ namespace Zetori.Replay
             Toast.Show(ToastTopic.Recording, "Recording stopped");
         }
 
-        internal static void SaveClip()
-        {
-            ReplayRecorder? source = recorder ?? buffer;
-            if (source == null) return;
-            ReplayRecording? clip = null;
-            try { clip = source.Snapshot(ClipSeconds); }
-            catch (Exception e) { Log.Exception(e, "Copying the instant replay failed"); }
-            if (clip == null || clip.Actors.Count == 0) return;
-            QueueSave(clip, ClipPrefix + ReplayFile.NewName());
-            Log.Info("Saving a replay clip.");
-        }
-
         internal static void AddMarker()
         {
-            ReplayRecorder? target = recorder ?? buffer;
-            if (target == null) return;
-            LastMarker = target.Mark();
-            Toast.Show(ToastTopic.Recording, $"Marker {LastMarker} added");
+            if (recorder == null) return;
+            Toast.Show(ToastTopic.Recording, $"Marker {recorder.Mark()} added");
         }
 
-        internal static void RecordRefereeMark(int value)
-        {
-            recorder?.Record(ReplayEventKind.Referee, value);
-            buffer?.Record(ReplayEventKind.Referee, value);
-        }
+        internal static void RecordRefereeMark(int value) => recorder?.Record(ReplayEventKind.Referee, value);
 
         internal static void SaveSelection()
         {
@@ -172,7 +143,7 @@ namespace Zetori.Replay
             PollLoading();
             if (player == null)
             {
-                ReadCaptureKeys();
+                if (CasterConfig.KeyPressed(CasterConfig.MarkerKey)) AddMarker();
                 return;
             }
             try
@@ -186,54 +157,13 @@ namespace Zetori.Replay
 
         internal void LateUpdate()
         {
-            if (recorder == null)
-            {
-                KeepBuffer();
-                return;
-            }
+            if (recorder == null) return;
             try
             {
                 recorder.Tick();
                 if (recorder.Full) StopRecording();
             }
             catch (Exception e) { Log.ExceptionOnce("replay-record", e, "Recording the replay failed"); }
-        }
-
-        private static void ReadCaptureKeys()
-        {
-            if (CasterConfig.KeyPressed(CasterConfig.ClipKey)) SaveClip();
-            if (CasterConfig.KeyPressed(CasterConfig.MarkerKey)) AddMarker();
-        }
-
-        private static void KeepBuffer()
-        {
-            if (!CasterConfig.InstantReplay.Value || player != null || loading != null)
-            {
-                StopBuffer();
-                return;
-            }
-            if (buffer == null)
-            {
-                buffer = new ReplayRecorder();
-                nextForget = Time.unscaledTime + ForgetInterval;
-                LastMarker = 0;
-            }
-            try
-            {
-                buffer.Tick();
-                if (Time.unscaledTime < nextForget) return;
-                nextForget = Time.unscaledTime + ForgetInterval;
-                buffer.ForgetOlderThan(CasterConfig.MaximumClipLength + BufferMargin);
-            }
-            catch (Exception e) { Log.ExceptionOnce("replay-buffer", e, "Keeping the instant replay failed"); }
-        }
-
-        private static void StopBuffer()
-        {
-            if (buffer == null) return;
-            try { buffer.Finish(); }
-            catch (Exception e) { Log.Exception(e, "Stopping the instant replay failed"); }
-            buffer = null;
         }
 
         private static ReplayRecording? FinishRecording()
@@ -325,7 +255,6 @@ namespace Zetori.Replay
         {
             ExitReplay();
             StopRecording();
-            StopBuffer();
             if (!saves.Wait(QuitSavePatience)) Log.Warning("Saving the replay stopped making progress and was abandoned on quitting.");
             PollSaving(notify: false);
         }
