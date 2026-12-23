@@ -25,7 +25,7 @@ have its own default preset, and the desktop panels still open on the game windo
 
 - **[ZFX](docs/zfx.md):** ray-traced shadows, bounced light and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Twelve presets are ready to use, and quality lowers by itself to keep your frame rate.
 - **Skies:** painted skies with drifting clouds, stars and aurora that light the map to match. Pick one, let them follow the time of day, or add your own 360 degree panorama.
-- **Look presets:** save your ZFX and Skies settings together from either panel and switch between them. Main presets leave both alone.
+- **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.

@@ -6,9 +6,9 @@ using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.SavedLooks;
 
-namespace Zetori.UI.Panels.Controls
+namespace Zetori.UI.Panels
 {
-    internal sealed class LookPresetControls
+    internal sealed class LookPresetsPanel
     {
         private const int NameLength = 24;
 
@@ -17,12 +17,9 @@ namespace Zetori.UI.Panels.Controls
         private string? renaming;
         private string renameText = string.Empty;
 
-        internal void Draw(IPanelSurface panel)
-        {
-            if (panel.Fold("Look Presets")) panel.Indented(() => DrawLooks(panel));
-        }
+        internal static string Summary() => LookPresets.Names.Length == 0 ? "None saved" : $"{LookPresets.Names.Length} saved";
 
-        private void DrawLooks(IPanelSurface panel)
+        internal void Draw(IPanelSurface panel)
         {
             string[] looks = LookPresets.Names;
             name = panel.TextField(name, NameLength, Presets.Sanitize);

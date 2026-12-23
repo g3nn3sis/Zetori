@@ -7,7 +7,7 @@ world is drawn and before the panels and overlays.
 
 - **Preset** picks a finished look. Every slider then holds that preset's values, so you can change
   one thing and keep the rest. **Restart From Preset** undoes your changes.
-- **Look Presets**, in both the ZFX and Skies panels, saves every ZFX and Skies setting under a name.
+- The **Look Presets** panel, under ZFX and Skies, saves every ZFX and Skies setting under a name.
   Looks are files in `Zetori\Looks\`, so you can share them by copying one there. They are separate from
   the main presets, which neither save nor change ZFX and Skies. The look you last saved or loaded stays
   after a restart, even with Autosave off.

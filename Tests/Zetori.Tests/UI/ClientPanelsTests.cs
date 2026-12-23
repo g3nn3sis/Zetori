@@ -22,11 +22,13 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
-        public void DesktopColumnsStayEven()
+        public void DesktopColumnsHoldOnlyRelatedPanels()
         {
-            int[] shown = PanelCatalog.Columns.Select(column => column.Count(id => !PanelCatalog.OpensHidden(id))).ToArray();
-            Assert.InRange(shown.Max() - shown.Min(), 0, 1);
+            Assert.Equal(new[] { PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time }, Column(PanelId.Zfx));
+            Assert.Equal(new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap }, Column(PanelId.Nametag));
         }
+
+        private static PanelId[] Column(PanelId id) => PanelCatalog.Columns.Single(column => column.Contains(id));
 
         [Fact]
         public void HeadsetTabsHoldEveryHeadsetPanelOnce()
@@ -60,6 +62,7 @@ namespace Zetori.Tests.UI
         [Theory]
         [InlineData((int)PanelId.Performance)]
         [InlineData((int)PanelId.Replay)]
+        [InlineData((int)PanelId.LookPresets)]
         public void ClientPanelsAvailableInHeadset(int index)
         {
             var id = (PanelId)index;

@@ -44,6 +44,7 @@ namespace Zetori.UI.Icons
         Smooth,
         Shirt,
         Gauge,
-        Cloud
+        Cloud,
+        Palette
     }
 }

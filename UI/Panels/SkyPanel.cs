@@ -19,7 +19,6 @@ namespace Zetori.UI.Panels
         private static readonly Rect WholeImage = new Rect(0f, 0f, 1f, 1f);
 
         private readonly Dictionary<SkyEntry, Thumbnail> thumbnails = new Dictionary<SkyEntry, Thumbnail>();
-        private readonly LookPresetControls looks = new LookPresetControls();
         private Vector2 scroll;
         private string[] names = Array.Empty<string>();
 
@@ -31,7 +30,6 @@ namespace Zetori.UI.Panels
             DrawModes(panel);
             if (panel is InGameSurface surface) DrawTiles(surface);
             else DrawList(panel);
-            looks.Draw(panel);
             DrawAdjustments(panel);
         }
 

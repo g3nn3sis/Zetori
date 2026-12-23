@@ -39,6 +39,7 @@ namespace Zetori.UI
         Wardrobe,
         Zfx,
         Sky,
+        LookPresets,
         Count
     }
 }

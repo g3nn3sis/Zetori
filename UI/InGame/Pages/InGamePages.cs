@@ -250,6 +250,7 @@ namespace Zetori.UI.InGame.Pages
             PanelId.Main => RoomSummary,
             PanelId.Zfx => ZfxPanel.Summary,
             PanelId.Sky => SkyPanel.Summary,
+            PanelId.LookPresets => LookPresetsPanel.Summary,
             _ => null
         };
 
