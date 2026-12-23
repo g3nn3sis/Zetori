@@ -39,7 +39,7 @@ namespace Zetori.Zfx.Shaders.Looks
             Amount(ZfxControl.BloomSpread, ZfxGroup.Glow, "Bloom Spread", 0.3f, 0.95f, "Low is a tight glow, high spreads it softly across the view."),
             new ZfxControlInfo(ZfxControl.Exposure, ZfxGroup.Color, "Exposure", 0.04f, -2f, 2f, "F2", " EV", "Brightens or darkens the whole picture."),
             Amount(ZfxControl.EyeAdjustment, ZfxGroup.Color, "Eye Adjustment", 0.35f, 1f, "Brightens dark places and calms bright ones, the way eyes get used to the light."),
-            Signed(ZfxControl.Contrast, ZfxGroup.Color, "Contrast", 0.49f, "Difference between dark and bright areas."),
+            Signed(ZfxControl.Contrast, ZfxGroup.Color, "Contrast", -0.04f, "Difference between dark and bright areas."),
             Signed(ZfxControl.Saturation, ZfxGroup.Color, "Saturation", 0.16f, "Strength of every colour. All the way down is black and white."),
             Signed(ZfxControl.Vibrance, ZfxGroup.Color, "Vibrance", 0.12f, "Strengthens muted colours while leaving strong ones alone."),
             Signed(ZfxControl.Temperature, ZfxGroup.Color, "Temperature", -0.21f, "Cool blue to warm orange."),

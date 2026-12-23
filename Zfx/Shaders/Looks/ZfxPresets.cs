@@ -13,7 +13,7 @@ namespace Zetori.Zfx.Shaders.Looks
 
         private static readonly ZfxPreset[] all =
         {
-            new ZfxPreset(DefaultName, "Gorilla Tag in real light: strong sun and long shadows, sunbeams, glowing leaves and deep contrast."),
+            new ZfxPreset(DefaultName, "Gorilla Tag in real light: strong sun and long shadows, sunbeams, glowing leaves and soft contrast."),
             new ZfxPreset(ClearView, "For ranked play: crisp, bright and easy to read, and the lightest on your PC.",
                 (ZfxControl.Occlusion, 0f), (ZfxControl.Bounce, 0f), (ZfxControl.SkyLight, 0f), (ZfxControl.SunLight, 0f), (ZfxControl.SunShadows, 0f), (ZfxControl.WorldShadows, 0f), (ZfxControl.CloudShadows, 0f), (ZfxControl.LeafGlow, 0f), (ZfxControl.SurfaceDetail, 0f),
                 (ZfxControl.Reflections, 0f), (ZfxControl.FloorGloss, 0f), (ZfxControl.WallGloss, 0f), (ZfxControl.Puddles, 0f), (ZfxControl.Fog, 0f), (ZfxControl.SunRays, 0f), (ZfxControl.LiveRays, 0f), (ZfxControl.DistanceHaze, 0f), (ZfxControl.SunDust, 0f), (ZfxControl.Bloom, 0f),
