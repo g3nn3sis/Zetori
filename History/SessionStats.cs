@@ -49,6 +49,7 @@ namespace Zetori.History
         protected override void Awake()
         {
             base.Awake();
+            if (loaded) return;
             try
             {
                 History = PlayHistory.Load(ProfilePath);

@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.UI.Loading;
 
 namespace Zetori.Functions
 {
@@ -16,6 +17,7 @@ namespace Zetori.Functions
         {
             base.Awake();
             foreach (ConfigEntry<bool> function in CasterConfig.Functions) WatchSetting(function, () => changed = true);
+            if (!FunctionLoader.IsLoaded(FunctionId.VrCamera)) HeadsetPreparation.Current.SkipTablet();
         }
 
         private void Update()

@@ -6,6 +6,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
+using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Player.Rig;
 using Zetori.Replay;
@@ -195,9 +196,15 @@ namespace Zetori.NameTags
             return false;
         }
 
+        private static Camera? Viewer()
+        {
+            bool playsInHeadset = VrCameraRig.HeadsetActive && CameraManager.ActiveMode == CameraMode.Camera;
+            return playsInHeadset ? Camera.main : CameraManager.camera?.Camera ?? Camera.main;
+        }
+
         internal void LateUpdate()
         {
-            Camera? view = CameraManager.camera?.Camera;
+            Camera? view = Viewer();
             ReplayPlayer? replay = ReplaySession.Player;
             if (!enabled || view == null || (replay == null && !PhotonNetwork.InRoom))
             {

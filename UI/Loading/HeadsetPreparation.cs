@@ -26,6 +26,8 @@ namespace Zetori.UI.Loading
 
         internal void MarkTabletReady() => tabletReady = true;
 
+        internal void SkipTablet() => tabletReady = true;
+
         internal void MarkPanelReady() => panelReady = true;
 
         internal void Fail() => failed = true;

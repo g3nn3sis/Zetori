@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
+using Zetori.Functions;
 using Zetori.History;
 using Zetori.Player.Performance;
 using Zetori.Replay;
@@ -31,7 +32,7 @@ namespace Zetori.Integrations
             SessionTimesTagged = current.Tagged;
             SessionDistanceMetres = current.Distance;
             SessionBestRunSeconds = current.BestRun;
-            ProfileAvailable = !SessionStats.ProfileUnavailable;
+            ProfileAvailable = FunctionLoader.IsLoaded(FunctionId.Profile) && !SessionStats.ProfileUnavailable;
             var lifetime = SessionStats.History.Lifetime.Combine(current);
             LifetimeSeconds = lifetime.Seconds;
             LifetimeTags = lifetime.Tags;
