@@ -3,8 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
-using Zetori.Functions;
-using Zetori.History;
 using Zetori.Player.Performance;
 using Zetori.Replay;
 
@@ -26,19 +24,6 @@ namespace Zetori.Integrations
 
         private ClientSnapshotV1(FrameHistory frames)
         {
-            var current = SessionStats.Current;
-            SessionSeconds = current.Seconds;
-            SessionTags = current.Tags;
-            SessionTimesTagged = current.Tagged;
-            SessionDistanceMetres = current.Distance;
-            SessionBestRunSeconds = current.BestRun;
-            ProfileAvailable = FunctionLoader.IsLoaded(FunctionId.Profile) && !SessionStats.ProfileUnavailable;
-            var lifetime = SessionStats.History.Lifetime.Combine(current);
-            LifetimeSeconds = lifetime.Seconds;
-            LifetimeTags = lifetime.Tags;
-            LifetimeBestRunSeconds = lifetime.BestRun;
-            LifetimeDistanceMetres = lifetime.Distance;
-
             FrameTimeMs = frames.Count > 0 ? frames.MeanMs(0) : null;
             OnePercentLowFps = frames.Count > 0 ? frames.LowFps : null;
             FrameSpikes = frames.Spikes;
@@ -48,25 +33,25 @@ namespace Zetori.Integrations
             ReplayPlaying = ReplaySession.Player?.Playing == true;
         }
 
-        public double SessionSeconds { get; }
+        public double SessionSeconds => 0;
 
-        public int SessionTags { get; }
+        public int SessionTags => 0;
 
-        public int SessionTimesTagged { get; }
+        public int SessionTimesTagged => 0;
 
-        public double SessionDistanceMetres { get; }
+        public double SessionDistanceMetres => 0;
 
-        public float SessionBestRunSeconds { get; }
+        public float SessionBestRunSeconds => 0f;
 
-        public bool ProfileAvailable { get; }
+        public bool ProfileAvailable => false;
 
-        public double LifetimeSeconds { get; }
+        public double LifetimeSeconds => 0;
 
-        public int LifetimeTags { get; }
+        public int LifetimeTags => 0;
 
-        public float LifetimeBestRunSeconds { get; }
+        public float LifetimeBestRunSeconds => 0f;
 
-        public double LifetimeDistanceMetres { get; }
+        public double LifetimeDistanceMetres => 0;
 
         public float? FrameTimeMs { get; }
 

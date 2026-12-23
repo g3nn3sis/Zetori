@@ -11,7 +11,6 @@ using Zetori.DiscordRichPresence;
 using Zetori.Functions;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Webs;
-using Zetori.History;
 using Zetori.Hud.Editing;
 using Zetori.Hud.Overlays;
 using Zetori.Mic;
@@ -49,10 +48,8 @@ namespace Zetori.Base
             typeof(LocalPlayerManager),
             typeof(MicrophoneDeviceWatcher),
             typeof(NetworkedPlayerManager),
-            typeof(PlayerHistory),
             typeof(PlayerVolume),
             typeof(RigTeleport),
-            typeof(SessionStats),
             typeof(ZetoriUsers),
             typeof(AssetManager),
             typeof(CheatAlerts),

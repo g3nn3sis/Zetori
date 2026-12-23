@@ -29,7 +29,6 @@ namespace Zetori.UI.Icons
         People,
         Camcorder,
         Panel,
-        Chart,
         Crown,
         Shield,
         Bell,

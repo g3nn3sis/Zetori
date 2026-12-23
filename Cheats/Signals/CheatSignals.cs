@@ -5,7 +5,6 @@
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
-using Zetori.History;
 using Zetori.Player;
 
 namespace Zetori.Cheats.Signals
@@ -81,7 +80,6 @@ namespace Zetori.Cheats.Signals
             float now = Time.unscaledTime;
             if (lastTag.Tagged == tagged.ActorNumber && lastTag.Tagging == tagging.ActorNumber && now - lastTag.Time < DuplicateTagWindow) return;
             lastTag = (tagged.ActorNumber, tagging.ActorNumber, now);
-            if (tagging.IsLocal) SessionStats.CountTag();
             if (!TryRig(tagging, out VRRig tagger) || !TryRig(tagged, out VRRig target) || tagger.isOfflineVRRig) return;
             RecordOf(tagging.ActorNumber).ObserveTag(TagDistance(tagger, target, now) / Mathf.Max(ScaleOf(tagger), ScaleOf(target)));
         }

@@ -15,7 +15,7 @@ namespace Zetori.UI
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.Wasd),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.CheatAlerts),
-            new PanelGroup("You", PanelId.Player, PanelId.Voice, PanelId.Soundboard, PanelId.Stats, PanelId.Performance, PanelId.Community, PanelId.Wardrobe)
+            new PanelGroup("You", PanelId.Player, PanelId.Voice, PanelId.Soundboard, PanelId.Performance, PanelId.Community, PanelId.Wardrobe)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
@@ -46,7 +46,6 @@ namespace Zetori.UI
             PanelId.Notifications => "Notifications",
             PanelId.Presets => "Presets",
             PanelId.Keybinds => "Keybinds",
-            PanelId.Stats => "My Profile",
             PanelId.Performance => "Performance",
             PanelId.Functions => "Functions",
             PanelId.Zfx => "ZFX",
@@ -93,7 +92,6 @@ namespace Zetori.UI
             PanelId.Theme => "Panel size, snapping and colour theme.",
             PanelId.Notifications => "Short pop-ups on the game window or in your headset: where they sit and what they tell you about.",
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
-            PanelId.Stats => "Session stats, recent results and personal records on this PC.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
             PanelId.Functions => "Choose what Zetori loads: pick how you play or switch single functions.",
             PanelId.Zfx => "Ray-traced light, reflections, glow and colour. Pick a preset or tune every part.",
@@ -133,7 +131,6 @@ namespace Zetori.UI
             PanelId.Notifications => IconGlyph.Bell,
             PanelId.Presets => IconGlyph.Layers,
             PanelId.Keybinds => IconGlyph.Keyboard,
-            PanelId.Stats => IconGlyph.Chart,
             PanelId.Performance => IconGlyph.Gauge,
             PanelId.Functions => IconGlyph.Blocks,
             PanelId.Zfx => IconGlyph.Sparkles,

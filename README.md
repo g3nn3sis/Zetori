@@ -24,7 +24,6 @@ functions. What you leave off does not run, and its panels disappear.
 
 - **[ZFX](docs/zfx.md):** ray-traced shadows, bounced light and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Twelve presets are ready to use, and quality lowers by itself to keep your frame rate.
 - **Skies:** painted skies with drifting clouds, stars and aurora that light the map to match. Pick one, let them follow the time of day, or add your own 360 degree panorama.
-- **My Profile:** records, badges and recent sessions update as you play.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** inspect worn cosmetics and ownership, save player colours, share room invites, pin players and share HUD looks.
@@ -64,9 +63,6 @@ Freecam and WASD flight are desktop-only.
 See [room and inspector controls](docs/player-tools.md) for matchmaking limits and pointing in VR.
 
 ## Saved files
-
-Local records live in `Zetori\Profile.bin`.
-Sharing a look includes only colours and HUD styles.
 
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\` and camera webs in

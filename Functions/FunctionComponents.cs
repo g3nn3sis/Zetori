@@ -7,7 +7,6 @@ using Zetori.AutoRef.Speech;
 using Zetori.Cheats;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Webs;
-using Zetori.History;
 using Zetori.Hud.Overlays;
 using Zetori.Mic;
 using Zetori.Mic.Soundboard;
@@ -49,8 +48,6 @@ namespace Zetori.Functions
             [typeof(RefereeDictation)] = new[] { FunctionId.Referee },
             [typeof(RefereeVoice)] = new[] { FunctionId.Referee },
             [typeof(CheatAlerts)] = new[] { FunctionId.Safety },
-            [typeof(PlayerHistory)] = new[] { FunctionId.Profile },
-            [typeof(SessionStats)] = new[] { FunctionId.Profile },
             [typeof(FrameMonitor)] = new[] { FunctionId.Profile }
         };
 

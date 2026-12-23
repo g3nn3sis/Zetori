@@ -35,7 +35,6 @@ namespace Zetori.UI
         Notifications,
         Voice,
         Soundboard,
-        Stats,
         Performance,
         Community,
         Wardrobe,

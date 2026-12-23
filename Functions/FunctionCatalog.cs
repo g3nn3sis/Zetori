@@ -49,9 +49,9 @@ namespace Zetori.Functions
             new FunctionInfo(FunctionId.Safety, "Cheat Alerts", IconGlyph.Shield, FunctionReach.Both,
                 "Tells you when a player shows signs of cheating.",
                 PanelId.CheatAlerts),
-            new FunctionInfo(FunctionId.Profile, "Profile", IconGlyph.Chart, FunctionReach.Both,
-                "Your stats, badges, frame times, pins and shared looks.",
-                PanelId.Stats, PanelId.Performance, PanelId.Community)
+            new FunctionInfo(FunctionId.Profile, "Profile", IconGlyph.Gauge, FunctionReach.Both,
+                "Frame times, pins and shared looks.",
+                PanelId.Performance, PanelId.Community)
         };
 
         internal static IReadOnlyList<FunctionInfo> All => all;
