@@ -1,0 +1,49 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+namespace Zetori.Zfx.Looks
+{
+    internal enum ZfxControl
+    {
+        Occlusion,
+        Bounce,
+        Radius,
+        SkyLight,
+        SunLight,
+        SunShadows,
+        Reflections,
+        FloorGloss,
+        WallGloss,
+        Puddles,
+        Roughness,
+        Fog,
+        FogHeight,
+        FogSkyColor,
+        SunRays,
+        Bloom,
+        BloomThreshold,
+        BloomSpread,
+        Exposure,
+        Contrast,
+        Saturation,
+        Vibrance,
+        Temperature,
+        Tint,
+        Filmic,
+        Fade,
+        ShadowHue,
+        ShadowTint,
+        HighlightHue,
+        HighlightTint,
+        Sharpen,
+        Vignette,
+        Grain,
+        ColorFringe,
+        FocusBlur,
+        MotionBlur,
+        Outline,
+        Posterize,
+        Count
+    }
+}

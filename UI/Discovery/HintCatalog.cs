@@ -16,6 +16,8 @@ using Zetori.TagManager;
 using Zetori.UI.Tips;
 using Zetori.Player;
 using Zetori.Base.Config.Keys;
+using Zetori.Functions;
+using Zetori.Zfx.Looks;
 
 namespace Zetori.UI.Discovery
 {
@@ -26,7 +28,13 @@ namespace Zetori.UI.Discovery
 
         private static readonly string ClipNeedsInstantReplayLine = SeenLine(ClipNeedsInstantReplay);
 
-        internal static FeatureHint<PanelId>[] Build(HintSignals signals) => new[]
+        internal static FeatureHint<PanelId>[] Build(HintSignals signals) => Array.ConvertAll(ForDesktop(signals), WhileLoaded);
+
+        private static FeatureHint<PanelId> WhileLoaded(FeatureHint<PanelId> hint) => hint.Target is PanelId target
+            ? new FeatureHint<PanelId>(hint.Id, hint.Text, target, () => FunctionLoader.Shows(target) && hint.Ready(), hint.Retired, hint.HoldSeconds, hint.Immediate)
+            : hint;
+
+        private static FeatureHint<PanelId>[] ForDesktop(HintSignals signals) => new[]
         {
             new FeatureHint<PanelId>(
                 ClipNeedsInstantReplay,
@@ -120,6 +128,13 @@ namespace Zetori.UI.Discovery
                 () => signals.PresetCount > 0,
                 300f),
             new FeatureHint<PanelId>(
+                "ZfxPresets",
+                () => $"ZFX comes with {ZfxPresets.All.Count} ready-made looks, from Clear View for ranked play to Cinematic. Pick one in the ZFX panel.",
+                PanelId.Zfx,
+                () => CasterConfig.Zfx.Enabled.Value && InRoom,
+                () => CasterConfig.Zfx.Preset.Value != ZfxPresets.DefaultName || ExploredPanels.IsExplored(PanelId.Zfx),
+                45f),
+            new FeatureHint<PanelId>(
                 "HidePanels",
                 () => $"Press {KeyText(CasterConfig.MenuKey)} to hide the panels for a clean view, and again to bring them back.",
                 null,
@@ -134,7 +149,7 @@ namespace Zetori.UI.Discovery
                 "VrCameraTablet",
                 () => "Double-press A on your right controller to bring up the camera tablet.",
                 null,
-                () => CameraManager.ActiveMode == CameraMode.Camera,
+                () => FunctionLoader.IsLoaded(FunctionId.VrCamera) && CameraManager.ActiveMode == CameraMode.Camera,
                 () => signals.ToggledTablet,
                 60f),
             new FeatureHint<PanelId>(
@@ -159,6 +174,13 @@ namespace Zetori.UI.Discovery
                 () => signals.VisitedVrCamera,
                 180f),
             new FeatureHint<PanelId>(
+                "VrLooks",
+                () => "Open the Look tab on the Zetori panel to change the sky or give the game a new look with ZFX.",
+                null,
+                () => InRoom && (FunctionLoader.IsLoaded(FunctionId.Zfx) || FunctionLoader.IsLoaded(FunctionId.Sky)),
+                () => ExploredPanels.IsExplored(PanelId.Zfx) || ExploredPanels.IsExplored(PanelId.Sky),
+                90f),
+            new FeatureHint<PanelId>(
                 "VrUnopened",
                 () => "Panels you haven't opened yet have a dot on the Zetori panel's home page.",
                 null,
@@ -178,7 +200,7 @@ namespace Zetori.UI.Discovery
             get
             {
                 for (int i = 0; i < (int)PanelId.Count; i++)
-                    if (!PanelCatalog.DesktopOnly((PanelId)i) && ExploredPanels.ShowsMarker((PanelId)i)) return true;
+                    if (!PanelCatalog.DesktopOnly((PanelId)i) && FunctionLoader.Shows((PanelId)i) && ExploredPanels.ShowsMarker((PanelId)i)) return true;
                 return false;
             }
         }

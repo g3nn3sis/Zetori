@@ -1,0 +1,234 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR;
+using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.Sky.Rendering;
+using Zetori.World;
+
+namespace Zetori.Sky
+{
+    internal sealed class SkyController : ObjectComponent
+    {
+        private const float FadeSeconds = 1.8f;
+        private const float SettleSeconds = 1.5f;
+        private const float DriftCycle = 0.022f;
+        private const float DegreesPerTurn = 360f;
+        private const float SecondsPerMinute = 60f;
+        private const float HazeFalloff = 9f;
+        private const float StarThreshold = 0.09f;
+        private const float MaximumTime = 4096f;
+
+        private static SkyController? instance;
+
+        private readonly SkySurfaces surfaces = new SkySurfaces();
+        private readonly SkyMapBaker baker = new SkyMapBaker();
+        private SkyTexture? shown;
+        private SkyTexture? next;
+        private Texture? map;
+        private float fade;
+        private float spun;
+        private float replaceAt;
+        private bool mapStale = true;
+        private bool matching;
+
+        internal static SkyEntry? Showing => instance?.shown?.Entry;
+
+        internal static bool Loading => instance?.next != null && instance.fade <= 0f;
+
+        internal static SkyLighting? Lighting => instance != null ? instance.Describe() : null;
+
+        private static SkySettings Settings => CasterConfig.Sky;
+
+        private float Rotation => Mathf.Repeat(Settings.Rotation.Value / DegreesPerTurn + spun, 1f);
+
+        protected override void Awake()
+        {
+            base.Awake();
+            instance = this;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+            WatchSetting(Settings.MatchLight, MatchLight);
+            WatchSetting(Settings.Brightness, () => mapStale = true);
+            WatchSetting(Settings.Saturation, () => mapStale = true);
+        }
+
+        internal static void Choose(SkyEntry entry)
+        {
+            Settings.Name.Value = entry.Name;
+            Settings.Mode.Value = SkyMode.Chosen;
+        }
+
+        private void Update()
+        {
+            try { Tick(Time.unscaledDeltaTime); }
+            catch (Exception e) { Log.ExceptionOnce("sky", e, "Updating the sky failed"); }
+        }
+
+        private void Tick(float deltaTime)
+        {
+            Want(Wanted());
+            Fade(deltaTime);
+            if (shown == null) return;
+            if (replaceAt > 0f && Time.unscaledTime >= replaceAt) ReplaceSurfaces();
+            spun = Mathf.Repeat(spun + Settings.Spin.Value / DegreesPerTurn / SecondsPerMinute * deltaTime, 1f);
+            Paint(shown);
+        }
+
+        private static SkyEntry? Wanted() => Settings.Mode.Value switch
+        {
+            SkyMode.Chosen => SkyLibrary.Find(Settings.Name.Value),
+            SkyMode.DayAndNight => TimeManager.TryReadEnvironment(out int slot, out _) ? SkyLibrary.Find(Settings.For(SkyMoments.At(slot)).Value) : Showing,
+            _ => null
+        };
+
+        private void Want(SkyEntry? entry)
+        {
+            if (entry == null)
+            {
+                if (shown != null || next != null) Clear();
+                return;
+            }
+            SkyEntry? coming = next?.Entry ?? shown?.Entry;
+            if (coming == entry) return;
+            if (next != null && fade > 0f) return;
+            next?.Dispose();
+            next = new SkyTexture(entry);
+            fade = 0f;
+        }
+
+        private void Fade(float deltaTime)
+        {
+            if (next == null) return;
+            if (!next.Ready)
+            {
+                if (next.Failed) GiveUp();
+                return;
+            }
+            if (shown == null)
+            {
+                Show(next);
+                ReplaceSurfaces();
+                return;
+            }
+            fade += deltaTime / FadeSeconds;
+            mapStale = true;
+            if (fade >= 1f) Show(next);
+        }
+
+        private void GiveUp()
+        {
+            next?.Dispose();
+            next = null;
+            Settings.Mode.Value = SkyMode.Game;
+        }
+
+        private void Show(SkyTexture texture)
+        {
+            shown?.Dispose();
+            shown = texture;
+            next = null;
+            fade = 0f;
+            mapStale = true;
+            MatchLight();
+        }
+
+        private void MatchLight()
+        {
+            bool match = Settings.MatchLight.Value && Settings.Mode.Value == SkyMode.Chosen && shown != null;
+            if (!match)
+            {
+                if (matching) CasterConfig.StickTime.Value = false;
+                matching = false;
+                return;
+            }
+            TimeManager.Show(shown!.Entry.Moment);
+            CasterConfig.StickTime.Value = true;
+            matching = true;
+        }
+
+        private void Paint(SkyTexture texture)
+        {
+            SkyEntry from = texture.Entry;
+            SkyEntry to = next != null && fade > 0f ? next.Entry : from;
+            float blend = next != null ? Mathf.SmoothStep(0f, 1f, fade) : 0f;
+            Texture current = texture.Texture!;
+            Texture coming = next != null && fade > 0f && next.Texture != null ? next.Texture : current;
+            float time = Mathf.Repeat(Time.time, MaximumTime);
+            float brightness = Settings.Brightness.Value;
+            Vector3 sun = to.SunDirection(Rotation);
+            Color haze = Color.Lerp(from.Haze, to.Haze, blend);
+            float hazeAmount = Mathf.Clamp01(Mathf.Lerp(from.HazeAmount, to.HazeAmount, blend) * Settings.Haze.Value);
+            Shader.SetGlobalTexture(SkyUniforms.First, current);
+            Shader.SetGlobalTexture(SkyUniforms.Second, coming);
+            Shader.SetGlobalVector(SkyUniforms.Parameters, new Vector4(blend, Rotation, brightness, HazeFalloff));
+            Shader.SetGlobalVector(SkyUniforms.Motion, new Vector4(Mathf.Lerp(from.Drift, to.Drift, blend) * Settings.CloudDrift.Value, time * DriftCycle, time, 0f));
+            Shader.SetGlobalVector(SkyUniforms.Tint, new Vector4(1f, 1f, 1f, Settings.Saturation.Value));
+            Shader.SetGlobalVector(SkyUniforms.Haze, new Vector4(haze.linear.r, haze.linear.g, haze.linear.b, hazeAmount));
+            Shader.SetGlobalVector(SkyUniforms.Stars, new Vector4(Mathf.Lerp(from.Stars, to.Stars, blend) * Settings.Stars.Value, StarThreshold, 1f, 0f));
+            Shader.SetGlobalVector(SkyUniforms.Sun, new Vector4(sun.x, sun.y, sun.z, Mathf.Lerp(from.SunGlow, to.SunGlow, blend)));
+            Shader.SetGlobalVector(SkyUniforms.SunColor, to.SunColor.linear);
+            Shader.SetGlobalVector(SkyUniforms.Glow, new Vector4(Mathf.Lerp(from.Shimmer, to.Shimmer, blend), 0f, 0f, 0f));
+            if (!mapStale) return;
+            mapStale = false;
+            map = baker.BakePanorama(current, coming, blend, new Vector4(1f, 1f, 1f, Settings.Saturation.Value));
+        }
+
+        private SkyLighting? Describe()
+        {
+            if (shown == null || map == null || surfaces.Count == 0) return null;
+            SkyEntry entry = next != null && fade > 0.5f ? next.Entry : shown.Entry;
+            return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true);
+        }
+
+        private void ReplaceSurfaces()
+        {
+            replaceAt = 0f;
+            surfaces.Replace();
+        }
+
+        private void Clear()
+        {
+            surfaces.Restore();
+            next?.Dispose();
+            next = null;
+            shown?.Dispose();
+            shown = null;
+            map = null;
+            fade = 0f;
+            MatchLight();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => replaceAt = Time.unscaledTime + SettleSeconds;
+
+        private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
+        {
+            if (shown == null) return;
+            if (RendersBothEyes(camera)) Shader.EnableKeyword(SkyUniforms.StereoKeyword);
+            else Shader.DisableKeyword(SkyUniforms.StereoKeyword);
+        }
+
+        private static bool RendersBothEyes(Camera camera) =>
+            XRSettings.isDeviceActive
+            && XRSettings.stereoRenderingMode == XRSettings.StereoRenderingMode.SinglePassInstanced
+            && camera.targetTexture == null
+            && (!camera.TryGetComponent(out UniversalAdditionalCameraData data) || data.allowXRRendering);
+
+        protected override void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            Clear();
+            baker.Dispose();
+            surfaces.Dispose();
+            instance = null;
+            base.OnDestroy();
+        }
+    }
+}

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.AutoRef;
+using Zetori.Functions;
 
 namespace Zetori.UI
 {
@@ -12,6 +13,7 @@ namespace Zetori.UI
 
         internal static bool IsShown(PanelId id)
         {
+            if (!FunctionLoader.Shows(id)) return false;
             if (PanelCatalog.IsAutoRefPart(id)) return AutoRefController.Enabled;
             return (int)id >= hidden.Length || !hidden[(int)id];
         }

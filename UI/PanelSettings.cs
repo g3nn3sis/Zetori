@@ -100,6 +100,8 @@ namespace Zetori.UI
                 CasterConfig.Toasts, CasterConfig.ToastPosition, CasterConfig.ToastScale, CasterConfig.ToastHeadsetScale, CasterConfig.ToastHeadsetY, CasterConfig.ToastHeadsetX, CasterConfig.ToastScreenMatchesHeadset, CasterConfig.ToastSeconds, CasterConfig.ToastLimit, CasterConfig.ToastRoom,
                 CasterConfig.ToastPlayers, CasterConfig.ToastRecording, CasterConfig.ToastReplays, CasterConfig.ToastPhotos, CasterConfig.ToastPresets
             },
+            PanelId.Zfx => CasterConfig.Zfx.All,
+            PanelId.Sky => CasterConfig.Sky.All,
             PanelId.Presets => new ConfigEntryBase[] { CasterConfig.AutoSave },
             PanelId.Capture => new ConfigEntryBase[]
             {

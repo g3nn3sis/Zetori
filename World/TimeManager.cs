@@ -6,6 +6,7 @@ using HarmonyLib;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Replay;
+using Zetori.Sky;
 
 namespace Zetori.World
 {
@@ -31,6 +32,14 @@ namespace Zetori.World
         internal static void SetNight() => SetSlot(NightIndex);
         internal static void SetMorning() => SetSlot(MorningIndex);
         internal static void SetEvening() => SetSlot(EveningIndex);
+        internal static void Show(SkyMoment moment) => SetSlot(moment switch
+        {
+            SkyMoment.Morning => MorningIndex,
+            SkyMoment.Day => DayIndex,
+            SkyMoment.Evening => EveningIndex,
+            _ => NightIndex
+        });
+
         internal static void StartRain() => SetRain(true);
         internal static void StopRain() => SetRain(false);
         internal static void StepForward() => StepClock(1);

@@ -22,3 +22,18 @@ Libs/
 *secrets*.json
 *secrets*.props
 *.blend1
+
+# Shader project
+/Tools/Shaders/*
+!/Tools/Shaders/Assets/
+!/Tools/Shaders/Packages/
+!/Tools/Shaders/ProjectSettings/
+/Tools/Shaders/Packages/*
+!/Tools/Shaders/Packages/manifest.json
+/Tools/Shaders/ProjectSettings/*
+!/Tools/Shaders/ProjectSettings/ProjectVersion.txt
+/Tools/Shaders/Assets/**/*.meta
+/Tools/Shaders/Assets/*.meta
+/Tools/Shaders/Assets/Generated/
+/Tools/Shaders/Assets/DefaultVolumeProfile.asset
+/Tools/Shaders/Assets/UniversalRenderPipelineGlobalSettings.asset

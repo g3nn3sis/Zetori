@@ -131,6 +131,16 @@
 		<Compile Include="..\..\World\TimePreset.cs" />
 		<Compile Include="..\..\World\TimePresetMerge.cs" />
 		<Compile Include="..\..\TagManager\TagControlPolicy.cs" />
+		<Compile Include="..\..\Functions\FunctionId.cs" />
+		<Compile Include="..\..\Functions\FunctionReach.cs" />
+		<Compile Include="..\..\Functions\FunctionInfo.cs" />
+		<Compile Include="..\..\Functions\FunctionCatalog.cs" />
+		<Compile Include="..\..\Functions\Experience.cs" />
+		<Compile Include="..\..\Functions\Experiences.cs" />
+		<Compile Include="..\..\Sky\SkyMoment.cs" />
+		<Compile Include="..\..\Sky\SkyMoments.cs" />
+		<Compile Include="..\..\Zfx\Looks\*.cs" />
+		<Compile Include="..\..\Zfx\Grading\GradeLut.cs" />
 		<Compile Include="..\..\Player\Platform.cs" />
 		<Compile Include="..\..\Player\Wardrobe\PreviewCache.cs" />
 		<Compile Include="..\..\Player\Wardrobe\WardrobeFilter.cs" />

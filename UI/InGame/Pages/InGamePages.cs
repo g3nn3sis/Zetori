@@ -7,6 +7,7 @@ using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Functions;
 using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
@@ -129,6 +130,7 @@ namespace Zetori.UI.InGame.Pages
         {
             if (wardrobe.InHeadset) return WardrobePage;
             if (page == WardrobePage) return returnPage;
+            if (page >= 0 && !sections[page].Available) return Home;
             return requestedPage ?? page;
         }
 
@@ -213,8 +215,8 @@ namespace Zetori.UI.InGame.Pages
         private static InGameSection[] BuildSections(PanelContent content, Action<IPanelSurface> drawPlayers, Action recenter, Action close, List<InGameHomeTab> tabs)
         {
             var players = new InGameSection(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersTip, PlayersSummary);
-            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraTip, VrCameraPanel.Summary);
-            var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary);
+            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraTip, VrCameraPanel.Summary, function: FunctionId.VrCamera);
+            var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary, function: FunctionId.Referee);
             var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, PanelContent.WithTip(PanelTip, new InGameSettingsPanel(recenter, close).Draw), PanelTip);
             var list = new List<InGameSection>();
             foreach (PanelGroup tab in InGameHomeTabs.All)
@@ -246,6 +248,9 @@ namespace Zetori.UI.InGame.Pages
             PanelId.Main => RoomSummary,
             PanelId.Capture => CapturePanel.Summary,
             PanelId.Stats => StatsPanel.Summary,
+            PanelId.Functions => FunctionsPanel.Summary,
+            PanelId.Zfx => ZfxPanel.Summary,
+            PanelId.Sky => SkyPanel.Summary,
             _ => null
         };
 
@@ -291,7 +296,7 @@ namespace Zetori.UI.InGame.Pages
             else if (page == WardrobePage) DrawNavigation(BackLabel, leaveWardrobe, PanelCatalog.Title(PanelId.Wardrobe), Color.white);
             else DrawNavigation(HomeLabel, goHome, sections[page].Title, Color.white);
             if (ReplaySession.IsReplaying) surface.Button("Exit Replay", exitReplay);
-            else
+            else if (FunctionLoader.IsLoaded(FunctionId.VrCamera))
             {
                 surface.Button(SummonCameraLabel, summonCamera);
                 surface.Hint(SummonCameraTip);

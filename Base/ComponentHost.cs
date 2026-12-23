@@ -4,12 +4,15 @@
 
 using System.Diagnostics;
 using UnityEngine;
+using Zetori.Functions;
 using Zetori.Shared;
 
 namespace Zetori.Base
 {
     internal static class ComponentHost
     {
+        private static readonly Dictionary<Type, Component> running = new Dictionary<Type, Component>();
+        private static Type[] components = Array.Empty<Type>();
         private static GameObject? root;
         private static bool stopped = true;
 
@@ -17,7 +20,7 @@ namespace Zetori.Base
 
         internal static bool CanStart => root == null && !stopped;
 
-        internal static int FeatureCount { get; private set; }
+        internal static int FeatureCount => running.Count;
 
         internal static bool Failed { get; private set; }
 
@@ -28,7 +31,7 @@ namespace Zetori.Base
             if (!CanStart) return;
             try
             {
-                Type[] components = typeof(ObjectComponent).Assembly.GetTypes()
+                components = typeof(ObjectComponent).Assembly.GetTypes()
                     .Where(type => type.IsSubclassOf(typeof(ObjectComponent)) && !type.IsAbstract)
                     .OrderBy(ComponentOrder.Of)
                     .ThenBy(type => type.FullName, StringComparer.Ordinal)
@@ -36,14 +39,9 @@ namespace Zetori.Base
                 Stopwatch total = StartupTiming.Begin();
                 root = new GameObject($"_{PluginInfo.Name}");
                 foreach (Type component in components)
-                {
-                    Stopwatch watch = StartupTiming.Begin();
-                    root.AddComponent(component);
-                    StartupTiming.Report(component.Name, watch);
-                }
+                    if (FunctionComponents.Wanted(component)) Add(root, component);
                 UnityEngine.Object.DontDestroyOnLoad(root);
-                StartupTiming.Report($"starting {components.Length} features", total);
-                FeatureCount = components.Length;
+                StartupTiming.Report($"starting {running.Count} features", total);
             }
             catch (Exception e)
             {
@@ -53,10 +51,40 @@ namespace Zetori.Base
             }
         }
 
+        internal static void Sync()
+        {
+            if (root == null || stopped) return;
+            foreach (Type component in components)
+            {
+                bool wanted = FunctionComponents.Wanted(component);
+                if (wanted == running.ContainsKey(component)) continue;
+                try
+                {
+                    if (wanted) Add(root, component);
+                    else Remove(component);
+                }
+                catch (Exception e) { Log.Exception(e, $"{(wanted ? "Loading" : "Unloading")} {component.Name} failed"); }
+            }
+        }
+
+        private static void Add(GameObject host, Type component)
+        {
+            Stopwatch watch = StartupTiming.Begin();
+            running[component] = host.AddComponent(component);
+            StartupTiming.Report(component.Name, watch);
+        }
+
+        private static void Remove(Type component)
+        {
+            Component instance = running[component];
+            running.Remove(component);
+            if (instance != null) UnityEngine.Object.Destroy(instance);
+        }
+
         internal static void Stop()
         {
             stopped = true;
-            FeatureCount = 0;
+            running.Clear();
             if (root != null) UnityEngine.Object.Destroy(root);
             root = null;
         }

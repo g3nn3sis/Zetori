@@ -1,0 +1,54 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+
+namespace Zetori.Zfx.Rendering
+{
+    internal static class ZfxShaderIds
+    {
+        internal static readonly int Source = Shader.PropertyToID("_ZfxSource");
+        internal static readonly int Depth = Shader.PropertyToID("_ZfxDepth");
+        internal static readonly int HalfDepth = Shader.PropertyToID("_ZfxHalfDepth");
+        internal static readonly int HalfNormal = Shader.PropertyToID("_ZfxHalfNormal");
+        internal static readonly int Light = Shader.PropertyToID("_ZfxLight");
+        internal static readonly int Shadow = Shader.PropertyToID("_ZfxShadow");
+        internal static readonly int History = Shader.PropertyToID("_ZfxHistory");
+        internal static readonly int HistoryDepth = Shader.PropertyToID("_ZfxHistoryDepth");
+        internal static readonly int Reflection = Shader.PropertyToID("_ZfxReflection");
+        internal static readonly int Bloom = Shader.PropertyToID("_ZfxBloom");
+        internal static readonly int Rays = Shader.PropertyToID("_ZfxRays");
+        internal static readonly int Lut = Shader.PropertyToID("_ZfxLut");
+        internal static readonly int SkyMap = Shader.PropertyToID("_ZfxSkyMap");
+
+        internal static readonly int Unproject = Shader.PropertyToID("_ZfxUnproject");
+        internal static readonly int CameraToWorld = Shader.PropertyToID("_ZfxCameraToWorld");
+        internal static readonly int WorldToCamera = Shader.PropertyToID("_ZfxWorldToCamera");
+        internal static readonly int PreviousViewProjection = Shader.PropertyToID("_ZfxPreviousViewProjection");
+        internal static readonly int SunUv = Shader.PropertyToID("_ZfxSunUv");
+
+        internal static readonly int Size = Shader.PropertyToID("_ZfxSize");
+        internal static readonly int HalfSize = Shader.PropertyToID("_ZfxHalfSize");
+        internal static readonly int TargetSize = Shader.PropertyToID("_ZfxTargetSize");
+        internal static readonly int Frame = Shader.PropertyToID("_ZfxFrame");
+        internal static readonly int Sky = Shader.PropertyToID("_ZfxSky");
+        internal static readonly int Trace = Shader.PropertyToID("_ZfxTrace");
+        internal static readonly int Lighting = Shader.PropertyToID("_ZfxLighting");
+        internal static readonly int SunDirection = Shader.PropertyToID("_ZfxSunDirection");
+        internal static readonly int SunColor = Shader.PropertyToID("_ZfxSunColor");
+        internal static readonly int Relight = Shader.PropertyToID("_ZfxRelight");
+        internal static readonly int Reflect = Shader.PropertyToID("_ZfxReflect");
+        internal static readonly int Surface = Shader.PropertyToID("_ZfxSurface");
+        internal static readonly int Fog = Shader.PropertyToID("_ZfxFog");
+        internal static readonly int FogColor = Shader.PropertyToID("_ZfxFogColor");
+        internal static readonly int BloomSettings = Shader.PropertyToID("_ZfxBloomSettings");
+        internal static readonly int BloomTint = Shader.PropertyToID("_ZfxBloomTint");
+        internal static readonly int RaySettings = Shader.PropertyToID("_ZfxRaySettings");
+        internal static readonly int Lens = Shader.PropertyToID("_ZfxLens");
+        internal static readonly int Focus = Shader.PropertyToID("_ZfxFocus");
+        internal static readonly int Finish = Shader.PropertyToID("_ZfxFinish");
+        internal static readonly int Style = Shader.PropertyToID("_ZfxStyle");
+        internal static readonly int StyleColor = Shader.PropertyToID("_ZfxStyleColor");
+    }
+}

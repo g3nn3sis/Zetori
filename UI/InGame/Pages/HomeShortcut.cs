@@ -14,6 +14,8 @@ namespace Zetori.UI.InGame.Pages
         Replay,
         Scoreboard,
         Names,
-        Minimap
+        Minimap,
+        Zfx,
+        Skies
     }
 }

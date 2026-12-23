@@ -83,6 +83,11 @@
 		<Reference Include="UnityEngine.CoreModule" HintPath="$(GameAssemblyPath)\UnityEngine.CoreModule.dll" />
 		<Reference Include="UnityEngine.IMGUIModule" HintPath="$(GameAssemblyPath)\UnityEngine.IMGUIModule.dll" />
 		<Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(GameAssemblyPath)\UnityEngine.ParticleSystemModule.dll" />
+		<!-- Shader bundle, sky images and the render pipeline ZFX adds its passes to -->
+		<Reference Include="UnityEngine.AssetBundleModule" HintPath="$(GameAssemblyPath)\UnityEngine.AssetBundleModule.dll" />
+		<Reference Include="UnityEngine.UnityWebRequestTextureModule" HintPath="$(GameAssemblyPath)\UnityEngine.UnityWebRequestTextureModule.dll" />
+		<Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(GameAssemblyPath)\Unity.RenderPipelines.Core.Runtime.dll" />
+		<Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(GameAssemblyPath)\Unity.RenderPipelines.Universal.Runtime.dll" />
 		<Reference Include="UnityEngine.ClothModule" HintPath="$(GameAssemblyPath)\UnityEngine.ClothModule.dll" />
 		<Reference Include="UnityEngine.AudioModule" HintPath="$(GameAssemblyPath)\UnityEngine.AudioModule.dll" />
 		<Reference Include="Meta.Voice.NLayer" HintPath="$(GameAssemblyPath)\Meta.Voice.NLayer.dll" />
@@ -101,6 +106,9 @@
 
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Shaders\zetori.shaders" LogicalName="Zetori.Shaders.zetori.shaders" />
+		<EmbeddedResource Include="Resources\Skies\*.jpg" LogicalName="Zetori.Skies.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Skies\Thumbs\*.jpg" LogicalName="Zetori.Skies.Thumbs.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Loading\banner.jpg" LogicalName="Zetori.Loading.banner.jpg" />
 		<EmbeddedResource Include="Resources\Icons\*.png" LogicalName="Zetori.Icons.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />

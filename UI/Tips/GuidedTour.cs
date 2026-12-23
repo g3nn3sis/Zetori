@@ -5,7 +5,7 @@
 using Zetori.UI.Onboarding;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.GameCamera;
+using Zetori.Functions;
 using Zetori.GameCamera.Vr;
 using UnityEngine;
 using Zetori.Base.Config.Keys;
@@ -21,8 +21,8 @@ namespace Zetori.UI.Tips
         private readonly TourProgress<PanelId> progress;
         private readonly Action<IPanelSurface> draw;
         private bool panelsWereHidden;
-        private CameraMode startMode;
-        private bool[] overlaysAtStart = Array.Empty<bool>();
+        private Experience? experienceAtStart;
+        private string presetAtStart = string.Empty;
         private int presetsAtStart;
         private int presetCount;
         private float nextPresetPoll;
@@ -41,11 +41,11 @@ namespace Zetori.UI.Tips
                     () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the panels, then press it again to bring them back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
                 new TourStep<PanelId>(
-                    () => "Pick a camera mode in the Camera panel. Spectator follows a player and Freecam flies on its own.",
-                    PanelId.Camera, () => startMode = CameraManager.mode, () => CameraManager.mode != startMode),
+                    () => "Tell Zetori how you play in the Functions panel. It loads only what that needs, and you can change it any time.",
+                    PanelId.Functions, () => experienceAtStart = FunctionLoader.Experience, () => FunctionLoader.Experience != experienceAtStart),
                 new TourStep<PanelId>(
-                    () => "Turn on an overlay for your stream, such as the Leaderboard, NameTags or the Scoreboard.",
-                    PanelId.Leaderboard, () => overlaysAtStart = Overlays(), OverlayTurnedOn),
+                    () => "Give the game a new look: pick a preset in the ZFX panel, and a sky in Skies.",
+                    PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
                 new TourStep<PanelId>(
                     () => "Save your setup as a preset in the Presets panel, then pick it as the default so it loads every time.",
                     PanelId.Presets, BeginPresetStep, PresetSaved),
@@ -75,20 +75,6 @@ namespace Zetori.UI.Tips
         {
             if (!CoreUI.Visible) panelsWereHidden = true;
             return panelsWereHidden && CoreUI.Visible;
-        }
-
-        private static bool[] Overlays() => new[]
-        {
-            CasterConfig.NameTags.Value, CasterConfig.LeaderboardEnabled.Value, CasterConfig.ScoreboardEnabled.Value,
-            CasterConfig.KillFeedEnabled.Value, CasterConfig.ClosestLavaEnabled.Value, CasterConfig.MiniMapEnabled.Value
-        };
-
-        private bool OverlayTurnedOn()
-        {
-            bool[] now = Overlays();
-            for (int i = 0; i < now.Length; i++)
-                if (now[i] && !overlaysAtStart[i]) return true;
-            return false;
         }
 
         private void BeginPresetStep()

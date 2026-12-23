@@ -8,6 +8,7 @@ using Zetori.Base.Config;
 using Zetori.Cheats;
 using Zetori.Cheats.Signals;
 using Zetori.DiscordRichPresence;
+using Zetori.Functions;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Photo;
 using Zetori.GameCamera.Webs;
@@ -25,12 +26,14 @@ using Zetori.Player.Performance;
 using Zetori.Player.Voice;
 using Zetori.Replay;
 using Zetori.Shared.Assets;
+using Zetori.Sky;
 using Zetori.TagManager;
 using Zetori.UI;
 using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
 using Zetori.UI.Toasts.Spatial;
 using Zetori.World;
+using Zetori.Zfx;
 
 namespace Zetori.Base
 {
@@ -38,6 +41,7 @@ namespace Zetori.Base
     {
         private static readonly Type[] Sequence =
         {
+            typeof(FunctionHost),
             typeof(CoreUI),
             typeof(WebMarkers),
             typeof(ReplaySession),
@@ -62,6 +66,8 @@ namespace Zetori.Base
             typeof(TagManagerControl),
             typeof(CameraManager),
             typeof(PhotoCapture),
+            typeof(SkyController),
+            typeof(ZfxController),
             typeof(DiscordRPCManager),
             typeof(DiscordRPCStateManager),
             typeof(CasterConfigSaver),

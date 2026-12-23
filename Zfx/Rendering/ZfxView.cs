@@ -1,0 +1,385 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.RenderGraphModule;
+using UnityEngine.Rendering.Universal;
+using Zetori.Zfx.Looks;
+
+namespace Zetori.Zfx.Rendering
+{
+    internal sealed class ZfxView : ScriptableRenderPass, IDisposable
+    {
+        private const string StereoKeyword = "ZFX_STEREO";
+        private const int Eyes = 2;
+        private const int MaximumBloomLevels = 6;
+        private const int MaximumFocusRadius = 18;
+        private const float RayThickness = 0.45f;
+        private const float OcclusionPower = 1.8f;
+        private const float ShadowReach = 3.5f;
+        private const float ReflectionReach = 30f;
+        private const float LightingRange = 90f;
+        private const float MistDensity = 0.055f;
+        private const float ReferenceHeight = 1080f;
+        private const int FrameCycle = 1024;
+        private const int GrainCycle = 64;
+        private const float GrainStep = 7.13f;
+
+        private static readonly ProfilingSampler[] Samplers = Array.ConvertAll((ZfxStep[])Enum.GetValues(typeof(ZfxStep)), step => new ProfilingSampler($"ZFX {step}"));
+        private static readonly string[] Names = Array.ConvertAll((ZfxStep[])Enum.GetValues(typeof(ZfxStep)), step => $"ZFX {step}");
+
+        private readonly Material material;
+        private readonly ZfxHistory history = new ZfxHistory();
+        private readonly Vector4[] unproject = new Vector4[Eyes];
+        private readonly Vector4[] sunUv = new Vector4[Eyes];
+        private readonly Matrix4x4[] cameraToWorld = new Matrix4x4[Eyes];
+        private readonly Matrix4x4[] worldToCamera = new Matrix4x4[Eyes];
+        private readonly Matrix4x4[] viewProjection = new Matrix4x4[Eyes];
+        private readonly Matrix4x4[] previousViewProjection = new Matrix4x4[Eyes];
+        private readonly TextureHandle[] bloomLevels = new TextureHandle[MaximumBloomLevels];
+        private readonly Vector4[] bloomSizes = new Vector4[MaximumBloomLevels];
+        private readonly List<(int Id, TextureHandle Texture)> inputs = new List<(int Id, TextureHandle Texture)>(10);
+        private ZfxLook look = new ZfxLook();
+        private ZfxBudget budget = ZfxBudget.For(ZfxQuality.Balanced);
+        private ZfxEnvironment environment;
+        private bool headset;
+        private bool smoothEdges;
+        private bool matricesReady;
+        private int slices;
+        private int frame;
+        private Vector4 fullSize;
+        private Vector4 halfSize;
+
+        internal ZfxView(Shader shader)
+        {
+            material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
+            requiresIntermediateTexture = true;
+            ConfigureInput(ScriptableRenderPassInput.Depth);
+        }
+
+        internal void Configure(ZfxLook source, ZfxQuality quality, bool antiAliasing, bool inHeadset, in ZfxEnvironment surroundings, Texture lut)
+        {
+            look = source;
+            budget = ZfxBudget.For(quality);
+            smoothEdges = antiAliasing;
+            headset = inHeadset;
+            environment = surroundings;
+            material.SetTexture(ZfxShaderIds.Lut, lut);
+        }
+
+        internal void Forget()
+        {
+            matricesReady = false;
+            history.Forget();
+        }
+
+        private bool Traces => look.Uses(ZfxControl.Occlusion) || look.Uses(ZfxControl.Bounce) || look.Uses(ZfxControl.SunShadows);
+
+        private float Wetness => Mathf.Clamp01(Mathf.Max(look[ZfxControl.Puddles], environment.Rain * 0.8f));
+
+        private bool Reflects => look.Uses(ZfxControl.Reflections)
+            && (look.Uses(ZfxControl.FloorGloss) || look.Uses(ZfxControl.WallGloss) || Wetness > 0.01f);
+
+        private bool Lights => Traces || Reflects || look.Uses(ZfxControl.SkyLight) || look.Uses(ZfxControl.SunLight) || look.Uses(ZfxControl.Fog);
+
+        private bool CastsRays => look.Uses(ZfxControl.SunRays) && environment.SunVisibility > 0.01f && (sunUv[0].z > 0f || (slices > 1 && sunUv[1].z > 0f));
+
+        public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
+        {
+            var resources = frameData.Get<UniversalResourceData>();
+            var camera = frameData.Get<UniversalCameraData>();
+            if (resources.isActiveTargetBackBuffer || !resources.cameraDepthTexture.IsValid()) return;
+            Prepare(camera);
+            TextureHandle source = resources.activeColorTexture;
+            TextureHandle depth = resources.cameraDepthTexture;
+            TextureHandle color = source;
+            TextureHandle white = slices > 1 ? graph.defaultResources.whiteTextureXR : graph.defaultResources.whiteTexture;
+            TextureHandle black = slices > 1 ? graph.defaultResources.blackTextureXR : graph.defaultResources.blackTexture;
+            GraphicsFormat format = camera.cameraTargetDescriptor.graphicsFormat;
+
+            TextureHandle halfDepth = TextureHandle.nullHandle;
+            if (Lights || CastsRays) color = RecordLighting(graph, color, depth, white, black, format, out halfDepth);
+            if (look.Uses(ZfxControl.FocusBlur) && !headset) color = RecordScreen(graph, ZfxStep.Focus, color, depth, format);
+            if (look.Uses(ZfxControl.MotionBlur) && !headset) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
+            TextureHandle rays = CastsRays ? RecordRays(graph, halfDepth) : black;
+            TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : black;
+            color = RecordFinish(graph, color, depth, bloom, rays, format);
+            if (smoothEdges) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
+            resources.cameraColor = color;
+            StoreMatrices();
+        }
+
+        private void Prepare(UniversalCameraData camera)
+        {
+            RenderTextureDescriptor descriptor = camera.cameraTargetDescriptor;
+            slices = Mathf.Max(1, descriptor.volumeDepth);
+            if (slices > 1) material.EnableKeyword(StereoKeyword);
+            else material.DisableKeyword(StereoKeyword);
+            fullSize = SizeOf(descriptor.width, descriptor.height);
+            int halfWidth = Mathf.Max(1, Mathf.RoundToInt(descriptor.width * budget.TraceScale));
+            int halfHeight = Mathf.Max(1, Mathf.RoundToInt(descriptor.height * budget.TraceScale));
+            halfSize = SizeOf(halfWidth, halfHeight);
+            int views = camera.xr.enabled ? Mathf.Min(Eyes, camera.xr.viewCount) : 1;
+            for (int eye = 0; eye < Eyes; eye++) PrepareEye(camera, eye, Mathf.Min(eye, views - 1));
+            if (Lights || CastsRays) history.Advance(halfWidth, halfHeight, slices);
+            frame = (frame + 1) % FrameCycle;
+            SetMaterial(descriptor);
+        }
+
+        private void PrepareEye(UniversalCameraData camera, int eye, int view)
+        {
+            Matrix4x4 worldToView = camera.GetViewMatrix(view);
+            Matrix4x4 projection = camera.GetProjectionMatrix(view);
+            worldToCamera[eye] = worldToView;
+            cameraToWorld[eye] = worldToView.inverse;
+            unproject[eye] = new Vector4(1f / projection.m00, 1f / projection.m11, projection.m02 / projection.m00, projection.m12 / projection.m11);
+            viewProjection[eye] = projection * worldToView;
+            if (!matricesReady) previousViewProjection[eye] = viewProjection[eye];
+            sunUv[eye] = SunOnScreen(viewProjection[eye], cameraToWorld[eye]);
+        }
+
+        private Vector4 SunOnScreen(Matrix4x4 projected, Matrix4x4 toWorld)
+        {
+            Vector3 position = toWorld.GetColumn(3);
+            Vector3 far = position + environment.SunDirection * 1000f;
+            Vector4 clip = projected * new Vector4(far.x, far.y, far.z, 1f);
+            if (clip.w <= 0f) return Vector4.zero;
+            var uv = new Vector2(clip.x / clip.w * 0.5f + 0.5f, clip.y / clip.w * 0.5f + 0.5f);
+            float outside = Mathf.Max(Mathf.Abs(uv.x - 0.5f), Mathf.Abs(uv.y - 0.5f)) - 0.5f;
+            return new Vector4(uv.x, uv.y, Mathf.Clamp01(1f - outside * 1.6f) * environment.SunVisibility, 0f);
+        }
+
+        private void StoreMatrices()
+        {
+            for (int eye = 0; eye < Eyes; eye++) previousViewProjection[eye] = viewProjection[eye];
+            matricesReady = true;
+        }
+
+        private void SetMaterial(RenderTextureDescriptor descriptor)
+        {
+            float lensScale = descriptor.height / ReferenceHeight;
+            bool steady = matricesReady && history.Valid;
+            float wetness = Wetness;
+            float mist = look[ZfxControl.Fog] + environment.Rain * 0.08f;
+            material.SetVectorArray(ZfxShaderIds.Unproject, unproject);
+            material.SetVectorArray(ZfxShaderIds.SunUv, sunUv);
+            material.SetMatrixArray(ZfxShaderIds.CameraToWorld, cameraToWorld);
+            material.SetMatrixArray(ZfxShaderIds.WorldToCamera, worldToCamera);
+            material.SetMatrixArray(ZfxShaderIds.PreviousViewProjection, previousViewProjection);
+            material.SetTexture(ZfxShaderIds.SkyMap, environment.SkyMap != null ? environment.SkyMap : Texture2D.grayTexture);
+            material.SetVector(ZfxShaderIds.HalfSize, halfSize);
+            material.SetVector(ZfxShaderIds.Frame, new Vector4(frame, Time.time, steady ? 1f : 0f, frame % GrainCycle * GrainStep));
+            material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, 0f));
+            material.SetVector(ZfxShaderIds.Trace, new Vector4(look[ZfxControl.Radius], budget.RaySteps, budget.Rays, RayThickness));
+            material.SetVector(ZfxShaderIds.Lighting, new Vector4(look[ZfxControl.Occlusion], look[ZfxControl.Bounce], OcclusionPower, LightingRange));
+            Vector3 sun = environment.SunDirection;
+            material.SetVector(ZfxShaderIds.SunDirection, new Vector4(sun.x, sun.y, sun.z, look[ZfxControl.SunShadows] * environment.SunVisibility));
+            Color sunColor = environment.SunColor;
+            material.SetVector(ZfxShaderIds.SunColor, new Vector4(sunColor.r, sunColor.g, sunColor.b, look[ZfxControl.SunLight] * environment.SunVisibility));
+            material.SetVector(ZfxShaderIds.Relight, new Vector4(look[ZfxControl.SkyLight], look[ZfxControl.SkyLight] * 0.5f, ShadowReach, budget.ShadowSteps));
+            material.SetVector(ZfxShaderIds.Reflect, new Vector4(look[ZfxControl.Reflections], look[ZfxControl.Roughness], ReflectionReach, budget.ReflectionSteps));
+            material.SetVector(ZfxShaderIds.Surface, new Vector4(look[ZfxControl.FloorGloss], wetness, 0.55f, look[ZfxControl.WallGloss]));
+            material.SetVector(ZfxShaderIds.Fog, new Vector4(mist * mist * MistDensity, 1f / look[ZfxControl.FogHeight], environment.FogBase, 0.96f));
+            Color fog = environment.FogColor;
+            material.SetVector(ZfxShaderIds.FogColor, new Vector4(fog.r, fog.g, fog.b, look[ZfxControl.FogSkyColor]));
+            material.SetVector(ZfxShaderIds.BloomSettings, new Vector4(look[ZfxControl.BloomThreshold], look[ZfxControl.BloomThreshold] * 0.5f + 0.05f, look[ZfxControl.Bloom], look[ZfxControl.BloomSpread]));
+            material.SetVector(ZfxShaderIds.BloomTint, Vector4.one);
+            material.SetVector(ZfxShaderIds.RaySettings, new Vector4(CastsRays ? look[ZfxControl.SunRays] : 0f, 0.85f, 0.965f, budget.SunRaySamples));
+            material.SetVector(ZfxShaderIds.Lens, new Vector4(headset ? 0f : look[ZfxControl.ColorFringe], headset ? 0f : look[ZfxControl.Vignette], 0.55f, look[ZfxControl.Grain]));
+            material.SetVector(ZfxShaderIds.Focus, new Vector4(environment.FocusDistance, look[ZfxControl.FocusBlur], MaximumFocusRadius * lensScale, look[ZfxControl.MotionBlur]));
+            material.SetVector(ZfxShaderIds.Finish, new Vector4(look[ZfxControl.Sharpen], 0f, 1f, Grading.GradeLut.Size));
+            material.SetVector(ZfxShaderIds.Style, new Vector4(look[ZfxControl.Outline], Mathf.Max(1f, lensScale * 1.4f), look[ZfxControl.Posterize], 0f));
+            material.SetVector(ZfxShaderIds.StyleColor, new Vector4(0.012f, 0.012f, 0.02f, 1f));
+        }
+
+        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle depth, TextureHandle white, TextureHandle black, GraphicsFormat format, out TextureHandle halfDepth)
+        {
+            ZfxHistory.Buffers written = history.Written;
+            ZfxHistory.Buffers previous = history.Previous;
+            halfDepth = graph.ImportTexture(written.Depth!);
+            TextureHandle normal = Create(graph, halfSize, GraphicsFormat.A2B10G10R10_UNormPack32, "_Zfx Normal");
+            Read(ZfxShaderIds.Depth, depth);
+            Draw(graph, ZfxStep.Geometry, halfDepth, normal, fullSize, halfSize);
+            if (!Lights) return color;
+
+            TextureHandle dim = color;
+            if (Traces || Reflects)
+            {
+                dim = Create(graph, halfSize, format, "_Zfx Small Color");
+                Read(ZfxShaderIds.Source, color);
+                Draw(graph, ZfxStep.Shrink, dim, TextureHandle.nullHandle, fullSize, halfSize);
+            }
+            TextureHandle light = white;
+            TextureHandle shadow = white;
+            TextureHandle previousDepth = graph.ImportTexture(previous.Depth!);
+            if (Traces) RecordTrace(graph, dim, halfDepth, normal, previousDepth, written, previous, out light, out shadow);
+            TextureHandle reflection = black;
+            if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, previousDepth, written, previous);
+
+            TextureHandle lit = Create(graph, fullSize, format, "_Zfx Lit");
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Depth, depth);
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Read(ZfxShaderIds.HalfNormal, normal);
+            Read(ZfxShaderIds.Light, light);
+            Read(ZfxShaderIds.Shadow, shadow);
+            Read(ZfxShaderIds.Reflection, reflection);
+            Draw(graph, ZfxStep.Light, lit, TextureHandle.nullHandle, fullSize, fullSize);
+            return lit;
+        }
+
+        private void RecordTrace(RenderGraph graph, TextureHandle color, TextureHandle halfDepth, TextureHandle normal, TextureHandle previousDepth,
+            ZfxHistory.Buffers written, ZfxHistory.Buffers previous, out TextureHandle light, out TextureHandle shadow)
+        {
+            light = Create(graph, halfSize, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Traced Light");
+            shadow = Create(graph, halfSize, GraphicsFormat.R8_UNorm, "_Zfx Traced Shadow");
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Read(ZfxShaderIds.HalfNormal, normal);
+            Draw(graph, ZfxStep.Trace, light, shadow, fullSize, halfSize);
+
+            TextureHandle steadyLight = graph.ImportTexture(written.Light!);
+            TextureHandle steadyShadow = graph.ImportTexture(written.Shadow!);
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Read(ZfxShaderIds.Light, light);
+            Read(ZfxShaderIds.Shadow, shadow);
+            Read(ZfxShaderIds.History, graph.ImportTexture(previous.Light!));
+            Read(ZfxShaderIds.Reflection, graph.ImportTexture(previous.Shadow!));
+            Read(ZfxShaderIds.HistoryDepth, previousDepth);
+            Draw(graph, ZfxStep.Temporal, steadyLight, steadyShadow, fullSize, halfSize);
+            light = steadyLight;
+            shadow = steadyShadow;
+
+            for (int pass = 0; pass < budget.DenoisePasses; pass++)
+            {
+                TextureHandle smoothLight = Create(graph, halfSize, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Smooth Light");
+                TextureHandle smoothShadow = Create(graph, halfSize, GraphicsFormat.R8_UNorm, "_Zfx Smooth Shadow");
+                Read(ZfxShaderIds.HalfDepth, halfDepth);
+                Read(ZfxShaderIds.HalfNormal, normal);
+                Read(ZfxShaderIds.Light, light);
+                Read(ZfxShaderIds.Shadow, shadow);
+                Draw(graph, ZfxStep.Denoise, smoothLight, smoothShadow, fullSize, new Vector4(1 << pass, pass == 0 ? 1f : 0f, 0f, 0f));
+                light = smoothLight;
+                shadow = smoothShadow;
+            }
+        }
+
+        private TextureHandle RecordReflections(RenderGraph graph, TextureHandle color, TextureHandle halfDepth, TextureHandle normal, TextureHandle previousDepth,
+            ZfxHistory.Buffers written, ZfxHistory.Buffers previous)
+        {
+            TextureHandle traced = Create(graph, halfSize, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Traced Reflection");
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Read(ZfxShaderIds.HalfNormal, normal);
+            Draw(graph, ZfxStep.Reflection, traced, TextureHandle.nullHandle, fullSize, halfSize);
+
+            TextureHandle resolved = graph.ImportTexture(written.Reflection!);
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Read(ZfxShaderIds.Reflection, traced);
+            Read(ZfxShaderIds.History, graph.ImportTexture(previous.Reflection!));
+            Read(ZfxShaderIds.HistoryDepth, previousDepth);
+            Draw(graph, ZfxStep.ReflectionResolve, resolved, TextureHandle.nullHandle, fullSize, halfSize);
+            return resolved;
+        }
+
+        private TextureHandle RecordScreen(RenderGraph graph, ZfxStep step, TextureHandle color, TextureHandle depth, GraphicsFormat format)
+        {
+            TextureHandle target = Create(graph, fullSize, format, "_Zfx Screen");
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Depth, depth);
+            Draw(graph, step, target, TextureHandle.nullHandle, fullSize, fullSize);
+            return target;
+        }
+
+        private TextureHandle RecordRays(RenderGraph graph, TextureHandle halfDepth)
+        {
+            Vector4 size = Halved(halfSize);
+            TextureHandle rays = Create(graph, size, GraphicsFormat.R16_SFloat, "_Zfx Sun Rays");
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Draw(graph, ZfxStep.Rays, rays, TextureHandle.nullHandle, fullSize, size);
+            return rays;
+        }
+
+        private TextureHandle RecordBloom(RenderGraph graph, TextureHandle color)
+        {
+            Vector4 size = Halved(fullSize);
+            int levels = 0;
+            while (levels < budget.BloomLevels && size.x > 8f && size.y > 8f)
+            {
+                bloomSizes[levels] = size;
+                bloomLevels[levels] = Create(graph, size, GraphicsFormat.B10G11R11_UFloatPack32, "_Zfx Bloom");
+                Read(ZfxShaderIds.Source, levels == 0 ? color : bloomLevels[levels - 1]);
+                Draw(graph, levels == 0 ? ZfxStep.BloomFilter : ZfxStep.BloomDown, bloomLevels[levels], TextureHandle.nullHandle, fullSize, levels == 0 ? size : bloomSizes[levels - 1]);
+                size = Halved(size);
+                levels++;
+            }
+            TextureHandle wide = bloomLevels[levels - 1];
+            for (int level = levels - 2; level >= 0; level--)
+            {
+                TextureHandle merged = Create(graph, bloomSizes[level], GraphicsFormat.B10G11R11_UFloatPack32, "_Zfx Bloom Spread");
+                Read(ZfxShaderIds.Source, bloomLevels[level]);
+                Read(ZfxShaderIds.Bloom, wide);
+                Draw(graph, ZfxStep.BloomUp, merged, TextureHandle.nullHandle, fullSize, bloomSizes[level + 1]);
+                wide = merged;
+            }
+            return wide;
+        }
+
+        private TextureHandle RecordFinish(RenderGraph graph, TextureHandle color, TextureHandle depth, TextureHandle bloom, TextureHandle rays, GraphicsFormat format)
+        {
+            TextureHandle finished = Create(graph, fullSize, format, "_Zfx Finished");
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Depth, depth);
+            Read(ZfxShaderIds.Bloom, bloom);
+            Read(ZfxShaderIds.Rays, rays);
+            Draw(graph, ZfxStep.Finish, finished, TextureHandle.nullHandle, fullSize, fullSize);
+            return finished;
+        }
+
+        private void Read(int id, TextureHandle texture) => inputs.Add((id, texture));
+
+        private void Draw(RenderGraph graph, ZfxStep step, TextureHandle target, TextureHandle second, Vector4 sourceSize, Vector4 targetSize)
+        {
+            using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass(Names[(int)step], out ZfxDraw draw, Samplers[(int)step]))
+            {
+                draw.Begin(material, step, sourceSize, targetSize);
+                foreach ((int id, TextureHandle texture) in inputs)
+                {
+                    draw.Bind(id, texture);
+                    builder.UseTexture(texture);
+                }
+                inputs.Clear();
+                builder.SetRenderAttachment(target, 0);
+                if (second.IsValid()) builder.SetRenderAttachment(second, 1);
+                builder.AllowPassCulling(false);
+                builder.SetRenderFunc<ZfxDraw>(ZfxDraw.Execute);
+            }
+        }
+
+        private TextureHandle Create(RenderGraph graph, Vector4 size, GraphicsFormat format, string name) =>
+            graph.CreateTexture(new TextureDesc((int)size.x, (int)size.y)
+            {
+                format = format,
+                dimension = slices > 1 ? TextureDimension.Tex2DArray : TextureDimension.Tex2D,
+                slices = slices,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                msaaSamples = MSAASamples.None,
+                name = name
+            });
+
+        private static Vector4 SizeOf(int width, int height) => new Vector4(width, height, 1f / width, 1f / height);
+
+        private static Vector4 Halved(Vector4 size) => SizeOf(Mathf.Max(1, (int)size.x / 2), Mathf.Max(1, (int)size.y / 2));
+
+        public void Dispose()
+        {
+            history.Dispose();
+            if (material != null) CoreUtils.Destroy(material);
+        }
+    }
+}

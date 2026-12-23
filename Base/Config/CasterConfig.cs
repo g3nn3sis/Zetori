@@ -25,6 +25,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using Zetori.UI.Toasts;
 using Zetori.Base.Config.Keys;
+using Zetori.Functions;
+using Zetori.Sky;
+using Zetori.Zfx;
 using Zetori.UI.Gradients;
 
 namespace Zetori.Base.Config
@@ -38,6 +41,10 @@ namespace Zetori.Base.Config
         private static HashSet<(string Section, string Key)> boundKeys = new HashSet<(string Section, string Key)>();
         private static bool dirty;
         private static float lastChange;
+
+        internal static readonly ConfigEntry<bool>[] Functions = new ConfigEntry<bool>[(int)FunctionId.Count];
+        internal static ZfxSettings Zfx = null!;
+        internal static SkySettings Sky = null!;
 
         internal static ConfigEntry<CameraMode> ActiveCameraMode = null!;
         internal static ConfigEntry<VrCameraMode> VrMode = null!;
@@ -315,6 +322,11 @@ namespace Zetori.Base.Config
             HashSet<(string Section, string Key)> stored = StoredKeys(config);
             config.SaveOnConfigSet = false;
 
+            foreach (FunctionInfo function in FunctionCatalog.All)
+                Functions[(int)function.Id] = config.Bind("Functions", function.Id.ToString(), true, function.Description);
+            Zfx = new ZfxSettings(config);
+            Sky = new SkySettings(config);
+
             ActiveCameraMode = config.Bind("Camera", "Mode", CameraMode.Spectator, "Default shows your own first person view, Spectator follows the selected player, Freecam flies the camera on its own (not in VR), Web watches the action from placed nodes, Camera uses the in-game VR camera tablet.");
             VrMode = config.Bind("VR Camera", "Mode", VrCameraMode.Handheld, "What the in-game VR camera shows: FirstPerson, ThirdPerson, Follower or Handheld.");
             VrFirstPersonCosmetics = config.Bind("VR Camera", "First Person Cosmetics", true, "Whether the in-game VR camera shows your own cosmetics in first person.");
@@ -566,9 +578,9 @@ namespace Zetori.Base.Config
             InGamePanelHaptics = config.Bind("In-Game Panel", "Haptics", true, "Feel taps on the panel and camera tablet, with a stronger pulse when you start recording or save a spot.");
             InGameHoldTime = Range(config, "In-Game Panel", "Hold Time", 0.6f, MinimumHoldTime, MaximumHoldTime, "How long to touch a panel button for its alternate action. Increase this if holds trigger by accident.");
             const string shortcutTip = "Pin a page or overlay switch to Home. Context suggests Replay, Players or Host as you use them. Off hides this slot.";
-            InGameShortcut1 = config.Bind("In-Game Panel", "Shortcut 1", HomeShortcut.Off, shortcutTip);
-            InGameShortcut2 = config.Bind("In-Game Panel", "Shortcut 2", HomeShortcut.Off, shortcutTip);
-            InGameShortcut3 = config.Bind("In-Game Panel", "Shortcut 3", HomeShortcut.Off, shortcutTip);
+            InGameShortcut1 = config.Bind("In-Game Panel", "Shortcut 1", HomeShortcut.Players, shortcutTip);
+            InGameShortcut2 = config.Bind("In-Game Panel", "Shortcut 2", HomeShortcut.Camera, shortcutTip);
+            InGameShortcut3 = config.Bind("In-Game Panel", "Shortcut 3", HomeShortcut.Zfx, shortcutTip);
             InGamePanelOnStream = config.Bind("In-Game Panel", "Show On Stream", false, "Let the Spectator, Freecam and Web views see the in-game panel. The VR camera view always shows it.");
 
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
