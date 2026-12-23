@@ -34,7 +34,7 @@ Reflections fall back to the sky there.
 | Colour | A lookup table baked on a worker thread when a slider changes |
 
 Live Rays also draw a cover map: the world within 32 m, seen from the sun, players left out. It is
-redrawn when you move, the light turns, or every few seconds. It is centred on the camera on the game
+redrawn when you move, the light turns, the map changes, or every few seconds. It is centred on the camera on the game
 window, so a headset player far from that camera gets shafts that trees and roofs do not cut.
 
 Gorilla Tag's materials carry no gloss information, so ZFX decides what shines from the direction a

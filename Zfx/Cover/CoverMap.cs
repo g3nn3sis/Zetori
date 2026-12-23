@@ -16,6 +16,7 @@ namespace Zetori.Zfx.Cover
 
         private readonly Camera camera;
         private readonly List<bool> wereOff = new List<bool>();
+        private readonly CoverShellPass shells = new CoverShellPass();
         private RenderTexture? target;
         private bool drawn;
 
@@ -37,15 +38,17 @@ namespace Zetori.Zfx.Cover
             data.requiresDepthTexture = false;
             data.requiresColorTexture = false;
             data.allowXRRendering = false;
+            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
         }
 
         internal Texture? Texture => drawn ? target : null;
 
         internal Matrix4x4 WorldToMap { get; private set; }
 
-        internal void Render(Vector3 centre, Vector3 toward, int resolution, IReadOnlyList<Renderer> excluded)
+        internal void Render(Vector3 centre, Vector3 toward, int resolution, int layers, IReadOnlyList<Renderer> excluded)
         {
             drawn = false;
+            camera.cullingMask = layers;
             RenderTexture destination = Target(resolution);
             Aim(centre, toward.normalized, 2f * HalfSize / resolution);
             var request = new UniversalRenderPipeline.SingleCameraRequest { destination = destination };
@@ -54,6 +57,11 @@ namespace Zetori.Zfx.Cover
             finally { Show(excluded); }
             WorldToMap = GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix;
             drawn = true;
+        }
+
+        private void OnBeginCameraRendering(ScriptableRenderContext context, Camera rendering)
+        {
+            if (rendering == camera) camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(shells);
         }
 
         private RenderTexture Target(int resolution)
@@ -109,6 +117,7 @@ namespace Zetori.Zfx.Cover
 
         public void Dispose()
         {
+            RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
             Release();
             if (camera != null) UnityEngine.Object.Destroy(camera.gameObject);
         }

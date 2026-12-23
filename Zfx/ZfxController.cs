@@ -7,6 +7,7 @@ using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Base.Config;
@@ -71,9 +72,18 @@ namespace Zetori.Zfx
             WatchSetting(Settings.HeadsetQuality, governor.Reset);
             WatchSetting(Settings.Enabled, ForgetHistory);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
+            ZoneManagement.OnZoneChange += OnZoneChange;
         }
 
         private void OnLookChanged() => lookChanged = true;
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => coverRefresh.Forget();
+
+        private void OnSceneUnloaded(Scene scene) => coverRefresh.Forget();
+
+        private void OnZoneChange(ZoneData[] zones) => coverRefresh.Forget();
 
         private void ForgetHistory()
         {
@@ -171,18 +181,19 @@ namespace Zetori.Zfx
         private void CoverWorld()
         {
             if (!look.Uses(ZfxControl.LiveRays) || environment.SunVisibility <= ZfxView.LeastSunVisibility) return;
-            if (!TryCoverCentre(out Vector3 centre, out ZfxQuality quality)) return;
+            if (!TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
             Vector3 toward = environment.LightDirection;
-            if (coverRefresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime)) DrawCover(centre, toward, quality);
+            if (coverRefresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime)) DrawCover(centre, toward, quality, layers);
             if (cover == null) return;
             environment.SunCover = cover.Texture;
             environment.SunCoverMatrix = cover.WorldToMap;
         }
 
-        private bool TryCoverCentre(out Vector3 centre, out ZfxQuality quality)
+        private bool TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)
         {
             bool headset = VrCameraRig.HeadsetActive;
             centre = default;
+            layers = 0;
             quality = governor.Limit(WantedQuality(headset));
             if (!Settings.OnScreen.Value && !(headset && Settings.InHeadset.Value)) return false;
             CameraWrapper? output = CameraManager.camera;
@@ -190,20 +201,22 @@ namespace Zetori.Zfx
             {
                 centre = output.Transform.position;
                 quality = governor.Limit(WantedQuality(false));
+                layers = output.Camera.cullingMask;
                 return true;
             }
             GTPlayer? player = GTPlayer.Instance;
-            if (player == null) return false;
+            if (player == null || player.mainCamera == null) return false;
             centre = player.transform.position;
+            layers = player.mainCamera.cullingMask;
             return true;
         }
 
-        private void DrawCover(Vector3 centre, Vector3 toward, ZfxQuality quality)
+        private void DrawCover(Vector3 centre, Vector3 toward, ZfxQuality quality, int layers)
         {
             try
             {
                 cover ??= new CoverMap("Zetori ZFX Cover");
-                cover.Render(centre, toward, ZfxBudget.For(quality).CoverResolution, coverSubjects.Gather());
+                cover.Render(centre, toward, ZfxBudget.For(quality).CoverResolution, layers, coverSubjects.Gather());
             }
             catch (Exception e) { Log.ExceptionOnce("zfx-cover", e, "Drawing the ZFX cover map failed"); }
         }
@@ -294,6 +307,9 @@ namespace Zetori.Zfx
         protected override void OnDestroy()
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneUnloaded -= OnSceneUnloaded;
+            ZoneManagement.OnZoneChange -= OnZoneChange;
             foreach (ZfxView view in views.Values) view.Dispose();
             views.Clear();
             cover?.Dispose();
