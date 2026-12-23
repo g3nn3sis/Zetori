@@ -22,6 +22,8 @@ namespace Zetori.Zfx.Rendering
         Motion,
         Finish,
         Smooth,
-        Copy
+        Copy,
+        Shafts,
+        ShaftsResolve
     }
 }

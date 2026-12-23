@@ -50,6 +50,7 @@ namespace Zetori.Zfx.Rendering
             internal RTHandle? Shadow;
             internal RTHandle? Depth;
             internal RTHandle? Reflection;
+            internal RTHandle? Shafts;
 
             internal void Allocate(int width, int height, int slices)
             {
@@ -57,6 +58,7 @@ namespace Zetori.Zfx.Rendering
                 Ensure(ref Shadow, width, height, slices, GraphicsFormat.R8_UNorm, "_Zfx Shadow History");
                 Ensure(ref Depth, width, height, slices, GraphicsFormat.R32_SFloat, "_Zfx Depth History");
                 Ensure(ref Reflection, width, height, slices, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Reflection History");
+                Ensure(ref Shafts, Math.Max(1, width / 2), Math.Max(1, height / 2), slices, GraphicsFormat.R16_SFloat, "_Zfx Shafts History");
             }
 
             private static void Ensure(ref RTHandle? handle, int width, int height, int slices, GraphicsFormat format, string name)
@@ -76,7 +78,8 @@ namespace Zetori.Zfx.Rendering
                 Shadow?.Release();
                 Depth?.Release();
                 Reflection?.Release();
-                Light = Shadow = Depth = Reflection = null;
+                Shafts?.Release();
+                Light = Shadow = Depth = Reflection = Shafts = null;
             }
         }
     }

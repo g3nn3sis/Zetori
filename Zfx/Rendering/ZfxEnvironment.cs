@@ -20,5 +20,7 @@ namespace Zetori.Zfx.Rendering
         internal float FogBase;
         internal float Rain;
         internal float FocusDistance;
+        internal Texture? SunCover;
+        internal Matrix4x4 SunCoverMatrix;
     }
 }

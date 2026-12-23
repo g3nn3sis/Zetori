@@ -94,7 +94,7 @@ namespace Zetori.Zfx.Cover
 
         private void Show(IReadOnlyList<Renderer> excluded)
         {
-            for (int i = 0; i < excluded.Count; i++)
+            for (int i = excluded.Count - 1; i >= 0; i--)
                 if (excluded[i] != null) excluded[i].forceRenderingOff = wereOff[i];
         }
 

@@ -85,5 +85,13 @@ Shader "Hidden/Zetori/ZFX"
             #pragma fragment ZfxCopyFragment
             #include "ZfxFinish.hlsl"
             ENDHLSL }
+        Pass { Name "Shafts" HLSLPROGRAM
+            #pragma fragment ZfxShaftsFragment
+            #include "ZfxShafts.hlsl"
+            ENDHLSL }
+        Pass { Name "ShaftsResolve" HLSLPROGRAM
+            #pragma fragment ZfxShaftsResolveFragment
+            #include "ZfxShafts.hlsl"
+            ENDHLSL }
     }
 }

@@ -28,9 +28,14 @@ Reflections fall back to the sky there.
 | --- | --- |
 | Ambient Shadows, Bounce Light | Rays over the hemisphere of each surface, gathered over several frames and denoised |
 | Sun Shadows | Rays toward the sun or moon of the current sky |
+| Live Rays | Drifting shafts of sun or moon light, cut by the trees and roofs around you. `0` turns them off |
 | Reflections, Puddles | One mirror ray per pixel, spread by roughness, with a sky fallback |
 | Sky Light | The current sky's colours light the map |
 | Colour | A lookup table baked on a worker thread when a slider changes |
+
+Live Rays also draw a cover map: the world within 32 m, seen from the sun, players left out. It is
+redrawn when you move, the light turns, or every few seconds. It is centred on the camera on the game
+window, so a headset player far from that camera gets shafts that trees and roofs do not cut.
 
 Gorilla Tag's materials carry no gloss information, so ZFX decides what shines from the direction a
 surface faces. Surfaces that write no depth, such as some glass and water, are treated as what is behind them.
@@ -75,5 +80,6 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 
 - Game window and headset: load each preset in Forest at noon and at night, then in Caves, Canyons, Clouds and Beach.
 - Headset: check both eyes match, and that the panel, tablet and hands stay readable.
+- Live Rays in Forest, Canyons and Caves, both eyes, and during a replay.
 - Join a full room and watch players tag: no trails behind fast players.
 - Switch skies, load another map and pick **Game Sky**: the game's own sky must come back.

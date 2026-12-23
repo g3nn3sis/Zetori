@@ -27,12 +27,18 @@ TEXTURE2D_X(_ZfxBloom);
 TEXTURE2D_X(_ZfxRays);
 TEXTURE2D(_ZfxLut);
 TEXTURE2D(_ZfxSkyMap);
+TEXTURE2D_X(_ZfxShafts);
+TEXTURE2D(_ZfxSunCover);
 
 float4 _ZfxUnproject[2];
 float4x4 _ZfxCameraToWorld[2];
 float4x4 _ZfxWorldToCamera[2];
 float4x4 _ZfxPreviousViewProjection[2];
 float4 _ZfxSunUv[2];
+float4x4 _ZfxSunMap;
+
+float4 _ZfxShaft;
+float4 _ZfxShaftSteps;
 
 float4 _ZfxSize;
 float4 _ZfxHalfSize;

@@ -168,6 +168,26 @@ float ZfxOutline(float2 uv)
     return edge * saturate(1.5 - center / 60.0);
 }
 
+float ZfxShaftLight(float2 uv)
+{
+    float depth = min(ZfxLinearDepth(uv), _ZfxShaft.y);
+    float2 position = uv * _ZfxShaftSteps.yz - 0.5;
+    float2 base = floor(position);
+    float2 blend = position - base;
+    float light = 0.0;
+    float total = 0.0;
+    for (int i = 0; i < 4; i++)
+    {
+        float2 offset = float2(i & 1, i >> 1);
+        float2 corner = (base + offset + 0.5) / _ZfxShaftSteps.yz;
+        float2 bilinear = lerp(1.0 - blend, blend, offset);
+        float weight = (bilinear.x * bilinear.y + 0.001) / (0.0005 + abs(min(ZfxHalfLinearDepth(corner), _ZfxShaft.y) - depth) / depth);
+        light += ZFX_POINT(_ZfxShafts, corner).r * weight;
+        total += weight;
+    }
+    return light / total;
+}
+
 float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -199,6 +219,7 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
         light += bloom * _ZfxBloomTint.rgb * _ZfxBloomSettings.z;
     }
     if (_ZfxRaySettings.x > 0.0) light += ZFX_LINEAR(_ZfxRays, uv).r * _ZfxSunColor.rgb * _ZfxRaySettings.x;
+    if (_ZfxShaft.x > 0.0) light += ZfxShaftLight(uv) * _ZfxSunColor.rgb * _ZfxShaft.x;
     color = ZfxCompress(light);
     if (_ZfxStyle.x > 0.0) color = lerp(color, _ZfxStyleColor.rgb, ZfxOutline(uv) * _ZfxStyle.x);
     color = ZfxGrade(color);
