@@ -26,7 +26,7 @@ using Zetori.UI.Toasts;
 using Zetori.Base.Config.Keys;
 using Zetori.SavedLooks;
 using Zetori.Sky;
-using Zetori.Zfx;
+using Zetori.Zfx.Shaders;
 using Zetori.UI.Gradients;
 
 namespace Zetori.Base.Config

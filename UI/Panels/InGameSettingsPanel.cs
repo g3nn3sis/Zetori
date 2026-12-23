@@ -11,7 +11,7 @@ namespace Zetori.UI.Panels
 {
     internal sealed class InGameSettingsPanel
     {
-        private static readonly string[] ShortcutNames = { "Off", "Context", "Players", "VR Camera", "Host", "Replay", "Scoreboard", "Nametags", "Minimap", "ZFX", "Skies" };
+        private static readonly string[] ShortcutNames = { "Off", "Context", "Players", "VR Camera", "Host", "Replay", "Scoreboard", "Nametags", "Minimap", "ZFX Shaders", "Skies" };
 
         private readonly Action recenter;
         private readonly Action close;

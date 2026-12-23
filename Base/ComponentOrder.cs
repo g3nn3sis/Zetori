@@ -31,7 +31,7 @@ using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
 using Zetori.UI.Toasts.Spatial;
 using Zetori.World;
-using Zetori.Zfx;
+using Zetori.Zfx.Shaders;
 
 namespace Zetori.Base
 {

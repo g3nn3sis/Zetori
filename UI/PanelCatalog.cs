@@ -49,7 +49,7 @@ namespace Zetori.UI
             PanelId.Presets => "Presets",
             PanelId.Keybinds => "Keybinds",
             PanelId.Performance => "Performance",
-            PanelId.Zfx => "ZFX",
+            PanelId.Zfx => "ZFX Shaders",
             PanelId.Sky => "Skies",
             PanelId.LookPresets => "Look Presets",
             PanelId.CheatAlerts => "Cheat Alerts",

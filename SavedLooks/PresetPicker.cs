@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
-using Zetori.Zfx.Looks;
+using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.SavedLooks
 {

@@ -39,7 +39,7 @@ namespace Zetori.UI.Tips
                     () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the panels, then press it again to bring them back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
                 new TourStep<PanelId>(
-                    () => "Give the game a new look: pick a preset in the ZFX panel, and a sky in Skies.",
+                    () => "Give the game a new look: pick a preset in the ZFX Shaders panel, and a sky in Skies.",
                     PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
                 new TourStep<PanelId>(
                     () => "Save your setup as a preset in the Presets panel, then pick it as the default so it loads every time.",

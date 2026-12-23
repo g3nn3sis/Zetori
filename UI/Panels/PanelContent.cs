@@ -57,7 +57,7 @@ namespace Zetori.UI.Panels
             PanelId.Presets => setup.DrawPresets,
             PanelId.Keybinds => keybinds.Draw,
             PanelId.Performance => PerformancePanel.Draw,
-            PanelId.Zfx => ZfxPanel.Draw,
+            PanelId.Zfx => ZfxShadersPanel.Draw,
             PanelId.Sky => sky.Draw,
             PanelId.LookPresets => looks.Draw,
             PanelId.CheatAlerts => CheatAlertsPanel.Draw,

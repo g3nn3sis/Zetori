@@ -13,7 +13,7 @@ using Zetori.GameCamera.Vr;
 using Zetori.TagManager;
 using Zetori.Player;
 using Zetori.Base.Config.Keys;
-using Zetori.Zfx.Looks;
+using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.UI.Discovery
 {
@@ -95,7 +95,7 @@ namespace Zetori.UI.Discovery
                 300f),
             new FeatureHint<PanelId>(
                 "ZfxPresets",
-                () => "ZFX comes with ten presets, from First Light to Milky Way. Most bring their own hour and sky. Pick one in the ZFX panel.",
+                () => "ZFX Shaders comes with ten presets, from First Light to Milky Way. Most bring their own hour and sky. Pick one in the ZFX Shaders panel.",
                 PanelId.Zfx,
                 () => CasterConfig.Zfx.Enabled.Value && InRoom,
                 () => CasterConfig.Zfx.Preset.Value != ZfxPresets.DefaultName || ExploredPanels.IsExplored(PanelId.Zfx),
@@ -141,7 +141,7 @@ namespace Zetori.UI.Discovery
                 180f),
             new FeatureHint<PanelId>(
                 "VrLooks",
-                () => "Open the Look tab on the Zetori panel to change the sky or give the game a new look with ZFX.",
+                () => "Open the Look tab on the Zetori panel to change the sky or give the game a new look with ZFX Shaders.",
                 null,
                 () => InRoom,
                 () => ExploredPanels.IsExplored(PanelId.Zfx) || ExploredPanels.IsExplored(PanelId.Sky),

@@ -104,7 +104,7 @@ python Tools/build-shaders.py
 This needs Unity 6000.2.9f1 with Windows build support, the version the game uses. Set `ZETORI_UNITY`
 if it is not in the default Hub folder. A game update to another Unity version needs a rebuild with that version.
 
-`Zfx/Rendering/ZfxStep.cs` lists the passes in the order they appear in `Zfx.shader`. Keep both in step.
+`Zfx/Shaders/Rendering/ZfxStep.cs` lists the passes in the order they appear in `Zfx.shader`. Keep both in step.
 Headset rendering is single-pass instanced: textures use the `_X` macros and the `ZFX_STEREO` and
 `ZETORI_STEREO` keywords, because Unity strips its own stereo variants from a project without XR.
 
