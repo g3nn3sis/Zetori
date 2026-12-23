@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Sky;
@@ -20,7 +19,6 @@ namespace Zetori.UI.Panels
 
         private readonly Dictionary<SkyEntry, Thumbnail> thumbnails = new Dictionary<SkyEntry, Thumbnail>();
         private Vector2 scroll;
-        private string[] names = Array.Empty<string>();
 
         private static SkySettings Settings => CasterConfig.Sky;
 
@@ -33,11 +31,17 @@ namespace Zetori.UI.Panels
             DrawAdjustments(panel);
         }
 
-        internal static string Summary() => Settings.Mode.Value == SkyMode.Game ? "Game sky" : SkyController.Showing?.Name ?? "Loading";
+        internal static string Summary() => Settings.Mode.Value switch
+        {
+            SkyMode.Game => "Game sky",
+            SkyMode.DayAndNight => "Day & Night",
+            _ => SkyController.Showing?.Name ?? "Loading"
+        };
 
         private static string Status()
         {
             if (Settings.Mode.Value == SkyMode.Game) return "Showing the game's own sky";
+            if (Settings.Mode.Value == SkyMode.DayAndNight) return $"Day & Night: {SkyController.LiveStatus}";
             if (SkyController.Loading) return "Loading sky...";
             return SkyController.Showing is SkyEntry entry ? $"Showing {entry.Name}" : "No sky loaded";
         }
@@ -49,7 +53,7 @@ namespace Zetori.UI.Panels
                 panel.Button("Game Sky", () => Settings.Mode.Value = SkyMode.Game, Settings.Mode.Value != SkyMode.Game);
                 panel.Hint("Go back to Gorilla Tag's own sky.");
                 panel.Button("Day & Night", () => Settings.Mode.Value = SkyMode.DayAndNight, Settings.Mode.Value != SkyMode.DayAndNight);
-                panel.Hint("Change the sky with the game's time of day: one for morning, day, evening and night.");
+                panel.Hint("A real sun that crosses the sky with the game's clock, then stars, a galaxy and some nights a moon.");
             }
         }
 
@@ -87,24 +91,6 @@ namespace Zetori.UI.Panels
                 }
             });
             ImportControls.Draw(panel, SkyLibrary.Importer, "Add Your Own Sky", ImportHint);
-            if (panel.Fold("Day And Night Skies")) panel.Indented(() => DrawMoments(panel, skies));
-        }
-
-        private void DrawMoments(IPanelSurface panel, IReadOnlyList<SkyEntry> skies)
-        {
-            if (names.Length != skies.Count) names = skies.Select(sky => sky.Name).ToArray();
-            DrawMoment(panel, "Morning", Settings.Morning);
-            DrawMoment(panel, "Day", Settings.Day);
-            DrawMoment(panel, "Evening", Settings.Evening);
-            DrawMoment(panel, "Night", Settings.Night);
-        }
-
-        private void DrawMoment(IPanelSurface panel, string label, ConfigEntry<string> entry)
-        {
-            int current = Array.IndexOf(names, entry.Value);
-            int chosen = panel.Choice(label, current, names);
-            panel.Hint(entry);
-            if (chosen != current && chosen >= 0) entry.Value = names[chosen];
         }
 
         private static void DrawAdjustments(IPanelSurface panel)
@@ -121,6 +107,8 @@ namespace Zetori.UI.Panels
             RangeSlider.Draw(panel, "Saturation", Settings.Saturation, "F2", "x");
             RangeSlider.Draw(panel, "Horizon Haze", Settings.Haze, "F2", "x");
             RangeSlider.Draw(panel, "Stars", Settings.Stars, "F2", "x");
+            RangeSlider.Draw(panel, "Galaxy", Settings.Galaxy, "F2", "x");
+            RangeSlider.Draw(panel, "Cloud Amount", Settings.Clouds, "F2", "x");
         }
 
         private static void DrawMovement(IPanelSurface panel)

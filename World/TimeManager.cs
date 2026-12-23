@@ -22,6 +22,7 @@ namespace Zetori.World
 
         private static readonly AccessTools.FieldRef<BetterDayNightManager, double>? CurrentTime = FieldAccessor("currentTime");
         private static readonly AccessTools.FieldRef<BetterDayNightManager, double>? BaseSeconds = FieldAccessor("baseSeconds");
+        private static readonly AccessTools.FieldRef<BetterDayNightManager, long>? DayNumber = DayNumberAccessor();
         private static readonly Action<BetterDayNightManager, int, int>? ChangeMaps = ChangeMapsAccessor();
 
         private static bool holding;
@@ -72,6 +73,23 @@ namespace Zetori.World
             if (manager == null || CurrentTime == null) return false;
             clock = holding ? heldClock : CurrentTime(manager);
             raining = holding ? heldRain : IsRaining(manager);
+            return true;
+        }
+
+        internal static bool TryReadDay(out float slot, out int slotCount, out long day)
+        {
+            slot = 0f;
+            slotCount = 0;
+            day = 0;
+            if (!TryReadClock(out double clock, out _)) return false;
+            BetterDayNightManager manager = BetterDayNightManager.instance;
+            double[] range = manager.timeOfDayRange;
+            if (range.Length == 0) return false;
+            int index = SlotAt(manager, clock);
+            double length = Math.Max(1.0, range[index] * SecondsPerHour);
+            slotCount = range.Length;
+            slot = index + (float)Math.Min(0.9999, Math.Max(0.0, (clock - SlotStart(manager, index)) / length));
+            day = DayNumber != null ? DayNumber(manager) : 0;
             return true;
         }
 
@@ -308,6 +326,14 @@ namespace Zetori.World
                 return null;
             }
             return AccessTools.FieldRefAccess<BetterDayNightManager, double>(name);
+        }
+
+        private static AccessTools.FieldRef<BetterDayNightManager, long>? DayNumberAccessor()
+        {
+            const string name = "gameEpochDay";
+            if (AccessTools.Field(typeof(BetterDayNightManager), name) != null) return AccessTools.FieldRefAccess<BetterDayNightManager, long>(name);
+            Log.Warning($"The number of the day cannot be read in this game version; every night has the same stars ({name}).");
+            return null;
         }
 
         private static Action<BetterDayNightManager, int, int>? ChangeMapsAccessor()

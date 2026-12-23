@@ -100,6 +100,9 @@ NameTags/              Nametags
 TagManager/            Tag Manager and its patches
 FunFeatures/           Fun Features: poses on your own rig that the room sees, and the patch that applies them
 World/                 Time of day and weather
+Sky/                   Skies: painted panoramas, the catalogue, and the light a sky gives ZFX
+Sky/Live/              The calculated Day & Night sky: sun turn, nightly plan, colours and baked maps
+Zfx/                   ZFX shader engine: settings, controller, looks, colour grading, cover map and render passes
 GameCamera/            Spectator camera: CameraManager, CameraWrapper, CameraMode
 GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera modes, and their shared HeadView
 GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid

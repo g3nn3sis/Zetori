@@ -34,19 +34,6 @@ namespace Zetori.Sky
             return null;
         }
 
-        internal static SkyEntry? For(SkyMoment moment, string name)
-        {
-            if (Find(name) is SkyEntry chosen) return chosen;
-            return FirstAt(moment) ?? (moment == SkyMoment.Morning ? FirstAt(SkyMoment.Evening) : null);
-        }
-
-        private static SkyEntry? FirstAt(SkyMoment moment)
-        {
-            foreach (SkyEntry entry in All)
-                if (entry.Embedded && entry.Moment == moment) return entry;
-            return null;
-        }
-
         private static string Import(string source)
         {
             ImportedFile.RequireExtension(source, Extensions);

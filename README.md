@@ -23,8 +23,8 @@ you get the full panels, WASD flight, freecam and every casting tool. In **VR** 
 panel, the camera tablet and in-view notifications, with simpler pages for the same features. Each can
 have its own default preset, and the desktop panels still open on the game window while you play in VR.
 
-- **[ZFX](docs/zfx.md):** ray-traced shadows, bounced light and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Twelve presets are ready to use, and quality lowers by itself to keep your frame rate.
-- **Skies:** painted skies with drifting clouds, stars and aurora that light the map to match. Pick one, let them follow the time of day, or add your own 360 degree panorama.
+- **[ZFX](docs/zfx.md):** ray-traced light and reflections, long sun shadows, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Use Natural for realistic light or Clear View for ranked play. Quality lowers by itself to keep your frame rate.
+- **Skies:** **Day & Night** moves a live sun across the sky with the game's clock, through sunset into nights with their own stars, galaxy and moon. Or pick a painted sky, or add your own 360 degree panorama.
 - **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.

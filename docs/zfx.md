@@ -5,8 +5,8 @@ world is drawn and before the panels and overlays.
 
 ## Using it
 
-- **Preset** picks a finished look. Every slider then holds that preset's values, so you can change
-  one thing and keep the rest. **Restart From Preset** undoes your changes.
+- **Preset** picks a finished look: **Natural** for realistic light, **Clear View** for ranked play. Every
+  slider then holds that preset's values, so you can change one thing and keep the rest. **Restart From Preset** undoes your changes.
 - The **Look Presets** panel, under ZFX and Skies, saves every ZFX and Skies setting under a name.
   Looks are files in `Zetori\Looks\`, so you can share them by copying one there. They are separate from
   the main presets, which neither save nor change ZFX and Skies. The look you last saved or loaded stays
@@ -15,7 +15,8 @@ world is drawn and before the panels and overlays.
 - **Quality** sets how many rays and steps are used, separately for the game window and the headset.
   With **Keep Frame Rate** on, ZFX steps down when the game falls behind and back up when there is room.
 - **Clear View** turns off everything that costs time or hides players. Use it for ranked play.
-- Vignette, colour fringe, depth of field and motion blur never run in the headset.
+- **Steady Picture** blends each frame with the last few, so edges and leaves stop shimmering.
+- Steady Picture, vignette, colour fringe, depth of field and motion blur never run in the headset.
 
 ## What the ray tracing is
 
@@ -28,22 +29,33 @@ Reflections fall back to the sky there.
 | --- | --- |
 | Ambient Shadows, Bounce Light | Rays over the hemisphere of each surface, gathered over several frames and denoised |
 | Sun Shadows | Rays toward the sun or moon of the current sky |
+| World Shadows | Trees, roofs and rocks shade the ground, softer the further away they are. Players cast theirs through Sun Shadows |
+| Cloud Shadows | Shade that drifts over the map by day, and stops while it rains |
+| Leaf Glow, Surface Detail | Green surfaces light up with the sun behind them, and bark, rock and ground get a fine grain. Both skip players |
+| Distance Haze, Sun Dust | Far things take on the sky's colour, and specks near the camera catch the sun |
+| Eye Adjustment | Measures the picture and slowly evens out dark and bright places. Both eyes share one value |
 | Live Rays | Drifting shafts of sun or moon light, cut by the trees and roofs around you. `0` turns them off |
 | Reflections, Puddles | One mirror ray per pixel, spread by roughness, with a sky fallback |
 | Sky Light | The current sky's colours light the map |
 | Colour | A lookup table baked on a worker thread when a slider changes |
 
-Live Rays also draw a cover map: the world within 32 m, seen from the sun, players left out. It is
+World Shadows, Live Rays, Leaf Glow and Sun Dust share a cover map: the world within 40 m, seen from the sun, players left out. It is
 redrawn when you move, the light turns, the map changes, or every few seconds. It is centred on the camera on the game
-window, so a headset player far from that camera gets shafts that trees and roofs do not cut.
+window, so a headset player far from that camera gets no World Shadows, and shafts that trees and roofs do not cut.
 
 Gorilla Tag's materials carry no gloss information, so ZFX decides what shines from the direction a
 surface faces. Surfaces that write no depth, such as some glass and water, are treated as what is behind them.
 
 ## Skies
 
-Zetori draws its sky on the game's own sky meshes, so it works in every map that has one. **Match
-World Light** also sets the map's baked lighting to suit the sky, on your screen only.
+Zetori draws its sky on the game's own sky meshes, so it works in every map that has one.
+
+**Day & Night** is calculated, not painted. The sun follows the game's clock, and the clouds, light and
+mist take its colour. Every night has its own stars, galaxy and moon phase, and every day its own
+clouds. Rain closes the sky. The slow parts are baked into small textures: the air each frame, the
+galaxy once a night, and the clouds a few tiles at a time. The code is in `Sky/Live/`.
+
+For a painted sky you pick, **Match World Light** also sets the map's baked lighting to suit the sky, on your screen only.
 
 To add your own, drop a JPG or PNG panorama that is twice as wide as it is tall into `Zetori\Skies\`.
 
@@ -78,8 +90,10 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 
 ## In-game checks
 
-- Game window and headset: load each preset in Forest at noon and at night, then in Caves, Canyons, Clouds and Beach.
+- Game window and headset: load both presets in Forest at noon, sunset and night, then in Caves, Canyons, Clouds and Beach.
 - Headset: check both eyes match, and that the panel, tablet and hands stay readable.
 - Live Rays in Forest, Canyons and Caves, both eyes, and during a replay.
-- Join a full room and watch players tag: no trails behind fast players.
+- Join a full room and watch players tag: no trails behind fast players, with Steady Picture on and off.
+- Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
+- World Shadows against the shadows baked into each map: they should not look doubled.
 - Switch skies, load another map and pick **Game Sky**: the game's own sky must come back.

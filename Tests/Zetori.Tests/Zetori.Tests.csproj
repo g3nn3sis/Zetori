@@ -132,6 +132,10 @@
 		<Compile Include="..\..\SavedLooks\LookSettings.cs" />
 		<Compile Include="..\..\Sky\SkyMoment.cs" />
 		<Compile Include="..\..\Sky\SkyMoments.cs" />
+		<Compile Include="..\..\Sky\Live\NightPlan.cs" />
+		<Compile Include="..\..\Sky\Live\SkyClock.cs" />
+		<Compile Include="..\..\Sky\Live\SunTint.cs" />
+		<Compile Include="..\..\Sky\Live\SunTurn.cs" />
 		<Compile Include="..\..\Zfx\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Looks\*.cs" />
 		<Compile Include="..\..\Zfx\Grading\GradeLut.cs" />

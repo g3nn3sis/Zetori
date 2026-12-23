@@ -9,6 +9,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Sky.Live;
+using Zetori.Sky.Live.Rendering;
 using Zetori.Sky.Rendering;
 using Zetori.World;
 
@@ -24,17 +26,25 @@ namespace Zetori.Sky
         private const float HazeFalloff = 9f;
         private const float StarThreshold = 0.09f;
         private const float MaximumTime = 4096f;
+        private const float NoonSlot = 5f;
+        private const int SlotsPerDay = 10;
 
         private static SkyController? instance;
 
         private readonly SkySurfaces surfaces = new SkySurfaces();
         private readonly SkyMapBaker baker = new SkyMapBaker();
+        private readonly LiveSky live = new LiveSky();
         private SkyTexture? shown;
         private SkyTexture? next;
         private Texture? map;
         private float fade;
         private float spun;
         private float replaceAt;
+        private float liveShare;
+        private float slot = NoonSlot;
+        private int slotCount = SlotsPerDay;
+        private long night;
+        private bool raining;
         private bool mapStale = true;
         private bool matching;
         private bool matchPending;
@@ -42,6 +52,8 @@ namespace Zetori.Sky
         internal static SkyEntry? Showing => instance?.shown?.Entry;
 
         internal static bool Loading => instance?.next != null && instance.fade <= 0f;
+
+        internal static string LiveStatus => instance?.live.Describe() ?? "Day";
 
         internal static SkyLighting? Lighting => instance != null ? instance.Describe() : null;
 
@@ -74,29 +86,63 @@ namespace Zetori.Sky
 
         private void Tick(float deltaTime)
         {
+            FadeLive(deltaTime);
             Want(Wanted());
             Fade(deltaTime);
+            if (replaceAt > 0f && Time.unscaledTime >= replaceAt && Drawing) ReplaceSurfaces();
             if (shown == null) return;
             if (matchPending) ApplyMatch(shown.Entry.Moment);
-            if (replaceAt > 0f && Time.unscaledTime >= replaceAt) ReplaceSurfaces();
             spun = Mathf.Repeat(spun + Settings.Spin.Value / DegreesPerTurn / SecondsPerMinute * deltaTime, 1f);
             Paint(shown);
         }
 
-        private static SkyEntry? Wanted() => Settings.Mode.Value switch
+        private bool Drawing => shown != null || liveShare > 0f;
+
+        private void FadeLive(float deltaTime)
+        {
+            bool wanted = Settings.Mode.Value == SkyMode.DayAndNight;
+            if (wanted && matching) MatchLight();
+            bool covered = shown == null;
+            float before = liveShare;
+            if (wanted) liveShare = covered ? 1f : Mathf.MoveTowards(liveShare, 1f, deltaTime / FadeSeconds);
+            else if (Settings.Mode.Value == SkyMode.Game) liveShare = 0f;
+            else if (!covered) liveShare = Mathf.MoveTowards(liveShare, 0f, deltaTime / FadeSeconds);
+            if (liveShare <= 0f)
+            {
+                if (before > 0f) Shader.SetGlobalVector(LiveSkyIds.Blend, Vector4.zero);
+                return;
+            }
+            ReadClock();
+            if (!live.Paint(Settings, SunTurn.At(slot, slotCount), night, raining, Mathf.SmoothStep(0f, 1f, liveShare), deltaTime))
+            {
+                liveShare = 0f;
+                Settings.Mode.Value = SkyMode.Game;
+                return;
+            }
+            if (before <= 0f && covered) ReplaceSurfaces();
+        }
+
+        private void ReadClock()
+        {
+            if (!TimeManager.TryReadDay(out float current, out int count, out long day)) return;
+            slot = current;
+            slotCount = count;
+            night = NightPlan.NightAt(day, current);
+            raining = TimeManager.TryReadClock(out _, out bool wet) && wet;
+        }
+
+        private SkyEntry? Wanted() => Settings.Mode.Value switch
         {
             SkyMode.Chosen => SkyLibrary.Find(Settings.Name.Value),
-            SkyMode.DayAndNight => TimeManager.TryReadEnvironment(out int slot, out _) ? ForMoment(SkyMoments.At(slot)) : Showing,
+            SkyMode.DayAndNight => liveShare < 1f ? shown?.Entry : null,
             _ => null
         };
-
-        private static SkyEntry? ForMoment(SkyMoment moment) => SkyLibrary.For(moment, Settings.For(moment).Value);
 
         private void Want(SkyEntry? entry)
         {
             if (entry == null)
             {
-                if (shown != null || next != null) Clear();
+                if (shown != null || next != null || (!Drawing && surfaces.Count > 0)) Clear();
                 return;
             }
             SkyEntry? coming = next?.Entry ?? shown?.Entry;
@@ -194,7 +240,9 @@ namespace Zetori.Sky
 
         private SkyLighting? Describe()
         {
-            if (shown == null || map == null || surfaces.Count == 0) return null;
+            if (surfaces.Count == 0) return null;
+            if (liveShare > 0.5f) return live.Lighting;
+            if (shown == null || map == null) return null;
             SkyEntry entry = next != null && fade > 0.5f ? next.Entry : shown.Entry;
             return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.LightDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true);
         }
@@ -207,7 +255,7 @@ namespace Zetori.Sky
 
         private void Clear()
         {
-            surfaces.Restore();
+            if (liveShare <= 0f) surfaces.Restore();
             next?.Dispose();
             next = null;
             shown?.Dispose();
@@ -221,7 +269,7 @@ namespace Zetori.Sky
 
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
-            if (shown == null) return;
+            if (!Drawing) return;
             if (RendersBothEyes(camera)) Shader.EnableKeyword(SkyUniforms.StereoKeyword);
             else Shader.DisableKeyword(SkyUniforms.StereoKeyword);
         }
@@ -236,7 +284,9 @@ namespace Zetori.Sky
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            liveShare = 0f;
             Clear();
+            live.Dispose();
             baker.Dispose();
             surfaces.Dispose();
             instance = null;
