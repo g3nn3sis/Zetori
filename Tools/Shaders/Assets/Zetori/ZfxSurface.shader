@@ -52,6 +52,8 @@ Shader "Hidden/Zetori/ZFX Surface"
             float _ReflectOpacity;
             float _Smoothness;
             float _Cutoff;
+            float _Cull;
+            float _SrcBlend;
 
             struct SurfaceAttributes
             {
@@ -92,6 +94,13 @@ Shader "Hidden/Zetori/ZFX Surface"
                 return output;
             }
 
+            bool SurfaceIsHidden(bool front)
+            {
+                bool bothSides = _SrcBlend > 0.5 && _Cull < 0.5;
+                bool insideOnly = _Cull > 0.5 && _Cull < 1.5;
+                return !bothSides && front == insideOnly;
+            }
+
             float4 SurfaceBase(SurfaceVaryings input)
             {
                 float2 uv = input.uv.xy * _BaseMap_ST.xy + _BaseMap_ST.zw;
@@ -114,9 +123,10 @@ Shader "Hidden/Zetori/ZFX Surface"
                 return glow * _EmissionColor.rgb * (_EmissionMaskByBaseMapAlpha > 0.5 ? alpha : 1.0);
             }
 
-            SurfaceTargets SurfaceFragment(SurfaceVaryings input)
+            SurfaceTargets SurfaceFragment(SurfaceVaryings input, bool front : SV_IsFrontFace)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                if (SurfaceIsHidden(front)) discard;
                 SurfaceTargets output;
                 float4 base = SurfaceBase(input);
                 if (_TransparencyMode == 1) clip(base.a - _Cutoff);

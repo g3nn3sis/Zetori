@@ -52,7 +52,8 @@ With Real Surfaces on, `ZfxSurface.shader` redraws every opaque object with the 
 values and records base colour, normal, glow and shine, and marks players. Where that disagrees with
 the game's depth, or a material is unknown, ZFX guesses: colour from the picture, shape from depth and
 shine from the direction a surface faces. Surfaces that write no depth, such as some glass and water,
-are treated as what is behind them.
+are treated as what is behind them. The redraw must hide the same faces as the game: an override shader
+ignores `Cull [_Cull]`, so `SurfaceIsHidden` does it per pixel.
 
 Own Light also draws a map from straight above, to tell what is under a roof. There the map keeps its
 own light. Players are relit less than the map, so their colours stay true.
@@ -110,6 +111,7 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Join a full room and watch players tag: no trails behind fast players, with Steady Picture on and off.
 - Scene presets: the map's own light must match the hour, and Natural must bring back the clock and your sky.
 - Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
+- Push the camera into trees, walls and players: the light must not change.
 - Own Light in every map, indoors and out: no hard line where a roof begins, and lamps keep their colour.
 - World Shadows with Own Light at 0: they should not look doubled.
 - Lava players, campfires and glowing props light the ground around them, by day and by night.
