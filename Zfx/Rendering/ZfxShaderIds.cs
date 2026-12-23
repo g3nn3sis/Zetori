@@ -30,6 +30,8 @@ namespace Zetori.Zfx.Rendering
         internal static readonly int SurfaceNormal = Shader.PropertyToID("_ZfxSurfaceNormal");
         internal static readonly int Emission = Shader.PropertyToID("_ZfxEmission");
         internal static readonly int SurfaceDepth = Shader.PropertyToID("_ZfxSurfaceDepth");
+        internal static readonly int SceneDepth = Shader.PropertyToID("_ZfxSceneDepth");
+        internal static readonly int SurfaceSize = Shader.PropertyToID("_ZfxSurfaceSize");
         internal static readonly int Baked = Shader.PropertyToID("_ZfxBaked");
         internal static readonly int FarSunCover = Shader.PropertyToID("_ZfxFarSunCover");
         internal static readonly int FarSkyCover = Shader.PropertyToID("_ZfxFarSkyCover");

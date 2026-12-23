@@ -34,6 +34,8 @@ Shader "Hidden/Zetori/ZFX Surface"
             TEXTURE2D(_EmissionMap);
             TEXTURE2D_ARRAY(_EmissionMap_Atlas);
 
+            TEXTURE2D_X_FLOAT(_ZfxSceneDepth);
+            float4 _ZfxSurfaceSize;
             float4 _BaseMap_ST;
             float4 _BaseColor;
             float4 _EmissionColor;
@@ -101,6 +103,14 @@ Shader "Hidden/Zetori/ZFX Surface"
                 return !bothSides && front == insideOnly;
             }
 
+            bool SurfaceIsUnseen(float4 positionCS)
+            {
+                float own = positionCS.w;
+                float slope = fwidth(own);
+                float seen = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_ZfxSceneDepth, sampler_PointClamp, positionCS.xy * _ZfxSurfaceSize.zw, 0).r, _ZBufferParams);
+                return abs(own - seen) > 0.01 + own * 0.01 + slope * 1.5;
+            }
+
             float4 SurfaceBase(SurfaceVaryings input)
             {
                 float2 uv = input.uv.xy * _BaseMap_ST.xy + _BaseMap_ST.zw;
@@ -126,10 +136,10 @@ Shader "Hidden/Zetori/ZFX Surface"
             SurfaceTargets SurfaceFragment(SurfaceVaryings input, bool front : SV_IsFrontFace)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                if (SurfaceIsHidden(front)) discard;
+                if (SurfaceIsHidden(front) || SurfaceIsUnseen(input.positionCS)) discard;
                 SurfaceTargets output;
                 float4 base = SurfaceBase(input);
-                if (_TransparencyMode == 1) clip(base.a - _Cutoff);
+                if (_TransparencyMode == 1) clip(base.a - max(_Cutoff, 0.002));
                 float3 flat = cross(ddy(input.world), ddx(input.world));
                 float3 normal = dot(input.normal, input.normal) > 0.01 ? input.normal : flat;
                 float3 view = GetCameraPositionWS() - input.world;

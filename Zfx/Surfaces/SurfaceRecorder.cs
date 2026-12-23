@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RendererUtils;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using Zetori.Zfx.Rendering;
 
 namespace Zetori.Zfx.Surfaces
 {
@@ -30,6 +31,8 @@ namespace Zetori.Zfx.Surfaces
         private sealed class Data
         {
             internal RendererListHandle Renderers;
+            internal TextureHandle SceneDepth;
+            internal Vector4 Size;
         }
 
         internal static void UseBothEyes(bool bothEyes)
@@ -38,7 +41,7 @@ namespace Zetori.Zfx.Surfaces
             else Shader.DisableKeyword(StereoKeyword);
         }
 
-        internal SurfaceTargets Record(RenderGraph graph, ContextContainer frame, int width, int height, int slices)
+        internal SurfaceTargets Record(RenderGraph graph, ContextContainer frame, TextureHandle sceneDepth, int width, int height, int slices)
         {
             UniversalRenderingData rendering = frame.Get<UniversalRenderingData>();
             UniversalCameraData camera = frame.Get<UniversalCameraData>();
@@ -58,14 +61,25 @@ namespace Zetori.Zfx.Surfaces
             };
             using IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Data>(PassName, out Data data);
             data.Renderers = graph.CreateRendererList(description);
+            data.SceneDepth = sceneDepth;
+            data.Size = new Vector4(width, height, 1f / width, 1f / height);
             builder.UseRendererList(data.Renderers);
+            builder.UseTexture(sceneDepth);
+            builder.AllowGlobalStateModification(true);
             builder.SetRenderAttachment(targets.Albedo, 0);
             builder.SetRenderAttachment(targets.Normal, 1);
             builder.SetRenderAttachment(targets.Emission, 2);
             builder.SetRenderAttachmentDepth(targets.Depth);
             builder.AllowPassCulling(false);
-            builder.SetRenderFunc(static (Data pass, RasterGraphContext context) => context.cmd.DrawRendererList(pass.Renderers));
+            builder.SetRenderFunc<Data>(Execute);
             return targets;
+        }
+
+        private static void Execute(Data pass, RasterGraphContext context)
+        {
+            context.cmd.SetGlobalTexture(ZfxShaderIds.SceneDepth, pass.SceneDepth);
+            context.cmd.SetGlobalVector(ZfxShaderIds.SurfaceSize, pass.Size);
+            context.cmd.DrawRendererList(pass.Renderers);
         }
 
         private static TextureHandle Create(RenderGraph graph, int width, int height, int slices, GraphicsFormat format, string name)

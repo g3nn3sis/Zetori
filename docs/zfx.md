@@ -55,8 +55,10 @@ With Real Surfaces on, `ZfxSurface.shader` redraws every opaque object with the 
 values and records base colour, normal, glow and shine, and marks players. Where that disagrees with
 the game's depth, or a material is unknown, ZFX guesses: colour from the picture, shape from depth and
 shine from the direction a surface faces. Surfaces that write no depth, such as some glass and water,
-are treated as what is behind them. The redraw must hide the same faces as the game: an override shader
-ignores `Cull [_Cull]`, so `SurfaceIsHidden` does it per pixel.
+are treated as what is behind them. The redraw must match what
+the game shows: an override shader ignores `Cull [_Cull]`, so `SurfaceIsHidden` does it per pixel, and
+`SurfaceIsUnseen` drops every pixel that is not at the game's own depth, such as the see-through part of
+a flame or of any shader ZFX does not know.
 
 Own Light also draws a map from straight above, to tell what is under a roof. There the map keeps its
 own light. Players are relit less than the map, so their colours stay true.
@@ -115,6 +117,7 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Scene presets: the map's own light must match the hour, and Natural must bring back the clock and your sky.
 - Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
 - Depth Of Field in Freecam, Web, Path and first person: the middle of the view stays sharp. Orbiting a player keeps that player sharp.
+- Fires, candles and other cut-out pictures: no box around them.
 - Look at walls and trees from across the map: no bright patch where the sharp cover map ends.
 - Push the camera into trees, walls and players: the light must not change.
 - Own Light in every map, indoors and out: no hard line where a roof begins, and lamps keep their colour.

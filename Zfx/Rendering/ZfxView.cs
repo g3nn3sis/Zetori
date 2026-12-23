@@ -153,7 +153,7 @@ namespace Zetori.Zfx.Rendering
             if (steadies || Meters || Relights) screenHistory.Advance((int)fullSize.x, (int)fullSize.y, slices, camera.cameraTargetDescriptor.graphicsFormat, steadies);
             SetSurfaces();
             if (Surveys) SurfaceRecorder.UseBothEyes(slices > 1);
-            surfaces = Surveys ? recorder!.Record(graph, frameData, SurfaceSize(fullSize.x), SurfaceSize(fullSize.y), slices) : default;
+            surfaces = Surveys ? recorder!.Record(graph, frameData, resources.cameraDepthTexture, SurfaceSize(fullSize.x), SurfaceSize(fullSize.y), slices) : default;
             TextureHandle source = resources.activeColorTexture;
             TextureHandle depth = resources.cameraDepthTexture;
             TextureHandle color = source;
