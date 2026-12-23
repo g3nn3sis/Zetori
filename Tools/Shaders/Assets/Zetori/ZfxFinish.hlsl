@@ -5,7 +5,7 @@
 #ifndef ZFX_FINISH_INCLUDED
 #define ZFX_FINISH_INCLUDED
 
-#include "ZfxCover.hlsl"
+#include "ZfxMatter.hlsl"
 
 float4 ZfxShrinkFragment(ZfxVaryings input) : SV_Target
 {
@@ -300,6 +300,20 @@ float3 ZfxSharpHistory(float2 uv)
     return max(sum.rgb / sum.a, 0.0);
 }
 
+float3 ZfxPlayerMove(float3 world)
+{
+    float closest = 1e9;
+    float3 move = 0.0;
+    for (int i = 0; i < (int)_ZfxPlayerCount; i++)
+    {
+        float away = length(world - _ZfxPlayers[i].xyz) / _ZfxPlayers[i].w;
+        if (away >= closest) continue;
+        closest = away;
+        move = _ZfxPlayerMoves[i].xyz;
+    }
+    return closest < 1.6 ? move : 0.0;
+}
+
 float4 ZfxSteadyFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -328,6 +342,7 @@ float4 ZfxSteadyFragment(ZfxVaryings input) : SV_Target
     float3 spread = sqrt(max(square / 9.0 - mean * mean, 0.0)) * 1.15 + 0.002;
     float4 world = float4(ZfxToWorldPosition(ZfxViewPosition(spot, min(nearest, _ZfxSky.x))), 1.0);
     float4 now = mul(_ZfxSteadyNow, world);
+    if (ZfxReadMatter(spot, nearest).player > 0.5) world.xyz -= ZfxPlayerMove(world.xyz);
     float4 then = mul(_ZfxSteadyBefore, world);
     if (then.w <= 0.0 || now.w <= 0.0) return float4(color, 1.0);
     float2 previous = input.uv - (now.xy / now.w - then.xy / then.w) * 0.5;

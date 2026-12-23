@@ -9,6 +9,8 @@ namespace Zetori.Zfx.Looks
         Occlusion,
         Bounce,
         Radius,
+        OwnLight,
+        LampLight,
         SkyLight,
         SunLight,
         SunShadows,

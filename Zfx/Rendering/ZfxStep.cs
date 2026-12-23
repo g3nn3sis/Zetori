@@ -26,6 +26,7 @@ namespace Zetori.Zfx.Rendering
         Shafts,
         ShaftsResolve,
         Meter,
-        Steady
+        Steady,
+        Baked
     }
 }

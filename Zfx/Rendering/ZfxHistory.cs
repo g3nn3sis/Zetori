@@ -55,7 +55,7 @@ namespace Zetori.Zfx.Rendering
             internal void Allocate(int width, int height, int slices)
             {
                 Ensure(ref Light, width, height, slices, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Light History");
-                Ensure(ref Shadow, width, height, slices, GraphicsFormat.R8_UNorm, "_Zfx Shadow History");
+                Ensure(ref Shadow, width, height, slices, GraphicsFormat.R8G8_UNorm, "_Zfx Shadow History");
                 Ensure(ref Depth, width, height, slices, GraphicsFormat.R32_SFloat, "_Zfx Depth History");
                 Ensure(ref Reflection, width, height, slices, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Reflection History");
                 Ensure(ref Shafts, Math.Max(1, width / 2), Math.Max(1, height / 2), slices, GraphicsFormat.R16_SFloat, "_Zfx Shafts History");

@@ -17,8 +17,9 @@ namespace Zetori.Sky
         internal readonly float SunLight;
         internal readonly Color Haze;
         internal readonly bool Endless;
+        internal readonly float Night;
 
-        internal SkyLighting(Texture? map, float rotation, float brightness, Vector3 sunDirection, Vector3 lightDirection, Color sunColor, float sunLight, Color haze, bool endless)
+        internal SkyLighting(Texture? map, float rotation, float brightness, Vector3 sunDirection, Vector3 lightDirection, Color sunColor, float sunLight, Color haze, bool endless, float night = 0f)
         {
             Map = map;
             Rotation = rotation;
@@ -29,6 +30,7 @@ namespace Zetori.Sky
             SunLight = sunLight;
             Haze = haze;
             Endless = endless;
+            Night = night;
         }
     }
 }

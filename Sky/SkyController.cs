@@ -249,7 +249,7 @@ namespace Zetori.Sky
             if (liveShare > 0.5f) return live.Lighting;
             if (shown == null || map == null) return null;
             SkyEntry entry = next != null && fade > 0.5f ? next.Entry : shown.Entry;
-            return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.LightDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true);
+            return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.LightDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true, entry.Moment == SkyMoment.Night ? 1f : 0f);
         }
 
         private void ReplaceSurfaces()

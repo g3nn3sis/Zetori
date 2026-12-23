@@ -10,6 +10,7 @@ namespace Zetori.Shared.Assets
     internal static class ShaderLibrary
     {
         internal const string Zfx = "Zfx";
+        internal const string Surface = "ZfxSurface";
         internal const string Sky = "ZetoriSky";
         internal const string SkyMap = "ZetoriSkyMap";
 
@@ -36,7 +37,7 @@ namespace Zetori.Shared.Assets
             }
             try
             {
-                foreach (string name in new[] { Zfx, Sky, SkyMap }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Zfx, Surface, Sky, SkyMap }) Keep(name, bundle.LoadAsset<Shader>(name));
             }
             finally { bundle.Unload(false); }
         }

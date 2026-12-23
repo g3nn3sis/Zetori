@@ -13,6 +13,7 @@ namespace Zetori.Zfx.Rendering
     {
         private readonly RTHandle?[] pictures = new RTHandle?[2];
         private readonly RTHandle?[] meters = new RTHandle?[2];
+        private readonly RTHandle?[] bakes = new RTHandle?[2];
         private int current;
         private bool filled;
 
@@ -26,12 +27,17 @@ namespace Zetori.Zfx.Rendering
 
         internal RTHandle PreviousMeter => meters[1 - current]!;
 
+        internal RTHandle Baked => bakes[current]!;
+
+        internal RTHandle PreviousBaked => bakes[1 - current]!;
+
         internal void Advance(int width, int height, int slices, GraphicsFormat format, bool keepsPicture)
         {
             bool replaced = false;
             for (int i = 0; i < pictures.Length; i++)
             {
                 if (keepsPicture) replaced |= Ensure(ref pictures[i], width, height, slices, format, "_Zfx Picture History");
+                replaced |= Ensure(ref bakes[i], 1, 1, slices, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Baked Light History");
                 replaced |= Ensure(ref meters[i], 1, 1, slices, GraphicsFormat.R16_SFloat, "_Zfx Meter History");
             }
             Valid = filled && !replaced;
@@ -58,7 +64,8 @@ namespace Zetori.Zfx.Rendering
             {
                 pictures[i]?.Release();
                 meters[i]?.Release();
-                pictures[i] = meters[i] = null;
+                bakes[i]?.Release();
+                pictures[i] = meters[i] = bakes[i] = null;
             }
             Forget();
         }

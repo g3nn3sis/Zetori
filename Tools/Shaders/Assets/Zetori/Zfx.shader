@@ -101,5 +101,9 @@ Shader "Hidden/Zetori/ZFX"
             #pragma fragment ZfxSteadyFragment
             #include "ZfxFinish.hlsl"
             ENDHLSL }
+        Pass { Name "Baked" HLSLPROGRAM
+            #pragma fragment ZfxBakedFragment
+            #include "ZfxLighting.hlsl"
+            ENDHLSL }
     }
 }

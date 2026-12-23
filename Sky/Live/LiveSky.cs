@@ -50,7 +50,7 @@ namespace Zetori.Sky.Live
         private bool painted;
 
         internal SkyLighting? Lighting => painted && maps.Map != null
-            ? new SkyLighting(maps.Map, 0f, 1f, state.LightStrength > 0f && state.Night > 0.5f ? state.Moon : state.Sun, state.LightDirection, state.LightColor, state.LightStrength * Mathf.Min(1f, brightness), state.Haze, true)
+            ? new SkyLighting(maps.Map, 0f, 1f, state.LightStrength > 0f && state.Night > 0.5f ? state.Moon : state.Sun, state.LightDirection, state.LightColor, state.LightStrength * Mathf.Min(1f, brightness), state.Haze, true, state.Night)
             : null;
 
         internal string Describe()

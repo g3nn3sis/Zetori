@@ -18,6 +18,7 @@ world is drawn and before the panels and overlays.
   With **Keep Frame Rate** on, ZFX steps down when the game falls behind and back up when there is room.
 - **Clear View** turns off everything that costs time or hides players. Use it for ranked play.
 - **Steady Picture** blends each frame with the last few, so edges and leaves stop shimmering.
+- **Real Surfaces** draws the map once more to read its true colours, shapes and shine. Own Light needs it.
 - Steady Picture, vignette, colour fringe, depth of field and motion blur never run in the headset.
 
 ## What the ray tracing is
@@ -30,6 +31,8 @@ Reflections fall back to the sky there.
 | Effect | How it works |
 | --- | --- |
 | Ambient Shadows, Bounce Light | Rays over the hemisphere of each surface, gathered over several frames and denoised |
+| Own Light | Divides the light painted into the map out of the picture and puts sun or moon, sky and bounced light in its place. Coloured light from lamps in the map stays |
+| Lamp Light | Up to 24 of the nearest fires, live lights, glowing things and lava players. Each pixel picks one per frame and traces its shadow |
 | Sun Shadows | Rays toward the sun or moon of the current sky |
 | World Shadows | Trees, roofs and rocks shade the ground, softer the further away they are. Players cast theirs through Sun Shadows |
 | Cloud Shadows | Shade that drifts over the map by day, and stops while it rains |
@@ -45,8 +48,14 @@ World Shadows, Live Rays, Leaf Glow and Sun Dust share a cover map: the world wi
 redrawn when you move, the light turns, the map changes, or every few seconds. It is centred on the camera on the game
 window, so a headset player far from that camera gets no World Shadows, and shafts that trees and roofs do not cut.
 
-Gorilla Tag's materials carry no gloss information, so ZFX decides what shines from the direction a
-surface faces. Surfaces that write no depth, such as some glass and water, are treated as what is behind them.
+With Real Surfaces on, `ZfxSurface.shader` redraws every opaque object with the game's own material
+values and records base colour, normal, glow and shine, and marks players. Where that disagrees with
+the game's depth, or a material is unknown, ZFX guesses: colour from the picture, shape from depth and
+shine from the direction a surface faces. Surfaces that write no depth, such as some glass and water,
+are treated as what is behind them.
+
+Own Light also draws a map from straight above, to tell what is under a roof. There the map keeps its
+own light. Players are relit less than the map, so their colours stay true.
 
 ## Skies
 
@@ -101,5 +110,7 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Join a full room and watch players tag: no trails behind fast players, with Steady Picture on and off.
 - Scene presets: the map's own light must match the hour, and Natural must bring back the clock and your sky.
 - Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
-- World Shadows against the shadows baked into each map: they should not look doubled.
+- Own Light in every map, indoors and out: no hard line where a roof begins, and lamps keep their colour.
+- World Shadows with Own Light at 0: they should not look doubled.
+- Lava players, campfires and glowing props light the ground around them, by day and by night.
 - Switch skies, load another map and pick **Game Sky**: the game's own sky must come back.

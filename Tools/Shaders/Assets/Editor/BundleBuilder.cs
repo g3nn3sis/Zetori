@@ -16,7 +16,7 @@ namespace Zetori.Tools.Shaders.Assets.Editor
     {
         private const string BundleName = "zetori.shaders";
 
-        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader" };
+        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader" };
 
         public static void Build()
         {

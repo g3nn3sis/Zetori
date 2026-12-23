@@ -22,6 +22,7 @@ using Zetori.Sky.Rendering;
 using Zetori.World;
 using Zetori.Zfx.Cover;
 using Zetori.Zfx.Grading;
+using Zetori.Zfx.Lamps;
 using Zetori.Zfx.Looks;
 using Zetori.Zfx.Rendering;
 
@@ -39,6 +40,7 @@ namespace Zetori.Zfx
         private const float DesktopTarget = 1f / 60f;
         private const float CloudSpeed = 1.6f;
         private const float CloudCycle = 4096f;
+        private const int SkyCoverResolution = 1024;
         private const float LowestHeadsetRate = 60f;
 
         private static readonly ZfxLook PlainLook = Plain();
@@ -51,7 +53,10 @@ namespace Zetori.Zfx
         private readonly CoverRefresh coverRefresh = new CoverRefresh();
         private readonly CoverSubjects coverSubjects = new CoverSubjects();
         private readonly ZfxPlayers players = new ZfxPlayers();
+        private readonly CoverRefresh skyRefresh = new CoverRefresh();
+        private readonly LampFinder lamps = new LampFinder();
         private CoverMap? cover;
+        private CoverMap? skyCover;
         private GradeTexture? grade;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
@@ -83,19 +88,26 @@ namespace Zetori.Zfx
             ZoneManagement.OnZoneChange += OnZoneChange;
         }
 
+        private void ForgetCover()
+        {
+            coverRefresh.Forget();
+            skyRefresh.Forget();
+            lamps.Forget();
+        }
+
         private void OnLookChanged() => lookChanged = true;
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => coverRefresh.Forget();
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ForgetCover();
 
-        private void OnSceneUnloaded(Scene scene) => coverRefresh.Forget();
+        private void OnSceneUnloaded(Scene scene) => ForgetCover();
 
-        private void OnZoneChange(ZoneData[] zones) => coverRefresh.Forget();
+        private void OnZoneChange(ZoneData[] zones) => ForgetCover();
 
         private void ForgetHistory()
         {
             foreach (ZfxView view in views.Values) view.Forget();
             governor.Reset();
-            coverRefresh.Forget();
+            ForgetCover();
         }
 
         private void LateUpdate()
@@ -118,6 +130,7 @@ namespace Zetori.Zfx
             Govern(deltaTime);
             environment = Surroundings(deltaTime);
             CoverWorld();
+            LightLamps();
             Prune();
         }
 
@@ -169,6 +182,7 @@ namespace Zetori.Zfx
             float blown = CloudSpeed * CasterConfig.Sky.CloudDrift.Value * deltaTime;
             cloudOffset = new Vector2(Mathf.Repeat(cloudOffset.x + blown, CloudCycle), Mathf.Repeat(cloudOffset.y + blown * 0.4f, CloudCycle));
             players.Find();
+            players.MarkNext();
             focus = Easing.Approach(focus, FocusDistance(), FocusRate, deltaTime);
             return new ZfxEnvironment
             {
@@ -186,6 +200,8 @@ namespace Zetori.Zfx
                 FocusDistance = focus,
                 Players = players.Places,
                 PlayerCount = players.Count,
+                PlayerMoves = players.Moves,
+                Night = sky.Night,
                 CloudOffset = cloudOffset,
                 CloudShare = 1f - rain
             };
@@ -195,13 +211,40 @@ namespace Zetori.Zfx
 
         private void CoverWorld()
         {
-            if (!NeedsCover || environment.SunVisibility <= ZfxView.LeastSunVisibility) return;
+            if (!NeedsCover && !look.Uses(ZfxControl.OwnLight)) return;
             if (!TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
+            if (look.Uses(ZfxControl.OwnLight) && Settings.RealSurfaces.Value) CoverSky(centre, layers);
+            if (!NeedsCover || environment.SunVisibility <= ZfxView.LeastSunVisibility) return;
             Vector3 toward = environment.LightDirection;
-            if (coverRefresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime)) DrawCover(centre, toward, quality, layers);
+            if (coverRefresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime))
+            {
+                cover ??= new CoverMap("Zetori ZFX Cover");
+                DrawCover(cover, centre, toward, ZfxBudget.For(quality).CoverResolution, layers);
+            }
             if (cover == null) return;
             environment.SunCover = cover.Texture;
             environment.SunCoverMatrix = cover.WorldToMap;
+        }
+
+        private void CoverSky(Vector3 centre, int layers)
+        {
+            if (skyRefresh.Due(centre.x, centre.y, centre.z, 0f, 1f, 0f, Time.unscaledTime))
+            {
+                skyCover ??= new CoverMap("Zetori ZFX Sky Cover");
+                DrawCover(skyCover, centre, Vector3.up, SkyCoverResolution, layers);
+            }
+            if (skyCover == null) return;
+            environment.SkyCover = skyCover.Texture;
+            environment.SkyCoverMatrix = skyCover.WorldToMap;
+        }
+
+        private void LightLamps()
+        {
+            if (!look.Uses(ZfxControl.LampLight) || !TryCoverCentre(out Vector3 viewer, out _, out _)) return;
+            lamps.Find(viewer);
+            environment.Lamps = lamps.Board.Places;
+            environment.LampColors = lamps.Board.Colors;
+            environment.LampCount = lamps.Board.Count;
         }
 
         private bool TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)
@@ -226,12 +269,11 @@ namespace Zetori.Zfx
             return true;
         }
 
-        private void DrawCover(Vector3 centre, Vector3 toward, ZfxQuality quality, int layers)
+        private void DrawCover(CoverMap map, Vector3 centre, Vector3 toward, int resolution, int layers)
         {
             try
             {
-                cover ??= new CoverMap("Zetori ZFX Cover");
-                cover.Render(centre, toward, ZfxBudget.For(quality).CoverResolution, layers, coverSubjects.Gather());
+                map.Render(centre, toward, resolution, layers, coverSubjects.Gather());
             }
             catch (Exception e) { Log.ExceptionOnce("zfx-cover", e, "Drawing the ZFX cover map failed"); }
         }
@@ -283,7 +325,7 @@ namespace Zetori.Zfx
             ZfxQuality quality = governor.Limit(WantedQuality(headset));
             if (!headset && Settings.SteadyPicture.Value) Shake(camera, view);
             else view.HoldStill();
-            view.Configure(look, quality, Settings.SmoothEdges.Value, headset, surroundings, grade!.Texture);
+            view.Configure(look, quality, Settings.SmoothEdges.Value, Settings.RealSurfaces.Value, headset, surroundings, grade!.Texture);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(view);
         }
 
@@ -320,7 +362,7 @@ namespace Zetori.Zfx
             if (views.TryGetValue(camera, out ZfxView? view)) return view;
             Shader? shader = ShaderLibrary.Find(ShaderLibrary.Zfx);
             if (shader == null) return null;
-            view = new ZfxView(shader);
+            view = new ZfxView(shader, ShaderLibrary.Find(ShaderLibrary.Surface));
             views[camera] = view;
             return view;
         }
@@ -346,6 +388,8 @@ namespace Zetori.Zfx
             views.Clear();
             cover?.Dispose();
             cover = null;
+            skyCover?.Dispose();
+            skyCover = null;
             gameSky.Dispose();
             grade?.Dispose();
             grade = null;

@@ -24,6 +24,13 @@ namespace Zetori.Zfx.Rendering
         internal Matrix4x4 SunCoverMatrix;
         internal Vector4[]? Players;
         internal int PlayerCount;
+        internal Vector4[]? PlayerMoves;
+        internal float Night;
+        internal Texture? SkyCover;
+        internal Matrix4x4 SkyCoverMatrix;
+        internal Vector4[]? Lamps;
+        internal Vector4[]? LampColors;
+        internal int LampCount;
         internal Vector2 CloudOffset;
         internal float CloudShare;
     }

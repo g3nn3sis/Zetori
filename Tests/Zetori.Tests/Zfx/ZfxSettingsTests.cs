@@ -13,7 +13,7 @@ namespace Zetori.Tests.Zfx
     {
         private static readonly ZfxControl[] Added =
         {
-            ZfxControl.WorldShadows, ZfxControl.CloudShadows, ZfxControl.LeafGlow, ZfxControl.SurfaceDetail,
+            ZfxControl.OwnLight, ZfxControl.LampLight, ZfxControl.WorldShadows, ZfxControl.CloudShadows, ZfxControl.LeafGlow, ZfxControl.SurfaceDetail,
             ZfxControl.DistanceHaze, ZfxControl.SunDust, ZfxControl.EyeAdjustment
         };
 

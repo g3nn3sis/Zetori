@@ -83,6 +83,8 @@ namespace Zetori.Tests.Zfx
 
         [Theory]
         [InlineData((int)ZfxControl.LiveRays)]
+        [InlineData((int)ZfxControl.OwnLight)]
+        [InlineData((int)ZfxControl.LampLight)]
         [InlineData((int)ZfxControl.WorldShadows)]
         [InlineData((int)ZfxControl.CloudShadows)]
         [InlineData((int)ZfxControl.LeafGlow)]
