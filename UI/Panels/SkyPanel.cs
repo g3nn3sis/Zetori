@@ -19,6 +19,7 @@ namespace Zetori.UI.Panels
         private static readonly Rect WholeImage = new Rect(0f, 0f, 1f, 1f);
 
         private readonly Dictionary<SkyEntry, Thumbnail> thumbnails = new Dictionary<SkyEntry, Thumbnail>();
+        private readonly LookPresetControls looks = new LookPresetControls();
         private Vector2 scroll;
         private string[] names = Array.Empty<string>();
 
@@ -30,6 +31,7 @@ namespace Zetori.UI.Panels
             DrawModes(panel);
             if (panel is InGameSurface surface) DrawTiles(surface);
             else DrawList(panel);
+            looks.Draw(panel);
             DrawAdjustments(panel);
         }
 
@@ -111,11 +113,11 @@ namespace Zetori.UI.Panels
         {
             Settings.MatchLight.Value = panel.Toggle("Match World Light", Settings.MatchLight.Value);
             panel.Hint(Settings.MatchLight);
-            if (panel.Fold("Look")) panel.Indented(() => DrawLook(panel));
+            if (panel.Fold("Appearance")) panel.Indented(() => DrawAppearance(panel));
             if (panel.Fold("Movement")) panel.Indented(() => DrawMovement(panel));
         }
 
-        private static void DrawLook(IPanelSurface panel)
+        private static void DrawAppearance(IPanelSurface panel)
         {
             RangeSlider.Draw(panel, "Brightness", Settings.Brightness, "F2", "x");
             RangeSlider.Draw(panel, "Saturation", Settings.Saturation, "F2", "x");

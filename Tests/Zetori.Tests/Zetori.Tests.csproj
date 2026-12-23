@@ -132,6 +132,7 @@
 		<Compile Include="..\..\World\TimePresetMerge.cs" />
 		<Compile Include="..\..\TagManager\TagControlPolicy.cs" />
 		<Compile Include="..\..\Functions\FunctionReach.cs" />
+		<Compile Include="..\..\SavedLooks\LookSettings.cs" />
 		<Compile Include="..\..\Sky\SkyMoment.cs" />
 		<Compile Include="..\..\Sky\SkyMoments.cs" />
 		<Compile Include="..\..\Zfx\Looks\*.cs" />

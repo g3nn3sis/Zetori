@@ -74,5 +74,7 @@ The headset and HUD editor use the full gradient.
 - Start on desktop and then in a headset. Check the log for `Loading the Desktop features` or
   `Loading the Headset features`, that WASD and Freecam only show on desktop, and that the headset
   panel's **Overlays** page switches the overlays on the game window.
+- Save a look from **ZFX** and another from **Skies**, switch between them, then load a main preset and
+  restart. Check that the last look stays. Rename, update and delete a look, in the headset too.
 - Close SteamVR while the game runs. Check that the log switches to the Desktop features and that
   WASD works.

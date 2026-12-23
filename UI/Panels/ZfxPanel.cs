@@ -12,7 +12,7 @@ using Zetori.Zfx.Looks;
 
 namespace Zetori.UI.Panels
 {
-    internal static class ZfxPanel
+    internal sealed class ZfxPanel
     {
         private const int CardColumns = 3;
 
@@ -23,9 +23,11 @@ namespace Zetori.UI.Panels
             ZfxControl.Exposure, ZfxControl.Saturation, ZfxControl.Bloom, ZfxControl.Fog, ZfxControl.Reflections, ZfxControl.Puddles
         };
 
+        private readonly LookPresetControls looks = new LookPresetControls();
+
         private static ZfxSettings Settings => CasterConfig.Zfx;
 
-        internal static void Draw(IPanelSurface panel)
+        internal void Draw(IPanelSurface panel)
         {
             DrawSwitch(panel, "ZFX", Settings.Enabled);
             if (ZfxController.ReducedTo is ZfxQuality reduced) panel.Label($"Running at {reduced} to keep your frame rate");
@@ -35,13 +37,14 @@ namespace Zetori.UI.Panels
 
         internal static string Summary() => Settings.Enabled.Value ? Settings.Preset.Value : "Off";
 
-        private static void DrawDesktop(IPanelSurface panel)
+        private void DrawDesktop(IPanelSurface panel)
         {
             int current = Array.IndexOf(PresetNames, Settings.Preset.Value);
             int chosen = panel.Choice("Preset", current, PresetNames);
             panel.Hint(current >= 0 ? ZfxPresets.All[current].Description : Settings.Preset.Description.Description);
             if (chosen != current && chosen >= 0) Settings.Use(ZfxPresets.All[chosen]);
             DrawStrength(panel);
+            looks.Draw(panel);
             if (panel.Fold("Quality")) panel.Indented(() => DrawQuality(panel));
             foreach (ZfxGroup group in Groups)
             {
@@ -52,7 +55,7 @@ namespace Zetori.UI.Panels
             panel.Hint("Put every slider back to how the picked preset had it.");
         }
 
-        private static void DrawHeadset(InGameSurface surface)
+        private void DrawHeadset(InGameSurface surface)
         {
             IReadOnlyList<ZfxPreset> presets = ZfxPresets.All;
             for (int first = 0; first < presets.Count; first += CardColumns)
@@ -73,6 +76,7 @@ namespace Zetori.UI.Panels
                 }
             }
             DrawStrength(surface);
+            looks.Draw(surface);
             EnumChoice.Draw(surface, "Headset Quality", Settings.HeadsetQuality);
             if (surface.Fold("Quick Adjust"))
                 foreach (ZfxControl control in QuickControls) DrawControl(surface, ZfxControls.Of(control));

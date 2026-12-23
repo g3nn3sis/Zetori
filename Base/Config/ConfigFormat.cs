@@ -14,17 +14,19 @@ namespace Zetori.Base.Config
         private const char SectionEndMarker = ']';
         private const char ValueSeparator = '=';
 
-        internal static string Serialize(ConfigFile config)
+        internal static string Serialize(ConfigFile config) => Serialize(config.Select(pair => pair.Value));
+
+        internal static string Serialize(IEnumerable<ConfigEntryBase> entries)
         {
             var result = new StringBuilder();
-            foreach (var group in config.GroupBy(pair => pair.Key.Section).OrderBy(group => group.Key))
+            foreach (var group in entries.GroupBy(entry => entry.Definition.Section).OrderBy(group => group.Key))
             {
                 if (result.Length > 0) result.AppendLine();
                 result.Append(SectionMarker).Append(group.Key).Append(SectionEndMarker).AppendLine();
-                foreach (var pair in group)
+                foreach (ConfigEntryBase entry in group)
                 {
-                    string value = pair.Value.GetSerializedValue().TrimEnd();
-                    result.Append(pair.Key.Key).Append(" =");
+                    string value = entry.GetSerializedValue().TrimEnd();
+                    result.Append(entry.Definition.Key).Append(" =");
                     if (value.Length > 0) result.Append(' ').Append(value);
                     result.AppendLine();
                 }
@@ -52,7 +54,7 @@ namespace Zetori.Base.Config
                     pendingHeader = content;
                     continue;
                 }
-                if (!TryReadKey(content, out string key) || !keep.Contains((section, key))) continue;
+                if (!TryReadSetting(content, out string key, out _) || !keep.Contains((section, key))) continue;
                 if (pendingHeader != null)
                 {
                     if (result.Length > 0) result.Append(Environment.NewLine);
@@ -64,9 +66,12 @@ namespace Zetori.Base.Config
             return result.ToString();
         }
 
-        internal static HashSet<(string Section, string Key)> StoredKeys(string text)
+        internal static HashSet<(string Section, string Key)> StoredKeys(string text) =>
+            new HashSet<(string Section, string Key)>(StoredValues(text).Keys);
+
+        internal static Dictionary<(string Section, string Key), string> StoredValues(string text)
         {
-            var keys = new HashSet<(string Section, string Key)>();
+            var values = new Dictionary<(string Section, string Key), string>();
             string section = string.Empty;
             foreach (string content in ContentLines(text))
             {
@@ -75,9 +80,9 @@ namespace Zetori.Base.Config
                     section = SectionName(content);
                     continue;
                 }
-                if (TryReadKey(content, out string key)) keys.Add((section, key));
+                if (TryReadSetting(content, out string key, out string value)) values[(section, key)] = value;
             }
-            return keys;
+            return values;
         }
 
         private static IEnumerable<string> ContentLines(string text)
@@ -95,10 +100,11 @@ namespace Zetori.Base.Config
 
         private static string SectionName(string content) => content.Substring(1, content.Length - 2);
 
-        private static bool TryReadKey(string content, out string key)
+        private static bool TryReadSetting(string content, out string key, out string value)
         {
             int separator = content.IndexOf(ValueSeparator);
             key = separator > 0 ? content.Substring(0, separator).Trim() : string.Empty;
+            value = separator > 0 ? content.Substring(separator + 1).Trim() : string.Empty;
             return separator > 0;
         }
     }

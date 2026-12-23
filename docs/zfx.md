@@ -7,6 +7,10 @@ world is drawn and before the panels and overlays.
 
 - **Preset** picks a finished look. Every slider then holds that preset's values, so you can change
   one thing and keep the rest. **Restart From Preset** undoes your changes.
+- **Look Presets**, in both the ZFX and Skies panels, saves every ZFX and Skies setting under a name.
+  Looks are files in `Zetori\Looks\`, so you can share them by copying one there. They are separate from
+  the main presets, which neither save nor change ZFX and Skies. The look you last saved or loaded stays
+  after a restart, even with Autosave off.
 - **Strength** blends between the plain game and the full look.
 - **Quality** sets how many rays and steps are used, separately for the game window and the headset.
   With **Keep Frame Rate** on, ZFX steps down when the game falls behind and back up when there is room.
@@ -72,5 +76,4 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Game window and headset: load each preset in Forest at noon and at night, then in Caves, Canyons, Clouds and Beach.
 - Headset: check both eyes match, and that the panel, tablet and hands stay readable.
 - Join a full room and watch players tag: no trails behind fast players.
-- Switch skies, load another map and unload **Skies**: the game's own sky must come back.
-- Unload **Camera**, **VR Camera**, **Casting** and **Replays** together: the game's own third-person camera must return.
+- Switch skies, load another map and pick **Game Sky**: the game's own sky must come back.

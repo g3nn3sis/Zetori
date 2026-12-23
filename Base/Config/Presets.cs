@@ -35,7 +35,7 @@ namespace Zetori.Base.Config
             if (!Store.IsPreset(name)) return false;
             try
             {
-                string snapshot = CasterConfig.SaveSnapshot();
+                string snapshot = CasterConfig.SavePresetSnapshot();
                 Store.Save(name, snapshot);
                 Log.Info($"Saved preset '{name}'.");
                 Toast.Show(ToastTopic.Presets, $"Preset saved: {name}", ToastKind.Success);

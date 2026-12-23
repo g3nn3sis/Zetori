@@ -25,6 +25,7 @@ have its own default preset, and the desktop panels still open on the game windo
 
 - **[ZFX](docs/zfx.md):** ray-traced shadows, bounced light and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Twelve presets are ready to use, and quality lowers by itself to keep your frame rate.
 - **Skies:** painted skies with drifting clouds, stars and aurora that light the map to match. Pick one, let them follow the time of day, or add your own 360 degree panorama.
+- **Look presets:** save your ZFX and Skies settings together from either panel and switch between them. Main presets leave both alone.
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** inspect worn cosmetics and ownership, save player colours, share room invites, pin players and share HUD looks.
@@ -68,7 +69,8 @@ See [room and inspector controls](docs/player-tools.md) for matchmaking limits a
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\` and camera webs in
 `Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`, and your own
-TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear in the Skies panel.
+TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear in the Skies panel,
+and look presets are in `Zetori\Looks\`.
 
 ## Privacy
 

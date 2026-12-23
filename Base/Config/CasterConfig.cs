@@ -24,6 +24,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using Zetori.UI.Toasts;
 using Zetori.Base.Config.Keys;
+using Zetori.SavedLooks;
 using Zetori.Sky;
 using Zetori.Zfx;
 using Zetori.UI.Gradients;
@@ -36,12 +37,13 @@ namespace Zetori.Base.Config
 
         private static readonly ConfigEntry<string>[] panelPositions = new ConfigEntry<string>[(int)PanelId.Count];
         private static ConfigFile? file;
-        private static HashSet<(string Section, string Key)> boundKeys = new HashSet<(string Section, string Key)>();
+        private static HashSet<(string Section, string Key)> presetKeys = new HashSet<(string Section, string Key)>();
         private static bool dirty;
         private static float lastChange;
 
         internal static ZfxSettings Zfx = null!;
         internal static SkySettings Sky = null!;
+        internal static LookSettings Look = null!;
 
         internal static ConfigEntry<CameraMode> ActiveCameraMode = null!;
         internal static ConfigEntry<VrCameraMode> VrMode = null!;
@@ -309,6 +311,7 @@ namespace Zetori.Base.Config
 
             Zfx = new ZfxSettings(config);
             Sky = new SkySettings(config);
+            Look = new LookSettings(Zfx.All.Concat(Sky.All));
 
             ActiveCameraMode = config.Bind("Camera", "Mode", CameraMode.Spectator, "Default shows your own first person view, Spectator follows the selected player, Freecam flies the camera on its own (not in VR), Web watches the action from placed nodes, Camera uses the in-game VR camera tablet.");
             VrMode = config.Bind("VR Camera", "Mode", VrCameraMode.Handheld, "What the in-game VR camera shows: FirstPerson, ThirdPerson, Follower or Handheld.");
@@ -563,7 +566,8 @@ namespace Zetori.Base.Config
             BindPanelPositions(config);
             SettingsHistory.Track(config);
 
-            boundKeys = BoundKeys(config);
+            HashSet<(string Section, string Key)> boundKeys = BoundKeys(config);
+            presetKeys = new HashSet<(string Section, string Key)>(boundKeys.Except(Look.Keys));
             try { ConfigCleanup.RemoveUnusedSettings(boundKeys); }
             catch (Exception e) { Log.Exception(e, "Removing unused settings failed"); }
 
@@ -611,7 +615,7 @@ namespace Zetori.Base.Config
             return keys;
         }
 
-        internal static string ReadPreset(string path) => ConfigFormat.ReadPreset(path, boundKeys);
+        internal static string ReadPreset(string path) => ConfigFormat.ReadPreset(path, presetKeys);
 
         internal static void Tick()
         {
@@ -645,10 +649,31 @@ namespace Zetori.Base.Config
             return snapshot;
         }
 
+        internal static string SavePresetSnapshot() => ConfigFormat.KeepKeys(SaveSnapshot(), presetKeys);
+
+        internal static void ApplyLook(string text)
+        {
+            Look.Apply(text);
+            StoreLook();
+        }
+
+        internal static string SaveLookSnapshot()
+        {
+            StoreLook();
+            return Look.Serialize();
+        }
+
+        private static void StoreLook()
+        {
+            if (file == null) throw new InvalidOperationException("Settings are not bound.");
+            string saved = File.Exists(file.ConfigFilePath) ? File.ReadAllText(file.ConfigFilePath) : string.Empty;
+            AtomicFile.WriteAllText(file.ConfigFilePath, Look.AddTo(ConfigFormat.KeepKeys(saved, presetKeys)));
+        }
+
         internal static void ApplyPreset(string path)
         {
             if (file == null) throw new InvalidOperationException("Settings are not bound.");
-            string preset = ReadPreset(path);
+            string preset = Look.AddTo(ReadPreset(path));
             string previous = ConfigFormat.Serialize(file);
             string ignoredUpdate = IgnoredUpdate.Value;
             AtomicFile.WriteAllText(file.ConfigFilePath, preset);
