@@ -20,6 +20,8 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="$(RinokaSource)\Binding.cs" />
+		<Compile Include="$(RinokaSource)\DockSide.cs" />
+		<Compile Include="$(RinokaSource)\Identifiers.cs" />
 		<Compile Include="$(RinokaSource)\Controls\SortableTable.cs" />
 		<Compile Include="$(RinokaSource)\EditHistory.cs" />
 		<Compile Include="$(RinokaSource)\Icons\Edge.cs" />
@@ -33,8 +35,10 @@
 		<Compile Include="$(RinokaSource)\Icons\SvgPathData.cs" />
 		<Compile Include="$(RinokaSource)\Icons\SvgReader.cs" />
 		<Compile Include="$(RinokaSource)\LayoutStore.cs" />
+		<Compile Include="$(RinokaSource)\LayoutRecord.cs" />
 		<Compile Include="$(RinokaSource)\NavigationCommand.cs" />
 		<Compile Include="$(RinokaSource)\NumericText.cs" />
+		<Compile Include="$(RinokaSource)\PanelSnapshot.cs" />
 		<Compile Include="$(RinokaSource)\PanelFolds.cs" />
 		<Compile Include="$(RinokaSource)\PanelPress.cs" />
 		<Compile Include="$(RinokaSource)\PanelPressOutcome.cs" />
