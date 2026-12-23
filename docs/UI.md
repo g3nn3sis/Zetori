@@ -51,7 +51,7 @@ integration changes in Zetori.
 ## Styles and window features
 
 **Interface → Themes** has a **Style** picker (Zetori's own look plus Rinoka's other
-presets) and folds for glass, light and screen effects. Choosing a style writes its values
+presets, Ember by default) and folds for glass, light and screen effects. Choosing a style writes its values
 to the `Panel Style` settings in one undo step.
 
 **Panel Windows** and **Panel Motion** switch on Rinoka's window features (header menu,

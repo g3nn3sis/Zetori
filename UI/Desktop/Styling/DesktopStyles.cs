@@ -14,6 +14,8 @@ namespace Zetori.UI.Desktop.Styling
             "Zetori", "Dark", "Light", "High Contrast", "Blue Orange", "Frost", "Liquid Glass", "Neon", "Aurora", "Hologram", "Ember"
         };
 
+        internal const DesktopStyle Default = DesktopStyle.Ember;
+
         private static readonly Theme reference = new Theme();
         private static DesktopStyle? applied;
 
@@ -31,20 +33,22 @@ namespace Zetori.UI.Desktop.Styling
             }
         }
 
+        internal static Theme ThemeOf(DesktopStyle style)
+        {
+            var theme = new Theme();
+            theme.Apply(Preset(style));
+            return theme;
+        }
+
         internal static void Select(DesktopStyle style)
         {
             CasterConfig.Style.Style.Value = style;
             Theme chosen = Reference;
             CasterConfig.Style.CopyFrom(chosen);
             CasterConfig.PanelGradient.Value = false;
-            if (style != DesktopStyle.Zetori)
-            {
-                CasterConfig.Theme.Value = ColorSpace.StyleName;
-                CasterConfig.PanelOpacity.Value = chosen.Opacity;
-                return;
-            }
-            if (ColorSpace.IsStyle) CasterConfig.Theme.Value = (string)CasterConfig.Theme.DefaultValue;
-            CasterConfig.PanelOpacity.Value = (float)CasterConfig.PanelOpacity.DefaultValue;
+            CasterConfig.PanelOpacity.Value = chosen.Opacity;
+            if (style != DesktopStyle.Zetori) CasterConfig.Theme.Value = ColorSpace.StyleName;
+            else if (ColorSpace.IsStyle) CasterConfig.Theme.Value = ColorSpace.Themes[0].Name;
         }
 
         private static ThemePreset Preset(DesktopStyle style) => style switch

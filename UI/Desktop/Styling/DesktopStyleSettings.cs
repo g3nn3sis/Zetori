@@ -13,21 +13,22 @@ namespace Zetori.UI.Desktop.Styling
 
         internal DesktopStyleSettings(ConfigFile config)
         {
-            Style = config.Bind(Section, "Style", DesktopStyle.Zetori, "The overall look of the desktop panels. Choosing one sets the colours, opacity and effects, and Undo brings yours back.");
-            Glass = config.Bind(Section, "Glass", false, "See through the panels with a frosted glass surface.");
-            Ambient = config.Bind(Section, "Ambient", AmbientEffect.None, "A slow effect drawn inside the panels.");
-            GlassBlur = Slider(config, "Glass Blur", 14f, 0f, 40f, "How strongly glass panels blur what is behind them. 0 leaves the game sharp.");
-            GlassRefraction = Slider(config, "Glass Refraction", 0.35f, 0f, 1f, "How much the edges of glass panels bend what is behind them.");
-            GlassDispersion = Slider(config, "Glass Dispersion", 0f, 0f, 1f, "Colour fringes along the edges of glass panels.");
-            GlassShine = Slider(config, "Glass Shine", 0.5f, 0f, 1f, "The highlight along the top and edges of glass panels.");
-            GlassGrain = Slider(config, "Glass Grain", 0.25f, 0f, 1f, "Fine frosted grain on glass panels.");
-            Glow = Slider(config, "Glow", 0f, 0f, 1f, "A soft accent glow around panels and active controls.");
-            Spotlight = Slider(config, "Spotlight", 0f, 0f, 1f, "A soft light on a panel that follows the mouse.");
-            BorderBeam = Slider(config, "Border Beam", 0f, 0f, 1f, "A light that travels around panel borders.");
-            Ripple = Slider(config, "Ripple", 0f, 0f, 1f, "A ripple spreading from where you click a control.");
-            AmbientStrength = Slider(config, "Ambient Strength", 0.5f, 0f, 1f, "How strong the ambient effect inside panels is.");
-            SceneBlur = Slider(config, "Scene Blur", 0f, 0f, 1f, "Blur the whole game window while the panels are open.");
-            SceneDim = Slider(config, "Scene Dim", 0f, 0f, 1f, "Darken the whole game window while the panels are open.");
+            Theme look = DesktopStyles.ThemeOf(DesktopStyles.Default);
+            Style = config.Bind(Section, "Style", DesktopStyles.Default, "The overall look of the desktop panels. Choosing one sets the colours, opacity and effects, and Undo brings yours back.");
+            Glass = config.Bind(Section, "Glass", look.Glass, "See through the panels with a frosted glass surface.");
+            Ambient = config.Bind(Section, "Ambient", look.Ambient, "A slow effect drawn inside the panels.");
+            GlassBlur = Slider(config, "Glass Blur", look.GlassBlur, 0f, 40f, "How strongly glass panels blur what is behind them. 0 leaves the game sharp.");
+            GlassRefraction = Slider(config, "Glass Refraction", look.GlassRefraction, 0f, 1f, "How much the edges of glass panels bend what is behind them.");
+            GlassDispersion = Slider(config, "Glass Dispersion", look.GlassDispersion, 0f, 1f, "Colour fringes along the edges of glass panels.");
+            GlassShine = Slider(config, "Glass Shine", look.GlassShine, 0f, 1f, "The highlight along the top and edges of glass panels.");
+            GlassGrain = Slider(config, "Glass Grain", look.GlassGrain, 0f, 1f, "Fine frosted grain on glass panels.");
+            Glow = Slider(config, "Glow", look.Glow, 0f, 1f, "A soft accent glow around panels and active controls.");
+            Spotlight = Slider(config, "Spotlight", look.Spotlight, 0f, 1f, "A soft light on a panel that follows the mouse.");
+            BorderBeam = Slider(config, "Border Beam", look.BorderBeam, 0f, 1f, "A light that travels around panel borders.");
+            Ripple = Slider(config, "Ripple", look.Ripple, 0f, 1f, "A ripple spreading from where you click a control.");
+            AmbientStrength = Slider(config, "Ambient Strength", look.AmbientStrength, 0f, 1f, "How strong the ambient effect inside panels is.");
+            SceneBlur = Slider(config, "Scene Blur", look.SceneBlur, 0f, 1f, "Blur the whole game window while the panels are open.");
+            SceneDim = Slider(config, "Scene Dim", look.SceneDim, 0f, 1f, "Darken the whole game window while the panels are open.");
         }
 
         internal ConfigEntry<DesktopStyle> Style { get; }
@@ -65,6 +66,13 @@ namespace Zetori.UI.Desktop.Styling
             Style, Glass, GlassBlur, GlassRefraction, GlassDispersion, GlassShine, GlassGrain, Glow, Spotlight, BorderBeam, Ripple,
             Ambient, AmbientStrength, SceneBlur, SceneDim
         };
+
+        internal void Upgrade(HashSet<(string Section, string Key)> stored)
+        {
+            if (stored.Count == 0 || stored.Contains((Style.Definition.Section, Style.Definition.Key))) return;
+            Style.Value = DesktopStyle.Zetori;
+            CopyFrom(DesktopStyles.ThemeOf(DesktopStyle.Zetori));
+        }
 
         internal void ApplyTo(Theme theme)
         {

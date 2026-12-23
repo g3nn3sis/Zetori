@@ -514,7 +514,7 @@ namespace Zetori.Base.Config
             DisableAfkKick = config.Bind("Game", "Disable AFK Kick", true, "Stop the game from kicking you for being idle while spectating.");
             StickTime = config.Bind("Time", "Stick Time", false, "Hold the time of day and the rain where they are. When off, the game moves the time and changes the weather by itself.");
 
-            Theme = config.Bind("Interface", "Theme Name", "Red", "Name of a theme from the Interface panel's list.");
+            Theme = config.Bind("Interface", "Theme Name", UI.ColorSpace.StyleName, "Name of a theme from the Interface panel's list.");
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");
             SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
             InteractionSoundsEnabled = config.Bind("Interface", "Interaction Sounds", true, "Play sounds for desktop and VR controls. Turning this off keeps your volume and haptics settings.");
@@ -527,7 +527,7 @@ namespace Zetori.Base.Config
             UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");
             EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
-            PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.63f, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
+            PanelOpacity = Range(config, "Interface", "Panel Opacity", DesktopStyles.ThemeOf(DesktopStyles.Default).Opacity, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
             CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
             Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they also show in your headset view and on the camera tablet's screen.");
             ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");
@@ -573,6 +573,7 @@ namespace Zetori.Base.Config
 
             SeedOverlayFonts(stored);
             Zfx.Upgrade(stored);
+            Style.Upgrade(stored);
             BindPanelPositions(config);
             SettingsHistory.Track(config);
 
@@ -706,7 +707,9 @@ namespace Zetori.Base.Config
             using (FontChoices.Suspend())
             {
                 config.Reload();
-                ResetUnstored(config, ConfigFormat.StoredKeys(text));
+                HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(text);
+                ResetUnstored(config, stored);
+                Style.Upgrade(stored);
             }
             FontChoices.Resolve();
         }
