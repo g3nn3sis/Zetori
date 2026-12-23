@@ -130,6 +130,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.AudioListener);
             NetworkedPlayerManager.RegisterNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.RegisterNewRigs);
             panel.Hint(CasterConfig.RegisterNewRigs);
+            NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
+            panel.Hint(CasterConfig.BodyLerping);
             CasterConfig.DiscordPresence.Value = panel.Toggle("Discord Presence", CasterConfig.DiscordPresence.Value);
             panel.Hint(CasterConfig.DiscordPresence);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
@@ -145,8 +147,6 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.DisableVSync);
             CasterConfig.UncapFps.Value = panel.Toggle("Uncap FPS", CasterConfig.UncapFps.Value);
             panel.Hint(CasterConfig.UncapFps);
-            NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
-            panel.Hint(CasterConfig.BodyLerping);
         }
 
         internal void DrawUiControl(IPanelSurface panel)
