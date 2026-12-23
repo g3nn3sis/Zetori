@@ -21,6 +21,7 @@ namespace Zetori.Zfx.Looks
         FogHeight,
         FogSkyColor,
         SunRays,
+        LiveRays,
         Bloom,
         BloomThreshold,
         BloomSpread,

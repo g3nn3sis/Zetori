@@ -61,6 +61,24 @@ namespace Zetori.Tests.Zfx
         }
 
         [Fact]
+        public void ClearViewTurnsOffLiveRays()
+        {
+            Assert.True(new ZfxLook().Uses(ZfxControl.LiveRays));
+            Assert.False(ZfxPresets.Find("Clear View")!.Look.Uses(ZfxControl.LiveRays));
+        }
+
+        [Fact]
+        public void ShaftCostGrowsWithQuality()
+        {
+            ZfxBudget[] budgets = ((ZfxQuality[])Enum.GetValues(typeof(ZfxQuality))).Select(ZfxBudget.For).ToArray();
+            for (int i = 1; i < budgets.Length; i++)
+            {
+                Assert.True(budgets[i].ShaftSteps > budgets[i - 1].ShaftSteps);
+                Assert.True(budgets[i].CoverResolution >= budgets[i - 1].CoverResolution);
+            }
+        }
+
+        [Fact]
         public void BudgetsGrowWithQuality()
         {
             ZfxBudget[] budgets = ((ZfxQuality[])Enum.GetValues(typeof(ZfxQuality))).Select(ZfxBudget.For).ToArray();

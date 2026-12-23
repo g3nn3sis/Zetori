@@ -25,6 +25,7 @@ namespace Zetori.Zfx.Looks
             new ZfxControlInfo(ZfxControl.FogHeight, ZfxGroup.Atmosphere, "Mist Height", 14f, 1f, 60f, "F0", " m", "How high the mist reaches. Low keeps it on the ground."),
             Amount(ZfxControl.FogSkyColor, ZfxGroup.Atmosphere, "Mist Sky Color", 0.85f, 1f, "How much the mist takes its colour from the sky behind it."),
             Amount(ZfxControl.SunRays, ZfxGroup.Atmosphere, "Sun Rays", 0.35f, 2f, "Shafts of light around the sun or moon where trees and players block it."),
+            Amount(ZfxControl.LiveRays, ZfxGroup.Atmosphere, "Live Rays", 0.35f, 2f, "Drifting shafts of sun or moon light through trees and mist, even when you look away from them."),
             Amount(ZfxControl.Bloom, ZfxGroup.Glow, "Bloom", 0.35f, 2f, "Glow around bright things."),
             new ZfxControlInfo(ZfxControl.BloomThreshold, ZfxGroup.Glow, "Bloom Threshold", 1.6f, 0f, 6f, "F2", string.Empty, "How bright something must be before it glows. Lower makes more of the picture glow."),
             Amount(ZfxControl.BloomSpread, ZfxGroup.Glow, "Bloom Spread", 0.6f, 0.95f, "Low is a tight glow, high spreads it softly across the view."),

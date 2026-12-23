@@ -20,7 +20,7 @@ namespace Zetori.UI.Panels
         private static readonly string[] PresetNames = ZfxPresets.All.Select(preset => preset.Name).ToArray();
         private static readonly ZfxControl[] QuickControls =
         {
-            ZfxControl.Exposure, ZfxControl.Saturation, ZfxControl.Bloom, ZfxControl.Fog, ZfxControl.Reflections, ZfxControl.Puddles
+            ZfxControl.Exposure, ZfxControl.Saturation, ZfxControl.Bloom, ZfxControl.Fog, ZfxControl.LiveRays, ZfxControl.Reflections, ZfxControl.Puddles
         };
 
         private static ZfxSettings Settings => CasterConfig.Zfx;
