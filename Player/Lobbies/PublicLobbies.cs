@@ -51,11 +51,11 @@ namespace Zetori.Player.Lobbies
             }
         }
 
-        internal static bool IsPublicMap(GorillaNetworkJoinTrigger? trigger) =>
+        private static bool IsPublicMap(GorillaNetworkJoinTrigger? trigger) =>
             trigger != null && !trigger.isSubsOnly && trigger.zone != GTZone.none && trigger.zone != GTZone.ranked
             && !string.IsNullOrEmpty(trigger.networkZone) && trigger != PhotonNetworkController.Instance?.privateTrigger;
 
-        internal static string? MapBlocker(GorillaNetworkJoinTrigger? trigger)
+        private static string? MapBlocker(GorillaNetworkJoinTrigger? trigger)
         {
             if (trigger == null || !IsPublicMap(trigger) || !trigger.isActiveAndEnabled || trigger.myCollider == null
                 || trigger.myCollider.myAllowedMapsToJoin == null || !trigger.myCollider.myAllowedMapsToJoin.Contains(trigger.networkZone))
@@ -87,14 +87,44 @@ namespace Zetori.Player.Lobbies
             catch (Exception e) { Fail(e); }
         }
 
-        internal static void Join(GorillaNetworkJoinTrigger trigger, GameModeType mode)
+        internal static void JoinLoadedMap()
         {
             if (Blocker != null) return;
-            try { Begin(trigger, mode, null); }
+            try
+            {
+                GorillaNetworkJoinTrigger? trigger = LoadedMapTrigger();
+                if (trigger == null) Finish("The loaded map has no public lobbies.");
+                else PhotonNetworkController.Instance.AttemptToJoinPublicRoom(trigger, JoinType.Solo, filterSubscribed: true);
+            }
             catch (Exception e) { Fail(e); }
         }
 
-        private static void Begin(GorillaNetworkJoinTrigger? trigger, GameModeType mode, string? current)
+        private static GorillaNetworkJoinTrigger? LoadedMapTrigger()
+        {
+            ZoneManagement? management = ZoneManagement.instance;
+            List<GTZone>? zones = management != null ? management.activeZones : null;
+            if (zones == null || zones.Count == 0) return TriggerFor(GTZone.forest);
+            foreach (GTZone zone in zones)
+                if (TriggerFor(PublicZone(zone)) is GorillaNetworkJoinTrigger trigger) return trigger;
+            return null;
+        }
+
+        private static GorillaNetworkJoinTrigger? TriggerFor(GTZone zone)
+        {
+            foreach (GorillaNetworkJoinTrigger trigger in GorillaComputer.instance.primaryTriggersByZone.Values)
+                if (IsPublicMap(trigger) && trigger.zone == zone) return trigger;
+            return null;
+        }
+
+        private static GTZone PublicZone(GTZone zone) => zone switch
+        {
+            GTZone.forestWithCity => GTZone.forest,
+            GTZone.cityWithSkyJungle or GTZone.cityNoBuildings => GTZone.city,
+            GTZone.ghostReactorTunnel => GTZone.ghostReactor,
+            _ => zone
+        };
+
+        private static void Begin(GorillaNetworkJoinTrigger? trigger, GameModeType mode, string current)
         {
             string? problem = MapBlocker(trigger);
             if (problem != null || trigger == null)
@@ -108,13 +138,13 @@ namespace Zetori.Player.Lobbies
                 Finish("This mode is unavailable on this map.");
                 return;
             }
-            if (current != null && current != destination)
+            if (current != destination)
             {
                 Finish("Restore the room's queue and Super setting to hop.");
                 return;
             }
             requestedMode = mode;
-            subscribed = current != null && LiveRoom.Current?.CustomProperties["fan_club"] as string == "true";
+            subscribed = LiveRoom.Current?.CustomProperties["fan_club"] as string == "true";
             request = new LobbyRequest(LiveRoom.Name, destination, Time.unscaledTime);
             message = "Joining public lobby...";
             if (LiveRoom.Current != null) leaving = NetworkSystem.Instance.ReturnToSinglePlayer();
@@ -128,7 +158,7 @@ namespace Zetori.Player.Lobbies
             try
             {
                 if (previous != selected) computer.SetGameModeWithoutButton(selected);
-                if (LobbySelection.BaseMode(trigger.GetDesiredGameModeType()) != LobbySelection.BaseMode(mode)) return null;
+                if (BaseMode(trigger.GetDesiredGameModeType()) != BaseMode(mode)) return null;
                 string destination = trigger.GetFullDesiredGameModeString();
                 if (join && request?.Destination == destination)
                 {
@@ -142,6 +172,13 @@ namespace Zetori.Player.Lobbies
                 if (previous != selected) computer.SetGameModeWithoutButton(previous);
             }
         }
+
+        private static GameModeType BaseMode(GameModeType mode) => mode switch
+        {
+            GameModeType.SuperInfect => GameModeType.Infection,
+            GameModeType.SuperCasual => GameModeType.Casual,
+            _ => mode
+        };
 
         internal void Update()
         {

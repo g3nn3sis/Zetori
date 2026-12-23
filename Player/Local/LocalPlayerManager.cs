@@ -16,7 +16,6 @@ namespace Zetori.Player.Local
     {
         internal const int MaxNameLength = 12;
         private const int UncappedFrameRate = -1;
-        private const string PublicJoinTriggerName = "JoinPublicRoom - Forest, Tree Exit";
 
         private static readonly HashSet<object> openMicHolders = new HashSet<object>();
 
@@ -110,30 +109,6 @@ namespace Zetori.Player.Local
         {
             try { PhotonNetworkController.Instance.AttemptToJoinSpecificRoomAsync(room, joinType, delegate { }); }
             catch (Exception e) { Log.Exception(e, $"Joining room {room} failed"); }
-        }
-
-        internal static void AttemptPublicRoomJoin(JoinType joinType, bool filterSubscribed = false)
-        {
-            try
-            {
-                GorillaNetworkJoinTrigger? trigger = FindJoinTrigger();
-                if (trigger == null)
-                {
-                    Log.Warning("No public room join trigger is loaded on this map.");
-                    return;
-                }
-                PhotonNetworkController.Instance.AttemptToJoinPublicRoom(trigger, joinType, filterSubscribed: filterSubscribed);
-            }
-            catch (Exception e) { Log.Exception(e, "Joining a public room failed"); }
-        }
-
-        private static GorillaNetworkJoinTrigger? FindJoinTrigger()
-        {
-            GameObject? forest = GameObject.Find(PublicJoinTriggerName);
-            GorillaNetworkJoinTrigger? trigger = forest != null ? forest.GetComponent<GorillaNetworkJoinTrigger>() : null;
-            if (trigger != null) return trigger;
-            GorillaNetworkJoinTrigger[] loaded = UnityEngine.Object.FindObjectsByType<GorillaNetworkJoinTrigger>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            return loaded.Length > 0 ? loaded[0] : null;
         }
 
         internal static void LeaveRoom()

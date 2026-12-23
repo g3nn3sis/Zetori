@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.Functions;
 using Zetori.GameCamera.Vr;
 using Zetori.UI.Toasts;
 
@@ -66,7 +67,7 @@ namespace Zetori.UI.Panels
             DrawTopic(panel, "Recording", CasterConfig.ToastRecording, enabled);
             DrawTopic(panel, "Replays", CasterConfig.ToastReplays, enabled);
             DrawTopic(panel, "Presets & Undo", CasterConfig.ToastPresets, enabled);
-            DrawTopic(panel, "Cheat Alerts", CasterConfig.CheatAlerts, enabled);
+            if (FunctionLoader.Shows(PanelId.CheatAlerts)) DrawTopic(panel, "Cheat Alerts", CasterConfig.CheatAlerts, enabled);
         }
 
         private static void DrawTopic(IPanelSurface panel, string label, ConfigEntry<bool> entry, bool enabled)

@@ -15,17 +15,10 @@ namespace Zetori.UI.Panels
     internal sealed class MainPanel
     {
         private readonly PanelOrchestrator owner;
-        private readonly LobbySelection selection = new LobbySelection();
-        private readonly Action drawSelector;
-        private IPanelSurface? drawing;
         private string roomToJoin = string.Empty;
         private Vector2 savedScroll;
 
-        internal MainPanel(PanelOrchestrator owner)
-        {
-            this.owner = owner;
-            drawSelector = DrawSelector;
-        }
+        internal MainPanel(PanelOrchestrator owner) => this.owner = owner;
 
         internal void Draw(IPanelSurface panel)
         {
@@ -40,36 +33,15 @@ namespace Zetori.UI.Panels
             panel.Hint(PhotonNetwork.InRoom ? "Leave the current room." : "Join the room with the code above.");
             if (!PhotonNetwork.InRoom)
             {
-                panel.Button("Join Public", () => LocalPlayerManager.AttemptPublicRoomJoin(JoinType.Solo, true), PublicLobbies.Blocker == null);
-                panel.Hint("Join a random public room.");
+                panel.Button("Join Public", PublicLobbies.JoinLoadedMap, PublicLobbies.Blocker == null);
+                panel.Hint("Join a random public room on the loaded map.");
             }
             panel.Button("Lobby Hop", PublicLobbies.Hop, PublicLobbies.CanHop);
             panel.Hint("Leave this public room and request another with the same map, mode and queue. Matchmaking may return the same room.");
             if (PublicLobbies.Status.Length > 0) panel.Label(PublicLobbies.Status);
-            if (panel.Fold("Map Selector"))
-            {
-                drawing = panel;
-                try { panel.Indented(drawSelector); }
-                finally { drawing = null; }
-            }
             DrawSavedRooms(panel);
             panel.Button("Reset Layout", owner.ResetLayout);
             panel.Hint("Put every panel back in its default place.");
-        }
-
-        private void DrawSelector()
-        {
-            IPanelSurface panel = drawing!;
-            selection.Refresh();
-            int index = panel.Choice("Public map", selection.MapIndex, selection.Maps, !PublicLobbies.Busy);
-            panel.Hint("Choose a loaded public map. Some entrances require you to be nearby.");
-            if (index != selection.MapIndex) selection.SelectMap(index);
-            selection.ModeIndex = panel.Choice("Game mode", selection.ModeIndex, selection.Modes, !PublicLobbies.Busy);
-            panel.Hint("Choose a mode for this join only. Your current queue and the game's Super switch still apply.");
-            string? blocker = selection.Blocker;
-            panel.Button("Join Selected Map", selection.Join, blocker == null);
-            panel.Hint("Leave any current public lobby and join this map and mode by yourself.");
-            if (blocker != null && !PublicLobbies.Busy) panel.Label(blocker);
         }
 
         private void DrawSavedRooms(IPanelSurface panel)

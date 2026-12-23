@@ -59,7 +59,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> PositionSmoothing = null!;
         internal static ConfigEntry<float> RotationSmoothing = null!;
         internal static ConfigEntry<float> OrbitSpeed = null!;
-        internal static ConfigEntry<bool> OrbitAutoRotate = null!;
         internal static ConfigEntry<OrbitPart> OrbitFollows = null!;
         internal static ConfigEntry<float> BodyLerping = null!;
         internal static ConfigEntry<bool> RegisterNewRigs = null!;
@@ -328,8 +327,7 @@ namespace Zetori.Base.Config
             PositionSmoothing = Range(config, "Camera", "Position Smoothing", 0.05f, 0f, MaximumPositionSmoothing, "How much the orbit camera lags behind the player. 0 follows instantly.");
             RotationSmoothing = Range(config, "Camera", "Rotation Smoothing", 0f, 0f, MaximumRotationSmoothing, "How much the orbit camera's rotation lags behind. 0 follows instantly.");
             OrbitSpeed = Range(config, "Camera", "Orbit Speed", 150f, 10f, 600f, "Arrow key orbit speed in degrees per second.");
-            OrbitAutoRotate = config.Bind("Camera", "Auto Orbit", false, "Slowly rotate the orbit camera around the spectated player with no input. Arrow keys still steer on top.");
-            OrbitFollows = config.Bind("Camera", "Orbit Follows", OrbitPart.Body, "Which part of the spectated player the orbit camera's rotation follows: Body turns with their body, Head turns with where they look.");
+            OrbitFollows = config.Bind("Camera", "Orbit Follows", OrbitPart.Body, "Which part of the spectated player the orbit camera's rotation follows: Body turns with their body, Head turns and tilts with where they look, so the camera rises above them when they look down.");
             BodyLerping = Range(config, "Camera", "Body Lerping", 1f, 0.1f, 2.5f, "Multiplier on how quickly other players' rigs move to their networked position.");
             RegisterNewRigs = config.Bind("Camera", "Register New Rigs", true, "Keep the player list updated as players join and leave.");
             Microphone = config.Bind("Camera", "Microphone", false, "On is all chat, off is push to talk.");
@@ -395,7 +393,7 @@ namespace Zetori.Base.Config
             MiniMapPosition = config.Bind("MiniMap", "Position", HudPosition.TopRight, "Corner the minimap sits in: BottomLeft, BottomRight or TopRight. Only one overlay can use a corner.");
 
             DiscordPresence = config.Bind("Discord", "Rich Presence", true, "Show what you are doing on your Discord profile.");
-            CheatAlerts = config.Bind("Cheat Alerts", "Enabled", false, "Show a notification when another player raises a cheat or mod signal. Needs Notifications on.");
+            CheatAlerts = config.Bind("Cheat Alerts", "Enabled", false, "Show a notification when another player raises a cheat or mod signal. Headset only. Needs Notifications on.");
             CheatAlertGameReports = config.Bind("Cheat Alerts", "Game Reports", true, "Alert when the game's own cheat checks report a player.");
             CheatAlertModData = config.Bind("Cheat Alerts", "Mod Data", true, "Alert when a player's profile carries mod data. Not in modded lobbies.");
             CheatAlertQuestTweaks = config.Bind("Cheat Alerts", "Quest Tweaks", true, "Alert when a Quest player's headset settings were changed with developer tools such as ADB.");

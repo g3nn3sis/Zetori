@@ -98,8 +98,6 @@ namespace Zetori.UI.Panels
             }
             CasterConfig.OrbitSpeed.Value = panel.Slider("Orbit Speed", CasterConfig.OrbitSpeed.Value, 10f, 600f, "F0", "°/s");
             panel.Hint(CasterConfig.OrbitSpeed);
-            CasterConfig.OrbitAutoRotate.Value = panel.Toggle("Auto Orbit", CasterConfig.OrbitAutoRotate.Value);
-            panel.Hint(CasterConfig.OrbitAutoRotate);
             panel.Button("Reset Orbit", SpectatorCamera.ResetOrbit);
             panel.Hint(CasterConfig.OrbitResetKey);
         }

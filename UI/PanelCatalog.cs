@@ -11,11 +11,11 @@ namespace Zetori.UI
     {
         internal static readonly PanelGroup[] Groups =
         {
-            new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard, PanelId.Wardrobe),
+            new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Wardrobe),
             new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader),
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
-            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts,
+            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
             new PanelGroup("Settings", PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance)
         };
@@ -66,7 +66,7 @@ namespace Zetori.UI
 
         internal static string Description(PanelId id) => id switch
         {
-            PanelId.Main => "Hop public lobbies, choose a map and mode, or join and save a room code.",
+            PanelId.Main => "Join or hop public lobbies on the loaded map, or join and save a room code.",
             PanelId.Replay => "Record a match, edit clips and review highlights.",
             PanelId.Camera => "Camera mode, field of view, orbit distance and smoothing.",
             PanelId.FreecamCamera => "Freecam speed and sensitivity, and Teleport Here.",
@@ -163,7 +163,12 @@ namespace Zetori.UI
 
         internal static bool OpensHidden(PanelId id) => id == PanelId.Wardrobe || IsAutoRefPart(id);
 
-        internal static FunctionReach Reach(PanelId id) => id is PanelId.FreecamCamera or PanelId.Wasd ? FunctionReach.Desktop : FunctionReach.Both;
+        internal static FunctionReach Reach(PanelId id) => id switch
+        {
+            PanelId.FreecamCamera or PanelId.Wasd => FunctionReach.Desktop,
+            PanelId.CheatAlerts => FunctionReach.Headset,
+            _ => FunctionReach.Both
+        };
 
         internal static bool DesktopOnly(PanelId id) => id
             is PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds or PanelId.Web or PanelId.TagManager

@@ -37,7 +37,7 @@ namespace Zetori.GameCamera.Modes
                 return;
             }
             Vector3 pivot = body.position;
-            Quaternion orbit = Quaternion.Euler(OrbitPitch, FollowedYaw(body, eyes) + OrbitYaw, 0f);
+            Quaternion orbit = OrbitRotation(body, eyes);
             Vector3 desired = pivot + orbit * Vector3.back * (HeadDistance * OrbitDistanceScale);
             Quaternion look = Quaternion.LookRotation(pivot - desired, Vector3.up);
             float positionStep = Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);
@@ -47,17 +47,19 @@ namespace Zetori.GameCamera.Modes
                 Quaternion.Slerp(camera.Transform.rotation, look, rotationStep));
         }
 
-        private static float FollowedYaw(Transform body, Pose eyes) =>
-            CasterConfig.OrbitFollows.Value == OrbitPart.Head
-                ? eyes.rotation.eulerAngles.y
-                : body.rotation.eulerAngles.y;
-
-        private const float AutoRotateScale = 0.2f;
+        private static Quaternion OrbitRotation(Transform body, Pose eyes)
+        {
+            if (CasterConfig.OrbitFollows.Value != OrbitPart.Head)
+                return Quaternion.Euler(OrbitPitch, body.rotation.eulerAngles.y + OrbitYaw, 0f);
+            Vector3 forward = eyes.rotation * Vector3.forward;
+            Vector3 up = eyes.rotation * Vector3.up;
+            float pitch = HeadAim.Pitch(forward.y) + OrbitPitch;
+            float yaw = HeadAim.Yaw(forward.x, forward.y, forward.z, up.x, up.z) + OrbitYaw;
+            return Quaternion.Euler(Mathf.Clamp(pitch, -MaxOrbitPitch, MaxOrbitPitch), yaw, 0f);
+        }
 
         private static void ReadOrbitInput(float deltaTime)
         {
-            if (CasterConfig.OrbitAutoRotate.Value)
-                OrbitYaw -= CasterConfig.OrbitSpeed.Value * AutoRotateScale * deltaTime;
             if (CasterConfig.KeyPressed(CasterConfig.OrbitResetKey)) ResetOrbit();
             float step = CasterConfig.OrbitSpeed.Value * deltaTime;
             if (CasterConfig.KeyHeld(CasterConfig.OrbitRightKey)) OrbitYaw -= step;

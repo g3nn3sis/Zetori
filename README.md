@@ -33,11 +33,11 @@ have its own default preset, and the desktop panels still open on the game windo
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
-- **Room tools:** hop public lobbies, select a map and mode, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
+- **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
 
-Optional cheat alerts flag unusual behaviour; signals are hints, not proof of cheating.
+Optional cheat alerts in the headset flag unusual behaviour; signals are hints, not proof of cheating.
 Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't
 opened yet, and one-off tips, on screen or in your headset, point out features when they would
 help; turn both off with Feature Hints in the Interface panel. Use the Keybinds panel for the

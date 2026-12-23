@@ -14,7 +14,7 @@ namespace Zetori.UI
             PanelId.Camera => new ConfigEntryBase[]
             {
                 CasterConfig.FieldOfView, CasterConfig.NearClipPlane, CasterConfig.BodyLerping, CasterConfig.HeadDistance,
-                CasterConfig.OrbitSpeed, CasterConfig.OrbitAutoRotate, CasterConfig.OrbitFollows, CasterConfig.PositionSmoothing,
+                CasterConfig.OrbitSpeed, CasterConfig.OrbitFollows, CasterConfig.PositionSmoothing,
                 CasterConfig.RotationSmoothing
             },
             PanelId.FreecamCamera => new ConfigEntryBase[] { CasterConfig.FreecamMovementSpeed, CasterConfig.FreecamRotationSensitivity },

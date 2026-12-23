@@ -24,14 +24,14 @@ namespace Zetori.Tests.UI
         [Fact]
         public void DesktopColumnsMatchTheChosenDefaultLayout()
         {
-            PanelId[][] shown = Array.ConvertAll(PanelCatalog.Columns, column => Array.FindAll(column, id => !PanelCatalog.OpensHidden(id)));
+            PanelId[][] shown = Array.ConvertAll(PanelCatalog.Columns, column => Array.FindAll(column, id => !PanelCatalog.OpensHidden(id) && (PanelCatalog.Reach(id) & FunctionReach.Desktop) != 0));
             Assert.Equal(new[]
             {
-                new[] { PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard },
+                new[] { PanelId.Main, PanelId.Player, PanelId.Wasd },
                 new[] { PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader },
                 new[] { PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay },
                 new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap },
-                new[] { PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts },
+                new[] { PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard },
                 new[] { PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance }
             }, shown);
         }
@@ -62,8 +62,12 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
-        public void EveryPanelReachesTheDesktop() =>
-            Assert.All(Enumerable.Range(0, (int)PanelId.Count), i => Assert.True((PanelCatalog.Reach((PanelId)i) & FunctionReach.Desktop) != 0));
+        public void CheatAlertsIsTheOnlyPanelADesktopSessionDrops()
+        {
+            var dropped = Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i)
+                .Where(id => (PanelCatalog.Reach(id) & FunctionReach.Desktop) == 0);
+            Assert.Equal(new[] { PanelId.CheatAlerts }, dropped);
+        }
 
         [Theory]
         [InlineData((int)PanelId.Performance)]

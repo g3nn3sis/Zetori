@@ -22,7 +22,7 @@ namespace Zetori.UI.Panels.AutoRef
         private const string ChoiceHint = "The value the property is compared with." + AutoRefControls.CycleHint;
         private const string TextHint = "The text the property is compared with; case does not matter. For a cosmetic, part of its name or its item ID.";
         private const string TagDistanceHint = "Distance between the tagger's and the tagged player's bodies as the tag lands, in game units scaled like the game's own check, which allows up to 6.";
-        private const string SignalsHint = "How many cheat signals Cheat Alerts has raised for the player.";
+        private const string SignalsHint = "How many cheat signals Zetori has seen from the player.";
 
         internal static PlayerCondition Draw(IPanelSurface panel, PlayerCondition condition, IReadOnlyList<PlayerProperty> properties, Action remove, string removeHint)
         {

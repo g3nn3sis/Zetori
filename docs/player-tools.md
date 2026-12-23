@@ -5,7 +5,7 @@
 Open **Zetori Home** on desktop or **Room** in VR.
 
 - **Lobby Hop** leaves your public lobby and requests the same map, mode and queue once. Matchmaking can return the same room. If your queue or Super setting has changed, restore it first.
-- **Map Selector** lists loaded public entrances and their game modes. Select both and choose **Join Selected Map**. Some maps require you to move to their entrance first. The game still controls which maps and modes you can join.
+- **Join Public** joins a random public room on the map that is loaded. Load another map from the Maps panel first to join a room there.
 - These actions join solo. Leave your party or private room, close any replay and disable AutoRef before switching. If a request fails after you leave, you may be offline. Zetori does not keep retrying.
 
 ## Names, room codes and tagging
