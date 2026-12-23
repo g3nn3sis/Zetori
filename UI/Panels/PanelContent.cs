@@ -64,10 +64,8 @@ namespace Zetori.UI.Panels
             PanelId.AutoRefTeams => AutoRefTeamsPanel.Draw,
             PanelId.AutoRefRules => AutoRefRulesPanel.Draw,
             PanelId.AutoRefFlags => AutoRefFlagsPanel.Draw,
-            PanelId.FunFeatures => FunPanel.Draw,
             PanelId.Voice => VoicePanel.Draw,
             PanelId.Soundboard => soundboard.Draw,
-            PanelId.Watch => MusicPanel.Draw,
             _ => DrawNothing
         };
 

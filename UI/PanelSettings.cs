@@ -85,8 +85,7 @@ namespace Zetori.UI
             PanelId.PlayerSettings => new ConfigEntryBase[]
             {
                 CasterConfig.AudioListener, CasterConfig.RegisterNewRigs, CasterConfig.DiscordPresence, CasterConfig.HideRoomCodes,
-                CasterConfig.DisableVSync, CasterConfig.UncapFps, CasterConfig.DisableAfkKick, CasterConfig.BodyLerping,
-                CasterConfig.RigExaggeration, CasterConfig.RigExaggerationAmount
+                CasterConfig.DisableVSync, CasterConfig.UncapFps, CasterConfig.DisableAfkKick, CasterConfig.BodyLerping
             },
             PanelId.Theme => new ConfigEntryBase[]
             {
@@ -106,18 +105,12 @@ namespace Zetori.UI
             {
                 CasterConfig.InstantReplay, CasterConfig.ClipLength, CasterConfig.PhotoTimer, CasterConfig.PhotoBackground, CasterConfig.PhotoThirdsGrid
             },
-            PanelId.FunFeatures => new ConfigEntryBase[]
-            {
-                CasterConfig.FunUpsideDown, CasterConfig.FunLieFlat, CasterConfig.FunSpin, CasterConfig.FunTumble, CasterConfig.FunSpinningHead,
-                CasterConfig.FunUpsideDownHead, CasterConfig.FunHelicopterArms, CasterConfig.FunTPose, CasterConfig.FunZombieArms, CasterConfig.FunSpeed
-            },
             PanelId.Voice => new ConfigEntryBase[]
             {
                 CasterConfig.SpeechVoice, CasterConfig.SpeechRate, CasterConfig.SpeechPitch, CasterConfig.SpeechEffect, CasterConfig.SpeechVolume,
                 CasterConfig.SpeechHearMyself, CasterConfig.SpeechLoop
             },
-            PanelId.Soundboard => new ConfigEntryBase[] { CasterConfig.SoundboardVolume, CasterConfig.SoundboardHearMyself, CasterConfig.SoundboardLoop, CasterConfig.SoundPack },
-            PanelId.Watch => new ConfigEntryBase[] { CasterConfig.MusicEnabled },
+            PanelId.Soundboard => new ConfigEntryBase[] { CasterConfig.SoundboardVolume, CasterConfig.SoundboardHearMyself, CasterConfig.SoundboardLoop },
             _ => Array.Empty<ConfigEntryBase>()
         };
     }

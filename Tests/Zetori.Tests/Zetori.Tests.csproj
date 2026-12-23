@@ -52,11 +52,6 @@
 		<Compile Include="..\..\Player\Local\NameVerdicts.cs" />
 		<Compile Include="..\..\Player\Movement\TagHold.cs" />
 		<Compile Include="..\..\Player\Inspection\PlayerPalette.cs" />
-		<Compile Include="..\..\SoundPacks\SoundPackFiles.cs" />
-		<Compile Include="..\..\SoundPacks\PackCue.cs" />
-		<Compile Include="..\..\SoundPacks\ArcadeSounds.cs" />
-		<Compile Include="..\..\SoundPacks\RoundSounds.cs" />
-		<Compile Include="..\..\Music\MediaState.cs" />
 		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
 		<Compile Include="..\..\Base\PollingComponent.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
@@ -129,7 +124,6 @@
 		<Compile Include="..\..\UI\PanelGroup.cs" />
 		<Compile Include="..\..\UI\Icons\IconGlyph.cs" />
 		<Compile Include="..\..\Base\Community\LookCode.cs" />
-		<Compile Include="..\..\Base\Community\LookBackup.cs" />
 		<Compile Include="..\..\History\Social\RoomInvite.cs" />
 		<Compile Include="..\..\History\Social\SessionPins.cs" />
 		<Compile Include="..\..\Player\PlayerCache.cs" />

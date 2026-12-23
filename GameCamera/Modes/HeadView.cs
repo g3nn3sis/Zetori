@@ -4,7 +4,6 @@
 
 using GorillaLocomotion;
 using UnityEngine;
-using Zetori.FunFeatures;
 
 namespace Zetori.GameCamera.Modes
 {
@@ -20,7 +19,7 @@ namespace Zetori.GameCamera.Modes
             if (tagger != null && target == tagger.offlineVRRig && GTPlayer.Instance != null)
             {
                 Transform head = GTPlayer.Instance.headCollider.transform;
-                return new Pose(head.position, FunPose.IsPosed(target) ? head.rotation : target.headMesh.transform.rotation);
+                return new Pose(head.position, target.headMesh.transform.rotation);
             }
             Transform body = target.transform;
             Vector3 eyes = body.position + target.headBodyOffset + body.up * 0.09f + body.forward * 0.06f;

@@ -5,7 +5,6 @@
 using Zetori.Base;
 using Zetori.GameCamera;
 using Zetori.Player;
-using Zetori.Player.Exaggeration;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Replay.Highlights;
@@ -141,7 +140,7 @@ namespace Zetori.Replay.Playback
             posedCursor = Cursor;
             foreach (ReplayPuppet puppet in puppets)
             {
-                puppet.Pose(Cursor, step, RigLerp, ArmExaggeration.Active && IsSpectating(puppet), Playing);
+                puppet.Pose(Cursor, step, RigLerp, Playing);
                 puppet.UpdateVoice(Cursor, Playing, Speed);
                 puppet.PlayHandTaps(Cursor - step, Cursor, Playing);
             }

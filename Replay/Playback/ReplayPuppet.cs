@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
-using Zetori.Player.Exaggeration;
 using Zetori.Replay.Cosmetics;
 using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Replay.Storage;
@@ -35,10 +34,6 @@ namespace Zetori.Replay.Playback
         private int appliedSkin = RecordedSkin.None;
         private Pose filteredRoot;
         private readonly Pose[] filteredLimbs = new Pose[LimbSample.Count];
-        private readonly ArmSwing leftSwing = new ArmSwing();
-        private readonly ArmSwing rightSwing = new ArmSwing();
-        private bool exaggeratingArms;
-        private float armStep;
 
         internal ReplayActor Actor { get; }
         internal Transform Body => root.transform;
@@ -79,9 +74,8 @@ namespace Zetori.Replay.Playback
             }
         }
 
-        internal void Pose(float time, float step, float rigLerp, bool exaggerateArms, bool playing)
+        internal void Pose(float time, float step, float rigLerp, bool playing)
         {
-            SetArmExaggeration(exaggerateArms, step);
             if (!Actor.TryFindSpan(time, ReplayRecording.SampleInterval, out int index, out float blend))
             {
                 if (root.activeSelf) root.SetActive(false);
@@ -120,22 +114,6 @@ namespace Zetori.Replay.Playback
             catch (Exception e) { Log.ExceptionOnce($"replay-dress-{Actor.Id}", e, "Showing a replay player's cosmetics failed"); }
         }
 
-        private void SetArmExaggeration(bool exaggerate, float step)
-        {
-            armStep = Mathf.Abs(step);
-            if (exaggerate == exaggeratingArms) return;
-            exaggeratingArms = exaggerate;
-            leftSwing.Reset();
-            rightSwing.Reset();
-        }
-
-        private Vector3 ExaggeratedReach(int limb, Vector3 reach)
-        {
-            if (!exaggeratingArms) return reach;
-            ArmSwing swing = limb == LimbSample.LeftHand ? leftSwing : rightSwing;
-            return swing.Exaggerate(root.transform, reach, ArmExaggeration.Amount, armStep);
-        }
-
         private Pose CorrectLimbs(ActorFrame from, ActorFrame to, float blend, float follow, Pose eyes)
         {
             for (int limb = 0; limb < LimbSample.Count; limb++)
@@ -166,7 +144,7 @@ namespace Zetori.Replay.Playback
             Vector3 local = transform.InverseTransformPoint(hand.position);
             Vector3 reach = transform.TransformPoint(target.position + target.rotation * (Quaternion.Inverse(shown.rotation) * (local - shown.position)));
             Quaternion grip = WorldDelta(shown, target) * hand.rotation;
-            TwoBoneIK.Solve(upper, lower, hand, ExaggeratedReach(limb, reach));
+            TwoBoneIK.Solve(upper, lower, hand, reach);
             hand.SetPositionAndRotation(lower.TransformPoint(wrist), grip);
         }
 

@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
-using Zetori.FunFeatures;
 using Zetori.Shared;
 using UnityEngine;
 
@@ -51,7 +50,7 @@ namespace Zetori.GameCamera.Modes
         private static float FollowedYaw(Transform body, Pose eyes) =>
             CasterConfig.OrbitFollows.Value == OrbitPart.Head
                 ? eyes.rotation.eulerAngles.y
-                : FunPose.UprightRotation(body).eulerAngles.y;
+                : body.rotation.eulerAngles.y;
 
         private const float AutoRotateScale = 0.2f;
 

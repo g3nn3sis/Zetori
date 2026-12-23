@@ -1,4 +1,4 @@
-# Room, inspector and music controls
+# Room and inspector controls
 
 ## Public lobbies
 
@@ -19,11 +19,3 @@ You cannot tag for about a second after Zetori teleports you, while you fly with
 Open **Community → Cosmetic inspector** and choose a player. In VR, line up your right fingertip with a visible player and press the right trigger while the inspector is open. You can also open the inspector on a player's **Players** page.
 
 The list shows what the player is wearing and which items you own. **Save colour** keeps the swatch on this PC. **Apply** changes the colour other players see on your gorilla. **Community → Saved player colours** holds up to 12 swatches in `Zetori\PlayerColours.txt`.
-
-## Windows music
-
-Start playback in a Windows media app and enable **Windows Media** under **Music**. Windows chooses the current session. Some apps omit artwork, timing or specific playback commands.
-
-**Volume app** defaults to automatic matching. If the volume buttons stay disabled, select the player in the list of apps on your default Windows audio output. This choice resets when the current media app changes. The buttons change the selected app's mixer volume in five percentage point steps. For a browser, this may affect multiple tabs.
-
-While enabled, Zetori runs a local Windows PowerShell helper to read the [Windows media session](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssession) and send playback commands. It uses the player already running on your PC. No music account credentials are needed. Track information can appear in a capture of your open control panels.

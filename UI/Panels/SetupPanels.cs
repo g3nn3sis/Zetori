@@ -7,10 +7,8 @@ using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
-using Zetori.Player.Exaggeration;
 using Zetori.Player.Local;
 using Zetori.Player.Movement;
-using Zetori.Replay;
 using Zetori.Shared;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
@@ -139,7 +137,6 @@ namespace Zetori.UI.Panels
             CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
             panel.Hint(CasterConfig.DisableAfkKick);
             if (panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
-            DrawRigExaggeration(panel);
         }
 
         private static void DrawPerformance(IPanelSurface panel)
@@ -150,20 +147,6 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.UncapFps);
             NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
             panel.Hint(CasterConfig.BodyLerping);
-        }
-
-        private static void DrawRigExaggeration(IPanelSurface panel)
-        {
-            ArmExaggeration.Enabled = panel.FoldToggle("Rig Exaggeration", ArmExaggeration.Enabled, out bool open);
-            panel.Hint(CasterConfig.RigExaggeration);
-            if (open) panel.Indented(() => DrawArmMovement(panel));
-            if (ArmExaggeration.Enabled && ReplaySession.IsCapturing) panel.Label("Paused while recording or keeping an instant replay");
-        }
-
-        private static void DrawArmMovement(IPanelSurface panel)
-        {
-            ArmExaggeration.Amount = panel.Slider("Arm Movement", ArmExaggeration.Amount, ArmExaggeration.MinimumAmount, ArmExaggeration.MaximumAmount, "F2", "x");
-            panel.Hint(CasterConfig.RigExaggerationAmount);
         }
 
         internal void DrawUiControl(IPanelSurface panel)

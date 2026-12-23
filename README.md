@@ -22,17 +22,14 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 - **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Community:** inspect worn cosmetics and ownership, save player colours, share room invites, pin players and share HUD looks.
-- **Music:** show and control the current track of a compatible Windows media player.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Photos:** 4K captures with a scene, transparent cutout or chroma-key background.
 - **Room tools:** hop public lobbies, select a map and mode, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
-- **[Sound packs](docs/sound-packs.md):** preview local effects in **Soundboard → Sound Packs**, try Zetori Arcade or load your own sounds.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes, keybinds, presets, time/weather controls, and Discord Rich Presence.
-- **Fun features:** flip, spin and pose your own player for the whole room to see. Desktop only, in private rooms and modded lobbies.
 
 Optional cheat alerts flag unusual behaviour; signals are hints, not proof of cheating.
 Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't
@@ -59,12 +56,12 @@ In VR, touch controls to use them and grip the panel handles or camera side bars
 Tap **SAVE SPOT** on the tablet to save its position and angle. In **Settings → Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
 Freecam and WASD flight are desktop-only.
 
-See [room, inspector and music controls](docs/player-tools.md) for matchmaking limits, pointing in VR and setting up Windows music.
+See [room and inspector controls](docs/player-tools.md) for matchmaking limits and pointing in VR.
 
 ## Saved files
 
 Local records live in `Zetori\Profile.bin`.
-Sharing a look or backing it up to personal OneDrive includes only colours and HUD styles.
+Sharing a look includes only colours and HUD styles.
 
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\`, photos in `Zetori\Photos\`, and camera webs in

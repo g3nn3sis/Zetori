@@ -105,7 +105,6 @@
 		<EmbeddedResource Include="Resources\Icons\*.png" LogicalName="Zetori.Icons.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Models\in_game_panel.zmdl" LogicalName="Zetori.Models.in_game_panel.zmdl" />
-		<EmbeddedResource Include="Music\MediaSession.ps1" LogicalName="Zetori.Music.MediaSession.ps1" />
 	</ItemGroup>
 
 	<ItemGroup>

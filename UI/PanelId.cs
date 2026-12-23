@@ -34,14 +34,12 @@ namespace Zetori.UI
         AutoRefRules,
         AutoRefFlags,
         Notifications,
-        FunFeatures,
         Voice,
         Soundboard,
         Stats,
         Performance,
         Community,
         Wardrobe,
-        Watch,
         Count
     }
 }

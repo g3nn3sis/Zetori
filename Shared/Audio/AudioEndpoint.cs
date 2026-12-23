@@ -8,8 +8,6 @@ namespace Zetori.Shared.Audio
 {
     internal static class AudioEndpoint
     {
-        private const int RenderFlow = 0;
-        private const int InProcessServer = 1;
         private const int CaptureFlow = 1;
         private const int CommunicationsRole = 2;
         private const int ConsoleRole = 0;
@@ -25,24 +23,6 @@ namespace Zetori.Shared.Audio
             {
                 Marshal.ReleaseComObject(enumerator);
             }
-        }
-
-        internal static T ActivateOutput<T>() where T : class
-        {
-            IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
-            try
-            {
-                Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(RenderFlow, ConsoleRole, out IMMDevice device));
-                try
-                {
-                    Guid iid = typeof(T).GUID;
-                    Marshal.ThrowExceptionForHR(device.Activate(ref iid, InProcessServer, IntPtr.Zero, out IntPtr instance));
-                    try { return (T)Marshal.GetObjectForIUnknown(instance); }
-                    finally { Marshal.Release(instance); }
-                }
-                finally { Marshal.ReleaseComObject(device); }
-            }
-            finally { Marshal.ReleaseComObject(enumerator); }
         }
 
         private static string? EndpointId(IMMDeviceEnumerator enumerator, int role)

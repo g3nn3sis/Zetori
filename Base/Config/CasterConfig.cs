@@ -58,8 +58,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> OrbitAutoRotate = null!;
         internal static ConfigEntry<OrbitPart> OrbitFollows = null!;
         internal static ConfigEntry<float> BodyLerping = null!;
-        internal static ConfigEntry<bool> RigExaggeration = null!;
-        internal static ConfigEntry<float> RigExaggerationAmount = null!;
         internal static ConfigEntry<bool> RegisterNewRigs = null!;
         internal static ConfigEntry<bool> Microphone = null!;
         internal static ConfigEntry<Key> PushToTalkKey = null!;
@@ -101,17 +99,6 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<float> FreecamMovementSpeed = null!;
         internal static ConfigEntry<float> FreecamRotationSensitivity = null!;
-
-        internal static ConfigEntry<bool> FunUpsideDown = null!;
-        internal static ConfigEntry<bool> FunLieFlat = null!;
-        internal static ConfigEntry<bool> FunSpin = null!;
-        internal static ConfigEntry<bool> FunTumble = null!;
-        internal static ConfigEntry<bool> FunSpinningHead = null!;
-        internal static ConfigEntry<bool> FunUpsideDownHead = null!;
-        internal static ConfigEntry<bool> FunHelicopterArms = null!;
-        internal static ConfigEntry<bool> FunTPose = null!;
-        internal static ConfigEntry<bool> FunZombieArms = null!;
-        internal static ConfigEntry<float> FunSpeed = null!;
 
         internal static ConfigEntry<bool> NameTags = null!;
         internal static ConfigEntry<bool> NameTagPlayerColor = null!;
@@ -228,8 +215,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<float> SoundboardVolume = null!;
         internal static ConfigEntry<bool> SoundboardHearMyself = null!;
         internal static ConfigEntry<bool> SoundboardLoop = null!;
-        internal static ConfigEntry<string> SoundPack = null!;
-        internal static ConfigEntry<bool> MusicEnabled = null!;
         internal static ConfigEntry<TeamSource> AutoRefTeamSource = null!;
         internal static ConfigEntry<bool> AutoRefEvenTeams = null!;
         internal static ConfigEntry<bool> AutoRefCoinToss = null!;
@@ -349,8 +334,6 @@ namespace Zetori.Base.Config
             OrbitAutoRotate = config.Bind("Camera", "Auto Orbit", false, "Slowly rotate the orbit camera around the spectated player with no input. Arrow keys still steer on top.");
             OrbitFollows = config.Bind("Camera", "Orbit Follows", OrbitPart.Body, "Which part of the spectated player the orbit camera's rotation follows: Body turns with their body, Head turns with where they look.");
             BodyLerping = Range(config, "Camera", "Body Lerping", 1f, 0.1f, 2.5f, "Multiplier on how quickly other players' rigs move to their networked position.");
-            RigExaggeration = config.Bind("Camera", "Rig Exaggeration", false, "Make the spectated player's arm movements bigger on your screen only.");
-            RigExaggerationAmount = Range(config, "Camera", "Rig Exaggeration Amount", 1.5f, 1f, 3f, "How much the spectated player's arm movements are multiplied.");
             RegisterNewRigs = config.Bind("Camera", "Register New Rigs", true, "Keep the player list updated as players join and leave.");
             Microphone = config.Bind("Camera", "Microphone", false, "On is all chat, off is push to talk.");
             PushToTalkKey = config.Bind("Camera", "Hold To Talk Key", Key.V, "Hold to open the mic to all chat; release returns to the Microphone setting (push to talk by default).");
@@ -392,17 +375,6 @@ namespace Zetori.Base.Config
 
             FreecamMovementSpeed = Range(config, "Freecam Camera", "Movement Speed", 10f, 1f, 50f, "How fast the camera flies in Freecam mode and while editing a camera web, in metres per second.");
             FreecamRotationSensitivity = Range(config, "Freecam Camera", "Rotation Sensitivity", 0.3f, 0.05f, 2f, "How far the camera turns per unit of mouse movement in Freecam mode and while editing a camera web.");
-
-            FunUpsideDown = config.Bind("Fun Features", "Upside Down", false, "Flip your whole body onto its head.");
-            FunLieFlat = config.Bind("Fun Features", "Lie Flat", false, "Lay your body flat on its back.");
-            FunSpin = config.Bind("Fun Features", "Spin", false, "Turn your body round and round.");
-            FunTumble = config.Bind("Fun Features", "Tumble", false, "Roll your body over sideways again and again.");
-            FunSpinningHead = config.Bind("Fun Features", "Spinning Head", false, "Turn your head round and round.");
-            FunUpsideDownHead = config.Bind("Fun Features", "Upside-Down Head", false, "Turn your head upside down.");
-            FunHelicopterArms = config.Bind("Fun Features", "Helicopter Arms", false, "Whirl your arms around like rotor blades.");
-            FunTPose = config.Bind("Fun Features", "T-Pose", false, "Hold your arms straight out to the sides.");
-            FunZombieArms = config.Bind("Fun Features", "Zombie Arms", false, "Hold your arms straight out in front of you.");
-            FunSpeed = Range(config, "Fun Features", "Speed", 1f, 0.25f, 3f, "How fast the spinning effects move.");
 
             NameTags = config.Bind("Nametags", "Enabled", false, "Show each player's name above their head.");
             NameTagPlayerColor = config.Bind("Nametags", "Player Color", false, "Colour each name with that player's colour instead of white.");
@@ -535,8 +507,6 @@ namespace Zetori.Base.Config
             SoundboardVolume = Range(config, "Soundboard", "Volume", 0.5f, 0f, 1f, "How loud the sounds are.");
             SoundboardHearMyself = config.Bind("Soundboard", "Hear Myself", true, "Also play each sound on this computer so you hear what you send.");
             SoundboardLoop = config.Bind("Soundboard", "Loop", false, "Repeat the sound until you press Stop or turn this off.");
-            SoundPack = config.Bind("Sound Packs", "Pack", string.Empty, "Local sound effects for this PC. An empty selection keeps the game's sounds.");
-            MusicEnabled = config.Bind("Music", "Windows Media", false, "Use Windows media controls to show and control the current track on this PC. Music stays out of the room mic.");
 
             PlayerName = config.Bind("Player", "Name", "ZETORI", "Up to 12 letters or digits.");
             PlayerRed = Range(config, "Player", "Red", 0f, 0f, 1f, "Red part of your player colour. Apply Color sends it to the game.");

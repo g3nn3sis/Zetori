@@ -11,7 +11,6 @@ using Zetori.Player;
 using Zetori.Player.Local;
 using Zetori.Replay;
 using Zetori.TagManager;
-using Zetori.UI.InGame;
 using UnityEngine;
 
 namespace Zetori.UI.Panels
@@ -24,9 +23,6 @@ namespace Zetori.UI.Panels
         private static SharedLook? preview;
         private static string status = string.Empty;
         private static IPanelSurface? drawing;
-        private static readonly string? BackupPath = LookBackup.PersonalPath();
-        private static Task<(bool Saved, LookCode? Look)>? operation;
-        private static bool confirming;
         private static string? invite;
 
         internal static void Draw(IPanelSurface panel)
@@ -38,15 +34,6 @@ namespace Zetori.UI.Panels
 
         private static void DrawContent(IPanelSurface panel)
         {
-            if (operation != null)
-            {
-                if (!operation.IsCompleted || !CanChangeLayout(panel))
-                {
-                    panel.Label("Accessing OneDrive folder...");
-                    return;
-                }
-                FinishOperation();
-            }
             if (!ReplaySession.IsReplaying && panel.Fold("Room & invites")) panel.Indented(DrawPlayers);
             InspectorPanel.Draw(panel);
             panel.Button("Preview from Clipboard", Paste);
@@ -65,11 +52,7 @@ namespace Zetori.UI.Panels
             panel.Button("Share on GitHub Gist", Share);
             panel.Hint("Copy your look and open GitHub in your browser. Paste into a new public gist with ZetoriLook1 in the description to share.");
             if (panel.Fold("Starter Looks")) panel.Indented(DrawStarters);
-            if (BackupPath != null && panel.Fold("Personal OneDrive")) panel.Indented(DrawBackup);
-            else confirming = false;
         }
-
-        private static bool CanChangeLayout(IPanelSurface panel) => panel is InGameSurface || Event.current.type == EventType.Layout;
 
         private static void DrawPlayers()
         {
@@ -142,68 +125,6 @@ namespace Zetori.UI.Panels
                 panel.Button(SessionPins.Contains(rig.Creator?.UserId) ? "Unpin" : "Pin", toggle);
                 panel.Hint("Keep this player near the top of the VR player list for this game session.");
             };
-        }
-
-        private static void DrawBackup()
-        {
-            IPanelSurface panel = drawing!;
-            if (confirming)
-            {
-                panel.Label("Replace your saved look?");
-                panel.Button("Replace Backup", Replace);
-                panel.Hint("Overwrite ZetoriLook.txt in your personal OneDrive with your current look.");
-                panel.Button("Keep Backup", Keep);
-                panel.Hint("Leave the existing file unchanged.");
-                return;
-            }
-            panel.Button("Back Up My Look", Save);
-            panel.Hint("Save only your colours and HUD styles to ZetoriLook.txt. OneDrive handles sync.");
-            panel.Button("Preview Backup", Restore);
-            panel.Hint("Read your personal OneDrive look. Apply it only after reviewing the preview.");
-        }
-
-        private static void Save() => WriteBackup(false);
-
-        private static void Replace() => WriteBackup(true);
-
-        private static void Keep() => confirming = false;
-
-        private static void WriteBackup(bool overwrite)
-        {
-            confirming = false;
-            string code = SharedLook.CurrentCode();
-            operation = Task.Run(() => (LookBackup.Write(BackupPath!, code, overwrite), (LookCode?)null));
-        }
-
-        private static void Restore()
-        {
-            Cancel();
-            operation = Task.Run(() => (false, (LookCode?)LookBackup.Read(BackupPath!)));
-        }
-
-        private static void FinishOperation()
-        {
-            var completed = operation!;
-            operation = null;
-            if (completed.IsFaulted)
-            {
-                status = completed.Exception!.GetBaseException() switch
-                {
-                    FileNotFoundException => "No backup found.",
-                    InvalidDataException => "Invalid look backup.",
-                    _ => "Check OneDrive folder access."
-                };
-                return;
-            }
-            var result = completed.Result;
-            if (result.Look != null)
-            {
-                preview = new SharedLook(result.Look);
-                status = "OneDrive preview";
-                return;
-            }
-            confirming = !result.Saved;
-            status = result.Saved ? "Saved to OneDrive folder." : string.Empty;
         }
 
         private static void DrawStarters()

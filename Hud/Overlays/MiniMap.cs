@@ -4,7 +4,6 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.FunFeatures;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 using Zetori.Hud.Layout;
@@ -83,7 +82,7 @@ namespace Zetori.Hud.Overlays
                 return;
             }
             EnsureTexture(Mathf.RoundToInt(miniMapSize * UI.UiScale.Factor));
-            topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, FunPose.UprightRotation(target).eulerAngles.y, 0f));
+            topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, target.rotation.eulerAngles.y, 0f));
             topViewCamera.enabled = !VrCameraRig.HeadsetActive || headsetRedraw.Due(Time.unscaledTime);
         }
 

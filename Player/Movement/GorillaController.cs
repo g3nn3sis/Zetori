@@ -4,7 +4,6 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.FunFeatures;
 using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.Shared;
@@ -101,7 +100,7 @@ namespace Zetori.Player.Movement
 
         private void Fly(GTPlayer player, GorillaTagger tagger, Mouse mouse)
         {
-            Quaternion facing = FunPose.UprightRotation(tagger.offlineVRRig.transform);
+            Quaternion facing = tagger.offlineVRRig.transform.rotation;
             Vector3 direction = FlightInput.Direction(facing, facing * Vector3.up);
             Vector3 velocity = Vector3.ClampMagnitude(direction, 1f) * MovementSpeed;
             player.transform.position += velocity * Time.deltaTime;
