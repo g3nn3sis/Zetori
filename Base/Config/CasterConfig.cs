@@ -24,7 +24,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using Zetori.UI.Toasts;
 using Zetori.Base.Config.Keys;
-using Zetori.Functions;
 using Zetori.Sky;
 using Zetori.Zfx;
 using Zetori.UI.Gradients;
@@ -41,7 +40,6 @@ namespace Zetori.Base.Config
         private static bool dirty;
         private static float lastChange;
 
-        internal static readonly ConfigEntry<bool>[] Functions = new ConfigEntry<bool>[(int)FunctionId.Count];
         internal static ZfxSettings Zfx = null!;
         internal static SkySettings Sky = null!;
 
@@ -309,8 +307,6 @@ namespace Zetori.Base.Config
             HashSet<(string Section, string Key)> stored = StoredKeys(config);
             config.SaveOnConfigSet = false;
 
-            foreach (FunctionInfo function in FunctionCatalog.All)
-                Functions[(int)function.Id] = config.Bind("Functions", function.Id.ToString(), true, function.Description);
             Zfx = new ZfxSettings(config);
             Sky = new SkySettings(config);
 

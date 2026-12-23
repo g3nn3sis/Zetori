@@ -6,7 +6,6 @@ using System.Reflection;
 using HarmonyLib;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Functions;
 using Zetori.Player;
 using Zetori.Replay;
 using GorillaGameModes;
@@ -112,7 +111,7 @@ namespace Zetori.TagManager
                     privateRoom: inRoom && network!.SessionIsPrivate,
                     master: inRoom && network!.IsMasterClient,
                     infectionRoom: inRoom && TagManager != null,
-                    takeControl: CasterConfig.TagManagerEnabled.Value && FunctionLoader.IsLoaded(FunctionId.Referee),
+                    takeControl: CasterConfig.TagManagerEnabled.Value,
                     refereed: Referee != null,
                     localFirst: CasterConfig.TagManagerLocalFirst.Value,
                     refereeOnly: CasterConfig.TagManagerRefereeOnly.Value,

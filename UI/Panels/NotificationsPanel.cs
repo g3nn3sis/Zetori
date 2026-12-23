@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.GameCamera.Vr;
 using Zetori.UI.Toasts;
 
 namespace Zetori.UI.Panels
@@ -22,7 +23,7 @@ namespace Zetori.UI.Panels
             DrawPlacement(panel, enabled);
             panel.Button("Show Test", showTest, enabled);
             panel.Hint("Show an example notification to check where it appears.");
-            if (panel.Fold("Headset")) panel.Indented(() => DrawHeadset(panel, enabled));
+            if (VrCameraRig.HeadsetActive && panel.Fold("Headset")) panel.Indented(() => DrawHeadset(panel, enabled));
             if (panel.Fold("Timing")) panel.Indented(() => DrawTiming(panel, enabled));
             if (panel.Fold("Topics")) panel.Indented(() => DrawTopics(panel, enabled));
         }

@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Functions;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
@@ -59,7 +58,7 @@ namespace Zetori.GameCamera
             }
         }
 
-        private static bool RunsVrCamera => VrCameraRig.HeadsetActive && ActiveMode == CameraMode.Camera && FunctionLoader.IsLoaded(FunctionId.VrCamera);
+        private static bool RunsVrCamera => VrCameraRig.HeadsetActive && ActiveMode == CameraMode.Camera;
 
         internal static bool FilmsVrFirstPerson => RunsVrCamera && CasterConfig.VrMode.Value == VrCameraMode.FirstPerson;
 

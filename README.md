@@ -18,9 +18,10 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 
 ## Features
 
-Zetori loads as separate **functions**. Pick how you play in the **Functions** panel (**Play in VR**,
-**Play on Desktop**, **Cast**, **Create**, **Referee**, **Light** or **Everything**) or switch single
-functions. What you leave off does not run, and its panels disappear.
+Zetori checks whether you are in a headset and loads what fits, with nothing to set up. On **Desktop**
+you get the full panels, WASD flight, freecam and every casting tool. In **VR** you get the headset
+panel, the camera tablet and in-view notifications, with simpler pages for the same features. Each can
+have its own default preset, and the desktop panels still open on the game window while you play in VR.
 
 - **[ZFX](docs/zfx.md):** ray-traced shadows, bounced light and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Twelve presets are ready to use, and quality lowers by itself to keep your frame rate.
 - **Skies:** painted skies with drifting clouds, stars and aurora that light the map to match. Pick one, let them follow the time of day, or add your own 360 degree panorama.
@@ -78,8 +79,8 @@ Discord Rich Presence is on by default; turn it off with Discord Presence in Gen
 
 - **No panels:** check `BepInEx\LogOutput.log` for `Zetori` and confirm the DLL is under `BepInEx\plugins\`.
 - **Camera does not move:** check the log for `The game's shoulder camera was not found`; a game update may require a newer release.
-- **Game runs slower:** lower the quality in **ZFX**, pick the **Clear View** preset, or unload ZFX in **Functions**.
-- **A panel is missing:** its function is not loaded. Turn it on in **Functions**, or search for it with `/`.
+- **Game runs slower:** lower the quality in **ZFX**, pick the **Clear View** preset, or turn ZFX off.
+- **WASD or Freecam is missing:** both are for Desktop and are hidden while a headset is active.
 - **No Discord presence:** keep Discord running and turn on Discord Presence in General; presence appears within about 30 seconds.
 - **Other problems:** [open an issue](https://github.com/g3nn3sis/Zetori/issues/new/choose) with `LogOutput.log`.
 

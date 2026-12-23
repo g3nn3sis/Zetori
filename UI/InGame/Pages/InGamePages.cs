@@ -7,7 +7,6 @@ using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Functions;
 using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
@@ -30,6 +29,7 @@ namespace Zetori.UI.InGame.Pages
         internal const string PlayersTitle = "Players";
         internal const string VrCameraTitle = "VR Camera";
         internal const string HostTitle = "Host";
+        private const string OverlaysTitle = "Overlays";
         private const string HomeLabel = "Home";
         private const string BackLabel = "Back";
         private const string SummonCameraLabel = "Camera Here";
@@ -38,6 +38,7 @@ namespace Zetori.UI.InGame.Pages
         private const string PlayersTip = "Everyone in the room: spectate, mute or report them, and see their cheat signals.";
         private const string VrCameraTip = "Stream from the camera tablet, pick its shot and set its field of view.";
         private const string HostTip = "Run your own matches: the scoreboard, match timer and Tag Manager.";
+        private const string OverlaysTip = "Choose what people watching your game window see. Fine-tune each overlay in the panels on that window.";
         private const string PanelTip = "Pin Home shortcuts, adjust sounds, haptics, hold time and size, or move this panel.";
         private const string Offline = "Not in a room";
         private const float TitleWeight = 3f;
@@ -130,7 +131,6 @@ namespace Zetori.UI.InGame.Pages
         {
             if (wardrobe.InHeadset) return WardrobePage;
             if (page == WardrobePage) return returnPage;
-            if (page >= 0 && !sections[page].Available) return Home;
             return requestedPage ?? page;
         }
 
@@ -215,8 +215,9 @@ namespace Zetori.UI.InGame.Pages
         private static InGameSection[] BuildSections(PanelContent content, Action<IPanelSurface> drawPlayers, Action recenter, Action close, List<InGameHomeTab> tabs)
         {
             var players = new InGameSection(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersTip, PlayersSummary);
-            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraTip, VrCameraPanel.Summary, function: FunctionId.VrCamera);
-            var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary, function: FunctionId.Referee);
+            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraTip, VrCameraPanel.Summary);
+            var overlays = new InGameSection(OverlaysTitle, IconGlyph.Scoreboard, PanelContent.WithTip(OverlaysTip, HeadsetOverlaysPanel.Draw), OverlaysTip, HeadsetOverlaysPanel.Summary);
+            var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary);
             var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, PanelContent.WithTip(PanelTip, new InGameSettingsPanel(recenter, close).Draw), PanelTip);
             var list = new List<InGameSection>();
             foreach (PanelGroup tab in InGameHomeTabs.All)
@@ -225,9 +226,10 @@ namespace Zetori.UI.InGame.Pages
                 foreach (PanelId id in tab.Panels)
                 {
                     if (id == PanelId.Camera) list.Add(vrCamera);
-                    if (id == PanelId.TagManager) list.Add(host);
+                    if (id == PanelId.AutoRef) list.Add(host);
                     list.Add(PanelSection(content, id));
                     if (id == PanelId.Main) list.Add(players);
+                    if (id == PanelId.Camera) list.Add(overlays);
                     if (id == PanelId.Presets) list.Add(panelSettings);
                 }
                 tabs.Add(new InGameHomeTab(tab.Title, tab.Icon, first, list.Count));
@@ -246,7 +248,6 @@ namespace Zetori.UI.InGame.Pages
         private static Func<string>? PanelSummary(PanelId id) => id switch
         {
             PanelId.Main => RoomSummary,
-            PanelId.Functions => FunctionsPanel.Summary,
             PanelId.Zfx => ZfxPanel.Summary,
             PanelId.Sky => SkyPanel.Summary,
             _ => null
@@ -294,7 +295,7 @@ namespace Zetori.UI.InGame.Pages
             else if (page == WardrobePage) DrawNavigation(BackLabel, leaveWardrobe, PanelCatalog.Title(PanelId.Wardrobe), Color.white);
             else DrawNavigation(HomeLabel, goHome, sections[page].Title, Color.white);
             if (ReplaySession.IsReplaying) surface.Button("Exit Replay", exitReplay);
-            else if (FunctionLoader.IsLoaded(FunctionId.VrCamera))
+            else
             {
                 surface.Button(SummonCameraLabel, summonCamera);
                 surface.Hint(SummonCameraTip);

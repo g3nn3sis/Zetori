@@ -4,7 +4,6 @@
 
 using Zetori.AutoRef;
 using Zetori.Base.Config;
-using Zetori.Functions;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Discovery;
@@ -118,7 +117,6 @@ namespace Zetori.UI
 
         private void Reveal(PanelId id, IReadOnlyList<string> foldPath)
         {
-            FunctionLoader.LoadFor(id);
             bool redirected = PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled;
             if (redirected) id = PanelId.AutoRef;
             PanelVisibility.Show(id);

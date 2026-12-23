@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Functions;
 using Zetori.UI.Icons;
 
 namespace Zetori.UI
@@ -10,7 +11,7 @@ namespace Zetori.UI
     {
         internal static readonly PanelGroup[] Groups =
         {
-            new PanelGroup("Zetori", PanelId.Main, PanelId.Functions, PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds),
+            new PanelGroup("Zetori", PanelId.Main, PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds),
             new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.Time, PanelId.MapLoader),
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.Wasd),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
@@ -47,7 +48,6 @@ namespace Zetori.UI
             PanelId.Presets => "Presets",
             PanelId.Keybinds => "Keybinds",
             PanelId.Performance => "Performance",
-            PanelId.Functions => "Functions",
             PanelId.Zfx => "ZFX",
             PanelId.Sky => "Skies",
             PanelId.Community => "Community",
@@ -93,7 +93,6 @@ namespace Zetori.UI
             PanelId.Notifications => "Short pop-ups on the game window or in your headset: where they sit and what they tell you about.",
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
-            PanelId.Functions => "Choose what Zetori loads: pick how you play or switch single functions.",
             PanelId.Zfx => "Ray-traced light, reflections, glow and colour. Pick a preset or tune every part.",
             PanelId.Sky => "Painted skies with moving clouds, stars and aurora.",
             PanelId.Community => "Inspect cosmetics, save player colours, pin players and share overlay styles.",
@@ -132,7 +131,6 @@ namespace Zetori.UI
             PanelId.Presets => IconGlyph.Layers,
             PanelId.Keybinds => IconGlyph.Keyboard,
             PanelId.Performance => IconGlyph.Gauge,
-            PanelId.Functions => IconGlyph.Blocks,
             PanelId.Zfx => IconGlyph.Sparkles,
             PanelId.Sky => IconGlyph.Cloud,
             PanelId.Community => IconGlyph.People,
@@ -161,7 +159,11 @@ namespace Zetori.UI
 
         internal static bool OpensHidden(PanelId id) => id == PanelId.Wardrobe || IsAutoRefPart(id);
 
-        internal static bool DesktopOnly(PanelId id) => id is PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds;
+        internal static FunctionReach Reach(PanelId id) => id is PanelId.FreecamCamera or PanelId.Wasd ? FunctionReach.Desktop : FunctionReach.Both;
+
+        internal static bool DesktopOnly(PanelId id) => id
+            is PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds or PanelId.Web or PanelId.TagManager
+            or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap;
 
         internal static bool IsAutoRefPart(PanelId id) => Array.IndexOf(AutoRefParts, id) >= 0;
 

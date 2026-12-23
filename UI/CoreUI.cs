@@ -145,8 +145,8 @@ namespace Zetori.UI
                 return;
             }
             if (panels == null) return;
-            inGamePanel ??= new InGamePanel(panels);
-            try { inGamePanel.Tick(); }
+            if (VrCameraRig.HeadsetActive) inGamePanel ??= new InGamePanel(panels);
+            try { inGamePanel?.Tick(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel", e, "Updating the in-game panel failed"); }
         }
 

@@ -5,7 +5,6 @@
 using Photon.Pun;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Functions;
 using Zetori.GameCamera;
 using Zetori.Player;
 using Zetori.Replay;
@@ -22,7 +21,6 @@ namespace Zetori.UI.InGame.Pages
         private readonly string[] details;
         private readonly Action[] openSection;
         private readonly Action[] selectTab;
-        private readonly List<int> cards = new List<int>();
         private readonly int players;
         private readonly int camera;
         private readonly int host;
@@ -66,7 +64,6 @@ namespace Zetori.UI.InGame.Pages
         {
             for (int i = 0; i < tabs.Length; i++)
             {
-                if (!HasCards(tabs[i])) continue;
                 surface.Tab(tabs[i].Title, (int)tabs[i].Icon, i == shownTab, i != shownTab && HasUnexplored(tabs[i]), selectTab[i]);
             }
         }
@@ -74,9 +71,9 @@ namespace Zetori.UI.InGame.Pages
         internal void DrawCards()
         {
             DrawShortcuts();
-            CollectCards(tabs[shownTab]);
-            for (int first = 0; first < cards.Count; first += CardColumns)
-                using (surface.Row()) DrawCardRow(first);
+            InGameHomeTab tab = tabs[shownTab];
+            for (int first = tab.First; first < tab.End; first += CardColumns)
+                using (surface.Row()) DrawCardRow(first, tab.End);
         }
 
         private void DrawShortcuts()
@@ -106,15 +103,15 @@ namespace Zetori.UI.InGame.Pages
                 case HomeShortcut.Replay: DrawLink(replay); break;
                 case HomeShortcut.Zfx: DrawLink(zfx); break;
                 case HomeShortcut.Skies: DrawLink(skies); break;
-                case HomeShortcut.Scoreboard when FunctionLoader.Shows(PanelId.Scoreboard):
+                case HomeShortcut.Scoreboard:
                     surface.Button(CasterConfig.ScoreboardEnabled.Value ? "Score: On" : "Score: Off", toggleScoreboard);
                     surface.Hint(CasterConfig.ScoreboardEnabled);
                     break;
-                case HomeShortcut.Names when FunctionLoader.Shows(PanelId.Nametag):
+                case HomeShortcut.Names:
                     surface.Button(CasterConfig.NameTags.Value ? "Names: On" : "Names: Off", toggleNames);
                     surface.Hint(CasterConfig.NameTags);
                     break;
-                case HomeShortcut.Minimap when FunctionLoader.Shows(PanelId.MiniMap):
+                case HomeShortcut.Minimap:
                     surface.Button(CasterConfig.MiniMapEnabled.Value ? "Map: On" : "Map: Off", toggleMap);
                     surface.Hint(CasterConfig.MiniMapEnabled);
                     break;
@@ -123,7 +120,7 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawLink(int index)
         {
-            if (index < 0 || !sections[index].Available) return;
+            if (index < 0) return;
             surface.Button(sections[index].Title, openSection[index]);
             surface.Hint(sections[index].Tip);
         }
@@ -132,7 +129,6 @@ namespace Zetori.UI.InGame.Pages
         {
             int next = requestedTab ?? shownTab;
             requestedTab = null;
-            if (!HasCards(tabs[next])) next = 0;
             if (next == shownTab) return false;
             shownTab = next;
             return true;
@@ -149,25 +145,11 @@ namespace Zetori.UI.InGame.Pages
             }
         }
 
-        private bool HasCards(InGameHomeTab tab)
-        {
-            for (int i = tab.First; i < tab.End; i++)
-                if (sections[i].Available) return true;
-            return false;
-        }
-
-        private void CollectCards(InGameHomeTab tab)
-        {
-            cards.Clear();
-            for (int i = tab.First; i < tab.End; i++)
-                if (sections[i].Available) cards.Add(i);
-        }
-
-        private void DrawCardRow(int first)
+        private void DrawCardRow(int first, int end)
         {
             for (int i = first; i < first + CardColumns; i++)
             {
-                if (i < cards.Count) DrawCard(cards[i]);
+                if (i < end) DrawCard(i);
                 else surface.Spacer();
             }
         }
@@ -182,7 +164,7 @@ namespace Zetori.UI.InGame.Pages
         private bool HasUnexplored(InGameHomeTab tab)
         {
             for (int i = tab.First; i < tab.End; i++)
-                if (sections[i].Available && sections[i].Unexplored) return true;
+                if (sections[i].Unexplored) return true;
             return false;
         }
     }

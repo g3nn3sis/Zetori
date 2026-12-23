@@ -31,13 +31,16 @@ namespace Zetori.UI.Panels
                 if (!VrCameraRig.HeadsetActive)
                 {
                     panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam);
-                    panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys. Not in VR.");
+                    panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys.");
                 }
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
                 panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
             }
-            panel.Button("Camera", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera && VrCameraRig.HeadsetActive);
-            panel.Hint("Show the in-game VR camera tablet's view. Only with a headset on.");
+            if (VrCameraRig.HeadsetActive)
+            {
+                panel.Button("Camera Tablet", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera);
+                panel.Hint("Show the in-game VR camera tablet's view.");
+            }
             DrawLens(panel);
             if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
             if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
@@ -108,8 +111,7 @@ namespace Zetori.UI.Panels
 
         internal static void DrawWasd(IPanelSurface panel)
         {
-            if (VrCameraRig.HeadsetActive) panel.Label("WASD is off in VR");
-            else if (CameraManager.mode == CameraMode.Freecam) panel.Label("WASD is off in Freecam mode");
+            if (CameraManager.mode == CameraMode.Freecam) panel.Label("WASD is off in Freecam mode");
             else if (CameraManager.mode == CameraMode.Web && WebCamera.Editing) panel.Label("WASD is off while editing a camera web");
             else
             {
@@ -123,8 +125,7 @@ namespace Zetori.UI.Panels
 
         internal static void DrawFreecam(IPanelSurface panel)
         {
-            if (VrCameraRig.HeadsetActive) panel.Label("Freecam is off in VR");
-            else if (CameraManager.ActiveMode != CameraMode.Freecam) panel.Label("Camera is not in Freecam mode");
+            if (CameraManager.ActiveMode != CameraMode.Freecam) panel.Label("Camera is not in Freecam mode");
             CasterConfig.FreecamMovementSpeed.Value = panel.Slider("Movement Speed", CasterConfig.FreecamMovementSpeed.Value, 1f, 50f, "F1", " m/s");
             panel.Hint(CasterConfig.FreecamMovementSpeed);
             CasterConfig.FreecamRotationSensitivity.Value = panel.Slider("Rotation Sensitivity", CasterConfig.FreecamRotationSensitivity.Value, 0.05f, 2f);

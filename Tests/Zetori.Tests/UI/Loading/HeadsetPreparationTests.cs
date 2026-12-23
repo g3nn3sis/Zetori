@@ -31,16 +31,6 @@ namespace Zetori.Tests.UI.Loading
         }
 
         [Fact]
-        public void HeadsetWaitsOnlyForThePanelWithoutTheCameraTablet()
-        {
-            var preparation = new HeadsetPreparation();
-            preparation.SkipTablet();
-            Assert.False(preparation.Complete(true));
-            preparation.MarkPanelReady();
-            Assert.True(preparation.Complete(true));
-        }
-
-        [Fact]
         public void FailureReleasesTheLoadingScreen()
         {
             var preparation = new HeadsetPreparation();

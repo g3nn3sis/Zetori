@@ -5,7 +5,6 @@
 using Zetori.UI.Onboarding;
 using Zetori.Base;
 using Zetori.Base.Config;
-using Zetori.Functions;
 using Zetori.GameCamera.Vr;
 using UnityEngine;
 using Zetori.Base.Config.Keys;
@@ -21,7 +20,6 @@ namespace Zetori.UI.Tips
         private readonly TourProgress<PanelId> progress;
         private readonly Action<IPanelSurface> draw;
         private bool panelsWereHidden;
-        private Experience? experienceAtStart;
         private string presetAtStart = string.Empty;
         private int presetsAtStart;
         private int presetCount;
@@ -40,9 +38,6 @@ namespace Zetori.UI.Tips
                 new TourStep<PanelId>(
                     () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the panels, then press it again to bring them back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
-                new TourStep<PanelId>(
-                    () => "Tell Zetori how you play in the Functions panel. It loads only what that needs, and you can change it any time.",
-                    PanelId.Functions, () => experienceAtStart = FunctionLoader.Experience, () => FunctionLoader.Experience != experienceAtStart),
                 new TourStep<PanelId>(
                     () => "Give the game a new look: pick a preset in the ZFX panel, and a sky in Skies.",
                     PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),

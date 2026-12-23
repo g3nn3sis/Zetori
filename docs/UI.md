@@ -71,9 +71,8 @@ The headset and HUD editor use the full gradient.
   Try the headset picker and confirm the result appears in both interfaces.
 - Open the wardrobe, rotate the preview, scroll categories and try both hand options.
   Check that scrolling and filtering clear keyboard focus on the previous item.
-- In **Functions**, load each setup in turn. Check that panels appear and disappear, on the
-  desktop and in the headset.
-- While recording, load a setup without Replays. Check that recording carries on and that the
-  Replays panels go away once the replay is saved. Do the same with Referee during a match.
-- Turn on **Stick Time**, then unload **World** and **Skies**. Check that time moves again.
-- Unload **Voice & Sounds** and **Referee** while a sound plays. Check that others still hear your mic.
+- Start on desktop and then in a headset. Check the log for `Loading the Desktop features` or
+  `Loading the Headset features`, that WASD and Freecam only show on desktop, and that the headset
+  panel's **Overlays** page switches the overlays on the game window.
+- Close SteamVR while the game runs. Check that the log switches to the Desktop features and that
+  WASD works.

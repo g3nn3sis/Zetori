@@ -4,6 +4,7 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.GameCamera.Vr;
 using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using Zetori.Zfx;
@@ -88,8 +89,8 @@ namespace Zetori.UI.Panels
         {
             DrawSwitch(panel, "Game Window", Settings.OnScreen);
             EnumChoice.Draw(panel, "Window Quality", Settings.ScreenQuality);
-            DrawSwitch(panel, "Headset", Settings.InHeadset);
-            if (panel is not InGameSurface) EnumChoice.Draw(panel, "Headset Quality", Settings.HeadsetQuality);
+            if (VrCameraRig.HeadsetActive) DrawSwitch(panel, "Headset", Settings.InHeadset);
+            if (VrCameraRig.HeadsetActive && panel is not InGameSurface) EnumChoice.Draw(panel, "Headset Quality", Settings.HeadsetQuality);
             DrawSwitch(panel, "Keep Frame Rate", Settings.KeepFrameRate);
             DrawSwitch(panel, "Smooth Edges", Settings.SmoothEdges);
             DrawSwitch(panel, "Rain Wets The World", Settings.RainReacts);

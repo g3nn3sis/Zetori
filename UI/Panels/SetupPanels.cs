@@ -117,11 +117,11 @@ namespace Zetori.UI.Panels
             if (VrCameraRig.HeadsetActive) return;
             bool allowed = RigTeleport.Allowed;
             panel.Button("Be At Table", RigTeleport.ToTable, allowed);
-            panel.Hint("Move your own player onto the table. Not in VR.");
+            panel.Hint("Move your own player onto the table.");
             panel.Button("Be At Stump", RigTeleport.ToStump, allowed && LaunchSpawn.Captured);
-            panel.Hint("Move your own player back to where you spawned when the game opened. Not in VR.");
+            panel.Hint("Move your own player back to where you spawned when the game opened.");
             panel.Button(RigTeleport.SpectatedPlayer != null ? "Be At Player" : "Be At Camera", RigTeleport.ToView, allowed);
-            panel.Hint("Move your own player to the player you are spectating, or to the camera when you aren't spectating anyone. Not in VR.");
+            panel.Hint("Move your own player to the player you are spectating, or to the camera when you aren't spectating anyone.");
         }
 
         internal static void DrawSettings(IPanelSurface panel)

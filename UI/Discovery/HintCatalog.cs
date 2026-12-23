@@ -13,7 +13,6 @@ using Zetori.GameCamera.Vr;
 using Zetori.TagManager;
 using Zetori.Player;
 using Zetori.Base.Config.Keys;
-using Zetori.Functions;
 using Zetori.Zfx.Looks;
 
 namespace Zetori.UI.Discovery
@@ -22,13 +21,7 @@ namespace Zetori.UI.Discovery
     {
         private const int CrowdSize = 3;
 
-        internal static FeatureHint<PanelId>[] Build(HintSignals signals) => Array.ConvertAll(ForDesktop(signals), WhileLoaded);
-
-        private static FeatureHint<PanelId> WhileLoaded(FeatureHint<PanelId> hint) => hint.Target is PanelId target
-            ? new FeatureHint<PanelId>(hint.Id, hint.Text, target, () => FunctionLoader.Shows(target) && hint.Ready(), hint.Retired, hint.HoldSeconds, hint.Immediate)
-            : hint;
-
-        private static FeatureHint<PanelId>[] ForDesktop(HintSignals signals) => new[]
+        internal static FeatureHint<PanelId>[] Build(HintSignals signals) => new[]
         {
             new FeatureHint<PanelId>(
                 "SpectateKeys",
@@ -122,7 +115,7 @@ namespace Zetori.UI.Discovery
                 "VrCameraTablet",
                 () => "Double-press A on your right controller to bring up the camera tablet.",
                 null,
-                () => FunctionLoader.IsLoaded(FunctionId.VrCamera) && CameraManager.ActiveMode == CameraMode.Camera,
+                () => CameraManager.ActiveMode == CameraMode.Camera,
                 () => signals.ToggledTablet,
                 60f),
             new FeatureHint<PanelId>(
@@ -150,7 +143,7 @@ namespace Zetori.UI.Discovery
                 "VrLooks",
                 () => "Open the Look tab on the Zetori panel to change the sky or give the game a new look with ZFX.",
                 null,
-                () => InRoom && (FunctionLoader.IsLoaded(FunctionId.Zfx) || FunctionLoader.IsLoaded(FunctionId.Sky)),
+                () => InRoom,
                 () => ExploredPanels.IsExplored(PanelId.Zfx) || ExploredPanels.IsExplored(PanelId.Sky),
                 90f),
             new FeatureHint<PanelId>(
@@ -173,7 +166,7 @@ namespace Zetori.UI.Discovery
             get
             {
                 for (int i = 0; i < (int)PanelId.Count; i++)
-                    if (!PanelCatalog.DesktopOnly((PanelId)i) && FunctionLoader.Shows((PanelId)i) && ExploredPanels.ShowsMarker((PanelId)i)) return true;
+                    if (!PanelCatalog.DesktopOnly((PanelId)i) && ExploredPanels.ShowsMarker((PanelId)i)) return true;
                 return false;
             }
         }

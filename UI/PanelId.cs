@@ -38,7 +38,6 @@ namespace Zetori.UI
         Performance,
         Community,
         Wardrobe,
-        Functions,
         Zfx,
         Sky,
         Count

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
+using Zetori.Functions;
 using Zetori.History.Social;
 using Zetori.UI;
 using Zetori.UI.InGame.Pages;
@@ -35,6 +36,19 @@ namespace Zetori.Tests.UI
             Assert.InRange(InGameHomeTabs.All.Length, 1, 8);
             Assert.All(InGameHomeTabs.All, tab => Assert.InRange(tab.Panels.Length, 1, 4));
         }
+
+        [Fact]
+        public void KeyboardFlightIsTheOnlyThingAHeadsetSessionDropsFromTheWindow()
+        {
+            var dropped = Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i)
+                .Where(id => (PanelCatalog.Reach(id) & FunctionReach.Headset) == 0).ToArray();
+            Assert.Equal(new[] { PanelId.Wasd, PanelId.FreecamCamera }, dropped);
+            Assert.All(dropped, id => Assert.True(PanelCatalog.DesktopOnly(id)));
+        }
+
+        [Fact]
+        public void EveryPanelReachesTheDesktop() =>
+            Assert.All(Enumerable.Range(0, (int)PanelId.Count), i => Assert.True((PanelCatalog.Reach((PanelId)i) & FunctionReach.Desktop) != 0));
 
         [Theory]
         [InlineData((int)PanelId.Performance)]
