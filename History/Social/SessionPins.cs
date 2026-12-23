@@ -14,7 +14,5 @@ namespace Zetori.History.Social
         {
             if (!string.IsNullOrEmpty(id) && !pinned.Add(id!)) pinned.Remove(id!);
         }
-
-        internal static void Clear() => pinned.Clear();
     }
 }

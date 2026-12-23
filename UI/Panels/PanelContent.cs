@@ -59,7 +59,6 @@ namespace Zetori.UI.Panels
             PanelId.Performance => PerformancePanel.Draw,
             PanelId.Zfx => zfx.Draw,
             PanelId.Sky => sky.Draw,
-            PanelId.Community => CommunityPanel.Draw,
             PanelId.CheatAlerts => CheatAlertsPanel.Draw,
             PanelId.AutoRef => AutoRefPanel.DrawLauncher,
             PanelId.AutoRefMatch => AutoRefPanel.DrawMatch,

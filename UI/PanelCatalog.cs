@@ -11,12 +11,13 @@ namespace Zetori.UI
     {
         internal static readonly PanelGroup[] Groups =
         {
-            new PanelGroup("Zetori", PanelId.Main, PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds),
-            new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.Time, PanelId.MapLoader),
-            new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.Wasd),
-            new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
-            new PanelGroup("Match", PanelId.TagManager, PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags, PanelId.CheatAlerts),
-            new PanelGroup("You", PanelId.Player, PanelId.Voice, PanelId.Soundboard, PanelId.Performance, PanelId.Community, PanelId.Wardrobe)
+            new PanelGroup("Play", PanelId.Main, PanelId.Presets, PanelId.Player, PanelId.MapLoader, PanelId.Wardrobe),
+            new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.Time, PanelId.Nametag),
+            new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Wasd, PanelId.Web, PanelId.Replay),
+            new PanelGroup("Overlays", PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
+            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts, PanelId.Voice, PanelId.Soundboard,
+                PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
+            new PanelGroup("Settings", PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Performance, PanelId.Keybinds)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
@@ -50,7 +51,6 @@ namespace Zetori.UI
             PanelId.Performance => "Performance",
             PanelId.Zfx => "ZFX",
             PanelId.Sky => "Skies",
-            PanelId.Community => "Community",
             PanelId.CheatAlerts => "Cheat Alerts",
             PanelId.AutoRef => "AutoRef",
             PanelId.AutoRefMatch => "AutoRef Match",
@@ -95,7 +95,6 @@ namespace Zetori.UI
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
             PanelId.Zfx => "Ray-traced light, reflections, glow and colour. Pick a preset or tune every part.",
             PanelId.Sky => "Painted skies with moving clouds, stars and aurora.",
-            PanelId.Community => "Inspect cosmetics, save player colours, pin players and share overlay styles.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
             PanelId.Soundboard => "Play soundboard files through your mic.",
             _ => string.Empty
@@ -133,7 +132,6 @@ namespace Zetori.UI
             PanelId.Performance => IconGlyph.Gauge,
             PanelId.Zfx => IconGlyph.Sparkles,
             PanelId.Sky => IconGlyph.Cloud,
-            PanelId.Community => IconGlyph.People,
             PanelId.CheatAlerts => IconGlyph.Shield,
             PanelId.Voice => IconGlyph.Megaphone,
             PanelId.Soundboard => IconGlyph.Speaker,

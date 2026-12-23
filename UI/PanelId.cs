@@ -36,7 +36,6 @@ namespace Zetori.UI
         Voice,
         Soundboard,
         Performance,
-        Community,
         Wardrobe,
         Zfx,
         Sky,

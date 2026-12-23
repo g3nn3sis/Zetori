@@ -22,6 +22,13 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
+        public void DesktopColumnsStayEven()
+        {
+            int[] shown = PanelCatalog.Columns.Select(column => column.Count(id => !PanelCatalog.OpensHidden(id))).ToArray();
+            Assert.InRange(shown.Max() - shown.Min(), 0, 1);
+        }
+
+        [Fact]
         public void HeadsetTabsHoldEveryHeadsetPanelOnce()
         {
             var headsetPanels = Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i)
@@ -52,7 +59,6 @@ namespace Zetori.Tests.UI
 
         [Theory]
         [InlineData((int)PanelId.Performance)]
-        [InlineData((int)PanelId.Community)]
         [InlineData((int)PanelId.Replay)]
         public void ClientPanelsAvailableInHeadset(int index)
         {
@@ -62,7 +68,7 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
-        public void PinsUseExactIdsAndForgetPlayersOnClear()
+        public void PinsUseExactIds()
         {
             SessionPins.Toggle("abc");
             SessionPins.Toggle(null);
@@ -71,20 +77,6 @@ namespace Zetori.Tests.UI
             Assert.False(SessionPins.Contains(null));
             SessionPins.Toggle("abc");
             Assert.False(SessionPins.Contains("abc"));
-            SessionPins.Toggle("xyz");
-            SessionPins.Clear();
-            Assert.False(SessionPins.Contains("xyz"));
-        }
-
-        [Fact]
-        public void RoomInvitesRoundTripWithoutGuessingAtUnrelatedText()
-        {
-            Assert.Equal("PLAY42", RoomInvite.Read(RoomInvite.Create("PLAY42"), 12));
-            Assert.Equal("PLAY42", RoomInvite.Read(" play42 ", 12));
-            Assert.Null(RoomInvite.Read("Gorilla Tag room: ", 12));
-            Assert.Null(RoomInvite.Read("one two", 12));
-            Assert.Null(RoomInvite.Read("1234567890123", 12));
-            Assert.Null(RoomInvite.Read("https://site", 12));
         }
     }
 }

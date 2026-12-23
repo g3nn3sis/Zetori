@@ -16,6 +16,6 @@ You cannot tag for about a second after Zetori teleports you, while you fly with
 
 ## Cosmetic inspector
 
-Open **Community → Cosmetic inspector** and choose a player. In VR, line up your right fingertip with a visible player and press the right trigger while the inspector is open. You can also open the inspector on a player's **Players** page.
+In VR, open **Play → Players**, pick a player and open **Cosmetic inspector**.
 
-The list shows what the player is wearing and which items you own. **Save colour** keeps the swatch on this PC. **Apply** changes the colour other players see on your gorilla. **Community → Saved player colours** holds up to 12 swatches in `Zetori\PlayerColours.txt`.
+The list shows what the player is wearing and which items you own. **Apply** changes the colour other players see on your gorilla to match theirs.

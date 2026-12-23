@@ -51,7 +51,6 @@
 		<Compile Include="..\..\Player\Local\NameVerdict.cs" />
 		<Compile Include="..\..\Player\Local\NameVerdicts.cs" />
 		<Compile Include="..\..\Player\Movement\TagHold.cs" />
-		<Compile Include="..\..\Player\Inspection\PlayerPalette.cs" />
 		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
 		<Compile Include="..\..\Base\PollingComponent.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
@@ -123,8 +122,6 @@
 		<Compile Include="..\..\UI\PanelCatalog.cs" />
 		<Compile Include="..\..\UI\PanelGroup.cs" />
 		<Compile Include="..\..\UI\Icons\IconGlyph.cs" />
-		<Compile Include="..\..\Base\Community\LookCode.cs" />
-		<Compile Include="..\..\History\Social\RoomInvite.cs" />
 		<Compile Include="..\..\History\Social\SessionPins.cs" />
 		<Compile Include="..\..\Player\PlayerCache.cs" />
 		<Compile Include="..\..\Player\NameFilter.cs" />
