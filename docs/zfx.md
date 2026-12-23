@@ -1,7 +1,8 @@
 # ZFX and skies
 
-ZFX is Zetori's shader engine. It adds its own passes to the game's render pipeline, after the
-world is drawn and before the panels and overlays.
+ZFX has two parts. **ZFX Shaders** is Zetori's shader engine. It adds its own passes to the game's
+render pipeline, after the world is drawn and before the panels and overlays. **ZFX Effects** changes
+how the game's own effects look. Below, ZFX on its own means ZFX Shaders.
 
 ## Using it
 
@@ -9,7 +10,7 @@ world is drawn and before the panels and overlays.
   thing and keep the rest. **Natural** and **Clear View** follow your own sky. The other eight are
   scenes: they also set the hour, moon, clouds and air in Skies, and hold the map's light there. Your
   own sky comes back when you return to Natural or Clear View. **Restart From Preset** undoes your changes.
-- The **Look Presets** panel, under ZFX and Skies, saves every ZFX and Skies setting under a name.
+- The **Look Presets** panel, under ZFX and Skies, saves every ZFX Shaders, ZFX Effects and Skies setting under a name.
   Looks are files in `Zetori\Looks\`, so you can share them by copying one there. They are separate from
   the main presets, which neither save nor change ZFX and Skies. The look you last saved or loaded stays
   after a restart, even with Autosave off.
@@ -63,6 +64,35 @@ a flame or of any shader ZFX does not know.
 Own Light also draws a map from straight above, to tell what is under a roof. There the map keeps its
 own light. Players are relit less than the map, so their colours stay true.
 
+## ZFX Effects
+
+Each group has a switch that shows or hides it, and Amount, Size, Speed, Brightness and Own Color.
+Everything starts as the game has it, and only your screen changes.
+
+| Group | What is in it |
+| --- | --- |
+| Fire | Campfires, fireplaces and torches |
+| Tagged Players | The lava, rock, ice and snow that comes off tagged players |
+| Tags & High Fives | Tag bursts, high fives and fist bumps |
+| Hand Taps | Dust and other effects where hands hit a surface |
+| Cosmetics | Particles and trails from what players wear and hold, in replays too |
+| Throwables | Trails and hits from snowballs, slingshots and other thrown things |
+| Water | Splashes, ripples, bubbles and drips |
+| Weather | Rain, falling snow, leaves and blossom |
+| Map & Everything Else | The volcano, fireworks, smoke and the rest |
+
+- Hidden effects keep running and keep their sounds. They are only left out of the picture.
+- Own Color replaces the colour of plain particles and campfire flames. Particles drawn with a
+  coloured picture, such as leaves, are only tinted.
+- Own Color and Brightness on Fire and Tagged Players also change the light ZFX Shaders casts from them.
+- An effect that appears for the first time can take a few seconds to change.
+
+`EffectController` does nothing until a group is changed. It then looks for effects every few seconds
+and adjusts them a few at a time. `EffectSorter` picks the group from the components above an effect,
+then `EffectNames` from the object names. Every value goes through `TunedValue`, which remembers what
+the game had, so changes never add up and can always be undone. An effect the game reuses or rewrites
+while it plays needs a patch in `Zfx/Effects/Tracking/` that calls `EffectController`.
+
 ## Skies
 
 Zetori draws its sky on the game's own sky meshes, so it works in every map that has one.
@@ -110,6 +140,10 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 
 ## In-game checks
 
+- ZFX Effects, each group in turn: change every slider, then **Reset Panel**, and the effect must look as before.
+- Hide Tagged Players and Cosmetics, play a replay and stop it: they must stay hidden. Show them again: they must come back.
+- Fire with Own Color at the Forest campfire: the flames keep their shape, and their light changes too.
+- Rain, a splash, a tag, a hand tap, a snowball hit, fireworks and the volcano each follow their own group.
 - Game window and headset: load every preset in Forest, then in Caves, Canyons, Clouds and Beach.
 - Headset: check both eyes match, and that the panel, tablet and hands stay readable.
 - Live Rays in Forest, Canyons and Caves, both eyes, and during a replay.

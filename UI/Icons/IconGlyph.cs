@@ -45,6 +45,7 @@ namespace Zetori.UI.Icons
         Shirt,
         Gauge,
         Cloud,
-        Palette
+        Palette,
+        Burst
     }
 }

@@ -1,0 +1,193 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using BepInEx.Configuration;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.Replay;
+using Zetori.Zfx.Effects.Tracking;
+using Zetori.Zfx.Effects.Tuning;
+
+namespace Zetori.Zfx.Effects
+{
+    internal sealed class EffectController : ObjectComponent
+    {
+        private const float ScanInterval = 8f;
+        private const float SettleSeconds = 1.5f;
+        private const int SortedPerFrame = 60;
+        private const int AdjustedPerFrame = 120;
+
+        private static readonly EffectTuning[] Tunings = Enumerable.Repeat(EffectTuning.Plain, EffectGroups.Count).ToArray();
+
+        private static EffectController? instance;
+
+        private readonly EffectRoster roster = new EffectRoster();
+        private readonly List<Component> waiting = new List<Component>();
+        private bool settingsChanged = true;
+        private bool adjusting;
+        private bool passWanted;
+        private bool wasReplaying;
+        private int next;
+        private int nextWaiting;
+        private int version = 1;
+        private float nextScan;
+
+        private static EffectSettings Settings => CasterConfig.Effects;
+
+        internal static bool Adjusting => instance is { adjusting: true };
+
+        internal static EffectTuning TuningOf(EffectGroup group) => Tunings[(int)group];
+
+        protected override void Awake()
+        {
+            base.Awake();
+            instance = this;
+            WatchSetting(Settings.Enabled, OnSettingChanged);
+            foreach (EffectGroupSettings group in Settings.Groups)
+            {
+                foreach (ConfigEntry<bool> entry in group.Switches) WatchSetting(entry, OnSettingChanged);
+                foreach (ConfigEntry<float> entry in group.Sliders) WatchSetting(entry, OnSettingChanged);
+            }
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            VRRigCache.OnActiveRigsChanged += ScanSoon;
+        }
+
+        internal static void Appeared(GameObject? root, EffectGroup? group = null)
+        {
+            if (instance is not { adjusting: true } controller || root == null) return;
+            try { controller.UseInside(root, group); }
+            catch (Exception e) { Log.ExceptionOnce("effect-appeared", e, "Adjusting a new effect failed"); }
+        }
+
+        internal static void Changed(Component? source)
+        {
+            if (instance is not { adjusting: true } controller || source == null) return;
+            try { controller.UseAgain(source); }
+            catch (Exception e) { Log.ExceptionOnce("effect-changed", e, "Adjusting an effect the game changed failed"); }
+        }
+
+        private void Update()
+        {
+            if (settingsChanged) ReadSettings();
+            if (wasReplaying != ReplaySession.IsReplaying)
+            {
+                wasReplaying = !wasReplaying;
+                passWanted = true;
+                ScanSoon();
+            }
+            if (adjusting) Discover();
+            ContinuePass();
+        }
+
+        protected override void OnShutdown()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            VRRigCache.OnActiveRigsChanged -= ScanSoon;
+            instance = null;
+            for (int i = 0; i < Tunings.Length; i++) Tunings[i] = EffectTuning.Plain;
+            for (int i = 0; i < roster.Count; i++) Use(roster[i]);
+            roster.Clear();
+        }
+
+        private void OnSettingChanged() => settingsChanged = true;
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ScanSoon();
+
+        private void ScanSoon() => nextScan = Mathf.Min(nextScan, Time.unscaledTime + SettleSeconds);
+
+        private void ReadSettings()
+        {
+            settingsChanged = false;
+            bool wasAdjusting = adjusting;
+            adjusting = false;
+            foreach (EffectGroupSettings group in Settings.Groups)
+            {
+                EffectTuning tuning = Settings.Read(group.Info.Group);
+                Tunings[(int)group.Info.Group] = tuning;
+                adjusting |= !tuning.IsPlain;
+            }
+            version++;
+            passWanted = true;
+            if (adjusting && !wasAdjusting) nextScan = 0f;
+        }
+
+        private void Discover()
+        {
+            if (nextWaiting < waiting.Count)
+            {
+                SortWaiting();
+                return;
+            }
+            if (Time.unscaledTime < nextScan) return;
+            nextScan = Time.unscaledTime + ScanInterval;
+            roster.DropGone();
+            next = 0;
+            waiting.Clear();
+            nextWaiting = 0;
+            waiting.AddRange(FindObjectsByType<Campfire>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            waiting.AddRange(FindObjectsByType<WaterRippleEffect>(FindObjectsSortMode.None));
+            waiting.AddRange(FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            waiting.AddRange(FindObjectsByType<TrailRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        }
+
+        private void SortWaiting()
+        {
+            int stop = Math.Min(waiting.Count, nextWaiting + SortedPerFrame);
+            for (; nextWaiting < stop; nextWaiting++)
+            {
+                Component source = waiting[nextWaiting];
+                if (source != null && !IsRestingInPool(source)) Sort(source);
+            }
+            if (nextWaiting < waiting.Count) return;
+            waiting.Clear();
+            nextWaiting = 0;
+            passWanted = true;
+        }
+
+        private void Sort(Component source)
+        {
+            try { roster.Find(source); }
+            catch (Exception e) { Log.ExceptionOnce("effect-sort", e, "Sorting one of the game's effects failed"); }
+        }
+
+        private void ContinuePass()
+        {
+            if (next >= roster.Count)
+            {
+                if (!passWanted) return;
+                passWanted = false;
+                next = 0;
+            }
+            int stop = Math.Min(roster.Count, next + AdjustedPerFrame);
+            for (; next < stop; next++) Use(roster[next]);
+            if (next >= roster.Count && !adjusting && !passWanted) roster.Clear();
+        }
+
+        private void Use(TunedEffect effect)
+        {
+            try { effect.Use(TuningOf(effect.Group), version); }
+            catch (Exception e) { Log.ExceptionOnce("effect-adjust", e, "Adjusting one of the game's effects failed"); }
+        }
+
+        private void UseInside(GameObject root, EffectGroup? group)
+        {
+            foreach (TunedEffect effect in roster.Inside(root))
+            {
+                bool moved = group is EffectGroup wanted && effect.Group != wanted;
+                if (moved) effect.Group = group!.Value;
+                if (moved || effect.Version != version) Use(effect);
+            }
+        }
+
+        private void UseAgain(Component source)
+        {
+            if (roster.Find(source) is TunedEffect effect) Use(effect);
+        }
+
+        private static bool IsRestingInPool(Component source) =>
+            ObjectPools.instance != null && !source.gameObject.activeInHierarchy && source.transform.IsChildOf(ObjectPools.instance.transform);
+    }
+}

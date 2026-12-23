@@ -28,7 +28,7 @@ namespace Zetori.Tests.UI
             Assert.Equal(new[]
             {
                 new[] { PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard },
-                new[] { PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader },
+                new[] { PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader },
                 new[] { PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay },
                 new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap },
                 new[] { PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts },
@@ -49,7 +49,7 @@ namespace Zetori.Tests.UI
         public void HeadsetTabsStayShortEnoughForTheRail()
         {
             Assert.InRange(InGameHomeTabs.All.Length, 1, 8);
-            Assert.All(InGameHomeTabs.All, tab => Assert.InRange(tab.Panels.Length, 1, 4));
+            Assert.All(InGameHomeTabs.All, tab => Assert.InRange(tab.Panels.Length, 1, 5));
         }
 
         [Fact]
@@ -69,6 +69,7 @@ namespace Zetori.Tests.UI
         [InlineData((int)PanelId.Performance)]
         [InlineData((int)PanelId.Replay)]
         [InlineData((int)PanelId.LookPresets)]
+        [InlineData((int)PanelId.ZfxEffects)]
         public void ClientPanelsAvailableInHeadset(int index)
         {
             var id = (PanelId)index;

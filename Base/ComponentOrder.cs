@@ -31,6 +31,7 @@ using Zetori.UI.Tips;
 using Zetori.UI.Toasts;
 using Zetori.UI.Toasts.Spatial;
 using Zetori.World;
+using Zetori.Zfx.Effects;
 using Zetori.Zfx.Shaders;
 
 namespace Zetori.Base
@@ -63,6 +64,7 @@ namespace Zetori.Base
             typeof(CameraManager),
             typeof(SkyController),
             typeof(ZfxController),
+            typeof(EffectController),
             typeof(DiscordRPCManager),
             typeof(DiscordRPCStateManager),
             typeof(CasterConfigSaver),

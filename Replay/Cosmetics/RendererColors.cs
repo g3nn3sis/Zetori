@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Zfx.Effects.Tuning;
 
 namespace Zetori.Replay.Cosmetics
 {
@@ -53,8 +54,11 @@ namespace Zetori.Replay.Cosmetics
                 MaterialPropertyBlock shared = Block;
                 renderer.GetPropertyBlock(shared);
                 if (TryRead(shared, primary, secondary, out Color whole)) return whole;
-                renderer.GetPropertyBlock(shared, 0);
-                if (TryRead(shared, primary, secondary, out Color first)) return first;
+                if (!EffectSurface.IsAdjusted(renderer))
+                {
+                    renderer.GetPropertyBlock(shared, 0);
+                    if (TryRead(shared, primary, secondary, out Color first)) return first;
+                }
             }
             Material? material = renderer.sharedMaterial;
             if (material == null) return fallback;

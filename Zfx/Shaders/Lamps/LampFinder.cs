@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Player.Rig;
+using Zetori.Zfx.Effects;
 
 namespace Zetori.Zfx.Shaders.Lamps
 {
@@ -54,9 +55,9 @@ namespace Zetori.Zfx.Shaders.Lamps
 
         private void OfferFire(Campfire fire, Vector3 viewer)
         {
-            if (fire == null || !fire.isActiveAndEnabled || !fire.wasActive || fire.baseFire == null) return;
+            if (fire == null || !fire.isActiveAndEnabled || !fire.wasActive || fire.baseFire == null || !EffectController.TuningOf(EffectGroup.Fire).Shown) return;
             Vector3 place = fire.baseFire.position;
-            board.Offer(new Lamp(place + Vector3.up * FireHeight, FireRange, FireColor * Flicker(place), FireSize), viewer);
+            board.Offer(new Lamp(place + Vector3.up * FireHeight, FireRange, EffectLight.OfFire(FireColor) * Flicker(place), FireSize), viewer);
         }
 
         private void OfferLight(Light light, Vector3 viewer)
@@ -74,7 +75,7 @@ namespace Zetori.Zfx.Shaders.Lamps
                 VRRig rig = rigs[i];
                 if (rig == null || !rig.isActiveAndEnabled || !RigTagState.IsLava(rig)) continue;
                 Vector3 place = rig.transform.position + Vector3.up * LavaHeight;
-                board.Offer(new Lamp(place, LavaRange, LavaColor, LavaSize), viewer);
+                board.Offer(new Lamp(place, LavaRange, EffectLight.OfTaggedPlayer(LavaColor), LavaSize), viewer);
             }
         }
 

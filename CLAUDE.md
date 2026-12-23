@@ -103,6 +103,9 @@ World/                 Time of day and weather
 Sky/                   Skies: painted panoramas, the catalogue, and the light a sky gives ZFX
 Sky/Live/              The calculated Day & Night sky: sun turn, nightly plan, colours and baked maps
 Zfx/Shaders/           ZFX Shaders, the shader engine: settings, controller, looks, colour grading, lamps, cover map and render passes
+Zfx/Effects/           ZFX Effects, changes to how the game's own effects look: groups, settings and the controller
+Zfx/Effects/Tuning/    What changes one effect: particles, trails, campfire flames, ripples, colour and brightness
+Zfx/Effects/Tracking/  Finding the game's effects, sorting them into groups, and the patches that catch new and changed ones
 GameCamera/            Spectator camera: CameraManager, CameraWrapper, CameraMode
 GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera modes, and their shared HeadView
 GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid

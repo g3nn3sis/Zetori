@@ -11,7 +11,7 @@ namespace Zetori.UI.InGame.Pages
         internal static readonly PanelGroup[] All =
         {
             new PanelGroup("Play", IconGlyph.Zetori, PanelId.Main, PanelId.Nametag, PanelId.MapLoader),
-            new PanelGroup("Look", IconGlyph.Sparkles, PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
+            new PanelGroup("Look", IconGlyph.Sparkles, PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
             new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Replay),
             new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Wardrobe),
             new PanelGroup("Sound", IconGlyph.Speaker, PanelId.Voice, PanelId.Soundboard, PanelId.Notifications),

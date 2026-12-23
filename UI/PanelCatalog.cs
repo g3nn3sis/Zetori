@@ -12,7 +12,7 @@ namespace Zetori.UI
         internal static readonly PanelGroup[] Groups =
         {
             new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.Voice, PanelId.Soundboard, PanelId.Wardrobe),
-            new PanelGroup("Look", PanelId.Zfx, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader),
+            new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader),
             new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.CheatAlerts,
@@ -50,6 +50,7 @@ namespace Zetori.UI
             PanelId.Keybinds => "Keybinds",
             PanelId.Performance => "Performance",
             PanelId.Zfx => "ZFX Shaders",
+            PanelId.ZfxEffects => "ZFX Effects",
             PanelId.Sky => "Skies",
             PanelId.LookPresets => "Look Presets",
             PanelId.CheatAlerts => "Cheat Alerts",
@@ -95,6 +96,7 @@ namespace Zetori.UI
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
             PanelId.Zfx => "Real sun, moon and lamp light, reflections, glow and colour. Pick a preset or tune every part.",
+            PanelId.ZfxEffects => "Change how fire, tag bursts, cosmetics, splashes, rain and the game's other effects look on your screen.",
             PanelId.Sky => "A live sun, moon and stars that follow the game's clock, or a painted sky you pick.",
             PanelId.LookPresets => "Save your ZFX and Skies settings together and switch between them.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
@@ -133,6 +135,7 @@ namespace Zetori.UI
             PanelId.Keybinds => IconGlyph.Keyboard,
             PanelId.Performance => IconGlyph.Gauge,
             PanelId.Zfx => IconGlyph.Sparkles,
+            PanelId.ZfxEffects => IconGlyph.Burst,
             PanelId.Sky => IconGlyph.Cloud,
             PanelId.LookPresets => IconGlyph.Palette,
             PanelId.CheatAlerts => IconGlyph.Shield,

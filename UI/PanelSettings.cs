@@ -101,6 +101,7 @@ namespace Zetori.UI
                 CasterConfig.ToastPlayers, CasterConfig.ToastRecording, CasterConfig.ToastReplays, CasterConfig.ToastPresets
             },
             PanelId.Zfx => CasterConfig.Zfx.All,
+            PanelId.ZfxEffects => CasterConfig.Effects.All,
             PanelId.Sky => CasterConfig.Sky.All,
             PanelId.Presets => new ConfigEntryBase[] { CasterConfig.AutoSave },
             PanelId.Voice => new ConfigEntryBase[]

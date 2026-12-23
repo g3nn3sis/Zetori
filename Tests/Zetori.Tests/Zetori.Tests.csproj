@@ -140,6 +140,7 @@
 		<Compile Include="..\..\Sky\Live\SkyClock.cs" />
 		<Compile Include="..\..\Sky\Live\SunTint.cs" />
 		<Compile Include="..\..\Sky\Live\SunTurn.cs" />
+		<Compile Include="..\..\Zfx\Effects\*.cs" Exclude="..\..\Zfx\Effects\EffectController.cs;..\..\Zfx\Effects\EffectSorter.cs;..\..\Zfx\Effects\EffectLight.cs" />
 		<Compile Include="..\..\Zfx\Shaders\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Shaders\FocusRule.cs" />
 		<Compile Include="..\..\GameCamera\CameraMode.cs" />
