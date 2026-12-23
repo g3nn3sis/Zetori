@@ -97,16 +97,14 @@ namespace Zetori.Zfx.Rendering
             TextureHandle source = resources.activeColorTexture;
             TextureHandle depth = resources.cameraDepthTexture;
             TextureHandle color = source;
-            TextureHandle white = slices > 1 ? graph.defaultResources.whiteTextureXR : graph.defaultResources.whiteTexture;
-            TextureHandle black = slices > 1 ? graph.defaultResources.blackTextureXR : graph.defaultResources.blackTexture;
             GraphicsFormat format = camera.cameraTargetDescriptor.graphicsFormat;
 
             TextureHandle halfDepth = TextureHandle.nullHandle;
-            if (Lights || CastsRays) color = RecordLighting(graph, color, depth, white, black, format, out halfDepth);
+            if (Lights || CastsRays) color = RecordLighting(graph, color, depth, format, out halfDepth);
             if (look.Uses(ZfxControl.FocusBlur) && !headset) color = RecordScreen(graph, ZfxStep.Focus, color, depth, format);
             if (look.Uses(ZfxControl.MotionBlur) && !headset) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
-            TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : black;
-            TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : black;
+            TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : TextureHandle.nullHandle;
+            TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : TextureHandle.nullHandle;
             color = RecordFinish(graph, color, depth, bloom, rays, format);
             if (smoothEdges) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
             resources.cameraColor = color;
@@ -120,8 +118,9 @@ namespace Zetori.Zfx.Rendering
             if (slices > 1) material.EnableKeyword(StereoKeyword);
             else material.DisableKeyword(StereoKeyword);
             fullSize = SizeOf(descriptor.width, descriptor.height);
-            int halfWidth = Mathf.Max(1, Mathf.RoundToInt(descriptor.width * budget.TraceScale));
-            int halfHeight = Mathf.Max(1, Mathf.RoundToInt(descriptor.height * budget.TraceScale));
+            float scale = budget.ScaleFor(descriptor.width, descriptor.height);
+            int halfWidth = Mathf.Max(1, Mathf.RoundToInt(descriptor.width * scale));
+            int halfHeight = Mathf.Max(1, Mathf.RoundToInt(descriptor.height * scale));
             halfSize = SizeOf(halfWidth, halfHeight);
             int views = camera.xr.enabled ? Mathf.Min(Eyes, camera.xr.viewCount) : 1;
             for (int eye = 0; eye < Eyes; eye++) PrepareEye(camera, eye, Mathf.Min(eye, views - 1));
@@ -196,7 +195,7 @@ namespace Zetori.Zfx.Rendering
             material.SetVector(ZfxShaderIds.StyleColor, new Vector4(0.012f, 0.012f, 0.02f, 1f));
         }
 
-        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle depth, TextureHandle white, TextureHandle black, GraphicsFormat format, out TextureHandle halfDepth)
+        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle depth, GraphicsFormat format, out TextureHandle halfDepth)
         {
             ZfxHistory.Buffers written = history.Written;
             ZfxHistory.Buffers previous = history.Previous;
@@ -213,11 +212,11 @@ namespace Zetori.Zfx.Rendering
                 Read(ZfxShaderIds.Source, color);
                 Draw(graph, ZfxStep.Shrink, dim, TextureHandle.nullHandle, fullSize, halfSize);
             }
-            TextureHandle light = white;
-            TextureHandle shadow = white;
+            TextureHandle light = TextureHandle.nullHandle;
+            TextureHandle shadow = TextureHandle.nullHandle;
             TextureHandle previousDepth = graph.ImportTexture(previous.Depth!);
             if (Traces) RecordTrace(graph, dim, halfDepth, normal, previousDepth, written, previous, out light, out shadow);
-            TextureHandle reflection = black;
+            TextureHandle reflection = TextureHandle.nullHandle;
             if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, previousDepth, written, previous);
 
             TextureHandle lit = Create(graph, fullSize, format, "_Zfx Lit");
@@ -350,6 +349,11 @@ namespace Zetori.Zfx.Rendering
                 draw.Begin(material, step, sourceSize, targetSize);
                 foreach ((int id, TextureHandle texture) in inputs)
                 {
+                    if (!texture.IsValid())
+                    {
+                        draw.Bind(id, ZfxPlainTextures.For(id, slices > 1));
+                        continue;
+                    }
                     draw.Bind(id, texture);
                     builder.UseTexture(texture);
                 }

@@ -6,6 +6,9 @@ namespace Zetori.Zfx.Looks
 {
     internal readonly struct ZfxBudget
     {
+        private const float ReferencePixels = 1920f * 1080f;
+        private const float SmallestScale = 0.25f;
+
         internal readonly float TraceScale;
         internal readonly int Rays;
         internal readonly int RaySteps;
@@ -25,6 +28,12 @@ namespace Zetori.Zfx.Looks
             DenoisePasses = denoisePasses;
             BloomLevels = bloomLevels;
             SunRaySamples = sunRaySamples;
+        }
+
+        internal float ScaleFor(int width, int height)
+        {
+            float share = (float)Math.Sqrt(ReferencePixels / Math.Max(1f, (float)width * height));
+            return Math.Max(SmallestScale, TraceScale * Math.Min(1f, share));
         }
 
         internal static ZfxBudget For(ZfxQuality quality) => quality switch

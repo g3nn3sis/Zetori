@@ -15,6 +15,7 @@ namespace Zetori.Zfx.Rendering
 
         private readonly int[] ids = new int[MaximumInputs];
         private readonly TextureHandle[] textures = new TextureHandle[MaximumInputs];
+        private readonly Texture?[] plain = new Texture?[MaximumInputs];
         private Material material = null!;
         private int step;
         private int count;
@@ -34,13 +35,21 @@ namespace Zetori.Zfx.Rendering
         {
             ids[count] = id;
             textures[count] = texture;
+            plain[count] = null;
+            count++;
+        }
+
+        internal void Bind(int id, Texture texture)
+        {
+            ids[count] = id;
+            plain[count] = texture;
             count++;
         }
 
         internal static void Execute(ZfxDraw draw, RasterGraphContext context)
         {
             Properties.Clear();
-            for (int i = 0; i < draw.count; i++) Properties.SetTexture(draw.ids[i], draw.textures[i]);
+            for (int i = 0; i < draw.count; i++) Properties.SetTexture(draw.ids[i], draw.plain[i] != null ? draw.plain[i] : draw.textures[i]);
             Properties.SetVector(ZfxShaderIds.Size, draw.size);
             Properties.SetVector(ZfxShaderIds.TargetSize, draw.targetSize);
             context.cmd.DrawProcedural(Matrix4x4.identity, draw.material, draw.step, MeshTopology.Triangles, 3, 1, Properties);

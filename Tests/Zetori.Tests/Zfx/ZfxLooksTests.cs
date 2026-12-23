@@ -50,6 +50,17 @@ namespace Zetori.Tests.Zfx
         }
 
         [Fact]
+        public void TracingCostStaysFlatAboveFullHd()
+        {
+            ZfxBudget budget = ZfxBudget.For(ZfxQuality.Balanced);
+            Assert.Equal(budget.TraceScale, budget.ScaleFor(1920, 1080), 3);
+            Assert.Equal(budget.TraceScale, budget.ScaleFor(1280, 720), 3);
+            float headset = budget.ScaleFor(2064, 2208);
+            Assert.InRange(headset * headset * 2064 * 2208, 0f, budget.TraceScale * budget.TraceScale * 1920 * 1080 * 1.01f);
+            Assert.True(budget.ScaleFor(7680, 4320) >= 0.25f);
+        }
+
+        [Fact]
         public void BudgetsGrowWithQuality()
         {
             ZfxBudget[] budgets = ((ZfxQuality[])Enum.GetValues(typeof(ZfxQuality))).Select(ZfxBudget.For).ToArray();
