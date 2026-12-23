@@ -54,7 +54,7 @@ namespace Zetori.Zfx.Looks
             Amount(ZfxControl.Vignette, ZfxGroup.Lens, "Vignette", 0.37f, 1f, "Darkens the corners of the game window. Never used in the headset."),
             Amount(ZfxControl.Grain, ZfxGroup.Lens, "Film Grain", 0f, 1f, "Fine moving film grain."),
             Amount(ZfxControl.ColorFringe, ZfxGroup.Lens, "Color Fringe", 0f, 1f, "Splits colours slightly toward the edges like an old lens. Never used in the headset."),
-            Amount(ZfxControl.FocusBlur, ZfxGroup.Lens, "Depth Of Field", 0.09f, 1f, "Blurs what is nearer or further than the player being watched. Never used in the headset."),
+            Amount(ZfxControl.FocusBlur, ZfxGroup.Lens, "Depth Of Field", 0.09f, 1f, "Blurs what is nearer or further than the focus: the player while the camera orbits them, or what is in the middle of the view in every other mode. Never used in the headset."),
             Amount(ZfxControl.MotionBlur, ZfxGroup.Lens, "Motion Blur", 0.2f, 1f, "Smears the picture along camera movement. Never used in the headset."),
             Amount(ZfxControl.Outline, ZfxGroup.Style, "Ink Outlines", 0f, 1f, "Draws dark lines around shapes."),
             new ZfxControlInfo(ZfxControl.Posterize, ZfxGroup.Style, "Paint Steps", 0f, 0f, 16f, "F0", string.Empty, "Paints light in flat steps like a comic. 0 turns it off, fewer steps look flatter.")

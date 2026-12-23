@@ -12,11 +12,11 @@ using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Replay;
 using Zetori.Shared.Assets;
-using Zetori.Shared.Dynamics;
 using Zetori.Sky;
 using Zetori.Sky.Rendering;
 using Zetori.World;
@@ -33,8 +33,8 @@ namespace Zetori.Zfx
         private const float GameSkyInterval = 4f;
         private const float GameSkyDistance = 240f;
         private const float EndlessSkyShare = 0.6f;
-        private const float DefaultFocus = 4f;
-        private const float FocusRate = 6f;
+        private const float FindsOwnFocus = 0f;
+        private const float NearestFocus = 0.4f;
         private const float RainRate = 0.35f;
         private const float MistFloor = 2f;
         private const float DesktopTarget = 1f / 60f;
@@ -63,7 +63,6 @@ namespace Zetori.Zfx
         private Camera? gameWindow;
         private Camera? shaken;
         private float nextGameSky;
-        private float focus = DefaultFocus;
         private float rain;
         private Vector2 cloudOffset;
         private bool lookChanged = true;
@@ -183,7 +182,6 @@ namespace Zetori.Zfx
             cloudOffset = new Vector2(Mathf.Repeat(cloudOffset.x + blown, CloudCycle), Mathf.Repeat(cloudOffset.y + blown * 0.4f, CloudCycle));
             players.Find();
             players.MarkNext();
-            focus = Easing.Approach(focus, FocusDistance(), FocusRate, deltaTime);
             return new ZfxEnvironment
             {
                 SkyMap = sky.Map,
@@ -197,7 +195,7 @@ namespace Zetori.Zfx
                 FogColor = sky.Haze.linear,
                 FogBase = FogFloor(),
                 Rain = rain,
-                FocusDistance = focus,
+                FocusDistance = FocusDistance(),
                 Players = players.Places,
                 PlayerCount = players.Count,
                 PlayerMoves = players.Moves,
@@ -298,10 +296,11 @@ namespace Zetori.Zfx
         private static float FocusDistance()
         {
             CameraWrapper? output = CameraManager.camera;
-            if (output == null || !output.IsAlive) return DefaultFocus;
+            bool headset = VrCameraRig.HeadsetActive;
+            if (output == null || !output.IsAlive || !FocusRule.HoldsOnPlayer(CameraManager.ActiveMode, SpectatorCamera.IsFirstPerson, headset, CasterConfig.VrMode.Value)) return FindsOwnFocus;
             Transform? subject = ReplaySession.Player is { } replay ? replay.Spectated?.Body : Subject()?.transform;
-            if (subject == null) return DefaultFocus;
-            return Mathf.Max(0.4f, Vector3.Distance(output.Transform.position, subject.position));
+            if (subject == null) return FindsOwnFocus;
+            return Mathf.Max(NearestFocus, Vector3.Distance(output.Transform.position, subject.position));
         }
 
         private static VRRig? Subject() => VrCameraRig.HeadsetActive ? VrCameraDirector.Subject : NetworkedPlayerManager.SelectedPlayer;

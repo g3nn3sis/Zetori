@@ -141,6 +141,9 @@
 		<Compile Include="..\..\Sky\Live\SunTint.cs" />
 		<Compile Include="..\..\Sky\Live\SunTurn.cs" />
 		<Compile Include="..\..\Zfx\ZfxSettings.cs" />
+		<Compile Include="..\..\Zfx\FocusRule.cs" />
+		<Compile Include="..\..\GameCamera\CameraMode.cs" />
+		<Compile Include="..\..\GameCamera\Vr\VrCameraMode.cs" />
 		<Compile Include="..\..\Zfx\Looks\*.cs" />
 		<Compile Include="..\..\Zfx\Grading\GradeLut.cs" />
 		<Compile Include="..\..\Zfx\Cover\CoverRefresh.cs" />

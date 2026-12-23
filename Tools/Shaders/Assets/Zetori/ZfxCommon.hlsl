@@ -51,6 +51,7 @@ float4 _ZfxCloudShade;
 float4 _ZfxMatter;
 float4 _ZfxAir;
 float4 _ZfxEye;
+float4 _ZfxFocusPull;
 float4x4 _ZfxSteadyNow;
 float4x4 _ZfxSteadyBefore;
 float4 _ZfxPlayers[32];

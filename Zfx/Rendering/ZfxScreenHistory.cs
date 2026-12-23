@@ -38,7 +38,7 @@ namespace Zetori.Zfx.Rendering
             {
                 if (keepsPicture) replaced |= Ensure(ref pictures[i], width, height, slices, format, "_Zfx Picture History");
                 replaced |= Ensure(ref bakes[i], 1, 1, slices, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Baked Light History");
-                replaced |= Ensure(ref meters[i], 1, 1, slices, GraphicsFormat.R16_SFloat, "_Zfx Meter History");
+                replaced |= Ensure(ref meters[i], 1, 1, slices, GraphicsFormat.R16G16_SFloat, "_Zfx Meter History");
             }
             Valid = filled && !replaced;
             filled = true;

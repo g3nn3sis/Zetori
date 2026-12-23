@@ -74,6 +74,7 @@ namespace Zetori.Zfx.Rendering
         internal static readonly int BloomTint = Shader.PropertyToID("_ZfxBloomTint");
         internal static readonly int RaySettings = Shader.PropertyToID("_ZfxRaySettings");
         internal static readonly int Lens = Shader.PropertyToID("_ZfxLens");
+        internal static readonly int FocusPull = Shader.PropertyToID("_ZfxFocusPull");
         internal static readonly int Focus = Shader.PropertyToID("_ZfxFocus");
         internal static readonly int Finish = Shader.PropertyToID("_ZfxFinish");
         internal static readonly int Style = Shader.PropertyToID("_ZfxStyle");

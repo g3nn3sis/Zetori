@@ -37,6 +37,7 @@ namespace Zetori.Zfx.Rendering
         private const float GlowBounce = 2.5f;
         private const float HazeDensity = 0.012f;
         private const float EyeRate = 1.3f;
+        private const float FocusRate = 5f;
         private const float EyeDarkest = -1.1f;
         private const float EyeBrightest = 2f;
         private const float ReferenceHeight = 1080f;
@@ -123,7 +124,9 @@ namespace Zetori.Zfx.Rendering
 
         private bool Lamps => look.Uses(ZfxControl.LampLight) && environment.LampCount > 0;
 
-        private bool Meters => look.Uses(ZfxControl.EyeAdjustment);
+        private bool Meters => look.Uses(ZfxControl.EyeAdjustment) || Focuses;
+
+        private bool Focuses => look.Uses(ZfxControl.FocusBlur) && !headset;
 
         private bool Traces => look.Uses(ZfxControl.Occlusion) || look.Uses(ZfxControl.Bounce) || look.Uses(ZfxControl.SunShadows) || CastsWorldShadows || Lamps || Relights;
 
@@ -159,8 +162,8 @@ namespace Zetori.Zfx.Rendering
             TextureHandle halfDepth = TextureHandle.nullHandle;
             if (Lights || CastsRays || CastsShafts) color = RecordLighting(graph, color, depth, format, out halfDepth);
             if (steadies) color = RecordSteady(graph, color, depth);
-            TextureHandle meter = Meters ? RecordMeter(graph, color) : TextureHandle.nullHandle;
-            if (look.Uses(ZfxControl.FocusBlur) && !headset) color = RecordScreen(graph, ZfxStep.Focus, color, depth, format);
+            TextureHandle meter = Meters ? RecordMeter(graph, color, depth) : TextureHandle.nullHandle;
+            if (Focuses) color = RecordFocus(graph, color, depth, meter, format);
             if (look.Uses(ZfxControl.MotionBlur) && !headset) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
             TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : TextureHandle.nullHandle;
             TextureHandle shafts = CastsShafts ? RecordShafts(graph, halfDepth) : TextureHandle.nullHandle;
@@ -269,6 +272,7 @@ namespace Zetori.Zfx.Rendering
             material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
             material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, budget.DustCells > 0 ? dust : 0f, budget.DustCells, 0f));
             material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
+            material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * Time.unscaledDeltaTime), 0f, 0f, 0f));
             material.SetMatrix(ZfxShaderIds.SteadyNow, steadyNow);
             material.SetMatrix(ZfxShaderIds.SteadyBefore, steadyBefore);
             if (environment.Players != null) material.SetVectorArray(ZfxShaderIds.Players, environment.Players);
@@ -337,13 +341,24 @@ namespace Zetori.Zfx.Rendering
             return steady;
         }
 
-        private TextureHandle RecordMeter(RenderGraph graph, TextureHandle color)
+        private TextureHandle RecordMeter(RenderGraph graph, TextureHandle color, TextureHandle depth)
         {
             TextureHandle meter = graph.ImportTexture(screenHistory.Meter);
             Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Depth, depth);
             Read(ZfxShaderIds.Meter, graph.ImportTexture(screenHistory.PreviousMeter));
             Draw(graph, ZfxStep.Meter, meter, TextureHandle.nullHandle, fullSize, SizeOf(1, 1));
             return meter;
+        }
+
+        private TextureHandle RecordFocus(RenderGraph graph, TextureHandle color, TextureHandle depth, TextureHandle meter, GraphicsFormat format)
+        {
+            TextureHandle target = Create(graph, fullSize, format, "_Zfx Focused");
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Depth, depth);
+            Read(ZfxShaderIds.Meter, meter);
+            Draw(graph, ZfxStep.Focus, target, TextureHandle.nullHandle, fullSize, fullSize);
+            return target;
         }
 
         private TextureHandle RecordShafts(RenderGraph graph, TextureHandle halfDepth)

@@ -94,10 +94,18 @@ float4 ZfxRaysFragment(ZfxVaryings input) : SV_Target
     return light / total * sun.z;
 }
 
-float ZfxBlurSize(float depth)
+float2 ZfxMeterRead(float2 uv)
 {
-    float focus = _ZfxFocus.x;
-    float circle = abs(depth - focus) / max(depth, 0.05) * _ZfxFocus.y;
+#if defined(UNITY_STEREO_INSTANCING_ENABLED)
+    return SAMPLE_TEXTURE2D_ARRAY_LOD(_ZfxMeter, sampler_PointClamp, uv, 0, 0).rg;
+#else
+    return SAMPLE_TEXTURE2D_LOD(_ZfxMeter, sampler_PointClamp, uv, 0).rg;
+#endif
+}
+
+float ZfxBlurSize(float depth, float focus)
+{
+    float circle = min(abs(depth - focus) / max(depth, 0.05), 1.5) * _ZfxFocus.y;
     return clamp((circle - 0.04) * _ZfxFocus.z, 0.0, _ZfxFocus.z);
 }
 
@@ -105,7 +113,8 @@ float4 ZfxFocusFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     float centerDepth = ZfxLinearDepth(input.uv);
-    float centerSize = ZfxBlurSize(centerDepth);
+    float focus = exp2(ZfxMeterRead(0.5).y);
+    float centerSize = ZfxBlurSize(centerDepth, focus);
     float3 color = ZfxExpand(ZFX_POINT(_ZfxSource, input.uv).rgb);
     float total = 1.0;
     float angle = ZfxNoise(input.positionCS.xy, 0.0) * TWO_PI;
@@ -115,7 +124,7 @@ float4 ZfxFocusFragment(ZfxVaryings input) : SV_Target
         float2 uv = input.uv + float2(cos(angle), sin(angle)) * _ZfxSize.zw * radius;
         float3 value = ZfxExpand(ZFX_LINEAR(_ZfxSource, uv).rgb);
         float depth = ZfxLinearDepth(uv);
-        float size = ZfxBlurSize(depth);
+        float size = ZfxBlurSize(depth, focus);
         if (depth > centerDepth) size = clamp(size, 0.0, centerSize * 2.0);
         float share = smoothstep(radius - 0.5, radius + 0.5, size);
         color += lerp(color / total, value, share);
@@ -235,15 +244,6 @@ float ZfxDust(float2 uv)
     return light * (0.2 + 1.8 * facing * facing * facing);
 }
 
-float ZfxMeterRead(float2 uv)
-{
-#if defined(UNITY_STEREO_INSTANCING_ENABLED)
-    return SAMPLE_TEXTURE2D_ARRAY_LOD(_ZfxMeter, sampler_PointClamp, uv, 0, 0).r;
-#else
-    return SAMPLE_TEXTURE2D_LOD(_ZfxMeter, sampler_PointClamp, uv, 0).r;
-#endif
-}
-
 float3 ZfxMeterSource(float2 uv)
 {
 #if defined(UNITY_STEREO_INSTANCING_ENABLED)
@@ -251,6 +251,24 @@ float3 ZfxMeterSource(float2 uv)
 #else
     return SAMPLE_TEXTURE2D_LOD(_ZfxSource, sampler_LinearClamp, uv, 0).rgb;
 #endif
+}
+
+float ZfxFindFocus()
+{
+    if (_ZfxFocus.x > 0.0) return log2(_ZfxFocus.x);
+    float sum = 0.0;
+    float total = 0.0;
+    for (int y = -2; y <= 2; y++)
+    {
+        for (int x = -2; x <= 2; x++)
+        {
+            float2 offset = float2(x, y) * 0.03;
+            float weight = exp(-dot(offset, offset) * 350.0);
+            sum += log2(clamp(ZfxLinearDepth(0.5 + offset), 0.4, 60.0)) * weight;
+            total += weight;
+        }
+    }
+    return sum / total;
 }
 
 float4 ZfxMeterFragment(ZfxVaryings input) : SV_Target
@@ -271,8 +289,8 @@ float4 ZfxMeterFragment(ZfxVaryings input) : SV_Target
         }
     }
     float wanted = clamp(log2(0.19) - sum / total, _ZfxEye.z, _ZfxEye.w);
-    float before = ZfxMeterRead(0.5);
-    return _ZfxMatter.z < 0.5 ? wanted : lerp(before, wanted, _ZfxEye.y);
+    float2 now = float2(wanted, ZfxFindFocus());
+    return float4(_ZfxMatter.w < 0.5 ? now : lerp(ZfxMeterRead(0.5), now, float2(_ZfxEye.y, _ZfxFocusPull.x)), 0.0, 1.0);
 }
 
 float3 ZfxToChroma(float3 color) { return float3(dot(color, float3(0.25, 0.5, 0.25)), dot(color, float3(0.5, 0.0, -0.5)), dot(color, float3(-0.25, 0.5, -0.25))); }
@@ -392,7 +410,7 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
     if (_ZfxRaySettings.x > 0.0) light += ZFX_LINEAR(_ZfxRays, uv).r * _ZfxSunColor.rgb * _ZfxRaySettings.x;
     if (_ZfxShaft.x > 0.0) light += ZfxShaftLight(uv) * _ZfxSunColor.rgb * _ZfxShaft.x;
     if (_ZfxAir.y > 0.0) light += ZfxDust(uv) * _ZfxSunColor.rgb * _ZfxAir.y;
-    if (_ZfxEye.x > 0.0) light *= exp2(ZfxMeterRead(0.5) * _ZfxEye.x);
+    if (_ZfxEye.x > 0.0) light *= exp2(ZfxMeterRead(0.5).x * _ZfxEye.x);
     color = ZfxCompress(light);
     if (_ZfxStyle.x > 0.0) color = lerp(color, _ZfxStyleColor.rgb, ZfxOutline(uv) * _ZfxStyle.x);
     color = ZfxGrade(color);

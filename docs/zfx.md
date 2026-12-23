@@ -111,6 +111,7 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 - Join a full room and watch players tag: no trails behind fast players, with Steady Picture on and off.
 - Scene presets: the map's own light must match the hour, and Natural must bring back the clock and your sky.
 - Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
+- Depth Of Field in Freecam, Web, Path and first person: the middle of the view stays sharp. Orbiting a player keeps that player sharp.
 - Push the camera into trees, walls and players: the light must not change.
 - Own Light in every map, indoors and out: no hard line where a roof begins, and lamps keep their colour.
 - World Shadows with Own Light at 0: they should not look doubled.
