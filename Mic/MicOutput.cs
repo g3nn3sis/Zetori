@@ -197,6 +197,7 @@ namespace Zetori.Mic
         protected override void OnDestroy()
         {
             EndAll();
+            mix.MutesInput = false;
             HoldOpenMic(false);
             RestoreVoiceDetection();
             instance = null;

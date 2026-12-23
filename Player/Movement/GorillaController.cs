@@ -88,14 +88,23 @@ namespace Zetori.Player.Movement
 
         private void SetFlying(bool fly, GorillaTagger tagger)
         {
-            flying = fly;
-            Cursor.lockState = fly ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !fly;
-            if (fly)
+            if (!fly)
             {
-                input.Align(tagger.headCollider.transform.rotation);
+                Land();
+                return;
             }
-            else SetNoClip(false);
+            flying = true;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            input.Align(tagger.headCollider.transform.rotation);
+        }
+
+        private void Land()
+        {
+            flying = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            SetNoClip(false);
         }
 
         private void Fly(GTPlayer player, GorillaTagger tagger, Mouse mouse)
@@ -154,7 +163,7 @@ namespace Zetori.Player.Movement
 
         protected override void OnDestroy()
         {
-            SetNoClip(false);
+            if (flying) Land();
             ReleaseHeight();
             base.OnDestroy();
         }

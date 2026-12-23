@@ -13,5 +13,12 @@ namespace Zetori.World
             try { TimeManager.Maintain(); }
             catch (Exception e) { Log.ExceptionOnce("time-hold", e, "Holding the time of day failed"); }
         }
+
+        protected override void OnDestroy()
+        {
+            try { TimeManager.LetGo(); }
+            catch (Exception e) { Log.Exception(e, "Letting go of the time of day failed"); }
+            base.OnDestroy();
+        }
     }
 }

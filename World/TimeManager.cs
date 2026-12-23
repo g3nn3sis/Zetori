@@ -133,6 +133,14 @@ namespace Zetori.World
             else if (holding) Release(manager);
         }
 
+        internal static void LetGo()
+        {
+            if (!holding) return;
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager != null) Release(manager);
+            else holding = false;
+        }
+
         private static void Hold(BetterDayNightManager manager)
         {
             if (!holding)

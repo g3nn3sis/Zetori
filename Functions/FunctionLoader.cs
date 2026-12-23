@@ -26,7 +26,18 @@ namespace Zetori.Functions
 
         internal static Experience? Experience => Experiences.Current(Loaded);
 
-        internal static bool IsLoaded(FunctionId id) => CasterConfig.Functions[(int)id].Value;
+        internal static int HeldCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < CasterConfig.Functions.Length; i++)
+                    if (!CasterConfig.Functions[i].Value && Hold((FunctionId)i) != null) count++;
+                return count;
+            }
+        }
+
+        internal static bool IsLoaded(FunctionId id) => CasterConfig.Functions[(int)id].Value || Hold(id) != null;
 
         internal static bool Shows(PanelId panel) => FunctionCatalog.Shows(panel, Loaded);
 
@@ -35,15 +46,12 @@ namespace Zetori.Functions
             FunctionId.Replay when ReplaySession.IsReplaying => "Close the replay first.",
             FunctionId.Replay when ReplaySession.IsRecording => "Stop recording first.",
             FunctionId.Replay when ReplaySession.IsSaving => "A replay is still saving.",
+            FunctionId.Replay when ReplaySession.IsLoading => "A replay is still loading.",
             FunctionId.Referee when AutoRefController.IsRunning => "Stop the match first.",
             _ => null
         };
 
-        internal static void Set(FunctionId id, bool load)
-        {
-            if (!load && Hold(id) != null) return;
-            CasterConfig.Functions[(int)id].Value = load;
-        }
+        internal static void Set(FunctionId id, bool load) => CasterConfig.Functions[(int)id].Value = load;
 
         internal static void LoadFor(PanelId panel)
         {

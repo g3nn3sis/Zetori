@@ -48,7 +48,7 @@ To add your own, drop a JPG or PNG panorama that is twice as wide as it is tall 
 2. Add an entry to `Sky/SkyCatalog.cs`. `SunLongitude` is the sun's place across the image from 0 to 1,
    `SunHeight` its angle above the horizon in degrees.
 
-Three built-in skies are ElevenLabs paintings and nine are painted from them by script.
+Three built-in skies are ElevenLabs paintings. Scripts paint the other nine, most of them from those.
 `Tools/Skies/prompts.md` lists which, with the prompts and commands. An entry whose image is not in the
 build is hidden.
 

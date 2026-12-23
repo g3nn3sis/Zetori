@@ -51,6 +51,8 @@ namespace Zetori.Cheats
             if (caughtUp.Count > 0) Notify(ComposeCatchUp(caughtUp));
         }
 
+        protected override void OnShutdown() => lastShown = SignalKind.None;
+
         private static string ComposeCatchUp(List<string> players) => $"Already flagged: {string.Join(", ", players)}";
 
         internal static void ShowTest() => Notify(Compose(TestName, TestSignals));

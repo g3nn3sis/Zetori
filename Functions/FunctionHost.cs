@@ -12,6 +12,7 @@ namespace Zetori.Functions
     internal sealed class FunctionHost : ObjectComponent
     {
         private bool changed;
+        private int heldCount;
 
         protected override void Awake()
         {
@@ -22,7 +23,9 @@ namespace Zetori.Functions
 
         private void Update()
         {
-            if (!changed) return;
+            int held = FunctionLoader.HeldCount;
+            if (held == heldCount && !changed) return;
+            heldCount = held;
             changed = false;
             ComponentHost.Sync();
         }
