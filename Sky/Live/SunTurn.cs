@@ -32,6 +32,23 @@ namespace Zetori.Sky.Live
             return Wrap(turn, 1f);
         }
 
+        internal static float AtHour(float hour) => Wrap((hour - 6f) / 24f, 1f);
+
+        internal static float SlotAt(float turn, int slotCount)
+        {
+            float low = 0f;
+            float high = slotCount;
+            float start = At(0f, slotCount);
+            float wanted = Wrap(turn - start, 1f);
+            for (int i = 0; i < 24; i++)
+            {
+                float middle = 0.5f * (low + high);
+                if (Wrap(At(middle, slotCount) - start, 1f) < wanted) low = middle;
+                else high = middle;
+            }
+            return low;
+        }
+
         internal static float Difference(float from, float to) => Wrap(to - from + 0.5f, 1f) - 0.5f;
 
         internal static float Wrap(float value, float length) => value - (float)Math.Floor(value / length) * length;

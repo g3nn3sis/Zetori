@@ -132,6 +132,10 @@
 		<Compile Include="..\..\SavedLooks\LookSettings.cs" />
 		<Compile Include="..\..\Sky\SkyMoment.cs" />
 		<Compile Include="..\..\Sky\SkyMoments.cs" />
+		<Compile Include="..\..\Sky\MoonChoice.cs" />
+		<Compile Include="..\..\Sky\SkyMode.cs" />
+		<Compile Include="..\..\Sky\SkySettings.cs" />
+		<Compile Include="..\..\Sky\SkyScene.cs" />
 		<Compile Include="..\..\Sky\Live\NightPlan.cs" />
 		<Compile Include="..\..\Sky\Live\SkyClock.cs" />
 		<Compile Include="..\..\Sky\Live\SunTint.cs" />

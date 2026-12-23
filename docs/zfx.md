@@ -5,8 +5,10 @@ world is drawn and before the panels and overlays.
 
 ## Using it
 
-- **Preset** picks a finished look: **Natural** for realistic light, **Clear View** for ranked play. Every
-  slider then holds that preset's values, so you can change one thing and keep the rest. **Restart From Preset** undoes your changes.
+- **Preset** picks a finished look. Every slider then holds that preset's values, so you can change one
+  thing and keep the rest. **Natural** and **Clear View** follow your own sky. The other eight are
+  scenes: they also set the hour, moon, clouds and air in Skies, and hold the map's light there. Your
+  own sky comes back when you return to Natural or Clear View. **Restart From Preset** undoes your changes.
 - The **Look Presets** panel, under ZFX and Skies, saves every ZFX and Skies setting under a name.
   Looks are files in `Zetori\Looks\`, so you can share them by copying one there. They are separate from
   the main presets, which neither save nor change ZFX and Skies. The look you last saved or loaded stays
@@ -55,6 +57,9 @@ mist take its colour. Every night has its own stars, galaxy and moon phase, and 
 clouds. Rain closes the sky. The slow parts are baked into small textures: the air each frame, the
 galaxy once a night, and the clouds a few tiles at a time. The code is in `Sky/Live/`.
 
+**Hold Time** keeps Day & Night at one **Hour**, with the same clouds every day, and **Moon** picks its
+phase. The scene presets use both.
+
 For a painted sky you pick, **Match World Light** also sets the map's baked lighting to suit the sky, on your screen only.
 
 To add your own, drop a JPG or PNG panorama that is twice as wide as it is tall into `Zetori\Skies\`.
@@ -90,10 +95,11 @@ Headset rendering is single-pass instanced: textures use the `_X` macros and the
 
 ## In-game checks
 
-- Game window and headset: load both presets in Forest at noon, sunset and night, then in Caves, Canyons, Clouds and Beach.
+- Game window and headset: load every preset in Forest, then in Caves, Canyons, Clouds and Beach.
 - Headset: check both eyes match, and that the panel, tablet and hands stay readable.
 - Live Rays in Forest, Canyons and Caves, both eyes, and during a replay.
 - Join a full room and watch players tag: no trails behind fast players, with Steady Picture on and off.
+- Scene presets: the map's own light must match the hour, and Natural must bring back the clock and your sky.
 - Day & Night: step the clock through a whole day, hold the time, start rain, and switch to a painted sky and back.
 - World Shadows against the shadows baked into each map: they should not look doubled.
 - Switch skies, load another map and pick **Game Sky**: the game's own sky must come back.

@@ -8,8 +8,6 @@ namespace Zetori.Sky
 {
     internal static class SkyCatalog
     {
-        internal const string DefaultName = "Midnight Aurora";
-
         private static readonly SkyEntry[] all =
         {
             new SkyEntry("Canopy Dawn", "dawn.jpg", SkyMoment.Morning, "A pink and gold sunrise over misty jungle ridges.")
@@ -27,7 +25,7 @@ namespace Zetori.Sky
                 SunLongitude = 0.538f, SunHeight = 2.8f, SunColor = new Color(1f, 0.55f, 0.26f), SunLight = 1f, SunGlow = 0.45f,
                 Haze = new Color(0.78f, 0.42f, 0.3f), HazeAmount = 0.32f
             },
-            new SkyEntry(DefaultName, "aurora.jpg", SkyMoment.Night, "Green and violet curtains of light dancing over snowy peaks.")
+            new SkyEntry(SkySettings.DefaultName, "aurora.jpg", SkyMoment.Night, "Green and violet curtains of light dancing over snowy peaks.")
             {
                 SunLongitude = 0.7726f, SunHeight = 50.2f, SunColor = new Color(0.55f, 0.85f, 1f), SunLight = 0.5f, Stars = 1f, Drift = 0.7f, Shimmer = 0.6f,
                 Haze = new Color(0.05f, 0.2f, 0.24f), HazeAmount = 0.35f

@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Vr;
+using Zetori.SavedLooks;
 using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using Zetori.Zfx;
@@ -40,7 +41,7 @@ namespace Zetori.UI.Panels
             int current = Array.IndexOf(PresetNames, Settings.Preset.Value);
             int chosen = panel.Choice("Preset", current, PresetNames);
             panel.Hint(current >= 0 ? ZfxPresets.All[current].Description : Settings.Preset.Description.Description);
-            if (chosen != current && chosen >= 0) Settings.Use(ZfxPresets.All[chosen]);
+            if (chosen != current && chosen >= 0) PresetPicker.Use(ZfxPresets.All[chosen]);
             DrawStrength(panel);
             if (panel.Fold("Quality")) panel.Indented(() => DrawQuality(panel));
             foreach (ZfxGroup group in Groups)
@@ -67,7 +68,7 @@ namespace Zetori.UI.Panels
                             continue;
                         }
                         ZfxPreset preset = presets[i];
-                        surface.Button(preset.Name, () => Settings.Use(preset), Settings.Preset.Value != preset.Name);
+                        surface.Button(preset.Name, () => PresetPicker.Use(preset), Settings.Preset.Value != preset.Name);
                         surface.Hint(preset.Description);
                     }
                 }
@@ -118,7 +119,7 @@ namespace Zetori.UI.Panels
 
         private static void UsePresetAgain()
         {
-            if (ZfxPresets.Find(Settings.Preset.Value) is ZfxPreset preset) Settings.Use(preset);
+            if (ZfxPresets.Find(Settings.Preset.Value) is ZfxPreset preset) PresetPicker.Use(preset);
         }
     }
 }

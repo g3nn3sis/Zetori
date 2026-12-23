@@ -11,6 +11,7 @@ namespace Zetori.Sky.Live
     {
         private const float NoonTilt = 62f;
         private const float MoonTilt = 56f;
+        private const float Midnight = 0.75f;
         private const float DuskSine = -0.03f;
         private const float DarkSine = -0.23f;
         private const float DayExposure = 20f;
@@ -20,6 +21,7 @@ namespace Zetori.Sky.Live
         private const float CloudChange = 0.03f;
         private const float RainClouds = 0.93f;
         private const float NightClouds = 0.75f;
+        private const float HeldClouds = 0.35f;
         private const float RainShade = 0.45f;
         private const float LowestLight = 0.17f;
         private const float MapInterval = 0.2f;
@@ -64,13 +66,13 @@ namespace Zetori.Sky.Live
             if (!maps.Prepare()) return false;
             clock.Advance(turn, night, deltaTime);
             rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, CloudChange * 3f * deltaTime);
-            float fair = clock.Plan.Clouds * Mathf.Lerp(1f, NightClouds, state.Night);
+            float fair = (settings.HoldTime.Value ? HeldClouds : clock.Plan.Clouds) * Mathf.Lerp(1f, NightClouds, state.Night);
             float wanted = Mathf.Lerp(fair, RainClouds, rain) * settings.Clouds.Value;
             clouds = clouds < 0f ? wanted : Mathf.MoveTowards(clouds, wanted, CloudChange * 3f * deltaTime);
             wind += new Vector2(1f, 0.38f) * (WindPerSecond * settings.CloudDrift.Value * deltaTime);
             wind = new Vector2(Mathf.Repeat(wind.x, WindCycle), Mathf.Repeat(wind.y, WindCycle));
             brightness = settings.Brightness.Value;
-            state = Read(Quaternion.Euler(0f, settings.Rotation.Value, 0f));
+            state = Read(Quaternion.Euler(0f, settings.Rotation.Value, 0f), clock.Plan.PhaseFor(settings.Moon.Value));
             Share(settings, weight);
             bool refresh = !painted || Time.unscaledTime >= nextMap || !clock.Settled;
             if (refresh) nextMap = Time.unscaledTime + MapInterval;
@@ -79,13 +81,12 @@ namespace Zetori.Sky.Live
             return true;
         }
 
-        private LiveSkyState Read(Quaternion facing)
+        private LiveSkyState Read(Quaternion facing, float phase)
         {
-            NightPlan plan = clock.Plan;
             Vector3 sun = facing * Along(clock.Turn, NoonTilt);
-            Vector3 moon = facing * Along(clock.Turn - plan.MoonPhase, MoonTilt);
+            Vector3 moon = facing * Along(clock.Turn - phase, MoonTilt);
             float night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DuskSine, DarkSine, sun.y));
-            float moonLight = plan.MoonLight * Mathf.Clamp01(moon.y * 6f);
+            float moonLight = NightPlan.LightOf(phase) * Mathf.Clamp01(moon.y * 6f);
             float clearing = 1f - rain * RainShade;
             (float red, float green, float blue) = SunTint.At(sun.y);
             var sunColor = new Color(red, green, blue);
@@ -119,8 +120,8 @@ namespace Zetori.Sky.Live
             NightPlan plan = clock.Plan;
             float time = Mathf.Repeat(Time.time, MaximumTime);
             Quaternion facing = Quaternion.Euler(0f, settings.Rotation.Value, 0f);
-            Quaternion turning = facing * Quaternion.AngleAxis(-360f * clock.Turn, Quaternion.Euler(NoonTilt - 90f, 0f, 0f) * Vector3.forward);
-            Quaternion galaxy = turning * Quaternion.Euler(plan.GalaxyTilt, plan.GalaxyTurn, 0f);
+            Quaternion turning = facing * Turning(clock.Turn);
+            Quaternion galaxy = turning * Quaternion.Inverse(Turning(Midnight)) * Quaternion.Euler(-plan.GalaxyHeight, plan.GalaxyTurn, plan.GalaxyRoll);
             Shader.SetGlobalVector(LiveSkyIds.Sun, new Vector4(state.Sun.x, state.Sun.y, state.Sun.z, 1f - rain * 0.85f));
             Shader.SetGlobalVector(LiveSkyIds.Moon, new Vector4(state.Moon.x, state.Moon.y, state.Moon.z, state.MoonLight));
             Shader.SetGlobalVector(LiveSkyIds.Night, new Vector4(state.Night, settings.Stars.Value, settings.Galaxy.Value, plan.Seed));
@@ -129,6 +130,9 @@ namespace Zetori.Sky.Live
             Shader.SetGlobalMatrix(LiveSkyIds.Stars, Matrix4x4.Rotate(Quaternion.Inverse(turning)));
             Shader.SetGlobalMatrix(LiveSkyIds.GalaxyFrame, Matrix4x4.Rotate(Quaternion.Inverse(galaxy)));
         }
+
+        private static Quaternion Turning(float turn) =>
+            Quaternion.AngleAxis(360f * turn, new Vector3(0f, -Mathf.Cos(NoonTilt * Mathf.Deg2Rad), Mathf.Sin(NoonTilt * Mathf.Deg2Rad)));
 
         private static Vector3 Along(float turn, float tilt)
         {

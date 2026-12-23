@@ -61,8 +61,25 @@ namespace Zetori.Tests.Zfx
         }
 
         [Fact]
-        public void OnlyNaturalAndClearViewShip() =>
-            Assert.Equal(new[] { "Natural", "Clear View" }, ZfxPresets.All.Select(preset => preset.Name));
+        public void EveryOtherPresetBringsItsOwnSky()
+        {
+            Assert.InRange(ZfxPresets.All.Count, 5, 10);
+            foreach (ZfxPreset preset in ZfxPresets.All)
+                Assert.Equal(preset.Name != ZfxPresets.DefaultName && preset.Name != ZfxPresets.ClearView, preset.Sky.HasValue);
+        }
+
+        [Fact]
+        public void ScenesDifferInTheirSkyAndKeepColoursHonest()
+        {
+            ZfxPreset[] scenes = ZfxPresets.All.Where(preset => preset.Sky.HasValue).ToArray();
+            Assert.Equal(scenes.Length, scenes.Select(preset => preset.Sky!.Value.Serialize()).Distinct().Count());
+            Assert.All(scenes, preset =>
+            {
+                Assert.False(preset.Look.Uses(ZfxControl.Posterize) || preset.Look.Uses(ZfxControl.Outline) || preset.Look.Uses(ZfxControl.Fade));
+                Assert.InRange(preset.Look[ZfxControl.Temperature], -0.05f, 0.05f);
+                Assert.InRange(preset.Look[ZfxControl.Saturation], 0f, 0.1f);
+            });
+        }
 
         [Theory]
         [InlineData((int)ZfxControl.LiveRays)]

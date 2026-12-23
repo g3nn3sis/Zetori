@@ -41,6 +41,15 @@ namespace Zetori.World
             _ => NightIndex
         });
 
+        internal static void ShowSlot(float slot)
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            if (manager == null) return;
+            double[] range = manager.timeOfDayRange;
+            int index = Math.Max(0, Math.Min(range.Length - 1, (int)slot));
+            SetClock(SlotStart(manager, index) + (slot - index) * range[index] * SecondsPerHour);
+        }
+
         internal static void StartRain() => SetRain(true);
         internal static void StopRain() => SetRain(false);
         internal static void StepForward() => StepClock(1);

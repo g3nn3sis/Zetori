@@ -68,6 +68,8 @@ namespace Zetori.Sky
             SceneManager.sceneLoaded += OnSceneLoaded;
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
             WatchSetting(Settings.MatchLight, MatchLight);
+            WatchSetting(Settings.HoldTime, MatchLight);
+            WatchSetting(Settings.Hour, MatchLight);
             WatchSetting(Settings.Brightness, () => mapStale = true);
             WatchSetting(Settings.Saturation, () => mapStale = true);
         }
@@ -87,11 +89,11 @@ namespace Zetori.Sky
         private void Tick(float deltaTime)
         {
             FadeLive(deltaTime);
+            if (matchPending) ApplyMatch();
             Want(Wanted());
             Fade(deltaTime);
             if (replaceAt > 0f && Time.unscaledTime >= replaceAt && Drawing) ReplaceSurfaces();
             if (shown == null) return;
-            if (matchPending) ApplyMatch(shown.Entry.Moment);
             spun = Mathf.Repeat(spun + Settings.Spin.Value / DegreesPerTurn / SecondsPerMinute * deltaTime, 1f);
             Paint(shown);
         }
@@ -101,7 +103,7 @@ namespace Zetori.Sky
         private void FadeLive(float deltaTime)
         {
             bool wanted = Settings.Mode.Value == SkyMode.DayAndNight;
-            if (wanted && matching) MatchLight();
+            if (wanted && matching != HoldsTime) MatchLight();
             bool covered = shown == null;
             float before = liveShare;
             if (wanted) liveShare = covered ? 1f : Mathf.MoveTowards(liveShare, 1f, deltaTime / FadeSeconds);
@@ -113,7 +115,7 @@ namespace Zetori.Sky
                 return;
             }
             ReadClock();
-            if (!live.Paint(Settings, SunTurn.At(slot, slotCount), night, raining, Mathf.SmoothStep(0f, 1f, liveShare), deltaTime))
+            if (!live.Paint(Settings, Settings.HoldTime.Value ? SunTurn.AtHour(Settings.Hour.Value) : SunTurn.At(slot, slotCount), night, raining, Mathf.SmoothStep(0f, 1f, liveShare), deltaTime))
             {
                 liveShare = 0f;
                 Settings.Mode.Value = SkyMode.Game;
@@ -189,9 +191,11 @@ namespace Zetori.Sky
             MatchLight();
         }
 
+        private static bool HoldsTime => Settings.MatchLight.Value && Settings.HoldTime.Value && Settings.Mode.Value == SkyMode.DayAndNight;
+
         private void MatchLight()
         {
-            bool match = Settings.MatchLight.Value && Settings.Mode.Value == SkyMode.Chosen && shown != null;
+            bool match = HoldsTime || (Settings.MatchLight.Value && Settings.Mode.Value == SkyMode.Chosen && shown != null);
             if (!match)
             {
                 if (matching) CasterConfig.StickTime.Value = false;
@@ -202,12 +206,13 @@ namespace Zetori.Sky
             matchPending = true;
         }
 
-        private void ApplyMatch(SkyMoment moment)
+        private void ApplyMatch()
         {
             if (!TimeManager.TryReadEnvironment(out _, out _)) return;
             matchPending = false;
             matching = true;
-            TimeManager.Show(moment);
+            if (HoldsTime) TimeManager.ShowSlot(SunTurn.SlotAt(SunTurn.AtHour(Settings.Hour.Value), slotCount));
+            else if (shown != null) TimeManager.Show(shown.Entry.Moment);
             CasterConfig.StickTime.Value = true;
         }
 

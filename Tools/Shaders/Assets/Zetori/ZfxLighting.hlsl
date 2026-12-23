@@ -458,7 +458,7 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
         {
             float3 view = normalize(world - _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23);
             float through = pow(saturate(dot(view, _ZfxSunDirection.xyz)), 5.0) * 1.3 + saturate(0.25 - dot(normal, _ZfxSunDirection.xyz)) * 0.3;
-            color += albedo * float3(1.05, 1.15, 0.4) * _ZfxSunColor.rgb * (leaf * through * ZfxSunReach(world + _ZfxSunDirection.xyz * 0.9) * 2.2);
+            color += albedo * float3(1.0, 0.92, 0.42) * _ZfxSunColor.rgb * (leaf * through * ZfxSunReach(world + _ZfxSunDirection.xyz * 0.9) * 2.2);
         }
         color += albedo * light.rgb * (_ZfxLighting.y * 2.6 * fade * headroom);
         color = lerp(color, reflection.rgb * lerp(1.0, albedo, 0.25), reflection.a);

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Sky;
+
 namespace Zetori.Zfx.Looks
 {
     internal sealed class ZfxPreset
@@ -20,5 +22,7 @@ namespace Zetori.Zfx.Looks
         internal string Description { get; }
 
         internal ZfxLook Look => look;
+
+        internal SkyScene? Sky { get; set; }
     }
 }

@@ -33,6 +33,18 @@ namespace Zetori.Tests.Sky.Live
         [InlineData(8.2f, SunTurn.Sunset)]
         public void TheGameClockMeetsTheSun(float slot, float turn) => Assert.InRange(Math.Abs(SunTurn.Difference(turn, SunTurn.At(slot, Slots))), 0f, 0.012f);
 
+        [Theory]
+        [InlineData(0f)]
+        [InlineData(6.5f)]
+        [InlineData(13f)]
+        [InlineData(18.15f)]
+        [InlineData(22.5f)]
+        public void AnHourFindsItsPlaceOnTheGameClock(float hour)
+        {
+            float turn = SunTurn.AtHour(hour);
+            Assert.InRange(Math.Abs(SunTurn.Difference(turn, SunTurn.At(SunTurn.SlotAt(turn, Slots), Slots))), 0f, 0.001f);
+        }
+
         [Fact]
         public void TheClockWraps() => Assert.InRange(Math.Abs(SunTurn.Difference(SunTurn.At(0f, Slots), SunTurn.At(9.9999f, Slots))), 0f, 0.0001f);
 

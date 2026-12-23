@@ -97,8 +97,17 @@ namespace Zetori.UI.Panels
         {
             Settings.MatchLight.Value = panel.Toggle("Match World Light", Settings.MatchLight.Value);
             panel.Hint(Settings.MatchLight);
+            if (Settings.Mode.Value == SkyMode.DayAndNight) DrawClock(panel);
             if (panel.Fold("Appearance")) panel.Indented(() => DrawAppearance(panel));
             if (panel.Fold("Movement")) panel.Indented(() => DrawMovement(panel));
+        }
+
+        private static void DrawClock(IPanelSurface panel)
+        {
+            Settings.HoldTime.Value = panel.Toggle("Hold Time", Settings.HoldTime.Value);
+            panel.Hint(Settings.HoldTime);
+            RangeSlider.Draw(panel, "Hour", Settings.Hour, "F1", "h");
+            EnumChoice.Draw(panel, "Moon", Settings.Moon);
         }
 
         private static void DrawAppearance(IPanelSurface panel)

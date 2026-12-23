@@ -19,7 +19,7 @@ namespace Zetori.Tests.Sky.Live
         [Fact]
         public void SomeNightsAreMoonlessAndSomeAreBright()
         {
-            float[] light = Enumerable.Range(0, 8).Select(night => NightPlan.For(night).MoonLight).ToArray();
+            float[] light = Enumerable.Range(0, 8).Select(night => NightPlan.LightOf(NightPlan.For(night).MoonPhase)).ToArray();
             Assert.Contains(light, value => value < 0.01f);
             Assert.Contains(light, value => value > 0.99f);
             Assert.Equal(8, Enumerable.Range(0, 8).Select(night => NightPlan.For(night).MoonPhase).Distinct().Count());

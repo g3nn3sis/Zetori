@@ -15,8 +15,9 @@ namespace Zetori.Sky.Live
         internal readonly float MoonPhase;
         internal readonly float Clouds;
         internal readonly float Seed;
-        internal readonly float GalaxyTilt;
+        internal readonly float GalaxyHeight;
         internal readonly float GalaxyTurn;
+        internal readonly float GalaxyRoll;
 
         private NightPlan(long night)
         {
@@ -24,11 +25,21 @@ namespace Zetori.Sky.Live
             MoonPhase = (float)((night % MoonCycle + MoonCycle) * MoonStride % MoonCycle) / MoonCycle;
             Clouds = Between(night, 1, LeastClouds, MostClouds);
             Seed = Between(night, 2, 1f, 200f);
-            GalaxyTilt = Between(night, 3, 20f, 65f);
+            GalaxyHeight = Between(night, 3, 22f, 48f);
             GalaxyTurn = Between(night, 4, 0f, 360f);
+            GalaxyRoll = Between(night, 5, 25f, 65f) * (Between(night, 6, 0f, 1f) < 0.5f ? -1f : 1f);
         }
 
-        internal float MoonLight => 0.5f - 0.5f * (float)Math.Cos(2.0 * Math.PI * MoonPhase);
+        internal static float LightOf(float phase) => 0.5f - 0.5f * (float)Math.Cos(2.0 * Math.PI * phase);
+
+        internal float PhaseFor(MoonChoice choice) => choice switch
+        {
+            MoonChoice.None => 0f,
+            MoonChoice.Crescent => 0.14f,
+            MoonChoice.Half => 0.27f,
+            MoonChoice.Full => 0.5f,
+            _ => MoonPhase
+        };
 
         internal static NightPlan For(long night) => new NightPlan(night);
 
