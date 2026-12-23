@@ -20,7 +20,7 @@ namespace Zetori.UI.Panels
         private static readonly string[] PresetNames = ZfxPresets.All.Select(preset => preset.Name).ToArray();
         private static readonly ZfxControl[] QuickControls =
         {
-            ZfxControl.Exposure, ZfxControl.Saturation, ZfxControl.Bloom, ZfxControl.Fog, ZfxControl.LiveRays, ZfxControl.Reflections, ZfxControl.Puddles
+            ZfxControl.Exposure, ZfxControl.Saturation, ZfxControl.Bloom, ZfxControl.Fog, ZfxControl.LiveRays, ZfxControl.WorldShadows, ZfxControl.EyeAdjustment, ZfxControl.Reflections, ZfxControl.Puddles
         };
 
         private static ZfxSettings Settings => CasterConfig.Zfx;
@@ -93,6 +93,7 @@ namespace Zetori.UI.Panels
             if (VrCameraRig.HeadsetActive && panel is not InGameSurface) EnumChoice.Draw(panel, "Headset Quality", Settings.HeadsetQuality);
             DrawSwitch(panel, "Keep Frame Rate", Settings.KeepFrameRate);
             DrawSwitch(panel, "Smooth Edges", Settings.SmoothEdges);
+            DrawSwitch(panel, "Steady Picture", Settings.SteadyPicture);
             DrawSwitch(panel, "Rain Wets The World", Settings.RainReacts);
         }
 

@@ -29,6 +29,7 @@ TEXTURE2D(_ZfxLut);
 TEXTURE2D(_ZfxSkyMap);
 TEXTURE2D_X(_ZfxShafts);
 TEXTURE2D(_ZfxSunCover);
+TEXTURE2D_X(_ZfxMeter);
 
 float4 _ZfxUnproject[2];
 float4x4 _ZfxCameraToWorld[2];
@@ -39,6 +40,15 @@ float4x4 _ZfxSunMap;
 
 float4 _ZfxShaft;
 float4 _ZfxShaftSteps;
+float4 _ZfxWorldShadow;
+float4 _ZfxCloudShade;
+float4 _ZfxMatter;
+float4 _ZfxAir;
+float4 _ZfxEye;
+float4x4 _ZfxSteadyNow;
+float4x4 _ZfxSteadyBefore;
+float4 _ZfxPlayers[32];
+float _ZfxPlayerCount;
 
 float4 _ZfxSize;
 float4 _ZfxHalfSize;
@@ -171,6 +181,17 @@ float ZfxValueNoise(float2 position)
     float bottom = lerp(ZfxHash(cell), ZfxHash(cell + float2(1.0, 0.0)), blend.x);
     float top = lerp(ZfxHash(cell + float2(0.0, 1.0)), ZfxHash(cell + float2(1.0, 1.0)), blend.x);
     return lerp(bottom, top, blend.y);
+}
+
+float ZfxAwayFromPlayers(float3 world)
+{
+    float away = 1.0;
+    for (int i = 0; i < (int)_ZfxPlayerCount; i++)
+    {
+        float reach = _ZfxPlayers[i].w;
+        away = min(away, saturate((length(world - _ZfxPlayers[i].xyz) - reach * 0.8) / (reach * 0.2)));
+    }
+    return away;
 }
 
 float2 ZfxPanoramaUv(float3 direction)

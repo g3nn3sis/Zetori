@@ -7,8 +7,9 @@ namespace Zetori.Zfx.Cover
     internal sealed class CoverRefresh
     {
         private const float MoveDistance = 6f;
-        private const float TurnDegrees = 2f;
+        private const float TurnDegrees = 1f;
         private const float MaximumAge = 5f;
+        private const float TurnPause = 0.25f;
 
         private static readonly double TurnCosine = Math.Cos(TurnDegrees * Math.PI / 180.0);
 
@@ -23,7 +24,9 @@ namespace Zetori.Zfx.Cover
 
         internal bool Due(float x, float y, float z, float towardX, float towardY, float towardZ, float time)
         {
-            if (drawn && !Moved(x, y, z) && !Turned(towardX, towardY, towardZ) && time - lastTime < MaximumAge) return false;
+            float age = time - lastTime;
+            bool turned = age >= TurnPause && Turned(towardX, towardY, towardZ);
+            if (drawn && !Moved(x, y, z) && !turned && age < MaximumAge) return false;
             drawn = true;
             lastX = x;
             lastY = y;

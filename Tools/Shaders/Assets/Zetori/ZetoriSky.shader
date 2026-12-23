@@ -80,6 +80,8 @@ Shader "Zetori/Sky"
             float4 _ZetoriSkySunColor;
             float4 _ZetoriSkyGlow;
 
+            #include "ZetoriLiveSky.hlsl"
+
             float SkyHash(float3 value)
             {
                 value = frac(value * 0.1031);
@@ -175,10 +177,8 @@ Shader "Zetori/Sky"
                 return float3(0.8, 0.92, 1.0) * tail * tail * smoothstep(0.0028, 0.0, across) * sin(progress * PI) * 2.0;
             }
 
-            float4 SkyFragment(SkyVaryings input) : SV_Target
+            float3 SkyPainted(float3 direction)
             {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                float3 direction = normalize(input.direction);
                 float3 color = SkyDrift(direction);
                 float luma = dot(color, float3(0.2126, 0.7152, 0.0722));
 
@@ -209,8 +209,20 @@ Shader "Zetori/Sky"
                 float haze = exp(-abs(direction.y) * _ZetoriSkyParams.w) * _ZetoriSkyHaze.a;
                 haze = direction.y < 0.0 ? max(haze, saturate(-direction.y * 2.5) * _ZetoriSkyHaze.a) : haze;
                 color = lerp(color, _ZetoriSkyHaze.rgb * _ZetoriSkyParams.z, saturate(haze));
+                return max(color, 0.0);
+            }
 
+            float4 SkyFragment(SkyVaryings input) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                float3 direction = normalize(input.direction);
+                float footprint = length(fwidth(direction)) * 0.7;
+                float live = _ZetoriLiveBlend.z;
+                float3 color = 0.0;
+                if (live < 0.999) color = SkyPainted(direction) * (1.0 - live);
+                if (live > 0.001) color += LiveSkyColor(direction, footprint, true) * live;
                 float dither = frac(52.9829189 * frac(dot(input.positionCS.xy, float2(0.06711056, 0.00583715)))) - 0.5;
+                float luma = dot(color, float3(0.2126, 0.7152, 0.0722));
                 return float4(max(color + dither / 255.0 * (0.4 + sqrt(saturate(luma))), 0.0), 1.0);
             }
             ENDHLSL

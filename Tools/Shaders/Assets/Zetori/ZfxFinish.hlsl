@@ -5,7 +5,7 @@
 #ifndef ZFX_FINISH_INCLUDED
 #define ZFX_FINISH_INCLUDED
 
-#include "ZfxCommon.hlsl"
+#include "ZfxCover.hlsl"
 
 float4 ZfxShrinkFragment(ZfxVaryings input) : SV_Target
 {
@@ -188,6 +188,162 @@ float ZfxShaftLight(float2 uv)
     return light / total;
 }
 
+float ZfxDust(float2 uv)
+{
+    float3 eye = _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
+    float3 ray = ZfxToWorldPosition(ZfxViewPosition(uv, min(ZfxLinearDepth(uv), 9.0))) - eye;
+    float reach = length(ray);
+    float3 direction = ray / max(reach, 1e-4);
+    float time = _ZfxFrame.y;
+    const float size = 0.5;
+    float3 drift = float3(0.05, -0.018, 0.034) * time;
+    float3 start = (eye - drift) / size;
+    float3 cell = floor(start);
+    float3 forward = sign(direction);
+    float3 per = 1.0 / max(abs(direction), 1e-5);
+    float3 next = (forward > 0.0 ? 1.0 - frac(start) : frac(start)) * per;
+    float pixel = _ZfxUnproject[ZFX_EYE].y * 2.0 * _ZfxSize.w;
+    float light = 0.0;
+    for (int i = 0; i < (int)_ZfxAir.z; i++)
+    {
+        float chance = ZfxHash(cell.xy + cell.z * 37.17);
+        if (chance > 0.45)
+        {
+            float2 more = float2(ZfxHash(cell.zy + cell.x * 11.3), ZfxHash(cell.xz + cell.y * 23.9));
+            float3 inside = 0.25 + 0.5 * float3(frac(chance * 17.3), more);
+            inside += sin(time * float3(0.31, 0.47, 0.39) + more.xyx * 40.0) * 0.12;
+            float3 mote = (cell + inside) * size + drift;
+            float3 offset = mote - eye;
+            float along = dot(offset, direction);
+            if (along > 0.35 && along < reach)
+            {
+                float grain = lerp(0.0011, 0.0024, more.x);
+                float radius = max(grain, along * pixel * 0.75);
+                float across = length(offset - direction * along) / radius;
+                if (across < 2.2)
+                {
+                    float share = grain / radius;
+                    light += exp(-across * across * 1.4) * share * sqrt(share) * ZfxSunReach(mote) * smoothstep(0.35, 0.9, along) * smoothstep(8.0, 4.0, along) * (0.55 + 0.45 * sin(time * 1.7 + more.y * 60.0));
+                }
+            }
+        }
+        float3 pick = next.x < next.y ? (next.x < next.z ? float3(1, 0, 0) : float3(0, 0, 1)) : (next.y < next.z ? float3(0, 1, 0) : float3(0, 0, 1));
+        cell += pick * forward;
+        next += pick * per;
+    }
+    float facing = saturate(dot(direction, _ZfxSunDirection.xyz) * 0.5 + 0.5);
+    return light * (0.2 + 1.8 * facing * facing * facing);
+}
+
+float ZfxMeterRead(float2 uv)
+{
+#if defined(UNITY_STEREO_INSTANCING_ENABLED)
+    return SAMPLE_TEXTURE2D_ARRAY_LOD(_ZfxMeter, sampler_PointClamp, uv, 0, 0).r;
+#else
+    return SAMPLE_TEXTURE2D_LOD(_ZfxMeter, sampler_PointClamp, uv, 0).r;
+#endif
+}
+
+float3 ZfxMeterSource(float2 uv)
+{
+#if defined(UNITY_STEREO_INSTANCING_ENABLED)
+    return SAMPLE_TEXTURE2D_ARRAY_LOD(_ZfxSource, sampler_LinearClamp, uv, 0, 0).rgb;
+#else
+    return SAMPLE_TEXTURE2D_LOD(_ZfxSource, sampler_LinearClamp, uv, 0).rgb;
+#endif
+}
+
+float4 ZfxMeterFragment(ZfxVaryings input) : SV_Target
+{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    float2 shift = float2(ZfxNoise(float2(3.0, 5.0), _ZfxFrame.x), ZfxNoise(float2(11.0, 2.0), _ZfxFrame.x + 9.0));
+    float sum = 0.0;
+    float total = 0.0;
+    for (int y = 0; y < 14; y++)
+    {
+        for (int x = 0; x < 14; x++)
+        {
+            float2 uv = (float2(x, y) + shift) / 14.0;
+            float2 away = uv - 0.5;
+            float weight = exp(-dot(away, away) * 3.0);
+            sum += log2(ZfxLuma(ZfxMeterSource(uv)) + 0.012) * weight;
+            total += weight;
+        }
+    }
+    float wanted = clamp(log2(0.19) - sum / total, _ZfxEye.z, _ZfxEye.w);
+    float before = ZfxMeterRead(0.5);
+    return _ZfxMatter.z < 0.5 ? wanted : lerp(before, wanted, _ZfxEye.y);
+}
+
+float3 ZfxToChroma(float3 color) { return float3(dot(color, float3(0.25, 0.5, 0.25)), dot(color, float3(0.5, 0.0, -0.5)), dot(color, float3(-0.25, 0.5, -0.25))); }
+
+float3 ZfxFromChroma(float3 color) { return float3(color.x + color.y - color.z, color.x + color.z, color.x - color.y - color.z); }
+
+float3 ZfxSharpHistory(float2 uv)
+{
+    float2 position = uv * _ZfxSize.xy;
+    float2 center = floor(position - 0.5) + 0.5;
+    float2 f = position - center;
+    float2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+    float2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+    float2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+    float2 w3 = f * f * (-0.5 + 0.5 * f);
+    float2 w12 = w1 + w2;
+    float2 middle = (center + w2 / w12) * _ZfxSize.zw;
+    float2 before = (center - 1.0) * _ZfxSize.zw;
+    float2 after = (center + 2.0) * _ZfxSize.zw;
+    float4 sum = float4(ZFX_LINEAR(_ZfxHistory, middle).rgb, 1.0) * (w12.x * w12.y);
+    sum += float4(ZFX_LINEAR(_ZfxHistory, float2(before.x, middle.y)).rgb, 1.0) * (w0.x * w12.y);
+    sum += float4(ZFX_LINEAR(_ZfxHistory, float2(after.x, middle.y)).rgb, 1.0) * (w3.x * w12.y);
+    sum += float4(ZFX_LINEAR(_ZfxHistory, float2(middle.x, before.y)).rgb, 1.0) * (w12.x * w0.y);
+    sum += float4(ZFX_LINEAR(_ZfxHistory, float2(middle.x, after.y)).rgb, 1.0) * (w12.x * w3.y);
+    return max(sum.rgb / sum.a, 0.0);
+}
+
+float4 ZfxSteadyFragment(ZfxVaryings input) : SV_Target
+{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    float3 color = ZFX_POINT(_ZfxSource, input.uv).rgb;
+    if (_ZfxMatter.z < 0.5) return float4(color, 1.0);
+    float3 current = ZfxToChroma(color);
+    float3 mean = 0.0;
+    float3 square = 0.0;
+    float nearest = 1e9;
+    float2 spot = input.uv;
+    for (int y = -1; y <= 1; y++)
+    {
+        for (int x = -1; x <= 1; x++)
+        {
+            float2 uv = input.uv + float2(x, y) * _ZfxSize.zw;
+            float3 value = ZfxToChroma(ZFX_POINT(_ZfxSource, uv).rgb);
+            mean += value;
+            square += value * value;
+            float depth = ZfxLinearDepth(uv);
+            if (depth >= nearest) continue;
+            nearest = depth;
+            spot = uv;
+        }
+    }
+    mean /= 9.0;
+    float3 spread = sqrt(max(square / 9.0 - mean * mean, 0.0)) * 1.15 + 0.002;
+    float4 world = float4(ZfxToWorldPosition(ZfxViewPosition(spot, min(nearest, _ZfxSky.x))), 1.0);
+    float4 now = mul(_ZfxSteadyNow, world);
+    float4 then = mul(_ZfxSteadyBefore, world);
+    if (then.w <= 0.0 || now.w <= 0.0) return float4(color, 1.0);
+    float2 previous = input.uv - (now.xy / now.w - then.xy / then.w) * 0.5;
+    if (any(previous < 0.0) || any(previous > 1.0)) return float4(color, 1.0);
+    float3 history = ZfxToChroma(ZfxSharpHistory(previous));
+    float3 offset = history - mean;
+    float3 units = abs(offset / spread);
+    float outside = max(units.x, max(units.y, units.z));
+    history = outside > 1.0 ? mean + offset / outside : history;
+    float keep = lerp(0.93, 0.78, saturate((outside - 1.0) * 0.35));
+    float currentWeight = (1.0 - keep) / (1.0 + current.x);
+    float historyWeight = keep / (1.0 + history.x);
+    float3 steady = (current * currentWeight + history * historyWeight) / (currentWeight + historyWeight);
+    return float4(max(ZfxFromChroma(steady), 0.0), 1.0);
+}
+
 float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -220,6 +376,8 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
     }
     if (_ZfxRaySettings.x > 0.0) light += ZFX_LINEAR(_ZfxRays, uv).r * _ZfxSunColor.rgb * _ZfxRaySettings.x;
     if (_ZfxShaft.x > 0.0) light += ZfxShaftLight(uv) * _ZfxSunColor.rgb * _ZfxShaft.x;
+    if (_ZfxAir.y > 0.0) light += ZfxDust(uv) * _ZfxSunColor.rgb * _ZfxAir.y;
+    if (_ZfxEye.x > 0.0) light *= exp2(ZfxMeterRead(0.5) * _ZfxEye.x);
     color = ZfxCompress(light);
     if (_ZfxStyle.x > 0.0) color = lerp(color, _ZfxStyleColor.rgb, ZfxOutline(uv) * _ZfxStyle.x);
     color = ZfxGrade(color);

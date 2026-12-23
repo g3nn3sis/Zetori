@@ -7,6 +7,7 @@ using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using Zetori.Zfx.Cover;
 using Zetori.Zfx.Looks;
 
 namespace Zetori.Zfx.Rendering
@@ -27,6 +28,10 @@ namespace Zetori.Zfx.Rendering
         private const float ShaftDensity = 0.022f;
         private const float ShaftMistDensity = 0.05f;
         internal const float LeastSunVisibility = 0.01f;
+        private const float HazeDensity = 0.012f;
+        private const float EyeRate = 1.3f;
+        private const float EyeDarkest = -1.1f;
+        private const float EyeBrightest = 2f;
         private const float ReferenceHeight = 1080f;
         private const int FrameCycle = 1024;
         private const int GrainCycle = 64;
@@ -37,6 +42,7 @@ namespace Zetori.Zfx.Rendering
 
         private readonly Material material;
         private readonly ZfxHistory history = new ZfxHistory();
+        private readonly ZfxScreenHistory screenHistory = new ZfxScreenHistory();
         private readonly Vector4[] unproject = new Vector4[Eyes];
         private readonly Vector4[] sunUv = new Vector4[Eyes];
         private readonly Matrix4x4[] cameraToWorld = new Matrix4x4[Eyes];
@@ -52,6 +58,11 @@ namespace Zetori.Zfx.Rendering
         private bool headset;
         private bool smoothEdges;
         private bool matricesReady;
+        private bool steadyReady;
+        private Matrix4x4 steadyProjection;
+        private Matrix4x4 steadyNow;
+        private Matrix4x4 steadyBefore;
+        private bool steadies;
         private int slices;
         private int frame;
         private Vector4 fullSize;
@@ -78,17 +89,33 @@ namespace Zetori.Zfx.Rendering
         internal void Forget()
         {
             matricesReady = false;
+            steadyReady = false;
             history.Forget();
+            screenHistory.Forget();
         }
 
-        private bool Traces => look.Uses(ZfxControl.Occlusion) || look.Uses(ZfxControl.Bounce) || look.Uses(ZfxControl.SunShadows);
+        internal Matrix4x4 Jitter(Matrix4x4 projection, int width, int height)
+        {
+            steadies = true;
+            steadyProjection = projection;
+            return ZfxJitter.Shift(projection, frame, width, height);
+        }
+
+        internal void HoldStill() => steadies = false;
+
+        private bool Meters => look.Uses(ZfxControl.EyeAdjustment);
+
+        private bool Traces => look.Uses(ZfxControl.Occlusion) || look.Uses(ZfxControl.Bounce) || look.Uses(ZfxControl.SunShadows) || CastsWorldShadows;
+
+        private bool CastsWorldShadows => look.Uses(ZfxControl.WorldShadows) && environment.SunCover != null && environment.SunVisibility > LeastSunVisibility;
 
         private float Wetness => Mathf.Clamp01(Mathf.Max(look[ZfxControl.Puddles], environment.Rain * 0.8f));
 
         private bool Reflects => look.Uses(ZfxControl.Reflections)
             && (look.Uses(ZfxControl.FloorGloss) || look.Uses(ZfxControl.WallGloss) || Wetness > 0.01f);
 
-        private bool Lights => Traces || Reflects || look.Uses(ZfxControl.SkyLight) || look.Uses(ZfxControl.SunLight) || look.Uses(ZfxControl.Fog);
+        private bool Lights => Traces || Reflects || look.Uses(ZfxControl.SkyLight) || look.Uses(ZfxControl.SunLight) || look.Uses(ZfxControl.Fog)
+            || look.Uses(ZfxControl.DistanceHaze) || look.Uses(ZfxControl.CloudShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SurfaceDetail);
 
         private bool CastsRays => look.Uses(ZfxControl.SunRays) && environment.SunVisibility > LeastSunVisibility && (sunUv[0].z > 0f || (slices > 1 && sunUv[1].z > 0f));
 
@@ -107,12 +134,16 @@ namespace Zetori.Zfx.Rendering
 
             TextureHandle halfDepth = TextureHandle.nullHandle;
             if (Lights || CastsRays || CastsShafts) color = RecordLighting(graph, color, depth, format, out halfDepth);
+            if (steadies || Meters) screenHistory.Advance((int)fullSize.x, (int)fullSize.y, slices, format, steadies);
+            material.SetVector(ZfxShaderIds.Matter, new Vector4(look[ZfxControl.LeafGlow], look[ZfxControl.SurfaceDetail], screenHistory.Valid && (steadyReady || !steadies) ? 1f : 0f, 0f));
+            if (steadies) color = RecordSteady(graph, color, depth);
+            TextureHandle meter = Meters ? RecordMeter(graph, color) : TextureHandle.nullHandle;
             if (look.Uses(ZfxControl.FocusBlur) && !headset) color = RecordScreen(graph, ZfxStep.Focus, color, depth, format);
             if (look.Uses(ZfxControl.MotionBlur) && !headset) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
             TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : TextureHandle.nullHandle;
             TextureHandle shafts = CastsShafts ? RecordShafts(graph, halfDepth) : TextureHandle.nullHandle;
             TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : TextureHandle.nullHandle;
-            color = RecordFinish(graph, color, depth, halfDepth, bloom, rays, shafts, format);
+            color = RecordFinish(graph, color, depth, halfDepth, bloom, rays, shafts, meter, format);
             if (smoothEdges) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
             resources.cameraColor = color;
             StoreMatrices();
@@ -133,6 +164,8 @@ namespace Zetori.Zfx.Rendering
             for (int eye = 0; eye < Eyes; eye++) PrepareEye(camera, eye, Mathf.Min(eye, views - 1));
             if (Lights || CastsRays || CastsShafts) history.Advance(halfWidth, halfHeight, slices);
             frame = (frame + 1) % FrameCycle;
+            if (steadies) steadyNow = steadyProjection * camera.GetViewMatrix();
+            if (!steadyReady) steadyBefore = steadyNow;
             SetMaterial(descriptor);
         }
 
@@ -163,6 +196,8 @@ namespace Zetori.Zfx.Rendering
         {
             for (int eye = 0; eye < Eyes; eye++) previousViewProjection[eye] = viewProjection[eye];
             matricesReady = true;
+            steadyBefore = steadyNow;
+            steadyReady = steadies;
         }
 
         private void SetMaterial(RenderTextureDescriptor descriptor)
@@ -179,12 +214,13 @@ namespace Zetori.Zfx.Rendering
             material.SetTexture(ZfxShaderIds.SkyMap, environment.SkyMap != null ? environment.SkyMap : Texture2D.grayTexture);
             material.SetVector(ZfxShaderIds.HalfSize, halfSize);
             SetShafts();
+            SetNature();
             material.SetVector(ZfxShaderIds.Frame, new Vector4(frame, Time.time, steady ? 1f : 0f, frame % GrainCycle * GrainStep));
             material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, 0f));
             material.SetVector(ZfxShaderIds.Trace, new Vector4(look[ZfxControl.Radius], budget.RaySteps, budget.Rays, RayThickness));
             material.SetVector(ZfxShaderIds.Lighting, new Vector4(look[ZfxControl.Occlusion], look[ZfxControl.Bounce], OcclusionPower, LightingRange));
             Vector3 sun = environment.LightDirection;
-            material.SetVector(ZfxShaderIds.SunDirection, new Vector4(sun.x, sun.y, sun.z, look[ZfxControl.SunShadows] * environment.SunVisibility));
+            material.SetVector(ZfxShaderIds.SunDirection, new Vector4(sun.x, sun.y, sun.z, environment.SunVisibility));
             Color sunColor = environment.SunColor;
             material.SetVector(ZfxShaderIds.SunColor, new Vector4(sunColor.r, sunColor.g, sunColor.b, look[ZfxControl.SunLight] * environment.SunVisibility));
             material.SetVector(ZfxShaderIds.Relight, new Vector4(look[ZfxControl.SkyLight], look[ZfxControl.SkyLight] * 0.5f, ShadowReach, budget.ShadowSteps));
@@ -203,6 +239,20 @@ namespace Zetori.Zfx.Rendering
             material.SetVector(ZfxShaderIds.StyleColor, new Vector4(0.012f, 0.012f, 0.02f, 1f));
         }
 
+        private void SetNature()
+        {
+            float dust = look[ZfxControl.SunDust] * environment.SunVisibility;
+            float adapted = 1f - Mathf.Exp(-EyeRate * Time.unscaledDeltaTime);
+            material.SetVector(ZfxShaderIds.WorldShadow, new Vector4(CastsWorldShadows ? look[ZfxControl.WorldShadows] : 0f, budget.ShadowTaps, 0.5f / CoverMap.HalfSize, CoverMap.DepthRange));
+            material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
+            material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, budget.DustCells > 0 ? dust : 0f, budget.DustCells, 0f));
+            material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
+            material.SetMatrix(ZfxShaderIds.SteadyNow, steadyNow);
+            material.SetMatrix(ZfxShaderIds.SteadyBefore, steadyBefore);
+            if (environment.Players != null) material.SetVectorArray(ZfxShaderIds.Players, environment.Players);
+            material.SetFloat(ZfxShaderIds.PlayerCount, environment.PlayerCount);
+        }
+
         private void SetShafts()
         {
             Vector4 size = Halved(halfSize);
@@ -213,6 +263,25 @@ namespace Zetori.Zfx.Rendering
             material.SetMatrix(ZfxShaderIds.SunMap, environment.SunCoverMatrix);
             material.SetVector(ZfxShaderIds.Shaft, new Vector4(strength, ShaftReach, density, covered ? 1f : 0f));
             material.SetVector(ZfxShaderIds.ShaftSteps, new Vector4(budget.ShaftSteps, size.x, size.y, 0f));
+        }
+
+        private TextureHandle RecordSteady(RenderGraph graph, TextureHandle color, TextureHandle depth)
+        {
+            TextureHandle steady = graph.ImportTexture(screenHistory.Picture);
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Depth, depth);
+            Read(ZfxShaderIds.History, graph.ImportTexture(screenHistory.PreviousPicture));
+            Draw(graph, ZfxStep.Steady, steady, TextureHandle.nullHandle, fullSize, fullSize);
+            return steady;
+        }
+
+        private TextureHandle RecordMeter(RenderGraph graph, TextureHandle color)
+        {
+            TextureHandle meter = graph.ImportTexture(screenHistory.Meter);
+            Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Meter, graph.ImportTexture(screenHistory.PreviousMeter));
+            Draw(graph, ZfxStep.Meter, meter, TextureHandle.nullHandle, fullSize, SizeOf(1, 1));
+            return meter;
         }
 
         private TextureHandle RecordShafts(RenderGraph graph, TextureHandle halfDepth)
@@ -366,7 +435,7 @@ namespace Zetori.Zfx.Rendering
         }
 
         private TextureHandle RecordFinish(RenderGraph graph, TextureHandle color, TextureHandle depth, TextureHandle halfDepth,
-            TextureHandle bloom, TextureHandle rays, TextureHandle shafts, GraphicsFormat format)
+            TextureHandle bloom, TextureHandle rays, TextureHandle shafts, TextureHandle meter, GraphicsFormat format)
         {
             TextureHandle finished = Create(graph, fullSize, format, "_Zfx Finished");
             Read(ZfxShaderIds.Source, color);
@@ -374,6 +443,7 @@ namespace Zetori.Zfx.Rendering
             Read(ZfxShaderIds.Bloom, bloom);
             Read(ZfxShaderIds.Rays, rays);
             Read(ZfxShaderIds.Shafts, shafts);
+            Read(ZfxShaderIds.Meter, meter);
             Read(ZfxShaderIds.HalfDepth, halfDepth);
             Draw(graph, ZfxStep.Finish, finished, TextureHandle.nullHandle, fullSize, fullSize);
             return finished;
@@ -423,6 +493,7 @@ namespace Zetori.Zfx.Rendering
         public void Dispose()
         {
             history.Dispose();
+            screenHistory.Dispose();
             if (material != null) CoreUtils.Destroy(material);
         }
     }

@@ -5,33 +5,13 @@
 #ifndef ZFX_SHAFTS_INCLUDED
 #define ZFX_SHAFTS_INCLUDED
 
-#include "ZfxCommon.hlsl"
+#include "ZfxCover.hlsl"
 
-static const float ZfxCoverBias = 0.002;
 static const float ZfxForwardScatter = 0.6;
 static const float ZfxSideLight = 0.25;
 static const float ZfxBeamScale = 0.55;
 static const float ZfxBeamGain = 3.0;
 static const float ZfxNearDistance = 18.0;
-
-float ZfxSunReach(float3 world)
-{
-    if (_ZfxShaft.w < 0.5) return 1.0;
-    float4 clip = mul(_ZfxSunMap, float4(world, 1.0));
-    float2 uv = clip.xy * 0.5 + 0.5;
-#if UNITY_UV_STARTS_AT_TOP
-    uv.y = 1.0 - uv.y;
-#endif
-    if (any(uv < 0.0) || any(uv > 1.0)) return 1.0;
-    float stored = SAMPLE_TEXTURE2D_LOD(_ZfxSunCover, sampler_PointClamp, uv, 0).r;
-#if UNITY_REVERSED_Z
-    float lit = step(stored, saturate(clip.z) + ZfxCoverBias);
-#else
-    float lit = step(saturate(clip.z) - ZfxCoverBias, stored);
-#endif
-    float2 edge = abs(uv * 2.0 - 1.0);
-    return lerp(1.0, lit, saturate((1.0 - max(edge.x, edge.y)) * 10.0));
-}
 
 float ZfxHash3(float3 value)
 {

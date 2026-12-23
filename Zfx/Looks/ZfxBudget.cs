@@ -19,8 +19,10 @@ namespace Zetori.Zfx.Looks
         internal readonly int SunRaySamples;
         internal readonly int ShaftSteps;
         internal readonly int CoverResolution;
+        internal readonly int ShadowTaps;
+        internal readonly int DustCells;
 
-        private ZfxBudget(float traceScale, int rays, int raySteps, int shadowSteps, int reflectionSteps, int denoisePasses, int bloomLevels, int sunRaySamples, int shaftSteps, int coverResolution)
+        private ZfxBudget(float traceScale, int rays, int raySteps, int shadowSteps, int reflectionSteps, int denoisePasses, int bloomLevels, int sunRaySamples, int shaftSteps, int coverResolution, int shadowTaps, int dustCells)
         {
             TraceScale = traceScale;
             Rays = rays;
@@ -32,6 +34,8 @@ namespace Zetori.Zfx.Looks
             SunRaySamples = sunRaySamples;
             ShaftSteps = shaftSteps;
             CoverResolution = coverResolution;
+            ShadowTaps = shadowTaps;
+            DustCells = dustCells;
         }
 
         internal float ScaleFor(int width, int height)
@@ -42,10 +46,10 @@ namespace Zetori.Zfx.Looks
 
         internal static ZfxBudget For(ZfxQuality quality) => quality switch
         {
-            ZfxQuality.Performance => new ZfxBudget(1f / 3f, 1, 6, 6, 10, 2, 4, 12, 10, 512),
-            ZfxQuality.Balanced => new ZfxBudget(0.5f, 1, 9, 10, 18, 3, 5, 18, 16, 1024),
-            ZfxQuality.Quality => new ZfxBudget(0.5f, 2, 12, 14, 28, 3, 6, 26, 24, 1024),
-            _ => new ZfxBudget(2f / 3f, 3, 16, 20, 44, 3, 6, 36, 36, 2048)
+            ZfxQuality.Performance => new ZfxBudget(1f / 3f, 1, 6, 6, 10, 2, 4, 12, 10, 1024, 6, 0),
+            ZfxQuality.Balanced => new ZfxBudget(0.5f, 1, 9, 10, 18, 3, 5, 18, 16, 1024, 8, 10),
+            ZfxQuality.Quality => new ZfxBudget(0.5f, 2, 12, 14, 28, 3, 6, 26, 24, 2048, 12, 16),
+            _ => new ZfxBudget(2f / 3f, 3, 16, 20, 44, 3, 6, 36, 36, 3072, 20, 24)
         };
     }
 }

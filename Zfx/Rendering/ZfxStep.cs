@@ -24,6 +24,8 @@ namespace Zetori.Zfx.Rendering
         Smooth,
         Copy,
         Shafts,
-        ShaftsResolve
+        ShaftsResolve,
+        Meter,
+        Steady
     }
 }

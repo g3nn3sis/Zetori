@@ -563,6 +563,7 @@ namespace Zetori.Base.Config
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 
             SeedOverlayFonts(stored);
+            Zfx.Upgrade(stored);
             BindPanelPositions(config);
             SettingsHistory.Track(config);
 
@@ -654,6 +655,7 @@ namespace Zetori.Base.Config
         internal static void ApplyLook(string text)
         {
             Look.Apply(text);
+            Zfx.FillMissing(ConfigFormat.StoredKeys(text));
             StoreLook();
         }
 

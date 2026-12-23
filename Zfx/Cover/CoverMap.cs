@@ -10,8 +10,8 @@ namespace Zetori.Zfx.Cover
 {
     internal sealed class CoverMap : IDisposable
     {
-        private const float HalfSize = 32f;
-        private const float DepthRange = 80f;
+        internal const float HalfSize = 40f;
+        internal const float DepthRange = 160f;
         private const float SteepestUp = 0.99f;
 
         private readonly Camera camera;

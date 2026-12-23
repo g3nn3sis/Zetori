@@ -82,5 +82,50 @@ Shader "Hidden/Zetori/Sky Map"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "LiveNoise"
+            HLSLPROGRAM
+            #pragma fragment LiveNoiseFragment
+            #include "ZetoriLiveBake.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "LiveAir"
+            HLSLPROGRAM
+            #pragma fragment LiveAirFragment
+            #include "ZetoriLiveBake.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "LiveGalaxy"
+            HLSLPROGRAM
+            #pragma fragment LiveGalaxyFragment
+            #include "ZetoriLiveBake.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "LiveClouds"
+            HLSLPROGRAM
+            #pragma fragment LiveCloudsFragment
+            #include "ZetoriLiveBake.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "LiveMap"
+            HLSLPROGRAM
+            #pragma fragment LiveMapFragment
+            #include "ZetoriLiveBake.hlsl"
+            ENDHLSL
+        }
     }
 }

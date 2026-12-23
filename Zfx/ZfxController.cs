@@ -37,6 +37,8 @@ namespace Zetori.Zfx
         private const float RainRate = 0.35f;
         private const float MistFloor = 2f;
         private const float DesktopTarget = 1f / 60f;
+        private const float CloudSpeed = 1.6f;
+        private const float CloudCycle = 4096f;
         private const float LowestHeadsetRate = 60f;
 
         private static readonly ZfxLook PlainLook = Plain();
@@ -48,14 +50,17 @@ namespace Zetori.Zfx
         private readonly SkyMapBaker gameSky = new SkyMapBaker();
         private readonly CoverRefresh coverRefresh = new CoverRefresh();
         private readonly CoverSubjects coverSubjects = new CoverSubjects();
+        private readonly ZfxPlayers players = new ZfxPlayers();
         private CoverMap? cover;
         private GradeTexture? grade;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
         private Camera? gameWindow;
+        private Camera? shaken;
         private float nextGameSky;
         private float focus = DefaultFocus;
         private float rain;
+        private Vector2 cloudOffset;
         private bool lookChanged = true;
 
         internal static ZfxQuality? ReducedTo { get; private set; }
@@ -72,6 +77,7 @@ namespace Zetori.Zfx
             WatchSetting(Settings.HeadsetQuality, governor.Reset);
             WatchSetting(Settings.Enabled, ForgetHistory);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+            RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
             SceneManager.sceneLoaded += OnSceneLoaded;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
             ZoneManagement.OnZoneChange += OnZoneChange;
@@ -160,6 +166,9 @@ namespace Zetori.Zfx
             SkyLighting sky = SkyController.Lighting ?? GameSky();
             bool raining = TimeManager.TryReadEnvironment(out _, out bool wet) && wet && Settings.RainReacts.Value;
             rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, RainRate * deltaTime);
+            float blown = CloudSpeed * CasterConfig.Sky.CloudDrift.Value * deltaTime;
+            cloudOffset = new Vector2(Mathf.Repeat(cloudOffset.x + blown, CloudCycle), Mathf.Repeat(cloudOffset.y + blown * 0.4f, CloudCycle));
+            players.Find();
             focus = Easing.Approach(focus, FocusDistance(), FocusRate, deltaTime);
             return new ZfxEnvironment
             {
@@ -174,13 +183,19 @@ namespace Zetori.Zfx
                 FogColor = sky.Haze.linear,
                 FogBase = FogFloor(),
                 Rain = rain,
-                FocusDistance = focus
+                FocusDistance = focus,
+                Players = players.Places,
+                PlayerCount = players.Count,
+                CloudOffset = cloudOffset,
+                CloudShare = 1f - rain
             };
         }
 
+        private bool NeedsCover => look.Uses(ZfxControl.LiveRays) || look.Uses(ZfxControl.WorldShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SunDust);
+
         private void CoverWorld()
         {
-            if (!look.Uses(ZfxControl.LiveRays) || environment.SunVisibility <= ZfxView.LeastSunVisibility) return;
+            if (!NeedsCover || environment.SunVisibility <= ZfxView.LeastSunVisibility) return;
             if (!TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
             Vector3 toward = environment.LightDirection;
             if (coverRefresh.Due(centre.x, centre.y, centre.z, toward.x, toward.y, toward.z, Time.unscaledTime)) DrawCover(centre, toward, quality, layers);
@@ -266,8 +281,24 @@ namespace Zetori.Zfx
             ZfxEnvironment surroundings = environment;
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
             ZfxQuality quality = governor.Limit(WantedQuality(headset));
+            if (!headset && Settings.SteadyPicture.Value) Shake(camera, view);
+            else view.HoldStill();
             view.Configure(look, quality, Settings.SmoothEdges.Value, headset, surroundings, grade!.Texture);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(view);
+        }
+
+        private void Shake(Camera camera, ZfxView view)
+        {
+            camera.ResetProjectionMatrix();
+            camera.projectionMatrix = view.Jitter(camera.projectionMatrix, camera.pixelWidth, camera.pixelHeight);
+            shaken = camera;
+        }
+
+        private void OnEndCameraRendering(ScriptableRenderContext context, Camera camera)
+        {
+            if (!ReferenceEquals(camera, shaken)) return;
+            shaken = null;
+            camera.ResetProjectionMatrix();
         }
 
         private static bool IsHeadset(Camera camera)
@@ -307,6 +338,7 @@ namespace Zetori.Zfx
         protected override void OnDestroy()
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneUnloaded -= OnSceneUnloaded;
             ZoneManagement.OnZoneChange -= OnZoneChange;

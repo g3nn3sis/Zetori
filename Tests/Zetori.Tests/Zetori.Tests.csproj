@@ -132,6 +132,7 @@
 		<Compile Include="..\..\SavedLooks\LookSettings.cs" />
 		<Compile Include="..\..\Sky\SkyMoment.cs" />
 		<Compile Include="..\..\Sky\SkyMoments.cs" />
+		<Compile Include="..\..\Zfx\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Looks\*.cs" />
 		<Compile Include="..\..\Zfx\Grading\GradeLut.cs" />
 		<Compile Include="..\..\Zfx\Cover\CoverRefresh.cs" />

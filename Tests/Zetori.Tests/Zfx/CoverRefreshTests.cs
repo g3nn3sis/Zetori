@@ -29,11 +29,19 @@ namespace Zetori.Tests.Zfx
         }
 
         [Fact]
-        public void SunTurningTwoDegreesIsDue()
+        public void SunTurningADegreeIsDue()
         {
             var refresh = Drawn();
-            Assert.False(Ask(refresh, degrees: 1.5f));
-            Assert.True(Ask(refresh, degrees: 2.5f));
+            Assert.False(Ask(refresh, degrees: 0.5f, time: 1f));
+            Assert.True(Ask(refresh, degrees: 1.5f, time: 1f));
+        }
+
+        [Fact]
+        public void AFastSunWaitsBetweenMaps()
+        {
+            var refresh = Drawn();
+            Assert.False(Ask(refresh, degrees: 40f, time: 0.1f));
+            Assert.True(Ask(refresh, degrees: 40f, time: 0.3f));
         }
 
         [Fact]

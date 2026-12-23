@@ -26,6 +26,16 @@ namespace Zetori.Zfx.Rendering
         internal static readonly int SunMap = Shader.PropertyToID("_ZfxSunMap");
         internal static readonly int Shaft = Shader.PropertyToID("_ZfxShaft");
         internal static readonly int ShaftSteps = Shader.PropertyToID("_ZfxShaftSteps");
+        internal static readonly int Meter = Shader.PropertyToID("_ZfxMeter");
+        internal static readonly int WorldShadow = Shader.PropertyToID("_ZfxWorldShadow");
+        internal static readonly int CloudShade = Shader.PropertyToID("_ZfxCloudShade");
+        internal static readonly int Matter = Shader.PropertyToID("_ZfxMatter");
+        internal static readonly int Air = Shader.PropertyToID("_ZfxAir");
+        internal static readonly int Eye = Shader.PropertyToID("_ZfxEye");
+        internal static readonly int SteadyNow = Shader.PropertyToID("_ZfxSteadyNow");
+        internal static readonly int SteadyBefore = Shader.PropertyToID("_ZfxSteadyBefore");
+        internal static readonly int Players = Shader.PropertyToID("_ZfxPlayers");
+        internal static readonly int PlayerCount = Shader.PropertyToID("_ZfxPlayerCount");
 
         internal static readonly int Unproject = Shader.PropertyToID("_ZfxUnproject");
         internal static readonly int CameraToWorld = Shader.PropertyToID("_ZfxCameraToWorld");

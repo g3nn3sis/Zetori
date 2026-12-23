@@ -22,5 +22,9 @@ namespace Zetori.Zfx.Rendering
         internal float FocusDistance;
         internal Texture? SunCover;
         internal Matrix4x4 SunCoverMatrix;
+        internal Vector4[]? Players;
+        internal int PlayerCount;
+        internal Vector2 CloudOffset;
+        internal float CloudShare;
     }
 }

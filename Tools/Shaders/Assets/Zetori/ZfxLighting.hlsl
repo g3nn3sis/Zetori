@@ -5,7 +5,7 @@
 #ifndef ZFX_LIGHTING_INCLUDED
 #define ZFX_LIGHTING_INCLUDED
 
-#include "ZfxCommon.hlsl"
+#include "ZfxCover.hlsl"
 
 struct ZfxGeometry
 {
@@ -21,10 +21,10 @@ float3 ZfxReconstructNormal(float2 uv, float depth)
     float right = ZfxLinearDepth(uv + float2(texel.x, 0.0));
     float down = ZfxLinearDepth(uv - float2(0.0, texel.y));
     float up = ZfxLinearDepth(uv + float2(0.0, texel.y));
-    float3 horizontal = abs(left - depth) < abs(right - depth)
+    float3 horizontal = (abs(left - depth) < abs(right - depth) && uv.x > texel.x) || uv.x > 1.0 - texel.x
         ? center - ZfxViewPosition(uv - float2(texel.x, 0.0), left)
         : ZfxViewPosition(uv + float2(texel.x, 0.0), right) - center;
-    float3 vertical = abs(down - depth) < abs(up - depth)
+    float3 vertical = (abs(down - depth) < abs(up - depth) && uv.y > texel.y) || uv.y > 1.0 - texel.y
         ? center - ZfxViewPosition(uv - float2(0.0, texel.y), down)
         : ZfxViewPosition(uv + float2(0.0, texel.y), up) - center;
     float3 normal = cross(vertical, horizontal);
@@ -36,7 +36,7 @@ ZfxGeometry ZfxGeometryFragment(ZfxVaryings input)
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     ZfxGeometry output;
-    float2 uv = (floor(input.positionCS.xy) * (_ZfxHalfSize.zw * _ZfxSize.xy) + 0.5) * _ZfxSize.zw;
+    float2 uv = (floor(input.positionCS.xy * (_ZfxHalfSize.zw * _ZfxSize.xy) + 0.001) + 0.5) * _ZfxSize.zw;
     float depth = ZfxLinearDepth(uv);
     output.depth = depth;
     output.normal = ZfxIsSky(depth) ? 0.5 : float4(ZfxToWorldDirection(ZfxReconstructNormal(uv, depth)) * 0.5 + 0.5, 1.0);
@@ -145,11 +145,17 @@ ZfxTraced ZfxTraceFragment(ZfxVaryings input)
     float facing = dot(normal, _ZfxSunDirection.xyz);
     if (_ZfxSunDirection.w > 0.0 && facing > 0.0)
     {
+        float close = 1.0;
         float jitter = ZfxNoise(input.positionCS.xy, _ZfxFrame.x + 31.0);
-        float2 cone = (ZfxNoise2(input.positionCS.yx, _ZfxFrame.x) - 0.5) * 0.035;
-        float3 toward = normalize(_ZfxSunDirection.xyz + float3(cone.x, 0.0, cone.y));
-        ZfxHit blocker = ZfxMarch(origin, ZfxToViewDirection(toward), _ZfxRelight.z, (int)_ZfxRelight.w, jitter, _ZfxTrace.w, 1.4);
-        if (blocker.found) output.shadow = smoothstep(0.75, 1.0, blocker.travelled);
+        if (_ZfxCloudShade.w > 0.0)
+        {
+            float2 cone = (ZfxNoise2(input.positionCS.yx, _ZfxFrame.x) - 0.5) * 0.035;
+            float3 toward = normalize(_ZfxSunDirection.xyz + float3(cone.x, 0.0, cone.y));
+            ZfxHit blocker = ZfxMarch(origin, ZfxToViewDirection(toward), _ZfxRelight.z, (int)_ZfxRelight.w, jitter, _ZfxTrace.w, 1.4);
+            if (blocker.found) close = smoothstep(0.75, 1.0, blocker.travelled);
+        }
+        float far = _ZfxWorldShadow.x > 0.0 ? ZfxWorldSun(ZfxToWorldPosition(position), normal, jitter * TWO_PI) : 1.0;
+        output.shadow = lerp(1.0, close, _ZfxCloudShade.w) * lerp(1.0, far, _ZfxWorldShadow.x);
     }
     return output;
 }
@@ -350,6 +356,47 @@ void ZfxUpsample(float2 uv, float depth, out float4 light, out float shadow, out
     normal = normalize(normal + float3(0.0, 1e-5, 0.0));
 }
 
+float ZfxGrain(float3 world, float3 normal)
+{
+    float3 facing = abs(normal);
+    float across = facing.x > facing.z ? world.z : world.x;
+    float2 bark = float2(across * 24.0 + ZfxValueNoise(world.yy * 1.7 + across) * 2.0, world.y * 4.5);
+    float2 coarse = facing.y > 0.6 ? world.xz * 13.0 : bark;
+    float2 fine = facing.y > 0.6 ? world.xz * 41.0 + 19.0 : bark * 3.1 + 7.0;
+    return ZfxValueNoise(coarse) * 0.6 + ZfxValueNoise(fine) * 0.4;
+}
+
+float ZfxRelief(float3 world, float3 normal, float grain, float sunlit)
+{
+    float3 along = ddx(world);
+    float3 down = ddy(world);
+    if (dot(along, along) > 0.01 || dot(down, down) > 0.01) return 1.0;
+    float3 first = cross(down, normal);
+    float3 second = cross(normal, along);
+    float facing = dot(along, first);
+    float3 slope = sign(facing) * (ddx(grain) * first + ddy(grain) * second);
+    float3 bent = normalize(abs(facing) * normal - slope * 0.02 + normal * 1e-9);
+    float3 toward = normalize(lerp(float3(0.25, 0.9, 0.2), _ZfxSunDirection.xyz, sunlit));
+    return 1.0 + clamp(dot(bent, toward) - dot(normal, toward), -0.45, 0.45) * 1.1 + (grain - 0.5) * 0.3;
+}
+
+float ZfxLeaf(float3 color)
+{
+    float green = (color.g - max(color.r * 0.9, color.b)) / max(color.g, 0.04);
+    return smoothstep(0.06, 0.3, green);
+}
+
+float3 ZfxApplyHaze(float3 color, float2 uv, float depth)
+{
+    float3 ray = ZfxToWorldPosition(ZfxViewPosition(uv, depth)) - _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
+    float distance = length(ray);
+    float3 direction = ray / max(distance, 1e-4);
+    float opacity = 1.0 - exp(-max(distance - 8.0, 0.0) * _ZfxAir.x);
+    float3 sky = ZfxSkyLight(normalize(float3(direction.x, max(direction.y, 0.0) + 0.12, direction.z)), 4.0);
+    float glow = pow(saturate(dot(direction, _ZfxSunDirection.xyz)), 6.0) * _ZfxSunDirection.w;
+    return lerp(color, sky * 0.7 + _ZfxSunColor.rgb * glow * 0.3, opacity);
+}
+
 float3 ZfxApplyFog(float3 color, float2 uv, float depth)
 {
     float3 ray = ZfxToWorldPosition(ZfxViewPosition(uv, min(depth, _ZfxSky.x))) - _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
@@ -388,6 +435,11 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
         float peak = ZfxMax(source);
         float3 albedo = saturate(source / max(peak, 0.05)) * saturate(0.25 + peak * 0.9);
         float fade = saturate(1.0 - depth / _ZfxLighting.w);
+        float3 world = ZfxToWorldPosition(ZfxViewPosition(input.uv, depth));
+        float matter = _ZfxMatter.x + _ZfxMatter.y > 0.0 ? ZfxAwayFromPlayers(world) : 0.0;
+        if (_ZfxCloudShade.x > 0.0) shadow *= ZfxCloudShade(world);
+        float near = _ZfxMatter.y * matter * smoothstep(16.0, 3.0, depth) * smoothstep(0.98, 0.75, peak);
+        color *= lerp(1.0, ZfxRelief(world, normal, ZfxGrain(world, normal), shadow * saturate(_ZfxSunDirection.w * 2.0)), near);
         float occlusion = pow(saturate(light.a), _ZfxLighting.z);
         color *= lerp(1.0, occlusion, _ZfxLighting.x * fade);
 
@@ -399,11 +451,19 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
         float lit = saturate(dot(normal, _ZfxSunDirection.xyz));
         float exposed = smoothstep(0.12, 0.5, peak);
         float headroom = lerp(1.0, 0.16, smoothstep(0.4, 0.9, peak));
-        color *= lerp(1.0, lerp(1.0, shadow, 0.72), saturate(lit * 2.0) * _ZfxSunDirection.w);
+        color *= 1.0 - float3(0.77, 0.72, 0.62) * ((1.0 - shadow) * saturate(lit * 2.0) * _ZfxSunDirection.w);
         color += albedo * _ZfxSunColor.rgb * (lit * shadow * exposed * headroom * _ZfxSunColor.a * 1.8 * lerp(occlusion, 1.0, 0.5));
+        float leaf = _ZfxMatter.x * matter * ZfxLeaf(source) * _ZfxSunDirection.w * lerp(1.0, 0.12, smoothstep(0.75, 0.97, normal.y));
+        if (leaf > 0.001)
+        {
+            float3 view = normalize(world - _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23);
+            float through = pow(saturate(dot(view, _ZfxSunDirection.xyz)), 5.0) * 1.3 + saturate(0.25 - dot(normal, _ZfxSunDirection.xyz)) * 0.3;
+            color += albedo * float3(1.05, 1.15, 0.4) * _ZfxSunColor.rgb * (leaf * through * ZfxSunReach(world + _ZfxSunDirection.xyz * 0.9) * 2.2);
+        }
         color += albedo * light.rgb * (_ZfxLighting.y * 2.6 * fade * headroom);
         color = lerp(color, reflection.rgb * lerp(1.0, albedo, 0.25), reflection.a);
     }
+    if (_ZfxAir.x > 0.0 && !ZfxIsSky(depth)) color = ZfxApplyHaze(color, input.uv, depth);
     if (_ZfxFog.x > 0.0) color = ZfxApplyFog(color, input.uv, depth);
     return float4(ZfxCompress(color), 1.0);
 }

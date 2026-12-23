@@ -61,10 +61,25 @@ namespace Zetori.Tests.Zfx
         }
 
         [Fact]
-        public void ClearViewTurnsOffLiveRays()
+        public void OnlyNaturalAndClearViewShip() =>
+            Assert.Equal(new[] { "Natural", "Clear View" }, ZfxPresets.All.Select(preset => preset.Name));
+
+        [Theory]
+        [InlineData((int)ZfxControl.LiveRays)]
+        [InlineData((int)ZfxControl.WorldShadows)]
+        [InlineData((int)ZfxControl.CloudShadows)]
+        [InlineData((int)ZfxControl.LeafGlow)]
+        [InlineData((int)ZfxControl.SurfaceDetail)]
+        [InlineData((int)ZfxControl.DistanceHaze)]
+        [InlineData((int)ZfxControl.SunDust)]
+        [InlineData((int)ZfxControl.EyeAdjustment)]
+        [InlineData((int)ZfxControl.Puddles)]
+        [InlineData((int)ZfxControl.MotionBlur)]
+        [InlineData((int)ZfxControl.FocusBlur)]
+        public void ClearViewLeavesOutWhatNaturalAdds(int control)
         {
-            Assert.True(new ZfxLook().Uses(ZfxControl.LiveRays));
-            Assert.False(ZfxPresets.Find("Clear View")!.Look.Uses(ZfxControl.LiveRays));
+            Assert.True(new ZfxLook().Uses((ZfxControl)control));
+            Assert.False(ZfxPresets.Find(ZfxPresets.ClearView)!.Look.Uses((ZfxControl)control));
         }
 
         [Fact]

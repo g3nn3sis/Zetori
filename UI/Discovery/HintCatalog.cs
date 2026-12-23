@@ -95,7 +95,7 @@ namespace Zetori.UI.Discovery
                 300f),
             new FeatureHint<PanelId>(
                 "ZfxPresets",
-                () => $"ZFX comes with {ZfxPresets.All.Count} ready-made looks, from Clear View for ranked play to Cinematic. Pick one in the ZFX panel.",
+                () => "ZFX comes with two looks: Natural for realistic light, and Clear View for ranked play. Pick one in the ZFX panel.",
                 PanelId.Zfx,
                 () => CasterConfig.Zfx.Enabled.Value && InRoom,
                 () => CasterConfig.Zfx.Preset.Value != ZfxPresets.DefaultName || ExploredPanels.IsExplored(PanelId.Zfx),
