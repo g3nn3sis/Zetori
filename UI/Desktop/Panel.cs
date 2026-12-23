@@ -99,6 +99,8 @@ namespace Zetori.UI.Desktop
             expanded = open;
         }
 
+        internal void ReflectExpanded(bool open) => expanded = open;
+
         internal void SetPosition(Vector2 point) => position = point;
 
         internal void ClampToScreen() => position = UiScale.ClampToScreen(Rect).position;

@@ -82,9 +82,14 @@ namespace Zetori.UI.Desktop
 
         private void Report(string id, Rinoka.PanelChange change)
         {
-            if (change != Rinoka.PanelChange.Opened && change != Rinoka.PanelChange.Closed) return;
             foreach (Panel panel in panels)
-                if (panel.Id == id) OpenChanged?.Invoke(panel, change == Rinoka.PanelChange.Opened);
+            {
+                if (panel.Id != id) continue;
+                if (change is Rinoka.PanelChange.Expanded or Rinoka.PanelChange.Collapsed)
+                    panel.ReflectExpanded(change == Rinoka.PanelChange.Expanded);
+                else if (change is Rinoka.PanelChange.Opened or Rinoka.PanelChange.Closed)
+                    OpenChanged?.Invoke(panel, change == Rinoka.PanelChange.Opened);
+            }
         }
 
         internal void Show(bool visible)
