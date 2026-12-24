@@ -1,8 +1,7 @@
 # Desktop UI
 
-Zetori draws its desktop windows, controls, search, themes and SVG icons itself. The window
-framework is in `UI/Desktop/Workspace/`. It started as the MIT-licensed Rinoka library, whose
-license is embedded in the plugin as `Rinoka.LICENSE`.
+Zetori's desktop windows, controls, search, themes and SVG icons are all built in house. The
+window framework is in `UI/Desktop/Workspace/`.
 
 ## Panel integration
 
