@@ -115,6 +115,7 @@ namespace Zetori.Replay.Export.Pipeline
 
         private void Place(CameraWrapper wrapper)
         {
+            PathGizmos.Suppressed = true;
             if (camera != wrapper.Camera) Adopt(wrapper.Camera);
             Camera view = wrapper.Camera;
             view.nearClipPlane = CasterConfig.NearClipPlane.Value;
