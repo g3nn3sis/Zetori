@@ -8,7 +8,9 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Framing;
 using Zetori.Replay.CameraPaths;
+using Zetori.Replay.Export.Spatial;
 using Zetori.Replay.Playback;
+using Zetori.Shared.Geometry;
 using Zetori.Zfx.Shaders;
 
 namespace Zetori.Replay.Export.Pipeline
@@ -31,6 +33,7 @@ namespace Zetori.Replay.Export.Pipeline
         private Camera? camera;
         private (Pose Pose, float FieldOfView, float NearClip, CameraClearFlags Flags, Color Background) saved;
         private (float ReplayTime, float OutputTime, bool Cut) presented;
+        private (Vector3 Position, Vector3 Right) ears;
         private float since;
         private float ahead;
 
@@ -83,6 +86,11 @@ namespace Zetori.Replay.Export.Pipeline
 
         internal void Hold() => Time.timeScale = 0f;
 
+        internal void Hear(ListenerTrack listener)
+        {
+            listener.Add(presented.OutputTime, ears.Position.ToFloat3(), ears.Right.ToFloat3());
+        }
+
         internal void Capture(Action<AsyncGPUReadbackRequest> done)
         {
             if (!Placed) throw new InvalidOperationException("The game has no camera to render with.");
@@ -131,6 +139,7 @@ namespace Zetori.Replay.Export.Pipeline
             shots.Place(view, presented.ReplayTime, presented.OutputTime, since, presented.Cut);
             Layout = framing.Compose(view, (float)job.Width / job.Height, shots.Subject, since, 0f);
             hud.Attach(view);
+            ears = (view.transform.position, view.transform.right);
             Placed = true;
         }
 

@@ -138,6 +138,7 @@ has been sent to a real server. Nothing has been pushed or released.
 - [!] Bitrate and quality modes, AAC audio
 - [!] Image sequence export with optional transparency
 - [!] Offline audio mix in bounded chunks, synchronised
+- [!] Voices and hand taps panned and faded by where they are relative to the export camera
 - [!] 720p to 4K, portrait, custom; 24, 30, 60, 120 fps; hardware and disk validation
 - [!] Include or exclude HUD, nametags, minimap, scoreboard, broadcast graphics, voices, effects, letterbox, ZFX
 - [!] ZFX quality override, supersampling, motion blur

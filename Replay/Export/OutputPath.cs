@@ -13,6 +13,7 @@ namespace Zetori.Replay.Export
         private const string VideoExtension = ".mp4";
         private const string PartSuffix = ".part";
         private const string AudioPartSuffix = ".wav.part";
+        private const string MuxPartSuffix = ".mux.part";
         private const string SequenceAudioName = "audio.wav";
         private const string FallbackName = "render";
         private const string IllegalCharacters = "<>:\"/\\|?*";
@@ -78,6 +79,8 @@ namespace Zetori.Replay.Export
         internal static string TemporaryVideo(string target) => target + PartSuffix;
 
         internal static string TemporaryAudio(string target) => target + AudioPartSuffix;
+
+        internal static string TemporaryMux(string target) => target + MuxPartSuffix;
 
         internal static string FrameName(int index) => "frame_" + index.ToString("D6", CultureInfo.InvariantCulture) + ".png";
 

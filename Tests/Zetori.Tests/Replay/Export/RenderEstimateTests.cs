@@ -21,7 +21,7 @@ namespace Zetori.Tests.Replay.Export
             Assert.Equal(600, estimate.Frames);
             Assert.Equal(10.0, estimate.Duration);
             Assert.Equal((8000 + 192) * 1000L * 10 / 8, estimate.Bytes);
-            Assert.Equal(1920000L, estimate.TemporaryBytes);
+            Assert.Equal(1920000L + 8000 * 1000L * 10 / 8, estimate.TemporaryBytes);
         }
 
         [Fact]

@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Replay.Export.Spatial;
+
 namespace Zetori.Replay.Export
 {
     internal sealed class PcmClip : IMixClip
     {
         private readonly float[] samples;
 
-        internal PcmClip(double start, float[] samples, int sampleRate, int channels, float gain)
+        internal PcmClip(double start, float[] samples, int sampleRate, int channels, float gain, AudioEmitter? emitter = null)
         {
             if (sampleRate <= 0) throw new ArgumentOutOfRangeException(nameof(sampleRate), sampleRate, "The sample rate must be positive.");
             if (channels <= 0) throw new ArgumentOutOfRangeException(nameof(channels), channels, "A clip needs a channel.");
@@ -17,6 +19,7 @@ namespace Zetori.Replay.Export
             SampleRate = sampleRate;
             Channels = channels;
             Gain = gain;
+            Emitter = emitter;
         }
 
         public double Start { get; }
@@ -24,6 +27,7 @@ namespace Zetori.Replay.Export
         public int Channels { get; }
         public int Length => samples.Length / Channels;
         public float Gain { get; }
+        public AudioEmitter? Emitter { get; }
 
         public float[] Load() => samples;
 

@@ -335,6 +335,7 @@
 		<Compile Include="..\..\Replay\Export\RenderQueueItem.cs" />
 		<Compile Include="..\..\Replay\Export\RenderRange.cs" />
 		<Compile Include="..\..\Replay\Export\RenderValidator.cs" />
+		<Compile Include="..\..\Replay\Export\Spatial\*.cs" />
 		<Compile Include="..\..\Replay\Export\VoiceClip.cs" />
 		<Compile Include="..\..\Replay\Export\WavWriter.cs" />
 		<Compile Include="..\..\Replay\Export\Pipeline\FrameComposite.cs" />

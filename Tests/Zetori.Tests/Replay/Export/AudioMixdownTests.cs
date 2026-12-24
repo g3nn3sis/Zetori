@@ -5,8 +5,10 @@
 using Xunit;
 using Zetori.AutoRef.Speech;
 using Zetori.Replay.Export;
+using Zetori.Replay.Export.Spatial;
 using Zetori.Replay.Voice;
 using Zetori.Shared.Audio;
+using Zetori.Shared.Geometry;
 
 namespace Zetori.Tests.Replay.Export
 {
@@ -174,6 +176,100 @@ namespace Zetori.Tests.Replay.Export
 
             Assert.Throws<ArgumentOutOfRangeException>(() => new AudioMixdown(clock, Array.Empty<IMixClip>(), 6));
             Assert.Throws<ArgumentException>(() => new AudioMixdown(clock, Array.Empty<IMixClip>(), 2).Read(new float[1]));
+        }
+
+        private static AudioEmitter At(float x)
+        {
+            var path = new MotionTrack();
+            path.Add(0.0, new Float3(x, 0f, 0f));
+            return new AudioEmitter(path, AudioFalloff.Sampled(1f, new[] { 0f }, new[] { 1f }));
+        }
+
+        private static ListenerTrack Facing(params (double Time, float Right)[] turns)
+        {
+            var listener = new ListenerTrack();
+            foreach ((double time, float right) in turns) listener.Add(time, Float3.Zero, new Float3(right, 0f, 0f));
+            return listener;
+        }
+
+        private static float[] Ear(float[] stereo, int ear) => stereo.Where((_, index) => index % 2 == ear).ToArray();
+
+        [Fact]
+        public void APlacedSoundIsPannedTowardsWhereItIs()
+        {
+            var clip = new PcmClip(0.0, Level(0.5f, 4800), 48000, 1, 1f, At(5f));
+
+            var mix = new AudioMixdown(Clock(new RenderRange(0.0, 0.1)), new IMixClip[] { clip }, listener: Facing((0.0, 1f)));
+            float[] mixed = Render(mix);
+
+            Assert.Equal(2, mix.Channels);
+            Assert.All(Ear(mixed, 0), sample => Assert.True(Math.Abs(sample) < 0.1f));
+            Assert.All(Ear(mixed, 1).Take(4800), sample => Assert.True(sample > 0.5f));
+        }
+
+        [Fact]
+        public void TurningTheCameraRoundSwapsTheEars()
+        {
+            var clip = new PcmClip(0.0, Level(0.5f, 48000), 48000, 1, 1f, At(5f));
+            ListenerTrack listener = Facing((0.0, 1f), (0.4, 1f), (0.6, -1f));
+
+            float[] mixed = Render(new AudioMixdown(Clock(new RenderRange(0.0, 1.0)), new IMixClip[] { clip }, listener: listener));
+
+            Assert.True(mixed[2 * 4800 + 1] > mixed[2 * 4800]);
+            Assert.True(mixed[2 * 43200] > mixed[2 * 43200 + 1]);
+        }
+
+        [Fact]
+        public void TheCameraIsHeardInVideoTimeAndThePlayerInReplayTime()
+        {
+            var path = new MotionTrack();
+            path.Add(10.0, new Float3(-5f, 0f, 0f));
+            path.Add(10.1, new Float3(5f, 0f, 0f));
+            var emitter = new AudioEmitter(path, AudioFalloff.Sampled(1f, new[] { 0f }, new[] { 1f }));
+            var clip = new PcmClip(10.0, Level(0.5f, 48000), 48000, 1, 1f, emitter);
+            ListenerTrack listener = Facing((0.0, 1f), (0.2, 1f));
+
+            float[] mixed = Render(new AudioMixdown(Clock(new RenderRange(10.0, 10.2)), new IMixClip[] { clip }, listener: listener));
+
+            Assert.True(mixed[0] > mixed[1]);
+            Assert.True(mixed[2 * 9000 + 1] > mixed[2 * 9000]);
+        }
+
+        [Fact]
+        public void ASoundWithoutAPlaceStaysCentredBesidePlacedOnes()
+        {
+            var placed = new PcmClip(0.5, Level(0.5f, 480), 48000, 1, 1f, At(5f));
+            var plain = new PcmClip(0.0, Level(0.25f, 480), 48000, 1, 1f);
+
+            float[] mixed = Render(new AudioMixdown(Clock(new RenderRange(0.0, 1.0)), new IMixClip[] { placed, plain }, listener: Facing((0.0, 1f))));
+
+            Assert.Equal(mixed[0], mixed[1]);
+            Assert.True(mixed[0] > 0f);
+        }
+
+        [Fact]
+        public void APlacedStereoSoundIsFoldedBeforeItIsPanned()
+        {
+            float[] samples = Enumerable.Range(0, 960).Select(index => index % 2 == 0 ? 0.6f : 0.2f).ToArray();
+            var clip = new PcmClip(0.0, samples, 48000, 2, 1f, At(0f));
+
+            float[] mixed = Render(new AudioMixdown(Clock(new RenderRange(0.0, 0.1)), new IMixClip[] { clip }, listener: Facing((0.0, 1f))));
+
+            Assert.Equal(mixed[0], mixed[1], 4);
+            Assert.Equal(SampleLevels.SoftClip(0.4f), mixed[0], 3);
+        }
+
+        [Fact]
+        public void PlacedSoundIsTheSameHoweverItIsRead()
+        {
+            var ranges = new[] { new RenderRange(0.0, 0.5), new RenderRange(0.6, 1.1) };
+            ListenerTrack listener = Facing((0.0, 1f), (0.3, -1f), (0.9, 1f));
+            IMixClip[] Clips() => new IMixClip[] { new PcmClip(0.1, Level(0.5f, 48000), 48000, 1, 1f, At(5f)) };
+
+            float[] whole = Render(new AudioMixdown(Clock(ranges), Clips(), listener: listener), 96000);
+            float[] pieces = Render(new AudioMixdown(Clock(ranges), Clips(), listener: listener), 77);
+
+            Assert.Equal(whole, pieces);
         }
     }
 }

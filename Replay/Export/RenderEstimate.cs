@@ -40,7 +40,8 @@ namespace Zetori.Replay.Export
                 ? job.Rate.Kbps * 1000.0 * duration
                 : pixels * BitsPerPixel[(int)job.Rate.Level] * (job.Format == RenderFormat.H265 ? H265SizeFactor : 1.0);
             double audio = job.Audio.Enabled ? job.Audio.AacKbps * 1000.0 * duration : 0.0;
-            return new RenderEstimate(clock.TotalFrames, duration, Whole((video + audio) / 8.0), Whole(wav));
+            double silentCopy = job.Audio.Enabled ? video / 8.0 : 0.0;
+            return new RenderEstimate(clock.TotalFrames, duration, Whole((video + audio) / 8.0), Whole(wav + silentCopy));
         }
 
         private static long Whole(double bytes) => bytes >= long.MaxValue ? long.MaxValue : (long)Math.Ceiling(bytes);

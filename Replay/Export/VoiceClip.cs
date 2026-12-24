@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Replay.Export.Spatial;
 using Zetori.Replay.Voice;
 
 namespace Zetori.Replay.Export
@@ -11,10 +12,11 @@ namespace Zetori.Replay.Export
         private readonly VoiceSegment segment;
         private float[]? samples;
 
-        internal VoiceClip(VoiceSegment segment, float gain)
+        internal VoiceClip(VoiceSegment segment, float gain, AudioEmitter? emitter = null)
         {
             this.segment = segment;
             Gain = gain;
+            Emitter = emitter;
         }
 
         public double Start => segment.Start;
@@ -22,9 +24,10 @@ namespace Zetori.Replay.Export
         public int Channels => 1;
         public int Length => segment.Length;
         public float Gain { get; }
+        public AudioEmitter? Emitter { get; }
 
-        internal static IEnumerable<IMixClip> From(VoiceTrack track, float gain) =>
-            track.Segments.Select(segment => new VoiceClip(segment, gain));
+        internal static IEnumerable<IMixClip> From(VoiceTrack track, float gain, AudioEmitter? emitter = null) =>
+            track.Segments.Select(segment => new VoiceClip(segment, gain, emitter));
 
         public float[] Load() => samples ??= segment.ToFloats();
 

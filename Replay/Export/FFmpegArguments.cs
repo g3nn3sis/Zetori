@@ -23,7 +23,7 @@ namespace Zetori.Replay.Export
             "-c:v", encoder.Name, "-pix_fmt", PixelFormat(encoder), "-f", "null", "-"
         });
 
-        internal static string Encode(RenderJob job, FFmpegEncoder encoder, string outputPath, string? audioPath)
+        internal static string Encode(RenderJob job, FFmpegEncoder encoder, string outputPath)
         {
             if (job.IsImageSequence || encoder.Format != job.Format)
                 throw new ArgumentException($"{encoder.Name} cannot write {job.Format}.", nameof(encoder));
@@ -33,21 +33,40 @@ namespace Zetori.Replay.Export
                 "-f", "rawvideo", "-pix_fmt", "rgba", "-video_size", $"{Number(job.Width)}x{Number(job.Height)}",
                 "-framerate", Number(job.Fps), "-i", "pipe:0"
             };
-            if (audioPath != null) arguments.AddRange(new[] { "-f", "wav", "-i", audioPath });
             arguments.AddRange(new[] { "-map", "0:v:0" });
-            if (audioPath != null) arguments.AddRange(new[] { "-map", "1:a:0" });
             string pixels = PixelFormat(encoder);
             arguments.AddRange(new[]
             {
                 "-vf", $"vflip,scale=out_color_matrix=bt709:out_range=tv,format={pixels}", "-c:v", encoder.Name
             });
             AddRate(arguments, job.Rate, encoder);
-            if (encoder.Format == RenderFormat.H265) arguments.AddRange(new[] { "-tag:v", "hvc1" });
+            AddTag(arguments, encoder.Format);
             arguments.AddRange(new[]
             {
                 "-pix_fmt", pixels, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"
             });
-            if (audioPath != null) arguments.AddRange(new[] { "-c:a", "aac", "-b:a", Kilobits(job.Audio.AacKbps) });
+            return Finish(arguments, outputPath);
+        }
+
+        internal static string Mux(RenderJob job, string videoPath, string audioPath, string outputPath)
+        {
+            var arguments = new List<string>
+            {
+                "-hide_banner", "-nostats", "-loglevel", "error", "-y", "-f", "mp4", "-i", videoPath, "-f", "wav", "-i", audioPath,
+                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy"
+            };
+            AddTag(arguments, job.Format);
+            arguments.AddRange(new[] { "-c:a", "aac", "-b:a", Kilobits(job.Audio.AacKbps) });
+            return Finish(arguments, outputPath);
+        }
+
+        private static void AddTag(List<string> arguments, RenderFormat format)
+        {
+            if (format == RenderFormat.H265) arguments.AddRange(new[] { "-tag:v", "hvc1" });
+        }
+
+        private static string Finish(List<string> arguments, string outputPath)
+        {
             arguments.AddRange(new[] { "-movflags", "+faststart", "-f", "mp4", outputPath });
             return CommandLineQuoting.Join(arguments);
         }

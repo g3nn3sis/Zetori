@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.Replay.Export.Spatial;
 using Zetori.Replay.Playback;
 
 namespace Zetori.Replay.Export.Pipeline
@@ -22,6 +23,8 @@ namespace Zetori.Replay.Export.Pipeline
         private readonly Dictionary<byte[], RenderFrameSlot> slots = new Dictionary<byte[], RenderFrameSlot>();
         private Task<EncoderProbeResult>? probing;
         private volatile int downloadPercent = -1;
+        private readonly ListenerTrack listener = new ListenerTrack();
+        private List<IMixClip>? clips;
         private Task? mixing;
         private RenderScene? scene;
         private RenderSink? sink;
@@ -114,19 +117,13 @@ namespace Zetori.Replay.Export.Pipeline
                 DownloadPercent = -1;
                 Encoders = probing.GetAwaiter().GetResult();
             }
-            if (mixing == null)
+            if (Problem() is { } problem)
             {
-                if (Problem() is { } problem)
-                {
-                    Fail(problem);
-                    return;
-                }
-                Directory.CreateDirectory(job.OutputDirectory);
-                mixing = Mix();
+                Fail(problem);
                 return;
             }
-            if (!mixing.IsCompleted) return;
-            mixing.GetAwaiter().GetResult();
+            Directory.CreateDirectory(job.OutputDirectory);
+            GatherSound();
             scene = new RenderScene(job, replay);
             sink = job.IsImageSequence
                 ? RenderSink.Sequence(job, target)
@@ -155,17 +152,20 @@ namespace Zetori.Replay.Export.Pipeline
             return actor != null && job.Ranges.All(range => actor.TryFindSpan((float)range.Start, ReplayRecording.SampleInterval, out _, out _));
         }
 
-        private Task Mix()
+        private void GatherSound()
         {
-            if (!job.Audio.Enabled) return Task.CompletedTask;
+            if (!job.Audio.Enabled) return;
+            clips = RenderAudio.Gather(job, replay.Recording);
             if (job.IsImageSequence)
             {
                 Directory.CreateDirectory(target);
                 audio = OutputPath.SequenceAudio(target);
             }
             else audio = OutputPath.TemporaryAudio(target);
-            return RenderAudio.Write(clock, RenderAudio.Gather(job, replay.Recording), audio, cancellation.Token);
         }
+
+        private Task Mix() =>
+            audio == null ? Task.CompletedTask : RenderAudio.Write(clock, clips!, listener, audio, cancellation.Token);
 
         private void WarmUp()
         {
@@ -190,6 +190,7 @@ namespace Zetori.Replay.Export.Pipeline
                 sink!.Finish();
                 scene!.Dispose();
                 scene = null;
+                mixing = Mix();
                 Phase = RenderPhase.Finishing;
                 return;
             }
@@ -225,6 +226,7 @@ namespace Zetori.Replay.Export.Pipeline
         private void Capture(RenderFrameSlot slot)
         {
             presented = null;
+            if (presentedLast) scene!.Hear(listener);
             slot.Expect(scene!.Layout, presentedLast);
             reading.Enqueue(slot);
             scene.Capture(slot.Received);
@@ -253,6 +255,8 @@ namespace Zetori.Replay.Export.Pipeline
 
         private void Complete()
         {
+            if (!mixing!.IsCompleted) return;
+            mixing.GetAwaiter().GetResult();
             if (!sink!.TryComplete()) return;
             Output = sink.Output;
             End(RenderPhase.Completed, string.Empty);

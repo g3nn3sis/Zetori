@@ -67,6 +67,9 @@ third person, a captured position, a camera web or a named path), the range (who
 highlights or your own times), the size, frame rate, overlays and sound. The panel states exactly what will be
 rendered. **Preview This Moment** draws one frame the way the video will show it.
 
+Voices and hand taps are heard from the video's camera: left or right by where each player is, and quieter the
+farther away they are.
+
 Rendering uses the replay and the game window until it finishes, and can be paused or cancelled. Jobs can be
 queued. Videos go to `Videos\Zetori\` unless you choose another folder, and an existing file is replaced only
 after you confirm.

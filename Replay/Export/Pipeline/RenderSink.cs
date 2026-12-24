@@ -20,10 +20,14 @@ namespace Zetori.Replay.Export.Pipeline
         private readonly string target;
         private readonly string temporary;
         private readonly bool overwrite;
+        private readonly (string Executable, string Arguments, string Output)? soundtrack;
+        private EncoderProcess? muxer;
         private bool committed;
 
-        private RenderSink(RenderJob job, string target, string temporary, EncoderProcess? encoder, FramePump pump)
+        private RenderSink(RenderJob job, string target, string temporary, EncoderProcess? encoder, FramePump pump,
+            (string Executable, string Arguments, string Output)? soundtrack = null)
         {
+            this.soundtrack = soundtrack;
             overwrite = job.OverwriteConfirmed;
             this.target = target;
             this.temporary = temporary;
@@ -40,9 +44,15 @@ namespace Zetori.Replay.Export.Pipeline
         {
             string temporary = OutputPath.TemporaryVideo(target);
             File.Delete(temporary);
-            var process = new EncoderProcess(executable, FFmpegArguments.Encode(job, codec, temporary, audio));
+            (string, string, string)? soundtrack = null;
+            if (audio != null)
+            {
+                string muxed = OutputPath.TemporaryMux(target);
+                soundtrack = (executable, FFmpegArguments.Mux(job, temporary, audio, muxed), muxed);
+            }
+            var process = new EncoderProcess(executable, FFmpegArguments.Encode(job, codec, temporary));
             var pump = new FramePump((frame, _) => process.Input.Write(frame, 0, frame.Length), FrameBytes(job), FramesInFlight, process.CloseInput);
-            return new RenderSink(job, target, temporary, process, pump);
+            return new RenderSink(job, target, temporary, process, pump, soundtrack);
         }
 
         internal static RenderSink Sequence(RenderJob job, string folder)
@@ -75,9 +85,14 @@ namespace Zetori.Replay.Export.Pipeline
             if (!pump.Drained) return false;
             if (encoder != null)
             {
-                if (!encoder.HasExited || !encoder.WaitForExit(ExitPatience)) return false;
-                if (encoder.ExitCode != 0) throw new IOException($"The encoder failed. {encoder.Messages}");
-                Output = OutputPath.Publish(temporary, target, overwrite);
+                if (!Succeeded(encoder)) return false;
+                string finished = temporary;
+                if (soundtrack is { } mux)
+                {
+                    if (!Succeeded(muxer ??= StartMux(mux.Executable, mux.Arguments))) return false;
+                    finished = mux.Output;
+                }
+                Output = OutputPath.Publish(finished, target, overwrite);
             }
             committed = true;
             return true;
@@ -88,19 +103,39 @@ namespace Zetori.Replay.Export.Pipeline
             pump.Abort();
             encoder?.Kill();
             encoder?.WaitForExit(ExitPatience);
+            muxer?.Kill();
+            muxer?.WaitForExit(ExitPatience);
             pump.Dispose();
             encoder?.Dispose();
-            if (committed) return;
+            muxer?.Dispose();
             try
             {
-                if (encoder != null) File.Delete(temporary);
-                else
+                if (encoder != null)
+                {
+                    File.Delete(temporary);
+                    if (soundtrack is { } mux) File.Delete(mux.Output);
+                }
+                else if (!committed)
                     for (int i = 0; i <= pump.Written; i++) File.Delete(OutputPath.FrameFile(temporary, i));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 Log.Exception(e, "Removing the unfinished render failed");
             }
+        }
+
+        private static EncoderProcess StartMux(string executable, string arguments)
+        {
+            var process = new EncoderProcess(executable, arguments);
+            process.CloseInput();
+            return process;
+        }
+
+        private static bool Succeeded(EncoderProcess process)
+        {
+            if (!process.HasExited || !process.WaitForExit(ExitPatience)) return false;
+            if (process.ExitCode != 0) throw new IOException($"The encoder failed. {process.Messages}");
+            return true;
         }
 
         private void ThrowIfBroken()

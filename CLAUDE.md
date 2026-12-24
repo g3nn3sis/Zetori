@@ -132,6 +132,7 @@ Replay/Library/        Replay catalogue, per-replay info files, thumbnails and f
 Replay/Mixer/          Per-replay voice mix and gain
 Replay/Export/         Render jobs, camera sources, queue, settings and the render service
 Replay/Export/Pipeline/ Offline frame rendering, audio mix, encoder process and output
+Replay/Export/Spatial/ Where each voice and hand tap is heard from in an exported video
 Replay/Timeline/       Replay timeline bar
 Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat

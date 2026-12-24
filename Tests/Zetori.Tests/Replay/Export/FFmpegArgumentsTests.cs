@@ -11,30 +11,33 @@ namespace Zetori.Tests.Replay.Export
     {
         private const string Output = @"C:\Videos\my clip.mp4.part";
 
-        private static string Encode(FFmpegEncoder encoder, string? audio = null, Action<RenderJobBuilder>? change = null) =>
+        private static string Encode(FFmpegEncoder encoder, Action<RenderJobBuilder>? change = null) =>
             FFmpegArguments.Encode(ExportJobs.Job(builder =>
             {
                 builder.Format = encoder.Format;
                 change?.Invoke(builder);
-            }), encoder, Output, audio);
+            }), encoder, Output);
+
+        private static string Mux(RenderFormat format) => FFmpegArguments.Mux(
+            ExportJobs.Job(builder => builder.Format = format), Output, @"C:\Videos\my clip.wav", @"C:\Videos\my clip.mp4.mux.part");
 
         [Fact]
-        public void EncodesFlippedRawFramesAndAudioIntoAFastStartMp4() => Assert.Equal(
+        public void EncodesFlippedRawFramesIntoAFastStartMp4() => Assert.Equal(
             "-hide_banner -nostats -loglevel error -progress pipe:1 -n -f rawvideo -pix_fmt rgba -video_size 1920x1080 -framerate 60 -i pipe:0"
-            + " -f wav -i \"C:\\Videos\\my clip.wav\" -map 0:v:0 -map 1:a:0 -vf vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
+            + " -map 0:v:0 -vf vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
             + " -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv"
-            + " -c:a aac -b:a 192k -movflags +faststart -f mp4 \"C:\\Videos\\my clip.mp4.part\"",
-            Encode(FFmpegEncoder.X264, @"C:\Videos\my clip.wav"));
+            + " -movflags +faststart -f mp4 \"C:\\Videos\\my clip.mp4.part\"",
+            Encode(FFmpegEncoder.X264));
 
         [Fact]
-        public void SilentExportsHaveNoAudioArguments()
-        {
-            string arguments = Encode(FFmpegEncoder.X264);
+        public void AddsTheSoundtrackWithoutEncodingTheVideoAgain() => Assert.Equal(
+            "-hide_banner -nostats -loglevel error -y -f mp4 -i \"C:\\Videos\\my clip.mp4.part\" -f wav -i \"C:\\Videos\\my clip.wav\""
+            + " -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart -f mp4 \"C:\\Videos\\my clip.mp4.mux.part\"",
+            Mux(RenderFormat.H264));
 
-            Assert.DoesNotContain("aac", arguments);
-            Assert.DoesNotContain("-map 1:a:0", arguments);
-            Assert.DoesNotContain("-f wav", arguments);
-        }
+        [Fact]
+        public void TheSoundtrackKeepsTheAppleTagOnH265() =>
+            Assert.Contains("-c:v copy -tag:v hvc1 -c:a aac", Mux(RenderFormat.H265));
 
         [Fact]
         public void OnlyAConfirmedJobMayOverwrite()

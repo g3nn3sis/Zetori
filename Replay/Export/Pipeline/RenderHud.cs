@@ -65,6 +65,7 @@ namespace Zetori.Replay.Export.Pipeline
             hudCamera.orthographic = true;
             hudCamera.orthographicSize = HalfHeight;
             hudCamera.farClipPlane = FarPlane;
+            hudCamera.targetTexture = view.targetTexture;
             UniversalAdditionalCameraData data = hudCamera.GetUniversalAdditionalCameraData();
             data.renderType = CameraRenderType.Overlay;
             data.renderPostProcessing = false;

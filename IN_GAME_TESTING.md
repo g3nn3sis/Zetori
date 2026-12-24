@@ -50,6 +50,8 @@ Nothing here has been run in game. Tick each line on both desktop and headset wh
 - [ ] 1080p60 H.264 with voices and sound effects: length, A/V sync, right way up, correct colours
 - [ ] 4K, portrait, H.265, hardware encoder, transparent PNG sequence, motion blur
 - [ ] HUD, nametags, minimap, scoreboard, kill feed, letterbox and ZFX appear only when selected
+- [ ] ZFX looks the same as in the game, with overlays on and off, and the HUD is not stretched in portrait
+- [ ] Voices and hand taps move left and right and fade with distance as the camera and players move
 - [ ] Pause, cancel and quit mid-render leave no FFmpeg process and no partial files
 - [ ] Afterwards camera, replay position, speed, audio, ZFX, HUD and frame rate are as before
 - [ ] An existing file is replaced only after confirming

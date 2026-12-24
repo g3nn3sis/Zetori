@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
+using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
 using Zetori.Zfx.Shaders.Cover;
 using Zetori.Zfx.Shaders.Looks;
@@ -170,7 +171,8 @@ namespace Zetori.Zfx.Shaders.Rendering
             TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : TextureHandle.nullHandle;
             color = RecordFinish(graph, color, depth, halfDepth, bloom, rays, shafts, meter, format);
             if (smoothEdges && !(headset && camera.cameraTargetDescriptor.msaaSamples > 1)) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
-            resources.cameraColor = color;
+            if (camera.resolveFinalTarget) resources.cameraColor = color;
+            else graph.AddBlitPass(color, source, Vector2.one, Vector2.zero, passName: "ZFX Hand On");
             StoreMatrices();
         }
 

@@ -142,6 +142,7 @@ namespace Zetori.Replay.Export
                 string target = OutputPath.Target(item.Job.OutputDirectory, item.Job.FileName, item.Job.Format);
                 File.Delete(OutputPath.TemporaryVideo(target));
                 File.Delete(OutputPath.TemporaryAudio(target));
+                File.Delete(OutputPath.TemporaryMux(target));
             }
         }
 
