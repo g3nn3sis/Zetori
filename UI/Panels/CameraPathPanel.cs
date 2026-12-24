@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
@@ -10,7 +11,10 @@ using Zetori.Replay;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.CameraPaths.Editing;
 using Zetori.Replay.Playback;
+using Zetori.Replay.Storage;
 using Zetori.Replay.Timeline;
+using Zetori.Shared;
+using Zetori.Shared.Importing;
 using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
@@ -22,9 +26,17 @@ namespace Zetori.UI.Panels
 
         private readonly KeyframeInspector inspector = new KeyframeInspector();
         private readonly List<string> names = new List<string>();
+        private readonly FileImport<PathSet> import;
         private Vector2 keyframeScroll;
         private PathTrack? named;
         private string nameText = string.Empty;
+        private string? exported;
+
+        internal CameraPathPanel()
+        {
+            import = new FileImport<PathSet>("Import camera paths", "Camera paths",
+                new[] { ReplayFiles.CameraPathsExtension, ReplayFiles.CameraPathExtension }, PathTransfer.Read, Import);
+        }
 
         private static CameraPathSettings Settings => CasterConfig.CameraPaths;
 
@@ -71,6 +83,42 @@ namespace Zetori.UI.Panels
             if (panel.Fold("Keyframes")) panel.Indented(() => DrawKeyframes(panel, replay));
             if (panel.Fold("Keyframe Settings")) panel.Indented(() => inspector.Draw(panel, replay));
             if (panel.Fold("Path Timing")) panel.Indented(() => DrawTiming(panel, replay));
+            if (panel.Fold("Import And Export")) panel.Indented(() => DrawTransfer(panel, replay));
+        }
+
+        private void DrawTransfer(IPanelSurface panel, ReplayPlayer replay)
+        {
+            using (panel.Row())
+            {
+                panel.Button("Export Path", () => exported = Export(replay), replay.Paths.HasPath);
+                panel.Hint("Save a copy of this path as a file you can keep or share.");
+                panel.Button("Open Folder", () => FolderOpener.Open(DataFolders.CameraPaths));
+                panel.Hint("Show the folder exported paths are saved in.");
+            }
+            if (exported != null) panel.Label(exported);
+            ImportControls.Draw(panel, import, "Import Paths", "Add the paths from a camera path file to this replay.");
+        }
+
+        private static string Export(ReplayPlayer replay)
+        {
+            try
+            {
+                string file = PathTransfer.Export(replay.Paths.Track, DataFolders.CameraPaths, replay.Name);
+                return $"Saved {Path.GetFileName(file)}.";
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e, "Exporting a camera path failed");
+                return $"Export failed: {e.Message}";
+            }
+        }
+
+        private static string Import(PathSet source)
+        {
+            ReplayPlayer replay = ReplaySession.Player ?? throw new InvalidOperationException("Play a replay before importing paths.");
+            int added = replay.Paths.Editor.Import(source);
+            if (added == 0) throw new InvalidOperationException("The file holds no path that fits in this replay.");
+            return added == 1 ? "1 path" : $"{added} paths";
         }
 
         private void DrawPaths(IPanelSurface panel, PathEditor editor)

@@ -118,6 +118,13 @@ namespace Zetori.Replay.CameraPaths.Editing
             Reset();
         }
 
+        internal int Import(PathSet source)
+        {
+            int added = Set.Import(source);
+            if (added > 0) Reset();
+            return added;
+        }
+
         internal bool RenamePath(string name)
         {
             if (!Set.Rename(name)) return false;

@@ -18,6 +18,18 @@ namespace Zetori.Replay.CameraPaths.Editing
             return applied;
         }
 
+        internal static bool SetDuration(PathTrack track, int id, float duration)
+        {
+            IReadOnlyList<PathKeyframe> keys = track.Keyframes;
+            int index = 0;
+            while (index < keys.Count && keys[index].Id != id) index++;
+            if (index >= keys.Count - 1) return false;
+            float shift = keys[index].Time + Math.Max(PathTrack.ReplaceWindow, duration) - keys[index + 1].Time;
+            foreach (PathKeyframe keyframe in keys.Skip(index + 1).ToArray()) keyframe.Time += shift;
+            track.Changed();
+            return true;
+        }
+
         internal static void Retime(PathTrack track, IReadOnlyCollection<int> ids, float pivot, float factor)
         {
             if (factor <= 0f) return;

@@ -133,7 +133,7 @@ namespace Zetori.Replay.CameraPaths.Window
                 drag = TimelineDrag.Scrub;
                 resume = replay.Playing;
                 replay.Playing = false;
-                replay.Seek(pressedTime);
+                replay.Seek(Scrubbed(replay, lane, pressedTime));
                 return;
             }
             if (hit >= 0)
@@ -162,7 +162,7 @@ namespace Zetori.Replay.CameraPaths.Window
             switch (drag)
             {
                 case TimelineDrag.Scrub:
-                    replay.Seek(time);
+                    replay.Seek(Scrubbed(replay, lane, time));
                     break;
                 case TimelineDrag.Pan:
                     view.Pan(view.SecondsFor(panFrom - e.mousePosition.x, lane.width));
@@ -227,6 +227,12 @@ namespace Zetori.Replay.CameraPaths.Window
                 case KeyCode.Y when e.control:
                     editor.Redo();
                     break;
+                case KeyCode.Comma:
+                    StepFrame(replay, -1);
+                    break;
+                case KeyCode.Period:
+                    StepFrame(replay, 1);
+                    break;
                 case KeyCode.LeftArrow:
                     replay.StepKeyframe(-1);
                     break;
@@ -246,6 +252,22 @@ namespace Zetori.Replay.CameraPaths.Window
                     return;
             }
             e.Use();
+        }
+
+        private static void StepFrame(ReplayPlayer replay, int direction)
+        {
+            replay.Playing = false;
+            float frame = Mathf.Round(replay.Cursor * SnapFrameRate) + direction;
+            replay.Seek(Mathf.Clamp(frame / SnapFrameRate, 0f, replay.Recording.Duration));
+        }
+
+        private float Scrubbed(ReplayPlayer replay, Rect lane, float time)
+        {
+            if (!CasterConfig.CameraPaths.Snapping.Value) return time;
+            anchors.Clear();
+            foreach (ReplayEvent replayEvent in replay.Recording.Events) anchors.Add(replayEvent.Time);
+            for (int i = 0; i < replay.Paths.Track.Keyframes.Count; i++) anchors.Add(replay.Paths.PlaybackTime(i));
+            return TimelineSnapping.Snap(time, SnapFrameRate, anchors, view.SecondsFor(SnapPixels, lane.width));
         }
 
         private void OpenMenu(ReplayPlayer replay, Vector2 at, float time)
@@ -353,6 +375,7 @@ namespace Zetori.Replay.CameraPaths.Window
             foreach (ReplayEvent replayEvent in replay.Recording.Events)
                 if (ReplayTimeline.Marked(replayEvent) && Visible(replayEvent.Time))
                     Fill(new Rect(XOf(lane, replayEvent.Time), lane.yMax - TickHeight, MarkerWidth, TickHeight), ReplayTimeline.MarkerColor(replayEvent.Kind));
+            PaintSelection(replay, lane, theme);
             Color plain = Parse(CasterConfig.CameraPaths.PathColor.Value, theme.Accent);
             Color chosen = Parse(CasterConfig.CameraPaths.SelectedColor.Value, theme.Secondary);
             for (int i = 0; i < track.Keyframes.Count; i++)
@@ -365,6 +388,28 @@ namespace Zetori.Replay.CameraPaths.Window
             if (Visible(replay.Cursor)) Fill(new Rect(XOf(lane, replay.Cursor) - 1f, ruler.y, 2f, lane.yMax - ruler.y), theme.Text);
             string caption = track.ConstantSpeed ? $"{track.Name}: constant speed, times follow distance" : track.Name;
             GUI.Label(new Rect(lane.x, lane.yMax - 16f, lane.width, 16f), caption, text);
+        }
+
+        private void PaintSelection(ReplayPlayer replay, Rect lane, Theme theme)
+        {
+            Color shade = theme.Accent;
+            shade.a = 0.25f;
+            if (drag == TimelineDrag.Box && moved)
+            {
+                float mouse = Mathf.Clamp(Event.current.mousePosition.x, lane.x, lane.xMax);
+                Fill(Rect.MinMaxRect(Mathf.Min(mouse, pressedAt.x), lane.y, Mathf.Max(mouse, pressedAt.x), lane.yMax), shade);
+                return;
+            }
+            PathEditor editor = replay.Paths.Editor;
+            if (editor.Selection.Count < 2) return;
+            float first = float.MaxValue, last = float.MinValue;
+            for (int i = 0; i < editor.Track.Keyframes.Count; i++)
+            {
+                if (!editor.Selection.Contains(editor.Track.Keyframes[i].Id)) continue;
+                first = Mathf.Min(first, replay.Paths.PlaybackTime(i));
+                last = Mathf.Max(last, replay.Paths.PlaybackTime(i));
+            }
+            if (first < view.End && last > view.Start) Span(lane, first, last, shade);
         }
 
         private bool Visible(float time) => time >= view.Start && time <= view.End;

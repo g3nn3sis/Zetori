@@ -13,6 +13,7 @@ namespace Zetori.UI.Panels
     internal sealed class KeyframeInspector
     {
         private const float Nudge = 0.1f;
+        private const string DurationField = "Time To Next";
         private const float MaximumOffset = 3f;
         private const float MaximumSmoothing = 2f;
         private const string NobodyName = "Nobody";
@@ -63,6 +64,7 @@ namespace Zetori.UI.Panels
             fields.Draw(panel, "Yaw", angles.Y);
             fields.Draw(panel, "Roll", angles.Z);
             fields.Draw(panel, "Field Of View", shot.FieldOfView);
+            if (DurationOf(replay.Paths.Editor.Track, keyframe) is float duration) fields.Draw(panel, DurationField, duration);
             panel.Button("Apply Numbers", () => Apply(replay, keyframe, angles));
             panel.Hint("Move the keyframe to the numbers typed above and show the result.");
             panel.Button("Use Camera View", () => UseView(replay.Paths.Editor));
@@ -80,13 +82,26 @@ namespace Zetori.UI.Panels
             FloatQuaternion rotation = turned ? FloatQuaternion.FromEuler(pitch, yaw, roll) : shot.Rotation;
             float fieldOfView = Math.Max(CameraShot.MinimumFieldOfView, Math.Min(CameraShot.MaximumFieldOfView, fields.Read("Field Of View", shot.FieldOfView)));
             float time = Math.Max(0f, fields.Read("Time", keyframe.Time));
-            replay.Paths.Editor.Change(changed =>
+            float? shown = DurationOf(replay.Paths.Editor.Track, keyframe);
+            float? duration = shown is float current && fields.Read(DurationField, current) is float typed && typed != current ? typed : (float?)null;
+            replay.Paths.Editor.ChangeTrack(track =>
             {
+                PathKeyframe? changed = track.Find(keyframe.Id);
+                if (changed == null) return;
                 changed.Time = time;
                 changed.Shot = new CameraShot(position, rotation, fieldOfView);
+                track.Changed();
+                if (duration is float wanted) KeyframeEdits.SetDuration(track, keyframe.Id, wanted);
             });
             fields.Reset();
             replay.ShowKeyframe(keyframe.Id);
+        }
+
+        private static float? DurationOf(PathTrack track, PathKeyframe keyframe)
+        {
+            for (int i = 0; i < track.Keyframes.Count - 1; i++)
+                if (track.Keyframes[i].Id == keyframe.Id) return track.Keyframes[i + 1].Time - keyframe.Time;
+            return null;
         }
 
         private static void UseView(PathEditor editor)

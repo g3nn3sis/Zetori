@@ -58,6 +58,23 @@ namespace Zetori.Replay.CameraPaths
 
         internal void Replace(PathTrack track) => paths[active] = track;
 
+        internal int Import(PathSet source)
+        {
+            bool placeholder = paths.Count == 1 && paths[0].IsEmpty;
+            int added = 0;
+            foreach (PathTrack track in source.Paths)
+            {
+                if (track.IsEmpty) continue;
+                if (placeholder && added == 0) paths.Clear();
+                if (!CanAdd) break;
+                string name = paths.Any(path => Named(path, track.Name)) ? UniqueName(track.Name.TrimEnd("0123456789 ".ToCharArray())) : track.Name;
+                paths.Add(track.Clone(name));
+                active = paths.Count - 1;
+                added++;
+            }
+            return added;
+        }
+
         internal PathSet Slice(float from, float to) => new PathSet(paths.Select(path => PathSlice.Of(path, from, to)).ToList(), active);
 
         private bool Append(Func<PathTrack> create)

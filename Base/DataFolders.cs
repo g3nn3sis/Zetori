@@ -17,6 +17,7 @@ namespace Zetori.Base
         internal static string Replays => Path.Combine(Root, "Replays");
         internal static string Thumbnails => Path.Combine(Root, "Thumbnails");
         internal static string Webs => Path.Combine(Root, "Webs");
+        internal static string CameraPaths => Path.Combine(Root, "CameraPaths");
         internal static string Looks => Path.Combine(Root, "Looks");
         internal static string Layouts => Path.Combine(Root, "Layouts");
         internal static string Skies => Path.Combine(Root, "Skies");
