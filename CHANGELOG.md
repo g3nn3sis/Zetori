@@ -10,7 +10,7 @@ Details are in [the creator tools guide](docs/creator.md).
 - **Framing** for vertical and other shapes with guides and safe zones, and animated **letterbox** bars.
 - **Replay voice mixer** with per-player levels, mute, solo and meters, saved per replay.
 - **Audio ducking** for soundboard and replay audio while you speak.
-- **Export Video:** render replays to H.264 or H.265 MP4, or PNG sequences, with a chosen camera, overlays, sound and a render queue. MP4 needs your own FFmpeg.
+- **Export Video:** render replays to H.264 or H.265 MP4, or PNG sequences, with a chosen camera, overlays, sound and a render queue. MP4 rendering sets up FFmpeg automatically.
 - **OBS control:** recording, replay buffer, streaming, scenes, transitions and opt-in automation.
 
 Existing replays, camera paths, webs, presets and settings keep working.

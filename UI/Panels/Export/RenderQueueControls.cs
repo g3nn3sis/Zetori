@@ -12,7 +12,7 @@ namespace Zetori.UI.Panels.Export
     {
         private Action? pending;
 
-        internal void Draw(IPanelSurface panel)
+        internal void Draw(IPanelSurface panel, bool encoderNoticeShown)
         {
             Action? action = pending;
             pending = null;
@@ -22,6 +22,7 @@ namespace Zetori.UI.Panels.Export
             panel.Label("Render Queue");
             if (RenderService.Session is { } session) DrawSession(panel, session);
             for (int i = 0; i < items.Count; i++) DrawItem(panel, items[i], i, items.Count);
+            if (!encoderNoticeShown && !RenderService.Running && Waiting(items, videoOnly: true)) panel.Label(ExportOutputControls.EncoderNotice);
             using (panel.Row())
             {
                 panel.Button("Start Queue", () => pending = RenderService.StartQueue, !RenderService.Running && Waiting(items));
@@ -33,6 +34,13 @@ namespace Zetori.UI.Panels.Export
 
         private void DrawSession(IPanelSurface panel, RenderSession session)
         {
+            int percent = session.DownloadPercent;
+            if (percent >= 0)
+            {
+                panel.Label(percent < 100 ? $"Downloading FFmpeg... {percent}%" : "Verifying FFmpeg and checking encoders...");
+                panel.ProgressBar(percent / 100f);
+                return;
+            }
             RenderProgress progress = session.Progress;
             panel.Label($"{(session.Paused ? "Paused" : session.Phase.ToString())}: frame {progress.Frame} of {progress.TotalFrames}");
             panel.ProgressBar((float)progress.Fraction);
@@ -96,10 +104,10 @@ namespace Zetori.UI.Panels.Export
                 () => pending = () => RenderService.AllowOverwrite(id));
         }
 
-        private static bool Waiting(IReadOnlyList<RenderQueueItem> items)
+        private static bool Waiting(IReadOnlyList<RenderQueueItem> items, bool videoOnly = false)
         {
             for (int i = 0; i < items.Count; i++)
-                if (items[i].State == RenderItemState.Waiting) return true;
+                if (items[i].State == RenderItemState.Waiting && (!videoOnly || !items[i].Job.IsImageSequence)) return true;
             return false;
         }
 

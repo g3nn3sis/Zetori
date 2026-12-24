@@ -21,6 +21,6 @@ namespace Zetori.Replay.Export
         internal IReadOnlyCollection<int> Players { get; set; } = Array.Empty<int>();
         internal IReadOnlyCollection<string> CameraPaths { get; set; } = Array.Empty<string>();
         internal IReadOnlyCollection<string> CameraWebs { get; set; } = Array.Empty<string>();
-        internal IReadOnlyCollection<FFmpegEncoder> Encoders { get; set; } = Array.Empty<FFmpegEncoder>();
+        internal IReadOnlyCollection<FFmpegEncoder>? Encoders { get; set; } = Array.Empty<FFmpegEncoder>();
     }
 }

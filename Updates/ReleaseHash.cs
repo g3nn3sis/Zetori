@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using Zetori.Shared;
 
 namespace Zetori.Updates
 {
@@ -26,9 +26,8 @@ namespace Zetori.Updates
 
         internal static string Of(string path)
         {
-            using SHA256 sha = SHA256.Create();
             using FileStream stream = File.OpenRead(path);
-            return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", string.Empty);
+            return FileHash.Sha256(stream);
         }
     }
 }

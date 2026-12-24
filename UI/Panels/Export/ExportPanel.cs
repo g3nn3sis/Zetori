@@ -6,7 +6,6 @@ using UnityEngine;
 using Zetori.Replay;
 using Zetori.Replay.Export;
 using Zetori.Replay.Playback;
-using Zetori.UI.InGame;
 using Zetori.UI.Toasts;
 
 namespace Zetori.UI.Panels.Export
@@ -27,8 +26,6 @@ namespace Zetori.UI.Panels.Export
             Action? action = pending;
             pending = null;
             action?.Invoke();
-            bool shown = panel is Panel or InGameSurface;
-            if (shown) RenderService.FindEncoders(false);
             ReplayPlayer? replay = ReplaySession.Player;
             ExportProposal? current = replay == null ? null : Current(replay);
             if (replay == null) panel.Label("Play a replay to export it as a video.");
@@ -36,7 +33,7 @@ namespace Zetori.UI.Panels.Export
             ExportPictureControls.Draw(panel);
             ExportOutputControls.Draw(panel, current);
             if (replay != null && current != null) DrawProposal(panel, replay, current);
-            queue.Draw(panel);
+            queue.Draw(panel, current?.Job is { IsImageSequence: false });
         }
 
         private ExportProposal Current(ReplayPlayer replay)
@@ -55,6 +52,8 @@ namespace Zetori.UI.Panels.Export
             foreach (string line in current.Summary) panel.Label(line);
             DrawProblems(panel, current);
             DrawPreview(panel, replay, current);
+            if (current.Job is { IsImageSequence: false } && !RenderService.Running)
+                panel.Label(ExportOutputControls.EncoderNotice);
             using (panel.Row())
             {
                 DrawStart(panel, current, "Render Now", true);
@@ -68,13 +67,7 @@ namespace Zetori.UI.Panels.Export
         {
             if (current.Unavailable.Length > 0) panel.Label(current.Unavailable);
             if (current.Claimed) panel.Label("Another job in the queue writes this file. Choose a different name.");
-            bool looking = RenderService.Probing;
-            if (looking && current.Job is { IsImageSequence: false }) panel.Label("Checking for video encoders...");
-            foreach (RenderProblem problem in current.Problems)
-            {
-                if (looking && problem.Kind == RenderProblemKind.EncoderUnavailable) continue;
-                panel.Label(problem.Message);
-            }
+            foreach (RenderProblem problem in current.Problems) panel.Label(problem.Message);
         }
 
         private void DrawPreview(IPanelSurface panel, ReplayPlayer replay, ExportProposal current)
@@ -95,7 +88,6 @@ namespace Zetori.UI.Panels.Export
 
         private void DrawStart(IPanelSurface panel, ExportProposal current, string label, bool now)
         {
-            bool waiting = RenderService.Probing && current.Job is { IsImageSequence: false };
             panel.Button(label, () =>
             {
                 if (current.Replacing is not { } replacing)
@@ -109,7 +101,7 @@ namespace Zetori.UI.Panels.Export
                     RenderService.Draft.ReplaceTarget = target;
                     pending = () => Submit(now);
                 });
-            }, current.Ready && !waiting);
+            }, current.Ready);
         }
 
         private void Submit(bool now)

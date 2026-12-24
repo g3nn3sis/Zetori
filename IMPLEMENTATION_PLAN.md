@@ -32,10 +32,10 @@ Constraints found during investigation:
 
 ## Decisions
 
-1. **Video encoder: FFmpeg supplied by the user.** Looked up at a configured path, then
-   `Zetori/Encoder/ffmpeg.exe`, then `PATH`. Never downloaded or bundled, so nothing is
-   redistributed. `-encoders` is probed and each hardware encoder is test-run once. Without FFmpeg,
-   image-sequence export still works and the panel explains how to add it.
+1. **Automatic MP4 encoding.** Check a configured FFmpeg path, then `Zetori/Encoder/ffmpeg.exe`,
+   then `PATH`. If the local encoder cannot handle the job, use a verified, versioned cache.
+   Only starting an MP4 render can download the pinned Windows build. Test available codecs
+   before encoding. Image sequences and previews work independently of FFmpeg.
 2. **Renders use the window camera, not a copy of it.** The job names a resolved source; the render
    takes exclusive control of the camera, points it at a render texture and restores it afterwards.
    ZFX, nametags and culling then behave as they do live. The window shows the last frame and progress.
@@ -196,8 +196,8 @@ streamed. No directory scan per frame (`DiskChangeCheck`).
 ## Dependencies and licensing
 
 No new runtime libraries. Tests add Newtonsoft.Json (MIT) from NuGet, matching the game's copy used
-by the plugin. FFmpeg is an optional external program under its own licence, supplied by the user;
-document it and its codec patent caveats. OBS WebSocket is spoken as a protocol only.
+by the plugin. FFmpeg runs separately under its own licence. See [third-party notices](THIRD_PARTY_NOTICES.md).
+OBS WebSocket is spoken as a protocol only.
 
 ## Testing
 

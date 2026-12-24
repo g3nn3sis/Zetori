@@ -51,7 +51,7 @@ namespace Zetori.Replay.Export
                     RenderSettingSections.Capture(CasterConfig.Entries), replay.Mixer.State, shot.Path, shot.Nodes.Select(node => node.ToFloat3()).ToArray());
             RenderJob job = builder.Build();
             IReadOnlyList<RenderProblem> problems = RenderValidator.Validate(job, RenderSurroundings.For(
-                job, replay, RenderService.Encoders?.Encoders ?? Array.Empty<FFmpegEncoder>(), shot.Path != null, shot.Nodes.Count > 0,
+                job, replay, null, shot.Path != null, shot.Nodes.Count > 0,
                 path => File.Exists(path) || Directory.Exists(path)));
             return new ExportProposal(job, shot.Text, problems, target, RenderService.Claims(target));
         }

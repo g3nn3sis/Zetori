@@ -81,6 +81,14 @@ namespace Zetori.Tests.Replay.Export.Pipeline
         }
 
         [Fact]
+        public void CancellingAProbeStopsTheRunningCommand()
+        {
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+
+            Assert.Throws<OperationCanceledException>(() => EncoderProcess.Run(Echo, "\"^\"", Patience, cancellation.Token));
+        }
+
+        [Fact]
         public void GivesUpOnACommandThatNeverEnds()
         {
             Assert.Throws<TimeoutException>(() => EncoderProcess.Run(Echo, "\"^\"", TimeSpan.FromMilliseconds(200)));

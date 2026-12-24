@@ -21,6 +21,7 @@ namespace Zetori.Replay.Export.Pipeline
         private readonly Queue<RenderFrameSlot> reading = new Queue<RenderFrameSlot>();
         private readonly Dictionary<byte[], RenderFrameSlot> slots = new Dictionary<byte[], RenderFrameSlot>();
         private Task<EncoderProbeResult>? probing;
+        private volatile int downloadPercent = -1;
         private Task? mixing;
         private RenderScene? scene;
         private RenderSink? sink;
@@ -51,6 +52,10 @@ namespace Zetori.Replay.Export.Pipeline
         internal string Output { get; private set; } = string.Empty;
 
         internal RenderProgress Progress { get; }
+
+        internal int DownloadPercent { get; private set; } = -1;
+
+        internal EncoderProbeResult? Encoders { get; private set; }
 
         internal bool Paused { get; set; }
 
@@ -98,15 +103,20 @@ namespace Zetori.Replay.Export.Pipeline
 
         private void Prepare()
         {
-            if (!job.IsImageSequence)
+            if (!job.IsImageSequence && Encoders == null)
             {
-                probing ??= EncoderProbe.Start(encoderPath);
-                if (!probing.IsCompleted) return;
+                probing ??= EncoderProbe.Start(encoderPath, job, cancellation.Token, percent => downloadPercent = percent);
+                if (!probing.IsCompleted)
+                {
+                    DownloadPercent = downloadPercent;
+                    return;
+                }
+                DownloadPercent = -1;
+                Encoders = probing.GetAwaiter().GetResult();
             }
             if (mixing == null)
             {
-                EncoderProbeResult? probe = probing?.GetAwaiter().GetResult();
-                if (Problem(probe) is { } problem)
+                if (Problem() is { } problem)
                 {
                     Fail(problem);
                     return;
@@ -120,16 +130,14 @@ namespace Zetori.Replay.Export.Pipeline
             scene = new RenderScene(job, replay);
             sink = job.IsImageSequence
                 ? RenderSink.Sequence(job, target)
-                : RenderSink.Video(job, codec!, probing!.Result.Executable!, target, audio);
+                : RenderSink.Video(job, codec!, Encoders!.Executable!, target, audio);
             Phase = RenderPhase.WarmingUp;
         }
 
-        private string? Problem(EncoderProbeResult? probe)
+        private string? Problem()
         {
-            if (probe != null && probe.Executable == null)
-                return "FFmpeg was not found. Set its path in the Export panel, or put ffmpeg.exe in Zetori/Encoder.";
             if (!SystemInfo.supportsAsyncGPUReadback) return "This graphics device cannot read rendered frames back.";
-            IReadOnlyList<FFmpegEncoder> encoders = probe?.Encoders ?? Array.Empty<FFmpegEncoder>();
+            IReadOnlyList<FFmpegEncoder> encoders = Encoders?.Encoders ?? Array.Empty<FFmpegEncoder>();
             IReadOnlyList<RenderProblem> problems = RenderValidator.Validate(job, RenderSurroundings.For(
                 job, replay, encoders, job.Capture.Path() is { IsEmpty: false }, job.Capture.WebNodes.Count > 0,
                 path => File.Exists(path) || Directory.Exists(path)));

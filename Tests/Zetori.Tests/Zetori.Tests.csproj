@@ -10,6 +10,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Using Include="Zetori.UI.Desktop" />
+		<Reference Include="System.IO.Compression" />
 		<PackageReference Include="BepInEx.BaseLib" Version="5.4.21" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
@@ -131,6 +132,8 @@
 		<Compile Include="..\..\Shared\Dynamics\PopTransition.cs" />
 		<Compile Include="..\..\Shared\Dynamics\Spring.cs" />
 		<Compile Include="..\..\Shared\AtomicFile.cs" />
+		<Compile Include="..\..\Shared\FileHash.cs" />
+		<Compile Include="..\..\Shared\Http.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\InGameElementFeedback.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\InGameFeedbackBank.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\InGameReveal.cs" />
@@ -310,6 +313,9 @@
 		<Compile Include="..\..\Replay\Export\ExportResolution.cs" />
 		<Compile Include="..\..\Replay\Export\ExportSummary.cs" />
 		<Compile Include="..\..\Replay\Export\Pipeline\FrameAccumulator.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\FFmpegPackage.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\EncoderProbe.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\EncoderProbeResult.cs" />
 		<Compile Include="..\..\Replay\Export\RenderClock.cs" />
 		<Compile Include="..\..\Replay\Export\RenderEnvironment.cs" />
 		<Compile Include="..\..\Replay\Export\RenderEstimate.cs" />

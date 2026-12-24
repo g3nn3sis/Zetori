@@ -49,7 +49,7 @@ namespace Zetori.Replay.Export
 
         internal static bool Probing => instance?.probe != null;
 
-        internal static EncoderProbeResult? Encoders => instance?.encoders;
+        internal static EncoderProbeResult? Encoders => Session?.Encoders ?? instance?.encoders;
 
         internal static Texture2D? Preview => instance != null ? instance.preview : null;
 
@@ -59,9 +59,9 @@ namespace Zetori.Replay.Export
 
         internal static bool Claims(string target) => instance != null && instance.queue.Claims(target);
 
-        internal static void FindEncoders(bool again)
+        internal static void FindEncoders()
         {
-            if (instance == null || Probing || !again && instance.encoders != null) return;
+            if (instance == null || Probing || Running) return;
             instance.encoders = null;
             instance.probe = EncoderProbe.Start(instance.paths.Encoder);
         }
@@ -298,6 +298,7 @@ namespace Zetori.Replay.Export
 
         private void Settle(RenderSession done)
         {
+            if (done.Encoders != null) encoders = done.Encoders;
             queue.Resume(activeId);
             if (done.Phase == RenderPhase.Completed)
             {

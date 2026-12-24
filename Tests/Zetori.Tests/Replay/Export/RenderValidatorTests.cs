@@ -149,6 +149,17 @@ namespace Zetori.Tests.Replay.Export
         }
 
         [Fact]
+        public void AJobCanBeSubmittedBeforeAutomaticEncoderSetup()
+        {
+            RenderEnvironment environment = Environment();
+            environment.Encoders = null;
+
+            Assert.Empty(Kinds(environment: environment));
+            Assert.Empty(Kinds(builder => builder.Format = RenderFormat.H265, environment));
+            Assert.Equal(new[] { RenderProblemKind.OddDimensions }, Kinds(builder => builder.Height = 721, environment));
+        }
+
+        [Fact]
         public void ReportsAMissingEncoderButNeverForImages()
         {
             var environment = new RenderEnvironment(60.0, 16384, null, _ => false);

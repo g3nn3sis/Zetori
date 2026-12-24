@@ -10,7 +10,7 @@ namespace Zetori.Replay.Export.Pipeline
     internal static class RenderSurroundings
     {
         internal static RenderEnvironment For(
-            RenderJob job, ReplayPlayer replay, IReadOnlyList<FFmpegEncoder> encoders, bool hasPath, bool hasWeb, Func<string, bool> exists) =>
+            RenderJob job, ReplayPlayer replay, IReadOnlyList<FFmpegEncoder>? encoders, bool hasPath, bool hasWeb, Func<string, bool> exists) =>
             new RenderEnvironment(replay.Recording.Duration, SystemInfo.maxTextureSize, FreeBytes(job.OutputDirectory), exists)
             {
                 Players = replay.Puppets.Select(puppet => puppet.Actor.Id).ToArray(),

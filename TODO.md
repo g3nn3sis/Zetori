@@ -14,13 +14,13 @@ in-game verification, `[B]` blocked.
 | Last completed | Phases 9 to 14, documentation, version 2.1.0 |
 | Next | Fix whatever the in-game checks find |
 | Latest build | `python Tools/verify.py` passed, Release build 0 warnings |
-| Latest tests | 1650 passed, 0 failed (baseline `c576031`: 1019) |
-| Blockers | None in the code. Runtime checks need the game, FFmpeg and a running OBS |
+| Latest tests | 1667 passed, 0 failed (baseline `c576031`: 1019) |
+| Blockers | Runtime checks need the game and a running OBS |
 | Resume from | This file, IN_GAME_TESTING.md, IMPLEMENTATION_PLAN.md, `git log` |
 
-Nothing has been run in game. No FFmpeg is installed on the build machine and OBS has not been contacted,
-so no video has been encoded and no OBS request has been sent to a real server. Nothing has been pushed or
-released.
+Nothing has been run in game. Outside Unity, the automatic FFmpeg download and offline cache worked,
+and short H.264 and H.265 clips encoded and decoded with software and NVIDIA encoders. No OBS request
+has been sent to a real server. Nothing has been pushed or released.
 
 ## Phase 1: investigation
 
@@ -133,7 +133,7 @@ released.
 
 ## Phase 10: encoding and export
 
-- [!] User-supplied FFmpeg located and probed; setup guidance; nothing downloaded
+- [!] Automatic FFmpeg setup on first MP4 render, verified offline cache and optional custom path
 - [!] MP4, H.264, H.265, NVENC, AMF, Quick Sync, software fallback
 - [!] Bitrate and quality modes, AAC audio
 - [!] Image sequence export with optional transparency

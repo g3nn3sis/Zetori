@@ -34,7 +34,7 @@ have its own default preset, and the desktop panels still open on the game windo
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
 - **Creator tools:** a replay library, a keyframe camera path editor, transitions, vertical framing and letterbox, a replay voice mixer and audio ducking. See [creator tools](docs/creator.md).
-- **Video export:** render replays to MP4 with the camera you choose, using your own FFmpeg, or to PNG sequences.
+- **[Video export](docs/creator.md#export-video)** lets you render replays to MP4 or PNG sequences. The first MP4 render downloads FFmpeg if needed.
 - **OBS control:** record, stream and switch scenes in OBS Studio from inside the game.
 - **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.

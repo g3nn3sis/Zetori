@@ -39,9 +39,12 @@ Nothing here has been run in game. Tick each line on both desktop and headset wh
 - [ ] Ducking lowers soundboard and replay audio while you talk and restores it
 - [ ] Unplugging the microphone restores levels
 
-## Export (needs FFmpeg)
+## Export
 
-- [ ] Check FFmpeg finds it and lists only encoders that work
+- [ ] Without FFmpeg, opening Export Video, previewing, adding a job and rendering PNGs skip the download
+- [ ] First MP4 via Render Now or Start Queue shows download progress and renders without further input
+- [ ] Cancel during download, retry after a network failure, then render again offline using the cache
+- [ ] Check FFmpeg lists working encoders and a compatible custom path avoids downloading
 - [ ] Preview This Moment matches the finished video
 - [ ] Each camera source; a missing web or path is refused with a reason
 - [ ] 1080p60 H.264 with voices and sound effects: length, A/V sync, right way up, correct colours

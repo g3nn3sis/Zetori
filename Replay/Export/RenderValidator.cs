@@ -101,6 +101,7 @@ namespace Zetori.Replay.Export
 
         private static void CheckEncoder(RenderJob job, RenderEnvironment environment, List<RenderProblem> problems)
         {
+            if (environment.Encoders == null) return;
             EncoderChoice choice = EncoderSelection.Choose(job, environment.Encoders);
             if (!choice.IsAvailable) problems.Add(new RenderProblem(RenderProblemKind.EncoderUnavailable, choice.Reason));
         }

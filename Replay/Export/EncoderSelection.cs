@@ -25,7 +25,7 @@ namespace Zetori.Replay.Export
             if (software != null) return new EncoderChoice(software, true, true, $"{why}, so {software.DisplayName} will be used.");
             string remedy = usable.Length > 0
                 ? $"Choose Auto to use {usable[0].DisplayName}."
-                : $"Add an FFmpeg build with a {codec} encoder to Zetori/Encoder, choose another codec or export a PNG sequence.";
+                : "Try another codec or export a PNG sequence.";
             return new EncoderChoice(null, false, false, $"{why}. {remedy}");
         }
 

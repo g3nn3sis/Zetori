@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using Zetori.Base;
@@ -60,11 +61,13 @@ namespace Zetori.Replay.Export.Pipeline
             get { lock (gate) return string.Join("\n", messages); }
         }
 
-        internal static (int ExitCode, string Output) Run(string executable, string arguments, TimeSpan timeout)
+        internal static (int ExitCode, string Output) Run(string executable, string arguments, TimeSpan timeout, CancellationToken cancellation = default)
         {
             var output = new StringBuilder();
             using var process = new EncoderProcess(executable, arguments, line => { lock (output) output.AppendLine(line); });
+            using CancellationTokenRegistration registration = cancellation.Register(process.Kill);
             if (!process.WaitForExit(timeout)) throw new TimeoutException($"'{Path.GetFileName(executable)}' did not finish in time.");
+            cancellation.ThrowIfCancellationRequested();
             lock (output) return (process.ExitCode, output.ToString());
         }
 
@@ -83,7 +86,7 @@ namespace Zetori.Replay.Export.Pipeline
             {
                 if (!process.HasExited) process.Kill();
             }
-            catch (InvalidOperationException e) when (process.HasExited)
+            catch (Exception e) when (e is InvalidOperationException or Win32Exception && process.HasExited)
             {
                 Log.ExceptionOnce("render-encoder-stop", e, "The encoder had already stopped");
             }

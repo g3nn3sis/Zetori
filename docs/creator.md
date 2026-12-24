@@ -73,11 +73,15 @@ after you confirm.
 
 ### Encoder
 
-MP4 needs [FFmpeg](https://ffmpeg.org/), which Zetori neither includes nor downloads. Put `ffmpeg.exe` in
-`Zetori\Encoder\` under the game folder, add it to your `PATH`, or type its full path in the panel, then press
-**Check FFmpeg**. Zetori tests which of NVIDIA, AMD, Intel and software encoders work on your computer.
-Use a build from a source you trust; its own licence applies. PNG sequences, including transparent ones, need
-no encoder.
+Press **Render Now** or **Start Queue**. If no compatible FFmpeg is available, the first MP4 render
+downloads the [Windows essentials build](https://github.com/GyanD/codexffmpeg/releases/tag/9.1)
+(114 MiB) and verifies it before running it locally. Zetori keeps the encoder in
+`%LOCALAPPDATA%\Zetori\Encoder\9.1\` for offline use. If the download fails, check your connection
+and free disk space, then press **Retry** and **Start Queue**.
+
+Zetori checks a custom path under **Output**, then `Zetori\Encoder\ffmpeg.exe` in the game folder,
+then `PATH` before using the automatic copy. **Check FFmpeg** tests local encoders without downloading
+anything. Previewing, adding jobs to the queue and exporting PNG sequences need no encoder.
 
 ## OBS
 

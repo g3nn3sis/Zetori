@@ -43,6 +43,7 @@
 	<ItemGroup>
 		<!-- BCL shim the game ships -->
 		<Reference Include="netstandard" HintPath="$(GameAssemblyPath)\netstandard.dll" />
+		<Reference Include="System.IO.Compression" />
 
 		<!-- Modding runtime -->
 		<Reference Include="0Harmony" HintPath="$(BepInExAssemblyPath)\0Harmony.dll" />

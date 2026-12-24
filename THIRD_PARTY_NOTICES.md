@@ -4,7 +4,7 @@
 
 Gorilla Tag, Unity, BepInEx, Harmony, and other game or framework assemblies are build dependencies. They are not included in a release.
 
-FFmpeg is not included in a release and is never downloaded by Zetori. Video export runs a copy you provide, under that copy's own license.
+MP4 export runs [FFmpeg](https://ffmpeg.org/) as a separate program. If a compatible local copy is unavailable, Zetori downloads and verifies [Gyan Doshi's FFmpeg 9.1 essentials build for Windows](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) from GitHub. [Gyan's Windows builds](https://www.gyan.dev/ffmpeg/builds/) are licensed under GPLv3. FFmpeg is not bundled in the plugin.
 
 The fonts below are licensed under the SIL Open Font License, Version 1.1, included at `Resources/Fonts/OFL.txt`. The fonts and that license file are embedded in the Zetori plugin DLL.
 
