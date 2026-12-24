@@ -320,5 +320,8 @@
 		<Compile Include="..\..\Replay\Export\RenderValidator.cs" />
 		<Compile Include="..\..\Replay\Export\VoiceClip.cs" />
 		<Compile Include="..\..\Replay\Export\WavWriter.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\FrameComposite.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\EncoderProcess.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\FramePump.cs" />
 	</ItemGroup>
 </Project>

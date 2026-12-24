@@ -20,12 +20,14 @@ namespace Zetori.Tests.Replay.Export
             config.Bind("Scoreboard", "Font Index", 2, "");
             config.Bind("Scoreboard", "Font Name", "Micro5", "");
             config.Bind("Interface", "Autosave", true, "");
+            config.Bind("Camera", "Head Distance", 0.5f, "");
+            config.Bind("Camera", "Next Player Key", "E", "");
             config.Bind("Layout", "Window State", "state", "");
 
             string captured = RenderSettingSections.Capture(config.Select(pair => pair.Value));
 
             Assert.Equal(
-                new[] { ("Framing", "Enabled"), ("Scoreboard", "Font Index") },
+                new[] { ("Camera", "Head Distance"), ("Framing", "Enabled"), ("Scoreboard", "Font Index") },
                 ConfigFormat.StoredKeys(captured).OrderBy(key => key.Section));
         }
     }
