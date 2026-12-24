@@ -13,8 +13,11 @@ namespace Zetori.UI.InGame.Companions.Figures
 {
     internal sealed class CompanionFigure : IDisposable
     {
-        private const float UnitsTall = 1.3f;
+        private const float UnitsAboveBody = 0.68f;
         private const float FeetBelowBody = 0.62f;
+        private const float LowestHands = 1.05f;
+        private const float FingertipSink = 0.02f;
+        private const float StandSmoothTime = 0.25f;
         private const float StandGap = 0.004f;
         private const float StandForward = -0.006f;
         private const float TouchRadius = 0.42f;
@@ -25,18 +28,18 @@ namespace Zetori.UI.InGame.Companions.Figures
         private const float PopStiffness = 170f;
         private const float PopDamping = 13f;
         private const float LeastPop = 0.02f;
-        private const float WaveReach = 0.55f;
-
-        private static readonly Vector3 RaisedUpperArm = new Vector3(0.85f, 0.35f, 0.25f).normalized;
 
         private readonly Transform stand;
         private readonly RigDouble copy;
         private readonly FigureSpin spin = new FigureSpin();
         private readonly FigureWave wave = new FigureWave();
         private Transform? shown;
+        private VRRig? waver;
         private Spring pop;
         private float facing;
         private float facingSpeed;
+        private float below = FeetBelowBody;
+        private float belowSpeed;
         private Vector3? touchedAt;
         private bool touchedLeft;
 
@@ -50,18 +53,25 @@ namespace Zetori.UI.InGame.Companions.Figures
 
         private bool Visible => stand.gameObject.activeSelf;
 
-        internal void Greet() => wave.Start();
+        internal void Greet(VRRig rig)
+        {
+            if (waver != rig)
+            {
+                waver = rig;
+                copy.Use(ArmWave.Create(rig, wave));
+            }
+            wave.Start();
+        }
 
         internal void Twirl() => spin.Twirl();
-
-        internal void UseArm(Transform? upper, Transform? lower, Transform? hand) => copy.UseArm(upper, lower, hand);
 
         internal void SetHiddenFromView(bool hidden) => copy.SetHiddenFromView(hidden);
 
         internal void Show(Transform body, float scale, IReadOnlyList<GameObject>? attachments, FigureMount mount, float openness, float deltaTime)
         {
             float bodyFacing = FacingOf(body);
-            if (!Visible || body != shown)
+            bool arrived = !Visible || body != shown;
+            if (arrived)
             {
                 shown = body;
                 facing = bodyFacing;
@@ -74,13 +84,24 @@ namespace Zetori.UI.InGame.Companions.Figures
             pop.Step(1f, deltaTime, PopStiffness, PopDamping);
             spin.Step(deltaTime);
             wave.Step(deltaTime);
-            float size = mount.Height / UnitsTall * Mathf.Max(LeastPop, pop.Value * openness);
+            copy.Follow(body, scale, facing, attachments);
+            KeepHandsAbovePanel(arrived, deltaTime);
+            float size = mount.Height / (UnitsAboveBody + below) * Mathf.Max(LeastPop, pop.Value * openness);
             stand.localPosition = mount.Position + mount.Rotation * new Vector3(0f, StandGap, StandForward);
             stand.localRotation = mount.Rotation * Quaternion.Euler(0f, 180f + spin.Degrees, 0f);
             stand.localScale = Vector3.one * size;
-            copy.Root.localPosition = Vector3.up * FeetBelowBody;
-            var raisedForearm = new Vector3(0.15f + wave.Swing * WaveReach, 1f, 0.2f);
-            copy.Follow(body, scale, facing, attachments, wave.Weight, RaisedUpperArm, raisedForearm);
+        }
+
+        private void KeepHandsAbovePanel(bool arrived, float deltaTime)
+        {
+            float wanted = Mathf.Clamp(-copy.LowestBone - FingertipSink, FeetBelowBody, LowestHands);
+            if (arrived)
+            {
+                below = wanted;
+                belowSpeed = 0f;
+            }
+            else below = Mathf.SmoothDamp(below, wanted, ref belowSpeed, StandSmoothTime, Mathf.Infinity, deltaTime);
+            copy.Root.localPosition = Vector3.up * below;
         }
 
         internal void Touch(GorillaTagger tagger, HandGrip grip, float deltaTime)

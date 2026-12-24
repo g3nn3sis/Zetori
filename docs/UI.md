@@ -110,6 +110,8 @@ The headset and HUD editor use the full gradient.
   spin the figures and fly with right mouse. Press **F8** again and check that the camera mode you had comes back.
 - Open the headset panel. Check that both side panels unfold beside it, that your figure waves, copies your movement and shows
   your cosmetics, and that swiping turns it. Switch outfits and check the figure twirls and changes.
+- Open the in-game panel and watch your figure wave. Check that the shoulder, elbow, wrist and fingers all move, that the arm keeps its
+  thickness, and that gloves and hand cosmetics stay on the hand. Repeat with the triggers held.
 - Drag a colour slider on the right side panel. Check the figure changes at once and others see the colour after you stop.
 - Open **Wardrobe** in the headset. Check that your figure crosses to the left, that swiping the tabs and cosmetics scrolls
   without equipping anything, and that a tap equips one item. Repeat with **Preview Panel** off.

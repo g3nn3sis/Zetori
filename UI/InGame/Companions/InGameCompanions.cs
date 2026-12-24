@@ -44,8 +44,6 @@ namespace Zetori.UI.InGame.Companions
         private readonly SkyView sky = new SkyView();
         private readonly EffectStage stage;
         private readonly EffectView effects;
-        private VRRig? armsOwner;
-        private GorillaIK? arms;
         private Spring crossing;
         private bool greeted;
         private int outfit;
@@ -150,23 +148,17 @@ namespace Zetori.UI.InGame.Companions
             FigureMount mount = FigureMount.Between(MountOn(right, SmallFigure), MountOn(left, LargeFigure), crossing.Value);
             mount = new FigureMount(mount.Position + Vector3.back * (CrossingArc * 4f * across * (1f - across)), mount.Rotation, mount.Height);
             float openness = Mathf.Lerp(right.Openness, left.Openness, across);
-            GreetOrTwirl(openness);
-            if (armsOwner != rig)
-            {
-                armsOwner = rig;
-                arms = rig.GetComponent<GorillaIK>();
-            }
-            if (arms != null) self.UseArm(arms.rightUpperArm, arms.rightLowerArm, arms.rightHand);
+            GreetOrTwirl(rig, openness);
             self.Show(rig.transform, rig.scaleFactor, RigRenderers.HeadCosmetics(rig), mount, openness, deltaTime);
         }
 
-        private void GreetOrTwirl(float openness)
+        private void GreetOrTwirl(VRRig rig, float openness)
         {
             if (!greeted && openness > GreetingOpenness)
             {
                 greeted = true;
                 outfit = WardrobeOutfits.Number;
-                self.Greet();
+                self.Greet(rig);
             }
             if (!greeted || outfit == WardrobeOutfits.Number) return;
             outfit = WardrobeOutfits.Number;

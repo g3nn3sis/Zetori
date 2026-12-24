@@ -11,30 +11,25 @@ namespace Zetori.Player.Rig
     {
         private const float RescanInterval = 0.5f;
         private const float LeastScale = 0.01f;
+        private const int Uncarried = -1;
         private const int HiddenLayers = (int)UnityLayerMask.FirstPersonOnly | (int)UnityLayerMask.NoMirror;
 
         private static readonly List<Material> SourceMaterials = new List<Material>();
         private static readonly List<Material> ShownMaterials = new List<Material>();
         private static readonly List<Renderer> Found = new List<Renderer>();
 
-        private enum Segment
-        {
-            Body,
-            UpperArm,
-            Forearm
-        }
-
         private sealed class Joint
         {
             internal readonly Transform Source;
             internal readonly Transform Copy;
-            internal readonly Segment Segment;
+            internal readonly int Carrier;
+            internal bool Bone;
 
-            internal Joint(Transform source, Transform copy, Segment segment)
+            internal Joint(Transform source, Transform copy, int carrier)
             {
                 Source = source;
                 Copy = copy;
-                Segment = segment;
+                Carrier = carrier;
             }
         }
 
@@ -66,9 +61,9 @@ namespace Zetori.Player.Rig
         private readonly Dictionary<Transform, Joint> jointOf = new Dictionary<Transform, Joint>();
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private Transform? body;
-        private Transform? upperArm;
-        private Transform? forearm;
-        private Transform? hand;
+        private IRigGesture? gesture;
+        private Pose[] live = Array.Empty<Pose>();
+        private Pose[] posed = Array.Empty<Pose>();
         private float nextScan;
         private bool hiddenFromView;
 
@@ -82,16 +77,18 @@ namespace Zetori.Player.Rig
 
         internal bool Shown => root.activeSelf && parts.Count > 0;
 
-        internal void UseArm(Transform? upper, Transform? lower, Transform? end)
+        internal float LowestBone { get; private set; }
+
+        internal void Use(IRigGesture? wanted)
         {
-            if (upper == upperArm && lower == forearm && end == hand) return;
-            upperArm = upper;
-            forearm = lower;
-            hand = end;
+            if (ReferenceEquals(wanted, gesture)) return;
+            gesture = wanted;
+            live = new Pose[wanted?.Bones.Count ?? 0];
+            posed = new Pose[live.Length];
             Clear();
         }
 
-        internal void Follow(Transform target, float scale, float facing, IReadOnlyList<GameObject>? attachments, float wave, Vector3 upperDirection, Vector3 forearmDirection)
+        internal void Follow(Transform target, float scale, float facing, IReadOnlyList<GameObject>? attachments)
         {
             if (target != body)
             {
@@ -100,7 +97,7 @@ namespace Zetori.Player.Rig
             }
             if (Time.unscaledTime >= nextScan) Rescan(target, attachments);
             if (!root.activeSelf) root.SetActive(true);
-            Pose(target, Mathf.Max(LeastScale, scale), Quaternion.Euler(0f, facing, 0f), wave, upperDirection, forearmDirection);
+            PoseJoints(target, Mathf.Max(LeastScale, scale), Quaternion.Euler(0f, facing, 0f));
             foreach (Part part in parts) Sync(part);
         }
 
@@ -159,7 +156,12 @@ namespace Zetori.Player.Rig
             Transform[] bones = source.bones;
             var copied = new Transform[bones.Length];
             for (int i = 0; i < bones.Length; i++)
-                if (bones[i] != null) copied[i] = JointFor(bones[i]).Copy;
+            {
+                if (bones[i] == null) continue;
+                Joint joint = JointFor(bones[i]);
+                joint.Bone = true;
+                copied[i] = joint.Copy;
+            }
             var skin = copy.AddComponent<SkinnedMeshRenderer>();
             skin.sharedMesh = source.sharedMesh;
             skin.bones = copied;
@@ -185,53 +187,58 @@ namespace Zetori.Player.Rig
             if (jointOf.TryGetValue(source, out Joint known)) return known;
             var copy = new GameObject("joint");
             copy.transform.SetParent(root.transform, false);
-            var joint = new Joint(source, copy.transform, SegmentOf(source));
+            var joint = new Joint(source, copy.transform, CarrierOf(source));
             jointOf[source] = joint;
             joints.Add(joint);
             return joint;
         }
 
-        private Segment SegmentOf(Transform source)
+        private int CarrierOf(Transform source)
         {
-            if (upperArm == null || forearm == null || hand == null) return Segment.Body;
-            if (source.IsChildOf(forearm)) return Segment.Forearm;
-            return source.IsChildOf(upperArm) ? Segment.UpperArm : Segment.Body;
+            if (gesture == null) return Uncarried;
+            for (Transform? bone = source; bone != null && bone != body; bone = bone.parent)
+                for (int i = 0; i < gesture.Bones.Count; i++)
+                    if (gesture.Bones[i] == bone) return i;
+            return Uncarried;
         }
 
-        private void Pose(Transform target, float scale, Quaternion facing, float wave, Vector3 upperDirection, Vector3 forearmDirection)
+        private void PoseJoints(Transform target, float scale, Quaternion facing)
         {
             Quaternion unturn = Quaternion.Inverse(facing);
             Vector3 origin = target.position;
             float shrink = 1f / scale;
-            Vector3 Local(Vector3 position) => unturn * (position - origin) * shrink;
-            bool waving = wave > 0f && upperArm != null && forearm != null && hand != null;
-            Vector3 shoulder = waving ? Local(upperArm!.position) : Vector3.zero;
-            Vector3 elbow = waving ? Local(forearm!.position) : Vector3.zero;
-            Quaternion lift = waving ? Turned(elbow - shoulder, upperDirection, wave) : Quaternion.identity;
-            Vector3 raisedElbow = shoulder + lift * (elbow - shoulder);
-            Quaternion bend = waving ? Turned(lift * (Local(hand!.position) - elbow), forearmDirection, wave) * lift : Quaternion.identity;
+            Pose Local(Transform source) => new Pose(unturn * (source.position - origin) * shrink, unturn * source.rotation);
+            bool gesturing = gesture is { Active: true } && BonesAlive(gesture);
+            if (gesturing)
+            {
+                for (int i = 0; i < live.Length; i++) live[i] = Local(gesture!.Bones[i]);
+                gesture!.Shape(live, posed);
+            }
+            LowestBone = 0f;
             foreach (Joint joint in joints)
             {
                 if (joint.Source == null) continue;
-                Vector3 position = Local(joint.Source.position);
-                Quaternion rotation = unturn * joint.Source.rotation;
-                if (waving && joint.Segment == Segment.UpperArm)
-                {
-                    position = shoulder + lift * (position - shoulder);
-                    rotation = lift * rotation;
-                }
-                else if (waving && joint.Segment == Segment.Forearm)
-                {
-                    position = raisedElbow + bend * (position - elbow);
-                    rotation = bend * rotation;
-                }
-                joint.Copy.localPosition = position;
-                joint.Copy.localRotation = rotation;
+                Pose pose = Local(joint.Source);
+                if (gesturing && joint.Carrier != Uncarried) pose = Carried(pose, live[joint.Carrier], posed[joint.Carrier]);
+                if (joint.Bone) LowestBone = Mathf.Min(LowestBone, pose.position.y);
+                joint.Copy.localPosition = pose.position;
+                joint.Copy.localRotation = pose.rotation;
                 joint.Copy.localScale = joint.Source.lossyScale * shrink;
             }
         }
 
-        private static Quaternion Turned(Vector3 from, Vector3 to, float amount) => Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, to), amount);
+        private static bool BonesAlive(IRigGesture shown)
+        {
+            for (int i = 0; i < shown.Bones.Count; i++)
+                if (shown.Bones[i] == null) return false;
+            return true;
+        }
+
+        private static Pose Carried(Pose pose, Pose from, Pose to)
+        {
+            Quaternion turn = to.rotation * Quaternion.Inverse(from.rotation);
+            return new Pose(to.position + turn * (pose.position - from.position), turn * pose.rotation);
+        }
 
         private void Sync(Part part)
         {

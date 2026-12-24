@@ -38,6 +38,8 @@ namespace Zetori.Shared.Geometry
 
         internal FloatQuaternion Negated => new FloatQuaternion(-X, -Y, -Z, -W);
 
+        internal FloatQuaternion Inverse => new FloatQuaternion(-X, -Y, -Z, W);
+
         internal Float3 Forward => Rotate(Float3.Forward);
 
         internal static float Dot(FloatQuaternion a, FloatQuaternion b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z + a.W * b.W;
