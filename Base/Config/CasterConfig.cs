@@ -15,6 +15,7 @@ using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Mic.Ducking;
+using Zetori.Obs;
 using Zetori.Replay.Export;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Library;
@@ -47,6 +48,7 @@ namespace Zetori.Base.Config
         private static ConfigFile? file;
         private static SettingsOverride? overriding;
         private static HashSet<(string Section, string Key)> presetKeys = new HashSet<(string Section, string Key)>();
+        private static HashSet<(string Section, string Key)> storedKeys = new HashSet<(string Section, string Key)>();
         private static bool dirty;
         private static float lastChange;
 
@@ -56,6 +58,7 @@ namespace Zetori.Base.Config
         internal static LetterboxSettings Letterbox = null!;
         internal static DuckingSettings Ducking = null!;
         internal static ExportSettings Export = null!;
+        internal static ObsSettings Obs = null!;
         internal static CameraPathSettings CameraPaths = null!;
         internal static ReplayLibrarySettings Library = null!;
         internal static EffectSettings Effects = null!;
@@ -337,6 +340,7 @@ namespace Zetori.Base.Config
             Letterbox = new LetterboxSettings(config);
             Ducking = new DuckingSettings(config);
             Export = new ExportSettings(config);
+            Obs = new ObsSettings(config);
             CameraPaths = new CameraPathSettings(config);
             Library = new ReplayLibrarySettings(config);
 
@@ -599,7 +603,8 @@ namespace Zetori.Base.Config
             SettingsHistory.Track(config);
 
             HashSet<(string Section, string Key)> boundKeys = BoundKeys(config);
-            presetKeys = new HashSet<(string Section, string Key)>(boundKeys.Except(Look.Keys));
+            storedKeys = new HashSet<(string Section, string Key)>(boundKeys.Except(Look.Keys));
+            presetKeys = new HashSet<(string Section, string Key)>(storedKeys.Where(key => !MachineSettings.Holds(key.Section)));
             try { ConfigCleanup.RemoveUnusedSettings(boundKeys); }
             catch (Exception e) { Log.Exception(e, "Removing unused settings failed"); }
 
@@ -718,7 +723,7 @@ namespace Zetori.Base.Config
         {
             if (file == null) throw new InvalidOperationException("Settings are not bound.");
             string saved = File.Exists(file.ConfigFilePath) ? File.ReadAllText(file.ConfigFilePath) : string.Empty;
-            AtomicFile.WriteAllText(file.ConfigFilePath, Look.AddTo(ConfigFormat.KeepKeys(saved, presetKeys)));
+            AtomicFile.WriteAllText(file.ConfigFilePath, Look.AddTo(ConfigFormat.KeepKeys(saved, storedKeys)));
         }
 
         internal static void ApplyPreset(string path)
@@ -727,11 +732,14 @@ namespace Zetori.Base.Config
             string preset = Look.AddTo(ReadPreset(path));
             string previous = ConfigFormat.Serialize(file);
             string ignoredUpdate = IgnoredUpdate.Value;
+            var machine = Entries.Where(entry => MachineSettings.Holds(entry.Definition.Section))
+                .Select(entry => (Entry: entry, Value: entry.BoxedValue)).ToArray();
             AtomicFile.WriteAllText(file.ConfigFilePath, preset);
             try
             {
                 Reload(file, preset);
                 IgnoredUpdate.Value = ignoredUpdate;
+                foreach (var kept in machine) kept.Entry.BoxedValue = kept.Value;
             }
             catch
             {

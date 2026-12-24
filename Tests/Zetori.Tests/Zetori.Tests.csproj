@@ -269,6 +269,7 @@
 		<Compile Include="..\..\Obs\ObsOpCode.cs" />
 		<Compile Include="..\..\Obs\ObsOutcome.cs" />
 		<Compile Include="..\..\Obs\ObsProtocol.cs" />
+		<Compile Include="..\..\Obs\ObsRemote.cs" />
 		<Compile Include="..\..\Obs\ObsRequestType.cs" />
 		<Compile Include="..\..\Obs\ObsResponse.cs" />
 		<Compile Include="..\..\Obs\ObsSession.cs" />

@@ -14,7 +14,7 @@ namespace Zetori.Base.Config
         private const string FontNameKey = "Font Name";
         private const float MergeSeconds = 0.75f;
 
-        private static readonly HashSet<string> UntrackedSections = new HashSet<string>(StringComparer.Ordinal) { "Layout", "Updates" };
+        private static readonly HashSet<string> UntrackedSections = new HashSet<string>(StringComparer.Ordinal) { "Layout", "Updates", "OBS" };
 
         private sealed class Step
         {
