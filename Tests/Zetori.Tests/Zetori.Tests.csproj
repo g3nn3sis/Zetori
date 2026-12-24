@@ -198,6 +198,7 @@
 		<Compile Include="..\..\GameCamera\Transitions\Transition*.cs" Exclude="..\..\GameCamera\Transitions\TransitionStage.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ShotSmoother.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ClearanceSmoother.cs" />
+		<Compile Include="..\..\Replay\CameraPaths\Path*.cs" Exclude="..\..\Replay\CameraPaths\PathCamera*.cs;..\..\Replay\CameraPaths\PathGizmos.cs;..\..\Replay\CameraPaths\PathLibrary*.cs" />
 		<Compile Include="..\..\Shared\Decibels.cs" />
 		<Compile Include="..\..\Shared\Audio\SampleLevels.cs" />
 		<Compile Include="..\..\Mic\Ducking\Ducking*.cs" Exclude="..\..\Mic\Ducking\DuckingSettings.cs" />
