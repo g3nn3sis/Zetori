@@ -42,6 +42,7 @@ namespace Zetori.UI
         LookPresets,
         ZfxEffects,
         Framing,
+        Mixer,
         Count
     }
 }

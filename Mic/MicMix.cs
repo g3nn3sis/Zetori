@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared.Audio;
+
 namespace Zetori.Mic
 {
     internal sealed class MicMix
@@ -11,12 +13,15 @@ namespace Zetori.Mic
         private readonly object gate = new object();
         private readonly Track?[] tracks = new Track?[Enum.GetValues(typeof(MicLane)).Length];
         private volatile bool mutesInput;
+        private float inputPeak;
 
         internal bool MutesInput
         {
             get => mutesInput;
             set => mutesInput = value;
         }
+
+        internal float TakeInputPeak() => Interlocked.Exchange(ref inputPeak, 0f);
 
         internal void Play(MicLane lane, float[] samples, int sampleRate, float volume, double now)
         {
@@ -55,6 +60,7 @@ namespace Zetori.Mic
 
         internal void Mix(float[] frame, int channels, int frameSampleRate, bool liveInput = true)
         {
+            if (liveInput && !mutesInput) Heard(SampleLevels.Peak(frame, 0, frame.Length));
             if (mutesInput && liveInput) Array.Clear(frame, 0, frame.Length);
             if (channels <= 0 || frameSampleRate <= 0) return;
             lock (gate)
@@ -74,6 +80,7 @@ namespace Zetori.Mic
 
         internal void Mix(short[] frame, int channels, int frameSampleRate, bool liveInput = true)
         {
+            if (liveInput && !mutesInput) Heard(SampleLevels.Peak(frame, 0, frame.Length));
             if (mutesInput && liveInput) Array.Clear(frame, 0, frame.Length);
             if (channels <= 0 || frameSampleRate <= 0) return;
             lock (gate)
@@ -89,6 +96,11 @@ namespace Zetori.Mic
                     if (track.Finished) tracks[lane] = null;
                 }
             }
+        }
+
+        private void Heard(float peak)
+        {
+            if (peak > inputPeak) inputPeak = peak;
         }
 
         private static float Clamp(float value, float minimum, float maximum) => Math.Max(minimum, Math.Min(maximum, value));

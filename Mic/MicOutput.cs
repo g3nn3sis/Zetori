@@ -12,6 +12,7 @@ using UnityEngine.XR;
 using Zetori.AutoRef.Speech;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Mic.Ducking;
 using Zetori.Player.Local;
 
 namespace Zetori.Mic
@@ -56,6 +57,8 @@ namespace Zetori.Mic
         }
 
         internal static bool IsPlaying(MicLane lane) => instance != null && instance.mix.IsPlaying(lane, Now);
+
+        internal static float TakeInputPeak() => instance != null ? instance.mix.TakeInputPeak() : 0f;
 
         internal static void Attach(Recorder recorder, LocalVoice voice)
         {
@@ -188,7 +191,8 @@ namespace Zetori.Mic
             && (ControllerInputPoller.PrimaryButtonPress(XRNode.LeftHand) || ControllerInputPoller.SecondaryButtonPress(XRNode.LeftHand)
                 || ControllerInputPoller.PrimaryButtonPress(XRNode.RightHand) || ControllerInputPoller.SecondaryButtonPress(XRNode.RightHand));
 
-        private static float Volume(MicLane lane) => lane == MicLane.Speech ? CasterConfig.SpeechVolume.Value : CasterConfig.SoundboardVolume.Value;
+        private static float Volume(MicLane lane) =>
+            lane == MicLane.Speech ? CasterConfig.SpeechVolume.Value : CasterConfig.SoundboardVolume.Value * Ducker.SoundboardGain;
 
         private static bool HearMyself(MicLane lane) => lane == MicLane.Speech ? CasterConfig.SpeechHearMyself.Value : CasterConfig.SoundboardHearMyself.Value;
 

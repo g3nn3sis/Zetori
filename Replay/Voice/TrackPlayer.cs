@@ -24,6 +24,8 @@ namespace Zetori.Replay.Voice
 
         internal Transform Transform => source.transform;
 
+        internal AudioSource Source => source;
+
         internal void Update(VoiceTrack track, float time, bool audible, float pitch)
         {
             if (source.pitch != pitch) source.pitch = pitch;

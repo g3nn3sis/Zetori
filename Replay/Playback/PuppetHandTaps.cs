@@ -22,6 +22,8 @@ namespace Zetori.Replay.Playback
             this.right = right;
         }
 
+        internal IEnumerable<AudioSource> Sources => new[] { left, right };
+
         internal void Place(Vector3 leftHand, Vector3 rightHand)
         {
             left.transform.localPosition = leftHand;

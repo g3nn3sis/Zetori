@@ -22,6 +22,7 @@ namespace Zetori.UI.Panels
         private readonly LookPresetsPanel looks = new LookPresetsPanel();
         private readonly SkyPanel sky = new SkyPanel();
         private readonly SoundboardPanel soundboard = new SoundboardPanel();
+        private readonly MixerPanel mixer = new MixerPanel();
 
         internal PanelContent(PanelOrchestrator owner)
         {
@@ -70,6 +71,7 @@ namespace Zetori.UI.Panels
             PanelId.Voice => VoicePanel.Draw,
             PanelId.Soundboard => soundboard.Draw,
             PanelId.Framing => FramingPanel.Draw,
+            PanelId.Mixer => mixer.Draw,
             _ => DrawNothing
         };
 

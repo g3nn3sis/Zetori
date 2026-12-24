@@ -20,6 +20,13 @@ namespace Zetori.UI
                 CasterConfig.Transitions.RotationSmoothing, CasterConfig.Transitions.ZoomSmoothing,
                 CasterConfig.Transitions.AvoidWalls, CasterConfig.Transitions.WallDistance, CasterConfig.Transitions.ReturnTime
             },
+            PanelId.Mixer => new ConfigEntryBase[]
+            {
+                CasterConfig.Ducking.Enabled, CasterConfig.Ducking.Preset, CasterConfig.Ducking.Threshold,
+                CasterConfig.Ducking.Hysteresis, CasterConfig.Ducking.Reduction, CasterConfig.Ducking.Attack,
+                CasterConfig.Ducking.Hold, CasterConfig.Ducking.Release, CasterConfig.Ducking.Soundboard,
+                CasterConfig.Ducking.Replay, CasterConfig.Ducking.Device
+            },
             PanelId.Framing => new ConfigEntryBase[]
             {
                 CasterConfig.Framing.Enabled, CasterConfig.Framing.Aspect, CasterConfig.Framing.CustomWidth,

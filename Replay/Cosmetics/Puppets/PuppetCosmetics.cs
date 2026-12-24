@@ -61,6 +61,8 @@ namespace Zetori.Replay.Cosmetics.Puppets
             HideUnshown();
         }
 
+        internal IEnumerable<AudioSource> Sources => sounds.Select(sound => sound.Player.Source);
+
         internal void UpdateSounds(float time, bool audible, float pitch)
         {
             foreach ((CosmeticSoundTrack sound, TrackPlayer player) in sounds)

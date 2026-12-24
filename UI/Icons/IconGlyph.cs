@@ -47,6 +47,7 @@ namespace Zetori.UI.Icons
         Cloud,
         Palette,
         Burst,
-        Crop
+        Crop,
+        Mixer
     }
 }

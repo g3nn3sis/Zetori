@@ -21,6 +21,7 @@ namespace Zetori.Base.Config.Keys
             new KeyBind("Framing", CasterConfig.Framing.ToggleKey),
             new KeyBind("Framing Guides", CasterConfig.Framing.GuideKey),
             new KeyBind("Letterbox", CasterConfig.Letterbox.ToggleKey),
+            new KeyBind("Ducking", CasterConfig.Ducking.ToggleKey),
             new KeyBind("Next Player", CasterConfig.NextPlayerKey),
             new KeyBind("Previous Player", CasterConfig.PreviousPlayerKey),
             new KeyBind("Hold To Talk", CasterConfig.PushToTalkKey),

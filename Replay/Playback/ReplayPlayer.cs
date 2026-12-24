@@ -6,7 +6,9 @@ using Zetori.Base;
 using Zetori.GameCamera;
 using Zetori.Player;
 using Zetori.Replay.CameraPaths;
+using Zetori.Mic.Ducking;
 using Zetori.Replay.Cosmetics.Puppets;
+using Zetori.Replay.Mixer;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Studio;
 using Zetori.World;
@@ -39,6 +41,7 @@ namespace Zetori.Replay.Playback
         internal ReplayRecording Recording { get; }
         internal IReadOnlyList<ReplayHighlight> Highlights { get; }
         internal CameraPath Path { get; }
+        internal ReplayMixer Mixer { get; }
         internal ReplayEdit Edit { get; }
         internal float PosedAt => posedCursor;
         internal float Cursor { get; private set; }
@@ -76,6 +79,7 @@ namespace Zetori.Replay.Playback
                 foreach (ReplayActor actor in Recording.Actors) actor.Name = PlayerNames.Show(actor.Name);
                 RecallLocalPlatform(Recording);
                 puppets = BuildPuppets(Recording, cosmetics);
+                Mixer = new ReplayMixer(Name, puppets);
                 RigLerp = DefaultRigLerp;
                 liveEnvironment = TimeManager.Capture();
             }
@@ -144,6 +148,7 @@ namespace Zetori.Replay.Playback
                 puppet.UpdateVoice(Cursor, Playing, Speed);
                 puppet.PlayHandTaps(Cursor - step, Cursor, Playing);
             }
+            Mixer.Tick(deltaTime, Ducker.ReplayGain);
             ApplyEnvironment();
             if (Spectated == null) SpectateNextVisible(1);
         }
@@ -307,6 +312,7 @@ namespace Zetori.Replay.Playback
 
         public void Dispose()
         {
+            Mixer.Dispose();
             foreach (ReplayPuppet puppet in puppets) puppet.Dispose();
             puppets.Clear();
             cosmetics.Dispose();

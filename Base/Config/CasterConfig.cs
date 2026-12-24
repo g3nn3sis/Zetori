@@ -14,6 +14,7 @@ using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
+using Zetori.Mic.Ducking;
 using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays.League;
 using Zetori.Replay.Timeline;
@@ -49,6 +50,7 @@ namespace Zetori.Base.Config
         internal static TransitionSettings Transitions = null!;
         internal static FramingSettings Framing = null!;
         internal static LetterboxSettings Letterbox = null!;
+        internal static DuckingSettings Ducking = null!;
         internal static EffectSettings Effects = null!;
         internal static SkySettings Sky = null!;
         internal static DesktopStyleSettings Style = null!;
@@ -326,6 +328,7 @@ namespace Zetori.Base.Config
             Transitions = new TransitionSettings(config);
             Framing = new FramingSettings(config);
             Letterbox = new LetterboxSettings(config);
+            Ducking = new DuckingSettings(config);
 
             ActiveCameraMode = config.Bind("Camera", "Mode", CameraMode.Spectator, "Default shows your own first person view, Spectator follows the selected player, Freecam flies the camera on its own (not in VR), Web watches the action from placed nodes, Camera uses the in-game VR camera tablet.");
             VrMode = config.Bind("VR Camera", "Mode", VrCameraMode.Handheld, "What the in-game VR camera shows: FirstPerson, ThirdPerson, Follower or Handheld.");

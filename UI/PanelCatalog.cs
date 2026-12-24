@@ -15,7 +15,7 @@ namespace Zetori.UI
             new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
             new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
-            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.CheatAlerts,
+            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
             new PanelGroup("Settings", PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance)
         };
@@ -62,6 +62,7 @@ namespace Zetori.UI
             PanelId.Voice => "Voice",
             PanelId.Soundboard => "Soundboard",
             PanelId.Framing => "Framing",
+            PanelId.Mixer => "Audio Mixer",
             _ => id.ToString()
         };
 
@@ -103,6 +104,7 @@ namespace Zetori.UI
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
             PanelId.Soundboard => "Play soundboard files through your mic.",
             PanelId.Framing => "Vertical and square frames, safe zones, guides and cinematic letterbox bars.",
+            PanelId.Mixer => "Mix each voice in a replay, and turn other audio down while you speak.",
             _ => string.Empty
         };
 
@@ -144,6 +146,7 @@ namespace Zetori.UI
             PanelId.Voice => IconGlyph.Megaphone,
             PanelId.Soundboard => IconGlyph.Speaker,
             PanelId.Framing => IconGlyph.Crop,
+            PanelId.Mixer => IconGlyph.Mixer,
             _ => IconGlyph.Zetori
         };
 

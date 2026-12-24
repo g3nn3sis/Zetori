@@ -42,6 +42,13 @@ namespace Zetori.Replay.Voice
             return new VoiceSegment(Start + first / (float)SampleRate - from, SampleRate, samples.GetRange(first, end - first));
         }
 
+        internal float Peak()
+        {
+            int highest = 0;
+            foreach (short sample in samples) highest = Math.Max(highest, Math.Abs((int)sample));
+            return highest / SampleRange;
+        }
+
         internal void TrimEnd(int count)
         {
             int keep = Math.Max(0, samples.Count - count);

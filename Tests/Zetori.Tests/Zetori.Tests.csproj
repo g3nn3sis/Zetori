@@ -222,6 +222,8 @@
 		<Compile Include="..\..\Mic\Ducking\Ducking*.cs" Exclude="..\..\Mic\Ducking\DuckingSettings.cs" />
 		<Compile Include="..\..\Replay\Mixer\MixerChannel.cs" />
 		<Compile Include="..\..\Replay\Mixer\MixerState.cs" />
+		<Compile Include="..\..\Replay\Mixer\MixerFile.cs" />
+		<Compile Include="..\..\Replay\Mixer\GainRamp.cs" />
 		<Compile Include="..\..\GameCamera\Framing\AspectRatios.cs" />
 		<Compile Include="..\..\GameCamera\Framing\Frame*.cs" />
 		<Compile Include="..\..\GameCamera\Framing\Framing*.cs" Exclude="..\..\GameCamera\Framing\Framing*Overlay.cs;..\..\GameCamera\Framing\FramingStage.cs;..\..\GameCamera\Framing\FramingSettings.cs;..\..\GameCamera\Framing\FramingView.cs" />

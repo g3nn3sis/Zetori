@@ -41,6 +41,8 @@ namespace Zetori.Replay.Playback
         internal ActorFrame Current { get; private set; }
         internal bool Visible => root.activeSelf;
         internal bool IsOtherPresent => Visible && !Actor.IsLocal;
+        internal AudioSource VoiceSource => voice.Source;
+        internal IEnumerable<AudioSource> EffectSources => handTaps.Sources.Concat(cosmetics.Sources);
 
         internal ReplayPuppet(ReplayActor actor, RigAppearance appearance, CosmeticLibrary library)
         {

@@ -5,6 +5,7 @@
 using Photon.Voice.Unity;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.Mic.Ducking;
 using Zetori.Shared.Assets;
 
 namespace Zetori.AutoRef.Speech
@@ -119,6 +120,7 @@ namespace Zetori.AutoRef.Speech
             try
             {
                 device = RecorderDevice();
+                Ducker.ReleaseMicrophone();
                 AudioClip? clip = Microphone.Start(device, false, MaxSeconds, VoiceResampler.OutputRate);
                 if (clip == null) Log.WarningOnce(CaptureLogKey, "The microphone could not be opened to listen.");
                 return clip;
