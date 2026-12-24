@@ -4,13 +4,14 @@
 
 using Zetori.Shared;
 using Zetori.Base;
+using Zetori.Replay.Storage;
 using System.Text;
 
 namespace Zetori.Replay.CameraPaths
 {
     internal static class CameraPathFile
     {
-        private const string Extension = ".gcpath";
+        private const string Extension = ReplayFiles.CameraPathExtension;
         private const uint Magic = 0x48544150;
         private const int FormatVersion = 1;
 
@@ -59,15 +60,13 @@ namespace Zetori.Replay.CameraPaths
             if (!saved) throw new IOException($"Camera path for '{name}' already exists.");
         }
 
-        internal static void Delete(string name)
+        private static void Delete(string name)
         {
             string path = PathOf(name);
             if (!File.Exists(path)) return;
             try { File.Delete(path); }
             catch (Exception e) { Log.Exception(e, $"Deleting the camera path of replay '{name}' failed"); }
         }
-
-        internal static string Beside(string replayPath) => Path.ChangeExtension(replayPath, Extension);
 
         internal static string PathOf(string name) => Path.Combine(DataFolders.Replays, name + Extension);
     }

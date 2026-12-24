@@ -77,7 +77,23 @@
 		<Compile Include="..\..\Replay\Voice\VoiceSegment.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceBuffer.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceMix.cs" />
-		<Compile Include="..\..\Replay\Storage\ReplayRename.cs" />
+		<Compile Include="..\..\Replay\Storage\ReplayFiles.cs" />
+		<Compile Include="..\..\Replay\Storage\ReplayFormat.cs" />
+		<Compile Include="..\..\Replay\Storage\SidecarFile.cs" />
+		<Compile Include="..\..\Replay\Storage\SidecarState.cs" />
+		<Compile Include="..\..\Replay\Library\LibrarySelection.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayEntry.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayFacts.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayFilter.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayHeader.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayHeaderReader.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayInfo.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayInfoFile.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayNotes.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayPage.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayQuery.cs" />
+		<Compile Include="..\..\Replay\Library\ReplaySortKey.cs" />
+		<Compile Include="..\..\Shared\LruCache.cs" />
 		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScope.cs" />
@@ -195,10 +211,11 @@
 		<Compile Include="..\..\UI\InGame\Pages\InGameHomeTabs.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
 		<Compile Include="..\..\Shared\Geometry\*.cs" Exclude="..\..\Shared\Geometry\UnityConversions.cs" />
-		<Compile Include="..\..\GameCamera\Transitions\Transition*.cs" Exclude="..\..\GameCamera\Transitions\TransitionStage.cs" />
+		<Compile Include="..\..\GameCamera\Transitions\Transition*.cs" Exclude="..\..\GameCamera\Transitions\TransitionStage.cs;..\..\GameCamera\Transitions\TransitionSettings.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ShotSmoother.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ClearanceSmoother.cs" />
 		<Compile Include="..\..\Replay\CameraPaths\Path*.cs" Exclude="..\..\Replay\CameraPaths\PathCamera*.cs;..\..\Replay\CameraPaths\PathGizmos.cs;..\..\Replay\CameraPaths\PathLibrary*.cs" />
+		<Compile Include="..\..\Replay\CameraPaths\Editing\*.cs" Exclude="..\..\Replay\CameraPaths\Editing\*Window*.cs;..\..\Replay\CameraPaths\Editing\*Inspector*.cs" />
 		<Compile Include="..\..\Shared\Decibels.cs" />
 		<Compile Include="..\..\Shared\Audio\SampleLevels.cs" />
 		<Compile Include="..\..\Mic\Ducking\Ducking*.cs" Exclude="..\..\Mic\Ducking\DuckingSettings.cs" />

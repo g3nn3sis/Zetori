@@ -8,6 +8,8 @@ namespace Zetori.Base
     {
         internal static void Debug(string message) { }
 
+        internal static void Warning(string message) { }
+
         internal static void ExceptionOnce(string key, Exception exception, string context) { }
     }
 }
