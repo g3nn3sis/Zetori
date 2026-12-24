@@ -7,10 +7,11 @@ using Zetori.Cheats.Signals;
 using Zetori.History.Social;
 using Zetori.Player;
 using Zetori.Player.Moderation;
+using Zetori.Player.Rig;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.TagManager;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Icons;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -19,8 +20,8 @@ namespace Zetori.UI.InGame.Pages
         private const float RefreshInterval = 0.5f;
         private const string SpectateLabel = "Spectate";
         private const string SpectatingLabel = "Spectating";
-        private const float NameWeight = 1f;
-        private const float DetailWeight = 1.5f;
+        private const float CardWeight = 5f;
+        private const float VoiceGain = 6f;
 
         private sealed class Row
         {
@@ -28,6 +29,12 @@ namespace Zetori.UI.InGame.Pages
             internal GorillaPlayerScoreboardLine? Line { get; }
             internal Action Open { get; }
             internal Action Draw { get; }
+            internal Action Mute { get; }
+            internal FurPicture Fur { get; } = new FurPicture();
+            internal string Name { get; set; } = string.Empty;
+            internal string Detail { get; set; } = string.Empty;
+            internal int Platform { get; set; }
+            internal bool Tagged { get; set; }
 
             internal Row(VRRig rig, GorillaPlayerScoreboardLine? line, Action open, Action draw)
             {
@@ -35,6 +42,10 @@ namespace Zetori.UI.InGame.Pages
                 Line = line;
                 Open = open;
                 Draw = draw;
+                Mute = () =>
+                {
+                    if (line != null) PlayerMute.Set(line, !PlayerMute.IsMuted(line));
+                };
             }
         }
 
@@ -57,7 +68,6 @@ namespace Zetori.UI.InGame.Pages
         private readonly InGameSurface surface;
         private readonly Action<VRRig> openPlayer;
         private readonly Action<ReplayPlayer, ReplayPuppet> openRecorded;
-        private readonly InGameReportMenu report;
         private Row[] rows = Array.Empty<Row>();
         private RecordedRow[] recordedRows = Array.Empty<RecordedRow>();
         private ReplayPlayer? recordedFor;
@@ -68,12 +78,9 @@ namespace Zetori.UI.InGame.Pages
             this.surface = surface;
             this.openPlayer = openPlayer;
             this.openRecorded = openRecorded;
-            report = new InGameReportMenu(surface);
         }
 
         internal static int RecordedCount(ReplayPlayer replay) => replay.Puppets.Count(puppet => puppet.Visible);
-
-        internal void ResetReport() => report.Reset();
 
         internal void Draw()
         {
@@ -89,7 +96,6 @@ namespace Zetori.UI.InGame.Pages
                 surface.Label("No players.");
                 return;
             }
-            surface.Label("Tap a name to view the player. Mute only affects what you hear.");
             foreach (Row row in rows) surface.HorizontalArea(row.Draw);
         }
 
@@ -100,20 +106,22 @@ namespace Zetori.UI.InGame.Pages
             GorillaPlayerScoreboardLine? line = row.Line;
             if (line != null && line.linePlayer != rig.Creator) line = PlayerMute.FindLine(rig.Creator);
             int first = surface.Count;
-            surface.Weighted(NameWeight);
-            string name = DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator));
-            surface.Button(SessionPins.Contains(rig.Creator?.UserId) ? "Pinned  " + name : name, row.Open);
-            surface.Weighted(DetailWeight);
-            surface.Label(Describe(rig));
-            MuteToggle.Draw(surface, line);
-            report.Draw(rig.Creator, line);
+            surface.Weighted(CardWeight);
+            surface.Player(row.Name, row.Detail, row.Fur.Texture, row.Fur.Tint, PlatformBadge.Of(row.Platform), rig.SpeakingLoudness * VoiceGain, row.Tagged, false, row.Open);
+            surface.Hint("Tap to view this player. The bars move while they talk.");
+            if (!rig.isOfflineVRRig)
+            {
+                bool muted = line != null && PlayerMute.IsMuted(line);
+                surface.Action(muted ? "Muted" : "Mute", (int)IconGlyph.Speaker, row.Mute, muted, line != null);
+                surface.Hint("Silence this player's voice. Only affects what you hear.");
+            }
             surface.Spot(first, rig);
         }
 
         private static string Describe(VRRig rig)
         {
             string tagged = TagManagerControl.IsTagged(rig) ? "  [tagged]" : string.Empty;
-            return $"{RigFrameRate.Read(rig)} FPS  {InGameDetails.PlatformText(RigPlatform.Resolve(rig))}{tagged}{InGameSignalReport.RowSuffix(CheatSignals.For(rig))}";
+            return $"{RigFrameRate.Read(rig)} FPS   {InGameDetails.ColorCode(rig.playerColor)}{tagged}{InGameSignalReport.RowSuffix(CheatSignals.For(rig))}";
         }
 
         private void Refresh()
@@ -125,13 +133,18 @@ namespace Zetori.UI.InGame.Pages
                 .ThenBy(rig => TagManagerControl.NameOf(rig.Creator), StringComparer.OrdinalIgnoreCase)
                 .Select(CreateRow)
                 .ToArray();
-            report.KeepOpenOnlyFor(rows.Select(row => row.Rig.Creator));
         }
 
         private Row CreateRow(VRRig rig)
         {
             Row? row = null;
             row = new Row(rig, PlayerMute.FindLine(rig.Creator), () => openPlayer(rig), () => DrawRow(row!));
+            string name = DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator));
+            row.Name = SessionPins.Contains(rig.Creator?.UserId) ? "Pinned  " + name : name;
+            row.Detail = Describe(rig);
+            row.Platform = RigPlatform.Resolve(rig);
+            row.Tagged = TagManagerControl.IsTagged(rig);
+            row.Fur.Use(RigSkin.Of(rig));
             return row;
         }
 
@@ -143,7 +156,6 @@ namespace Zetori.UI.InGame.Pages
                 surface.Label("No players at this moment of the replay.");
                 return;
             }
-            surface.Label("Players in the replay. Tap a name to view the player.");
             foreach (RecordedRow row in recordedRows)
                 if (row.Puppet.Visible) surface.HorizontalArea(row.Draw);
         }
@@ -152,11 +164,10 @@ namespace Zetori.UI.InGame.Pages
         {
             bool spectating = replay.IsSpectating(row.Puppet);
             int first = surface.Count;
-            surface.Weighted(NameWeight);
-            surface.Button(DisplayFormat.NoParse(row.Puppet.Actor.Name), row.Open);
-            surface.Weighted(DetailWeight);
-            surface.Label(DescribeRecorded(row.Puppet));
-            surface.Button(spectating ? SpectatingLabel : SpectateLabel, row.Spectate, !spectating);
+            RigSkin skin = RigSkin.Of(NetworkedPlayerManager.LocalRig?.materialsToChangeTo, row.Puppet.Current.Material, row.Puppet.Actor.Color);
+            surface.Weighted(CardWeight);
+            surface.Player(DisplayFormat.NoParse(row.Puppet.Actor.Name), DescribeRecorded(row.Puppet), skin.Texture, skin.Tint, PlatformBadge.Of(row.Puppet.Actor.Platform), 0f, row.Puppet.Current.Tag != ReplayTagState.None, false, row.Open);
+            surface.Action(spectating ? SpectatingLabel : SpectateLabel, (int)IconGlyph.Camera, row.Spectate, spectating);
             surface.Spot(first, row.Puppet);
         }
 

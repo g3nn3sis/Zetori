@@ -142,12 +142,6 @@
 		<Compile Include="..\..\UI\InGame\Feedback\InGameStrip.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\FigureSpin.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\FigureWave.cs" />
-		<Compile Include="..\..\UI\InGame\Companions\Scenes\SceneColor.cs" />
-		<Compile Include="..\..\UI\InGame\Companions\Scenes\SceneNoise.cs" />
-		<Compile Include="..\..\UI\InGame\Companions\Scenes\ISceneBrush.cs" />
-		<Compile Include="..\..\UI\InGame\Companions\Scenes\Daylight.cs" />
-		<Compile Include="..\..\UI\InGame\Companions\Scenes\LookScene.cs" />
-		<Compile Include="..\..\UI\InGame\Companions\Scenes\EffectScene.cs" />
 		<Compile Include="..\..\Player\Local\ColorDial.cs" />
 		<Compile Include="..\..\UI\Sounds\InteractionCue.cs" />
 		<Compile Include="..\..\UI\Sounds\InteractionTone.cs" />

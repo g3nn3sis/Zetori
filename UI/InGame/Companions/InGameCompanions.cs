@@ -7,11 +7,11 @@ using Zetori.Base.Config;
 using Zetori.Player;
 using Zetori.Player.Rig;
 using Zetori.Player.Wardrobe;
+using Zetori.Previews.Effects;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
-using Zetori.Sky;
 using Zetori.UI.InGame.Companions.Figures;
 using Zetori.UI.InGame.Companions.Views;
 using Zetori.UI.InGame.Pages;
@@ -42,7 +42,8 @@ namespace Zetori.UI.InGame.Companions
         private readonly WardrobeView wardrobe;
         private readonly LookView look = new LookView();
         private readonly SkyView sky = new SkyView();
-        private readonly EffectView effects = new EffectView();
+        private readonly EffectStage stage;
+        private readonly EffectView effects;
         private VRRig? armsOwner;
         private GorillaIK? arms;
         private Spring crossing;
@@ -58,6 +59,8 @@ namespace Zetori.UI.InGame.Companions
             guest = new CompanionFigure(panel.Root, "player figure");
             room = new RoomView(pages.OpenPlayer, pages.OpenRecordedPlayer);
             wardrobe = new WardrobeView(wardrobePanel);
+            stage = new EffectStage(panel.Root);
+            effects = new EffectView(stage);
         }
 
         internal bool Warming => left.Warming || right.Warming;
@@ -84,6 +87,7 @@ namespace Zetori.UI.InGame.Companions
             right.Update(tagger, grip, interactive, open, panel.RimMaterial, accent, now, deltaTime);
             ShowSelf(deltaTime);
             ShowGuest(deltaTime);
+            ShowEffect(deltaTime);
             if (!interactive) return;
             self.Touch(tagger, grip, deltaTime);
             guest.Touch(tagger, grip, deltaTime);
@@ -96,6 +100,7 @@ namespace Zetori.UI.InGame.Companions
             right.Hide();
             self.Hide();
             guest.Hide();
+            stage.Hide();
             greeted = false;
         }
 
@@ -105,6 +110,7 @@ namespace Zetori.UI.InGame.Companions
             right.Model.SetHiddenFromView(hidden);
             self.SetHiddenFromView(hidden);
             guest.SetHiddenFromView(hidden);
+            stage.SetHiddenFromView(hidden);
         }
 
         private ICompanionView ViewFor(CompanionTopic topic, object? spotlight)
@@ -119,7 +125,7 @@ namespace Zetori.UI.InGame.Companions
                     look.Use(spotlight as ZfxPreset);
                     return look;
                 case CompanionTopic.Sky:
-                    sky.Use(spotlight as SkyEntry);
+                    sky.Use(spotlight);
                     return sky;
                 case CompanionTopic.Effects:
                     effects.Use(spotlight as EffectGroupSettings);
@@ -180,6 +186,17 @@ namespace Zetori.UI.InGame.Companions
             else guest.Hide();
         }
 
+        private void ShowEffect(float deltaTime)
+        {
+            if (pages.Topic != CompanionTopic.Effects || !left.Shown || effects.Group is not { } group)
+            {
+                stage.Hide();
+                return;
+            }
+            Pose top = left.TopInPanel(out float scale);
+            stage.Show(group, effects.Tuning, top, scale * left.Openness, deltaTime);
+        }
+
         private static FigureMount MountOn(CompanionWing wing, float height)
         {
             Pose top = wing.TopInPanel(out float scale);
@@ -190,9 +207,7 @@ namespace Zetori.UI.InGame.Companions
         {
             self.Dispose();
             guest.Dispose();
-            look.Dispose();
-            sky.Dispose();
-            effects.Dispose();
+            stage.Dispose();
             left.Dispose();
             right.Dispose();
         }

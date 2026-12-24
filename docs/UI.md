@@ -114,6 +114,10 @@ The headset and HUD editor use the full gradient.
 - Open **Wardrobe** in the headset. Check that your figure crosses to the left, that swiping the tabs and cosmetics scrolls
   without equipping anything, and that a tap equips one item. Repeat with **Preview Panel** off.
 - Point at ZFX presets, skies, effect groups and players. Check that the left side panel previews each one.
+- On each map, open **ZFX Shaders**, **Skies** and **Time**. Check that the photos show the place you are in with the right light
+  and sky, that the world around you never flickers while they are taken, and that lightmaps stay right after closing.
+- Open **ZFX Effects** and point at every group. Check that real effects play on the left side panel and follow the sliders.
+- Open a player with cosmetics. Check the fur banner, live tiles, cosmetic pictures and buttons.
 - Compare the headset frame rate with the side panels on and off in a full room.
 - Close SteamVR while the game runs. Check that the log switches to the Desktop features and that
   WASD works.

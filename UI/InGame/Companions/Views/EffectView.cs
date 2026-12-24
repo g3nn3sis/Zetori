@@ -4,70 +4,79 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
-using Zetori.UI.InGame.Companions.Scenes;
+using Zetori.Previews.Effects;
+using Zetori.UI.Icons;
 using Zetori.Zfx.Effects;
 
 namespace Zetori.UI.InGame.Companions.Views
 {
-    internal sealed class EffectView : ICompanionView, IDisposable
+    internal sealed class EffectView : ICompanionView
     {
-        private const float SceneHeight = 0.131f;
-        private const int DescriptionLines = 3;
-        private const float NoteInterval = 0.15f;
-        private const int NoteLines = 2;
-        private const string PlainNote = "As the game has it. Open this group and change it to compare.";
-        private const string HiddenNote = "Hidden. Turn it on to see it again.";
-        private const string OffNote = "ZFX Effects is off, so the game's own effects show.";
+        private const string Earlier = "<";
+        private const string Later = ">";
+        private const string Listing = "Looking for it...";
+        private const string Missing = "Not on this map right now";
+        private const string SkipHint = "See another of the game's effects in this group.";
+        private const float NameWeight = 4f;
+        private const float MostScale = 3f;
 
-        private readonly SceneWindow window = new SceneWindow(SceneHeight);
-        private EffectScene? scene;
-        private string note = string.Empty;
-        private float nextNote;
+        private readonly EffectStage stage;
+        private readonly Action earlier;
+        private readonly Action later;
         private EffectGroupSettings? group;
+        private EffectTuning tuning = EffectTuning.Plain;
 
-        public float Height => 0.274f;
+        internal EffectView(EffectStage stage)
+        {
+            this.stage = stage;
+            earlier = () => stage.Skip(-1);
+            later = () => stage.Skip(1);
+        }
 
-        internal void Use(EffectGroupSettings? pointed) => group = pointed ?? group ?? CasterConfig.Effects.Groups[0];
+        public float Height => 0.129f;
+
+        internal EffectGroup? Group => group?.Info.Group;
+
+        internal EffectTuning Tuning => tuning;
+
+        internal void Use(EffectGroupSettings? pointed)
+        {
+            group = pointed ?? group ?? CasterConfig.Effects.Groups[0];
+            tuning = CasterConfig.Effects.Enabled.Value ? group.Read() : EffectTuning.Plain;
+        }
 
         public void Draw(InGameSurface surface)
         {
             if (group == null) return;
-            if (Time.unscaledTime >= nextNote)
-            {
-                nextNote = Time.unscaledTime + NoteInterval;
-                note = NoteOf(group.Read());
-            }
             surface.EnterRegion(InGameRegion.Header);
             surface.Title(group.Info.Title, Color.white);
             surface.EnterRegion(InGameRegion.Body);
-            window.Reserve(surface);
-            surface.Caption(group.Info.Description, DescriptionLines);
-            surface.Caption(note, NoteLines);
+            bool several = stage.Count > 1;
+            using (surface.Row())
+            {
+                surface.Button(Earlier, earlier, several);
+                surface.Hint(SkipHint);
+                surface.Weighted(NameWeight);
+                surface.Title(stage.Name.Length > 0 ? stage.Name : stage.Listing ? Listing : Missing, Color.white);
+                surface.Button(Later, later, several);
+                surface.Hint(SkipHint);
+            }
+            using (surface.Row())
+            {
+                surface.Stat(Times(tuning.Amount), "Amount", (int)IconGlyph.Burst, tuning.Amount / MostScale);
+                surface.Stat(Times(tuning.Size), "Size", (int)IconGlyph.Crop, tuning.Size / MostScale);
+                surface.Stat(Times(tuning.Brightness), "Glow", (int)IconGlyph.Sparkles, tuning.Brightness / MostScale);
+            }
         }
 
         public void Present(InGameModel model, float deltaTime)
         {
-            if (group == null) return;
-            SceneCanvas canvas = window.Canvas(model);
-            if (window.Due(deltaTime, out float elapsed))
-            {
-                scene ??= new EffectScene(canvas);
-                canvas.Begin();
-                scene.Draw(group.Info.Group, CasterConfig.Effects.Enabled.Value ? group.Read() : EffectTuning.Plain, elapsed);
-                canvas.End();
-            }
-            window.Settle();
         }
 
-        public void Conceal() => window.Conceal();
-
-        private static string NoteOf(EffectTuning tuning)
+        public void Conceal()
         {
-            if (!CasterConfig.Effects.Enabled.Value) return OffNote;
-            if (!tuning.Shown) return HiddenNote;
-            return tuning.IsPlain ? PlainNote : $"Amount {tuning.Amount:0.0}x   Size {tuning.Size:0.0}x   Speed {tuning.Speed:0.0}x   Brightness {tuning.Brightness:0.0}x";
         }
 
-        public void Dispose() => window.Dispose();
+        private static string Times(float value) => $"{value:0.0}x";
     }
 }

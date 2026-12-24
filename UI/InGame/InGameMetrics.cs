@@ -31,6 +31,13 @@ namespace Zetori.UI.InGame
         public const float BrandHeight = 0.034f;
         public const float CardHeight = 0.055f;
         public const float TileHeight = 0.074f;
+        public const float HeroHeight = 0.054f;
+        public const float ReadingHeight = 0.0165f;
+        public const float StatHeight = 0.041f;
+        public const float ActionHeight = 0.041f;
+        public const float PickerHeight = 0.034f;
+        public const float PlayerHeight = 0.046f;
+        public const float SmallPlayerHeight = 0.0285f;
         public const float RowGap = 0.0028f;
         public const float ColumnGap = 0.0035f;
         public const float RegionGap = 0.006f;
@@ -60,6 +67,7 @@ namespace Zetori.UI.InGame
         public const float LabelFontSize = 0.1f;
         public const float TitleFontSize = 0.13f;
         public const float BrandFontSize = 0.22f;
+        public const float FigureFontSize = 0.21f;
         public const float CaptionFontSize = 0.085f;
         public const float MinimumFontSize = 0.055f;
 

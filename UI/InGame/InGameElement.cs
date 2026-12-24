@@ -28,6 +28,10 @@ namespace Zetori.UI.InGame
         public bool Tinted { get; set; }
         public Vector2 Pick { get; set; }
         public int? Icon { get; set; }
+        public int Step { get; set; }
+        public int Steps { get; set; }
+        public bool Fills { get; set; }
+        public Texture? Badge { get; set; }
         public Thumbnail? Thumbnail { get; set; }
         public Texture? Texture { get; set; }
         public InGameStrip? Strip { get; set; }
@@ -42,7 +46,7 @@ namespace Zetori.UI.InGame
         public bool Pressable =>
             Interactable && Visible && Kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Field or InGameElementKind.Slider
                 or InGameElementKind.Wheel or InGameElementKind.Card or InGameElementKind.Tile or InGameElementKind.Preview
-                or InGameElementKind.Tab;
+                or InGameElementKind.Tab or InGameElementKind.Action or InGameElementKind.Fold or InGameElementKind.Picker or InGameElementKind.Player;
 
         public void Reset(int index, InGameElementKind kind, InGameRegion region, int group, float weight, float height, string text, bool interactable)
         {
@@ -64,6 +68,10 @@ namespace Zetori.UI.InGame
             Tinted = false;
             Pick = Vector2.zero;
             Icon = null;
+            Step = 0;
+            Steps = 0;
+            Fills = false;
+            Badge = null;
             Thumbnail = null;
             Texture = null;
             Strip = null;

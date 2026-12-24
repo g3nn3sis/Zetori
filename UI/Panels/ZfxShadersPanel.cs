@@ -5,6 +5,7 @@
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Vr;
+using Zetori.Previews;
 using Zetori.SavedLooks;
 using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
@@ -69,10 +70,10 @@ namespace Zetori.UI.Panels
                             continue;
                         }
                         ZfxPreset preset = presets[i];
-                        int button = surface.Count;
-                        surface.Button(preset.Name, () => PresetPicker.Use(preset), Settings.Preset.Value != preset.Name);
+                        int tile = surface.Count;
+                        surface.Tile(preset.Name, Settings.Enabled.Value && Settings.Preset.Value == preset.Name, LookSubjects.PhotoOf(preset), () => PresetPicker.Use(preset), true, true);
                         surface.Hint(preset.Description);
-                        surface.Spot(button, preset);
+                        surface.Spot(tile, preset);
                     }
                 }
             }

@@ -4,12 +4,17 @@
 
 using Zetori.Player;
 using Zetori.Player.Performance;
+using Zetori.UI.Icons;
+using Zetori.UI.InGame;
 
 namespace Zetori.UI.Panels
 {
     internal static class PerformancePanel
     {
         private static readonly string[] Rows = new string[FrameHistory.Capacity];
+        private const float FullFrameRate = 120f;
+        private const float LongFrameMs = 50f;
+
         private static int revision = -1;
         private static string summary = string.Empty;
         private static string lows = string.Empty;
@@ -42,6 +47,12 @@ namespace Zetori.UI.Panels
 
         internal static void Draw(IPanelSurface panel)
         {
+            Summary();
+            if (panel is InGameSurface surface)
+            {
+                DrawGauges(surface);
+                return;
+            }
             panel.Label(Summary());
             panel.Hint("Average game FPS and frame time over the latest second.");
             if (FrameMonitor.History.Count > 0)
@@ -55,6 +66,34 @@ namespace Zetori.UI.Panels
             if (panel.Fold("Frame time history")) panel.Indented(() => DrawHistory(panel));
             panel.Button("Restart measurement", FrameMonitor.History.Reset);
             panel.Hint("Clear recent frame samples to compare changes.");
+        }
+
+        private static void DrawGauges(InGameSurface surface)
+        {
+            FrameHistory history = FrameMonitor.History;
+            if (history.Count == 0)
+            {
+                surface.Label(summary);
+                return;
+            }
+            float fps = 1000f / history.MeanMs(0);
+            using (surface.Row())
+            {
+                surface.Stat($"{fps:F0}", "FPS", (int)IconGlyph.Gauge, fps / FullFrameRate);
+                surface.Hint("Average game FPS over the latest second.");
+                surface.Stat($"{history.LowFps:F0}", "1% low", (int)IconGlyph.Smooth, history.LowFps / FullFrameRate);
+                surface.Hint("FPS from the average of the slowest 1% of frames.");
+            }
+            using (surface.Row())
+            {
+                surface.Stat($"{DisplayFormat.Decimal(history.PeakMs)} ms", "Longest frame", (int)IconGlyph.Stopwatch, history.PeakMs / LongFrameMs);
+                surface.Stat($"{history.Spikes}", "Spikes", (int)IconGlyph.Alert, history.Spikes / (float)Math.Max(1, history.Count));
+                surface.Hint("Frames taking at least twice the median frame time.");
+            }
+            surface.Label(advice);
+            if (surface.Fold("Frame time history")) DrawHistory(surface);
+            surface.Button("Restart measurement", history.Reset);
+            surface.Hint("Clear recent frame samples to compare changes.");
         }
 
         private static void DrawHistory(IPanelSurface panel)

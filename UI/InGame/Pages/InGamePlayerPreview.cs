@@ -13,48 +13,22 @@ namespace Zetori.UI.InGame.Pages
 
         private readonly InGameSurface surface;
         private readonly InGameMirror mirror = new InGameMirror();
-        private readonly Action drawRow;
-        private Texture? view;
         private Vector2 orbit;
-        private string details = string.Empty;
 
-        internal InGamePlayerPreview(InGameSurface surface)
-        {
-            this.surface = surface;
-            drawRow = DrawRow;
-        }
+        internal InGamePlayerPreview(InGameSurface surface) => this.surface = surface;
 
         internal void ResetOrbit() => orbit = default;
 
-        internal void Draw(VRRig rig, string description)
+        internal void DrawUnlessBeside(VRRig rig)
         {
-            if (!DrawBeside(description)) Draw(mirror.Follow(rig, orbit), description);
+            if (CasterConfig.InGamePreviewPanel.Value) mirror.Conceal();
+            else orbit = surface.Preview(mirror.Follow(rig, orbit), Height, orbit);
         }
 
-        internal void Draw(Transform body, string description)
+        internal void DrawUnlessBeside(Transform body)
         {
-            if (!DrawBeside(description)) Draw(mirror.Follow(body, body.localScale.x, orbit), description);
-        }
-
-        private bool DrawBeside(string description)
-        {
-            if (!CasterConfig.InGamePreviewPanel.Value) return false;
-            mirror.Conceal();
-            surface.Block(description, Height);
-            return true;
-        }
-
-        private void Draw(Texture texture, string description)
-        {
-            view = texture;
-            details = description;
-            surface.HorizontalArea(drawRow);
-        }
-
-        private void DrawRow()
-        {
-            orbit = surface.Preview(view!, Height, orbit);
-            surface.Block(details, Height);
+            if (CasterConfig.InGamePreviewPanel.Value) mirror.Conceal();
+            else orbit = surface.Preview(mirror.Follow(body, body.localScale.x, orbit), Height, orbit);
         }
 
         internal void Conceal() => mirror.Conceal();

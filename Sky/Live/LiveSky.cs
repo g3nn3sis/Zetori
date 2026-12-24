@@ -26,6 +26,7 @@ namespace Zetori.Sky.Live
         private const float LowestLight = 0.17f;
         private const float MapInterval = 0.2f;
         private const float MaximumTime = 2048f;
+        private const int FullCloudSize = 1536;
         private const int CalmTiles = 2;
         private const int MovingTiles = 10;
         private static readonly Color MoonColor = new Color(0.55f, 0.7f, 1f);
@@ -39,8 +40,11 @@ namespace Zetori.Sky.Live
             (0.9f, new Color(0.68f, 0.79f, 0.9f))
         };
 
-        private readonly SkyClock clock = new SkyClock();
-        private readonly LiveSkyMaps maps = new LiveSkyMaps();
+        private readonly LiveSkyMaps maps;
+        private SkyClock clock = new SkyClock();
+        private SkyScene scene;
+        private float rotation;
+        private float weight;
         private LiveSkyState state;
         private Vector2 wind;
         private float clouds = -1f;
@@ -48,6 +52,8 @@ namespace Zetori.Sky.Live
         private float nextMap;
         private float brightness = 1f;
         private bool painted;
+
+        internal LiveSky(int cloudSize = FullCloudSize) => maps = new LiveSkyMaps(cloudSize);
 
         internal SkyLighting? Lighting => painted && maps.Map != null
             ? new SkyLighting(maps.Map, 0f, 1f, state.LightStrength > 0f && state.Night > 0.5f ? state.Moon : state.Sun, state.LightDirection, state.LightColor, state.LightStrength * Mathf.Min(1f, brightness), state.Haze, true, state.Night)
@@ -61,19 +67,38 @@ namespace Zetori.Sky.Live
             return turn > SunTurn.Noon && turn < 0.75f ? "Sunset" : "Sunrise";
         }
 
-        internal bool Paint(SkySettings settings, float turn, long night, bool raining, float weight, float deltaTime)
+        internal void Restart()
+        {
+            clock = new SkyClock();
+            clouds = -1f;
+            rain = 0f;
+            painted = false;
+            maps.Restart();
+        }
+
+        internal void Reshare()
+        {
+            if (!painted) return;
+            Share();
+            maps.Share(state);
+        }
+
+        internal bool Paint(in SkyScene shown, float turned, float turn, long night, bool raining, float share, float deltaTime)
         {
             if (!maps.Prepare()) return false;
+            scene = shown;
+            rotation = turned;
+            weight = share;
             clock.Advance(turn, night, deltaTime);
             rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, CloudChange * 3f * deltaTime);
-            float fair = (settings.HoldTime.Value ? HeldClouds : clock.Plan.Clouds) * Mathf.Lerp(1f, NightClouds, state.Night);
-            float wanted = Mathf.Lerp(fair, RainClouds, rain) * settings.Clouds.Value;
+            float fair = (scene.HoldTime ? HeldClouds : clock.Plan.Clouds) * Mathf.Lerp(1f, NightClouds, state.Night);
+            float wanted = Mathf.Lerp(fair, RainClouds, rain) * scene.Clouds;
             clouds = clouds < 0f ? wanted : Mathf.MoveTowards(clouds, wanted, CloudChange * 3f * deltaTime);
-            wind += new Vector2(1f, 0.38f) * (WindPerSecond * settings.CloudDrift.Value * deltaTime);
+            wind += new Vector2(1f, 0.38f) * (WindPerSecond * scene.CloudDrift * deltaTime);
             wind = new Vector2(Mathf.Repeat(wind.x, WindCycle), Mathf.Repeat(wind.y, WindCycle));
-            brightness = settings.Brightness.Value;
-            state = Read(Quaternion.Euler(0f, settings.Rotation.Value, 0f), clock.Plan.PhaseFor(settings.Moon.Value));
-            Share(settings, weight);
+            brightness = scene.Brightness;
+            state = Read(Quaternion.Euler(0f, rotation, 0f), clock.Plan.PhaseFor(scene.Moon));
+            Share();
             bool refresh = !painted || Time.unscaledTime >= nextMap || !clock.Settled;
             if (refresh) nextMap = Time.unscaledTime + MapInterval;
             maps.Bake(state, clock.Plan.Seed, clock.Settled ? CalmTiles : MovingTiles, refresh);
@@ -115,17 +140,17 @@ namespace Zetori.Sky.Live
             };
         }
 
-        private void Share(SkySettings settings, float weight)
+        private void Share()
         {
             NightPlan plan = clock.Plan;
             float time = Mathf.Repeat(Time.time, MaximumTime);
-            Quaternion facing = Quaternion.Euler(0f, settings.Rotation.Value, 0f);
+            Quaternion facing = Quaternion.Euler(0f, rotation, 0f);
             Quaternion turning = facing * Turning(clock.Turn);
             Quaternion galaxy = turning * Quaternion.Inverse(Turning(Midnight)) * Quaternion.Euler(-plan.GalaxyHeight, plan.GalaxyTurn, plan.GalaxyRoll);
             Shader.SetGlobalVector(LiveSkyIds.Sun, new Vector4(state.Sun.x, state.Sun.y, state.Sun.z, 1f - rain * 0.85f));
             Shader.SetGlobalVector(LiveSkyIds.Moon, new Vector4(state.Moon.x, state.Moon.y, state.Moon.z, state.MoonLight));
-            Shader.SetGlobalVector(LiveSkyIds.Night, new Vector4(state.Night, settings.Stars.Value, settings.Galaxy.Value, plan.Seed));
-            Shader.SetGlobalVector(LiveSkyIds.View, new Vector4(Exposure(state.Sun.y) * (1f - rain * 0.55f), settings.Brightness.Value, settings.Saturation.Value, Mathf.Clamp01(settings.Haze.Value * 0.4f)));
+            Shader.SetGlobalVector(LiveSkyIds.Night, new Vector4(state.Night, scene.Stars, scene.Galaxy, plan.Seed));
+            Shader.SetGlobalVector(LiveSkyIds.View, new Vector4(Exposure(state.Sun.y) * (1f - rain * 0.55f), scene.Brightness, scene.Saturation, Mathf.Clamp01(scene.Haze * 0.4f)));
             Shader.SetGlobalVector(LiveSkyIds.Blend, new Vector4(maps.CloudBlend, time, weight, rain));
             Shader.SetGlobalMatrix(LiveSkyIds.Stars, Matrix4x4.Rotate(Quaternion.Inverse(turning)));
             Shader.SetGlobalMatrix(LiveSkyIds.GalaxyFrame, Matrix4x4.Rotate(Quaternion.Inverse(galaxy)));

@@ -4,6 +4,7 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.UI.InGame;
 using Zetori.UI.Panels.AutoRef;
 using Zetori.UI.Panels.Controls;
 using Zetori.UI.Panels.Export;
@@ -101,7 +102,7 @@ namespace Zetori.UI.Panels
 
         internal static Action<IPanelSurface> WithTip(string tip, Action<IPanelSurface> draw) => panel =>
         {
-            if (CasterConfig.ShowTips.Value) panel.Label(tip);
+            if (CasterConfig.ShowTips.Value && panel is not InGameSurface) panel.Label(tip);
             draw(panel);
         };
 

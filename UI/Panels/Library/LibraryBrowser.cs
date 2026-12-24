@@ -145,7 +145,7 @@ namespace Zetori.UI.Panels.Library
                             continue;
                         }
                         LibraryCard card = cards[index];
-                        surface.Tile(card.Caption, view.Selection.Contains(card.Name), card.Picture, card.Select, true);
+                        surface.Tile(card.Caption, view.Selection.Contains(card.Name), card.Picture, card.Select, true, true);
                         surface.Hint("Select this replay.");
                     }
                 }

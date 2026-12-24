@@ -49,6 +49,8 @@ namespace Zetori.Zfx.Shaders
         private const float LowestHeadsetRate = 60f;
         private const float HeadsetCoverSlack = 2f;
 
+        private static ZfxController? instance;
+
         private readonly Dictionary<Camera, ZfxView> views = new Dictionary<Camera, ZfxView>();
         private readonly ZfxLook chosen = new ZfxLook();
         private readonly ZfxLook look = new ZfxLook();
@@ -85,6 +87,7 @@ namespace Zetori.Zfx.Shaders
         protected override void Awake()
         {
             base.Awake();
+            instance = this;
             grade = new GradeTexture();
             foreach (ConfigEntry<float> control in Settings.Controls) WatchSetting(control, OnLookChanged);
             WatchSetting(Settings.Strength, OnLookChanged);
@@ -172,13 +175,25 @@ namespace Zetori.Zfx.Shaders
 
         private ZfxEnvironment Surroundings(float deltaTime)
         {
-            SkyLighting sky = SkyController.Lighting ?? GameSky();
             bool raining = TimeManager.TryReadEnvironment(out _, out bool wet) && wet && Settings.RainReacts.Value;
             rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, RainRate * deltaTime);
             float blown = CloudSpeed * CasterConfig.Sky.CloudDrift.Value * deltaTime;
             cloudOffset = new Vector2(Mathf.Repeat(cloudOffset.x + blown, CloudCycle), Mathf.Repeat(cloudOffset.y + blown * 0.4f, CloudCycle));
             players.Find();
             players.MarkNext();
+            return Under(SkyController.Lighting ?? GameSky());
+        }
+
+        internal static bool TryDescribe(SkyLighting? sky, out ZfxEnvironment surroundings)
+        {
+            surroundings = default;
+            if (instance is not { } controller) return false;
+            surroundings = sky == null && Settings.Enabled.Value ? controller.environment : controller.Under(sky ?? SkyController.Lighting ?? controller.GameSky());
+            return true;
+        }
+
+        private ZfxEnvironment Under(SkyLighting sky)
+        {
             return new ZfxEnvironment
             {
                 SkyMap = sky.Map,
@@ -388,6 +403,7 @@ namespace Zetori.Zfx.Shaders
             grade = null;
             WindowReducedTo = null;
             HeadsetReducedTo = null;
+            instance = null;
             base.OnDestroy();
         }
     }

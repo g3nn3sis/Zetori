@@ -13,6 +13,10 @@ namespace Zetori.UI.InGame.Visuals
         Brand,
         Heading,
         Caption,
-        Tab
+        Tab,
+        Value,
+        Figure,
+        Note,
+        Blurb
     }
 }

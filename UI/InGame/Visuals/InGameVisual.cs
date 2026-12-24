@@ -13,11 +13,13 @@ namespace Zetori.UI.InGame.Visuals
 
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly Vector4 ControlMargin = new Vector4(0.003f, 0f, 0.003f, 0f);
+        private static readonly Rect UnusedUv = new Rect(0f, 0f, 1f, 1f);
         private static readonly Vector4 LabelMargin = new Vector4(0.002f, 0f, 0.002f, 0f);
 
         private readonly GameObject quadObject;
         private readonly Transform quadTransform;
         private readonly Material material;
+        private readonly RoundedMesh shape;
         private readonly TextMeshPro text;
         private readonly Transform textTransform;
         private Color shownColor;
@@ -34,14 +36,15 @@ namespace Zetori.UI.InGame.Visuals
         public Renderer QuadRenderer { get; }
         public Renderer TextRenderer { get; }
 
-        public InGameVisual(Transform parent, Mesh quad, Material material, TMP_FontAsset? font)
+        public InGameVisual(Transform parent, RoundedMesh shape, Material material, TMP_FontAsset? font)
         {
             this.material = material;
+            this.shape = shape;
             shownColor = material.GetColor(BaseColorProperty);
             quadObject = new GameObject("quad");
             quadTransform = quadObject.transform;
             quadTransform.SetParent(parent, false);
-            quadObject.AddComponent<MeshFilter>().sharedMesh = quad;
+            quadObject.AddComponent<MeshFilter>().sharedMesh = shape.Mesh;
             var quadRenderer = quadObject.AddComponent<MeshRenderer>();
             quadRenderer.sharedMaterial = material;
             QuadRenderer = quadRenderer;
@@ -82,15 +85,16 @@ namespace Zetori.UI.InGame.Visuals
             if (!textUsed) HideText();
         }
 
-        public void ShowQuad(Vector2 center, Vector2 size, float depth, Color color)
+        public void ShowQuad(Vector2 center, Vector2 size, float depth, Color color, float radius = 0f)
         {
             if (!clip.Trim(center.y, size.y, out float bottom, out float top)) return;
             quadUsed = true;
             if (!quadObject.activeSelf) quadObject.SetActive(true);
-            Vector2 placed = pose.Apply(new Vector2(center.x, (bottom + top) * 0.5f));
+            shape.Shape(size, radius, (bottom - center.y) / size.y, (top - center.y) / size.y, UnusedUv);
+            Vector2 placed = pose.Apply(center);
             var position = new Vector3(placed.x, placed.y, pose.Depth(depth));
             if (quadTransform.localPosition != position) quadTransform.localPosition = position;
-            var scale = new Vector3(size.x * pose.Scale, (top - bottom) * pose.Scale, 1f);
+            var scale = new Vector3(pose.Scale, pose.Scale, 1f);
             if (quadTransform.localScale != scale) quadTransform.localScale = scale;
             if (color == shownColor) return;
             shownColor = color;
@@ -214,6 +218,18 @@ namespace Zetori.UI.InGame.Visuals
                     break;
                 case InGameTextStyle.Caption:
                     Configure(TextAlignmentOptions.Left, TextWrappingModes.NoWrap, InGameMetrics.CaptionFontSize, FontStyles.Normal, LabelMargin);
+                    break;
+                case InGameTextStyle.Value:
+                    Configure(TextAlignmentOptions.Right, TextWrappingModes.NoWrap, InGameMetrics.LabelFontSize, FontStyles.Bold, LabelMargin);
+                    break;
+                case InGameTextStyle.Figure:
+                    Configure(TextAlignmentOptions.Left, TextWrappingModes.NoWrap, InGameMetrics.FigureFontSize, FontStyles.Bold, LabelMargin);
+                    break;
+                case InGameTextStyle.Note:
+                    Configure(TextAlignmentOptions.Center, TextWrappingModes.NoWrap, InGameMetrics.CaptionFontSize, FontStyles.Normal, ControlMargin);
+                    break;
+                case InGameTextStyle.Blurb:
+                    Configure(TextAlignmentOptions.TopLeft, TextWrappingModes.Normal, InGameMetrics.CaptionFontSize, FontStyles.Normal, LabelMargin);
                     break;
                 case InGameTextStyle.Tab:
                     Configure(TextAlignmentOptions.Left, TextWrappingModes.NoWrap, InGameMetrics.ControlFontSize, FontStyles.Normal, LabelMargin);

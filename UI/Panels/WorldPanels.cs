@@ -4,7 +4,11 @@
 
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Previews;
 using Zetori.Shared;
+using Zetori.Sky;
+using Zetori.UI.Icons;
+using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using Zetori.World;
 using UnityEngine;
@@ -17,6 +21,10 @@ namespace Zetori.UI.Panels
 
         private static readonly HashSet<string> NonZones = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "none", "count", "all", "max", "unknown" };
 
+        private static readonly SkyMoment[] Moments = { SkyMoment.Morning, SkyMoment.Day, SkyMoment.Evening, SkyMoment.Night };
+        private const int MapColumns = 3;
+
+        private readonly GTZone[] shownZones;
         private readonly string[] zoneNames;
         private readonly Action[] zoneButtons;
         private Vector2 mapScroll;
@@ -26,6 +34,7 @@ namespace Zetori.UI.Panels
         internal WorldPanels()
         {
             GTZone[] zones = ((GTZone[])Enum.GetValues(typeof(GTZone))).Distinct().Where(z => !NonZones.Contains(z.ToString())).ToArray();
+            shownZones = zones;
             zoneNames = zones.Select(z => DisplayNames.Humanize(z.ToString())).ToArray();
             zoneButtons = new Action[zones.Length];
             for (int i = 0; i < zones.Length; i++)
@@ -38,6 +47,43 @@ namespace Zetori.UI.Panels
         internal void DrawTime(IPanelSurface panel)
         {
             panel.Label(TimeManager.Describe());
+            if (panel is InGameSurface surface) DrawTimePictures(surface);
+            else DrawTimeButtons(panel);
+            bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
+            panel.Hint(CasterConfig.StickTime);
+            if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
+            if (panel.Fold("Presets")) panel.Indented(() => DrawTimePresets(panel));
+        }
+
+        private static void DrawTimePictures(InGameSurface surface)
+        {
+            using (surface.Row())
+            {
+                foreach (SkyMoment moment in Moments)
+                {
+                    SkyMoment shown = moment;
+                    int first = surface.Count;
+                    surface.Tile(shown.ToString(), IsNow(shown), LookSubjects.PhotoOf(shown), () => TimeManager.Show(shown), true, true);
+                    surface.Hint($"Set the time of day to {shown.ToString().ToLowerInvariant()}.");
+                    surface.Spot(first, shown);
+                }
+            }
+            using (surface.Row())
+            {
+                surface.Action("Earlier", (int)IconGlyph.Clock, TimeManager.StepBack);
+                surface.Hint("Move the time of day back one step.");
+                surface.Action("Later", (int)IconGlyph.Stopwatch, TimeManager.StepForward);
+                surface.Hint("Move the time of day forward one step.");
+                bool raining = TimeManager.TryReadEnvironment(out _, out bool wet) && wet;
+                surface.Action(raining ? "Stop Rain" : "Rain", (int)IconGlyph.Cloud, raining ? TimeManager.StopRain : TimeManager.StartRain, raining);
+                surface.Hint("Start or stop the rain.");
+            }
+        }
+
+        private static bool IsNow(SkyMoment moment) => TimeManager.TryReadEnvironment(out int slot, out _) && SkyMoments.At(slot) == moment;
+
+        private static void DrawTimeButtons(IPanelSurface panel)
+        {
             using (panel.Row())
             {
                 panel.Button("-", TimeManager.StepBack);
@@ -66,10 +112,6 @@ namespace Zetori.UI.Panels
                 panel.Button("Stop Rain", TimeManager.StopRain);
                 panel.Hint("Stop the rain.");
             }
-            bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
-            panel.Hint(CasterConfig.StickTime);
-            if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
-            if (panel.Fold("Presets")) panel.Indented(() => DrawTimePresets(panel));
         }
 
         private void DrawTimePresets(IPanelSurface panel)
@@ -108,6 +150,11 @@ namespace Zetori.UI.Panels
 
         internal void DrawMapLoader(IPanelSurface panel)
         {
+            if (panel is InGameSurface surface)
+            {
+                DrawMapGrid(surface);
+                return;
+            }
             mapScroll = panel.ScrollArea(mapScroll, Panel.ListHeight, zoneButtons.Length, () =>
             {
                 for (int i = 0; i < zoneButtons.Length; i++)
@@ -116,6 +163,26 @@ namespace Zetori.UI.Panels
                     panel.Hint("Load this map.");
                 }
             });
+        }
+
+        private void DrawMapGrid(InGameSurface surface)
+        {
+            for (int first = 0; first < zoneButtons.Length; first += MapColumns)
+            {
+                using (surface.Row())
+                {
+                    for (int i = first; i < first + MapColumns; i++)
+                    {
+                        if (i >= zoneButtons.Length)
+                        {
+                            surface.Spacer();
+                            continue;
+                        }
+                        surface.Action(zoneNames[i], (int)IconGlyph.Map, zoneButtons[i], ZoneManagement.IsInZone(shownZones[i]));
+                        surface.Hint("Load this map.");
+                    }
+                }
+            }
         }
 
         private static void LoadZone(GTZone zone)

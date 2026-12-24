@@ -3,10 +3,12 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Globalization;
-using System.Text;
 using UnityEngine;
+using Zetori.Player;
+using Zetori.Player.Rig;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
+using Zetori.UI.Icons;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -19,16 +21,16 @@ namespace Zetori.UI.InGame.Pages
         private const string Note = "Recorded player. Ping, cheat signals, volume, mute and report are for live players only.";
         private const string SpectateLabel = "Spectate";
         private const string SpectatingLabel = "Spectating";
-        private const string Yes = "Yes";
-        private const string No = "No";
+        private const float FullFrameRate = 90f;
 
         private readonly InGameSurface surface;
         private readonly InGamePlayerPreview preview;
-        private readonly StringBuilder builder = new StringBuilder();
+        private readonly FurPicture fur = new FurPicture();
         private readonly Action spectate;
         private ReplayPlayer? replay;
         private ReplayPuppet? puppet;
         private string details = string.Empty;
+        private string distance = string.Empty;
         private float nextDetails;
 
         internal InGameRecordedPlayerPage(InGameSurface surface, InGamePlayerPreview preview)
@@ -72,11 +74,21 @@ namespace Zetori.UI.InGame.Pages
             if (now >= nextDetails)
             {
                 nextDetails = now + DetailsInterval;
-                details = Describe(replay, puppet);
+                details = Describe(puppet);
+                distance = DistanceText(replay, puppet);
+                fur.Use(RigSkin.Of(NetworkedPlayerManager.LocalRig?.materialsToChangeTo, puppet.Current.Material, puppet.Actor.Color));
             }
-            preview.Draw(puppet.Body, details);
+            preview.DrawUnlessBeside(puppet.Body);
+            surface.Hero(Title, details, (int)IconGlyph.Person, fur.Picture, fur.Tint, PlatformBadge.Of(puppet.Actor.Platform));
+            using (surface.Row())
+            {
+                surface.Stat(puppet.Current.Fps > 0 ? puppet.Current.Fps.ToString(CultureInfo.InvariantCulture) : "-", "FPS", (int)IconGlyph.Gauge, puppet.Current.Fps / FullFrameRate);
+                surface.Stat(distance, "From recorder", (int)IconGlyph.Crosshair);
+                surface.Stat(DisplayFormat.Clock(SecondsIn(puppet.Actor)), "In replay", (int)IconGlyph.Clock);
+            }
             bool spectating = replay.IsSpectating(puppet);
-            surface.Button(spectating ? SpectatingLabel : SpectateLabel, spectate, !spectating);
+            surface.Action(spectating ? SpectatingLabel : SpectateLabel, (int)IconGlyph.Camera, spectate, spectating);
+            surface.Hint("Show this player on the game window.");
             surface.Label(Note);
         }
 
@@ -91,24 +103,13 @@ namespace Zetori.UI.InGame.Pages
             }
         }
 
-        private string Describe(ReplayPlayer source, ReplayPuppet target)
+        private static string Describe(ReplayPuppet target)
         {
-            ReplayActor actor = target.Actor;
-            ActorFrame frame = target.Current;
-            string nameHex = ColorUtility.ToHtmlStringRGB(InGameDetails.Legible(actor.Color));
-            builder.Clear();
-            AddDetail("Name", DisplayFormat.NoParse(actor.Name), nameHex);
-            AddDetail("Platform", InGameDetails.PlatformText(actor.Platform));
-            AddDetail("FPS", frame.Fps > 0 ? frame.Fps.ToString(CultureInfo.InvariantCulture) : InGameDetails.Unknown);
-            AddDetail("Color", InGameDetails.ColorCode(actor.Color), nameHex);
-            AddDetail("Status", TagText(frame.Tag));
-            AddDetail("Distance", DistanceText(source, target));
-            AddDetail("In Replay", SpanText(actor));
-            AddDetail("Recorder", actor.IsLocal ? Yes : No);
-            return builder.ToString();
+            string recorder = target.Actor.IsLocal ? "   Recorder" : string.Empty;
+            return $"{InGameDetails.PlatformText(target.Actor.Platform)}   {InGameDetails.ColorCode(target.Actor.Color)}   {TagText(target.Current.Tag)}{recorder}";
         }
 
-        private void AddDetail(string label, string value, string hex = InGameDetails.ValueColor) => InGameDetails.Append(builder, label, value, hex);
+        private static float SecondsIn(ReplayActor actor) => actor.Frames.Count == 0 ? 0f : actor.Frames[actor.Frames.Count - 1].Time - actor.Frames[0].Time;
 
         private static string TagText(ReplayTagState state) => state switch
         {
@@ -124,12 +125,6 @@ namespace Zetori.UI.InGame.Pages
                 if (other.Actor.IsLocal && other.Visible)
                     return $"{DisplayFormat.Decimal(Vector3.Distance(other.Body.position, target.Body.position))} m";
             return InGameDetails.Unknown;
-        }
-
-        private static string SpanText(ReplayActor actor)
-        {
-            if (actor.Frames.Count == 0) return InGameDetails.Unknown;
-            return $"{DisplayFormat.Clock(actor.Frames[0].Time)} to {DisplayFormat.Clock(actor.Frames[actor.Frames.Count - 1].Time)}";
         }
     }
 }

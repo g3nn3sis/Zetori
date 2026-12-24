@@ -9,17 +9,26 @@ using Zetori.Cheats.Signals;
 using Zetori.GameCamera.Vr;
 using Zetori.History.Social;
 using Zetori.Player;
+using Zetori.Player.Inspection;
+using Zetori.Player.Rig;
 using Zetori.Player.Moderation;
 using Zetori.Player.Voice;
 using Zetori.Replay;
 using Zetori.TagManager;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Icons;
+using Zetori.UI.InGame.Feedback;
 
 namespace Zetori.UI.InGame.Pages
 {
     internal sealed class InGamePlayerPage
     {
         private const float DetailsInterval = 0.25f;
+        private const float FastestShown = 12f;
+        private const float FarthestShown = 60f;
+        private const float WorstPing = 250f;
+        private const float VoiceGain = 6f;
+        private const float DefaultRefreshRate = 72f;
+        private const float WornWidth = 0.074f;
         private const float LineLookupInterval = 1f;
         private const float TalkingLoudness = 0.05f;
         private const float Percent = 100f;
@@ -31,18 +40,20 @@ namespace Zetori.UI.InGame.Pages
         private const string SpectatingLabel = "Spectating";
         private const string FilmLabel = "Film";
         private const string FilmingLabel = "Filming";
-        private const string Yes = "Yes";
-        private const string No = "No";
 
         private static readonly float SignalsHeight = InGameMetrics.BlockHeight(InGameSignalReport.Lines);
 
         private readonly InGameSurface surface;
         private readonly InGamePlayerPreview preview;
-        private readonly InGameCosmeticInspector inspector;
+        private readonly WornCosmetics worn = new WornCosmetics();
+        private readonly FurPicture fur = new FurPicture();
+        private readonly InGameStrip wornStrip = new InGameStrip(1, WornWidth, InGameMetrics.TileHeight, InGameMetrics.ColumnGap, InGameMetrics.RowGap);
+        private readonly Action copyColor;
+        private readonly Action doNothing = () => { };
+        private readonly Action toggleMute;
         private readonly InGameReportMenu report;
-        private readonly StringBuilder builder = new StringBuilder();
+        private readonly StringBuilder chips = new StringBuilder();
         private readonly StringBuilder signalBuilder = new StringBuilder();
-        private readonly Action actionRow;
         private readonly Action spectate;
         private readonly Action film;
         private readonly Action togglePin;
@@ -50,7 +61,14 @@ namespace Zetori.UI.InGame.Pages
         private RigContainer? container;
         private GorillaPlayerScoreboardLine? line;
         private int actorNumber = NoActor;
-        private string details = string.Empty;
+        private string tags = string.Empty;
+        private int frameRate;
+        private int refreshRate;
+        private int ping;
+        private float speed;
+        private float distance;
+        private string stayed = string.Empty;
+        private int platform;
         private string signalHeading = string.Empty;
         private string signals = string.Empty;
         private float nextDetails;
@@ -61,8 +79,8 @@ namespace Zetori.UI.InGame.Pages
             this.surface = surface;
             report = new InGameReportMenu(surface);
             this.preview = preview;
-            inspector = new InGameCosmeticInspector(surface);
-            actionRow = DrawActionRow;
+            copyColor = CopyColor;
+            toggleMute = ToggleMute;
             spectate = Spectate;
             film = Film;
             togglePin = TogglePin;
@@ -106,20 +124,81 @@ namespace Zetori.UI.InGame.Pages
             if (now >= nextDetails)
             {
                 nextDetails = now + DetailsInterval;
-                details = Describe(current);
+                Measure(current);
                 DescribeSignals(current);
             }
-            preview.Draw(current, details);
-            if (!current.isOfflineVRRig) DrawSignals();
-            surface.HorizontalArea(actionRow);
-            inspector.Draw(current);
+            preview.DrawUnlessBeside(current);
+            surface.Hero(Title, tags, (int)IconGlyph.Person, fur.Picture, fur.Tint, PlatformBadge.Of(platform));
+            DrawMeasurements(current);
+            DrawWorn(current);
+            DrawActions(current);
             if (current.isOfflineVRRig) return;
-            if (!string.IsNullOrEmpty(current.Creator.UserId))
+            DrawSignals();
+            DrawVolume(current);
+        }
+
+        private void DrawMeasurements(VRRig target)
+        {
+            using (surface.Row())
             {
-                surface.Button(SessionPins.Contains(current.Creator.UserId) ? "Unpin" : "Pin for Session", togglePin);
+                surface.Stat(refreshRate < 0 ? $"{frameRate}+" : frameRate.ToString(CultureInfo.InvariantCulture), refreshRate > 0 ? $"FPS of {refreshRate}" : "FPS", (int)IconGlyph.Gauge, frameRate / (refreshRate > 0 ? refreshRate : DefaultRefreshRate));
+                surface.Stat(ping > 0 ? ping.ToString(CultureInfo.InvariantCulture) : "-", "Ping ms", (int)IconGlyph.Broadcast, ping > 0 ? 1f - ping / WorstPing : 0f);
+                surface.Stat(DisplayFormat.Decimal(speed), "Speed m/s", (int)IconGlyph.Move, speed / FastestShown);
+            }
+            using (surface.Row())
+            {
+                bool muted = line != null && PlayerMute.IsMuted(line);
+                surface.Stat(muted ? "Muted" : target.SpeakingLoudness > TalkingLoudness ? "Talking" : "Quiet", "Voice", (int)IconGlyph.Speaker, muted ? 0f : target.SpeakingLoudness * VoiceGain, fur.Tint);
+                surface.Stat(target.isOfflineVRRig ? "You" : $"{DisplayFormat.Decimal(distance)} m", "Distance", (int)IconGlyph.Crosshair, 1f - distance / FarthestShown);
+                surface.Stat(stayed, "In room", (int)IconGlyph.Clock);
+            }
+        }
+
+        private void DrawWorn(VRRig target)
+        {
+            worn.Read(target);
+            if (worn.Items.Count == 0) return;
+            surface.BeginStrip(wornStrip);
+            for (int i = 0; i < worn.Items.Count; i++)
+            {
+                WornCosmetics.Worn item = worn.Items[i];
+                surface.Tile(item.Name, item.Owned, item.Picture, doNothing, true);
+                surface.Hint(item.Owned ? "You own this one. Lit cosmetics are in your wardrobe too." : "You don't own this one.");
+            }
+            surface.EndStrip();
+        }
+
+        private void DrawActions(VRRig target)
+        {
+            bool spectating = NetworkedPlayerManager.SelectedPlayer == rig;
+            using (surface.Row())
+            {
+                surface.Action(spectating ? SpectatingLabel : SpectateLabel, (int)IconGlyph.Camera, spectate, spectating);
+                surface.Hint("Show this player on the game window.");
+                bool filming = VrCameraDirector.IsFilming(rig);
+                surface.Action(filming ? FilmingLabel : FilmLabel, (int)IconGlyph.Camcorder, film, filming);
+                surface.Hint("Keep the camera tablet pointed at this player.");
+                surface.Action("Wear Color", (int)IconGlyph.Palette, copyColor);
+                surface.Hint("Change your gorilla to this colour. Everyone in the room sees it.");
+                if (target.isOfflineVRRig) return;
+                bool muted = line != null && PlayerMute.IsMuted(line);
+                surface.Action(muted ? "Unmute" : "Mute", (int)IconGlyph.Speaker, toggleMute, muted, line != null);
+                surface.Hint("Silence this player's voice. Only affects what you hear.");
+                if (string.IsNullOrEmpty(target.Creator.UserId)) return;
+                bool pinned = SessionPins.Contains(target.Creator.UserId);
+                surface.Action(pinned ? "Unpin" : "Pin", (int)IconGlyph.Flag, togglePin, pinned);
                 surface.Hint("Show this player first in the list until you close the game. Pins stay on this PC.");
             }
-            DrawVolume(current);
+        }
+
+        private void ToggleMute()
+        {
+            if (line != null) PlayerMute.Set(line, !PlayerMute.IsMuted(line));
+        }
+
+        private void CopyColor()
+        {
+            if (Present) PlayerAppearance.Apply(rig!.playerColor);
         }
 
         private void TogglePin()
@@ -136,8 +215,10 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawSignals()
         {
+            report.Draw(rig != null ? rig.Creator : null, line);
+            if (signals.Length == 0) return;
             surface.Label(signalHeading);
-            if (signals.Length > 0) surface.Block(signals, SignalsHeight);
+            surface.Block(signals, SignalsHeight);
             surface.Label(InGameSignalReport.CaveatText);
         }
 
@@ -151,14 +232,7 @@ namespace Zetori.UI.InGame.Pages
 
         internal void ResetReport() => report.Reset();
 
-        private void DrawActionRow()
-        {
-            bool spectating = NetworkedPlayerManager.SelectedPlayer == rig;
-            surface.Button(spectating ? SpectatingLabel : SpectateLabel, spectate, !spectating);
-            surface.Button(VrCameraDirector.IsFilming(rig) ? FilmingLabel : FilmLabel, film);
-            MuteToggle.Draw(surface, line);
-            report.Draw(rig != null ? rig.Creator : null, line);
-        }
+        internal void Leave() => worn.Forget();
 
         private void Spectate()
         {
@@ -172,54 +246,24 @@ namespace Zetori.UI.InGame.Pages
             else VrCameraDirector.Film(rig);
         }
 
-        private string Describe(VRRig target)
+        private void Measure(VRRig target)
         {
             NetPlayer player = target.Creator;
-            Color color = target.playerColor;
-            string nameHex = ColorUtility.ToHtmlStringRGB(NameColor(target));
-            builder.Clear();
-            AddDetail("Name", DisplayFormat.NoParse(TagManagerControl.NameOf(player)), nameHex);
-            AddDetail("Platform", InGameDetails.PlatformText(RigPlatform.Resolve(target)));
-            AddDetail("FPS", FrameRateText(target));
-            AddDetail("Ping", PingText());
-            AddDetail("Color", InGameDetails.ColorCode(color), nameHex);
-            AddDetail("Status", TagManagerControl.IsTagged(target) ? "Tagged" : "Not tagged");
-            AddDetail("Speed", $"{DisplayFormat.Decimal(target.LatestVelocity().magnitude)} m/s");
-            AddDetail("Distance", DistanceText(target));
-            AddDetail("Voice", VoiceText(target));
-            AddDetail("In Room", DurationText(Time.time - player.JoinedTime));
-            AddDetail("Zetori", ZetoriUsers.IsUser(target) ? Yes : No);
-            AddDetail("Host", player.IsMasterClient ? Yes : No);
-            return builder.ToString();
-        }
-
-        private void AddDetail(string label, string value, string hex = InGameDetails.ValueColor) => InGameDetails.Append(builder, label, value, hex);
-
-        private string FrameRateText(VRRig target)
-        {
-            int frameRate = RigFrameRate.Read(target);
-            int refreshRate = container != null ? container.PlayerStats.TargetFPS : 0;
-            if (refreshRate > 0) return $"{frameRate} of {refreshRate} Hz";
-            return refreshRate < 0 ? $"{frameRate}, uncapped" : frameRate.ToString(CultureInfo.InvariantCulture);
-        }
-
-        private string PingText()
-        {
-            int ping = container != null ? container.PlayerStats.Ping : 0;
-            return ping > 0 ? $"{ping} ms" : InGameDetails.Unknown;
-        }
-
-        private static string DistanceText(VRRig target)
-        {
-            if (target.isOfflineVRRig) return "You";
+            platform = RigPlatform.Resolve(target);
+            frameRate = RigFrameRate.Read(target);
+            refreshRate = container != null ? container.PlayerStats.TargetFPS : 0;
+            ping = container != null ? container.PlayerStats.Ping : 0;
+            speed = target.LatestVelocity().magnitude;
             VRRig? local = NetworkedPlayerManager.LocalRig;
-            return local != null ? $"{DisplayFormat.Decimal(Vector3.Distance(local.transform.position, target.transform.position))} m" : InGameDetails.Unknown;
-        }
-
-        private string VoiceText(VRRig target)
-        {
-            if (line != null && PlayerMute.IsMuted(line)) return "Muted";
-            return target.SpeakingLoudness > TalkingLoudness ? "Talking" : "Quiet";
+            distance = local != null ? Vector3.Distance(local.transform.position, target.transform.position) : 0f;
+            stayed = DurationText(Time.time - player.JoinedTime);
+            fur.Use(RigSkin.Of(target));
+            chips.Clear();
+            chips.Append(InGameDetails.PlatformText(platform)).Append("   ").Append(InGameDetails.ColorCode(target.playerColor));
+            if (TagManagerControl.IsTagged(target)) chips.Append("   Tagged");
+            if (player.IsMasterClient) chips.Append("   Host");
+            if (ZetoriUsers.IsUser(target)) chips.Append("   Zetori");
+            tags = chips.ToString();
         }
 
         private static string DurationText(float seconds) => seconds > 0f ? DisplayFormat.Clock(seconds) : InGameDetails.Unknown;

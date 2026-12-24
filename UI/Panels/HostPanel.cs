@@ -5,6 +5,8 @@
 using Photon.Pun;
 using Zetori.Base.Config;
 using Zetori.Hud.Overlays;
+using Zetori.UI.Icons;
+using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using Zetori.Player;
 
@@ -40,10 +42,20 @@ namespace Zetori.UI.Panels
             return $"{kind}, {host}. The scoreboard shows on your stream; taking control of tags needs a private infection room you host.";
         }
 
+        private static void DrawScore(InGameSurface surface)
+        {
+            using (surface.Row())
+            {
+                surface.Stat(CasterConfig.ScoreboardTeamAScore.Value.ToString(), CasterConfig.ScoreboardTeamAName.Value, (int)IconGlyph.Flag);
+                surface.Stat(CasterConfig.ScoreboardTeamBScore.Value.ToString(), CasterConfig.ScoreboardTeamBName.Value, (int)IconGlyph.Trophy);
+            }
+        }
+
         private static void DrawMatch(IPanelSurface panel)
         {
             ScoreboardControls.DrawToggle(panel);
-            panel.Label($"{CasterConfig.ScoreboardTeamAName.Value} {CasterConfig.ScoreboardTeamAScore.Value} : {CasterConfig.ScoreboardTeamBScore.Value} {CasterConfig.ScoreboardTeamBName.Value}");
+            if (panel is InGameSurface surface) DrawScore(surface);
+            else panel.Label($"{CasterConfig.ScoreboardTeamAName.Value} {CasterConfig.ScoreboardTeamAScore.Value} : {CasterConfig.ScoreboardTeamBScore.Value} {CasterConfig.ScoreboardTeamBName.Value}");
             using (panel.Row())
             {
                 panel.Button("A -", () => Scoreboard.AddScore(Scoreboard.Team.A, -1), !Scoreboard.Driven);

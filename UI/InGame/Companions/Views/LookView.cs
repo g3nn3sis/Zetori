@@ -4,109 +4,52 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
-using Zetori.Shared.Dynamics;
-using Zetori.Sky;
-using Zetori.Sky.Live;
-using Zetori.UI.InGame.Companions.Scenes;
-using Zetori.World;
-using Zetori.Zfx.Shaders;
+using Zetori.Previews;
+using Zetori.UI.Icons;
 using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.UI.InGame.Companions.Views
 {
-    internal sealed class LookView : ICompanionView, IDisposable
+    internal sealed class LookView : ICompanionView
     {
-        private const float SceneHeight = 0.109f;
-        private const float BarRate = 9f;
-        private const float NameWeight = 1f;
-        private const float BarWeight = 2f;
-        private const int DescriptionLines = 4;
-        private const float DefaultHour = 14.5f;
-        private const string CurrentTitle = "Your Look";
+        private const int DescriptionLines = 3;
+        private const float ReflectionMaximum = 1.5f;
+        private const string CurrentTitle = "Right Now";
         private const string OffTitle = "ZFX Off";
-        private const string CurrentTip = "A sketch of the look you have now. Point at a preset to see it here first.";
-        private const string OffTip = "The game as it comes. Turn ZFX Shaders on to use a look.";
+        private const string CurrentTip = "Where you stand, with the look you have now. It follows every slider.";
+        private const string OffTip = "Where you stand without ZFX. Point at a look to see it here.";
+        private const string Developing = "Taking the picture...";
 
-        private static readonly (string Name, Func<ZfxLook, float> Of)[] Traits =
-        {
-            ("Sun", look => (look[ZfxControl.SunLight] + look[ZfxControl.LiveRays]) / 3f),
-            ("Mist", look => look[ZfxControl.Fog] * 1.4f + look[ZfxControl.DistanceHaze] * 0.6f),
-            ("Shine", look => look[ZfxControl.Reflections] * 0.6f + look[ZfxControl.Puddles] * 0.5f),
-            ("Color", look => 0.5f + (look[ZfxControl.Saturation] + look[ZfxControl.Vibrance]) * 0.6f)
-        };
-
-        private readonly SceneWindow window = new SceneWindow(SceneHeight);
-        private readonly ZfxLook current = new ZfxLook();
-        private readonly ZfxLook read = new ZfxLook();
-        private readonly float[] bars = new float[Traits.Length];
-        private LookScene? scene;
         private ZfxPreset? preset;
 
-        private static ZfxSettings Settings => CasterConfig.Zfx;
-
-        public float Height => 0.33f;
+        public float Height => 0.262f;
 
         internal void Use(ZfxPreset? shown) => preset = shown;
 
         public void Draw(InGameSurface surface)
         {
+            bool on = CasterConfig.Zfx.Enabled.Value;
             surface.EnterRegion(InGameRegion.Header);
-            surface.Title(preset?.Name ?? (Settings.Enabled.Value ? CurrentTitle : OffTitle), Color.white);
+            surface.Title(preset?.Name ?? (on ? CurrentTitle : OffTitle), Color.white);
             surface.EnterRegion(InGameRegion.Body);
-            window.Reserve(surface);
-            surface.Caption(preset?.Description ?? (Settings.Enabled.Value ? CurrentTip : OffTip), DescriptionLines);
-            for (int i = 0; i < Traits.Length; i++)
+            LookSubject subject = preset != null ? LookSubjects.Of(preset) : LookSubject.Here;
+            surface.Photo(LookStudio.Look(subject, true), LookStudio.Aspect, Developing);
+            surface.Caption(preset?.Description ?? (on ? CurrentTip : OffTip), DescriptionLines);
+            float mist = ValueOf(ZfxControl.Fog, on);
+            float shine = ValueOf(ZfxControl.Reflections, on) / ReflectionMaximum;
+            using (surface.Row())
             {
-                using (surface.Row())
-                {
-                    surface.Weighted(NameWeight);
-                    surface.Label(Traits[i].Name);
-                    surface.Weighted(BarWeight);
-                    surface.ProgressBar(bars[i]);
-                }
+                surface.Stat($"{mist:P0}", "Mist", (int)IconGlyph.Cloud, mist);
+                surface.Stat($"{shine:P0}", "Shine", (int)IconGlyph.Sparkles, shine);
             }
         }
+
+        private float ValueOf(ZfxControl control, bool on) => preset != null ? preset.Look[control] : on ? CasterConfig.Zfx.Of(control).Value : 0f;
 
         public void Present(InGameModel model, float deltaTime)
         {
-            SceneCanvas canvas = window.Canvas(model);
-            ZfxLook look = preset?.Look ?? ReadCurrent();
-            for (int i = 0; i < bars.Length; i++) bars[i] = Easing.Approach(bars[i], Mathf.Clamp01(Traits[i].Of(look)), BarRate, deltaTime);
-            if (window.Due(deltaTime, out _))
-            {
-                scene ??= new LookScene(canvas);
-                canvas.Begin();
-                scene.Draw(look, preset != null ? preset.Sky ?? SkyScene.At(DefaultHour, 1f) : CurrentSky(), true, Time.unscaledTime);
-                canvas.End();
-            }
-            window.Settle();
         }
 
-        public void Conceal()
-        {
-            preset = null;
-            window.Conceal();
-        }
-
-        private ZfxLook ReadCurrent()
-        {
-            Settings.Read(read);
-            current.Blend(ZfxLook.Plain, read, Settings.Enabled.Value ? Settings.Strength.Value : 0f);
-            return current;
-        }
-
-        internal static SkyScene CurrentSky()
-        {
-            SkySettings sky = CasterConfig.Sky;
-            return SkyScene.At(HourNow(sky), sky.Clouds.Value, sky.Moon.Value, sky.Haze.Value, sky.Stars.Value, sky.Galaxy.Value);
-        }
-
-        private static float HourNow(SkySettings sky)
-        {
-            if (sky.Mode.Value == SkyMode.DayAndNight && sky.HoldTime.Value) return sky.Hour.Value;
-            return TimeManager.TryReadDay(out float slot, out int slots, out _) ? SunTurn.HourOf(SunTurn.At(slot, slots)) : DefaultHour;
-        }
-
-        public void Dispose() => window.Dispose();
+        public void Conceal() => preset = null;
     }
 }

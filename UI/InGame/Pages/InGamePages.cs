@@ -8,6 +8,7 @@ using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
+using Zetori.Previews;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Discovery;
@@ -177,6 +178,7 @@ namespace Zetori.UI.InGame.Pages
             else if (page == WardrobePage) DrawWardrobe();
             else DrawSection(sections[page]);
             if (page != PlayerPage && page != RecordedPlayerPage) preview.Conceal();
+            if (page != PlayerPage) playerPage.Leave();
             if (surface.Editing)
             {
                 surface.EnterRegion(InGameRegion.Keyboard);
@@ -193,12 +195,12 @@ namespace Zetori.UI.InGame.Pages
         {
             ResetReports();
             preview.Conceal();
+            playerPage.Leave();
         }
 
         private void ResetReports()
         {
             playerPage.ResetReport();
-            playersPage.ResetReport();
         }
 
         internal void OpenPlayer(VRRig rig)
@@ -239,6 +241,7 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawSection(InGameSection section)
         {
+            surface.Hero(home.DetailOf(page), section.Tip, (int)section.Icon, home.PictureOf(section, out Color tint) ?? LookSubjects.PhotoOf(LookSubject.Here), tint);
             try { section.Draw(surface); }
             catch (Exception e) { Log.ExceptionOnce($"in-game-panel-{section.Title}", e, $"Drawing the in-game {section.Title} page failed"); }
         }

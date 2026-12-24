@@ -119,6 +119,8 @@ GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen mark
 GameCamera/Transitions/ Blends between camera views and wall avoidance
 GameCamera/Framing/    Frame shapes, guides, safe zones and letterbox
 GameCamera/Bookmarks/  Saved camera positions
+Previews/              Real previews for the headset menus: the look studio photographs the map with any ZFX preset, sky or time of day
+Previews/Effects/      Clones of the game's own effects, sorted by group and played on a side panel
 Replay/                ReplaySession and the recording model the recorder and player share
 Replay/Recording/      Recorder and the hand-tap patch
 Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and its patches
@@ -165,7 +167,6 @@ UI/Panels/Controls/    Controls several panels share: colour, gradient, font, po
 UI/InGame/             In-game VR panel: shell, model, InGameSurface and its elements, layout and metrics
 UI/InGame/Companions/  Side panels beside the VR panel: the hinged wing, its plate and which view each page shows
 UI/InGame/Companions/Figures/ The 3D player figures standing on the side panels: placement, spin and wave
-UI/InGame/Companions/Scenes/ Small pop-up scenes drawn as one mesh: look, sky and effect previews, with no Unity types except SceneCanvas
 UI/InGame/Companions/Views/ What a side panel shows: you, room, player, wardrobe mirror, look, sky and effects
 UI/InGame/Feedback/    Element feedback, reveal, scroll glide and swipe strips
 UI/InGame/Interaction/ Game hand tracking, pointer, press and keyboard input, haptics
@@ -339,6 +340,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `VrPreview.Active` shows the headset menus on desktop; `VrCameraRig.HeadsetActive` stays false, so ZFX, presets and layout still
   follow the desktop. Anything the hand can touch must be offered to the mouse with `VrPreview.Offer` each frame.
 - A control's text is part of its identity while it is pressed. Give a dragged control text that does not change with its value.
+- Previews in the headset show the real thing, never a drawing of it. `LookStudio` renders the player's surroundings one step
+  at a time and restores the sky, lightmaps and shader values it borrows. Pages ask for a picture each frame with
+  `LookSubjects.PhotoOf`; it stops working when nobody asks.
+- Avoid pages of plain text in the headset. Use `Hero`, `Stat`, `Action`, `Player`, `Tile` and `Card` on `InGameSurface`.
 - Items in an `InGameStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
 - `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a
   `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.

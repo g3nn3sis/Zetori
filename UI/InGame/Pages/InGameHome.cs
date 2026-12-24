@@ -3,11 +3,16 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Photon.Pun;
+using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.Player;
+using Zetori.Player.Rig;
+using Zetori.Previews;
 using Zetori.Replay;
+using Zetori.Sky;
+using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -30,6 +35,7 @@ namespace Zetori.UI.InGame.Pages
         private readonly Action toggleScoreboard = () => CasterConfig.ScoreboardEnabled.Value = !CasterConfig.ScoreboardEnabled.Value;
         private readonly Action toggleNames = () => CasterConfig.NameTags.Value = !CasterConfig.NameTags.Value;
         private readonly Action toggleMap = () => CasterConfig.MiniMapEnabled.Value = !CasterConfig.MiniMapEnabled.Value;
+        private readonly FurPicture fur = new FurPicture();
         private int shownTab;
         private int? requestedTab;
 
@@ -157,8 +163,32 @@ namespace Zetori.UI.InGame.Pages
         private void DrawCard(int index)
         {
             InGameSection section = sections[index];
-            surface.Card(section.Title, details[index], (int)section.Icon, openSection[index], section.Unexplored);
+            Thumbnail? picture = PictureOf(section, out Color tint);
+            surface.Card(section.Title, details[index], (int)section.Icon, openSection[index], section.Unexplored, picture, tint);
             surface.Hint(section.Tip);
+        }
+
+        internal string DetailOf(int section) => details[section];
+
+        internal Thumbnail? PictureOf(InGameSection section, out Color tint)
+        {
+            tint = Color.white;
+            if (section.Title == InGamePages.PlayersTitle || section.Panel is PanelId.Player or PanelId.Wardrobe)
+            {
+                if (NetworkedPlayerManager.LocalRig is { } rig) fur.Use(RigSkin.Of(rig));
+                tint = fur.Tint;
+                return fur.Picture;
+            }
+            return section.Panel switch
+            {
+                PanelId.Sky when CasterConfig.Sky.Mode.Value == SkyMode.Chosen && SkyLibrary.Find(CasterConfig.Sky.Name.Value) is { } sky => LookSubjects.PhotoOf(sky),
+                PanelId.Zfx when ZfxPresets.Find(CasterConfig.Zfx.Preset.Value) is { } preset => LookSubjects.PhotoOf(preset),
+                PanelId.Sky => LookSubjects.PhotoOf(SkyMoment.Day),
+                PanelId.Time => LookSubjects.PhotoOf(SkyMoment.Evening),
+                PanelId.LookPresets => LookSubjects.PhotoOf(ZfxPresets.All[ZfxPresets.All.Count - 2]),
+                PanelId.Main or PanelId.MapLoader or PanelId.ZfxEffects or PanelId.Camera or PanelId.Framing or PanelId.Replay or PanelId.CameraPath => LookSubjects.PhotoOf(LookSubject.Here),
+                _ => null
+            };
         }
 
         private bool HasUnexplored(InGameHomeTab tab)

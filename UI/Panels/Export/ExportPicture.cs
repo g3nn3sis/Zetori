@@ -15,7 +15,7 @@ namespace Zetori.UI.Panels.Export
         internal static void Draw(IPanelSurface panel, Texture picture)
         {
             if (panel is Panel desktop) desktop.Picture(Of(picture), (float)picture.width / picture.height);
-            else if (panel is InGameSurface surface) surface.Tile("Preview", false, Of(picture), Nothing, true);
+            else if (panel is InGameSurface surface) surface.Tile("Preview", false, Of(picture), Nothing, true, true);
         }
 
         private static Thumbnail Of(Texture picture)

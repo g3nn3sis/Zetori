@@ -9,6 +9,8 @@ namespace Zetori.UI.InGame.Visuals
 {
     internal static class InGameTheme
     {
+        public const float ControlRadius = 0.0055f;
+        public const float CardRadius = 0.0075f;
         public const float RuleThickness = 0.0008f;
         public const float RuleTint = 0.45f;
         public const float TileStripHeight = 0.0016f;

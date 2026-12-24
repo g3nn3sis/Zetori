@@ -39,6 +39,36 @@ namespace Zetori.UI.InGame.Visuals
         private const float TileLabelDrop = 0.26f;
         private const float TileLabelRatio = 0.32f;
         private const float UnexploredMarkerSide = 0.0039f;
+        private const float LeastSwitchWidth = 0.084f;
+        private const float SwitchWidth = 0.024f;
+        private const float SwitchHeight = 0.0125f;
+        private const float SwitchInset = 0.006f;
+        private const float SwitchKnob = 0.0095f;
+        private const float HeroInset = 0.007f;
+        private const float HeroBadge = 0.034f;
+        private const float HeroIconRatio = 0.66f;
+        private const float HeroTitleShare = 0.42f;
+        private const float StatInset = 0.005f;
+        private const float StatIcon = 0.011f;
+        private const float StatBar = 0.0026f;
+        private const float ActionIcon = 0.016f;
+        private const float FoldMark = 0.0085f;
+        private const float FoldStroke = 0.0016f;
+        private const float PickerDot = 0.0026f;
+        private const float PickerDotGap = 0.0052f;
+        private const int MostPickerDots = 14;
+        private const float PlayerInset = 0.0035f;
+        private const float PlayerBadge = 0.014f;
+        private const int VoiceBars = 4;
+        private const float VoiceBarWidth = 0.0022f;
+        private const float VoiceBarGap = 0.0014f;
+        private const float VoiceRate = 11f;
+        private const float FillingHeight = 0.76f;
+        private const float CardBarShare = 0.5f;
+        private const float PictureShade = 0.55f;
+        private const float BackdropSink = 0.0002f;
+        private const float StateSplit = 0.45f;
+        private const float PlayerNameRatio = 0.62f;
         private const float MarkerSize = 0.009f;
         private const float MarkerCore = 0.0055f;
         private const float PressSquash = 0.06f;
@@ -67,6 +97,8 @@ namespace Zetori.UI.InGame.Visuals
         private static readonly Color KnobColor = new Color(0.92f, 0.92f, 0.95f);
         private static readonly Color ScrollTrackColor = new Color(0.07f, 0.07f, 0.09f);
         private static readonly Color ThumbColor = new Color(0.32f, 0.33f, 0.38f);
+        private static readonly Color TaggedColor = new Color(1f, 0.52f, 0.3f);
+        private static readonly Color PictureRest = new Color(0.88f, 0.88f, 0.9f);
         private static readonly Color MenuColor = new Color(0.11f, 0.12f, 0.14f);
 
         private readonly InGameModel model;
@@ -245,7 +277,8 @@ namespace Zetori.UI.InGame.Visuals
         }
 
         private static bool Squashes(InGameElementKind kind) =>
-            kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Card or InGameElementKind.Tile or InGameElementKind.Tab;
+            kind is InGameElementKind.Button or InGameElementKind.Toggle or InGameElementKind.Card or InGameElementKind.Tile or InGameElementKind.Tab
+                or InGameElementKind.Action or InGameElementKind.Fold or InGameElementKind.Picker or InGameElementKind.Player;
 
         private static bool AnyTargets(InGamePointer[] pointers, int index)
         {
@@ -309,6 +342,30 @@ namespace Zetori.UI.InGame.Visuals
                 case InGameElementKind.Tab:
                     DrawTab(element, state, lift);
                     break;
+                case InGameElementKind.Toggle when element.Size.x >= LeastSwitchWidth:
+                    DrawSwitch(element, state, lift);
+                    break;
+                case InGameElementKind.Hero:
+                    DrawHero(element, lift);
+                    break;
+                case InGameElementKind.Reading:
+                    DrawReading(element, lift);
+                    break;
+                case InGameElementKind.Stat:
+                    DrawStat(element, lift);
+                    break;
+                case InGameElementKind.Action:
+                    DrawAction(element, state, lift);
+                    break;
+                case InGameElementKind.Fold:
+                    DrawFold(element, state, lift);
+                    break;
+                case InGameElementKind.Picker:
+                    DrawPicker(element, state, lift);
+                    break;
+                case InGameElementKind.Player:
+                    DrawPlayer(element, state, lift);
+                    break;
                 case InGameElementKind.Spacer:
                     break;
                 default:
@@ -325,7 +382,24 @@ namespace Zetori.UI.InGame.Visuals
         private void DrawImage(InGameElement element, float lift)
         {
             Texture? texture = element.Texture;
-            if (texture != null) NextImage().Show(texture, element.Center, element.Size, InGameMetrics.QuadDepth - lift);
+            if (element.Fills)
+            {
+                DrawPhoto(element, lift);
+                return;
+            }
+            if (texture != null) NextImage().Fill(texture, element.Center, element.Size, InGameMetrics.QuadDepth - lift, new Rect(0f, 0f, 1f, 1f), texture.width / (float)Mathf.Max(1, texture.height), InGameTheme.CardRadius, Color.white);
+        }
+
+        private void DrawPhoto(InGameElement element, float lift)
+        {
+            InGameVisual frameVisual = Next();
+            frameVisual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, InGameTheme.IdleColor, InGameTheme.CardRadius);
+            if (element.Texture == null)
+            {
+                frameVisual.ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Note, InGameTheme.LabelColor);
+                return;
+            }
+            NextImage().Fill(element.Texture, element.Center, element.Size, InGameMetrics.FillDepth - lift, new Rect(0f, 0f, 1f, 1f), element.Texture.width / (float)element.Texture.height, InGameTheme.CardRadius, Color.white);
         }
 
         private void DrawControl(InGameElement element, InGameElementFeedback state, float lift)
@@ -333,7 +407,7 @@ namespace Zetori.UI.InGame.Visuals
             Color background = Background(element, state);
             Color text = ControlTextColor(element, state);
             InGameVisual visual = Next();
-            visual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, background);
+            visual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, background, InGameTheme.ControlRadius);
             visual.ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Control, text);
             if (element.Marked) DrawUnexploredMarker(element.Center, element.Size, lift);
         }
@@ -353,9 +427,176 @@ namespace Zetori.UI.InGame.Visuals
                 textLeft += iconSize + TabGap;
             }
             InGameVisual body = Next();
-            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Background(element, state));
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Background(element, state), InGameTheme.ControlRadius);
             body.ShowText(element.Text, new Vector2((textLeft + right) * 0.5f, center.y), new Vector2(right - textLeft, size.y), depth, InGameTextStyle.Tab, text);
             if (element.Marked) DrawUnexploredMarker(center, size, lift);
+        }
+
+        private void DrawBackdrop(InGameElement element, float hover, float lift)
+        {
+            if (element.Thumbnail == null || !element.Thumbnail(out Texture texture, out Rect uv, out float aspect)) return;
+            Color shade = element.Color * (PictureShade + hover * HoverLift);
+            shade.a = 1f;
+            NextImage().Fill(texture, element.Center, element.Size, InGameMetrics.FillDepth + BackdropSink - lift, uv, aspect, InGameTheme.CardRadius, shade);
+        }
+
+        private void DrawSwitch(InGameElement element, InGameElementFeedback state, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float depth = InGameMetrics.TextDepth - lift;
+            float right = center.x + size.x * 0.5f - SwitchInset;
+            float left = center.x - size.x * 0.5f + TabInset * 0.5f;
+            var track = new Vector2(right - SwitchWidth * 0.5f, center.y);
+            Color tint = AccentAt(track);
+            Color text = element.Interactable ? InGameTheme.TextColor : InGameTheme.DisabledTextColor;
+            InGameVisual row = Next();
+            row.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, element.Interactable ? Color.Lerp(InGameTheme.IdleColor, InGameTheme.HoverColor, state.Engaged) : InGameTheme.DisabledColor, InGameTheme.ControlRadius);
+            float textRight = track.x - SwitchWidth * 0.5f - TabGap;
+            bool worded = element.Detail.Length > 0;
+            float split = worded ? Mathf.Lerp(left, textRight, StateSplit) : textRight;
+            row.ShowText(element.Text, new Vector2((left + split) * 0.5f, center.y), new Vector2(split - left, size.y), depth, InGameTextStyle.Tab, text);
+            InGameVisual rail = Next();
+            rail.ShowQuad(track, new Vector2(SwitchWidth, SwitchHeight), InGameMetrics.FillDepth - lift, Color.Lerp(TrackColor, element.Interactable ? tint : InGameTheme.DisabledTextColor, state.Active), SwitchHeight);
+            if (worded) rail.ShowText(element.Detail, new Vector2((split + textRight) * 0.5f, center.y), new Vector2(textRight - split, size.y), depth, InGameTextStyle.Value, InGameTheme.LabelColor);
+            float travel = (SwitchWidth - SwitchHeight) * 0.5f;
+            Next().ShowQuad(new Vector2(track.x + Mathf.Lerp(-travel, travel, state.Active), track.y), Vector2.one * SwitchKnob * (1f + state.PressMix * PressSquash), InGameMetrics.KnobDepth - lift, element.Interactable ? KnobColor : InGameTheme.DisabledTextColor, SwitchKnob);
+        }
+
+        private void DrawHero(InGameElement element, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float depth = InGameMetrics.TextDepth - lift;
+            Next().ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Color.Lerp(InGameTheme.IdleColor, AccentAt(center), CardTint), InGameTheme.CardRadius);
+            DrawBackdrop(element, 0f, lift);
+            var badge = new Vector2(center.x - size.x * 0.5f + HeroInset + HeroBadge * 0.5f, center.y);
+            Color tint = element.Tinted ? InGameTheme.LiftedIcon(element.Color) : AccentAt(badge);
+            Next().ShowQuad(badge, Vector2.one * HeroBadge, InGameMetrics.KnobDepth - lift, tint, InGameTheme.CardRadius);
+            if (element.Badge != null) NextImage().Show(element.Badge, badge, Vector2.one * (HeroBadge * HeroIconRatio), depth);
+            else if (Glyph(element) is Mesh icon) NextIcon().Show(icon, badge, HeroBadge * HeroIconRatio, depth, InGameTheme.TextOn(tint));
+            float left = badge.x + HeroBadge * 0.5f + HeroInset;
+            float right = center.x + size.x * 0.5f - StatInset;
+            float titleHeight = size.y * HeroTitleShare;
+            bool titled = element.Text.Length > 0;
+            var words = new Vector2((left + right) * 0.5f, center.y + size.y * 0.5f - StatInset);
+            InGameVisual body = Next();
+            if (titled) body.ShowText(element.Text, new Vector2(words.x, words.y - titleHeight * 0.5f), new Vector2(right - left, titleHeight), depth, InGameTextStyle.Heading, InGameTheme.TextColor);
+            float rest = size.y - StatInset * 2f - (titled ? titleHeight : 0f);
+            Next().ShowText(element.Detail, new Vector2(words.x, center.y - size.y * 0.5f + StatInset + rest * 0.5f), new Vector2(right - left, rest), depth, InGameTextStyle.Blurb, InGameTheme.LabelColor);
+        }
+
+        private void DrawReading(InGameElement element, float lift)
+        {
+            Next().ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Label, InGameTheme.LabelColor);
+            Next().ShowText(element.Detail, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Value, InGameTheme.TextColor);
+        }
+
+        private void DrawStat(InGameElement element, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float depth = InGameMetrics.TextDepth - lift;
+            float left = center.x - size.x * 0.5f + StatInset;
+            float width = size.x - StatInset * 2f;
+            Color tint = element.Tinted ? element.Color : AccentAt(center);
+            InGameVisual body = Next();
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Color.Lerp(InGameTheme.IdleColor, tint, CardTint), InGameTheme.CardRadius);
+            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * 0.06f), new Vector2(width, size.y * 0.54f), depth, InGameTextStyle.Figure, InGameTheme.TextColor);
+            var row = new Vector2(left + StatIcon * 0.5f, center.y + size.y * 0.5f - StatInset - StatIcon * 0.4f);
+            if (Glyph(element) is Mesh icon) NextIcon().Show(icon, row, StatIcon, depth, InGameTheme.LiftedIcon(tint));
+            float labelLeft = left + StatIcon + TabGap * 0.4f;
+            Next().ShowText(element.Detail, new Vector2((labelLeft + left + width) * 0.5f, row.y), new Vector2(left + width - labelLeft, StatIcon), depth, InGameTextStyle.Caption, InGameTheme.LabelColor);
+            if (element.Fraction < 0f) return;
+            var bar = new Vector2(center.x, center.y - size.y * 0.5f + StatInset);
+            Next().ShowQuad(bar, new Vector2(width, StatBar), InGameMetrics.FillDepth - lift, TrackColor, StatBar);
+            float fill = width * Mathf.Clamp01(element.Fraction);
+            if (fill > StatBar) Next().ShowQuad(new Vector2(left + fill * 0.5f, bar.y), new Vector2(fill, StatBar), InGameMetrics.KnobDepth - lift, tint, StatBar);
+        }
+
+        private void DrawAction(InGameElement element, InGameElementFeedback state, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float depth = InGameMetrics.TextDepth - lift;
+            Color text = ControlTextColor(element, state);
+            InGameVisual body = Next();
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Background(element, state), InGameTheme.CardRadius);
+            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * 0.29f), new Vector2(size.x, size.y * 0.34f), depth, InGameTextStyle.Note, text);
+            if (Glyph(element) is not Mesh icon) return;
+            var place = new Vector2(center.x, center.y + size.y * 0.15f);
+            NextIcon().Show(icon, place, ActionIcon * (1f + state.Hover * CardTint), depth, element.Interactable && state.Active < 0.5f ? IconTint(place) : text);
+        }
+
+        private void DrawFold(InGameElement element, InGameElementFeedback state, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float left = center.x - size.x * 0.5f + TabInset;
+            Color tint = AccentAt(center);
+            InGameVisual body = Next();
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Color.Lerp(Color.Lerp(InGameTheme.DisabledColor, InGameTheme.IdleColor, state.Engaged), tint, CardTint * state.Active), InGameTheme.ControlRadius);
+            body.ShowText(element.Text, new Vector2(center.x + TabInset * 0.5f, center.y), new Vector2(size.x - TabInset, size.y), InGameMetrics.TextDepth - lift, InGameTextStyle.Tab, InGameTheme.TextColor);
+            Next().ShowQuad(new Vector2(left - TabInset * 0.5f, center.y), new Vector2(FoldStroke, size.y * CardBarShare), InGameMetrics.FillDepth - lift, Color.Lerp(InGameTheme.HoverColor, tint, Mathf.Max(state.Active, state.Hover)), FoldStroke);
+            var mark = new Vector2(center.x + size.x * 0.5f - TabInset - FoldMark * 0.5f, center.y);
+            Next().ShowQuad(mark, new Vector2(FoldMark, FoldStroke), InGameMetrics.FillDepth - lift, tint, FoldStroke);
+            float upright = FoldMark * (1f - state.Active);
+            if (upright > FoldStroke) Next().ShowQuad(mark, new Vector2(FoldStroke, upright), InGameMetrics.FillDepth - lift, tint, FoldStroke);
+        }
+
+        private void DrawPicker(InGameElement element, InGameElementFeedback state, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float depth = InGameMetrics.TextDepth - lift;
+            InGameVisual body = Next();
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Background(element, state), InGameTheme.ControlRadius);
+            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * 0.07f), new Vector2(size.x, size.y * 0.48f), depth, InGameTextStyle.Title, element.Interactable ? InGameTheme.TextColor : InGameTheme.DisabledTextColor);
+            Next().ShowText(element.Detail, new Vector2(center.x, center.y + size.y * 0.31f), new Vector2(size.x, size.y * 0.32f), depth, InGameTextStyle.Note, InGameTheme.LabelColor);
+            if (element.Steps < 2 || element.Steps > MostPickerDots) return;
+            float first = center.x - (element.Steps - 1) * PickerDotGap * 0.5f;
+            for (int i = 0; i < element.Steps; i++)
+            {
+                var dot = new Vector2(first + i * PickerDotGap, center.y - size.y * 0.38f);
+                bool chosen = i == element.Step;
+                Next().ShowQuad(dot, new Vector2(chosen ? PickerDot * 1.7f : PickerDot, PickerDot), InGameMetrics.FillDepth - lift, chosen ? AccentAt(dot) : InGameTheme.DisabledTextColor, PickerDot);
+            }
+        }
+
+        private void DrawPlayer(InGameElement element, InGameElementFeedback state, float lift)
+        {
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            float depth = InGameMetrics.TextDepth - lift;
+            float left = center.x - size.x * 0.5f + PlayerInset;
+            float right = center.x + size.x * 0.5f - PlayerInset;
+            float furSide = size.y - PlayerInset * 2f;
+            var fur = new Vector2(left + furSide * 0.5f, center.y);
+            InGameVisual body = Next();
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Color.Lerp(CardBackground(element.Color, state), element.Color, element.Fraction * CardTint * 2f), InGameTheme.CardRadius);
+            if (element.Texture != null) NextImage().Fill(element.Texture, fur, Vector2.one * furSide, InGameMetrics.FillDepth - lift, new Rect(0f, 0f, 1f, 1f), element.Texture.width / (float)Mathf.Max(1, element.Texture.height), InGameTheme.ControlRadius, element.Color);
+            else Next().ShowQuad(fur, Vector2.one * furSide, InGameMetrics.FillDepth - lift, element.Color, InGameTheme.ControlRadius);
+            float textLeft = left + furSide + TabGap;
+            float badge = Mathf.Min(PlayerBadge, furSide * 0.7f);
+            if (element.Badge != null) NextImage().Show(element.Badge, new Vector2(right - badge * 0.5f, center.y), Vector2.one * badge, depth);
+            float voice = right - badge - TabGap;
+            DrawVoice(new Vector2(voice, center.y), furSide * 0.6f, element.Fraction, element.Color, lift);
+            float textRight = voice - VoiceBars * (VoiceBarWidth + VoiceBarGap) - TabGap * 0.5f;
+            bool detailed = element.Detail.Length > 0;
+            Color name = element.Marked ? TaggedColor : InGameTheme.TextColor;
+            body.ShowText(element.Text, new Vector2((textLeft + textRight) * 0.5f, center.y + (detailed ? size.y * CardTitleRise : 0f)), new Vector2(textRight - textLeft, size.y * (detailed ? CardTitleRatio : PlayerNameRatio)), depth, InGameTextStyle.Heading, name);
+            if (detailed) Next().ShowText(element.Detail, new Vector2((textLeft + textRight) * 0.5f, center.y - size.y * CardDetailDrop), new Vector2(textRight - textLeft, size.y * CardDetailRatio), depth, InGameTextStyle.Caption, InGameTheme.LabelColor);
+        }
+
+        private void DrawVoice(Vector2 right, float height, float loudness, Color tint, float lift)
+        {
+            for (int i = 0; i < VoiceBars; i++)
+            {
+                float wave = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * VoiceRate + i * 1.9f);
+                float bar = Mathf.Max(VoiceBarWidth, height * Mathf.Clamp01(loudness) * wave);
+                var place = new Vector2(right.x - (VoiceBars - i - 0.5f) * (VoiceBarWidth + VoiceBarGap), right.y);
+                Next().ShowQuad(place, new Vector2(VoiceBarWidth, bar), InGameMetrics.FillDepth - lift, loudness > ReticleThreshold ? InGameTheme.LiftedIcon(tint) : InGameTheme.HoverColor, VoiceBarWidth);
+            }
         }
 
         private Color ControlTextColor(InGameElement element, InGameElementFeedback state)
@@ -402,10 +643,11 @@ namespace Zetori.UI.InGame.Visuals
             float textWidth = right - textLeft;
             float titleRise = element.Detail.Length > 0 ? size.y * CardTitleRise : 0f;
             InGameVisual body = Next();
-            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, CardBackground(AccentAt(center), state));
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, CardBackground(AccentAt(center), state), InGameTheme.CardRadius);
+            DrawBackdrop(element, state.Hover, lift);
             body.ShowText(element.Text, new Vector2(textX, center.y + titleRise), new Vector2(textWidth, size.y * CardTitleRatio), depth, InGameTextStyle.Heading, InGameTheme.TextColor);
             InGameVisual bar = Next();
-            bar.ShowQuad(new Vector2(left + CardBarWidth * 0.5f, center.y), new Vector2(CardBarWidth, size.y), InGameMetrics.FillDepth - lift, AccentAt(new Vector2(left, center.y)));
+            bar.ShowQuad(new Vector2(left + CardInset * 0.5f, center.y), new Vector2(CardBarWidth, size.y * CardBarShare), InGameMetrics.FillDepth - lift, AccentAt(new Vector2(left, center.y)), CardBarWidth);
             bar.ShowText(element.Detail, new Vector2(textX, center.y - size.y * CardDetailDrop), new Vector2(textWidth, size.y * CardDetailRatio), depth, InGameTextStyle.Caption, InGameTheme.LabelColor);
             if (element.Marked) DrawUnexploredMarker(center, size, lift);
         }
@@ -420,17 +662,22 @@ namespace Zetori.UI.InGame.Visuals
                 DrawControl(element, state, lift);
                 return;
             }
-            var imageCenter = new Vector2(center.x, center.y + size.y * ThumbnailRise);
-            var bounds = new Vector2(size.x - InGameMetrics.ColumnGap, size.y * ThumbnailHeight);
-            NextImage().Show(texture, imageCenter, bounds, depth, uv, aspect);
+            if (element.Fills)
+            {
+                float pictureHeight = size.y * FillingHeight;
+                NextImage().Fill(texture, new Vector2(center.x, center.y + (size.y - pictureHeight) * 0.5f), new Vector2(size.x, pictureHeight), InGameMetrics.FillDepth - lift, uv, aspect, InGameTheme.ControlRadius, Color.Lerp(PictureRest, Color.white, state.Engaged));
+            }
+            else NextImage().Fit(texture, new Vector2(center.x, center.y + size.y * ThumbnailRise), new Vector2(size.x - InGameMetrics.ColumnGap, size.y * ThumbnailHeight), depth, uv, aspect);
             Color background = Background(element, state);
             Color tint = AccentAt(center);
             Color strip = Color.Lerp(Color.Lerp(background, tint, InGameTheme.TileStripTint), tint, state.Engaged);
             Color text = !element.Interactable ? InGameTheme.DisabledTextColor : state.Active > 0.5f ? InGameTheme.TextOn(tint) : InGameTheme.TextColor;
             InGameVisual body = Next();
-            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, background);
-            body.ShowText(element.Text, new Vector2(center.x, center.y - size.y * TileLabelDrop), new Vector2(size.x, size.y * TileLabelRatio), depth, InGameTextStyle.Control, text);
-            Next().ShowQuad(new Vector2(center.x, center.y - (size.y - InGameTheme.TileStripHeight) * 0.5f), new Vector2(size.x, InGameTheme.TileStripHeight), InGameMetrics.FillDepth - lift, strip);
+            body.ShowQuad(center, size, InGameMetrics.QuadDepth - lift, background, InGameTheme.ControlRadius);
+            float labelHeight = size.y * (element.Fills ? 1f - FillingHeight : TileLabelRatio);
+            float labelCenter = element.Fills ? center.y - (size.y - labelHeight) * 0.5f : center.y - size.y * TileLabelDrop;
+            body.ShowText(element.Text, new Vector2(center.x, labelCenter), new Vector2(size.x, labelHeight), depth, InGameTextStyle.Control, text);
+            Next().ShowQuad(new Vector2(center.x, center.y - (size.y - InGameTheme.TileStripHeight) * 0.5f), new Vector2(size.x - InGameTheme.ControlRadius * 2f, InGameTheme.TileStripHeight), InGameMetrics.FillDepth - lift, strip, InGameTheme.TileStripHeight);
         }
 
         private void DrawUnexploredMarker(Vector2 center, Vector2 size, float lift)
@@ -515,7 +762,7 @@ namespace Zetori.UI.InGame.Visuals
             var size = new Vector2(layout.MenuSize.x, height);
             DrawGradientBorder(center, size, InGameMetrics.MenuBorderDepth);
             Vector2 inner = size - Vector2.one * (InGameMetrics.MenuBorder * 2f);
-            Next().ShowQuad(center, inner, InGameMetrics.MenuDepth, MenuColor);
+            Next().ShowQuad(center, inner, InGameMetrics.MenuDepth, MenuColor, InGameTheme.ControlRadius);
         }
 
         private void DrawKeyboardBackdrop(InGameLayout layout)
@@ -552,9 +799,9 @@ namespace Zetori.UI.InGame.Visuals
             float width = element.Size.x;
             float fill = width * element.Fraction;
             float thickness = TrackThickness * (1f + TrackGrowth * engaged);
-            Next().ShowQuad(center, new Vector2(width, thickness), InGameMetrics.QuadDepth - lift, TrackColor);
+            Next().ShowQuad(center, new Vector2(width, thickness), InGameMetrics.QuadDepth - lift, TrackColor, thickness);
             var filled = new Vector2(center.x - width * 0.5f + fill * 0.5f, center.y);
-            if (fill > 0f) Next().ShowQuad(filled, new Vector2(fill, thickness), InGameMetrics.FillDepth - lift, element.Tinted ? element.Color : AccentAt(filled));
+            if (fill > 0f) Next().ShowQuad(filled, new Vector2(fill, thickness), InGameMetrics.FillDepth - lift, element.Tinted ? element.Color : AccentAt(filled), thickness);
         }
 
         private void DrawSlider(InGameElement element, InGameElementFeedback state, float lift)
@@ -569,7 +816,7 @@ namespace Zetori.UI.InGame.Visuals
             float knobHeight = element.Size.y * KnobHeightRatio * (1f + KnobHeightGrowth * engaged);
             float knobX = Mathf.Clamp(left + fill, left + knobWidth * 0.5f, left + width - knobWidth * 0.5f);
             Color knob = Color.Lerp(KnobColor, AccentAt(new Vector2(knobX, center.y)), HoverLift * engaged);
-            Next().ShowQuad(new Vector2(knobX, center.y), new Vector2(knobWidth, knobHeight), InGameMetrics.KnobDepth - lift, knob);
+            Next().ShowQuad(new Vector2(knobX, center.y), new Vector2(knobWidth, knobHeight), InGameMetrics.KnobDepth - lift, knob, knobWidth);
         }
 
         private void DrawWheel(InGameElement element, float lift)
@@ -583,19 +830,19 @@ namespace Zetori.UI.InGame.Visuals
 
         private void DrawSwatch(InGameElement element, float lift)
         {
-            Next().ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, AccentAt(element.Center));
+            Next().ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, AccentAt(element.Center), InGameTheme.ControlRadius);
             Vector2 inner = element.Size - Vector2.one * (SwatchBorder * 2f);
-            Next().ShowQuad(element.Center, inner, InGameMetrics.FillDepth - lift, element.Color);
+            Next().ShowQuad(element.Center, inner, InGameMetrics.FillDepth - lift, element.Color, InGameTheme.ControlRadius);
         }
 
         private void DrawScrollbar(InGameLayout layout)
         {
             float x = layout.TrackX;
             float trackHeight = layout.ViewportHeight;
-            Next().ShowQuad(new Vector2(x, layout.BodyBottom + trackHeight * 0.5f), new Vector2(InGameMetrics.ScrollbarWidth, trackHeight), InGameMetrics.QuadDepth, ScrollTrackColor);
+            Next().ShowQuad(new Vector2(x, layout.BodyBottom + trackHeight * 0.5f), new Vector2(InGameMetrics.ScrollbarWidth, trackHeight), InGameMetrics.QuadDepth, ScrollTrackColor, InGameMetrics.ScrollbarWidth);
             var thumb = new Vector2(x, layout.ThumbCenterY);
             var thumbSize = new Vector2(InGameMetrics.ScrollbarWidth * (1f + ThumbGrowth * scrollGlow), layout.ThumbHeight);
-            Next().ShowQuad(thumb, thumbSize, InGameMetrics.FillDepth, Color.Lerp(ThumbColor, AccentAt(thumb), scrollGlow));
+            Next().ShowQuad(thumb, thumbSize, InGameMetrics.FillDepth, Color.Lerp(ThumbColor, AccentAt(thumb), scrollGlow), InGameMetrics.ScrollbarWidth);
         }
 
         private void DrawReticles(InGamePointer[] pointers, InGamePlane plane)
@@ -629,10 +876,17 @@ namespace Zetori.UI.InGame.Visuals
 
         private void AddVisual()
         {
-            var visual = new InGameVisual(model.Content, model.Quad, model.CreateMaterial(InGameTheme.IdleColor), font);
+            var visual = new InGameVisual(model.Content, NewShape(), model.CreateMaterial(InGameTheme.IdleColor), font);
             model.Register(visual.QuadRenderer);
             model.Register(visual.TextRenderer);
             pool.Add(visual);
+        }
+
+        private RoundedMesh NewShape()
+        {
+            var shape = new RoundedMesh();
+            model.Adopt(shape.Mesh);
+            return shape;
         }
 
         private void AddIcon()
@@ -654,7 +908,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             if (imagesUsed == images.Count)
             {
-                var image = new InGameImage(model.Content, model.CreateQuad(), model.CreateMaterial(Color.white));
+                var image = new InGameImage(model.Content, NewShape(), model.CreateMaterial(Color.white));
                 model.Register(image.Renderer);
                 images.Add(image);
             }

@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Previews.Effects;
 using Zetori.Replay;
 using Zetori.Zfx.Effects.Tracking;
 using Zetori.Zfx.Effects.Tuning;
@@ -53,6 +54,17 @@ namespace Zetori.Zfx.Effects
             }
             SceneManager.sceneLoaded += OnSceneLoaded;
             VRRigCache.OnActiveRigsChanged += ScanSoon;
+        }
+
+        internal static GameObject CloneUntouched(GameObject source, Transform parent)
+        {
+            if (instance is not { adjusting: true } controller) return Instantiate(source, parent, false);
+            var touched = new List<TunedEffect>(controller.roster.Inside(source));
+            if (source.TryGetComponent(out Campfire fire) && controller.roster.Find(fire) is { } flames) touched.Add(flames);
+            foreach (TunedEffect effect in touched) effect.Use(EffectTuning.Plain, controller.version);
+            GameObject clone = Instantiate(source, parent, false);
+            foreach (TunedEffect effect in touched) controller.Use(effect);
+            return clone;
         }
 
         internal static void Appeared(GameObject? root, EffectGroup? group = null)
@@ -149,6 +161,7 @@ namespace Zetori.Zfx.Effects
 
         private void Sort(Component source)
         {
+            if (source.GetComponentInParent<EffectCloneMark>(true) != null) return;
             try { roster.Find(source); }
             catch (Exception e) { Log.ExceptionOnce("effect-sort", e, "Sorting one of the game's effects failed"); }
         }

@@ -21,6 +21,13 @@ namespace Zetori.UI.InGame
         Brand,
         Card,
         Tile,
-        Tab
+        Tab,
+        Hero,
+        Reading,
+        Stat,
+        Action,
+        Fold,
+        Picker,
+        Player
     }
 }

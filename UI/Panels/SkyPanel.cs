@@ -76,7 +76,7 @@ namespace Zetori.UI.Panels
         private void DrawTile(InGameSurface surface, SkyEntry entry)
         {
             int first = surface.Count;
-            surface.Tile(entry.Name, IsChosen(entry), ThumbnailOf(entry), () => SkyController.Choose(entry), true);
+            surface.Tile(entry.Name, IsChosen(entry), ThumbnailOf(entry), () => SkyController.Choose(entry), true, true);
             surface.Hint(entry.Description);
             surface.Spot(first, entry);
         }

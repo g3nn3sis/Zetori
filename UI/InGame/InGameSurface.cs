@@ -17,11 +17,13 @@ namespace Zetori.UI.InGame
         private const string EmptyField = "Tap to type";
         private const string StepDown = "-";
         private const string StepUp = "+";
-        private const string PreviousText = "Previous";
-        private const string NextText = "Next";
         private const string NoChoiceText = "None";
-        private const string LessText = "Less";
-        private const string MoreText = "More";
+        private const string LessText = "-";
+        private const string MoreText = "+";
+        private const string OnText = "On";
+        private const string OffText = "Off";
+        private const float PickerWeight = 6f;
+        private const float SwitchWeight = 8f;
         private const float SliderStep = 0.02f;
         private const string BrightnessLabel = "Brightness";
         private const float ColorTolerance = 0.003f;
@@ -70,7 +72,7 @@ namespace Zetori.UI.InGame
 
             private static bool MatchesByText(InGameElementKind kind) =>
                 kind == InGameElementKind.Toggle || kind == InGameElementKind.Button || kind == InGameElementKind.Card || kind == InGameElementKind.Tile
-                || kind == InGameElementKind.Tab;
+                || kind == InGameElementKind.Tab || kind == InGameElementKind.Action || kind == InGameElementKind.Fold || kind == InGameElementKind.Player;
         }
 
         private readonly Action<Action, bool> pressButton;
@@ -269,9 +271,11 @@ namespace Zetori.UI.InGame
 
         public void Brand(string name, string detail, int icon) => Decorate(Add(InGameElementKind.Brand, name, InGameMetrics.BrandHeight, false), detail, icon);
 
-        public void Card(string title, string detail, int icon, Action onClick, bool marked)
+        public void Card(string title, string detail, int icon, Action onClick, bool marked, Thumbnail? picture = null, Color? tint = null)
         {
             InGameElement element = Launcher(InGameElementKind.Card, title, InGameMetrics.CardHeight, onClick);
+            element.Thumbnail = picture;
+            element.Color = tint ?? Color.white;
             element.Marked = marked;
             Decorate(element, detail, icon);
         }
@@ -284,10 +288,59 @@ namespace Zetori.UI.InGame
             element.Icon = icon;
         }
 
-        public void Tile(string name, bool selected, Thumbnail thumbnail, Action select, bool enabled)
+        public void Hero(string title, string detail, int icon, Thumbnail? picture, Color tint, Texture? badge = null)
+        {
+            controlStart = Count;
+            InGameElement element = Add(InGameElementKind.Hero, title, InGameMetrics.HeroHeight, false);
+            element.Thumbnail = picture;
+            element.Color = tint;
+            element.Badge = badge;
+            element.Tinted = tint != Color.white;
+            Decorate(element, detail, icon);
+        }
+
+        public void Photo(Texture? picture, float aspect, string waiting)
+        {
+            InGameElement element = Add(InGameElementKind.Preview, waiting, RegionWidth / aspect, false);
+            element.Texture = picture;
+            element.Fills = true;
+        }
+
+        public void Stat(string value, string label, int icon, float fraction = -1f, Color? tint = null)
+        {
+            controlStart = Count;
+            InGameElement element = Add(InGameElementKind.Stat, value, InGameMetrics.StatHeight, false);
+            element.Fraction = fraction;
+            element.Tinted = tint.HasValue;
+            element.Color = tint ?? Color.white;
+            Decorate(element, label, icon);
+        }
+
+        public void Action(string label, int icon, Action onClick, bool active = false, bool enabled = true)
+        {
+            controlStart = Count;
+            InGameElement element = Add(InGameElementKind.Action, label, InGameMetrics.ActionHeight, enabled);
+            element.Active = active;
+            element.Icon = icon;
+            if (enabled && TakeInteraction(InteractionType.Click, element, out QueuedInteraction click)) pressButton(onClick, click.IsLeft);
+        }
+
+        public void Player(string name, string detail, Texture? fur, Color tint, Texture? badge, float loudness, bool tagged, bool small, Action open)
+        {
+            InGameElement element = Launcher(InGameElementKind.Player, name, small ? InGameMetrics.SmallPlayerHeight : InGameMetrics.PlayerHeight, open);
+            element.Detail = detail;
+            element.Texture = fur;
+            element.Color = tint;
+            element.Badge = badge;
+            element.Fraction = loudness;
+            element.Marked = tagged;
+        }
+
+        public void Tile(string name, bool selected, Thumbnail thumbnail, Action select, bool enabled, bool fills = false)
         {
             controlStart = Count;
             InGameElement element = Add(InGameElementKind.Tile, name, InGameMetrics.TileHeight, enabled);
+            element.Fills = fills;
             element.Thumbnail = thumbnail;
             element.Active = selected;
             if (enabled && Take(InteractionType.Click, element, out _)) select();
@@ -374,9 +427,16 @@ namespace Zetori.UI.InGame
         public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true)
         {
             controlStart = Count;
-            InGameElement element = Add(InGameElementKind.Toggle, $"{label}: {(value ? on : off)}", InGameMetrics.ButtonHeight, interactable);
+            InGameElement element = Add(InGameElementKind.Toggle, label, InGameMetrics.ButtonHeight, interactable);
             element.Active = value;
+            element.Detail = StateText(value, on, off);
             return interactable && Take(InteractionType.Click, element, out _) ? !value : value;
+        }
+
+        private static string StateText(bool value, string on, string off)
+        {
+            string state = value ? on : off;
+            return state is OnText or OffText ? string.Empty : state;
         }
 
         private void FlipFold(string title)
@@ -388,7 +448,7 @@ namespace Zetori.UI.InGame
         {
             controlStart = Count;
             bool open = folds.Contains(title);
-            InGameElement element = Add(InGameElementKind.Button, $"{title} {(open ? "-" : "+")}", InGameMetrics.ButtonHeight, true);
+            InGameElement element = Add(InGameElementKind.Fold, title, InGameMetrics.ButtonHeight, true);
             element.Active = open;
             if (Take(InteractionType.Click, element, out _))
             {
@@ -404,8 +464,8 @@ namespace Zetori.UI.InGame
             open = folds.Contains(label);
             using (Row())
             {
-                nextWeight = TrackWeight;
-                InGameElement toggle = Add(InGameElementKind.Toggle, $"{label}: {(value ? "On" : "Off")}", InGameMetrics.ButtonHeight, interactable);
+                nextWeight = SwitchWeight;
+                InGameElement toggle = Add(InGameElementKind.Toggle, label, InGameMetrics.ButtonHeight, interactable);
                 toggle.Active = value;
                 if (interactable && Take(InteractionType.Click, toggle, out _)) value = !value;
                 InGameElement chevron = Add(InGameElementKind.Button, open ? LessText : MoreText, InGameMetrics.ButtonHeight, true);
@@ -426,12 +486,17 @@ namespace Zetori.UI.InGame
             int start = Count;
             int count = options.Count;
             bool steppable = interactable && count > 0;
-            Label($"{label}: {(selected >= 0 && selected < count ? options[selected] : NoChoiceText)}");
             int result = selected;
             using (Row())
             {
-                if (Clicked(PreviousText, steppable)) result = Wrapped(selected, -1, count);
-                if (Clicked(NextText, steppable)) result = Wrapped(selected, 1, count);
+                if (Clicked(EarlierText, steppable)) result = Wrapped(selected, -1, count);
+                nextWeight = PickerWeight;
+                InGameElement picker = Add(InGameElementKind.Picker, selected >= 0 && selected < count ? options[selected] : NoChoiceText, InGameMetrics.PickerHeight, steppable);
+                picker.Detail = label;
+                picker.Step = selected;
+                picker.Steps = count;
+                if (steppable && Take(InteractionType.Click, picker, out _)) result = Wrapped(selected, 1, count);
+                if (Clicked(LaterText, steppable)) result = Wrapped(selected, 1, count);
             }
             controlStart = start;
             return result;
@@ -439,7 +504,7 @@ namespace Zetori.UI.InGame
 
         private bool Clicked(string text, bool interactable)
         {
-            InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.ButtonHeight, interactable);
+            InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.PickerHeight, interactable);
             return interactable && Take(InteractionType.Click, element, out _);
         }
 
@@ -448,7 +513,7 @@ namespace Zetori.UI.InGame
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             int start = Count;
-            Label($"{label}: {value.ToString(format, CultureInfo.InvariantCulture)}{unit}");
+            Add(InGameElementKind.Reading, label, InGameMetrics.ReadingHeight, false).Detail = value.ToString(format, CultureInfo.InvariantCulture) + unit;
             float increment = Mathf.Max(step, (max - min) * SliderStep);
             using (Row())
             {

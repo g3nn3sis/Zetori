@@ -11,6 +11,7 @@ using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.GameCamera.Vr.Preview;
+using Zetori.Previews;
 using Zetori.Replay;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
@@ -379,7 +380,7 @@ namespace Zetori.UI.InGame
             bool headset = player != null && camera == player.mainCamera;
             if (model != null && model.Shown)
             {
-                bool hidden = !headset && !ShownOffHeadset;
+                bool hidden = StudioCamera.Is(camera) || (!headset && !ShownOffHeadset);
                 model.SetHiddenFromView(hidden);
                 companions?.SetHiddenFromView(hidden);
             }

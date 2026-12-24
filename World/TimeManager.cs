@@ -33,13 +33,7 @@ namespace Zetori.World
         internal static void SetNight() => SetSlot(NightIndex);
         internal static void SetMorning() => SetSlot(MorningIndex);
         internal static void SetEvening() => SetSlot(EveningIndex);
-        internal static void Show(SkyMoment moment) => SetSlot(moment switch
-        {
-            SkyMoment.Morning => MorningIndex,
-            SkyMoment.Day => DayIndex,
-            SkyMoment.Evening => EveningIndex,
-            _ => NightIndex
-        });
+        internal static void Show(SkyMoment moment) => SetSlot(SlotOf(moment));
 
         internal static void ShowSlot(float slot)
         {
@@ -99,6 +93,27 @@ namespace Zetori.World
             slotCount = range.Length;
             slot = index + (float)Math.Min(0.9999, Math.Max(0.0, (clock - SlotStart(manager, index)) / length));
             day = DayNumber != null ? DayNumber(manager) : 0;
+            return true;
+        }
+
+        internal static int SlotOf(SkyMoment moment) => moment switch
+        {
+            SkyMoment.Morning => MorningIndex,
+            SkyMoment.Day => DayIndex,
+            SkyMoment.Evening => EveningIndex,
+            _ => NightIndex
+        };
+
+        internal static bool TryReadLight(float slot, out string from, out string to, out float blend)
+        {
+            BetterDayNightManager? manager = BetterDayNightManager.instance;
+            from = to = string.Empty;
+            blend = 0f;
+            if (manager == null || manager.dayNightLightmapNames is not { Length: > 0 } names) return false;
+            int index = Math.Max(0, Math.Min(names.Length - 1, (int)slot));
+            from = names[index];
+            to = names[(index + 1) % names.Length];
+            blend = Math.Max(0f, Math.Min(1f, slot - index));
             return true;
         }
 
