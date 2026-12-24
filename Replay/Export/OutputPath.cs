@@ -62,6 +62,19 @@ namespace Zetori.Replay.Export
             return candidate;
         }
 
+        internal static string Publish(string temporary, string target, bool overwrite)
+        {
+            string published = target;
+            if (File.Exists(target) && !(overwrite && TryDelete(target)))
+            {
+                string folder = Path.GetDirectoryName(target)!;
+                string name = FreeName(folder, Path.GetFileNameWithoutExtension(target), RenderFormat.H264, File.Exists);
+                published = Target(folder, name, RenderFormat.H264);
+            }
+            File.Move(temporary, published);
+            return published;
+        }
+
         internal static string TemporaryVideo(string target) => target + PartSuffix;
 
         internal static string TemporaryAudio(string target) => target + AudioPartSuffix;
@@ -71,6 +84,19 @@ namespace Zetori.Replay.Export
         internal static string FrameFile(string folder, int index) => Path.Combine(folder, FrameName(index));
 
         internal static string SequenceAudio(string folder) => Path.Combine(folder, SequenceAudioName);
+
+        private static bool TryDelete(string path)
+        {
+            try
+            {
+                File.Delete(path);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
 
         internal static int LongestPathLength(string target, RenderFormat format, int frames) =>
             Extension(format).Length > 0

@@ -77,7 +77,7 @@ namespace Zetori.Replay.Export.Pipeline
             {
                 if (!encoder.HasExited || !encoder.WaitForExit(ExitPatience)) return false;
                 if (encoder.ExitCode != 0) throw new IOException($"The encoder failed. {encoder.Messages}");
-                Keep();
+                Output = OutputPath.Publish(temporary, target, overwrite);
             }
             committed = true;
             return true;
@@ -101,16 +101,6 @@ namespace Zetori.Replay.Export.Pipeline
             {
                 Log.Exception(e, "Removing the unfinished render failed");
             }
-        }
-
-        private void Keep()
-        {
-            if (File.Exists(target))
-            {
-                if (overwrite) File.Delete(target);
-                else Output = OutputPath.FreeName(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target), RenderFormat.H264, File.Exists);
-            }
-            File.Move(temporary, Output);
         }
 
         private void ThrowIfBroken()

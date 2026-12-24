@@ -55,5 +55,53 @@ namespace Zetori.Tests.Replay.Export
             Assert.Equal(@"C:\out\clip\frame_000009.png".Length,
                 OutputPath.LongestPathLength(@"C:\out\clip", RenderFormat.PngSequence, 10));
         }
+
+        private static string Clip() => System.IO.Path.Combine(
+            System.IO.Directory.CreateDirectory(System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.IO.Path.GetRandomFileName())).FullName, "clip.mp4");
+
+        [Theory]
+        [InlineData(false, false, "clip.mp4")]
+        [InlineData(true, true, "clip.mp4")]
+        public void PublishesUnderTheWantedName(bool existing, bool overwrite, string expected)
+        {
+            string target = Clip(), temporary = OutputPath.TemporaryVideo(target);
+            if (existing) System.IO.File.WriteAllText(target, "old");
+            System.IO.File.WriteAllText(temporary, "new");
+
+            string published = OutputPath.Publish(temporary, target, overwrite);
+
+            Assert.Equal(expected, System.IO.Path.GetFileName(published));
+            Assert.Equal("new", System.IO.File.ReadAllText(published));
+            Assert.False(System.IO.File.Exists(temporary));
+        }
+
+        [Fact]
+        public void KeepsAnUnconfirmedFileAndPublishesBesideIt()
+        {
+            string target = Clip(), temporary = OutputPath.TemporaryVideo(target);
+            System.IO.File.WriteAllText(target, "old");
+            System.IO.File.WriteAllText(temporary, "new");
+
+            string published = OutputPath.Publish(temporary, target, false);
+
+            Assert.NotEqual(target, published);
+            Assert.Equal("old", System.IO.File.ReadAllText(target));
+            Assert.Equal("new", System.IO.File.ReadAllText(published));
+        }
+
+        [Fact]
+        public void KeepsTheRenderWhenTheFileToReplaceIsInUse()
+        {
+            string target = Clip(), temporary = OutputPath.TemporaryVideo(target);
+            System.IO.File.WriteAllText(target, "old");
+            System.IO.File.WriteAllText(temporary, "new");
+
+            string published;
+            using (System.IO.File.Open(target, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.Read))
+                published = OutputPath.Publish(temporary, target, true);
+
+            Assert.NotEqual(target, published);
+            Assert.Equal("new", System.IO.File.ReadAllText(published));
+        }
     }
 }
