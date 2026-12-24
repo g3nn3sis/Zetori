@@ -46,10 +46,10 @@ namespace Zetori.UI.Panels.Export
         private static void DrawPicture(IPanelSurface panel)
         {
             DrawSize(panel);
-            int rate = Math.Max(0, Array.IndexOf(FrameRates, Settings.Fps.Value.ToString()));
+            int rate = Array.IndexOf(FrameRates, Settings.Fps.Value.ToString());
             int chosen = panel.Choice("Frame Rate", rate, FrameRates);
             panel.Hint(Settings.Fps);
-            if (chosen >= 0 && chosen < FrameRates.Length) Settings.Fps.Value = int.Parse(FrameRates[chosen]);
+            if (chosen != rate && chosen >= 0 && chosen < FrameRates.Length) Settings.Fps.Value = int.Parse(FrameRates[chosen]);
             SettingSliders.Stepped(panel, "Supersampling", Settings.Supersampling, 1f, 0.25f, "F2", "x");
             SettingSliders.Whole(panel, "Motion Blur Samples", Settings.MotionBlur);
         }
@@ -90,7 +90,7 @@ namespace Zetori.UI.Panels.Export
         private static void DrawSide(IPanelSurface panel, string label, BepInEx.Configuration.ConfigEntry<int> side)
         {
             float value = panel.Slider(label, side.Value, RenderValidator.MinimumSize, RenderValidator.MaximumLongSide, "F0", "px", 2f);
-            side.Value = Mathf.RoundToInt(value / 2f) * 2;
+            if (Mathf.RoundToInt(value) != side.Value) side.Value = Mathf.RoundToInt(value / 2f) * 2;
             panel.Hint(side);
         }
 

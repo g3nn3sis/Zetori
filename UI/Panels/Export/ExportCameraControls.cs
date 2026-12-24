@@ -113,10 +113,10 @@ namespace Zetori.UI.Panels.Export
                 return;
             }
             string wanted = draft.WebName.Length > 0 ? draft.WebName : CameraWeb.Name;
-            int selected = Math.Max(0, Array.FindIndex(webs, name => string.Equals(name, wanted, StringComparison.OrdinalIgnoreCase)));
+            int selected = Array.FindIndex(webs, name => string.Equals(name, wanted, StringComparison.OrdinalIgnoreCase));
             int chosen = panel.Choice("Web", selected, webs);
             panel.Hint("The saved camera web to watch from.");
-            if (chosen >= 0 && chosen < webs.Length) draft.WebName = webs[chosen];
+            if (chosen != selected && chosen >= 0 && chosen < webs.Length) draft.WebName = webs[chosen];
         }
 
         private static void DrawPath(IPanelSurface panel, ExportDraft draft, ReplayPlayer? replay)
@@ -125,10 +125,10 @@ namespace Zetori.UI.Panels.Export
             var names = new List<string>();
             foreach (var track in replay.Paths.Set.Paths) names.Add(track.Name);
             if (names.Count == 0) return;
-            int selected = Math.Max(0, names.IndexOf(draft.PathName.Length > 0 ? draft.PathName : replay.Paths.Track.Name));
+            int selected = names.IndexOf(draft.PathName.Length > 0 ? draft.PathName : replay.Paths.Track.Name);
             int chosen = panel.Choice("Path", selected, names);
             panel.Hint("The camera path to follow.");
-            if (chosen >= 0 && chosen < names.Count) draft.PathName = names[chosen];
+            if (chosen != selected && chosen >= 0 && chosen < names.Count) draft.PathName = names[chosen];
         }
 
         private static void DrawRange(IPanelSurface panel, ExportDraft draft, ReplayPlayer? replay)
