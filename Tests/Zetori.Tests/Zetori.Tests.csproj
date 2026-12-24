@@ -215,6 +215,8 @@
 		<Compile Include="..\..\GameCamera\Transitions\Transition*.cs" Exclude="..\..\GameCamera\Transitions\TransitionStage.cs;..\..\GameCamera\Transitions\TransitionSettings.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ShotSmoother.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ClearanceSmoother.cs" />
+		<Compile Include="..\..\GameCamera\Bookmarks\BookmarkList.cs" />
+		<Compile Include="..\..\GameCamera\Bookmarks\CameraBookmark.cs" />
 		<Compile Include="..\..\Replay\CameraPaths\CameraPathFile.cs" />
 		<Compile Include="..\..\Replay\CameraPaths\Path*.cs" Exclude="..\..\Replay\CameraPaths\PathCamera*.cs;..\..\Replay\CameraPaths\PathGizmos.cs;..\..\Replay\CameraPaths\PathLibrary*.cs" />
 		<Compile Include="..\..\Replay\CameraPaths\Editing\*.cs" Exclude="..\..\Replay\CameraPaths\Editing\*Window*.cs;..\..\Replay\CameraPaths\Editing\*Inspector*.cs" />

@@ -103,7 +103,8 @@ namespace Zetori.GameCamera
             else if (spectating && NetworkedPlayerManager.SelectedPlayer is VRRig selected && selected != null) subject = selected.GetInstanceID();
             return new TransitionKey(
                 (int)(runningMode ?? CameraMode.Default), subject, runningMode == CameraMode.Web ? WebCamera.ActiveNode : 0,
-                spectating && SpectatorCamera.IsFirstPerson, replay != null, 0);
+                spectating && SpectatorCamera.IsFirstPerson, replay != null,
+                runningMode == CameraMode.Freecam ? FreecamCamera.Jumps : 0);
         }
 
         private void ApplyTransitions(CameraWrapper camera)

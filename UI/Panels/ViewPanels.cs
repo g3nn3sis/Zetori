@@ -17,6 +17,8 @@ namespace Zetori.UI.Panels
 {
     internal static class ViewPanels
     {
+        private static readonly SavedPositionControls savedPositions = new SavedPositionControls();
+
         internal static void DrawCamera(IPanelSurface panel)
         {
             panel.Label($"Mode: {CameraManager.mode}");
@@ -135,6 +137,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.FreecamRotationSensitivity);
             panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
             panel.Hint("Move your own player to where the freecam is.");
+            savedPositions.Draw(panel);
         }
 
         private static bool CanTeleportToFreecam => CameraManager.ActiveMode == CameraMode.Freecam && FreecamCamera.Active && RigTeleport.Allowed;
