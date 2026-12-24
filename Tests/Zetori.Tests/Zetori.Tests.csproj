@@ -265,4 +265,44 @@
 		<Compile Include="..\..\Obs\ObsTrigger.cs" />
 		<Compile Include="..\..\Obs\ObsUpdate.cs" />
 	</ItemGroup>
+	<ItemGroup>
+		<Compile Include="..\..\Replay\Export\AudioMixdown.cs" />
+		<Compile Include="..\..\Replay\Export\AudioOptions.cs" />
+		<Compile Include="..\..\Replay\Export\CameraSource.cs" />
+		<Compile Include="..\..\Replay\Export\CameraSourceKind.cs" />
+		<Compile Include="..\..\Replay\Export\CommandLineQuoting.cs" />
+		<Compile Include="..\..\Replay\Export\EncoderChoice.cs" />
+		<Compile Include="..\..\Replay\Export\EncoderPreference.cs" />
+		<Compile Include="..\..\Replay\Export\EncoderSelection.cs" />
+		<Compile Include="..\..\Replay\Export\FFmpegArguments.cs" />
+		<Compile Include="..\..\Replay\Export\FFmpegEncoder.cs" />
+		<Compile Include="..\..\Replay\Export\FFmpegLocator.cs" />
+		<Compile Include="..\..\Replay\Export\FFmpegProbe.cs" />
+		<Compile Include="..\..\Replay\Export\FFmpegProgress.cs" />
+		<Compile Include="..\..\Replay\Export\IMixClip.cs" />
+		<Compile Include="..\..\Replay\Export\OutputPath.cs" />
+		<Compile Include="..\..\Replay\Export\PcmClip.cs" />
+		<Compile Include="..\..\Replay\Export\RateControl.cs" />
+		<Compile Include="..\..\Replay\Export\RenderClock.cs" />
+		<Compile Include="..\..\Replay\Export\RenderEnvironment.cs" />
+		<Compile Include="..\..\Replay\Export\RenderEstimate.cs" />
+		<Compile Include="..\..\Replay\Export\RenderFormat.cs" />
+		<Compile Include="..\..\Replay\Export\RenderFrame.cs" />
+		<Compile Include="..\..\Replay\Export\RenderItemState.cs" />
+		<Compile Include="..\..\Replay\Export\RenderJob.cs" />
+		<Compile Include="..\..\Replay\Export\RenderJobBuilder.cs" />
+		<Compile Include="..\..\Replay\Export\RenderJobFormat.cs" />
+		<Compile Include="..\..\Replay\Export\RenderOptions.cs" />
+		<Compile Include="..\..\Replay\Export\RenderProblem.cs" />
+		<Compile Include="..\..\Replay\Export\RenderProblemKind.cs" />
+		<Compile Include="..\..\Replay\Export\RenderProgress.cs" />
+		<Compile Include="..\..\Replay\Export\RenderQuality.cs" />
+		<Compile Include="..\..\Replay\Export\RenderQueue.cs" />
+		<Compile Include="..\..\Replay\Export\RenderQueueFile.cs" />
+		<Compile Include="..\..\Replay\Export\RenderQueueItem.cs" />
+		<Compile Include="..\..\Replay\Export\RenderRange.cs" />
+		<Compile Include="..\..\Replay\Export\RenderValidator.cs" />
+		<Compile Include="..\..\Replay\Export\VoiceClip.cs" />
+		<Compile Include="..\..\Replay\Export\WavWriter.cs" />
+	</ItemGroup>
 </Project>
