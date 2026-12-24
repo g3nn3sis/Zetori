@@ -16,6 +16,12 @@ namespace Zetori.GameCamera.Modes
         internal static float OrbitYaw;
         internal static float OrbitPitch;
 
+        private static bool snapNext;
+
+        internal static Vector3? Pivot { get; private set; }
+
+        internal static void SnapNext() => snapNext = true;
+
         internal static float HeadDistance => CasterConfig.HeadDistance.Value;
         internal static bool IsFirstPerson => HeadDistance <= 0f;
 
@@ -31,17 +37,21 @@ namespace Zetori.GameCamera.Modes
         {
             float deltaTime = Time.deltaTime;
             ReadOrbitInput(deltaTime);
+            bool snap = snapNext;
+            snapNext = false;
             if (IsFirstPerson)
             {
+                Pivot = null;
                 HeadView.Follow(camera, eyes);
                 return;
             }
             Vector3 pivot = body.position;
+            Pivot = pivot;
             Quaternion orbit = OrbitRotation(body, eyes);
             Vector3 desired = pivot + orbit * Vector3.back * (HeadDistance * OrbitDistanceScale);
             Quaternion look = Quaternion.LookRotation(pivot - desired, Vector3.up);
-            float positionStep = Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);
-            float rotationStep = Smoothing.LagStep(CasterConfig.RotationSmoothing.Value, CasterConfig.MaximumRotationSmoothing, deltaTime);
+            float positionStep = snap ? 1f : Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);
+            float rotationStep = snap ? 1f : Smoothing.LagStep(CasterConfig.RotationSmoothing.Value, CasterConfig.MaximumRotationSmoothing, deltaTime);
             camera.SetPose(
                 Vector3.Lerp(camera.Transform.position, desired, positionStep),
                 Quaternion.Slerp(camera.Transform.rotation, look, rotationStep));

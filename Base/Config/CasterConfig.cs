@@ -10,6 +10,7 @@ using Zetori.AutoRef.Rules.Warnings;
 using Zetori.AutoRef.Speech;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
+using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Hud.Layout;
@@ -44,6 +45,7 @@ namespace Zetori.Base.Config
         private static float lastChange;
 
         internal static ZfxSettings Zfx = null!;
+        internal static TransitionSettings Transitions = null!;
         internal static EffectSettings Effects = null!;
         internal static SkySettings Sky = null!;
         internal static DesktopStyleSettings Style = null!;
@@ -318,6 +320,7 @@ namespace Zetori.Base.Config
             Effects = new EffectSettings(config);
             Sky = new SkySettings(config);
             Look = new LookSettings(Zfx.All.Concat(Effects.All).Concat(Sky.All));
+            Transitions = new TransitionSettings(config);
 
             ActiveCameraMode = config.Bind("Camera", "Mode", CameraMode.Spectator, "Default shows your own first person view, Spectator follows the selected player, Freecam flies the camera on its own (not in VR), Web watches the action from placed nodes, Camera uses the in-game VR camera tablet.");
             VrMode = config.Bind("VR Camera", "Mode", VrCameraMode.Handheld, "What the in-game VR camera shows: FirstPerson, ThirdPerson, Follower or Handheld.");

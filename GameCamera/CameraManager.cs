@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Modes;
+using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Player.Movement;
@@ -32,6 +33,7 @@ namespace Zetori.GameCamera
         private float nextAttempt;
         private CameraMode? runningMode;
         private VrCameraRig? vrRig;
+        private readonly TransitionStage transitions = new TransitionStage();
 
         internal void LateUpdate()
         {
@@ -47,7 +49,17 @@ namespace Zetori.GameCamera
             }
             PutVrCameraAway();
             camera!.Apply(fieldOfView, nearClipPlane, listens);
+            bool transitioning = TransitionStage.Wanted;
+            if (!transitioning) transitions.Reset();
+            else if (runningMode == ActiveMode) transitions.Restore(camera);
             SwitchMode(camera);
+            if (transitioning && transitions.Changes(SourceKey())) SpectatorCamera.SnapNext();
+            RunMode(camera);
+            if (transitioning) ApplyTransitions(camera);
+        }
+
+        private void RunMode(CameraWrapper camera)
+        {
             switch (runningMode)
             {
                 case CameraMode.Default: RunDefault(camera); break;
@@ -56,6 +68,25 @@ namespace Zetori.GameCamera
                 case CameraMode.Path: RunPath(camera); break;
                 default: RunSpectator(camera); break;
             }
+        }
+
+        private TransitionKey SourceKey()
+        {
+            ReplayPlayer? replay = ReplaySession.Player;
+            bool spectating = runningMode == CameraMode.Spectator;
+            int subject = 0;
+            if (spectating && replay != null) subject = replay.Spectated?.Body.GetInstanceID() ?? 0;
+            else if (spectating && NetworkedPlayerManager.SelectedPlayer is VRRig selected && selected != null) subject = selected.GetInstanceID();
+            return new TransitionKey(
+                (int)(runningMode ?? CameraMode.Default), subject, runningMode == CameraMode.Web ? WebCamera.ActiveNode : 0,
+                spectating && SpectatorCamera.IsFirstPerson, replay != null, 0);
+        }
+
+        private void ApplyTransitions(CameraWrapper camera)
+        {
+            Vector3? pivot = runningMode == CameraMode.Spectator ? SpectatorCamera.Pivot : null;
+            try { transitions.Apply(camera, SourceKey(), pivot, Time.unscaledDeltaTime); }
+            catch (Exception e) { Log.ExceptionOnce("camera-transition", e, "Blending the camera failed"); }
         }
 
         private static bool RunsVrCamera => VrCameraRig.HeadsetActive && ActiveMode == CameraMode.Camera;
@@ -140,6 +171,7 @@ namespace Zetori.GameCamera
             if (runningMode == CameraMode.Freecam) FreecamCamera.Exit();
             if (runningMode == CameraMode.Web) WebCamera.Exit();
             runningMode = null;
+            transitions.Reset();
         }
 
         private void SwitchMode(CameraWrapper camera)
@@ -216,6 +248,7 @@ namespace Zetori.GameCamera
             }
             Log.Forget("camera-missing");
             Log.Info("Spectator camera ready.");
+            transitions.Reset();
             return true;
         }
 
@@ -225,6 +258,7 @@ namespace Zetori.GameCamera
             WebCamera.Exit();
             vrRig?.Dispose();
             vrRig = null;
+            transitions.Dispose();
             RunsSpectator = false;
             camera?.HandBack();
             camera = null;
