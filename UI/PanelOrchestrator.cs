@@ -60,7 +60,7 @@ namespace Zetori.UI
             bool reserve = leader.HasValue && timelineVisible;
             float top = reserve && ReplayTimeline.DockedTop ? ReplayTimeline.Bottom + Gap : Margin;
             float bottom = UiScale.Height - Margin;
-            if (reserve && !ReplayTimeline.DockedTop) bottom -= ReplayTimeline.Height + Gap;
+            if (reserve && !ReplayTimeline.DockedTop) bottom -= ReplayTimeline.Reserved + Gap;
             workspace.Tick(leader, top, bottom);
             search.Tick();
         }

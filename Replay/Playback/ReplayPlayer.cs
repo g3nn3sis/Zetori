@@ -248,12 +248,18 @@ namespace Zetori.Replay.Playback
             return null;
         }
 
-        internal void AddKeyframe()
+        internal void AddKeyframe() => AddKeyframeAt(Cursor);
+
+        internal void AddKeyframeAt(float time)
         {
-            CameraWrapper? output = CameraManager.camera;
-            if (output == null || !output.IsAlive) return;
-            var shot = new CameraShot(output.Transform.position.ToFloat3(), output.Transform.rotation.ToFloatQuaternion(), CameraManager.ShotFieldOfView);
-            Paths.Editor.Add(Paths.TrackTime(Cursor), shot);
+            if (Camera != CameraMode.Path || !TryEvaluatePath(time, out CameraShot shot))
+            {
+                CameraWrapper? output = CameraManager.camera;
+                if (output == null || !output.IsAlive) return;
+                shot = new CameraShot(output.Transform.position.ToFloat3(), output.Transform.rotation.ToFloatQuaternion(), CameraManager.ShotFieldOfView);
+            }
+            Paths.Editor.Add(Paths.TrackTime(time), shot);
+            Seek(time);
         }
 
         internal void ShowKeyframe(int id)

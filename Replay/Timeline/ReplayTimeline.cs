@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
+using Zetori.Replay.CameraPaths.Window;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Voice;
@@ -21,8 +22,10 @@ namespace Zetori.Replay.Timeline
         internal const float Height = 48f;
         internal static TimelineEdge Edge => CasterConfig.ReplayTimelineEdge.Value;
         internal static bool DockedTop => Edge == TimelineEdge.Top;
-        internal static float Bottom => DockY(Edge) + Height;
+        internal static float Reserved => Height + (PathTimeline.Shown ? PathTimeline.Height + PathGap : 0f);
+        internal static float Bottom => DockY(Edge) + Reserved;
 
+        private const float PathGap = 4f;
         private const float DockDamping = 16f;
         private const float DockSnap = 0.5f;
         private const float Inset = 10f;
@@ -56,6 +59,7 @@ namespace Zetori.Replay.Timeline
         private static readonly Color HighlightColor = new Color(1f, 0.35f, 0.8f, 1f);
         private static readonly Color KeyframeColor = new Color(0.75f, 0.6f, 1f, 1f);
 
+        private readonly PathTimeline pathTimeline = new PathTimeline();
         private readonly int scrubHint = "ZetoriReplayScrub".GetHashCode();
         private readonly int dragHint = "ZetoriReplayTimelineDrag".GetHashCode();
         private readonly Theme barTheme = new Theme { Opacity = BackgroundOpacity };
@@ -131,6 +135,8 @@ namespace Zetori.Replay.Timeline
                 return;
             }
 
+            DrawPathTimeline(replay, bar);
+
             Rect track = Rect.MinMaxRect(x + KnobWidth * 0.5f, bar.y, stopX - Spacing - KnobWidth * 0.5f, bar.yMax);
             bool hasTrack = track.width > 0f;
             if (hasTrack) Scrub(track, replay);
@@ -138,6 +144,19 @@ namespace Zetori.Replay.Timeline
             if (!hasTrack) return;
             DrawTrack(track, replay);
             DrawHover(track, bar, replay);
+        }
+
+        internal void ReleaseEditor() => pathTimeline.Release();
+
+        private void DrawPathTimeline(ReplayPlayer replay, Rect bar)
+        {
+            if (!PathTimeline.Shown)
+            {
+                pathTimeline.Release();
+                return;
+            }
+            float y = NearestEdge(bar.y) == TimelineEdge.Top ? bar.yMax + PathGap : bar.y - PathGap - PathTimeline.Height;
+            pathTimeline.Draw(replay, new Rect(bar.x, y, bar.width, PathTimeline.Height), barTheme, buttonStyle!, tooltipStyle!);
         }
 
         private bool Button(Rect area, string label)
@@ -274,7 +293,7 @@ namespace Zetori.Replay.Timeline
         private static bool Near(Rect track, float mouseX, float time, ReplayRecording recording) =>
             Mathf.Abs(track.x + track.width * Progress(time, recording) - mouseX) <= HoverRadius;
 
-        private static bool Marked(ReplayEvent replayEvent) => replayEvent.Kind != ReplayEventKind.Signal && replayEvent.Kind != ReplayEventKind.Referee;
+        internal static bool Marked(ReplayEvent replayEvent) => replayEvent.Kind != ReplayEventKind.Signal && replayEvent.Kind != ReplayEventKind.Referee;
 
         private static float TimeAt(Rect track, float x, ReplayPlayer replay) =>
             Mathf.Clamp01((x - track.x) / track.width) * replay.Recording.Duration;
@@ -282,7 +301,7 @@ namespace Zetori.Replay.Timeline
         private static float Progress(float time, ReplayRecording recording) =>
             recording.Duration > 0f ? Mathf.Clamp01(time / recording.Duration) : 0f;
 
-        private static Color MarkerColor(ReplayEventKind kind) => kind switch
+        internal static Color MarkerColor(ReplayEventKind kind) => kind switch
         {
             ReplayEventKind.Tagged => TagColor,
             ReplayEventKind.Joined => JoinColor,
@@ -326,6 +345,10 @@ namespace Zetori.Replay.Timeline
             styledRevision = theme.Revision;
         }
 
-        public void Dispose() => barTheme.Dispose();
+        public void Dispose()
+        {
+            pathTimeline.Release();
+            barTheme.Dispose();
+        }
     }
 }

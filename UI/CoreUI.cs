@@ -231,6 +231,7 @@ namespace Zetori.UI
                     (timeline ??= new ReplayTimeline()).Draw(replay!);
                     GUI.matrix = previousMatrix;
                 }
+                else timeline?.ReleaseEditor();
                 BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
                 orchestrator.Draw();
             }

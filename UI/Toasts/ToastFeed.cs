@@ -42,7 +42,7 @@ namespace Zetori.UI.Toasts
         }
 
         private static float TimelineInset(bool top) =>
-            ReplaySession.IsReplaying && ReplayTimeline.DockedTop == top && CoreUI.TimelineVisible ? ReplayTimeline.Height : 0f;
+            ReplaySession.IsReplaying && ReplayTimeline.DockedTop == top && CoreUI.TimelineVisible ? ReplayTimeline.Reserved : 0f;
 
         public void Dispose() => renderer.Dispose();
     }
