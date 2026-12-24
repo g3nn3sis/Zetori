@@ -16,7 +16,7 @@ namespace Zetori.UI
             new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.ReplayLibrary,
                 PanelId.Export, PanelId.CameraPath),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
-            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.CheatAlerts,
+            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.Obs, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
             new PanelGroup("Settings", PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance)
         };
@@ -67,6 +67,7 @@ namespace Zetori.UI
             PanelId.CameraPath => "Camera Path",
             PanelId.ReplayLibrary => "Replay Library",
             PanelId.Export => "Export Video",
+            PanelId.Obs => "OBS",
             _ => id.ToString()
         };
 
@@ -112,6 +113,7 @@ namespace Zetori.UI
             PanelId.CameraPath => "Keyframe camera moves through a replay.",
             PanelId.ReplayLibrary => "Browse, tag, rename, export and delete your saved replays.",
             PanelId.Export => "Render a replay to a video with the camera you choose.",
+            PanelId.Obs => "Record, stream and switch scenes in OBS Studio.",
             _ => string.Empty
         };
 
@@ -157,6 +159,7 @@ namespace Zetori.UI
             PanelId.CameraPath => IconGlyph.Route,
             PanelId.ReplayLibrary => IconGlyph.Library,
             PanelId.Export => IconGlyph.Export,
+            PanelId.Obs => IconGlyph.Broadcast,
             _ => IconGlyph.Zetori
         };
 

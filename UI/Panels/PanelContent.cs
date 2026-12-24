@@ -28,6 +28,7 @@ namespace Zetori.UI.Panels
         private readonly CameraPathPanel cameraPath = new CameraPathPanel();
         private readonly ReplayLibraryPanel library = new ReplayLibraryPanel();
         private readonly ExportPanel export = new ExportPanel();
+        private readonly ObsPanel obs = new ObsPanel();
 
         internal PanelContent(PanelOrchestrator owner)
         {
@@ -80,6 +81,7 @@ namespace Zetori.UI.Panels
             PanelId.CameraPath => cameraPath.Draw,
             PanelId.ReplayLibrary => library.Draw,
             PanelId.Export => export.Draw,
+            PanelId.Obs => obs.Draw,
             _ => DrawNothing
         };
 

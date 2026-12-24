@@ -276,6 +276,7 @@
 		<Compile Include="..\..\Obs\ObsSession.Commands.cs" />
 		<Compile Include="..\..\Obs\ObsSocketTransport.cs" />
 		<Compile Include="..\..\Obs\ObsStatus.cs" />
+		<Compile Include="..\..\Obs\ObsStatusText.cs" />
 		<Compile Include="..\..\Obs\ObsStatusReader.cs" />
 		<Compile Include="..\..\Obs\ObsTrigger.cs" />
 		<Compile Include="..\..\Obs\ObsUpdate.cs" />

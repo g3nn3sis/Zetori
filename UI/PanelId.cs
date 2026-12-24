@@ -46,6 +46,7 @@ namespace Zetori.UI
         CameraPath,
         ReplayLibrary,
         Export,
+        Obs,
         Count
     }
 }

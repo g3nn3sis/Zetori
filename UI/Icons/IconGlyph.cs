@@ -51,6 +51,7 @@ namespace Zetori.UI.Icons
         Mixer,
         Route,
         Library,
-        Export
+        Export,
+        Broadcast
     }
 }

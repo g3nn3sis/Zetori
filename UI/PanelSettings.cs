@@ -4,6 +4,8 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.GameCamera;
+using Zetori.Obs;
 
 namespace Zetori.UI
 {
@@ -33,6 +35,7 @@ namespace Zetori.UI
                 CasterConfig.Export.Voices, CasterConfig.Export.Effects, CasterConfig.Export.UseMixer, CasterConfig.Export.Options,
                 CasterConfig.Export.OverrideZfx, CasterConfig.Export.ZfxQuality, CasterConfig.Export.Supersampling, CasterConfig.Export.MotionBlur
             },
+            PanelId.Obs => ObsEntries(),
             PanelId.ReplayLibrary => new ConfigEntryBase[] { CasterConfig.Library.View, CasterConfig.Library.Sort, CasterConfig.Library.Descending },
             PanelId.Mixer => new ConfigEntryBase[]
             {
@@ -150,5 +153,20 @@ namespace Zetori.UI
             PanelId.Soundboard => new ConfigEntryBase[] { CasterConfig.SoundboardVolume, CasterConfig.SoundboardHearMyself, CasterConfig.SoundboardLoop },
             _ => Array.Empty<ConfigEntryBase>()
         };
+
+        private static ConfigEntryBase[] ObsEntries()
+        {
+            var entries = new List<ConfigEntryBase>
+            {
+                CasterConfig.Obs.Enabled, CasterConfig.Obs.Host, CasterConfig.Obs.Port, CasterConfig.Obs.AutoReconnect, CasterConfig.Obs.Automation
+            };
+            for (int i = 0; i < ObsSettings.Triggers.Length; i++)
+            {
+                entries.Add(CasterConfig.Obs.Action(i));
+                entries.Add(CasterConfig.Obs.Scene(i));
+            }
+            foreach (CameraMode mode in (CameraMode[])Enum.GetValues(typeof(CameraMode))) entries.Add(CasterConfig.Obs.CameraScene(mode));
+            return entries.ToArray();
+        }
     }
 }
