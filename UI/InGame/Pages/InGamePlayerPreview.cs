@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Base.Config;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -25,9 +26,23 @@ namespace Zetori.UI.InGame.Pages
 
         internal void ResetOrbit() => orbit = default;
 
-        internal void Draw(VRRig rig, string description) => Draw(mirror.Follow(rig, orbit), description);
+        internal void Draw(VRRig rig, string description)
+        {
+            if (!DrawBeside(description)) Draw(mirror.Follow(rig, orbit), description);
+        }
 
-        internal void Draw(Transform body, string description) => Draw(mirror.Follow(body, body.localScale.x, orbit), description);
+        internal void Draw(Transform body, string description)
+        {
+            if (!DrawBeside(description)) Draw(mirror.Follow(body, body.localScale.x, orbit), description);
+        }
+
+        private bool DrawBeside(string description)
+        {
+            if (!CasterConfig.InGamePreviewPanel.Value) return false;
+            mirror.Conceal();
+            surface.Block(description, Height);
+            return true;
+        }
 
         private void Draw(Texture texture, string description)
         {

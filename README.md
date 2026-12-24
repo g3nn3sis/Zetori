@@ -27,7 +27,8 @@ have its own default preset, and the desktop panels still open on the game windo
 - **[ZFX Effects](docs/zfx.md#zfx-effects):** change the amount, size, speed, brightness and colour of the game's own effects, such as fire, tag bursts, hand taps, cosmetics, splashes and rain, or hide them. Only your screen changes.
 - **Skies:** **Day & Night** moves a live sun across the sky with the game's clock, through sunset into nights with their own stars, galaxy and moon. Or pick a painted sky, or add your own 360 degree panorama.
 - **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.
-- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab that opens a larger page, and **Back** returns to where you came from.
+- **Wardrobe:** open **Your Player → Wardrobe** and expand a category. Drag the preview to rotate it, or right-click a two-sided item to choose a hand. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab with a 3D mirror beside it. Swipe sideways to browse, and **Back** returns to where you came from.
+- **Headset side panels:** the left one previews the page you are on. The right one keeps your gorilla, outfits, mic mode and colour in reach. Turn either off under **Settings → Panel**.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.

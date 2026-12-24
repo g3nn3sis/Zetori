@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.InGame.Feedback;
 using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.UI.InGame
@@ -24,10 +25,13 @@ namespace Zetori.UI.InGame
         public bool Marked { get; set; }
         public float Fraction { get; set; }
         public Color Color { get; set; }
+        public bool Tinted { get; set; }
         public Vector2 Pick { get; set; }
         public int? Icon { get; set; }
         public Thumbnail? Thumbnail { get; set; }
         public Texture? Texture { get; set; }
+        public InGameStrip? Strip { get; set; }
+        public int StripSlot { get; set; }
         public Vector2 Center { get; set; }
         public Vector2 Size { get; set; }
         public bool Visible { get; set; }
@@ -57,10 +61,13 @@ namespace Zetori.UI.InGame
             Marked = false;
             Fraction = 0f;
             Color = Color.white;
+            Tinted = false;
             Pick = Vector2.zero;
             Icon = null;
             Thumbnail = null;
             Texture = null;
+            Strip = null;
+            StripSlot = 0;
             Visible = false;
             Clip = InGameClip.None;
         }

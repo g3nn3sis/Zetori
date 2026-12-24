@@ -12,6 +12,7 @@ namespace Zetori.UI.InGame
     {
         private const float ScrollbarReach = 0.006f;
         private const float CullTolerance = 0.0005f;
+        private const float LeastStripScale = 0.3f;
 
         private readonly InGameScrollGlide glide = new InGameScrollGlide();
 
@@ -77,6 +78,7 @@ namespace Zetori.UI.InGame
             float bodyRight = Scrollable ? Frame.Right - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap : Frame.Right;
             glide.SetAside(surface.DrewConfirmation);
             glide.Step(deltaTime, MaximumScroll);
+            for (int i = 0; i < surface.Strips.Count; i++) surface.Strips[i].Step(bodyRight - bodyLeft, deltaTime);
             Place(surface, InGameRegion.Body, bodyLeft, bodyRight, BodyTop + Scroll);
             if (KeepEditedFieldInView(surface)) Place(surface, InGameRegion.Body, bodyLeft, bodyRight, BodyTop + Scroll);
             ClipBody(surface);
@@ -165,7 +167,8 @@ namespace Zetori.UI.InGame
                 int end = RowEnd(surface, start, out int members, out float totalWeight, out float rowHeight);
                 if (placedRow) y -= InGameMetrics.RowGap;
                 placedRow = true;
-                PlaceRow(surface, start, end, members, left, right, y - rowHeight * 0.5f, totalWeight);
+                if (first.Strip != null) PlaceStrip(surface, start, end, first.Strip, left, y);
+                else PlaceRow(surface, start, end, members, left, right, y - rowHeight * 0.5f, totalWeight);
                 y -= rowHeight;
                 start = end;
             }
@@ -177,7 +180,7 @@ namespace Zetori.UI.InGame
             InGameElement first = surface[start];
             members = 1;
             totalWeight = first.Weight;
-            rowHeight = first.Height;
+            rowHeight = first.Strip?.Height ?? first.Height;
             int end = start + 1;
             while (end < surface.Count)
             {
@@ -192,6 +195,19 @@ namespace Zetori.UI.InGame
                 end++;
             }
             return end;
+        }
+
+        private static void PlaceStrip(InGameSurface surface, int start, int end, InGameStrip strip, float left, float top)
+        {
+            for (int i = start; i < end; i++)
+            {
+                InGameElement element = surface[i];
+                if (element.Strip != strip) continue;
+                float scale = strip.ScaleOf(element.StripSlot);
+                element.Center = new Vector2(left + strip.AcrossOf(element.StripSlot), top - strip.DownOf(element.StripSlot));
+                element.Size = new Vector2(strip.ColumnWidth, strip.RowHeight) * scale;
+                element.Visible = scale > LeastStripScale;
+            }
         }
 
         private static void PlaceRow(InGameSurface surface, int start, int end, int members, float left, float right, float centerY, float totalWeight)

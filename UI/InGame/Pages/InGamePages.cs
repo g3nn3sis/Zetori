@@ -14,6 +14,7 @@ using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
 using Zetori.Player;
+using Zetori.UI.InGame.Companions;
 using Zetori.UI.InGame.Interaction;
 
 namespace Zetori.UI.InGame.Pages
@@ -111,7 +112,30 @@ namespace Zetori.UI.InGame.Pages
 
         internal bool ShowsVrCamera => page >= 0 && sections[page].Title == VrCameraTitle;
 
-        internal float Expansion => page == WardrobePage ? InGameMetrics.ExpandedScale : 1f;
+        internal CompanionTopic Topic => page switch
+        {
+            PlayerPage or RecordedPlayerPage => CompanionTopic.Players,
+            WardrobePage => CompanionTopic.Wardrobe,
+            Home => CompanionTopic.Room,
+            _ => TopicOf(sections[page])
+        };
+
+        internal object? OpenedPlayer => page switch
+        {
+            PlayerPage => playerPage.Shown,
+            RecordedPlayerPage => recordedPlayerPage.Shown,
+            _ => null
+        };
+
+        internal float Expansion => page == WardrobePage && !WardrobePanel.MirrorsBesidePanel ? InGameMetrics.ExpandedScale : 1f;
+
+        private static CompanionTopic TopicOf(InGameSection section) => section.Panel switch
+        {
+            PanelId.Zfx or PanelId.LookPresets => CompanionTopic.Look,
+            PanelId.Sky or PanelId.Time => CompanionTopic.Sky,
+            PanelId.ZfxEffects => CompanionTopic.Effects,
+            _ => section.Title == PlayersTitle ? CompanionTopic.Players : CompanionTopic.Room
+        };
 
         internal void LeaveWardrobe() => wardrobe.CloseHeadset();
 
@@ -177,13 +201,13 @@ namespace Zetori.UI.InGame.Pages
             playersPage.ResetReport();
         }
 
-        private void OpenPlayer(VRRig rig)
+        internal void OpenPlayer(VRRig rig)
         {
             playerPage.Open(rig);
             requestedPage = PlayerPage;
         }
 
-        private void OpenRecordedPlayer(ReplayPlayer replay, ReplayPuppet puppet)
+        internal void OpenRecordedPlayer(ReplayPlayer replay, ReplayPuppet puppet)
         {
             recordedPlayerPage.Open(replay, puppet);
             requestedPage = RecordedPlayerPage;

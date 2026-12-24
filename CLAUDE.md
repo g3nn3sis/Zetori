@@ -71,7 +71,7 @@ Shared/Importing/      File picker and file import
 Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), DoublePressDetector
 Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerNames (names as the game allows them to be shown), PlayerCache, RigPlatform, RigFrameRate, Zetori users
 Player/Local/          Local player manager, name and room code screening, local rig patches, head movement
-Player/Rig/            Rig skin and swatch textures, tag state
+Player/Rig/            Rig skin and swatch textures, tag state, and RigDouble, the live miniature copy of a rig
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
 Player/Exaggeration/   Rig Exaggeration and its patch
 Player/Voice/          Microphone device, per-player volume
@@ -162,7 +162,11 @@ UI/Panels/Export/      The Export Video panel and render queue controls
 UI/Panels/Library/     The Replay Library panel
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
 UI/InGame/             In-game VR panel: shell, model, InGameSurface and its elements, layout and metrics
-UI/InGame/Feedback/    Element feedback, reveal and scroll glide
+UI/InGame/Companions/  Side panels beside the VR panel: the hinged wing, its plate and which view each page shows
+UI/InGame/Companions/Figures/ The 3D player figures standing on the side panels: placement, spin and wave
+UI/InGame/Companions/Scenes/ Small pop-up scenes drawn as one mesh: look, sky and effect previews, with no Unity types except SceneCanvas
+UI/InGame/Companions/Views/ What a side panel shows: you, room, player, wardrobe mirror, look, sky and effects
+UI/InGame/Feedback/    Element feedback, reveal, scroll glide and swipe strips
 UI/InGame/Interaction/ Game hand tracking, pointer, press and keyboard input, haptics
 UI/InGame/Pages/       Home, sections, players, recorded-player, report and mirror pages
 UI/InGame/Visuals/     VR panel drawing: element visuals, text styles, icons, images, theme, clipping and wireframe
@@ -328,6 +332,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `InGameSurface` applies a tap on the next draw, matching it by element position and kind (and label for toggles,
   buttons, cards, tiles and tabs), so controls that appear, vanish or relabel between draws can lose or misroute it. Its
   `ScrollArea` ignores the height and just draws.
+- A side panel in the headset is a `CompanionWing` with its own `InGameSurface`. It shows an `ICompanionView`, chosen from
+  `InGamePages.Topic`. To preview what the hand points at, a page calls `surface.Spot(first, subject)` after drawing the
+  controls for that subject, and `InGameCompanions` reads it from `surface.Spotlight`.
+- Items in an `InGameStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
 - `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a
   `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.
 - Desktop controls already play interaction cues through `DesktopHost`; elsewhere call `InteractionSounds.Play`, which

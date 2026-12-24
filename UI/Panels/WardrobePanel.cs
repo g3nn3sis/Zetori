@@ -4,11 +4,14 @@
 
 using UnityEngine;
 using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.Player;
 using Zetori.Player.Wardrobe;
 using Zetori.Replay;
-using Zetori.UI.InGame.Pages;
+using Zetori.UI.Icons;
 using Zetori.UI.InGame;
+using Zetori.UI.InGame.Feedback;
+using Zetori.UI.InGame.Pages;
 
 namespace Zetori.UI.Panels
 {
@@ -18,6 +21,10 @@ namespace Zetori.UI.Panels
         private const int DesktopColumns = 4;
         private const int HeadsetColumns = 4;
         private const float HeadsetPreviewHeight = InGameMetrics.SideWidth / InGameMirror.AspectRatio;
+        private const int CarouselRows = 2;
+        private const float CarouselTileWidth = 0.0965f;
+        private const float CategoryWidth = 0.088f;
+        private const string WearingCategory = "Wearing";
         private const string ReplayingNotice = "Exit replay to change cosmetics.";
         private readonly InGameMirror mirror = new InGameMirror();
         private readonly WardrobeFilter<Tile> filter = new WardrobeFilter<Tile>();
@@ -32,6 +39,10 @@ namespace Zetori.UI.Panels
         private readonly Action drawHands;
         private readonly Action selectDesktopLeft;
         private readonly Action selectDesktopRight;
+        private readonly InGameStrip categoryStrip = new InGameStrip(1, CategoryWidth, InGameMetrics.RailTabHeight, InGameMetrics.ColumnGap, InGameMetrics.RowGap);
+        private readonly InGameStrip carousel = new InGameStrip(CarouselRows, CarouselTileWidth, InGameMetrics.TileHeight, InGameMetrics.ColumnGap, InGameMetrics.RowGap);
+        private readonly Dictionary<string, Action> chooseCategory = new Dictionary<string, Action>(StringComparer.Ordinal);
+        private string shownCategory = WearingCategory;
         private Texture? preview;
         private IPanelSurface? drawing;
         private IReadOnlyList<Tile>? headsetItems;
@@ -74,6 +85,8 @@ namespace Zetori.UI.Panels
         }
 
         internal bool InHeadset { get; private set; }
+
+        internal static bool MirrorsBesidePanel => CasterConfig.InGamePreviewPanel.Value;
 
         internal WardrobePanel()
         {
@@ -122,7 +135,7 @@ namespace Zetori.UI.Panels
             WardrobeInventory.Refresh();
             if (!desktop) desktopMenu = null;
             VRRig? rig = NetworkedPlayerManager.LocalRig;
-            if (rig == null)
+            if (rig == null || (!desktop && MirrorsBesidePanel))
             {
                 Conceal();
                 return;
@@ -168,7 +181,7 @@ namespace Zetori.UI.Panels
 
         private void DrawDesktop(Panel panel)
         {
-            bool outfits = !ReplaySession.IsReplaying && WardrobeInventory.CanSwitchOutfit;
+            bool outfits = !ReplaySession.IsReplaying && WardrobeOutfits.CanSwitch;
             panel.BesidePreview(preview, ref orbit, outfits ? drawOutfit : null, SetupPanels.DrawIdentity);
             Event current = Event.current;
             dismissMenu = desktopMenu != null && current.rawType == EventType.MouseDown;
@@ -211,9 +224,12 @@ namespace Zetori.UI.Panels
                 surface.Label(ReplayingNotice);
                 return;
             }
-            surface.EnterRegion(InGameRegion.Side);
-            DrawHeadsetSide(surface);
-            surface.EnterRegion(InGameRegion.Body);
+            if (!MirrorsBesidePanel)
+            {
+                surface.EnterRegion(InGameRegion.Side);
+                DrawHeadsetSide(surface);
+                surface.EnterRegion(InGameRegion.Body);
+            }
             if (WardrobeInventory.Items.Count == 0)
             {
                 DrawNothingOwned(surface);
@@ -221,14 +237,84 @@ namespace Zetori.UI.Panels
             }
             surface.HorizontalArea(drawSearch);
             RefreshStaleGroups();
-            DrawCollection();
+            if (MirrorsBesidePanel) DrawCarousel(surface);
+            else DrawCollection();
+        }
+
+        private void DrawCarousel(InGameSurface surface)
+        {
+            if (filter.Categories.Count == 0)
+            {
+                surface.Label("No matching cosmetics.");
+                return;
+            }
+            if (!IsListed(shownCategory)) shownCategory = filter.Searching ? filter.Categories[0] : WearingCategory;
+            surface.BeginStrip(categoryStrip);
+            if (!filter.Searching) DrawCategoryTab(surface, WearingCategory);
+            for (int i = 0; i < filter.Categories.Count; i++) DrawCategoryTab(surface, filter.Categories[i]);
+            surface.EndStrip();
+            bool wearing = shownCategory == WearingCategory;
+            IReadOnlyList<Tile> items = wearing ? filter.Wearing : filter.Items(shownCategory);
+            drawingWearing = wearing;
+            if (items.Count == 0)
+            {
+                surface.Label("Nothing equipped. Swipe the tabs above to browse what you own.");
+                return;
+            }
+            surface.BeginStrip(carousel);
+            for (int i = 0; i < items.Count; i++) DrawHeadsetTile(surface, items[i]);
+            surface.EndStrip();
+            if (headsetMenu != null && items.Contains(headsetMenu)) surface.HorizontalArea(drawHands);
+            else surface.StripScroller(carousel);
+        }
+
+        private bool IsListed(string category)
+        {
+            if (category == WearingCategory) return !filter.Searching;
+            for (int i = 0; i < filter.Categories.Count; i++)
+                if (filter.Categories[i] == category) return true;
+            return false;
+        }
+
+        private void DrawCategoryTab(InGameSurface surface, string category)
+        {
+            if (!chooseCategory.TryGetValue(category, out Action? choose))
+            {
+                choose = () => ShowCategory(category);
+                chooseCategory[category] = choose;
+            }
+            surface.Tab(category, (int)(category == WearingCategory ? IconGlyph.Person : IconGlyph.Shirt), category == shownCategory, false, choose);
+        }
+
+        private void ShowCategory(string category)
+        {
+            if (category == shownCategory) return;
+            bool forward = CategoryIndex(category) > CategoryIndex(shownCategory);
+            shownCategory = category;
+            headsetMenu = null;
+            carousel.Enter(forward);
+            categoryStrip.Reveal(CategoryIndex(category));
+        }
+
+        private int CategoryIndex(string category)
+        {
+            if (category == WearingCategory) return 0;
+            for (int i = 0; i < filter.Categories.Count; i++)
+                if (filter.Categories[i] == category) return filter.Searching ? i : i + 1;
+            return 0;
+        }
+
+        internal void DrawMirrorControls(InGameSurface surface, string tip)
+        {
+            surface.Label(WardrobeInventory.Status.Length > 0 ? WardrobeInventory.Status : tip);
+            if (WardrobeInventory.Items.Count > 0) DrawClearOutfit(surface);
         }
 
         private void DrawHeadsetSide(InGameSurface surface)
         {
             if (preview != null) orbit = surface.Preview(preview, HeadsetPreviewHeight, orbit);
             else surface.Block(string.Empty, HeadsetPreviewHeight);
-            if (WardrobeInventory.CanSwitchOutfit) surface.HorizontalArea(drawOutfit);
+            if (WardrobeOutfits.CanSwitch) surface.HorizontalArea(drawOutfit);
             if (WardrobeInventory.Items.Count > 0) DrawClearOutfit(surface);
             DrawStatus(surface);
         }
@@ -257,9 +343,9 @@ namespace Zetori.UI.Panels
         private void DrawOutfit()
         {
             IPanelSurface panel = drawing!;
-            if (lastOutfit != WardrobeInventory.OutfitNumber)
+            if (lastOutfit != WardrobeOutfits.Number)
             {
-                lastOutfit = WardrobeInventory.OutfitNumber;
+                lastOutfit = WardrobeOutfits.Number;
                 outfit = $"Outfit {lastOutfit}";
             }
             panel.Button("Previous", PreviousOutfit);
@@ -292,7 +378,12 @@ namespace Zetori.UI.Panels
         private void RefreshGroups()
         {
             resetTileFocus = true;
-            if (query != appliedQuery) scroll = Vector2.zero;
+            if (query != appliedQuery)
+            {
+                scroll = Vector2.zero;
+                categoryStrip.Reset();
+                carousel.Reset();
+            }
             desktopMenu = null;
             headsetMenu = null;
             appliedQuery = query;
@@ -454,10 +545,14 @@ namespace Zetori.UI.Panels
                     surface.Spacer();
                     continue;
                 }
-                Tile tile = items[i];
-                surface.Tile(tile.Item.Name, tile.Item.Equipped, tile.Thumbnail, tile.Select, !WardrobeInventory.Busy);
-                surface.Hint(tile.Hint);
+                DrawHeadsetTile(surface, items[i]);
             }
+        }
+
+        private static void DrawHeadsetTile(InGameSurface surface, Tile tile)
+        {
+            surface.Tile(tile.Item.Name, tile.Item.Equipped, tile.Thumbnail, tile.Select, !WardrobeInventory.Busy);
+            surface.Hint(tile.Hint);
         }
 
         private void Select(Tile tile)

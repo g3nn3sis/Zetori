@@ -74,6 +74,8 @@ namespace Zetori.UI.InGame.Pages
 
         private bool Present => rig != null && rig.Creator != null && rig.Creator.InRoom && rig.Creator.ActorNumber == actorNumber;
 
+        internal VRRig? Shown => Present && !ReplaySession.IsReplaying ? rig : null;
+
         internal void Open(VRRig target)
         {
             rig = target;

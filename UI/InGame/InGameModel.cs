@@ -69,6 +69,8 @@ namespace Zetori.UI.InGame
         public Transform Keyboard { get; }
         public Mesh Quad { get; }
         internal bool Shown => root.activeSelf;
+        internal Material? RimMaterial => shownRimMaterial;
+        internal float Expansion => expansion;
 
         private InGameModel(string rootName)
         {

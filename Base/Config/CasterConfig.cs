@@ -322,6 +322,8 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<HomeShortcut> InGameShortcut2 = null!;
         internal static ConfigEntry<HomeShortcut> InGameShortcut3 = null!;
         internal static ConfigEntry<bool> InGamePanelOnStream = null!;
+        internal static ConfigEntry<bool> InGamePreviewPanel = null!;
+        internal static ConfigEntry<bool> InGameYouPanel = null!;
 
         internal static ConfigEntry<string> IgnoredUpdate = null!;
 
@@ -589,6 +591,8 @@ namespace Zetori.Base.Config
             InGameShortcut2 = config.Bind("In-Game Panel", "Shortcut 2", HomeShortcut.Camera, shortcutTip);
             InGameShortcut3 = config.Bind("In-Game Panel", "Shortcut 3", HomeShortcut.Zfx, shortcutTip);
             InGamePanelOnStream = config.Bind("In-Game Panel", "Show On Stream", false, "Let the Spectator, Freecam and Web views see the in-game panel. The VR camera view always shows it.");
+            InGamePreviewPanel = config.Bind("In-Game Panel", "Preview Panel", true, "A side panel on the left that follows the page you are on: a mirror for your wardrobe, players, looks, skies, effects or who is in the room.");
+            InGameYouPanel = config.Bind("In-Game Panel", "You Panel", true, "A side panel on the right with your gorilla, saved outfits, mic mode and colour, on every page.");
 
             Style = new DesktopStyleSettings(config);
             Windows = new DesktopWindowSettings(config);

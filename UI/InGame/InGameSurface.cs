@@ -4,6 +4,8 @@
 
 using System.Globalization;
 using UnityEngine;
+using Zetori.UI.InGame.Feedback;
+using Zetori.UI.InGame.Interaction;
 
 namespace Zetori.UI.InGame
 {
@@ -28,6 +30,9 @@ namespace Zetori.UI.InGame
         private const float DefaultWeight = 1f;
         private const int NotEditing = -1;
         private const int NoMenu = -1;
+        private const string EarlierText = "<";
+        private const string LaterText = ">";
+        private const float ChannelLabelWeight = 1.4f;
 
         private enum InteractionType
         {
@@ -88,6 +93,9 @@ namespace Zetori.UI.InGame
         private bool editedThisFrame;
         private bool dismissMenu;
         private bool menuChosen;
+        private object? spotted;
+        private InGameStrip? strip;
+        private readonly List<InGameStrip> strips = new List<InGameStrip>();
         private string editText = string.Empty;
         private int editMaxLength;
 
@@ -110,6 +118,10 @@ namespace Zetori.UI.InGame
         public bool HasMenu => MenuAnchor != NoMenu;
         public bool Confirming => confirmation.Current != null;
         public bool DrewConfirmation { get; private set; }
+
+        public int Pointed { get; set; } = InGamePointer.Nothing;
+        public object? Spotlight { get; private set; }
+        public IReadOnlyList<InGameStrip> Strips => strips;
 
         public InGameElement this[int index] => elements[index];
 
@@ -134,6 +146,9 @@ namespace Zetori.UI.InGame
             nextWeight = DefaultWeight;
             region = InGameRegion.Body;
             editedThisFrame = false;
+            spotted = null;
+            strip = null;
+            strips.Clear();
             pending.Clear();
             pending.AddRange(queued);
             queued.Clear();
@@ -146,6 +161,7 @@ namespace Zetori.UI.InGame
         public void End()
         {
             if (Editing && !editedThisFrame) StopEditing();
+            if (Pointed != InGamePointer.Nothing) Spotlight = spotted;
         }
 
         public void EnterRegion(InGameRegion value)
@@ -169,6 +185,69 @@ namespace Zetori.UI.InGame
         }
 
         public void Spacer() => Add(InGameElementKind.Spacer, string.Empty, 0f, false);
+
+        public InGameElement Reserve(float height) => Add(InGameElementKind.Spacer, string.Empty, height, false);
+
+        public void Spot(int first, object subject)
+        {
+            if (Pointed >= first && Pointed < Count) spotted = subject;
+        }
+
+        public void ForgetSpotlight()
+        {
+            Spotlight = null;
+            Pointed = InGamePointer.Nothing;
+        }
+
+        public void BeginStrip(InGameStrip shown)
+        {
+            strip = shown;
+            strips.Add(shown);
+            shown.Begin();
+            if (rowDepth++ == 0) rowGroup = nextGroup++;
+        }
+
+        public void EndStrip()
+        {
+            strip = null;
+            rowDepth--;
+        }
+
+        public void StripScroller(InGameStrip scrolled)
+        {
+            int start = Count;
+            using (Row())
+            {
+                if (Stepped(EarlierText, scrolled.Scrollable)) scrolled.Page(-1);
+                nextWeight = TrackWeight;
+                InGameElement track = Add(InGameElementKind.Slider, string.Empty, InGameMetrics.SliderHeight, scrolled.Scrollable);
+                if (scrolled.Scrollable && Take(InteractionType.Slide, track, out float fraction)) scrolled.Seek(fraction);
+                track.Fraction = scrolled.Fraction;
+                if (Stepped(LaterText, scrolled.Scrollable)) scrolled.Page(1);
+            }
+            controlStart = start;
+        }
+
+        public int Channel(string label, int value, int maximum, Color tint)
+        {
+            int start = Count;
+            using (Row())
+            {
+                nextWeight = ChannelLabelWeight;
+                Add(InGameElementKind.Label, label, InGameMetrics.SliderHeight, false);
+                if (Stepped(StepDown, value > 0)) value--;
+                nextWeight = TrackWeight;
+                InGameElement track = Add(InGameElementKind.Slider, label, InGameMetrics.SliderHeight, true);
+                if (Take(InteractionType.Slide, track, out float fraction)) value = Mathf.RoundToInt(fraction * maximum);
+                if (Stepped(StepUp, value < maximum)) value++;
+                value = Mathf.Clamp(value, 0, maximum);
+                track.Fraction = value / (float)maximum;
+                track.Color = tint;
+                track.Tinted = true;
+            }
+            controlStart = start;
+            return value;
+        }
 
         public void Title(string text, Color color) => Add(InGameElementKind.Title, text, InGameMetrics.TitleHeight, false).Color = color;
 
@@ -583,6 +662,11 @@ namespace Zetori.UI.InGame
             int group = rowDepth > 0 ? rowGroup : nextGroup++;
             element.Reset(Count, kind, region, group, nextWeight, height, text, interactable);
             if (region == InGameRegion.Side) HasSide = true;
+            if (strip != null)
+            {
+                element.Strip = strip;
+                element.StripSlot = strip.Take();
+            }
             nextWeight = DefaultWeight;
             Count++;
             return element;

@@ -42,6 +42,8 @@ namespace Zetori.UI.InGame.Pages
 
         internal Color TitleColor => puppet != null ? InGameDetails.Legible(puppet.Actor.Color) : Color.white;
 
+        internal ReplayPuppet? Shown => puppet != null && ReplaySession.Player == replay ? puppet : null;
+
         internal void Open(ReplayPlayer source, ReplayPuppet target)
         {
             replay = source;

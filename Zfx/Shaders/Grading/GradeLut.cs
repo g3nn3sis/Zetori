@@ -40,6 +40,15 @@ namespace Zetori.Zfx.Shaders.Grading
             }
         }
 
+        internal static (float R, float G, float B) Graded(ZfxLook look, float red, float green, float blue)
+        {
+            float r = ToLinear(Clamp01(red));
+            float g = ToLinear(Clamp01(green));
+            float b = ToLinear(Clamp01(blue));
+            new Grade(look).Apply(ref r, ref g, ref b);
+            return (ToEncoded(r), ToEncoded(g), ToEncoded(b));
+        }
+
         private static byte Quantize(float value) => (byte)(Clamp01(value) * 255f + 0.5f);
 
         private static float ToLinear(float value) =>

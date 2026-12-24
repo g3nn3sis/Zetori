@@ -116,8 +116,9 @@ namespace Zetori.UI.InGame.Visuals
 
         public bool Warming => warmGlyphs.Count > 0 || pool.Count < warmVisualTarget || icons.Count < warmIconTarget;
 
-        private void WarmStep()
+        public void WarmStep()
         {
+            SyncFont();
             if (warmGlyphs.Count > 0)
             {
                 int glyph = warmGlyphs[warmGlyphs.Count - 1];
@@ -553,7 +554,7 @@ namespace Zetori.UI.InGame.Visuals
             float thickness = TrackThickness * (1f + TrackGrowth * engaged);
             Next().ShowQuad(center, new Vector2(width, thickness), InGameMetrics.QuadDepth - lift, TrackColor);
             var filled = new Vector2(center.x - width * 0.5f + fill * 0.5f, center.y);
-            if (fill > 0f) Next().ShowQuad(filled, new Vector2(fill, thickness), InGameMetrics.FillDepth - lift, AccentAt(filled));
+            if (fill > 0f) Next().ShowQuad(filled, new Vector2(fill, thickness), InGameMetrics.FillDepth - lift, element.Tinted ? element.Color : AccentAt(filled));
         }
 
         private void DrawSlider(InGameElement element, InGameElementFeedback state, float lift)

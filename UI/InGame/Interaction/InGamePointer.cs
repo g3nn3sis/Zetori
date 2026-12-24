@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.InGame.Feedback;
 
 namespace Zetori.UI.InGame.Interaction
 {
@@ -16,6 +17,7 @@ namespace Zetori.UI.InGame.Interaction
         private const float BehindLimit = 0.05f;
         private const float EdgeTolerance = 0.012f;
         private const float DoubleTapSeconds = 0.4f;
+        private const float SwipeDistance = 0.01f;
 
         private bool armed = true;
         private bool scrolling;
@@ -25,6 +27,10 @@ namespace Zetori.UI.InGame.Interaction
         private float pressedAt;
         private float previewTappedAt = float.NegativeInfinity;
         private Vector2 draggedFrom;
+        private float draggedAt;
+        private InGameStrip? strip;
+        private float stripPressedX;
+        private bool swiped;
 
         public bool IsLeft { get; }
         public InGamePlane Plane { get; }
@@ -94,6 +100,11 @@ namespace Zetori.UI.InGame.Interaction
             targetKind = element.Kind;
             targetText = element.Text;
             pressedAt = now;
+            if (element.Strip != null)
+            {
+                BeginSwipe(element.Strip, point, now);
+                return InGamePress.Tap;
+            }
             switch (element.Kind)
             {
                 case InGameElementKind.Field:
@@ -120,6 +131,11 @@ namespace Zetori.UI.InGame.Interaction
 
         private InGamePress Continue(InGameSurface surface, InGameElement element, Vector2 point, float now)
         {
+            if (strip != null)
+            {
+                Swipe(strip, point, now);
+                return InGamePress.None;
+            }
             if (element.Kind == InGameElementKind.Slider)
             {
                 surface.QueueSlide(element, Fraction(element, point));
@@ -141,6 +157,23 @@ namespace Zetori.UI.InGame.Interaction
             return InGamePress.Hold;
         }
 
+        private void BeginSwipe(InGameStrip pressed, Vector2 point, float now)
+        {
+            strip = pressed;
+            stripPressedX = point.x;
+            swiped = false;
+            draggedFrom = point;
+            draggedAt = now;
+        }
+
+        private void Swipe(InGameStrip pressed, Vector2 point, float now)
+        {
+            swiped |= Mathf.Abs(point.x - stripPressedX) > SwipeDistance;
+            if (swiped) pressed.Drag(point.x - draggedFrom.x, now - draggedAt);
+            draggedFrom = point;
+            draggedAt = now;
+        }
+
         private void BeginDrag(InGameSurface surface, InGameElement element, Vector2 point, float now)
         {
             if (now - previewTappedAt < DoubleTapSeconds) surface.QueueClick(element, IsLeft);
@@ -158,7 +191,7 @@ namespace Zetori.UI.InGame.Interaction
         private InGamePress Release(InGameSurface surface)
         {
             InGamePress press = InGamePress.None;
-            if (clickOnRelease && Target != Nothing)
+            if ((clickOnRelease || (strip != null && !swiped)) && Target != Nothing)
             {
                 surface.QueueClick(surface[Target], IsLeft);
                 press = InGamePress.Tap;
@@ -172,6 +205,8 @@ namespace Zetori.UI.InGame.Interaction
             Target = Nothing;
             scrolling = false;
             clickOnRelease = false;
+            strip?.Release();
+            strip = null;
         }
 
         private int Hit(InGameSurface surface, InGameLayout layout, Vector2 point)

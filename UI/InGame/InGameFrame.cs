@@ -8,16 +8,25 @@ namespace Zetori.UI.InGame
     {
         public static readonly InGameFrame Normal = new InGameFrame(1f);
 
-        private readonly float scale;
+        private readonly float margin;
 
-        public InGameFrame(float scale) => this.scale = scale;
+        public InGameFrame(float scale) : this(InGameMetrics.FaceHalfWidth * scale, InGameMetrics.FaceHalfHeight * scale, InGameMetrics.FaceMargin * scale)
+        {
+        }
 
-        public float Left => InGameMetrics.Left * scale;
-        public float Right => InGameMetrics.Right * scale;
-        public float Top => InGameMetrics.Top * scale;
-        public float Bottom => InGameMetrics.Bottom * scale;
-        public float FaceHalfWidth => InGameMetrics.FaceHalfWidth * scale;
-        public float FaceHalfHeight => InGameMetrics.FaceHalfHeight * scale;
-        public float BodyContentWidth => InGameMetrics.BodyContentWidth * scale;
+        public InGameFrame(float faceHalfWidth, float faceHalfHeight, float margin)
+        {
+            FaceHalfWidth = faceHalfWidth;
+            FaceHalfHeight = faceHalfHeight;
+            this.margin = margin;
+        }
+
+        public float FaceHalfWidth { get; }
+        public float FaceHalfHeight { get; }
+        public float Left => margin - FaceHalfWidth;
+        public float Right => FaceHalfWidth - margin;
+        public float Top => FaceHalfHeight - margin;
+        public float Bottom => margin - FaceHalfHeight;
+        public float BodyContentWidth => Right - Left - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap;
     }
 }

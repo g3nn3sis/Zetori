@@ -99,6 +99,7 @@ namespace Zetori.UI.InGame.Pages
             if (rig == null) return;
             GorillaPlayerScoreboardLine? line = row.Line;
             if (line != null && line.linePlayer != rig.Creator) line = PlayerMute.FindLine(rig.Creator);
+            int first = surface.Count;
             surface.Weighted(NameWeight);
             string name = DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator));
             surface.Button(SessionPins.Contains(rig.Creator?.UserId) ? "Pinned  " + name : name, row.Open);
@@ -106,6 +107,7 @@ namespace Zetori.UI.InGame.Pages
             surface.Label(Describe(rig));
             MuteToggle.Draw(surface, line);
             report.Draw(rig.Creator, line);
+            surface.Spot(first, rig);
         }
 
         private static string Describe(VRRig rig)
@@ -149,11 +151,13 @@ namespace Zetori.UI.InGame.Pages
         private void DrawRecordedRow(ReplayPlayer replay, RecordedRow row)
         {
             bool spectating = replay.IsSpectating(row.Puppet);
+            int first = surface.Count;
             surface.Weighted(NameWeight);
             surface.Button(DisplayFormat.NoParse(row.Puppet.Actor.Name), row.Open);
             surface.Weighted(DetailWeight);
             surface.Label(DescribeRecorded(row.Puppet));
             surface.Button(spectating ? SpectatingLabel : SpectateLabel, row.Spectate, !spectating);
+            surface.Spot(first, row.Puppet);
         }
 
         private static string DescribeRecorded(ReplayPuppet puppet)

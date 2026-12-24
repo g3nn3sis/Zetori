@@ -6,6 +6,8 @@ namespace Zetori.Zfx.Shaders.Looks
 {
     internal sealed class ZfxLook
     {
+        internal static readonly ZfxLook Plain = CreatePlain();
+
         private readonly float[] values = new float[ZfxControls.Count];
 
         internal ZfxLook()
@@ -22,6 +24,24 @@ namespace Zetori.Zfx.Shaders.Looks
         internal bool Uses(ZfxControl control) => values[(int)control] > 0.001f;
 
         internal void CopyFrom(ZfxLook other) => Array.Copy(other.values, values, values.Length);
+
+        internal void Blend(ZfxLook from, ZfxLook to, float amount)
+        {
+            for (int i = 0; i < values.Length; i++)
+                this[(ZfxControl)i] = from.values[i] + (to.values[i] - from.values[i]) * amount;
+        }
+
+        private static ZfxLook CreatePlain()
+        {
+            var plain = new ZfxLook();
+            foreach (ZfxControlInfo info in ZfxControls.All)
+                if (!Shapes(info.Control)) plain[info.Control] = 0f;
+            return plain;
+        }
+
+        private static bool Shapes(ZfxControl control) =>
+            control is ZfxControl.Radius or ZfxControl.FogHeight or ZfxControl.FogSkyColor or ZfxControl.Roughness or ZfxControl.BloomThreshold
+                or ZfxControl.BloomSpread or ZfxControl.ShadowHue or ZfxControl.HighlightHue;
 
         internal bool Matches(ZfxLook other)
         {

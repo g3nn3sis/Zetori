@@ -106,5 +106,12 @@ The headset and HUD editor use the full gradient.
   panel's **Overlays** page switches the overlays on the game window.
 - Save two looks in **Look Presets**, switch between them, then load a main preset and
   restart. Check that the last look stays. Rename, update and delete a look, in the headset too.
+- Open the headset panel. Check that both side panels unfold beside it, that your figure waves, copies your movement and shows
+  your cosmetics, and that swiping turns it. Switch outfits and check the figure twirls and changes.
+- Drag a colour slider on the right side panel. Check the figure changes at once and others see the colour after you stop.
+- Open **Wardrobe** in the headset. Check that your figure crosses to the left, that swiping the tabs and cosmetics scrolls
+  without equipping anything, and that a tap equips one item. Repeat with **Preview Panel** off.
+- Point at ZFX presets, skies, effect groups and players. Check that the left side panel previews each one.
+- Compare the headset frame rate with the side panels on and off in a full room.
 - Close SteamVR while the game runs. Check that the log switches to the Desktop features and that
   WASD works.

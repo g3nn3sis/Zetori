@@ -5,6 +5,7 @@
 using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
@@ -12,7 +13,9 @@ using Zetori.GameCamera.Vr;
 using Zetori.Replay;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
+using Zetori.UI.InGame.Companions;
 using Zetori.UI.InGame.Pages;
+using Zetori.UI.Panels;
 using Zetori.UI.Tips;
 using Zetori.UI.InGame.Interaction;
 using Zetori.UI.InGame.Visuals;
@@ -34,10 +37,6 @@ namespace Zetori.UI.InGame
         private const float RimFlashSeconds = 0.6f;
         private const float HoldGlowRate = 12f;
         private const float HoldGlowStrength = 0.5f;
-        private const float TapStrength = 0.15f;
-        private const float TapSeconds = 0.03f;
-        private const float HoldStrength = 0.35f;
-        private const float HoldSeconds = 0.08f;
         private const float SummonStrength = 0.2f;
         private const float SummonSeconds = 0.05f;
         private const float ExpansionStiffness = 220f;
@@ -59,6 +58,8 @@ namespace Zetori.UI.InGame
         private readonly PanelMotion motion = new PanelMotion();
         private readonly PopTransition transition = new PopTransition();
         private readonly InGamePages pages;
+        private readonly WardrobePanel wardrobe;
+        private InGameCompanions? companions;
         private InGameModel? model;
         private InGameVisuals? visuals;
         private InGameHands? hands;
@@ -71,6 +72,7 @@ namespace Zetori.UI.InGame
 
         internal InGamePanel(PanelOrchestrator owner)
         {
+            wardrobe = owner.Wardrobe;
             pages = new InGamePages(surface, owner, Recenter, Close);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
         }
@@ -115,7 +117,7 @@ namespace Zetori.UI.InGame
             transition.Step(open, Time.unscaledDeltaTime);
             if (transition.Closed)
             {
-                if (visuals.Warming) WarmUp(tagger, player, model, visuals, now);
+                if (Warming(visuals)) WarmUp(tagger, player, model, visuals, now);
                 else HideNow();
                 return;
             }
@@ -123,13 +125,23 @@ namespace Zetori.UI.InGame
             if (Interactive) UpdateGrab(tagger, model);
             else grip.Release();
             float deltaTime = Time.unscaledDeltaTime;
-            motion.Tick(deltaTime, TakeRootMovement(model.Root, player.scale), grip.Holder != null);
+            Vector3 moved = TakeRootMovement(model.Root, player.scale);
+            motion.Tick(deltaTime, new Vector2(moved.x, moved.y) * MotionPerMetre, grip.Holder != null);
             model.SetScale(player.scale * Size * transition.Scale, motion.Scale);
             UpdateRim(model, deltaTime);
             Color32 accent = ColorSpace.Current.Color;
             if (PanelGradient.Active) model.SetRimGradient();
             else model.SetAccent(accent);
             UpdateContent(tagger, model, visuals, accent, now);
+            UpdateCompanions(tagger, model, moved.z, accent, now, deltaTime);
+        }
+
+        private bool Warming(InGameVisuals drawn) => drawn.Warming || companions is { Warming: true };
+
+        private void UpdateCompanions(GorillaTagger tagger, InGameModel panel, float movedAway, Color32 accent, float now, float deltaTime)
+        {
+            try { companions?.Tick(tagger, grip, panel, open, Interactive, surface.Spotlight, movedAway, accent, now, deltaTime); }
+            catch (Exception e) { Log.ExceptionOnce("in-game-side-panels", e, "Updating the headset side panels failed"); }
         }
 
         internal bool Prepare()
@@ -139,7 +151,7 @@ namespace Zetori.UI.InGame
             if (tagger == null || player == null) return false;
             EnsureModel();
             if (model == null || visuals == null) return false;
-            if (visuals.Warming)
+            if (Warming(visuals))
             {
                 WarmUp(tagger, player, model, visuals, Time.unscaledTime);
                 return false;
@@ -191,6 +203,7 @@ namespace Zetori.UI.InGame
                 if (Interactive) Point(tagger, panel, pointer, now);
                 else pointer.Reset();
             }
+            surface.Pointed = InGameTouch.PointedAt(surface, pointers);
             pages.ShowHint(HoveredHint());
             drawn.Render(surface, layout, pointers, accent, open, Time.unscaledDeltaTime);
         }
@@ -203,12 +216,11 @@ namespace Zetori.UI.InGame
             return new InGameFrame(target);
         }
 
-        private Vector2 TakeRootMovement(Transform root, float playerScale)
+        private Vector3 TakeRootMovement(Transform root, float playerScale)
         {
             Vector3 delta = root.position - lastRootPosition;
             lastRootPosition = root.position;
-            Vector3 local = root.InverseTransformDirection(delta);
-            return new Vector2(local.x, local.y) * (MotionPerMetre / playerScale);
+            return root.InverseTransformDirection(delta) / playerScale;
         }
 
         private void UpdateRim(InGameModel panel, float deltaTime)
@@ -224,13 +236,7 @@ namespace Zetori.UI.InGame
             Transform plane = pointer.Plane == InGamePlane.Keyboard ? panel.Keyboard : panel.Content;
             Vector3 local = plane.InverseTransformPoint(hand.Finger.position);
             pointer.HoldSeconds = CasterConfig.InGameHoldTime.Value;
-            InGamePress press = pointer.Update(local, hand == grip.Holder, surface, layout, now);
-            if (press == InGamePress.None) return;
-            if (press == InGamePress.Hold) InteractionSounds.Play(InteractionCue.Alternate);
-            else if (pointer.Target != InGamePointer.Nothing || pointer.Scrolling) InteractionSounds.Play(InteractionCue.Tap);
-            if (!CasterConfig.InGamePanelHaptics.Value) return;
-            if (press == InGamePress.Hold) tagger.StartVibration(hand.IsLeft, HoldStrength, HoldSeconds);
-            else tagger.StartVibration(hand.IsLeft, TapStrength, TapSeconds);
+            InGameTouch.Feel(tagger, pointer, pointer.Update(local, hand == grip.Holder, surface, layout, now));
         }
 
         private static void PressButton(Action action, bool isLeft)
@@ -241,20 +247,15 @@ namespace Zetori.UI.InGame
             bool saved = spots != CameraSpots.SavedCount;
             if (saved) InteractionSounds.Play(InteractionCue.Confirm);
             if (!saved && (recording || !ReplaySession.IsRecording)) return;
-            if (!CasterConfig.InGamePanelHaptics.Value) return;
             GorillaTagger? tagger = GorillaTagger.Instance;
-            if (tagger != null) tagger.StartVibration(isLeft, HoldStrength, HoldSeconds);
+            if (tagger != null) InGameTouch.Pulse(tagger, isLeft, InGameTouch.HoldStrength, InGameTouch.HoldSeconds);
         }
 
         private string HoveredHint()
         {
-            foreach (InGamePointer pointer in pointers)
-            {
-                if (pointer.Plane != InGamePlane.Panel || pointer.Hovered == InGamePointer.Nothing || pointer.Hovered >= surface.Count) continue;
-                string hint = surface[pointer.Hovered].Hint;
-                if (hint.Length > 0) return WordedForTouch(hint);
-            }
-            return string.Empty;
+            string hint = InGameTouch.HintUnder(surface, pointers);
+            if (hint.Length == 0) hint = companions?.Hint ?? string.Empty;
+            return hint.Length > 0 ? WordedForTouch(hint) : string.Empty;
         }
 
         private static string WordedForTouch(string hint) => hint
@@ -266,6 +267,7 @@ namespace Zetori.UI.InGame
         private void ResetInteraction()
         {
             surface.ResetInteraction();
+            surface.ForgetSpotlight();
             layout.ResetScroll();
             foreach (InGamePointer pointer in pointers) pointer.Reset();
         }
@@ -279,7 +281,7 @@ namespace Zetori.UI.InGame
                 InteractionSounds.Play(InteractionCue.Open);
                 TipsSeen.MarkInGamePanelOpened();
             }
-            if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(true, SummonStrength, SummonSeconds);
+            InGameTouch.Pulse(tagger, true, SummonStrength, SummonSeconds);
         }
 
         private void Summon(GorillaTagger tagger, GTPlayer player)
@@ -310,6 +312,7 @@ namespace Zetori.UI.InGame
             model = InGameModel.Create(RootName);
             visuals = new InGameVisuals(model);
             visuals.Warm(pages.WarmGlyphs, pages.WarmCards * WarmVisualsPerCard, pages.WarmCards * WarmIconsPerCard);
+            companions = new InGameCompanions(model, pages, wardrobe, PressButton);
         }
 
         private void WarmUp(GorillaTagger tagger, GTPlayer player, InGameModel panel, InGameVisuals drawn, float now)
@@ -318,6 +321,7 @@ namespace Zetori.UI.InGame
             panel.Show();
             panel.SetScale(0f, Vector2.one);
             UpdateContent(tagger, panel, drawn, ColorSpace.Current.Color, now);
+            if (!drawn.Warming) companions?.WarmStep();
         }
 
         private void Recenter()
@@ -346,6 +350,7 @@ namespace Zetori.UI.InGame
             surface.ResetInteraction();
             foreach (InGamePointer pointer in pointers) pointer.Reset();
             model?.Hide();
+            companions?.Hide();
             pages.Conceal();
             if (pages.ApplyRequestedPage()) layout.ResetScroll();
             float size = pages.Expansion;
@@ -359,14 +364,19 @@ namespace Zetori.UI.InGame
             if (tookHold == null) return;
             motion.Kick(PanelMotion.GrabKick);
             InteractionSounds.Play(InteractionCue.Grab);
-            if (CasterConfig.InGamePanelHaptics.Value) tagger.StartVibration(tookHold.IsLeft, TapStrength, TapSeconds);
+            InGameTouch.Pulse(tagger, tookHold.IsLeft, InGameTouch.TapStrength, InGameTouch.TapSeconds);
         }
 
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
             GTPlayer? player = GTPlayer.Instance;
             bool headset = player != null && camera == player.mainCamera;
-            if (model != null && model.Shown) model.SetHiddenFromView(!headset && !ShownOffHeadset);
+            if (model != null && model.Shown)
+            {
+                bool hidden = !headset && !ShownOffHeadset;
+                model.SetHiddenFromView(hidden);
+                companions?.SetHiddenFromView(hidden);
+            }
             if (hands != null && hands.Shown) hands.SetHiddenFromView(!headset);
             if (wireframe == null || !wireframe.Shown) return;
             wireframe.SetHiddenFromView(!headset);
@@ -377,6 +387,8 @@ namespace Zetori.UI.InGame
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
             pages.Dispose();
+            companions?.Dispose();
+            companions = null;
             model?.Dispose();
             model = null;
             visuals = null;

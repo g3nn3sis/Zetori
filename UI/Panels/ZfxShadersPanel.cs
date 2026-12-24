@@ -69,8 +69,10 @@ namespace Zetori.UI.Panels
                             continue;
                         }
                         ZfxPreset preset = presets[i];
+                        int button = surface.Count;
                         surface.Button(preset.Name, () => PresetPicker.Use(preset), Settings.Preset.Value != preset.Name);
                         surface.Hint(preset.Description);
+                        surface.Spot(button, preset);
                     }
                 }
             }

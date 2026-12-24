@@ -10,6 +10,7 @@ namespace Zetori.UI.InGame
     {
         public const float FaceHalfWidth = 0.217f;
         public const float FaceHalfHeight = 0.167f;
+        public const float FaceMargin = FaceHalfWidth - Right;
         public const float FaceDepth = -0.0102f;
         public const float Left = -0.206f;
         public const float Right = 0.206f;
@@ -51,7 +52,7 @@ namespace Zetori.UI.InGame
         public const float MenuBorder = 0.0012f;
         public const float MenuMinimumWidth = 0.12f;
 
-        public const float KeyboardInset = FaceHalfWidth - Right;
+        public const float KeyboardInset = FaceMargin;
         public const float KeyboardBorder = 0.0018f;
         public const float KeyboardRimDepth = -0.0096f;
 
@@ -66,8 +67,6 @@ namespace Zetori.UI.InGame
         private const float LabelPadding = 0.003f;
         private const float LabelCharacterWidth = 0.0052f;
         private const int MaximumLabelLines = 4;
-
-        public static float BodyContentWidth => Right - ScrollbarWidth - ScrollbarGap - Left;
 
         public static float BlockHeight(int lines) => lines * LabelLineHeight + LabelPadding;
 

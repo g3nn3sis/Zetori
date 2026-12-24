@@ -29,6 +29,10 @@ namespace Zetori.UI.Panels
         {
             CasterConfig.InGamePanelSize.Value = panel.Slider("Panel Size", CasterConfig.InGamePanelSize.Value, CasterConfig.MinimumInGamePanelSize, CasterConfig.MaximumInGamePanelSize, "F2", "x");
             panel.Hint(CasterConfig.InGamePanelSize);
+            CasterConfig.InGamePreviewPanel.Value = panel.Toggle("Preview Panel", CasterConfig.InGamePreviewPanel.Value);
+            panel.Hint(CasterConfig.InGamePreviewPanel);
+            CasterConfig.InGameYouPanel.Value = panel.Toggle("You Panel", CasterConfig.InGameYouPanel.Value);
+            panel.Hint(CasterConfig.InGameYouPanel);
             CasterConfig.InGamePanelHaptics.Value = panel.Toggle("Haptics", CasterConfig.InGamePanelHaptics.Value);
             panel.Hint(CasterConfig.InGamePanelHaptics);
             InteractionSoundControls.Draw(panel);
@@ -50,7 +54,7 @@ namespace Zetori.UI.Panels
             }
             CasterConfig.InGameHoldTime.Value = panel.Slider("Hold Time", CasterConfig.InGameHoldTime.Value, CasterConfig.MinimumHoldTime, CasterConfig.MaximumHoldTime, "F2", "s", 0.05f);
             panel.Hint(CasterConfig.InGameHoldTime);
-            panel.Label("Double press left primary to open or close this panel. Grip a side handle to move it; it stays where you leave it. Hold a button to do what right-clicking it does on desktop.");
+            panel.Label("Double press left primary to open or close this panel. Grip a side handle to move it; it stays where you leave it. Swipe the figures to turn them. Hold a button to do what right-clicking it does on desktop.");
         }
 
         private static void DrawShortcut(IPanelSurface panel, string label, ConfigEntry<HomeShortcut> entry)

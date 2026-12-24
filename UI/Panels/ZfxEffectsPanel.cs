@@ -4,6 +4,7 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using Zetori.Zfx.Effects;
 
@@ -21,9 +22,12 @@ namespace Zetori.UI.Panels
             foreach (EffectGroupSettings group in Settings.Groups)
             {
                 EffectGroupSettings shown = group;
+                var surface = panel as InGameSurface;
+                int first = surface?.Count ?? 0;
                 shown.Shown.Value = panel.FoldToggle(shown.Info.Title, shown.Shown.Value, out bool open);
                 panel.Hint(shown.Shown);
                 if (open) panel.Indented(() => DrawGroup(panel, shown));
+                surface?.Spot(first, shown);
             }
         }
 

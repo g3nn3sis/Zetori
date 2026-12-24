@@ -27,8 +27,6 @@ namespace Zetori.Player.Wardrobe
         internal static string Status { get; private set; } = Waiting;
         internal static int Revision { get; private set; }
         internal static bool Busy => pending != null;
-        internal static bool CanSwitchOutfit => owner != null && !Busy && CosmeticsController.CanScrollOutfits();
-        internal static int OutfitNumber => SelectedOutfit + 1;
         internal static bool CanClear => owner != null && !Busy && AnyEquipped();
 
         internal static void Refresh()
@@ -85,19 +83,9 @@ namespace Zetori.Player.Wardrobe
 
         internal static void SwitchOutfit(bool forward)
         {
-            if (!CanSwitchOutfit || owner == null || owner != CosmeticsController.instance) return;
-            try
-            {
-                if (!Ready(owner)) return;
-                owner.PressWardrobeScrollOutfit(forward);
-                Status = string.Empty;
-                Sync(owner);
-            }
-            catch (Exception e)
-            {
-                Status = "Could not switch outfits.";
-                Log.Exception(e, "Switching wardrobe outfits failed");
-            }
+            if (owner == null || !WardrobeOutfits.CanSwitch) return;
+            Status = WardrobeOutfits.Switch(forward) ? string.Empty : "Could not switch outfits.";
+            nextPoll = 0f;
         }
 
         internal static void ClearOutfit()

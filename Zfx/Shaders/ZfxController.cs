@@ -49,8 +49,6 @@ namespace Zetori.Zfx.Shaders
         private const float LowestHeadsetRate = 60f;
         private const float HeadsetCoverSlack = 2f;
 
-        private static readonly ZfxLook PlainLook = Plain();
-
         private readonly Dictionary<Camera, ZfxView> views = new Dictionary<Camera, ZfxView>();
         private readonly ZfxLook chosen = new ZfxLook();
         private readonly ZfxLook look = new ZfxLook();
@@ -139,7 +137,7 @@ namespace Zetori.Zfx.Shaders
             {
                 lookChanged = false;
                 Settings.Read(chosen);
-                Blend(PlainLook, chosen, Settings.Strength.Value);
+                look.Blend(ZfxLook.Plain, chosen, Settings.Strength.Value);
                 grade!.Invalidate();
             }
             grade!.Tick(look);
@@ -149,27 +147,6 @@ namespace Zetori.Zfx.Shaders
             LightLamps();
             Prune();
         }
-
-        private void Blend(ZfxLook from, ZfxLook to, float amount)
-        {
-            for (int i = 0; i < ZfxControls.Count; i++)
-            {
-                var control = (ZfxControl)i;
-                look[control] = Mathf.Lerp(from[control], to[control], amount);
-            }
-        }
-
-        private static ZfxLook Plain()
-        {
-            var plain = new ZfxLook();
-            foreach (ZfxControlInfo info in ZfxControls.All)
-                if (!Shapes(info.Control)) plain[info.Control] = 0f;
-            return plain;
-        }
-
-        private static bool Shapes(ZfxControl control) =>
-            control is ZfxControl.Radius or ZfxControl.FogHeight or ZfxControl.FogSkyColor or ZfxControl.Roughness or ZfxControl.BloomThreshold
-                or ZfxControl.BloomSpread or ZfxControl.ShadowHue or ZfxControl.HighlightHue;
 
         private void Govern(float deltaTime)
         {
