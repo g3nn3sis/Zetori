@@ -99,6 +99,7 @@ Mic/TextToSpeech/      Typed speech for the Voice panel
 NameTags/              Nametags
 TagManager/            Tag Manager and its patches
 FunFeatures/           Fun Features: poses on your own rig that the room sees, and the patch that applies them
+Functions/             Desktop and headset switching: which components and panels each one gets, updated when a headset comes or goes
 World/                 Time of day and weather
 Sky/                   Skies: painted panoramas, the catalogue, and the light a sky gives ZFX
 Sky/Live/              The calculated Day & Night sky: sun turn, nightly plan, colours and baked maps
