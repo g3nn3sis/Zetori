@@ -194,5 +194,6 @@
 		<Compile Include="..\..\UI\InGame\Pages\HomeShortcut*.cs" />
 		<Compile Include="..\..\UI\InGame\Pages\InGameHomeTabs.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraScreenPunch.cs" />
+		<Compile Include="..\..\Shared\Geometry\*.cs" Exclude="..\..\Shared\Geometry\UnityConversions.cs" />
 	</ItemGroup>
 </Project>
