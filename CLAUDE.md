@@ -114,6 +114,7 @@ GameCamera/            Spectator camera: CameraManager, CameraWrapper, CameraMod
 GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera modes, and their shared HeadView
 GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid
 GameCamera/Vr/         VR camera tablet
+GameCamera/Vr/Preview/ VR Preview: the headset menus on desktop, with the mouse as the hand
 GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen markers
 GameCamera/Transitions/ Blends between camera views and wall avoidance
 GameCamera/Framing/    Frame shapes, guides, safe zones and letterbox
@@ -335,6 +336,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - A side panel in the headset is a `CompanionWing` with its own `InGameSurface`. It shows an `ICompanionView`, chosen from
   `InGamePages.Topic`. To preview what the hand points at, a page calls `surface.Spot(first, subject)` after drawing the
   controls for that subject, and `InGameCompanions` reads it from `surface.Spotlight`.
+- `VrPreview.Active` shows the headset menus on desktop; `VrCameraRig.HeadsetActive` stays false, so ZFX, presets and layout still
+  follow the desktop. Anything the hand can touch must be offered to the mouse with `VrPreview.Offer` each frame.
+- A control's text is part of its identity while it is pressed. Give a dragged control text that does not change with its value.
 - Items in an `InGameStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
 - `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a
   `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.

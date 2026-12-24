@@ -106,6 +106,8 @@ The headset and HUD editor use the full gradient.
   panel's **Overlays** page switches the overlays on the game window.
 - Save two looks in **Look Presets**, switch between them, then load a main preset and
   restart. Check that the last look stays. Rename, update and delete a look, in the headset too.
+- Without a headset, press **F8**, then **F9** and **F10**. Click buttons, drag sliders and side handles, scroll while dragging,
+  spin the figures and fly with right mouse. Press **F8** again and check that the camera mode you had comes back.
 - Open the headset panel. Check that both side panels unfold beside it, that your figure waves, copies your movement and shows
   your cosmetics, and that swiping turns it. Switch outfits and check the figure twirls and changes.
 - Drag a colour slider on the right side panel. Check the figure changes at once and others see the colour after you stop.

@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.XR;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Modes;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
 using Zetori.UI.Loading;
@@ -95,15 +96,18 @@ namespace Zetori.GameCamera.Vr
             float scale = player.scale;
             float now = Time.unscaledTime;
             float deltaTime = Time.unscaledDeltaTime;
-            grip.Sync(tagger, input);
+            if (VrPreview.Active) VrPreview.Sync(grip);
+            else grip.Sync(tagger, input);
             Pose head = HeadView.Eyes(tagger.offlineVRRig);
 
+            if (VrCameraDirector.TryTakeDismissal() && TabletVisible) Dismiss(tagger);
             if (VrCameraDirector.TryTakeSummon()) SummonOnRequest(tagger, output, head, scale);
             if (summonPress.Update(input.rightControllerPrimaryButton, now)) ToggleTablet(tagger, output, head, scale);
             else SummonOnArrival(tagger, output, head, scale, now);
             if (VrCameraDirector.TryTakePlacement(out Pose spot)) Place(tagger, output, spot);
             DeployFollowerOnSelection(tagger, output, head, scale);
             if (model != null) UpdateTablet(tagger, model, head, scale, now, deltaTime);
+            if (model != null && TabletInteractive) model.OfferToPreview();
             VrCameraDirector.TabletPose = model != null && TabletInteractive ? new Pose(model.Root.position, model.Root.rotation) : (Pose?)null;
 
             Transform? trackingSpace = tagger.mainCamera != null ? tagger.mainCamera.transform.parent : null;

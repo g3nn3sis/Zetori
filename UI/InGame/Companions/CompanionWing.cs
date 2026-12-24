@@ -148,6 +148,7 @@ namespace Zetori.UI.InGame.Companions
                 if (usable) Point(tagger, grip, pointer, now);
                 else pointer.Reset();
             }
+            if (usable) layout.OfferToPreview(Model.Content, Model.Keyboard);
             Surface.Pointed = InGameTouch.PointedAt(Surface, pointers);
             visuals.Render(Surface, layout, pointers, accent, shown, deltaTime);
             view.Present(Model, deltaTime);

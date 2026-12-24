@@ -9,6 +9,7 @@ using Zetori.GameCamera.Framing;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Player;
 using Zetori.Player.Movement;
 using Zetori.Replay;
@@ -39,6 +40,7 @@ namespace Zetori.GameCamera
         private CameraMode? runningMode;
         private VrCameraRig? vrRig;
         private readonly TransitionStage transitions = new TransitionStage();
+        private readonly PreviewEyes previewEyes = new PreviewEyes();
         private readonly FramingStage framing = new FramingStage();
 
         internal void LateUpdate()
@@ -46,6 +48,7 @@ namespace Zetori.GameCamera
             RunsSpectator = false;
             LimitDesktopControls();
             if (!EnsureCamera()) return;
+            previewEyes.Restore();
             if (LoadingScreen.Showing) PrepareVrCamera(camera!);
             bool listens = audioListener && !HeadsetHearsGame;
             if (Takeover != null)
@@ -55,6 +58,11 @@ namespace Zetori.GameCamera
                 framing.Reset();
                 camera!.Apply(fieldOfView, nearClipPlane, listens);
                 Takeover(camera);
+                return;
+            }
+            if (VrPreview.Active)
+            {
+                PreviewVr(camera!, listens);
                 return;
             }
             if (RunsVrCamera)
@@ -73,6 +81,19 @@ namespace Zetori.GameCamera
             RunMode(camera);
             if (transitioning) ApplyTransitions(camera);
             Frame(camera);
+        }
+
+        private void PreviewVr(CameraWrapper output, bool listens)
+        {
+            if (ActiveMode == CameraMode.Camera) RunVr(output, listens);
+            else
+            {
+                PutVrCameraAway();
+                LeaveDesktopMode();
+            }
+            framing.Reset();
+            previewEyes.Show(output, listens);
+            ShotFieldOfView = output.Camera.fieldOfView;
         }
 
         private void Frame(CameraWrapper output)
@@ -298,6 +319,7 @@ namespace Zetori.GameCamera
             transitions.Dispose();
             framing.Dispose();
             RunsSpectator = false;
+            previewEyes.Restore();
             camera?.HandBack();
             camera = null;
             base.OnDestroy();

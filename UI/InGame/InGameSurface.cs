@@ -237,7 +237,7 @@ namespace Zetori.UI.InGame
                 Add(InGameElementKind.Label, label, InGameMetrics.SliderHeight, false);
                 if (Stepped(StepDown, value > 0)) value--;
                 nextWeight = TrackWeight;
-                InGameElement track = Add(InGameElementKind.Slider, label, InGameMetrics.SliderHeight, true);
+                InGameElement track = Add(InGameElementKind.Slider, string.Empty, InGameMetrics.SliderHeight, true);
                 if (Take(InteractionType.Slide, track, out float fraction)) value = Mathf.RoundToInt(fraction * maximum);
                 if (Stepped(StepUp, value < maximum)) value++;
                 value = Mathf.Clamp(value, 0, maximum);

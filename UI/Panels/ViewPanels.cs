@@ -6,6 +6,7 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Hud.Layout;
 using Zetori.Hud.Overlays;
 using Zetori.Player;
@@ -126,6 +127,7 @@ namespace Zetori.UI.Panels
             GorillaController.mouseClick = panel.Toggle("Mouse Click", GorillaController.mouseClick);
             panel.Hint(CasterConfig.MouseClick);
             DrawFlightSpeeds(panel);
+            if (panel.Fold("VR Preview")) panel.Indented(() => DrawVrPreview(panel));
         }
 
         internal static void DrawFreecam(IPanelSurface panel)
@@ -158,6 +160,25 @@ namespace Zetori.UI.Panels
             panel.Button("Reset Position", MiniMap.ResetPosition);
             panel.Hint("Put the minimap back in its corner.");
             HudEditButton.Draw(panel);
+        }
+
+        private static void DrawVrPreview(IPanelSurface panel)
+        {
+            if (VrCameraRig.HeadsetActive)
+            {
+                panel.Label("Take the headset off to use this.");
+                return;
+            }
+            if (panel.Toggle("VR Preview", VrPreview.Active) != VrPreview.Active) VrPreview.Toggle();
+            panel.Hint(CasterConfig.VrPreviewKey);
+            using (panel.Row())
+            {
+                panel.Button("VR Tablet", VrPreview.TogglePanel);
+                panel.Hint(CasterConfig.VrPreviewPanelKey);
+                panel.Button("Camera Tablet", VrPreview.ToggleCamera);
+                panel.Hint(CasterConfig.VrPreviewCameraKey);
+            }
+            panel.Label("Click to press. Drag a side handle to move a tablet and scroll to bring it nearer or further. Hold right mouse with WASD on to look around and fly.");
         }
 
         private static void DrawFlightSpeeds(IPanelSurface panel)

@@ -5,6 +5,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using Zetori.Base;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Hud;
 using Zetori.UI.Icons;
 using Zetori.Shared.Assets;
@@ -20,6 +21,7 @@ namespace Zetori.UI.InGame
         private const float HandleOffset = 0.262f;
         private const float HandleHalfLength = 0.105f;
         private const float HandleReach = 0.075f;
+        private const float PreviewHandleHalfWidth = 0.022f;
         private const float MinimumScale = 0.001f;
         private const float KeyboardHingeHeight = -0.185f;
         private const float KeyboardHingeDepth = -0.03f;
@@ -197,6 +199,13 @@ namespace Zetori.UI.InGame
         internal void Hide()
         {
             if (root.activeSelf) root.SetActive(false);
+        }
+
+        internal void OfferHandlesToPreview()
+        {
+            var handle = new Vector2(PreviewHandleHalfWidth, HandleHalfLength * expansion);
+            VrPreview.Offer(PreviewTarget.On(Root, new Vector3(-HandleOffset * expansion, 0f, 0f), handle, true));
+            VrPreview.Offer(PreviewTarget.On(Root, new Vector3(HandleOffset * expansion, 0f, 0f), handle, true));
         }
 
         public bool WithinGrabReach(Vector3 hand)

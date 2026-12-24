@@ -60,6 +60,8 @@ full control list and the Presets panel to save a setup.
 | `P` / `,` / `.` / `F1` | Pause replay / step back / step forward / show or hide the timeline |
 | `F7` | Add a marker while recording |
 | `Ctrl` + `Z` / `Ctrl` + `Shift` + `Z` | Undo / redo a setting change |
+| `F8` | VR Preview: try the headset menus on desktop with the mouse |
+| `F9` / `F10` | Open or close the VR tablet / camera tablet in VR Preview |
 | Double-press left `X` / right `A` | Toggle VR panel / camera tablet (with Stream From Camera on) |
 
 In VR, touch controls to use them and grip the panel handles or camera side bars to move them.

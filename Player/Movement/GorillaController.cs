@@ -5,6 +5,7 @@
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Replay;
 using Zetori.Shared;
 using Zetori.UI;
@@ -142,7 +143,7 @@ namespace Zetori.Player.Movement
 
         private void QueueClick(Mouse mouse)
         {
-            clickBlocked = PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
+            clickBlocked = VrPreview.Pointing || PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
             clickQueued = true;
         }
 

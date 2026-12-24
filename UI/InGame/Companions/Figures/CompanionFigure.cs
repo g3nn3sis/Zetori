@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Player.Rig;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
@@ -18,6 +19,8 @@ namespace Zetori.UI.InGame.Companions.Figures
         private const float StandForward = -0.006f;
         private const float TouchRadius = 0.42f;
         private const float TouchHeight = 1.15f;
+        private const float PreviewHalfWidth = 0.38f;
+        private const float PreviewLift = 0.6f;
         private const float TurnSmoothTime = 0.6f;
         private const float PopStiffness = 170f;
         private const float PopDamping = 13f;
@@ -83,6 +86,7 @@ namespace Zetori.UI.InGame.Companions.Figures
         internal void Touch(GorillaTagger tagger, HandGrip grip, float deltaTime)
         {
             if (!Visible) return;
+            OfferToPreview();
             if (!TryTouch(grip.Left, grip, out Vector3 point) && !TryTouch(grip.Right, grip, out point))
             {
                 touchedAt = null;
@@ -91,6 +95,14 @@ namespace Zetori.UI.InGame.Companions.Figures
             if (touchedAt is { } previous) spin.Drag(point.x - previous.x, TouchRadius, deltaTime);
             else InGameTouch.Pulse(tagger, touchedLeft, InGameTouch.TapStrength, InGameTouch.TapSeconds);
             touchedAt = point;
+        }
+
+        private void OfferToPreview()
+        {
+            float size = stand.lossyScale.x;
+            Quaternion facing = stand.rotation * Quaternion.Euler(0f, 180f - spin.Degrees, 0f);
+            var halfSize = new Vector2(PreviewHalfWidth, TouchHeight * 0.5f) * size;
+            VrPreview.Offer(new PreviewTarget(stand.position + stand.up * halfSize.y, facing, halfSize, PreviewLift * size, 0f, false));
         }
 
         private bool TryTouch(VrHand hand, HandGrip grip, out Vector3 point)

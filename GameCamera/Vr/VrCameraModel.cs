@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Shared;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
@@ -26,6 +27,7 @@ namespace Zetori.GameCamera.Vr
         private const float PreviewRate = 30f;
         private const float BarOffset = 0.262f;
         private const float BarHalfLength = 0.105f;
+        private const float PreviewBarHalfWidth = 0.022f;
         private const float GrabReach = 0.11f;
         private const float ModeColumn = 0.16225f;
         private const float FirstModeRow = 0.09455f;
@@ -134,6 +136,15 @@ namespace Zetori.GameCamera.Vr
 
         internal Pose LensPose(float scale) =>
             new Pose(Root.position + Root.rotation * (Lens.localPosition * scale), Root.rotation * Lens.localRotation);
+
+        internal void OfferToPreview()
+        {
+            var face = new Vector2(InGameMetrics.FaceHalfWidth, InGameMetrics.FaceHalfHeight);
+            var bar = new Vector2(PreviewBarHalfWidth, BarHalfLength);
+            VrPreview.Offer(PreviewTarget.On(Root, new Vector3(0f, 0f, InGameMetrics.FaceDepth), face));
+            VrPreview.Offer(PreviewTarget.On(Root, new Vector3(-BarOffset, 0f, 0f), bar, true));
+            VrPreview.Offer(PreviewTarget.On(Root, new Vector3(BarOffset, 0f, 0f), bar, true));
+        }
 
         public bool WithinGrabReach(Vector3 hand)
         {

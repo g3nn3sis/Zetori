@@ -4,6 +4,7 @@
 
 using Zetori.UI.InGame.Feedback;
 using UnityEngine;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.UI.InGame
@@ -49,6 +50,12 @@ namespace Zetori.UI.InGame
                 return Mathf.Abs(point.x) <= Frame.FaceHalfWidth + tolerance && Mathf.Abs(point.y) <= Frame.FaceHalfHeight + tolerance;
             return HasKeyboard && Mathf.Abs(point.x) <= InGameMetrics.FaceHalfWidth + tolerance
                 && point.y <= tolerance && point.y >= -KeyboardHeight - tolerance;
+        }
+
+        public void OfferToPreview(Transform panel, Transform keyboard)
+        {
+            VrPreview.Offer(PreviewTarget.On(panel, new Vector3(0f, 0f, InGameMetrics.FaceDepth), new Vector2(Frame.FaceHalfWidth, Frame.FaceHalfHeight)));
+            if (HasKeyboard) VrPreview.Offer(PreviewTarget.On(keyboard, new Vector3(0f, -KeyboardHeight * 0.5f, InGameMetrics.FaceDepth), new Vector2(InGameMetrics.FaceHalfWidth, KeyboardHeight * 0.5f)));
         }
 
         public bool MenuContains(Vector2 point) =>

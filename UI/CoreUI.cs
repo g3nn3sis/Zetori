@@ -8,6 +8,7 @@ using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Hud;
 using Zetori.Hud.Editing;
 using Zetori.Replay;
@@ -145,7 +146,7 @@ namespace Zetori.UI
                 return;
             }
             if (panels == null) return;
-            if (VrCameraRig.HeadsetActive) inGamePanel ??= new InGamePanel(panels);
+            if (VrCameraRig.HeadsetActive || VrPreview.Active) inGamePanel ??= new InGamePanel(panels);
             try { inGamePanel?.Tick(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel", e, "Updating the in-game panel failed"); }
         }

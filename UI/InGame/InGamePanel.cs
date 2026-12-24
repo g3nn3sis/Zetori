@@ -10,6 +10,7 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
+using Zetori.GameCamera.Vr.Preview;
 using Zetori.Replay;
 using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
@@ -89,11 +90,11 @@ namespace Zetori.UI.InGame
 
         private bool Interactive => open && transition.Opened;
 
-        private static bool ShownOffHeadset => CasterConfig.InGamePanelOnStream.Value || CameraManager.ActiveMode == CameraMode.Camera;
+        private static bool ShownOffHeadset => CasterConfig.InGamePanelOnStream.Value || VrPreview.Active || CameraManager.ActiveMode == CameraMode.Camera;
 
         internal void Tick()
         {
-            if (!VrCameraRig.HeadsetActive)
+            if (!VrCameraRig.HeadsetActive && !VrPreview.Active)
             {
                 HideNow();
                 HideReplayBody();
@@ -108,9 +109,11 @@ namespace Zetori.UI.InGame
             }
 
             float now = Time.unscaledTime;
-            grip.Sync(tagger, input);
+            bool toggled = VrPreview.TryTakePanelToggle();
+            if (VrPreview.Active) VrPreview.Sync(grip);
+            else grip.Sync(tagger, input);
             UpdateReplayBody(tagger, player, now);
-            if (summonPress.Update(input.leftControllerPrimaryButton, now)) Toggle(tagger, player);
+            if (summonPress.Update(input.leftControllerPrimaryButton, now) || toggled) Toggle(tagger, player);
             EnsureModel();
             if (model == null || visuals == null) return;
 
@@ -134,6 +137,9 @@ namespace Zetori.UI.InGame
             else model.SetAccent(accent);
             UpdateContent(tagger, model, visuals, accent, now);
             UpdateCompanions(tagger, model, moved.z, accent, now, deltaTime);
+            if (!VrPreview.Active || !Interactive) return;
+            layout.OfferToPreview(model.Content, model.Keyboard);
+            model.OfferHandlesToPreview();
         }
 
         private bool Warming(InGameVisuals drawn) => drawn.Warming || companions is { Warming: true };
@@ -279,7 +285,7 @@ namespace Zetori.UI.InGame
             {
                 Summon(tagger, player);
                 InteractionSounds.Play(InteractionCue.Open);
-                TipsSeen.MarkInGamePanelOpened();
+                if (!VrPreview.Active) TipsSeen.MarkInGamePanelOpened();
             }
             InGameTouch.Pulse(tagger, true, SummonStrength, SummonSeconds);
         }
