@@ -3,6 +3,8 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace;
+using Zetori.UI.Desktop.Workspace.Popups;
 
 namespace Zetori.UI.Desktop
 {
@@ -11,6 +13,11 @@ namespace Zetori.UI.Desktop
         private const float MinimumMediaWidth = 66f;
         private const float MediaShape = 9f / 16f;
         private const float MediaInset = 3f;
+
+        internal void Menu(IReadOnlyList<MenuEntry> entries)
+        {
+            if (Surface is PanelWindow window) window.OpenMenu(entries);
+        }
 
         internal int MediaColumns => Mathf.Max(1, Mathf.FloorToInt(Surface.AvailableWidth() / MinimumMediaWidth));
 

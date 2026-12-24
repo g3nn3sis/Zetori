@@ -216,7 +216,7 @@ namespace Zetori.UI.Panels.Library
             panel.Hint("Delete this replay. A replay that is open cannot be deleted.");
         }
 
-        private static void AskDelete(IPanelSurface panel, string[] names)
+        internal static void AskDelete(IPanelSurface panel, string[] names)
         {
             if (names.Length == 1 && !ReplayLibrary.Permits(names[0])) return;
             string title = names.Length == 1 ? "Delete Replay" : "Delete Replays";

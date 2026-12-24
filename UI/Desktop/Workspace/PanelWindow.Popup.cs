@@ -26,6 +26,13 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool Covered => !popup && host.Popup.IsOpen;
 
+        internal void OpenMenu(IReadOnlyList<MenuEntry> entries)
+        {
+            if (popup || host.Popup.IsOpen) return;
+            host.Popup.Open(entries, null);
+            host.PopupTheme = local;
+        }
+
         private float MenuInset => Mathf.Max(3, Style.Border + 1);
 
         private float SeparatorHeight => 2 * Gap + 3;

@@ -4,6 +4,7 @@
 
 using Zetori.Base.Config;
 using Zetori.Replay.Library;
+using Zetori.UI.Desktop.Workspace.Popups;
 using Zetori.UI.InGame;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,16 +22,20 @@ namespace Zetori.UI.Panels.Library
         private readonly List<LibraryCard> cards = new List<LibraryCard>();
         private readonly Action previousPage;
         private readonly Action nextPage;
-        private readonly Action<string> mark;
+        private readonly Action<string> press;
+        private readonly Action<string> menu;
         private readonly Action<string> select;
         private (int Revision, int First, int Length) built = (-1, -1, -1);
+        private Panel? window;
+        private string[]? doomed;
 
         internal LibraryBrowser(LibraryView view)
         {
             this.view = view;
             previousPage = () => view.Turn(-1);
             nextPage = () => view.Turn(1);
-            mark = Mark;
+            press = Press;
+            menu = ShowMenu;
             select = view.Selection.Select;
         }
 
@@ -39,6 +44,12 @@ namespace Zetori.UI.Panels.Library
             var headset = panel as InGameSurface;
             var desktop = panel as Panel;
             if (headset == null && desktop == null) return;
+            window = desktop;
+            if (doomed is { } names)
+            {
+                doomed = null;
+                LibraryDetails.AskDelete(panel, names);
+            }
             bool grid = CasterConfig.Library.View.Value == ReplayViewMode.Grid;
             ReplayPage page = view.Page(headset != null ? HeadsetPageSize : grid ? GridPageSize : ListPageSize);
             Prepare(page);
@@ -54,13 +65,36 @@ namespace Zetori.UI.Panels.Library
             if (wanted == built) return;
             built = wanted;
             cards.Clear();
-            for (int i = page.First; i < page.First + page.Length; i++) cards.Add(new LibraryCard(view.Results[i], mark, select));
+            for (int i = page.First; i < page.First + page.Length; i++) cards.Add(new LibraryCard(view.Results[i], press, menu, select));
         }
 
-        private void Mark(string name)
+        private void Press(string name)
         {
             if (CasterConfig.KeyHeld(Key.LeftShift) || CasterConfig.KeyHeld(Key.RightShift)) view.Selection.SelectRange(name, view.Results);
-            else view.Selection.Toggle(name);
+            else if (CasterConfig.KeyHeld(Key.LeftCtrl) || CasterConfig.KeyHeld(Key.RightCtrl)) view.Selection.Toggle(name);
+            else ReplayLibrary.Open(name);
+        }
+
+        private void ShowMenu(string name)
+        {
+            if (window == null) return;
+            bool selected = view.Selection.Contains(name);
+            bool several = selected && view.Selection.Count > 1;
+            string[] targets = several ? view.Selection.Names.ToArray() : new[] { name };
+            var entries = new List<MenuEntry>();
+            if (!several)
+            {
+                entries.Add(new MenuEntry("Play", () => ReplayLibrary.Open(name)));
+                entries.Add(new MenuEntry("Show Details", () => view.Selection.Select(name)));
+            }
+            entries.Add(new MenuEntry(selected ? "Deselect" : "Select", () => view.Selection.Toggle(name)));
+            entries.Add(new MenuEntry("Add to Favourites", () => ReplayLibrary.SetFavourite(targets, true)));
+            entries.Add(new MenuEntry("Remove from Favourites", () => ReplayLibrary.SetFavourite(targets, false)));
+            if (!several) entries.Add(new MenuEntry("Duplicate", () => ReplayLibrary.Duplicate(name)));
+            entries.Add(new MenuEntry("Export", () => ReplayLibrary.Export(targets)));
+            entries.Add(MenuEntry.Separator());
+            entries.Add(new MenuEntry(several ? $"Delete {targets.Length} Replays..." : "Delete...", () => doomed = targets));
+            window.Menu(entries);
         }
 
         private void DrawGrid(Panel panel)

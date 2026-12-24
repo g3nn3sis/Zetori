@@ -18,7 +18,7 @@ namespace Zetori.UI.Panels.Library
         internal Action Mark { get; }
         internal Action Select { get; }
 
-        internal LibraryCard(ReplayEntry entry, Action<string> mark, Action<string> select)
+        internal LibraryCard(ReplayEntry entry, Action<string> press, Action<string> menu, Action<string> select)
         {
             string name = entry.Name;
             string summary = LibraryText.Summary(entry);
@@ -26,10 +26,10 @@ namespace Zetori.UI.Panels.Library
             Caption = entry.Info.Notes.Favourite ? $"* {name}" : name;
             Line = $"{Caption}, {summary}";
             SelectedLine = $"> {Line}";
-            Hint = $"{name}: {summary}, {DisplayFormat.FileSize(entry.Size)}. Click to play, right-click to select, Shift+right-click for a range.";
+            Hint = $"{name}: {summary}, {DisplayFormat.FileSize(entry.Size)}. Click to play, Ctrl+click to select, Shift+click for a range, right-click for more.";
             Picture = ReplayLibrary.Picture(name);
-            Open = () => ReplayLibrary.Open(name);
-            Mark = () => mark(name);
+            Open = () => press(name);
+            Mark = () => menu(name);
             Select = () => select(name);
         }
     }
