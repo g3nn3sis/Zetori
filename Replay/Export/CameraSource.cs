@@ -38,8 +38,8 @@ namespace Zetori.Replay.Export
         internal bool FollowsActor =>
             Kind == CameraSourceKind.SpectatedPlayer || Kind == CameraSourceKind.FirstPerson || Kind == CameraSourceKind.ThirdPerson;
 
-        internal static CameraSource SpectatedPlayer(int actorId, float fieldOfView) =>
-            new CameraSource(CameraSourceKind.SpectatedPlayer, actorId, default, string.Empty, fieldOfView, 0f, 0f, 0f);
+        internal static CameraSource SpectatedPlayer(int actorId, float fieldOfView, float distance, float yaw, float pitch) =>
+            new CameraSource(CameraSourceKind.SpectatedPlayer, actorId, default, string.Empty, fieldOfView, distance, yaw, pitch);
 
         internal static CameraSource FirstPerson(int actorId, float fieldOfView) =>
             new CameraSource(CameraSourceKind.FirstPerson, actorId, default, string.Empty, fieldOfView, 0f, 0f, 0f);

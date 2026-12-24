@@ -32,5 +32,15 @@ namespace Zetori.Tests.Replay.Export
         }
 
         public void Dispose() => Directory.Delete(folder, recursive: true);
+
+        [Fact]
+        public void FallsBackToTheGivenFolderUntilOneIsChosen()
+        {
+            var paths = new ExportPaths();
+
+            Assert.Equal(@"C:\Videos", paths.OutputOr(@"C:\Videos"));
+            paths.Output = @"D:\Clips";
+            Assert.Equal(@"D:\Clips", paths.OutputOr(@"C:\Videos"));
+        }
     }
 }

@@ -34,5 +34,18 @@ namespace Zetori.Tests.Replay.Export
 
             Assert.False(queue.Find(id)!.Job.OverwriteConfirmed);
         }
+
+        [Fact]
+        public void ClaimsTheFilesThatUnfinishedJobsWillWrite()
+        {
+            var queue = new RenderQueue();
+            RenderQueueItem item = queue.Add(ExportJobs.Job());
+
+            Assert.True(queue.Claims(@"C:\Videos\CLIP.mp4"));
+            Assert.False(queue.Claims(@"C:\Videos\other.mp4"));
+            queue.Start(item.Id);
+            queue.Complete(item.Id);
+            Assert.False(queue.Claims(@"C:\Videos\clip.mp4"));
+        }
     }
 }

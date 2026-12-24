@@ -302,6 +302,12 @@
 		<Compile Include="..\..\Replay\Export\RenderSettingSections.cs" />
 		<Compile Include="..\..\Replay\Export\RenderSettingsPlan.cs" />
 		<Compile Include="..\..\Replay\Export\ExportPaths.cs" />
+		<Compile Include="..\..\Replay\Export\ExportAspect.cs" />
+		<Compile Include="..\..\Replay\Export\ExportRangeMode.cs" />
+		<Compile Include="..\..\Replay\Export\ExportRanges.cs" />
+		<Compile Include="..\..\Replay\Export\ExportResolution.cs" />
+		<Compile Include="..\..\Replay\Export\ExportSummary.cs" />
+		<Compile Include="..\..\Replay\Export\Pipeline\FrameAccumulator.cs" />
 		<Compile Include="..\..\Replay\Export\RenderClock.cs" />
 		<Compile Include="..\..\Replay\Export\RenderEnvironment.cs" />
 		<Compile Include="..\..\Replay\Export\RenderEstimate.cs" />

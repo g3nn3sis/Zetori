@@ -32,6 +32,7 @@ namespace Zetori.Tests.Replay.Export
 
             Assert.Equal("false", values[("ZFX", "Keep Frame Rate")]);
             Assert.Equal("false", values[("Interface", "Toasts")]);
+            Assert.Equal("false", values[("In-Game Panel", "Show On Stream")]);
             Assert.Equal("false", values[("ZFX", "Enabled")]);
             Assert.False(values.ContainsKey(("ZFX", "Window Quality")));
         }

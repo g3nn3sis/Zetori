@@ -82,9 +82,17 @@ namespace Zetori.Tests.Replay.Export
         }
 
         [Fact]
+        public void TheSpectatedPlayerKeepsTheSpectatorOrbit()
+        {
+            CameraSource source = CameraSource.SpectatedPlayer(2, 60f, 0.5f, 30f, -10f);
+
+            Assert.Equal((0.5f, 30f, -10f), (source.Distance, source.Yaw, source.Pitch));
+        }
+
+        [Fact]
         public void OnlyActorSourcesFollowAPlayer()
         {
-            Assert.True(CameraSource.SpectatedPlayer(2, 60f).FollowsActor);
+            Assert.True(CameraSource.SpectatedPlayer(2, 60f, 0.5f, 0f, 0f).FollowsActor);
             Assert.True(CameraSource.FirstPerson(2, 60f).FollowsActor);
             Assert.True(CameraSource.ThirdPerson(2, 60f, 2f, 0f, 10f).FollowsActor);
             Assert.False(CameraSource.CameraWeb("ring", 60f).FollowsActor);

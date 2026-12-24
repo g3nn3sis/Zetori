@@ -44,6 +44,19 @@ namespace Zetori.Tests.Replay.Export.Pipeline
         }
 
         [Fact]
+        public void ReusesABufferThatIsHandedBackUnwritten()
+        {
+            using var pump = new FramePump((_, _) => { }, 4, 1);
+            Assert.True(pump.TryRent(out byte[] first));
+            Assert.False(pump.TryRent(out _));
+
+            pump.Return(first);
+
+            Assert.True(pump.TryRent(out byte[] again));
+            Assert.Same(first, again);
+        }
+
+        [Fact]
         public void ReportsAFailedWriteAndStopsTakingFrames()
         {
             using var pump = new FramePump((_, _) => throw new IOException("Disk full."), 1, 2);

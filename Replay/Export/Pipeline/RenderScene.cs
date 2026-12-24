@@ -31,6 +31,8 @@ namespace Zetori.Replay.Export.Pipeline
         private Camera? camera;
         private (Pose Pose, float FieldOfView, float NearClip, CameraClearFlags Flags, Color Background) saved;
         private (float ReplayTime, float OutputTime, bool Cut) presented;
+        private float since;
+        private float ahead;
 
         internal RenderScene(RenderJob job, ReplayPlayer replay)
         {
@@ -40,6 +42,7 @@ namespace Zetori.Replay.Export.Pipeline
             timeScale = Time.timeScale;
             vSync = QualitySettings.vSyncCount;
             targetFrameRate = Application.targetFrameRate;
+            ahead = 1f / job.Fps;
             drawn = Texture(job.RenderWidth, job.RenderHeight);
             output = drawn.width == job.Width && drawn.height == job.Height ? drawn : Texture(job.Width, job.Height);
             try
@@ -51,7 +54,7 @@ namespace Zetori.Replay.Export.Pipeline
                 PathGizmos.Suppressed = true;
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
-                Time.captureDeltaTime = Step;
+                Time.captureDeltaTime = ahead;
                 CameraManager.Takeover = Place;
             }
             catch
@@ -67,14 +70,15 @@ namespace Zetori.Replay.Export.Pipeline
 
         internal bool Placed { get; private set; }
 
-        private float Step => 1f / job.Fps;
-
-        internal void Present(double replayTime, double outputTime, bool cut)
+        internal void Present(double replayTime, double outputTime, bool cut, double step)
         {
             Time.timeScale = 1f;
+            since = ahead;
+            ahead = (float)step;
+            Time.captureDeltaTime = ahead;
             presented = ((float)replayTime, (float)outputTime, cut);
             Placed = false;
-            replay.Present(presented.ReplayTime, cut ? -1f : Step);
+            replay.Present(presented.ReplayTime, cut ? -1f : since);
         }
 
         internal void Hold() => Time.timeScale = 0f;
@@ -124,8 +128,8 @@ namespace Zetori.Replay.Export.Pipeline
                 framing.Reset();
                 ZfxController.Cut();
             }
-            shots.Place(view, presented.ReplayTime, presented.OutputTime, Step, presented.Cut);
-            Layout = framing.Compose(view, (float)job.Width / job.Height, shots.Subject, Step, 0f);
+            shots.Place(view, presented.ReplayTime, presented.OutputTime, since, presented.Cut);
+            Layout = framing.Compose(view, (float)job.Width / job.Height, shots.Subject, since, 0f);
             hud.Attach(view);
             Placed = true;
         }

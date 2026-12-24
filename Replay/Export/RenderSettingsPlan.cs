@@ -14,6 +14,7 @@ namespace Zetori.Replay.Export
         {
             var text = new StringBuilder(job.Capture.Settings).AppendLine();
             Set(text, "Interface", "Toasts", Off);
+            Set(text, "In-Game Panel", "Show On Stream", Off);
             Set(text, "ZFX", "Keep Frame Rate", Off);
             if (!job.Includes(RenderOptions.Nametags)) Set(text, "Nametags", "Enabled", Off);
             if (!job.Includes(RenderOptions.Letterbox)) Set(text, "Letterbox", "Enabled", Off);

@@ -8,6 +8,7 @@ namespace Zetori.Replay.Export
     {
         internal const int TemporalWarmUpFrames = 8;
         internal const int SettleWarmUpFrames = 2;
+        internal const double Shutter = 0.5;
         private const double FrameTolerance = 0.01;
 
         private readonly RenderRange[] segments;
@@ -32,6 +33,11 @@ namespace Zetori.Replay.Export
         internal int TotalFrames { get; }
         internal int SegmentCount => segments.Length;
         internal double Duration => TotalFrames / (double)Fps;
+
+        internal double SampleOffset(int sample, int samples) => sample * Shutter / ((double)Fps * samples);
+
+        internal double SampleStep(int sample, int samples) =>
+            sample < samples - 1 ? Shutter / ((double)Fps * samples) : (1.0 - Shutter * (samples - 1) / samples) / Fps;
 
         internal static RenderClock For(RenderJob job) =>
             new RenderClock(job.Ranges, job.Fps, job.Includes(RenderOptions.Zfx) ? TemporalWarmUpFrames : SettleWarmUpFrames);

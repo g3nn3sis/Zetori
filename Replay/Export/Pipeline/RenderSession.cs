@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using UnityEngine;
 using Zetori.Base;
-using Zetori.GameCamera.Framing;
 using Zetori.Replay.Playback;
 
 namespace Zetori.Replay.Export.Pipeline
@@ -29,8 +28,11 @@ namespace Zetori.Replay.Export.Pipeline
         private string? audio;
         private RenderFrameSlot? presented;
         private int next;
+        private readonly FrameAccumulator accumulator = new FrameAccumulator();
+        private bool presentedLast;
         private int segment;
         private int warmed;
+        private int sample;
 
         internal RenderSession(RenderJob job, ReplayPlayer replay, string encoderPath)
         {
@@ -128,7 +130,9 @@ namespace Zetori.Replay.Export.Pipeline
                 return "FFmpeg was not found. Set its path in the Export panel, or put ffmpeg.exe in Zetori/Encoder.";
             if (!SystemInfo.supportsAsyncGPUReadback) return "This graphics device cannot read rendered frames back.";
             IReadOnlyList<FFmpegEncoder> encoders = probe?.Encoders ?? Array.Empty<FFmpegEncoder>();
-            IReadOnlyList<RenderProblem> problems = RenderValidator.Validate(job, Surroundings(encoders));
+            IReadOnlyList<RenderProblem> problems = RenderValidator.Validate(job, RenderSurroundings.For(
+                job, replay, encoders, job.Capture.Path() is { IsEmpty: false }, job.Capture.WebNodes.Count > 0,
+                path => File.Exists(path) || Directory.Exists(path)));
             if (problems.Count > 0) return string.Join(" ", problems.Select(found => found.Message));
             if (job.Camera.FollowsActor && !IsThereAtEveryStart(job.Camera.ActorId))
                 return "The player the camera follows is not in the replay when a range starts. Start the range later or choose another camera.";
@@ -141,19 +145,6 @@ namespace Zetori.Replay.Export.Pipeline
         {
             ReplayActor? actor = replay.Recording.Actors.FirstOrDefault(found => found.Id == actorId);
             return actor != null && job.Ranges.All(range => actor.TryFindSpan((float)range.Start, ReplayRecording.SampleInterval, out _, out _));
-        }
-
-        private RenderEnvironment Surroundings(IReadOnlyList<FFmpegEncoder> encoders)
-        {
-            string? root = Path.GetPathRoot(Path.GetFullPath(job.OutputDirectory));
-            long? free = root is { Length: > 0 } && !root.StartsWith(@"\\", StringComparison.Ordinal) ? new DriveInfo(root).AvailableFreeSpace : (long?)null;
-            return new RenderEnvironment(replay.Recording.Duration, SystemInfo.maxTextureSize, free, path => File.Exists(path) || Directory.Exists(path))
-            {
-                Players = replay.Puppets.Select(puppet => puppet.Actor.Id).ToArray(),
-                CameraPaths = job.Capture.Path() is { IsEmpty: false } ? new[] { job.Camera.Name } : Array.Empty<string>(),
-                CameraWebs = job.Capture.WebNodes.Count > 0 ? new[] { job.Camera.Name } : Array.Empty<string>(),
-                Encoders = encoders
-            };
         }
 
         private Task Mix()
@@ -173,7 +164,7 @@ namespace Zetori.Replay.Export.Pipeline
             Collect();
             if (warmed < clock.WarmUpFrames)
             {
-                scene!.Present(clock.WarmUpTime(segment, warmed), clock.FirstFrame(segment) / (double)clock.Fps, warmed == 0);
+                scene!.Present(clock.WarmUpTime(segment, warmed), clock.FirstFrame(segment) / (double)clock.Fps, warmed == 0, 1.0 / clock.Fps);
                 warmed++;
                 return;
             }
@@ -207,9 +198,14 @@ namespace Zetori.Replay.Export.Pipeline
                 scene!.Hold();
                 return;
             }
-            scene!.Present(frame.ReplayTime, frame.OutputTime, clock.WarmUpFrames == 0 && frame.StartsSegment);
+            int samples = job.MotionBlurSamples;
+            double offset = clock.SampleOffset(sample, samples);
+            bool cut = clock.WarmUpFrames == 0 && frame.StartsSegment && sample == 0;
+            scene!.Present(frame.ReplayTime + offset, frame.OutputTime + offset, cut, clock.SampleStep(sample, samples));
             presented = Slot(pixels);
-            next++;
+            presentedLast = sample == samples - 1;
+            sample = (sample + 1) % samples;
+            if (sample == 0) next++;
         }
 
         private RenderFrameSlot Slot(byte[] pixels)
@@ -221,7 +217,7 @@ namespace Zetori.Replay.Export.Pipeline
         private void Capture(RenderFrameSlot slot)
         {
             presented = null;
-            slot.Expect(scene!.Layout);
+            slot.Expect(scene!.Layout, presentedLast);
             reading.Enqueue(slot);
             scene.Capture(slot.Received);
         }
@@ -232,16 +228,19 @@ namespace Zetori.Replay.Export.Pipeline
             {
                 RenderFrameSlot slot = reading.Dequeue();
                 if (slot.Failed) throw new IOException("A rendered frame could not be read back from the graphics card.");
-                Composite(slot.Pixels, slot.Layout);
+                if (job.MotionBlurSamples > 1)
+                {
+                    accumulator.Add(slot.Pixels);
+                    if (!slot.Last)
+                    {
+                        sink!.Return(slot.Pixels);
+                        continue;
+                    }
+                    accumulator.Resolve(slot.Pixels);
+                }
+                slot.Composite(job.Width, job.Height);
                 sink!.Submit(slot.Pixels);
             }
-        }
-
-        private void Composite(byte[] pixels, PictureLayout layout)
-        {
-            FrameComposite.Darken(pixels, job.Width, job.Height, layout.Frame, layout.Darkening);
-            Color32 bar = layout.BarColor;
-            FrameComposite.Bars(pixels, job.Width, job.Height, layout.Frame, layout.BarShare, bar.r, bar.g, bar.b, layout.BarColor.a);
         }
 
         private void Complete()

@@ -54,6 +54,11 @@ namespace Zetori.Replay.Export.Pipeline
             }
         }
 
+        internal void Return(byte[] buffer)
+        {
+            lock (gate) free.Push(buffer);
+        }
+
         internal void Submit(byte[] buffer)
         {
             lock (gate)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using UnityEngine;
 using Zetori.Base;
 using Zetori.Replay.Export.Pipeline;
 using Zetori.Replay.Playback;
@@ -23,10 +24,50 @@ namespace Zetori.Replay.Export
         private string? requested;
         private (string Name, float Cursor)? previous;
         private (string Name, float Cursor)? reopening;
+        private Task<EncoderProbeResult>? probe;
+        private RenderStill? still;
+        private Texture2D? preview;
 
         private static string Folder => Path.Combine(DataFolders.Root, "Export");
         private static string QueuePath => Path.Combine(Folder, "Queue.zfrq");
         private static string PathsPath => Path.Combine(Folder, "Paths.txt");
+
+        private static string DefaultOutput
+        {
+            get
+            {
+                string videos = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+                return videos.Length > 0 ? Path.Combine(videos, PluginInfo.Name) : Path.Combine(DataFolders.Root, "Renders");
+            }
+        }
+
+        internal static ExportDraft Draft { get; } = new ExportDraft();
+
+        internal static string OutputFolder => Paths.OutputOr(DefaultOutput);
+
+        internal static bool Probing => instance?.probe is { IsCompleted: false };
+
+        internal static EncoderProbeResult? Encoders => instance?.probe is { Status: TaskStatus.RanToCompletion } done ? done.Result : null;
+
+        internal static Texture2D? Preview => instance != null ? instance.preview : null;
+
+        internal static bool Previewing => instance?.still != null;
+
+        internal static string PreviewError { get; private set; } = string.Empty;
+
+        internal static bool Claims(string target) => instance != null && instance.queue.Claims(target);
+
+        internal static void FindEncoders(bool again)
+        {
+            if (instance == null || Probing || !again && instance.probe != null) return;
+            instance.probe = EncoderProbe.Start(instance.paths.Encoder);
+        }
+
+        internal static void ShowPreview(RenderJob job)
+        {
+            if (instance == null || instance.running || instance.session != null || instance.still != null) return;
+            instance.BeginPreview(job);
+        }
 
         internal static IReadOnlyList<RenderQueueItem> Items => instance != null ? instance.queue.Items : Array.Empty<RenderQueueItem>();
 
@@ -39,6 +80,12 @@ namespace Zetori.Replay.Export
         internal static void SavePaths() => instance?.Persist(() => instance.paths.Save(PathsPath));
 
         internal static void Add(RenderJob job) => instance?.Change(queue => queue.Add(job));
+
+        internal static void RenderNow(RenderJob job)
+        {
+            instance?.Change(queue => queue.Move(queue.Add(job).Id, 0));
+            StartQueue();
+        }
 
         internal static void Retry(int id) => instance?.Change(queue => queue.Retry(id));
 
@@ -86,6 +133,7 @@ namespace Zetori.Replay.Export
 
         internal void Update()
         {
+            AdvancePreview();
             Reopen();
             if (session != null) Advance(session);
             else if (running) Begin();
@@ -96,11 +144,59 @@ namespace Zetori.Replay.Export
             Save();
             session?.Dispose();
             session = null;
+            EndPreview();
+            DropPreview();
+        }
+
+        private void BeginPreview(RenderJob job)
+        {
+            PreviewError = string.Empty;
+            if (ReplaySession.Player is not { } player) return;
+            DropPreview();
+            try
+            {
+                still = new RenderStill(job, player);
+                preview = still.Picture;
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e, "Starting the export preview failed");
+                PreviewError = e.Message;
+            }
+        }
+
+        private void AdvancePreview()
+        {
+            if (still == null) return;
+            try
+            {
+                if (still.Update()) EndPreview();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e, "Rendering the export preview failed");
+                PreviewError = e.Message;
+                EndPreview();
+                DropPreview();
+            }
+        }
+
+        private void EndPreview()
+        {
+            still?.Dispose();
+            still = null;
+        }
+
+        private void DropPreview()
+        {
+            if (preview != null) Destroy(preview);
+            preview = null;
         }
 
         private void Run()
         {
             if (running) return;
+            EndPreview();
             running = true;
             opened = false;
             requested = null;

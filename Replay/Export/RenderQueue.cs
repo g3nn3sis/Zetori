@@ -34,6 +34,10 @@ namespace Zetori.Replay.Export
 
         internal RenderQueueItem? Find(int id) => items.Find(item => item.Id == id);
 
+        internal bool Claims(string target) => items.Exists(item =>
+            (item.State == RenderItemState.Waiting || item.IsActive)
+            && string.Equals(OutputPath.Target(item.Job.OutputDirectory, item.Job.FileName, item.Job.Format), target, StringComparison.OrdinalIgnoreCase));
+
         internal bool Start(int id) => Active == null && Change(id, RenderItemState.Running, RenderItemState.Waiting);
 
         internal bool Pause(int id) => Change(id, RenderItemState.Paused, RenderItemState.Running);

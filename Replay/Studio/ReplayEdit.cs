@@ -23,6 +23,7 @@ namespace Zetori.Replay.Studio
         internal int ShotCount => shots.Count;
         internal int ShotNumber => current + 1;
         internal bool CanSave => End - Start >= MinimumLength;
+        internal IEnumerable<(float Start, float End)> Reel => shots.Select(shot => (shot.Start, shot.End));
 
         internal ReplayEdit(float duration, IReadOnlyList<ReplayHighlight> highlights)
         {

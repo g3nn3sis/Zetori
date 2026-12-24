@@ -14,6 +14,8 @@ namespace Zetori.Replay.Export
         internal string Encoder { get; set; } = string.Empty;
         internal string Output { get; set; } = string.Empty;
 
+        internal string OutputOr(string fallback) => Output.Length > 0 ? Output : fallback;
+
         internal static ExportPaths Load(string path)
         {
             var paths = new ExportPaths();

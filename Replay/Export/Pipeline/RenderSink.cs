@@ -65,6 +65,8 @@ namespace Zetori.Replay.Export.Pipeline
 
         internal void Submit(byte[] buffer) => pump.Submit(buffer);
 
+        internal void Return(byte[] buffer) => pump.Return(buffer);
+
         internal void Finish() => pump.Finish();
 
         internal bool TryComplete()

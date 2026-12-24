@@ -30,6 +30,7 @@ namespace Zetori.Replay.Export
             OverrideZfx = config.Bind(Section, "Override ZFX Quality", false, "Render ZFX at a different quality from the game window.");
             ZfxQuality = config.Bind(Section, "ZFX Quality", Zfx.Shaders.Looks.ZfxQuality.Ultra, "ZFX quality used when the override is on.");
             Supersampling = config.Bind(Section, "Supersampling", 1f, new ConfigDescription("Render larger and scale down for smoother edges. 1 is off.", new AcceptableValueRange<float>(RenderJob.MinimumSupersampling, RenderJob.MaximumSupersampling)));
+            MotionBlur = config.Bind(Section, "Motion Blur Samples", 1, new ConfigDescription("Pictures blended into each frame for motion blur. 1 is off.", new AcceptableValueRange<int>(RenderJob.MinimumMotionBlurSamples, RenderJob.MaximumMotionBlurSamples)));
         }
 
         internal ConfigEntry<int> Width { get; }
@@ -47,5 +48,6 @@ namespace Zetori.Replay.Export
         internal ConfigEntry<bool> OverrideZfx { get; }
         internal ConfigEntry<Zfx.Shaders.Looks.ZfxQuality> ZfxQuality { get; }
         internal ConfigEntry<float> Supersampling { get; }
+        internal ConfigEntry<int> MotionBlur { get; }
     }
 }

@@ -79,5 +79,24 @@ namespace Zetori.Tests.Replay.Export
             Assert.Throws<ArgumentOutOfRangeException>(() => clock.Frame(24));
             Assert.Throws<ArgumentOutOfRangeException>(() => new RenderClock(Array.Empty<RenderRange>(), 0, 0));
         }
+
+        [Fact]
+        public void KeepsOneSampleOnTheFrameAndAFrameApart()
+        {
+            var clock = new RenderClock(new[] { new RenderRange(0.0, 1.0) }, 60, 0);
+
+            Assert.Equal(0.0, clock.SampleOffset(0, 1));
+            Assert.Equal(1.0 / 60.0, clock.SampleStep(0, 1), 9);
+        }
+
+        [Fact]
+        public void SpreadsMotionBlurSamplesOverHalfAFrame()
+        {
+            var clock = new RenderClock(new[] { new RenderRange(0.0, 1.0) }, 50, 0);
+
+            Assert.Equal(0.0075, clock.SampleOffset(3, 4), 9);
+            Assert.Equal(0.0025, clock.SampleStep(0, 4), 9);
+            Assert.Equal(0.02, clock.SampleStep(0, 4) + clock.SampleStep(1, 4) + clock.SampleStep(2, 4) + clock.SampleStep(3, 4), 9);
+        }
     }
 }
