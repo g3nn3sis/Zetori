@@ -107,6 +107,18 @@ namespace Zetori.Tests.Replay.Export
         }
 
         [Fact]
+        public void KeepsTheNodeACameraWebStartsOn()
+        {
+            var queue = new RenderQueue();
+            queue.Add(ExportJobs.Job(builder => builder.Camera = CameraSource.CameraWeb("Arena", 70f, 3)));
+
+            RenderQueueFile.Write(path, queue);
+            RenderQueueFile.Read(path, out RenderQueue loaded);
+
+            Assert.Equal(("Arena", 3), (loaded.Items[0].Job.Camera.Name, loaded.Items[0].Job.Camera.Node));
+        }
+
+        [Fact]
         public void AsksAgainBeforeOverwritingAfterARestart()
         {
             var queue = new RenderQueue();

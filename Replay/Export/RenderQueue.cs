@@ -54,6 +54,18 @@ namespace Zetori.Replay.Export
 
         internal bool Retry(int id) => Change(id, RenderItemState.Waiting, RenderItemState.Failed, RenderItemState.Cancelled);
 
+        internal bool AllowOverwrite(int id)
+        {
+            RenderQueueItem? item = Find(id);
+            if (item == null || item.IsActive) return false;
+            RenderJobBuilder builder = item.Job.ToBuilder();
+            builder.OverwriteConfirmed = true;
+            item.Job = builder.Build();
+            item.State = RenderItemState.Waiting;
+            item.Error = string.Empty;
+            return true;
+        }
+
         internal bool Remove(int id) => items.RemoveAll(item => item.Id == id && !item.IsActive) > 0;
 
         internal bool Move(int id, int index)

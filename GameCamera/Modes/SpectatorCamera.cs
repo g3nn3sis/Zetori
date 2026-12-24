@@ -39,32 +39,38 @@ namespace Zetori.GameCamera.Modes
             ReadOrbitInput(deltaTime);
             bool snap = snapNext;
             snapNext = false;
-            if (IsFirstPerson)
-            {
-                Pivot = null;
-                HeadView.Follow(camera, eyes);
-                return;
-            }
-            Vector3 pivot = body.position;
-            Pivot = pivot;
-            Quaternion orbit = OrbitRotation(body, eyes);
-            Vector3 desired = pivot + orbit * Vector3.back * (HeadDistance * OrbitDistanceScale);
-            Quaternion look = Quaternion.LookRotation(pivot - desired, Vector3.up);
-            float positionStep = snap ? 1f : Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);
-            float rotationStep = snap ? 1f : Smoothing.LagStep(CasterConfig.RotationSmoothing.Value, CasterConfig.MaximumRotationSmoothing, deltaTime);
-            camera.SetPose(
-                Vector3.Lerp(camera.Transform.position, desired, positionStep),
-                Quaternion.Slerp(camera.Transform.rotation, look, rotationStep));
+            Pivot = IsFirstPerson ? (Vector3?)null : body.position;
+            Pose desired = Orbit(body, eyes, HeadDistance, OrbitYaw, OrbitPitch);
+            var current = new Pose(camera.Transform.position, camera.Transform.rotation);
+            Pose shown = IsFirstPerson ? desired : Approach(current, desired, snap, deltaTime);
+            camera.SetPose(shown.position, shown.rotation);
         }
 
-        private static Quaternion OrbitRotation(Transform body, Pose eyes)
+        internal static Pose Orbit(Transform body, Pose eyes, float distance, float yaw, float pitch)
+        {
+            if (distance <= 0f) return eyes;
+            Vector3 pivot = body.position;
+            Vector3 position = pivot + OrbitRotation(body, eyes, yaw, pitch) * Vector3.back * (distance * OrbitDistanceScale);
+            return new Pose(position, Quaternion.LookRotation(pivot - position, Vector3.up));
+        }
+
+        internal static Pose Approach(Pose current, Pose desired, bool snap, float deltaTime)
+        {
+            float positionStep = snap ? 1f : Smoothing.LagStep(CasterConfig.PositionSmoothing.Value, CasterConfig.MaximumPositionSmoothing, deltaTime);
+            float rotationStep = snap ? 1f : Smoothing.LagStep(CasterConfig.RotationSmoothing.Value, CasterConfig.MaximumRotationSmoothing, deltaTime);
+            return new Pose(
+                Vector3.Lerp(current.position, desired.position, positionStep),
+                Quaternion.Slerp(current.rotation, desired.rotation, rotationStep));
+        }
+
+        private static Quaternion OrbitRotation(Transform body, Pose eyes, float orbitYaw, float orbitPitch)
         {
             if (CasterConfig.OrbitFollows.Value != OrbitPart.Head)
-                return Quaternion.Euler(OrbitPitch, body.rotation.eulerAngles.y + OrbitYaw, 0f);
+                return Quaternion.Euler(orbitPitch, body.rotation.eulerAngles.y + orbitYaw, 0f);
             Vector3 forward = eyes.rotation * Vector3.forward;
             Vector3 up = eyes.rotation * Vector3.up;
-            float pitch = HeadAim.Pitch(forward.y) + OrbitPitch;
-            float yaw = HeadAim.Yaw(forward.x, forward.y, forward.z, up.x, up.z) + OrbitYaw;
+            float pitch = HeadAim.Pitch(forward.y) + orbitPitch;
+            float yaw = HeadAim.Yaw(forward.x, forward.y, forward.z, up.x, up.z) + orbitYaw;
             return Quaternion.Euler(Mathf.Clamp(pitch, -MaxOrbitPitch, MaxOrbitPitch), yaw, 0f);
         }
 

@@ -10,7 +10,7 @@ namespace Zetori.Replay.Export
     {
         internal const int NoActor = -1;
 
-        internal CameraSource(CameraSourceKind kind, int actorId, CameraShot shot, string name, float fieldOfView, float distance, float yaw, float pitch)
+        internal CameraSource(CameraSourceKind kind, int actorId, CameraShot shot, string name, float fieldOfView, float distance, float yaw, float pitch, int node = 0)
         {
             Kind = kind;
             ActorId = actorId;
@@ -22,6 +22,7 @@ namespace Zetori.Replay.Export
             Distance = distance;
             Yaw = yaw;
             Pitch = pitch;
+            Node = Math.Max(0, node);
         }
 
         internal CameraSourceKind Kind { get; }
@@ -32,6 +33,7 @@ namespace Zetori.Replay.Export
         internal float Distance { get; }
         internal float Yaw { get; }
         internal float Pitch { get; }
+        internal int Node { get; }
 
         internal bool FollowsActor =>
             Kind == CameraSourceKind.SpectatedPlayer || Kind == CameraSourceKind.FirstPerson || Kind == CameraSourceKind.ThirdPerson;
@@ -48,8 +50,8 @@ namespace Zetori.Replay.Export
         internal static CameraSource Freecam(CameraShot shot) =>
             new CameraSource(CameraSourceKind.Freecam, NoActor, shot, string.Empty, shot.FieldOfView, 0f, 0f, 0f);
 
-        internal static CameraSource CameraWeb(string webName, float fieldOfView) =>
-            new CameraSource(CameraSourceKind.CameraWeb, NoActor, default, webName, fieldOfView, 0f, 0f, 0f);
+        internal static CameraSource CameraWeb(string webName, float fieldOfView, int node = 0) =>
+            new CameraSource(CameraSourceKind.CameraWeb, NoActor, default, webName, fieldOfView, 0f, 0f, 0f, node);
 
         internal static CameraSource NamedPath(string pathName) =>
             new CameraSource(CameraSourceKind.NamedPath, NoActor, default, pathName, 0f, 0f, 0f, 0f);

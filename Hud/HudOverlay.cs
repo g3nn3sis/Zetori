@@ -44,6 +44,8 @@ namespace Zetori.Hud
 
         internal bool Shown => instance != null && instance.gameObject.activeSelf;
 
+        internal Canvas? Canvas => instance != null ? instance.GetComponent<Canvas>() : null;
+
         private string OverlayName => GetType().Name;
 
         protected abstract bool Build(RectTransform canvas, HudStyle style, HudFlow flow);

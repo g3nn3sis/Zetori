@@ -33,6 +33,8 @@ namespace Zetori.GameCamera
 
         internal static float ShotFieldOfView { get; private set; }
 
+        internal static Action<CameraWrapper>? Takeover { get; set; }
+
         private float nextAttempt;
         private CameraMode? runningMode;
         private VrCameraRig? vrRig;
@@ -46,6 +48,15 @@ namespace Zetori.GameCamera
             if (!EnsureCamera()) return;
             if (LoadingScreen.Showing) PrepareVrCamera(camera!);
             bool listens = audioListener && !HeadsetHearsGame;
+            if (Takeover != null)
+            {
+                PutVrCameraAway();
+                transitions.Reset();
+                framing.Reset();
+                camera!.Apply(fieldOfView, nearClipPlane, listens);
+                Takeover(camera);
+                return;
+            }
             if (RunsVrCamera)
             {
                 RunVr(camera!, listens);

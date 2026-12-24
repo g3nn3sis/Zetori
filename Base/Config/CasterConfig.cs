@@ -15,6 +15,7 @@ using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud;
 using Zetori.Mic.Ducking;
+using Zetori.Replay.Export;
 using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Library;
 using Zetori.Hud.Layout;
@@ -54,6 +55,7 @@ namespace Zetori.Base.Config
         internal static FramingSettings Framing = null!;
         internal static LetterboxSettings Letterbox = null!;
         internal static DuckingSettings Ducking = null!;
+        internal static ExportSettings Export = null!;
         internal static CameraPathSettings CameraPaths = null!;
         internal static ReplayLibrarySettings Library = null!;
         internal static EffectSettings Effects = null!;
@@ -334,6 +336,7 @@ namespace Zetori.Base.Config
             Framing = new FramingSettings(config);
             Letterbox = new LetterboxSettings(config);
             Ducking = new DuckingSettings(config);
+            Export = new ExportSettings(config);
             CameraPaths = new CameraPathSettings(config);
             Library = new ReplayLibrarySettings(config);
 

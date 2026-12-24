@@ -38,26 +38,33 @@ namespace Zetori.GameCamera.Framing
 
         internal void Apply(CameraWrapper output, Vector3? subject, float deltaTime)
         {
-            letterbox.Step(Letterbox.Enabled.Value, Letterbox.Easing.Value == Transitions.TransitionStyle.Cut ? 0f : Letterbox.Duration.Value, deltaTime);
+            Camera camera = output.Camera;
+            float windowAspect = camera.pixelHeight > 0 ? (float)camera.pixelWidth / camera.pixelHeight : 16f / 9f;
+            float duration = Letterbox.Easing.Value == Transitions.TransitionStyle.Cut ? 0f : Letterbox.Duration.Value;
+            PictureLayout layout = Compose(camera, windowAspect, subject, deltaTime, duration);
             bool guided = Framing.Thirds.Value || Framing.Centre.Value || Framing.SafeZone.Value != SafeZonePreset.Off;
-            if (!Framing.Enabled.Value) Release();
             if (!Framing.Enabled.Value && letterbox.Hidden && !guided)
             {
                 view.Hide();
                 return;
             }
-            Camera camera = output.Camera;
-            float windowAspect = camera.pixelHeight > 0 ? (float)camera.pixelWidth / camera.pixelHeight : 16f / 9f;
+            view.Draw(layout.Frame, layout.Darkening, layout.BarShare, layout.BarColor);
+            view.DrawGuides(
+                layout.Frame, Framing.Thirds.Value, Framing.Centre.Value,
+                Framing.SafeZone.Value == SafeZonePreset.Off ? null : Framing.Inset.Within(layout.Frame),
+                Parsed(Framing.GuideColor.Value, Color.white, Framing.GuideOpacity.Value));
+        }
+
+        internal PictureLayout Compose(Camera camera, float windowAspect, Vector3? subject, float deltaTime, float letterboxDuration)
+        {
+            letterbox.Step(Letterbox.Enabled.Value, letterboxDuration, deltaTime);
+            if (!Framing.Enabled.Value) Release();
             FrameRect frame = Framing.Enabled.Value ? Frame(camera, windowAspect, subject, deltaTime) : FrameRect.Full;
             float frameAspect = windowAspect * frame.Width / frame.Height;
-            Color bar = Parsed(Letterbox.Color.Value, Color.black, Letterbox.Opacity.Value);
-            view.Draw(
+            return new PictureLayout(
                 frame, Framing.Enabled.Value ? Framing.Darkening.Value : 0f,
-                Letterbox.BarShare(frameAspect) * letterbox.Openness(Letterbox.Easing.Value), bar);
-            view.DrawGuides(
-                frame, Framing.Thirds.Value, Framing.Centre.Value,
-                Framing.SafeZone.Value == SafeZonePreset.Off ? null : Framing.Inset.Within(frame),
-                Parsed(Framing.GuideColor.Value, Color.white, Framing.GuideOpacity.Value));
+                Letterbox.BarShare(frameAspect) * letterbox.Openness(Letterbox.Easing.Value),
+                Parsed(Letterbox.Color.Value, Color.black, Letterbox.Opacity.Value));
         }
 
         internal void Reset()

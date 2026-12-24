@@ -15,7 +15,7 @@ namespace Zetori.Replay.Export
         }
 
         internal int Id { get; }
-        internal RenderJob Job { get; }
+        internal RenderJob Job { get; set; }
         internal RenderItemState State { get; set; }
         internal string Error { get; set; }
         internal bool IsActive => State == RenderItemState.Running || State == RenderItemState.Paused;

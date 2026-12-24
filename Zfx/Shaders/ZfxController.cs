@@ -80,6 +80,10 @@ namespace Zetori.Zfx.Shaders
 
         private static ZfxSettings Settings => CasterConfig.Zfx;
 
+        private static bool cutPending;
+
+        internal static void Cut() => cutPending = true;
+
         protected override void Awake()
         {
             base.Awake();
@@ -327,6 +331,11 @@ namespace Zetori.Zfx.Shaders
             if (headset ? !Settings.InHeadset.Value : !Settings.OnScreen.Value) return;
             ZfxView? view = ViewFor(camera);
             if (view == null) return;
+            if (cutPending && !headset)
+            {
+                cutPending = false;
+                view.Forget();
+            }
             ZfxEnvironment surroundings = environment;
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
             ZfxQuality quality = headset ? HeadsetQuality : WindowQuality;

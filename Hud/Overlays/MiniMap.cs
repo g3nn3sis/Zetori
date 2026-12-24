@@ -32,8 +32,12 @@ namespace Zetori.Hud.Overlays
 
         private readonly int windowId = Zetori.UI.Desktop.WindowIds.Next();
         private readonly Cadence headsetRedraw = new Cadence(HeadsetRedrawRate);
+        private static MiniMap? instance;
+
         private Camera? topViewCamera;
         private RenderTexture? renderTexture;
+
+        internal static Texture? View => instance != null && instance.HasView ? instance.renderTexture : null;
 
         internal static void ResetPosition()
         {
@@ -59,6 +63,7 @@ namespace Zetori.Hud.Overlays
 
         internal void Start()
         {
+            instance = this;
             try
             {
                 var cameraObject = new GameObject("_Zetori MiniMap Camera");
@@ -103,6 +108,17 @@ namespace Zetori.Hud.Overlays
             renderTexture.Release();
             Destroy(renderTexture);
             renderTexture = null;
+        }
+
+        internal static void Anchor(RectTransform target)
+        {
+            HudPosition position = HudLayout.PositionOf(HudSlot.MiniMap);
+            var corner = new Vector2(HudPositions.IsLeft(position) ? 0f : 1f, HudPositions.IsTop(position) ? 1f : 0f);
+            target.anchorMin = target.anchorMax = target.pivot = corner;
+            target.sizeDelta = new Vector2(miniMapSize, miniMapSize);
+            target.anchoredPosition = new Vector2(
+                CasterConfig.MiniMapOffsetX.Value * (corner.x > 0f ? -1f : 1f),
+                CasterConfig.MiniMapOffsetY.Value * (corner.y > 0f ? -1f : 1f));
         }
 
         internal void OnGUI()

@@ -89,6 +89,7 @@ namespace Zetori.Replay.Export
             writer.Write(camera.Distance);
             writer.Write(camera.Yaw);
             writer.Write(camera.Pitch);
+            writer.Write(camera.Node);
         }
 
         private static CameraSource ReadCamera(BinaryReader reader)
@@ -98,7 +99,8 @@ namespace Zetori.Replay.Export
             var position = new Float3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
             var rotation = new FloatQuaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
             var shot = new CameraShot(position, rotation, reader.ReadSingle());
-            return new CameraSource(kind, actorId, shot, reader.ReadString(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+            return new CameraSource(
+                kind, actorId, shot, reader.ReadString(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         }
 
         private static T Defined<T>(T value) where T : struct, Enum =>

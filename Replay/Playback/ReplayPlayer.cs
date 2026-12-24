@@ -40,6 +40,7 @@ namespace Zetori.Replay.Playback
         private int spectated;
         private float? previewEnd;
         private float posedCursor;
+        private (float Cursor, bool Playing, CameraMode Camera, int Spectated)? resume;
 
         internal string Name { get; }
         internal ReplayRecording Recording { get; }
@@ -130,8 +131,41 @@ namespace Zetori.Replay.Playback
             return built;
         }
 
+        internal bool Exporting => resume != null;
+
+        internal void BeginExport(int actorId)
+        {
+            resume ??= (Cursor, Playing, Camera, spectated);
+            for (int i = 0; i < puppets.Count; i++)
+                if (puppets[i].Actor.Id == actorId) spectated = i;
+            previewEnd = null;
+            Playing = false;
+        }
+
+        internal void Present(float time, float step)
+        {
+            if (resume == null) return;
+            Cursor = Mathf.Clamp(time, 0f, Recording.Duration);
+            posedCursor = Cursor;
+            mask.Enforce();
+            foreach (ReplayPuppet puppet in puppets)
+            {
+                puppet.Pose(Cursor, step, RigLerp, true);
+                puppet.UpdateVoice(Cursor, false, NormalSpeed);
+            }
+            ApplyEnvironment();
+        }
+
+        internal void EndExport()
+        {
+            if (resume is not { } before) return;
+            resume = null;
+            (Cursor, Playing, Camera, spectated) = before;
+        }
+
         internal void Tick(float deltaTime)
         {
+            if (Exporting) return;
             if (Playing)
             {
                 float next = Cursor + deltaTime * Speed;
@@ -312,7 +346,7 @@ namespace Zetori.Replay.Playback
 
         internal bool TryEvaluatePath(float time, out CameraShot shot) => Paths.TryEvaluate(time, headOf, out shot);
 
-        private Float3? HeadOf(int actorId, float time)
+        internal Float3? HeadOf(int actorId, float time)
         {
             foreach (ReplayActor actor in Recording.Actors)
             {

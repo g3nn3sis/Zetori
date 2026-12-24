@@ -4,28 +4,19 @@
 
 using Zetori.Base.Config;
 using Zetori.GameCamera.Webs;
-using Zetori.Shared;
 using UnityEngine;
 
 namespace Zetori.GameCamera.Modes
 {
     internal static class WebCamera
     {
-        private const float MinimumHold = 2f;
-        private const float TrackingSmoothing = 0.85f;
-        private const float MinimumLookDistance = 0.01f;
-
         private static readonly List<WebSubject> subjects = new List<WebSubject>();
-        private static int activeNode;
-        private static int shownNode = CameraWeb.NoNode;
-        private static int shownVersion = -1;
-        private static float heldSince;
-        private static Transform? subject;
+        private static readonly WebTracking tracking = new WebTracking();
         private static bool flying;
 
         internal static bool Editing { get; private set; }
-        internal static int ActiveNode => activeNode;
-        internal static Vector3? SubjectPosition => subject != null ? subject.position : (Vector3?)null;
+        internal static int ActiveNode => tracking.Node;
+        internal static Vector3? SubjectPosition => tracking.Subject != null ? tracking.Subject.position : (Vector3?)null;
         internal static bool Dynamic { get => CasterConfig.WebDynamic.Value; set => CasterConfig.WebDynamic.Value = value; }
 
         internal static void SetEditing(bool editing)
@@ -38,8 +29,7 @@ namespace Zetori.GameCamera.Modes
         {
             Editing = false;
             StopFlying();
-            shownNode = CameraWeb.NoNode;
-            subject = null;
+            tracking.Forget();
         }
 
         internal static void NextNode() => StepNode(1);
@@ -57,11 +47,12 @@ namespace Zetori.GameCamera.Modes
             StopFlying();
             IReadOnlyList<Vector3> nodes = CameraWeb.Nodes;
             if (nodes.Count == 0) return;
-            activeNode = Mathf.Clamp(activeNode, 0, nodes.Count - 1);
+            tracking.Node = Mathf.Clamp(tracking.Node, 0, nodes.Count - 1);
             WebSubjects.Collect(subjects);
-            if (Dynamic) FollowAction(nodes);
+            if (Dynamic) tracking.FollowAction(nodes, subjects, Time.time);
             else ReadNodeKeys();
-            Watch(camera, nodes[activeNode]);
+            Vector3 node = nodes[tracking.Node];
+            camera.SetPose(node, tracking.Watch(node, subjects, camera.Transform.rotation, CameraWeb.Version, Time.deltaTime));
         }
 
         private static void Edit(CameraWrapper camera)
@@ -71,7 +62,7 @@ namespace Zetori.GameCamera.Modes
                 FreecamCamera.Enter(camera);
                 flying = true;
             }
-            shownNode = CameraWeb.NoNode;
+            tracking.Hide();
             FreecamCamera.Run(camera);
             Vector3 position = camera.Transform.position;
             if (CasterConfig.KeyPressed(CasterConfig.WebPlaceNodeKey)) CameraWeb.Add(position);
@@ -85,14 +76,6 @@ namespace Zetori.GameCamera.Modes
             flying = false;
         }
 
-        private static void FollowAction(IReadOnlyList<Vector3> nodes)
-        {
-            int best = WebDirector.ChooseNode(nodes, subjects, activeNode);
-            if (best == activeNode || Time.time - heldSince < MinimumHold) return;
-            activeNode = best;
-            heldSince = Time.time;
-        }
-
         private static void ReadNodeKeys()
         {
             if (CasterConfig.KeyPressed(CasterConfig.WebNextNodeKey)) NextNode();
@@ -103,25 +86,7 @@ namespace Zetori.GameCamera.Modes
         {
             int count = CameraWeb.Nodes.Count;
             if (count == 0) return;
-            activeNode = ((Mathf.Min(activeNode, count - 1) + direction) % count + count) % count;
-        }
-
-        private static void Watch(CameraWrapper camera, Vector3 node)
-        {
-            subject = WebDirector.ChooseSubject(node, subjects, subject);
-            Quaternion current = camera.Transform.rotation;
-            Quaternion look = subject != null ? LookFrom(node, subject.position, current) : current;
-            bool cut = shownNode != activeNode || shownVersion != CameraWeb.Version;
-            shownNode = activeNode;
-            shownVersion = CameraWeb.Version;
-            float step = cut ? 1f : Smoothing.Step(TrackingSmoothing, Time.deltaTime);
-            camera.SetPose(node, Quaternion.Slerp(current, look, step));
-        }
-
-        private static Quaternion LookFrom(Vector3 node, Vector3 target, Quaternion fallback)
-        {
-            Vector3 direction = target - node;
-            return direction.sqrMagnitude < MinimumLookDistance * MinimumLookDistance ? fallback : Quaternion.LookRotation(direction, Vector3.up);
+            tracking.Node = ((Mathf.Min(tracking.Node, count - 1) + direction) % count + count) % count;
         }
     }
 }
