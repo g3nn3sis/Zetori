@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.UI.Panels.AutoRef;
 using Zetori.UI.Panels.Controls;
+using Zetori.UI.Panels.Export;
 using Zetori.UI.Panels.Library;
 
 namespace Zetori.UI.Panels
@@ -26,6 +27,7 @@ namespace Zetori.UI.Panels
         private readonly MixerPanel mixer = new MixerPanel();
         private readonly CameraPathPanel cameraPath = new CameraPathPanel();
         private readonly ReplayLibraryPanel library = new ReplayLibraryPanel();
+        private readonly ExportPanel export = new ExportPanel();
 
         internal PanelContent(PanelOrchestrator owner)
         {
@@ -77,6 +79,7 @@ namespace Zetori.UI.Panels
             PanelId.Mixer => mixer.Draw,
             PanelId.CameraPath => cameraPath.Draw,
             PanelId.ReplayLibrary => library.Draw,
+            PanelId.Export => export.Draw,
             _ => DrawNothing
         };
 

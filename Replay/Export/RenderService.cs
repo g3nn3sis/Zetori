@@ -25,6 +25,8 @@ namespace Zetori.Replay.Export
         private (string Name, float Cursor)? previous;
         private (string Name, float Cursor)? reopening;
         private Task<EncoderProbeResult>? probe;
+        private EncoderProbeResult? encoders;
+        private RenderJob? wantedPreview;
         private RenderStill? still;
         private Texture2D? preview;
 
@@ -45,13 +47,13 @@ namespace Zetori.Replay.Export
 
         internal static string OutputFolder => Paths.OutputOr(DefaultOutput);
 
-        internal static bool Probing => instance?.probe is { IsCompleted: false };
+        internal static bool Probing => instance?.probe != null;
 
-        internal static EncoderProbeResult? Encoders => instance?.probe is { Status: TaskStatus.RanToCompletion } done ? done.Result : null;
+        internal static EncoderProbeResult? Encoders => instance?.encoders;
 
         internal static Texture2D? Preview => instance != null ? instance.preview : null;
 
-        internal static bool Previewing => instance?.still != null;
+        internal static bool Previewing => instance != null && (instance.still != null || instance.wantedPreview != null);
 
         internal static string PreviewError { get; private set; } = string.Empty;
 
@@ -59,14 +61,15 @@ namespace Zetori.Replay.Export
 
         internal static void FindEncoders(bool again)
         {
-            if (instance == null || Probing || !again && instance.probe != null) return;
+            if (instance == null || Probing || !again && instance.encoders != null) return;
+            instance.encoders = null;
             instance.probe = EncoderProbe.Start(instance.paths.Encoder);
         }
 
         internal static void ShowPreview(RenderJob job)
         {
             if (instance == null || instance.running || instance.session != null || instance.still != null) return;
-            instance.BeginPreview(job);
+            instance.wantedPreview = job;
         }
 
         internal static IReadOnlyList<RenderQueueItem> Items => instance != null ? instance.queue.Items : Array.Empty<RenderQueueItem>();
@@ -124,6 +127,7 @@ namespace Zetori.Replay.Export
                 paths = ExportPaths.Load(PathsPath);
                 if (RenderQueueFile.Read(QueuePath, out queue) == SidecarState.Newer)
                     Log.Warning("The render queue was saved by a newer Zetori and is left unchanged.");
+                RemoveLeftovers();
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -131,8 +135,19 @@ namespace Zetori.Replay.Export
             }
         }
 
+        private void RemoveLeftovers()
+        {
+            foreach (RenderQueueItem item in queue.Items.Where(item => item.State == RenderItemState.Waiting && !item.Job.IsImageSequence))
+            {
+                string target = OutputPath.Target(item.Job.OutputDirectory, item.Job.FileName, item.Job.Format);
+                File.Delete(OutputPath.TemporaryVideo(target));
+                File.Delete(OutputPath.TemporaryAudio(target));
+            }
+        }
+
         internal void Update()
         {
+            CollectEncoders();
             AdvancePreview();
             Reopen();
             if (session != null) Advance(session);
@@ -146,6 +161,18 @@ namespace Zetori.Replay.Export
             session = null;
             EndPreview();
             DropPreview();
+        }
+
+        private void CollectEncoders()
+        {
+            if (probe is not { IsCompleted: true } done) return;
+            probe = null;
+            if (done.Status == TaskStatus.RanToCompletion) encoders = done.Result;
+            else
+            {
+                Log.Warning($"Checking FFmpeg failed: {done.Exception?.GetBaseException().Message}");
+                encoders = new EncoderProbeResult(null, string.Empty, Array.Empty<FFmpegEncoder>());
+            }
         }
 
         private void BeginPreview(RenderJob job)
@@ -167,6 +194,11 @@ namespace Zetori.Replay.Export
 
         private void AdvancePreview()
         {
+            if (wantedPreview is { } job)
+            {
+                wantedPreview = null;
+                BeginPreview(job);
+            }
             if (still == null) return;
             try
             {
@@ -198,6 +230,7 @@ namespace Zetori.Replay.Export
             if (running) return;
             EndPreview();
             running = true;
+            wantedPreview = null;
             opened = false;
             requested = null;
             previous = ReplaySession.Player is { } open ? (open.Name, open.Cursor) : null;

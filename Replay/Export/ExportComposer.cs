@@ -76,26 +76,32 @@ namespace Zetori.Replay.Export
             replay.Edit.Reel.Select(shot => new RenderRange(shot.Start, shot.End)).ToArray(),
             new RenderRange(draft.CustomStart, draft.CustomEnd));
 
-        private static string SuggestedName(RenderJobBuilder builder) =>
-            OutputPath.FreeName(builder.OutputDirectory, OutputPath.Sanitise(builder.ReplayName), builder.Format,
-                path => File.Exists(path) || Directory.Exists(path) || RenderService.Claims(path));
+        private static bool Combines(string directory) => directory.IndexOfAny(Path.GetInvalidPathChars()) < 0;
 
-        private static string TargetOf(RenderJobBuilder builder)
+        private static string SuggestedName(RenderJobBuilder builder)
         {
-            try { return OutputPath.Target(builder.OutputDirectory, builder.FileName, builder.Format); }
-            catch (ArgumentException) { return string.Empty; }
+            string name = OutputPath.Sanitise(builder.ReplayName);
+            return Combines(builder.OutputDirectory)
+                ? OutputPath.FreeName(builder.OutputDirectory, name, builder.Format,
+                    path => File.Exists(path) || Directory.Exists(path) || RenderService.Claims(path))
+                : name;
         }
+
+        private static string TargetOf(RenderJobBuilder builder) =>
+            Combines(builder.OutputDirectory) && OutputPath.Check(builder.FileName, builder.Format) == null
+                ? OutputPath.Target(builder.OutputDirectory, builder.FileName, builder.Format)
+                : string.Empty;
 
         private static Shot Resolve(ExportDraft draft, ReplayPlayer replay, ExportCameraChoice choice) => choice switch
         {
-            ExportCameraChoice.Spectated => Follow(draft, replay, choice),
-            ExportCameraChoice.FirstPerson => Follow(draft, replay, choice),
-            ExportCameraChoice.ThirdPerson => Follow(draft, replay, choice),
+            ExportCameraChoice.Spectated => Follow(draft, replay, choice, draft.ActorId),
+            ExportCameraChoice.FirstPerson => Follow(draft, replay, choice, draft.ActorId),
+            ExportCameraChoice.ThirdPerson => Follow(draft, replay, choice, draft.ActorId),
             ExportCameraChoice.Freecam => draft.Freecam is { } captured
                 ? new Shot(CameraSource.Freecam(captured), "Fixed Freecam")
                 : new Shot("Put the camera where you want it, then press Capture Position."),
             ExportCameraChoice.CameraWeb => Web(draft.WebName.Length > 0 ? draft.WebName : CameraWeb.Name),
-            ExportCameraChoice.CameraPath => Path(replay, draft.PathName.Length > 0 ? draft.PathName : replay.Paths.Track.Name),
+            ExportCameraChoice.CameraPath => Along(replay, draft.PathName.Length > 0 ? draft.PathName : replay.Paths.Track.Name),
             _ => Current(draft, replay)
         };
 
@@ -104,7 +110,7 @@ namespace Zetori.Replay.Export
             switch (replay.Camera)
             {
                 case CameraMode.Spectator:
-                    return Follow(draft, replay, ExportCameraChoice.Spectated);
+                    return Follow(draft, replay, ExportCameraChoice.Spectated, ExportDraft.WatchedPlayer);
                 case CameraMode.Freecam:
                     return Live() is { } shot
                         ? new Shot(CameraSource.Freecam(shot), "Fixed Freecam")
@@ -112,7 +118,7 @@ namespace Zetori.Replay.Export
                 case CameraMode.Web:
                     return Web(CameraWeb.Name);
                 case CameraMode.Path:
-                    return Path(replay, replay.Paths.Track.Name);
+                    return Along(replay, replay.Paths.Track.Name);
                 default:
                     return new Shot("The camera you are using now cannot be rendered. Choose another camera source.");
             }
@@ -126,11 +132,11 @@ namespace Zetori.Replay.Export
             return new CameraShot(view.position.ToFloat3(), view.rotation.ToFloatQuaternion(), live.Camera.fieldOfView);
         }
 
-        private static Shot Follow(ExportDraft draft, ReplayPlayer replay, ExportCameraChoice choice)
+        private static Shot Follow(ExportDraft draft, ReplayPlayer replay, ExportCameraChoice choice, int actorId)
         {
-            ReplayActor? actor = draft.ActorId == ExportDraft.WatchedPlayer
+            ReplayActor? actor = actorId == ExportDraft.WatchedPlayer
                 ? replay.Spectated?.Actor
-                : replay.Recording.Actors.FirstOrDefault(found => found.Id == draft.ActorId);
+                : replay.Recording.Actors.FirstOrDefault(found => found.Id == actorId);
             if (actor == null) return new Shot("Choose a player for the camera to follow.");
             return choice switch
             {
@@ -154,7 +160,7 @@ namespace Zetori.Replay.Export
             return new Shot(CameraSource.CameraWeb(name, FieldOfView, node), $"Camera Web: {name}") { Nodes = nodes };
         }
 
-        private static Shot Path(ReplayPlayer replay, string name)
+        private static Shot Along(ReplayPlayer replay, string name)
         {
             PathTrack? track = replay.Paths.Set.Paths.FirstOrDefault(found => found.Name == name);
             return track == null || track.IsEmpty

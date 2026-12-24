@@ -50,6 +50,7 @@ namespace Zetori.UI.Icons
         Crop,
         Mixer,
         Route,
-        Library
+        Library,
+        Export
     }
 }

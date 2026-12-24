@@ -26,6 +26,13 @@ namespace Zetori.UI
                 CasterConfig.CameraPaths.SelectedColor, CasterConfig.CameraPaths.Opacity, CasterConfig.CameraPaths.Quality,
                 CasterConfig.CameraPaths.Snapping
             },
+            PanelId.Export => new ConfigEntryBase[]
+            {
+                CasterConfig.Export.Width, CasterConfig.Export.Height, CasterConfig.Export.Fps, CasterConfig.Export.Format,
+                CasterConfig.Export.Quality, CasterConfig.Export.UseBitrate, CasterConfig.Export.Kbps, CasterConfig.Export.Encoder,
+                CasterConfig.Export.Voices, CasterConfig.Export.Effects, CasterConfig.Export.UseMixer, CasterConfig.Export.Options,
+                CasterConfig.Export.OverrideZfx, CasterConfig.Export.ZfxQuality, CasterConfig.Export.Supersampling, CasterConfig.Export.MotionBlur
+            },
             PanelId.ReplayLibrary => new ConfigEntryBase[] { CasterConfig.Library.View, CasterConfig.Library.Sort, CasterConfig.Library.Descending },
             PanelId.Mixer => new ConfigEntryBase[]
             {

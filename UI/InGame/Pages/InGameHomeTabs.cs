@@ -12,7 +12,8 @@ namespace Zetori.UI.InGame.Pages
         {
             new PanelGroup("Play", IconGlyph.Zetori, PanelId.Main, PanelId.Nametag, PanelId.MapLoader),
             new PanelGroup("Look", IconGlyph.Sparkles, PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
-            new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Framing, PanelId.Replay, PanelId.ReplayLibrary, PanelId.CameraPath),
+            new PanelGroup("Camera", IconGlyph.Camcorder, PanelId.Camera, PanelId.Framing),
+            new PanelGroup("Replay", IconGlyph.Replay, PanelId.Replay, PanelId.ReplayLibrary, PanelId.Export, PanelId.CameraPath),
             new PanelGroup("You", IconGlyph.Person, PanelId.Player, PanelId.Wardrobe),
             new PanelGroup("Sound", IconGlyph.Speaker, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.Notifications),
             new PanelGroup("Match", IconGlyph.Whistle, PanelId.AutoRef, PanelId.CheatAlerts),

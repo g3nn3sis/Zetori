@@ -14,7 +14,7 @@ namespace Zetori.UI
             new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.MapLoader, PanelId.Wardrobe),
             new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
             new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.ReplayLibrary,
-                PanelId.CameraPath),
+                PanelId.Export, PanelId.CameraPath),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
@@ -66,6 +66,7 @@ namespace Zetori.UI
             PanelId.Mixer => "Audio Mixer",
             PanelId.CameraPath => "Camera Path",
             PanelId.ReplayLibrary => "Replay Library",
+            PanelId.Export => "Export Video",
             _ => id.ToString()
         };
 
@@ -110,6 +111,7 @@ namespace Zetori.UI
             PanelId.Mixer => "Mix each voice in a replay, and turn other audio down while you speak.",
             PanelId.CameraPath => "Keyframe camera moves through a replay.",
             PanelId.ReplayLibrary => "Browse, tag, rename, export and delete your saved replays.",
+            PanelId.Export => "Render a replay to a video with the camera you choose.",
             _ => string.Empty
         };
 
@@ -154,6 +156,7 @@ namespace Zetori.UI
             PanelId.Mixer => IconGlyph.Mixer,
             PanelId.CameraPath => IconGlyph.Route,
             PanelId.ReplayLibrary => IconGlyph.Library,
+            PanelId.Export => IconGlyph.Export,
             _ => IconGlyph.Zetori
         };
 
