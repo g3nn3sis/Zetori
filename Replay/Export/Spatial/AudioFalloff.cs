@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Replay.Voice;
+
 namespace Zetori.Replay.Export.Spatial
 {
     internal sealed class AudioFalloff
     {
-        private const float VoiceBlend = 0.9f;
         private const float SmallestDistance = 0.01f;
-
-        private static readonly float[] VoiceDistances = { 0f, 5f, 10f, 15f, 20f, 25f, 30f, 37.3f };
-        private static readonly float[] VoiceGains = { 1f, 0.81f, 0.617f, 0.443f, 0.297f, 0.181f, 0.1f, 0.051f };
 
         private readonly Func<float, float> curve;
 
@@ -20,14 +18,15 @@ namespace Zetori.Replay.Export.Spatial
             this.curve = curve;
         }
 
-        internal static AudioFalloff Voice { get; } = Sampled(VoiceBlend, VoiceDistances, VoiceGains);
+        internal static AudioFalloff Voice { get; } =
+            Sampled(GameVoiceFalloff.SpatialBlend, GameVoiceFalloff.Distances, GameVoiceFalloff.Gains);
 
         internal float SpatialBlend { get; }
 
-        internal static AudioFalloff Inverse(float spatialBlend, float near, float far)
+        internal static AudioFalloff Inverse(float spatialBlend, float near)
         {
             float closest = Math.Max(near, SmallestDistance);
-            return new AudioFalloff(spatialBlend, distance => closest / Math.Max(closest, Math.Min(distance, far)));
+            return new AudioFalloff(spatialBlend, distance => closest / Math.Max(closest, distance));
         }
 
         internal static AudioFalloff Linear(float spatialBlend, float near, float far) =>

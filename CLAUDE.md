@@ -123,7 +123,7 @@ Replay/Recording/      Recorder and the hand-tap patch
 Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and its patches
 Replay/Cosmetics/      Cosmetic capture and the cosmetic model the recorder and player share
 Replay/Cosmetics/Puppets/  Playback side: cosmetic library, followers, templates, stripper, puppet cosmetics and skins
-Replay/Voice/          Voice capture and voice tracks
+Replay/Voice/          Voice capture, voice tracks and the game's voice falloff
 Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths: model, interpolation, editing, files and world drawing

@@ -16,7 +16,6 @@ namespace Zetori.Replay.Export.Pipeline
     internal static class RenderAudio
     {
         private const float HandNear = 1f;
-        private const float HandFar = 500f;
         private const int CurveSamples = 64;
 
         private static Func<AudioClip, float[], int, bool>? reader;
@@ -84,12 +83,12 @@ namespace Zetori.Replay.Export.Pipeline
         {
             VRRig? rig = NetworkedPlayerManager.LocalRig;
             AudioSource? hand = rig != null ? rig.leftHandPlayer : null;
-            if (hand == null) return AudioFalloff.Inverse(1f, HandNear, HandFar);
+            if (hand == null) return AudioFalloff.Inverse(HandTapSounds.SpatialBlend, HandNear);
             return hand.rolloffMode switch
             {
-                AudioRolloffMode.Linear => AudioFalloff.Linear(1f, hand.minDistance, hand.maxDistance),
+                AudioRolloffMode.Linear => AudioFalloff.Linear(HandTapSounds.SpatialBlend, hand.minDistance, hand.maxDistance),
                 AudioRolloffMode.Custom => Traced(hand.GetCustomCurve(AudioSourceCurveType.CustomRolloff), hand.maxDistance),
-                _ => AudioFalloff.Inverse(1f, hand.minDistance, hand.maxDistance)
+                _ => AudioFalloff.Inverse(HandTapSounds.SpatialBlend, hand.minDistance)
             };
         }
 
@@ -103,7 +102,7 @@ namespace Zetori.Replay.Export.Pipeline
                 distances[i] = far * share * share;
                 gains[i] = curve.Evaluate(share * share);
             }
-            return AudioFalloff.Sampled(1f, distances, gains);
+            return AudioFalloff.Sampled(HandTapSounds.SpatialBlend, distances, gains);
         }
 
         private static float[]? Samples(AudioClip sound)

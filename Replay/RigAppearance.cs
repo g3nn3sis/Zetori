@@ -26,11 +26,15 @@ namespace Zetori.Replay
         internal bool HeadSharesSkin { get; }
         internal AudioMixerGroup? VoiceMixer { get; }
         internal VoiceSettings HandSound { get; }
+        internal AnimationCurve? HandCurve { get; }
         internal AudioMixerGroup? HandMixer { get; }
 
         private RigAppearance(Mesh bodyMesh, Material[] bodyMaterials, Material[] tagMaterials, Mesh? faceMesh, Material[] faceMaterials, HeadParts head, AudioMixerGroup? voiceMixer, AudioSource? handSource)
         {
             HandSound = VoiceSettings.From(handSource);
+            HandCurve = handSource != null && handSource.rolloffMode == AudioRolloffMode.Custom
+                ? handSource.GetCustomCurve(AudioSourceCurveType.CustomRolloff)
+                : null;
             HandMixer = handSource != null ? handSource.outputAudioMixerGroup : null;
             HeadMesh = head.Mesh;
             HeadMaterials = head.Materials ?? Array.Empty<Material>();

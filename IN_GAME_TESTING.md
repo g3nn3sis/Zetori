@@ -52,6 +52,7 @@ Nothing here has been run in game. Tick each line on both desktop and headset wh
 - [ ] HUD, nametags, minimap, scoreboard, kill feed, letterbox and ZFX appear only when selected
 - [ ] ZFX looks the same as in the game, with overlays on and off, and the HUD is not stretched in portrait
 - [ ] Voices and hand taps move left and right and fade with distance as the camera and players move
+- [ ] Watching the same replay, voices and hand taps sound like the exported video
 - [ ] Pause, cancel and quit mid-render leave no FFmpeg process and no partial files
 - [ ] Afterwards camera, replay position, speed, audio, ZFX, HUD and frame rate are as before
 - [ ] An existing file is replaced only after confirming

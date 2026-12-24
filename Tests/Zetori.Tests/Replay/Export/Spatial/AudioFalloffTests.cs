@@ -14,9 +14,9 @@ namespace Zetori.Tests.Replay.Export.Spatial
         [InlineData(1f, 1f)]
         [InlineData(4f, 0.25f)]
         [InlineData(10f, 0.1f)]
-        [InlineData(40f, 0.1f)]
-        public void InverseFallsOffBeyondTheNearDistanceAndStopsAtTheFarOne(float distance, float gain) =>
-            Assert.Equal(gain, AudioFalloff.Inverse(1f, 1f, 10f).Gain(distance), 4);
+        [InlineData(40f, 0.025f)]
+        public void InverseKeepsFallingBeyondTheNearDistanceAsUnityDoes(float distance, float gain) =>
+            Assert.Equal(gain, AudioFalloff.Inverse(1f, 1f).Gain(distance), 4);
 
         [Theory]
         [InlineData(1f, 1f)]
@@ -38,7 +38,7 @@ namespace Zetori.Tests.Replay.Export.Spatial
 
         [Fact]
         public void TheFlatPartOfTheSoundIgnoresDistance() =>
-            Assert.Equal(0.325f, AudioFalloff.Inverse(0.9f, 1f, 100f).Gain(4f), 4);
+            Assert.Equal(0.325f, AudioFalloff.Inverse(0.9f, 1f).Gain(4f), 4);
 
         [Theory]
         [InlineData(0f, 1f)]

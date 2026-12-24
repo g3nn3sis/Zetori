@@ -25,6 +25,23 @@ namespace Zetori.Tests.Replay.Export.Spatial
             Assert.True(left < 0.2f);
         }
 
+        [Theory]
+        [InlineData(0.9f, 30f, 0.6235f, 1.2597f)]
+        [InlineData(0.9f, 60f, 0.2602f, 1.3618f)]
+        [InlineData(0.9f, 90f, 0.0999f, 1.3712f)]
+        [InlineData(0.9f, 150f, 0.6233f, 1.2593f)]
+        [InlineData(1f, 45f, 0.3659f, 1.3656f)]
+        public void SoundsArePannedAsUnityPansThemDuringPlayback(float spatialBlend, float azimuth, float left, float right)
+        {
+            double angle = azimuth * Math.PI / 180.0;
+            AudioFalloff falloff = AudioFalloff.Sampled(spatialBlend, new[] { 0f }, new[] { 1f });
+
+            (float Left, float Right) heard = Heard((float)Math.Sin(angle) * 5f, (float)Math.Cos(angle) * 5f, falloff);
+
+            Assert.InRange(heard.Left, left - 0.003f, left + 0.003f);
+            Assert.InRange(heard.Right, right - 0.003f, right + 0.003f);
+        }
+
         [Fact]
         public void ASoundOnTheLeftMirrorsOneOnTheRight()
         {
@@ -58,8 +75,8 @@ namespace Zetori.Tests.Replay.Export.Spatial
         [Fact]
         public void DistanceQuietensBothEars()
         {
-            (float near, _) = Heard(0f, 2f, AudioFalloff.Inverse(1f, 1f, 100f));
-            (float far, _) = Heard(0f, 8f, AudioFalloff.Inverse(1f, 1f, 100f));
+            (float near, _) = Heard(0f, 2f, AudioFalloff.Inverse(1f, 1f));
+            (float far, _) = Heard(0f, 8f, AudioFalloff.Inverse(1f, 1f));
 
             Assert.Equal(0.5f, near, 4);
             Assert.Equal(0.125f, far, 4);

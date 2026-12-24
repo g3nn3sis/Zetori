@@ -29,6 +29,15 @@ namespace Zetori.Replay.Voice
                 ? new VoiceSettings(AudioRolloffMode.Logarithmic, 1f, DefaultMinDistance, DefaultMaxDistance, 1f)
                 : new VoiceSettings(source.rolloffMode, source.spatialBlend, source.minDistance, source.maxDistance, source.volume);
 
+        internal static void ApplyGameVoiceFalloff(AudioSource source)
+        {
+            source.spatialBlend = GameVoiceFalloff.SpatialBlend;
+            source.rolloffMode = AudioRolloffMode.Custom;
+            source.maxDistance = GameVoiceFalloff.MaxDistance;
+            source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(
+                GameVoiceFalloff.Keys().Select(key => new Keyframe(key.Time, key.Value, key.InSlope, key.OutSlope)).ToArray()));
+        }
+
         internal void ApplyTo(AudioSource source, AudioMixerGroup? mixer)
         {
             source.playOnAwake = false;

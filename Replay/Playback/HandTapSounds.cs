@@ -9,6 +9,8 @@ namespace Zetori.Replay.Playback
 {
     internal static class HandTapSounds
     {
+        internal const float SpatialBlend = 1f;
+
         private static readonly Dictionary<string, AudioClip> byName = new Dictionary<string, AudioClip>();
         private static readonly HashSet<string> searched = new HashSet<string>();
 

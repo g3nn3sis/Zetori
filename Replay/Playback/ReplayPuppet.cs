@@ -288,6 +288,7 @@ namespace Zetori.Replay.Playback
             go.transform.SetParent(root, false);
             AudioSource source = go.AddComponent<AudioSource>();
             skeleton.Voice.ApplyTo(source, appearance.VoiceMixer);
+            VoiceSettings.ApplyGameVoiceFalloff(source);
             return source;
         }
 
@@ -297,6 +298,8 @@ namespace Zetori.Replay.Playback
             go.transform.SetParent(root, false);
             AudioSource source = go.AddComponent<AudioSource>();
             appearance.HandSound.ApplyTo(source, appearance.HandMixer);
+            source.spatialBlend = HandTapSounds.SpatialBlend;
+            if (appearance.HandCurve != null) source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, appearance.HandCurve);
             return source;
         }
 

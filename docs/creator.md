@@ -68,7 +68,7 @@ highlights or your own times), the size, frame rate, overlays and sound. The pan
 rendered. **Preview This Moment** draws one frame the way the video will show it.
 
 Voices and hand taps are heard from the video's camera: left or right by where each player is, and quieter the
-farther away they are.
+farther away they are. Watching the replay in the game sounds the same way.
 
 Rendering uses the replay and the game window until it finishes, and can be paused or cancelled. Jobs can be
 queued. Videos go to `Videos\Zetori\` unless you choose another folder, and an existing file is replaced only

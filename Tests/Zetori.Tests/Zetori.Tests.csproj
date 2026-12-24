@@ -80,6 +80,7 @@
 		<Compile Include="..\..\Replay\Voice\VoiceSegment.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceBuffer.cs" />
 		<Compile Include="..\..\Replay\Voice\VoiceMix.cs" />
+		<Compile Include="..\..\Replay\Voice\GameVoiceFalloff.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayFiles.cs" />
 		<Compile Include="..\..\Replay\Storage\ReplayFormat.cs" />
 		<Compile Include="..\..\Replay\Storage\SidecarFile.cs" />
