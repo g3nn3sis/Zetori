@@ -198,5 +198,11 @@
 		<Compile Include="..\..\GameCamera\Transitions\Transition*.cs" Exclude="..\..\GameCamera\Transitions\TransitionStage.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ShotSmoother.cs" />
 		<Compile Include="..\..\GameCamera\Transitions\ClearanceSmoother.cs" />
+		<Compile Include="..\..\GameCamera\Framing\AspectRatios.cs" />
+		<Compile Include="..\..\GameCamera\Framing\Frame*.cs" />
+		<Compile Include="..\..\GameCamera\Framing\Framing*.cs" Exclude="..\..\GameCamera\Framing\Framing*Overlay.cs;..\..\GameCamera\Framing\FramingStage.cs" />
+		<Compile Include="..\..\GameCamera\Framing\SafeZone*.cs" />
+		<Compile Include="..\..\GameCamera\Framing\SubjectFollow.cs" />
+		<Compile Include="..\..\GameCamera\Framing\Letterbox*.cs" Exclude="..\..\GameCamera\Framing\LetterboxOverlay.cs" />
 	</ItemGroup>
 </Project>
