@@ -35,7 +35,7 @@ namespace Zetori.UI.InGame
         private float MaximumScroll => Mathf.Max(0f, ContentHeight - ViewportHeight);
         private float ScrollFraction => MaximumScroll > 0f ? glide.Target / MaximumScroll : 0f;
 
-        public void ResetScroll() => glide.Snap(0f);
+        public void ResetScroll() => glide.Reset();
 
         public bool OnScrollbar(Vector2 point) =>
             Scrollable
@@ -75,6 +75,7 @@ namespace Zetori.UI.InGame
             float bodyLeft = surface.HasSide ? Frame.Left + surface.SideWidth + InGameMetrics.SideGap : Frame.Left;
             ContentHeight = Place(surface, InGameRegion.Body, bodyLeft, Frame.Right, 0f);
             float bodyRight = Scrollable ? Frame.Right - InGameMetrics.ScrollbarWidth - InGameMetrics.ScrollbarGap : Frame.Right;
+            glide.SetAside(surface.DrewConfirmation);
             glide.Step(deltaTime, MaximumScroll);
             Place(surface, InGameRegion.Body, bodyLeft, bodyRight, BodyTop + Scroll);
             if (KeepEditedFieldInView(surface)) Place(surface, InGameRegion.Body, bodyLeft, bodyRight, BodyTop + Scroll);

@@ -20,6 +20,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal Tooltip? Help { get; set; }
 
+        public void Confirm(Confirmation confirmation) => host.Confirm?.Invoke(confirmation);
+
         internal void DrawDialog(Dialog shown, int turn, int window, float screenWidth, float screenHeight)
         {
             if (Event.current.type == EventType.Layout) measuredDialog = false;

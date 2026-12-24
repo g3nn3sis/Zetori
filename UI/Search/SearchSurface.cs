@@ -77,6 +77,8 @@ namespace Zetori.UI.Search
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw) { draw(); return scroll; }
 
+        public void Confirm(Confirmation confirmation) => Clear();
+
         public void Hint(string text)
         {
             if (recent != null && recent.Help.Length == 0) recent.Help = text;

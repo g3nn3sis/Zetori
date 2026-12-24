@@ -201,6 +201,8 @@ namespace Zetori.UI.Desktop
 
         public void ColorSwatch(Color color) => Surface.ColorSwatch(color);
 
+        public void Confirm(Confirmation confirmation) => Surface.Confirm(confirmation);
+
         public void Hint(string text)
         {
             resetSlider = false;

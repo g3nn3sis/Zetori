@@ -30,13 +30,6 @@ namespace Zetori.UI.Desktop.Workspace
                 dialogPanel?.MoveInDialog(action);
                 return;
             }
-            if (HasModal)
-            {
-                if (action == NavigationCommand.Cancel || action == NavigationCommand.Activate)
-                    Resolve(action == NavigationCommand.Activate && focusAccept);
-                else focusAccept = !focusAccept;
-                return;
-            }
             if (HasMenu)
             {
                 popup?.MoveInMenu(action);

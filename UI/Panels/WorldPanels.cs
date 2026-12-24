@@ -77,7 +77,7 @@ namespace Zetori.UI.Panels
             timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the time preset to save.");
             string name = timePresetName.Trim();
-            panel.Button("Save Time Preset", () => TimePresets.Save(name), name.Length > 0 && TimePresets.HasRoomFor(name));
+            panel.Button("Save Time Preset", () => ConfirmSaveTimePreset(panel, name), name.Length > 0 && TimePresets.HasRoomFor(name));
             panel.Hint("Save the current time of day and rain under the name above.");
             if (name.Length > 0 && !TimePresets.HasRoomFor(name)) panel.Label("Your time presets are full. Delete one to save another.");
             ImportControls.Draw(panel, TimePresets.Importer, "Import Time Presets", "Pick a TimePresets.txt file, from Downloads by default, and add its time presets to yours.");
@@ -95,12 +95,16 @@ namespace Zetori.UI.Panels
                     {
                         panel.Button(preset.Raining ? $"{preset.Name} (Rain)" : preset.Name, () => TimePresets.Load(preset));
                         panel.Hint("Apply this time preset.");
-                        panel.Button("x", () => TimePresets.Delete(preset.Name));
+                        panel.Button("x", () => panel.Confirm("Delete Time Preset", $"The time preset \"{preset.Name}\" is deleted for good. This can't be undone.", () => TimePresets.Delete(preset.Name)));
                         panel.Hint("Delete this time preset.");
                     }
                 }
             });
         }
+
+        private static void ConfirmSaveTimePreset(IPanelSurface panel, string name) => panel.ConfirmIf(
+            TimePresets.Saved.Any(preset => preset.IsNamed(name)), "Replace Time Preset",
+            $"The time preset \"{name}\" already exists and is replaced with the current time and rain. This can't be undone.", () => TimePresets.Save(name));
 
         internal void DrawMapLoader(IPanelSurface panel)
         {

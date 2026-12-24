@@ -14,6 +14,15 @@ namespace Zetori.UI.Desktop
             draw();
         }
 
+        public static void Confirm(this IPanelSurface panel, string title, string message, Action accept) =>
+            panel.Confirm(new Confirmation(title, message, accept));
+
+        public static void ConfirmIf(this IPanelSurface panel, bool consequential, string title, string message, Action accept)
+        {
+            if (consequential) panel.Confirm(title, message, accept);
+            else accept();
+        }
+
         public static float AvailableWidth(this IPanelSurface panel) => panel is PanelWindow view ? view.AvailableWidth : 0;
 
         public static void Separator(this IPanelSurface panel)

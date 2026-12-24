@@ -21,7 +21,6 @@ namespace Zetori.UI.Panels
         private string webName = string.Empty;
         private string[] webNames = Array.Empty<string>();
         private Action[] webLoad = Array.Empty<Action>();
-        private Action[] webDelete = Array.Empty<Action>();
         private bool websDirty = true;
 
         internal void Draw(IPanelSurface panel)
@@ -69,7 +68,7 @@ namespace Zetori.UI.Panels
             panel.Hint("Place a node at the camera.");
             panel.Button("Remove Nearest", RemoveNodeNearestCamera, nodes > 0);
             panel.Hint("Remove the node nearest the camera.");
-            panel.Button("Clear Nodes", CameraWeb.Clear, nodes > 0);
+            panel.Button("Clear Nodes", () => panel.Confirm("Clear Nodes", "Every node is removed from the current web. Nodes you haven't saved are lost, and saved webs are kept.", CameraWeb.Clear), nodes > 0);
             panel.Hint("Remove every node from the web.");
         }
 
@@ -77,7 +76,7 @@ namespace Zetori.UI.Panels
         {
             webName = panel.TextField(webName, WebNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the web.");
-            panel.Button("Save Web", SaveWeb, webName.Trim().Length > 0 && nodes > 0);
+            panel.Button("Save Web", () => ConfirmSaveWeb(panel), webName.Trim().Length > 0 && nodes > 0);
             panel.Hint("Save the nodes under this name.");
             if (webNames.Length == 0)
             {
@@ -89,11 +88,12 @@ namespace Zetori.UI.Panels
                 for (int i = 0; i < webNames.Length; i++)
                 {
                     int index = i;
+                    string name = webNames[index];
                     using (panel.Row())
                     {
-                        panel.Button(webNames[index], webLoad[index]);
+                        panel.Button(name, webLoad[index]);
                         panel.Hint("Load this web.");
-                        panel.Button("x", webDelete[index]);
+                        panel.Button("x", () => panel.Confirm("Delete Web", $"The camera web \"{name}\" is deleted for good. This can't be undone.", () => DeleteWeb(name)));
                         panel.Hint("Delete this web.");
                     }
                 }
@@ -112,9 +112,22 @@ namespace Zetori.UI.Panels
             if (camera != null && camera.IsAlive) CameraWeb.RemoveNearest(camera.Transform.position);
         }
 
-        private void SaveWeb()
+        private void ConfirmSaveWeb(IPanelSurface panel)
         {
-            if (CameraWeb.Save(webName)) websDirty = true;
+            string name = webName.Trim();
+            panel.ConfirmIf(webNames.Contains(name, StringComparer.OrdinalIgnoreCase), "Replace Web",
+                $"The camera web \"{name}\" already exists and is replaced with the current nodes. This can't be undone.", () => SaveWeb(name));
+        }
+
+        private void SaveWeb(string name)
+        {
+            if (CameraWeb.Save(name)) websDirty = true;
+        }
+
+        private void DeleteWeb(string name)
+        {
+            CameraWebFile.Delete(name);
+            websDirty = true;
         }
 
         private void RefreshWebs()
@@ -122,7 +135,6 @@ namespace Zetori.UI.Panels
             websDirty = false;
             webNames = CameraWebFile.Names();
             webLoad = new Action[webNames.Length];
-            webDelete = new Action[webNames.Length];
             for (int i = 0; i < webNames.Length; i++)
             {
                 string name = webNames[i];
@@ -130,11 +142,6 @@ namespace Zetori.UI.Panels
                 {
                     CameraWeb.Load(name);
                     webName = name;
-                };
-                webDelete[i] = () =>
-                {
-                    CameraWebFile.Delete(name);
-                    websDirty = true;
                 };
             }
         }

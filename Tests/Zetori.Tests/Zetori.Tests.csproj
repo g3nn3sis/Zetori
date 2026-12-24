@@ -136,6 +136,8 @@
 		<Compile Include="..\..\Mic\MicMix.cs" />
 		<Compile Include="..\..\Mic\MicHold.cs" />
 		<Compile Include="..\..\Mic\Soundboard\SoundFileUrl.cs" />
+		<Compile Include="..\..\UI\Confirmation.cs" />
+		<Compile Include="..\..\UI\PendingConfirmation.cs" />
 		<Compile Include="..\..\UI\PanelId.cs" />
 		<Compile Include="..\..\UI\PanelCatalog.cs" />
 		<Compile Include="..\..\UI\PanelGroup.cs" />

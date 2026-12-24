@@ -95,6 +95,8 @@ The headset and HUD editor use the full gradient.
   Tab to a slider and check the arrows adjust it without moving the camera. Right-click
   for numeric entry and double-click the number to select it. Double-click the closed
   slider to reset it.
+- Delete a replay and a preset, save over a preset and use **Reset Panel**, on desktop and in the headset. Check that
+  **Cancel**, Escape and Enter on the box as it opens change nothing, that **OK** does it once, and that the headset list keeps its scroll position.
 - Import a file from the desktop, cancel a second selection and check the status.
   Try the headset picker and confirm the result appears in both interfaces.
 - Open the wardrobe, rotate the preview, scroll categories and try both hand options.

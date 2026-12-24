@@ -23,6 +23,32 @@ namespace Zetori.Tests.UI.InGame.Feedback
         }
 
         [Fact]
+        public void SettingAsideForAConfirmationBringsTheScrollPositionBack()
+        {
+            var glide = new InGameScrollGlide();
+            glide.Snap(0.3f);
+            glide.SetAside(true);
+            glide.Step(Frame, 0f);
+            Assert.Equal(0f, glide.Value);
+            glide.SetAside(true);
+            glide.SetAside(false);
+            glide.Step(Frame, 1f);
+            Assert.Equal(0.3f, glide.Value);
+        }
+
+        [Fact]
+        public void ResettingForgetsThePositionSetAside()
+        {
+            var glide = new InGameScrollGlide();
+            glide.Snap(0.3f);
+            glide.SetAside(true);
+            glide.Reset();
+            glide.SetAside(false);
+            glide.Step(Frame, 1f);
+            Assert.Equal(0f, glide.Value);
+        }
+
+        [Fact]
         public void TargetIsClampedToTheScrollableRange()
         {
             var glide = new InGameScrollGlide();

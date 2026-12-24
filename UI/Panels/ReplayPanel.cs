@@ -75,7 +75,7 @@ namespace Zetori.UI.Panels
                 bool available = !ReplaySession.Busy(name);
                 panel.Button(name, () => ReplaySession.Play(name), () => BeginRename(name), available && ReplaySession.CanPlay);
                 panel.Hint(AutoRefController.IsRunning ? ReplayBlockedByAutoRef : PlayReplayHint);
-                panel.Button("x", () => ReplaySession.Delete(name), available);
+                panel.Button("x", () => panel.Confirm("Delete Replay", $"The replay \"{name}\" and its camera path are deleted for good. This can't be undone.", () => ReplaySession.Delete(name)), available);
                 panel.Hint("Delete this replay.");
             }
         }
@@ -243,7 +243,7 @@ namespace Zetori.UI.Panels
             {
                 panel.Button("Add Keyframe", replay.AddKeyframe);
                 panel.Hint("Add the current camera view to the camera path.");
-                panel.Button("Clear Path", replay.ClearPath, keyframes.Count > 0);
+                panel.Button("Clear Path", () => panel.Confirm("Clear Camera Path", "Every keyframe is removed from this replay's saved camera path. This can't be undone.", replay.ClearPath), keyframes.Count > 0);
                 panel.Hint("Remove every keyframe from the camera path.");
             }
             if (keyframes.Count == 0) return;

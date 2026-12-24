@@ -75,6 +75,9 @@ namespace Zetori.UI.InGame
         private readonly List<QueuedInteraction> pending = new List<QueuedInteraction>();
         private readonly Dictionary<int, HashSet<string>> foldsByPage = new Dictionary<int, HashSet<string>>();
         private HashSet<string> folds = new HashSet<string>(StringComparer.Ordinal);
+        private readonly PendingConfirmation confirmation = new PendingConfirmation();
+        private readonly Action acceptConfirmation;
+        private readonly Action cancelConfirmation;
         private InGameRegion region;
         private int nextGroup;
         private int rowDepth;
@@ -91,6 +94,8 @@ namespace Zetori.UI.InGame
         public InGameSurface(Action<Action, bool> pressButton)
         {
             this.pressButton = pressButton;
+            acceptConfirmation = confirmation.Accept;
+            cancelConfirmation = confirmation.Cancel;
         }
 
         public InGameFrame Frame { get; private set; }
@@ -103,6 +108,8 @@ namespace Zetori.UI.InGame
         public int MenuFirst { get; private set; }
         public int MenuEnd { get; private set; }
         public bool HasMenu => MenuAnchor != NoMenu;
+        public bool Confirming => confirmation.Current != null;
+        public bool DrewConfirmation { get; private set; }
 
         public InGameElement this[int index] => elements[index];
 
@@ -118,6 +125,7 @@ namespace Zetori.UI.InGame
         {
             Frame = frame;
             HasSide = false;
+            DrewConfirmation = false;
             SideWidth = InGameMetrics.SideWidth;
             Count = 0;
             controlStart = 0;
@@ -210,7 +218,27 @@ namespace Zetori.UI.InGame
         {
             queued.Clear();
             pending.Clear();
+            confirmation.Cancel();
             StopEditing();
+        }
+
+        public void Confirm(Confirmation asked)
+        {
+            StopEditing();
+            confirmation.Ask(asked);
+        }
+
+        public void DrawConfirmation()
+        {
+            if (confirmation.Current is not { } asked) return;
+            DrewConfirmation = true;
+            Title(asked.Title, Color.white);
+            Label(asked.Message);
+            using (Row())
+            {
+                Button(Confirmation.AcceptLabel, acceptConfirmation);
+                Button(Confirmation.CancelLabel, cancelConfirmation);
+            }
         }
 
         public void QueueClick(InGameElement element, bool isLeft) => queued.Add(new QueuedInteraction(InteractionType.Click, element, 0f, isLeft: isLeft));

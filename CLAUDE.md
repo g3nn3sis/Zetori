@@ -258,6 +258,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   desktop hover help, the in-game footer and the search index. A panel with settings lists their entries in
   `PanelSettings.For`, which gives it a Reset Panel button. Use the entry overload for a setting: it is also what resets the
   setting when its desktop slider is double-clicked.
+- An action that deletes or replaces something saved, resets settings or ends a match asks first: call `panel.Confirm(title, message, action)`
+  from the button, or `panel.ConfirmIf` when it only sometimes replaces something. The message says what will happen and whether
+  it can be undone. Loading a replay or preset never asks. On desktop it is a `Dialog`, in VR it takes the page's place. The action
+  runs later, so it must not rely on values from the draw that asked.
 - A new key bind goes in `KeyBinds.All` with the `KeyScope` it is read in, so the Keybinds panel only warns about keys
   that clash while both are live. The preset slot keys are the exception: `PresetKeys` stores them and `KeyConflicts` adds them,
   along with the fixed number keys in `SpectatorKeys`.

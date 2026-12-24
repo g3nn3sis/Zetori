@@ -80,13 +80,6 @@ namespace Zetori.UI.Desktop.Workspace.Navigation
             Active = inside;
         }
 
-        internal void BeginDialog(bool confirm)
-        {
-            Cursor = 0;
-            selected = confirm ? 0 : 1;
-            Active = true;
-        }
-
         internal void Skip(int count)
         {
             if (GUI.enabled) Cursor += count;

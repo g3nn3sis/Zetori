@@ -42,7 +42,6 @@ namespace Zetori.UI.Panels
         private string presetName = string.Empty;
         private string[] presetNames = Array.Empty<string>();
         private Action[] presetLoad = Array.Empty<Action>();
-        private Action[] presetDelete = Array.Empty<Action>();
         private Action[] presetRename = Array.Empty<Action>();
         private bool presetsDirty = true;
         private string? renaming;
@@ -237,12 +236,12 @@ namespace Zetori.UI.Panels
             }
             panel.Button("Save Settings", CasterConfig.ForceSave);
             panel.Hint("Write the current settings to disk now.");
-            panel.Button("Restore Defaults", RestoreDefaults);
+            panel.Button("Restore Defaults", () => panel.Confirm("Restore Defaults", "Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and Undo in Interface brings your settings back.", RestoreDefaults));
             panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
 
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the preset to save.");
-            panel.Button("Save Preset", SaveCurrentPreset, PresetCatalog.IsPreset(presetName.Trim()));
+            panel.Button("Save Preset", () => ConfirmSavePreset(panel), PresetCatalog.IsPreset(presetName.Trim()));
             panel.Hint("Save every setting except ZFX and Skies under the name above, to load again later. Those two are saved in the Look Presets panel.");
             if (ImportControls.Draw(panel, Presets.Importer, "Import Preset", "Pick a .cfg preset, from Downloads by default, and move it into the Zetori Configs folder so it can be loaded.")) presetsDirty = true;
 
@@ -262,11 +261,12 @@ namespace Zetori.UI.Panels
                         DrawRenameRow(panel, presetNames[index]);
                         continue;
                     }
+                    string name = presetNames[index];
                     using (panel.Row())
                     {
-                        panel.Button(presetNames[index], presetLoad[index], presetRename[index]);
+                        panel.Button(name, presetLoad[index], presetRename[index]);
                         panel.Hint(PresetRowHelp);
-                        panel.Button("x", presetDelete[index]);
+                        panel.Button("x", () => ConfirmDeletePreset(panel, name));
                         panel.Hint("Delete this preset.");
                     }
                 }
@@ -337,9 +337,25 @@ namespace Zetori.UI.Panels
             owner.ReapplyFromConfig();
         }
 
-        private void SaveCurrentPreset()
+        private void ConfirmSavePreset(IPanelSurface panel)
         {
-            if (Presets.Save(presetName)) presetsDirty = true;
+            string name = presetName.Trim();
+            panel.ConfirmIf(presetNames.Contains(name, StringComparer.OrdinalIgnoreCase), "Replace Preset",
+                $"The preset \"{name}\" already exists and is replaced with your current settings. This can't be undone.", () => SavePreset(name));
+        }
+
+        private void SavePreset(string name)
+        {
+            if (Presets.Save(name)) presetsDirty = true;
+        }
+
+        private void ConfirmDeletePreset(IPanelSurface panel, string name) => panel.Confirm("Delete Preset",
+            $"The preset \"{name}\" is deleted for good, along with any default or key that uses it. This can't be undone.", () => DeletePreset(name));
+
+        private void DeletePreset(string name)
+        {
+            Presets.Delete(name);
+            presetsDirty = true;
         }
 
         private void RefreshPresets()
@@ -347,13 +363,11 @@ namespace Zetori.UI.Panels
             presetsDirty = false;
             presetNames = Presets.Names();
             presetLoad = new Action[presetNames.Length];
-            presetDelete = new Action[presetNames.Length];
             presetRename = new Action[presetNames.Length];
             for (int i = 0; i < presetNames.Length; i++)
             {
                 string name = presetNames[i];
                 presetLoad[i] = () => { if (Presets.Load(name)) owner.ReapplyFromConfig(); };
-                presetDelete[i] = () => { Presets.Delete(name); presetsDirty = true; };
                 presetRename[i] = () => BeginRename(name);
             }
         }

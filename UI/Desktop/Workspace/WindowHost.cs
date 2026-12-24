@@ -65,6 +65,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal Action<string, bool>? Tooltip { get; set; }
 
+        internal Action<Confirmation>? Confirm { get; set; }
+
         internal Action<string, Exception>? Error { get; set; }
 
         internal Action<bool>? Click { get; set; }
@@ -78,6 +80,7 @@ namespace Zetori.UI.Desktop.Workspace
             glyphs?.Dispose();
             Backdrop.Dispose();
             Tooltip = null;
+            Confirm = null;
             Error = null;
             Click = null;
         }

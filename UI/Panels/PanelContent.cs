@@ -76,7 +76,7 @@ namespace Zetori.UI.Panels
         {
             ConfigEntryBase[] settings = PanelSettings.For(id);
             if (settings.Length == 0) return draw;
-            var reset = new ResetButton(settings, id == PanelId.Theme ? owner.ReapplyFromConfig : null);
+            var reset = new ResetButton(PanelCatalog.Title(id), settings, id == PanelId.Theme ? owner.ReapplyFromConfig : null);
             return panel =>
             {
                 draw(panel);

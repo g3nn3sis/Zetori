@@ -62,7 +62,7 @@ namespace Zetori.UI.Panels.AutoRef
                 DrawWarnings(panel, match);
                 if (AutoRefController.IsRunning) DrawSubs(panel, match);
             }
-            panel.Button("New Scrim", AutoRefController.NewScrim);
+            panel.Button("New Scrim", () => panel.Confirm("New Scrim", "Any match in play ends, and teams, picks, team names, rounds, scores, warnings and the scoreboard are cleared. This can't be undone.", AutoRefController.NewScrim));
             panel.Hint("End any match and clear teams, picks, team names, rounds, scores, warnings and the scoreboard for a new scrim.");
         }
 
@@ -110,9 +110,21 @@ namespace Zetori.UI.Panels.AutoRef
                 panel.Hint("Hold the match. The half in play starts again from positions when you resume.");
                 panel.Button("Resume", AutoRefController.ResumeMatch, resumable);
                 panel.Hint("Carry on after a pause, starting the half again from positions.");
-                panel.Button("Stop", AutoRefController.StopMatch, running);
+                panel.Button("Stop", () => ConfirmStop(panel), running);
                 panel.Hint("Cancel team setup or end the match now and hand tagging back.");
             }
+        }
+
+        private static void ConfirmStop(IPanelSurface panel) => panel.ConfirmIf(!AutoRefController.WaitingForTeams, "Stop Match",
+            "The match ends now without a winner and tagging is handed back. A stopped match can't be resumed.", AutoRefController.StopMatch);
+
+        private static void ConfirmUndoRound(IPanelSurface panel, Match match)
+        {
+            int round = match.Round;
+            panel.Confirm("Undo Round", "The last round's result and any warnings given since it began are taken back, and that round is played again. A half in play is thrown away.", () =>
+            {
+                if (AutoRefController.Current == match && match.Round == round) AutoRefController.UndoRound();
+            });
         }
 
         private static void DrawCorrections(IPanelSurface panel, Match match, bool running)
@@ -125,7 +137,7 @@ namespace Zetori.UI.Panels.AutoRef
                 panel.Hint("End the half in play now and record the time on the clock.");
                 panel.Button("Swap Runners", AutoRefController.SwapRunners, running && match.CanSwapRunners);
                 panel.Hint("Make the other team run first this round. Only before the round's first half is finished.");
-                panel.Button("Undo Round", AutoRefController.UndoRound, match.CanUndoRound);
+                panel.Button("Undo Round", () => ConfirmUndoRound(panel, match), match.CanUndoRound);
                 panel.Hint("Take back the last round's result, even the one that ended the match, and play that round again.");
             }
             DrawScoreCorrection(panel, match, TeamSide.A, running);

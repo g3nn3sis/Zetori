@@ -21,36 +21,6 @@ namespace Zetori.UI.Desktop.Workspace
             return new Rect(GUIUtility.GUIToScreenPoint(Vector2.zero) - offset + area.position, area.size);
         }
 
-        internal float OverlayHeight(float width, GUIContent message)
-        {
-            Refresh();
-            float padding = Mathf.Max(6, Style.Padding);
-            float text = Style.Skin.label.CalcHeight(message, Mathf.Max(1, width - 2 * padding));
-            return padding * 2 + Mathf.Max(Line, Mathf.Ceil(text)) + HeaderHeight + Line + Gap;
-        }
-
-        internal bool? Overlay(Rect area, GUIContent message, bool focusAccept)
-        {
-            float padding = Mathf.Max(6, Style.Padding);
-            Rect inner = Shrunk(area, padding);
-            buttonNumber = 0;
-            Navigation.BeginDialog(focusAccept);
-            skin.DrawFrame(area, HeaderHeight, 1, pane);
-            GUI.Label(new Rect(padding + TitleIndent, 0, inner.width, HeaderHeight), Title, titleStyle);
-            DrawUnderline(area.width, HeaderHeight, 1);
-            float y = inner.yMax - Line;
-            inner.yMin += HeaderHeight;
-            inner.yMax = y - Gap;
-            GUI.Label(inner, message, Style.Skin.label);
-            float half = (inner.width - Gap) / 2;
-            var yes = new Rect(inner.x, y, half, Line);
-            var no = new Rect(inner.xMax - half, y, half, Line);
-            bool approved = Activate(yes, "Confirm");
-            bool cancelled = Activate(no, "Cancel");
-            if (approved) return true;
-            return cancelled ? false : null;
-        }
-
         private void Window(int window)
         {
             var saved = (GUI.skin, GUI.enabled, GUI.color);

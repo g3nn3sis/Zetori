@@ -11,6 +11,8 @@ namespace Zetori.UI.InGame.Feedback
         private const float GlideRate = 17f;
         private const float SnapDistance = 0.00025f;
 
+        private float? setAside;
+
         public float Value { get; private set; }
 
         public float Target { get; private set; }
@@ -21,6 +23,20 @@ namespace Zetori.UI.InGame.Feedback
         {
             Value = value;
             Target = value;
+        }
+
+        public void Reset()
+        {
+            setAside = null;
+            Snap(0f);
+        }
+
+        public void SetAside(bool away)
+        {
+            if (away == setAside.HasValue) return;
+            float shown = setAside ?? 0f;
+            setAside = away ? Target : null;
+            Snap(shown);
         }
 
         public void Step(float deltaTime, float maximum)

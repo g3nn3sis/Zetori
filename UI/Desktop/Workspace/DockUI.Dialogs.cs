@@ -8,9 +8,20 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class DockUI
     {
+        private readonly int modalId = WindowIds.Next();
         private Dialog? dialog;
         private PanelWindow? dialogPanel;
         private int dialogTurn;
+
+        public bool HasModal => dialog != null;
+
+        public void Confirm(Confirmation confirmation) => Later(() =>
+        {
+            if (HasModal) return;
+            ShowDialog(new Dialog(confirmation.Title, panel => panel.Label(confirmation.Message))
+                .AddButton(Confirmation.AcceptLabel, confirmation.Accept, DialogRole.Default)
+                .AddButton(Confirmation.CancelLabel, null, DialogRole.Cancel));
+        });
 
         public void ShowDialog(Dialog dialog)
         {
@@ -30,8 +41,13 @@ namespace Zetori.UI.Desktop.Workspace
             if (button.Action is { } action) Run(button.Label, action);
         }
 
-        private void DrawDialog(Dialog shown)
+        private void DrawDialog()
         {
+            if (dialog is not { } shown)
+            {
+                dialogPanel?.EndDialog();
+                return;
+            }
             dialogPanel ??= new PanelWindow(Dialog.Width, "Dialog", host, null)
             {
                 Help = help,

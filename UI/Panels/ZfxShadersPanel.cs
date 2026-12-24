@@ -50,7 +50,7 @@ namespace Zetori.UI.Panels
                 ZfxGroup shown = group;
                 if (panel.Fold(shown.ToString())) panel.Indented(() => DrawGroup(panel, shown));
             }
-            panel.Button("Restart From Preset", UsePresetAgain, ZfxPresets.Find(Settings.Preset.Value) != null);
+            panel.Button("Restart From Preset", () => panel.Confirm("Restart From Preset", $"Every slider goes back to how {Settings.Preset.Value} had it. Undo in Interface brings your changes back.", UsePresetAgain), ZfxPresets.Find(Settings.Preset.Value) != null);
             panel.Hint("Put every slider back to how the picked preset had it.");
         }
 

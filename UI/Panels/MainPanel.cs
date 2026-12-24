@@ -40,7 +40,7 @@ namespace Zetori.UI.Panels
             panel.Hint("Leave this public room and request another with the same map, mode and queue. Matchmaking may return the same room.");
             if (PublicLobbies.Status.Length > 0) panel.Label(PublicLobbies.Status);
             DrawSavedRooms(panel);
-            panel.Button("Reset Layout", owner.ResetLayout);
+            panel.Button("Reset Layout", () => panel.Confirm("Reset Layout", "Every panel goes back to its default place, and tabs, sizes, pins and closed panels are reset. This can't be undone.", owner.ResetLayout));
             panel.Hint("Put every panel back in its default place.");
         }
 
@@ -67,7 +67,7 @@ namespace Zetori.UI.Panels
             {
                 panel.Button(label, () => Join(code), !PublicLobbies.Busy && !string.Equals(code, current, StringComparison.OrdinalIgnoreCase));
                 panel.Hint("Join this saved room.");
-                panel.Button("x", () => RoomBook.Remove(code));
+                panel.Button("x", () => panel.Confirm("Remove Saved Room", $"{label} is removed from your saved rooms. You need its code to save it again.", () => RoomBook.Remove(code)));
                 panel.Hint("Remove this saved room.");
             }
         }

@@ -54,7 +54,7 @@ namespace Zetori.UI.Panels
                     {
                         panel.Button(SoundLibrary.NameOf(file), () => SoundboardPlayer.Play(file), !RefereeVoice.HasPriority);
                         panel.Hint(PlayHint);
-                        panel.Button("x", () => SoundLibrary.Delete(file));
+                        panel.Button("x", () => panel.Confirm("Delete Sound", $"The sound \"{SoundLibrary.NameOf(file)}\" is deleted from your Soundboard folder for good. This can't be undone.", () => SoundLibrary.Delete(file)));
                         panel.Hint(DeleteHint);
                     }
                 }

@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal PanelList(DockUI owner)
         {
             dock = owner;
-            reset = () => dock.Confirm("Put every panel back where it started?", dock.ResetLayout);
+            reset = () => dock.Confirm(new Confirmation("Reset Layout", "Every panel goes back to where it started. Named layouts you saved are kept.", dock.ResetLayout));
             saveAs = () => dock.Later(SaveAs);
         }
 
@@ -76,9 +76,9 @@ namespace Zetori.UI.Desktop.Workspace
             var entries = new[]
             {
                 new MenuEntry("Use", () => Use(name)),
-                new MenuEntry("Save over", () => dock.Confirm($"Replace the layout \"{name}\"?", () => Save(name))),
-                new MenuEntry("Delete", () => dock.Confirm($"Delete the layout \"{name}\"?",
-                    () => Report(dock.Layouts.TryDelete(name), "The layout could not be deleted.")))
+                new MenuEntry("Save over", () => dock.Confirm(new Confirmation("Replace Layout", $"The saved layout \"{name}\" is replaced with how your panels are now. This can't be undone.", () => Save(name)))),
+                new MenuEntry("Delete", () => dock.Confirm(new Confirmation("Delete Layout", $"The saved layout \"{name}\" is deleted for good. This can't be undone.",
+                    () => Report(dock.Layouts.TryDelete(name), "The layout could not be deleted."))))
             };
             dock.Later(() => dock.ShowMenu(entries, area, theme));
         }

@@ -78,7 +78,7 @@ namespace Zetori.UI.Panels
                 {
                     panel.Button(name, () => VrCameraDirector.PlaceTablet(pose));
                     panel.Hint("Put the tablet back at this spot.");
-                    panel.Button("x", () => CameraSpots.Remove(index));
+                    panel.Button("x", () => panel.Confirm("Remove Spot", $"{name} is removed from your saved camera spots. This can't be undone.", () => CameraSpots.Remove(index)));
                     panel.Hint("Remove this saved spot.");
                 }
             }

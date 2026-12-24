@@ -43,5 +43,7 @@ namespace Zetori.UI.Desktop
         void ColorSwatch(Color color);
 
         void Hint(string text);
+
+        void Confirm(Confirmation confirmation);
     }
 }

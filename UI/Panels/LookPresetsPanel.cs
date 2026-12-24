@@ -25,7 +25,8 @@ namespace Zetori.UI.Panels
             name = panel.TextField(name, NameLength, Presets.Sanitize);
             panel.Hint("Type a name for the look to save.");
             string target = name.Trim();
-            panel.Button(looks.Contains(target, StringComparer.OrdinalIgnoreCase) ? "Update Look" : "Save Look", () => LookPresets.Save(target), LookPresets.IsAllowed(target));
+            bool exists = looks.Contains(target, StringComparer.OrdinalIgnoreCase);
+            panel.Button(exists ? "Update Look" : "Save Look", () => ConfirmSave(panel, target, exists), LookPresets.IsAllowed(target));
             panel.Hint("Save your ZFX and Skies settings together under the name above. Main presets leave both alone.");
             if (looks.Length == 0)
             {
@@ -48,7 +49,7 @@ namespace Zetori.UI.Panels
             {
                 panel.Button(look, () => Load(look), () => BeginRename(look));
                 panel.Hint("Use this look for ZFX and Skies. Right click to rename it.");
-                panel.Button("x", () => LookPresets.Delete(look));
+                panel.Button("x", () => panel.Confirm("Delete Look", $"The look \"{look}\" is deleted for good. This can't be undone.", () => LookPresets.Delete(look)));
                 panel.Hint("Delete this look.");
             }
         }
@@ -65,6 +66,9 @@ namespace Zetori.UI.Panels
                 panel.Hint("Cancel renaming.");
             }
         }
+
+        private static void ConfirmSave(IPanelSurface panel, string look, bool exists) => panel.ConfirmIf(exists, "Update Look",
+            $"The saved look \"{look}\" is replaced with your current ZFX and Skies settings. This can't be undone.", () => LookPresets.Save(look));
 
         private void Load(string look)
         {

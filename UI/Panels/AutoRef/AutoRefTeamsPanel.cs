@@ -38,7 +38,7 @@ namespace Zetori.UI.Panels.AutoRef
             else DrawPreview(panel, AutoRefController.Preview);
             DrawSource(panel);
             DrawPicks(panel);
-            panel.Button("Reset Teams", AutoRefController.ResetTeams, !AutoRefController.TeamsLocked && AutoRefController.Pins.Count > 0);
+            panel.Button("Reset Teams", () => panel.Confirm("Reset Teams", "Every pick and sit out is cleared, and the team source decides all teams again. This can't be undone.", AutoRefController.ResetTeams), !AutoRefController.TeamsLocked && AutoRefController.Pins.Count > 0);
             panel.Hint(ResetTeamsHint);
             DrawNames(panel);
             DrawRunsFirst(panel);

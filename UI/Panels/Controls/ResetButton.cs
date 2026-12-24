@@ -3,33 +3,28 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
-using UnityEngine;
 
 namespace Zetori.UI.Panels.Controls
 {
     internal sealed class ResetButton
     {
-        private const float ConfirmSeconds = 3f;
-        private const string Help = "Put this panel's settings back to their defaults. Click twice to confirm.";
+        private const string Title = "Reset Panel";
+        private const string Help = "Put this panel's settings back to their defaults.";
 
+        private readonly string message;
         private readonly ConfigEntryBase[] entries;
         private readonly Action? afterReset;
-        private readonly Action press;
-        private float confirmUntil = float.NegativeInfinity;
 
-        internal ResetButton(ConfigEntryBase[] entries, Action? afterReset)
+        internal ResetButton(string panelTitle, ConfigEntryBase[] entries, Action? afterReset)
         {
+            message = $"Every setting in {panelTitle} goes back to its default. Undo in Interface brings your settings back.";
             this.entries = entries;
             this.afterReset = afterReset;
-            press = Press;
         }
-
-        private bool Confirming => Time.unscaledTime < confirmUntil;
 
         internal void Draw(IPanelSurface panel)
         {
-            bool confirming = Confirming;
-            panel.Button(confirming ? "Click Again To Reset" : "Reset Panel", press, confirming || !AtDefaults());
+            panel.Button(Title, () => panel.Confirm(Title, message, Reset), !AtDefaults());
             panel.Hint(Help);
         }
 
@@ -40,14 +35,8 @@ namespace Zetori.UI.Panels.Controls
             return true;
         }
 
-        private void Press()
+        private void Reset()
         {
-            if (!Confirming)
-            {
-                confirmUntil = Time.unscaledTime + ConfirmSeconds;
-                return;
-            }
-            confirmUntil = float.NegativeInfinity;
             foreach (ConfigEntryBase entry in entries) entry.BoxedValue = entry.DefaultValue;
             afterReset?.Invoke();
         }

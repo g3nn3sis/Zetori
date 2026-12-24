@@ -13,7 +13,6 @@ namespace Zetori.UI.Panels.Controls
         private const string RemoveHelp = "Remove this saved colour.";
 
         private readonly Action[] apply = new Action[SavedColors.Maximum];
-        private readonly Action[] remove = new Action[SavedColors.Maximum];
         private readonly Action save = SavedColors.SaveCurrent;
         private readonly Action[] rows = new Action[SavedColors.Maximum];
         private IPanelSurface? drawing;
@@ -24,7 +23,6 @@ namespace Zetori.UI.Panels.Controls
             {
                 int index = i;
                 apply[i] = () => SavedColors.Apply(index);
-                remove[i] = () => SavedColors.Delete(index);
                 rows[i] = () => DrawRow(index);
             }
         }
@@ -48,7 +46,7 @@ namespace Zetori.UI.Panels.Controls
             panel.ColorSwatch(SavedColors.ColorAt(index));
             panel.Button(SavedColors.Label(index), apply[index]);
             panel.Hint(UseHelp);
-            panel.Button("x", remove[index]);
+            panel.Button("x", () => panel.Confirm("Remove Saved Color", $"{SavedColors.Label(index)} is removed from your saved colours. Undo in Interface brings it back.", () => SavedColors.Delete(index)));
             panel.Hint(RemoveHelp);
         }
     }

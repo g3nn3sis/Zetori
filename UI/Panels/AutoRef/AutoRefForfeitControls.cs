@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
 using Zetori.AutoRef;
 using Zetori.AutoRef.Rules;
 
@@ -12,13 +11,10 @@ namespace Zetori.UI.Panels.AutoRef
     {
         private const string Title = "Forfeit";
         private const int MaxReasonLength = 120;
-        private const float ConfirmSeconds = 3f;
         private const string ReasonHint = "Why the team is forfeiting. AutoRef reads it out. Leave it empty to give no reason.";
-        private const string ForfeitHint = "Forfeit the match for this team, giving the other team the win. Click twice to confirm. This can't be undone.";
+        private const string ForfeitHint = "Forfeit the match for this team, giving the other team the win. This can't be undone.";
 
         private static string reason = string.Empty;
-        private static TeamSide confirmSide;
-        private static float confirmUntil = float.NegativeInfinity;
 
         internal static void Draw(IPanelSurface panel, Match match)
         {
@@ -39,24 +35,19 @@ namespace Zetori.UI.Panels.AutoRef
         private static void DrawButton(IPanelSurface panel, Match match, TeamSide side)
         {
             string team = AutoRefControls.TeamTitle(match, side);
-            panel.Button(Confirming(side) ? $"Confirm {team} FF" : $"{team} FF", () => Press(panel, side));
+            panel.Button($"{team} FF", () => ConfirmForfeit(panel, match, side, team));
             panel.Hint(ForfeitHint);
         }
 
-        private static bool Confirming(TeamSide side) => confirmSide == side && Time.unscaledTime < confirmUntil;
-
-        private static void Press(IPanelSurface panel, TeamSide side)
+        private static void ConfirmForfeit(IPanelSurface panel, Match match, TeamSide side, string team)
         {
-            if (!Confirming(side))
-            {
-                confirmSide = side;
-                confirmUntil = Time.unscaledTime + ConfirmSeconds;
-                return;
-            }
-            confirmUntil = float.NegativeInfinity;
             panel.FinishTyping();
-            AutoRefController.Forfeit(side, reason);
-            reason = string.Empty;
+            panel.Confirm("Forfeit Match", $"{team} forfeits and the other team wins the match. This can't be undone.", () =>
+            {
+                if (AutoRefController.Current != match) return;
+                AutoRefController.Forfeit(side, reason);
+                reason = string.Empty;
+            });
         }
     }
 }

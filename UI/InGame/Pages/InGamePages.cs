@@ -146,7 +146,8 @@ namespace Zetori.UI.InGame.Pages
             }
             surface.EnterRegion(InGameRegion.Body);
             surface.ShowFoldsFor(page);
-            if (page == Home) home.DrawCards();
+            if (surface.Confirming) DrawConfirmation();
+            else if (page == Home) home.DrawCards();
             else if (page == PlayerPage) DrawPlayer();
             else if (page == RecordedPlayerPage) DrawRecordedPlayer();
             else if (page == WardrobePage) DrawWardrobe();
@@ -186,6 +187,12 @@ namespace Zetori.UI.InGame.Pages
         {
             recordedPlayerPage.Open(replay, puppet);
             requestedPage = RecordedPlayerPage;
+        }
+
+        private void DrawConfirmation()
+        {
+            try { surface.DrawConfirmation(); }
+            catch (Exception e) { Log.ExceptionOnce("in-game-panel-confirmation", e, "Running the confirmed in-game action failed"); }
         }
 
         private void DrawPlayer()

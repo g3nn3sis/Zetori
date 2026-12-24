@@ -36,7 +36,7 @@ namespace Zetori.UI.Panels
                     panel.Hint(binds[i].Entry);
                 }
             });
-            panel.Button("Reset Keys", KeyBinds.ResetAll);
+            panel.Button("Reset Keys", () => panel.Confirm("Reset Keys", "Every key goes back to its default. Undo in Interface brings your keys back.", KeyBinds.ResetAll));
             panel.Hint("Put every key back to its default.");
         }
 

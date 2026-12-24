@@ -34,6 +34,7 @@ namespace Zetori.UI.Desktop.Workspace
             host = new(new Theme());
             help = new(host);
             host.Tooltip = help.Report;
+            host.Confirm = Confirm;
         }
 
         public Theme Theme => host.Theme;
@@ -297,7 +298,7 @@ namespace Zetori.UI.Desktop.Workspace
                         HandleKeyboard();
                         DrawMenu();
                     }
-                    DrawOverlays();
+                    DrawDialog();
                     return;
                 }
                 bool arrange = workspace == null || Event.current.type == EventType.Layout;
@@ -332,7 +333,7 @@ namespace Zetori.UI.Desktop.Workspace
                     if (host.Tab is { Pulled: true } pulled) help.Report(pulled.Tab.Options.Title, false);
                     if (!HasMenu) help.Draw();
                 }
-                DrawOverlays();
+                DrawDialog();
             }
             finally { (GUI.enabled, GUI.matrix, GUI.color) = previous; }
         }
@@ -350,14 +351,11 @@ namespace Zetori.UI.Desktop.Workspace
             try { SaveLayout(); }
             finally
             {
-                accept = null;
-                prompt = null;
                 dialog = null;
                 PanelChanged = null;
                 later = null;
                 workspace = null;
                 content = Array.Empty<Action<IPanelSurface>>();
-                overlay?.Dispose();
                 dialogPanel?.Dispose();
                 popup?.Dispose();
                 indices.Clear();

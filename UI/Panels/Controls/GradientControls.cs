@@ -27,7 +27,6 @@ namespace Zetori.UI.Panels.Controls
         private readonly Action[] remove = new Action[PanelGradient.MaximumStops];
         private readonly Action[] applyPreset = new Action[GradientPresets.All.Length];
         private readonly Action[] applySaved = new Action[SavedGradients.Maximum];
-        private readonly Action[] removeSaved = new Action[SavedGradients.Maximum];
         private readonly Action[] savedRows = new Action[SavedGradients.Maximum];
         private readonly Action drawPresets;
         private readonly Action saveGradient = SavedGradients.SaveCurrent;
@@ -56,7 +55,6 @@ namespace Zetori.UI.Panels.Controls
             {
                 int index = i;
                 applySaved[i] = () => SavedGradients.Apply(index);
-                removeSaved[i] = () => SavedGradients.Delete(index);
                 savedRows[i] = () => DrawSaved(index);
             }
             drawPresets = DrawPresetButtons;
@@ -134,7 +132,7 @@ namespace Zetori.UI.Panels.Controls
             panel.Hint(LoadSavedHelp);
             Color[] colors = SavedGradients.Colors(index);
             for (int i = 0; i < colors.Length && i < SavedSwatchLimit; i++) panel.ColorSwatch(colors[i]);
-            panel.Button("x", removeSaved[index]);
+            panel.Button("x", () => panel.Confirm("Remove Saved Gradient", $"Saved {index + 1} is removed from your saved gradients. Undo in Interface brings it back.", () => SavedGradients.Delete(index)));
             panel.Hint(RemoveSavedHelp);
         }
 

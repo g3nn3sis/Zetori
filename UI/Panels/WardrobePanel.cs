@@ -245,7 +245,7 @@ namespace Zetori.UI.Panels
 
         private static void DrawClearOutfit(IPanelSurface panel)
         {
-            panel.Button("Clear Outfit", WardrobeInventory.ClearOutfit, WardrobeInventory.CanClear);
+            panel.Button("Clear Outfit", () => panel.Confirm("Clear Outfit", "Every cosmetic you are wearing comes off and the change is saved to your current outfit. You still own them and can put them back on.", WardrobeInventory.ClearOutfit), WardrobeInventory.CanClear);
             panel.Hint("Remove every cosmetic you are wearing.");
         }
 
