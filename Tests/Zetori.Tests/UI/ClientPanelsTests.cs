@@ -27,8 +27,8 @@ namespace Zetori.Tests.UI
             PanelId[][] shown = Array.ConvertAll(PanelCatalog.Columns, column => Array.FindAll(column, id => !PanelCatalog.OpensHidden(id) && (PanelCatalog.Reach(id) & FunctionReach.Desktop) != 0));
             Assert.Equal(new[]
             {
-                new[] { PanelId.Main, PanelId.Player, PanelId.Wasd },
-                new[] { PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time, PanelId.MapLoader },
+                new[] { PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.MapLoader },
+                new[] { PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time },
                 new[] { PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay },
                 new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap },
                 new[] { PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard },
