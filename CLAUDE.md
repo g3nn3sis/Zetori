@@ -63,6 +63,7 @@ AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee speech and sound output, and dictation (speech recognition)
 Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, Cadence, DisplayNames, FlightInput, Smoothing, Http, DiskChangeCheck
+Shared/Geometry/       Unity-free vectors, rotations and camera shots for testable camera maths
 Shared/Audio/          SampleClip owns mono clip playback resources. SampleReader handles PCM reads and seeks.
 Shared/Dynamics/       Easing, spring and transition maths
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
@@ -96,6 +97,8 @@ Hud/Overlays/League/   League scoreboard view and its drawing
 Mic/                   Audio sent through the player mic: mixing, the live-mic mute rule, local playback
 Mic/Soundboard/        Sound files: library, import and playback
 Mic/TextToSpeech/      Typed speech for the Voice panel
+Mic/Ducking/           Lowers soundboard and replay audio while you speak
+Obs/                   OBS WebSocket client, session, automation, credentials and the controller
 NameTags/              Nametags
 TagManager/            Tag Manager and its patches
 FunFeatures/           Fun Features: poses on your own rig that the room sees, and the patch that applies them
@@ -112,6 +115,9 @@ GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera mode
 GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid
 GameCamera/Vr/         VR camera tablet
 GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen markers
+GameCamera/Transitions/ Blends between camera views and wall avoidance
+GameCamera/Framing/    Frame shapes, guides, safe zones and letterbox
+GameCamera/Bookmarks/  Saved camera positions
 Replay/                ReplaySession and the recording model the recorder and player share
 Replay/Recording/      Recorder and the hand-tap patch
 Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and its patches
@@ -120,7 +126,12 @@ Replay/Cosmetics/Puppets/  Playback side: cosmetic library, followers, templates
 Replay/Voice/          Voice capture and voice tracks
 Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
-Replay/CameraPaths/    Keyframed camera paths
+Replay/CameraPaths/    Keyframed camera paths: model, interpolation, editing, files and world drawing
+Replay/CameraPaths/Window/ Keyframe timeline window
+Replay/Library/        Replay catalogue, per-replay info files, thumbnails and file actions
+Replay/Mixer/          Per-replay voice mix and gain
+Replay/Export/         Render jobs, camera sources, queue, settings and the render service
+Replay/Export/Pipeline/ Offline frame rendering, audio mix, encoder process and output
 Replay/Timeline/       Replay timeline bar
 Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat
@@ -146,6 +157,8 @@ UI/Tips/               First-run tips: headset reminder to open the in-game pane
 UI/Discovery/          Feature discovery: dots on panels never opened, and the catalogue of one-off desktop and headset tips
 UI/Panels/             What each panel draws, classes drawing one panel or a related set of panels
 UI/Panels/AutoRef/     The AutoRef panels, their controls, the condition editor and the substitution picker
+UI/Panels/Export/      The Export Video panel and render queue controls
+UI/Panels/Library/     The Replay Library panel
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
 UI/InGame/             In-game VR panel: shell, model, InGameSurface and its elements, layout and metrics
 UI/InGame/Feedback/    Element feedback, reveal and scroll glide

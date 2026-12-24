@@ -33,6 +33,9 @@ have its own default preset, and the desktop panels still open on the game windo
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
+- **Creator tools:** a replay library, a keyframe camera path editor, transitions, vertical framing and letterbox, a replay voice mixer and audio ducking. See [creator tools](docs/creator.md).
+- **Video export:** render replays to MP4 with the camera you choose, using your own FFmpeg, or to PNG sequences.
+- **OBS control:** record, stream and switch scenes in OBS Studio from inside the game.
 - **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes and desktop panel styles, optional window features (tabs, close and pin buttons), keybinds, presets, time/weather controls, and Discord Rich Presence.
@@ -70,12 +73,14 @@ Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by
 Replays and clips are in `Zetori\Replays\` and camera webs in
 `Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`, and your own
 TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear in the Skies panel,
-and look presets are in `Zetori\Looks\`.
+and look presets are in `Zetori\Looks\`. Rendered videos go to `Videos\Zetori\`.
 
 ## Privacy
 
 In a room, Zetori sets a player property with its version that others in the room can read.
 Discord Rich Presence is on by default; turn it off with Discord Presence in General.
+The OBS connection is off by default, stays on this computer unless you confirm another address, and keeps its
+password encrypted.
 
 ## Troubleshooting
 
