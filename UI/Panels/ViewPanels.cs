@@ -43,6 +43,7 @@ namespace Zetori.UI.Panels
                 panel.Hint("Show the in-game VR camera tablet's view.");
             }
             DrawLens(panel);
+            TransitionControls.Draw(panel);
             if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
             if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
             if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
@@ -100,6 +101,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.OrbitSpeed);
             panel.Button("Reset Orbit", SpectatorCamera.ResetOrbit);
             panel.Hint(CasterConfig.OrbitResetKey);
+            TransitionControls.DrawWalls(panel);
         }
 
         private static void DrawSmoothing(IPanelSurface panel)

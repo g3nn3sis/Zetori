@@ -13,7 +13,7 @@ namespace Zetori.UI
         {
             new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.MapLoader, PanelId.Wardrobe),
             new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
-            new PanelGroup("Camera", PanelId.Camera, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
+            new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
@@ -61,6 +61,7 @@ namespace Zetori.UI
             PanelId.AutoRefFlags => "AutoRef Flags & Warnings",
             PanelId.Voice => "Voice",
             PanelId.Soundboard => "Soundboard",
+            PanelId.Framing => "Framing",
             _ => id.ToString()
         };
 
@@ -101,6 +102,7 @@ namespace Zetori.UI
             PanelId.LookPresets => "Save your ZFX and Skies settings together and switch between them.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",
             PanelId.Soundboard => "Play soundboard files through your mic.",
+            PanelId.Framing => "Vertical and square frames, safe zones, guides and cinematic letterbox bars.",
             _ => string.Empty
         };
 
@@ -141,6 +143,7 @@ namespace Zetori.UI
             PanelId.CheatAlerts => IconGlyph.Shield,
             PanelId.Voice => IconGlyph.Megaphone,
             PanelId.Soundboard => IconGlyph.Speaker,
+            PanelId.Framing => IconGlyph.Crop,
             _ => IconGlyph.Zetori
         };
 

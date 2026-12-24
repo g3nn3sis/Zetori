@@ -69,6 +69,7 @@ namespace Zetori.UI.Panels
             PanelId.AutoRefFlags => AutoRefFlagsPanel.Draw,
             PanelId.Voice => VoicePanel.Draw,
             PanelId.Soundboard => soundboard.Draw,
+            PanelId.Framing => FramingPanel.Draw,
             _ => DrawNothing
         };
 

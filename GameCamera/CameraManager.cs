@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.GameCamera.Framing;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Transitions;
 using Zetori.GameCamera.Vr;
@@ -30,10 +31,13 @@ namespace Zetori.GameCamera
 
         internal static bool RunsSpectator { get; private set; }
 
+        internal static float ShotFieldOfView { get; private set; }
+
         private float nextAttempt;
         private CameraMode? runningMode;
         private VrCameraRig? vrRig;
         private readonly TransitionStage transitions = new TransitionStage();
+        private readonly FramingStage framing = new FramingStage();
 
         internal void LateUpdate()
         {
@@ -45,6 +49,7 @@ namespace Zetori.GameCamera
             if (RunsVrCamera)
             {
                 RunVr(camera!, listens);
+                Frame(camera!);
                 return;
             }
             PutVrCameraAway();
@@ -56,6 +61,25 @@ namespace Zetori.GameCamera
             if (transitioning && transitions.Changes(SourceKey())) SpectatorCamera.SnapNext();
             RunMode(camera);
             if (transitioning) ApplyTransitions(camera);
+            Frame(camera);
+        }
+
+        private void Frame(CameraWrapper output)
+        {
+            ShotFieldOfView = output.Camera.fieldOfView;
+            if (LoadingScreen.Showing) return;
+            FramingStage.ReadKeys();
+            try { framing.Apply(output, FramingSubject(), Time.unscaledDeltaTime); }
+            catch (Exception e) { Log.ExceptionOnce("camera-framing", e, "Framing the camera failed"); }
+        }
+
+        private Vector3? FramingSubject()
+        {
+            if (runningMode == CameraMode.Web && WebCamera.SubjectPosition is { } watched) return watched;
+            if (ReplaySession.Player is ReplayPlayer replay) return replay.Spectated?.Eyes.position;
+            VRRig? selected = NetworkedPlayerManager.SelectedPlayer;
+            if (selected == null) return null;
+            return HeadView.Eyes(selected).position;
         }
 
         private void RunMode(CameraWrapper camera)
@@ -249,6 +273,7 @@ namespace Zetori.GameCamera
             Log.Forget("camera-missing");
             Log.Info("Spectator camera ready.");
             transitions.Reset();
+            framing.Reset();
             return true;
         }
 
@@ -259,6 +284,7 @@ namespace Zetori.GameCamera
             vrRig?.Dispose();
             vrRig = null;
             transitions.Dispose();
+            framing.Dispose();
             RunsSpectator = false;
             camera?.HandBack();
             camera = null;

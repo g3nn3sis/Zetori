@@ -25,6 +25,7 @@ namespace Zetori.GameCamera.Modes
 
         internal static bool Editing { get; private set; }
         internal static int ActiveNode => activeNode;
+        internal static Vector3? SubjectPosition => subject != null ? subject.position : (Vector3?)null;
         internal static bool Dynamic { get => CasterConfig.WebDynamic.Value; set => CasterConfig.WebDynamic.Value = value; }
 
         internal static void SetEditing(bool editing)

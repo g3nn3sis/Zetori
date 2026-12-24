@@ -15,7 +15,23 @@ namespace Zetori.UI
             {
                 CasterConfig.FieldOfView, CasterConfig.NearClipPlane, CasterConfig.BodyLerping, CasterConfig.HeadDistance,
                 CasterConfig.OrbitSpeed, CasterConfig.OrbitFollows, CasterConfig.PositionSmoothing,
-                CasterConfig.RotationSmoothing
+                CasterConfig.RotationSmoothing, CasterConfig.Transitions.Enabled, CasterConfig.Transitions.Style,
+                CasterConfig.Transitions.Duration, CasterConfig.Transitions.PositionSmoothing,
+                CasterConfig.Transitions.RotationSmoothing, CasterConfig.Transitions.ZoomSmoothing,
+                CasterConfig.Transitions.AvoidWalls, CasterConfig.Transitions.WallDistance, CasterConfig.Transitions.ReturnTime
+            },
+            PanelId.Framing => new ConfigEntryBase[]
+            {
+                CasterConfig.Framing.Enabled, CasterConfig.Framing.Aspect, CasterConfig.Framing.CustomWidth,
+                CasterConfig.Framing.CustomHeight, CasterConfig.Framing.Mode, CasterConfig.Framing.Scale,
+                CasterConfig.Framing.OffsetX, CasterConfig.Framing.OffsetY, CasterConfig.Framing.FollowSubject,
+                CasterConfig.Framing.FollowDamping, CasterConfig.Framing.Thirds, CasterConfig.Framing.Centre,
+                CasterConfig.Framing.SafeZone, CasterConfig.Framing.SafeTop, CasterConfig.Framing.SafeBottom,
+                CasterConfig.Framing.SafeLeft, CasterConfig.Framing.SafeRight, CasterConfig.Framing.GuideColor,
+                CasterConfig.Framing.GuideOpacity, CasterConfig.Framing.Darkening, CasterConfig.Letterbox.Enabled,
+                CasterConfig.Letterbox.Shape, CasterConfig.Letterbox.CustomRatio, CasterConfig.Letterbox.Thickness,
+                CasterConfig.Letterbox.Color, CasterConfig.Letterbox.Opacity, CasterConfig.Letterbox.Duration,
+                CasterConfig.Letterbox.Easing
             },
             PanelId.FreecamCamera => new ConfigEntryBase[] { CasterConfig.FreecamMovementSpeed, CasterConfig.FreecamRotationSensitivity },
             PanelId.Web => new ConfigEntryBase[] { CasterConfig.WebDynamic },

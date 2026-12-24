@@ -223,9 +223,9 @@
 		<Compile Include="..\..\Replay\Mixer\MixerState.cs" />
 		<Compile Include="..\..\GameCamera\Framing\AspectRatios.cs" />
 		<Compile Include="..\..\GameCamera\Framing\Frame*.cs" />
-		<Compile Include="..\..\GameCamera\Framing\Framing*.cs" Exclude="..\..\GameCamera\Framing\Framing*Overlay.cs;..\..\GameCamera\Framing\FramingStage.cs" />
+		<Compile Include="..\..\GameCamera\Framing\Framing*.cs" Exclude="..\..\GameCamera\Framing\Framing*Overlay.cs;..\..\GameCamera\Framing\FramingStage.cs;..\..\GameCamera\Framing\FramingSettings.cs;..\..\GameCamera\Framing\FramingView.cs" />
 		<Compile Include="..\..\GameCamera\Framing\SafeZone*.cs" />
 		<Compile Include="..\..\GameCamera\Framing\SubjectFollow.cs" />
-		<Compile Include="..\..\GameCamera\Framing\Letterbox*.cs" Exclude="..\..\GameCamera\Framing\LetterboxOverlay.cs" />
+		<Compile Include="..\..\GameCamera\Framing\Letterbox*.cs" Exclude="..\..\GameCamera\Framing\LetterboxOverlay.cs;..\..\GameCamera\Framing\LetterboxSettings.cs" />
 	</ItemGroup>
 </Project>

@@ -41,6 +41,7 @@ namespace Zetori.UI
         Sky,
         LookPresets,
         ZfxEffects,
+        Framing,
         Count
     }
 }

@@ -233,7 +233,7 @@ namespace Zetori.Replay.Playback
         {
             CameraWrapper? output = CameraManager.camera;
             if (output == null || !output.IsAlive) return;
-            Path.Add(new CameraKeyframe(Cursor, output.Transform.position, output.Transform.rotation, output.Camera.fieldOfView));
+            Path.Add(new CameraKeyframe(Cursor, output.Transform.position, output.Transform.rotation, CameraManager.ShotFieldOfView));
             CameraPathFile.Save(Name, Path);
         }
 
