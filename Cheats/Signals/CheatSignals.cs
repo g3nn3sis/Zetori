@@ -5,6 +5,7 @@
 using Photon.Pun;
 using UnityEngine;
 using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.Player;
 
 namespace Zetori.Cheats.Signals
@@ -90,6 +91,15 @@ namespace Zetori.Cheats.Signals
             RecordOf(rig.Creator.ActorNumber).Timing.ObserveSync(Time.unscaledTime, serverTime, PhotonNetwork.Time, rig.syncPos, ScaleOf(rig), ++syncs, flaggedTeleport);
         }
 
+        internal static void ObserveRawStats(VRRig rig, RawStats stats)
+        {
+            if (!CasterConfig.CheatAlertLogRawStats.Value || !LiveRoom.IsRemote(rig)) return;
+            if (!RecordOf(rig.Creator.ActorNumber).StatsWatch.IsNew(Time.unscaledTime, stats)) return;
+            string platform = RigPlatform.TryGetConfirmed(rig, out int confirmed) ? Platform.Name(confirmed) : "platform unknown";
+            string flagged = stats.NamedFlags == 0 ? "none" : ((SystemProperties)stats.NamedFlags).ToString();
+            Log.Info($"Raw stats from {PlayerNames.Of(rig)} ({platform}): {stats}, flagged: {flagged}.");
+        }
+
         internal static void ObserveMasterClaim(int actor) => RemoteRecord(actor)?.MasterTakeovers.Add(Time.unscaledTime, 1f);
 
         internal static void ObserveTampering(int actor) => RemoteRecord(actor)?.Tampering.Add(Time.unscaledTime, 1f);
@@ -112,6 +122,7 @@ namespace Zetori.Cheats.Signals
         protected override void Awake()
         {
             base.Awake();
+            WatchSetting(CasterConfig.CheatAlertLogRawStats, LogEveryoneAgain);
             try { NetworkTraffic.Listen(); }
             catch (Exception e) { Log.Exception(e, "Listening for players' network messages failed; the network spam signal is off."); }
             try { PropertyChanges.Listen(); }
@@ -153,6 +164,11 @@ namespace Zetori.Cheats.Signals
                 }
             }
             catch (Exception e) { Log.ExceptionOnce("cheat-signals", e, "Watching players for cheat signals failed"); }
+        }
+
+        private static void LogEveryoneAgain()
+        {
+            foreach (SignalRecord record in records.Values) record.StatsWatch.Reset();
         }
 
         private static bool TrackRoom()

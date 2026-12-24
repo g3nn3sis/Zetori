@@ -154,6 +154,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> CheatAlertMasterTheft = null!;
         internal static ConfigEntry<bool> CheatAlertPropertyTampering = null!;
         internal static ConfigEntry<bool> CheatAlertLagTricks = null!;
+        internal static ConfigEntry<bool> CheatAlertLogRawStats = null!;
 
         internal static ConfigEntry<int> HudFont = null!;
 
@@ -436,6 +437,7 @@ namespace Zetori.Base.Config
             CheatAlertMasterTheft = config.Bind("Cheat Alerts", "Took Master", true, "Alert when a player makes themselves master client, which the game never does.");
             CheatAlertPropertyTampering = config.Bind("Cheat Alerts", "Property Tampering", true, "Alert when a player who is not master client changes the room's or another player's properties.");
             CheatAlertLagTricks = config.Bind("Cheat Alerts", "Lag Tricks", true, "Alert when a player's updates stop and jump while everyone else's keep coming, run backwards in time or arrive far out of step with the room, as lag switches do.");
+            CheatAlertLogRawStats = config.Bind("Cheat Alerts", "Log Raw Stats", false, "Write the raw headset numbers each player sends to BepInEx/LogOutput.log, including the bits the game ignores. Use it to test what an ADB change sends. Turn it off and on to log everyone again.");
             HideRoomCodes = config.Bind("Streamer", "Hide Room Codes", false, "Show Hidden instead of room codes in every panel, the in-game panel and its keyboard, so they never appear on stream or in a recording.");
 
             HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by tips in your headset view. The in-game panel and the VR camera always use Micro5.");

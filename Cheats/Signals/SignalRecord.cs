@@ -32,6 +32,7 @@ namespace Zetori.Cheats.Signals
         internal TalliedSignal MasterTakeovers { get; } = new TalliedSignal(TakeoverFadeSeconds, TakeoversToFlag);
         internal TalliedSignal Tampering { get; } = new TalliedSignal(TamperFadeSeconds, TamperingToFlag);
         internal SyncTiming Timing { get; } = new SyncTiming();
+        internal RawStatsWatch StatsWatch { get; } = new RawStatsWatch();
 
         internal bool FarTagging => FarTags >= FarTagsToFlag;
         internal bool Spamming => Messages.Spamming;

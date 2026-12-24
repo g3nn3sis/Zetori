@@ -95,7 +95,7 @@ namespace Zetori.UI
             {
                 CasterConfig.CheatAlerts, CasterConfig.CheatAlertGameReports, CasterConfig.CheatAlertModData,
                 CasterConfig.CheatAlertQuestTweaks, CasterConfig.CheatAlertTagReach, CasterConfig.CheatAlertNetworkSpam, CasterConfig.CheatAlertMasterTheft,
-                CasterConfig.CheatAlertPropertyTampering, CasterConfig.CheatAlertLagTricks
+                CasterConfig.CheatAlertPropertyTampering, CasterConfig.CheatAlertLagTricks, CasterConfig.CheatAlertLogRawStats
             },
             PanelId.TagManager => new ConfigEntryBase[]
             {

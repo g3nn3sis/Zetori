@@ -18,6 +18,7 @@ namespace Zetori.UI.Panels
             panel.Button("Show Test Alert", CheatAlerts.ShowTest, CasterConfig.CheatAlerts.Value && CasterConfig.Toasts.Value);
             panel.Hint("Show an example alert where your notifications appear.");
             if (panel.Fold("Detections")) panel.Indented(() => DrawDetections(panel));
+            if (panel.Fold("Diagnostics")) panel.Indented(() => DrawDiagnostics(panel));
         }
 
         private static void DrawDetections(IPanelSurface panel)
@@ -38,6 +39,12 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.CheatAlertPropertyTampering);
             CasterConfig.CheatAlertLagTricks.Value = panel.Toggle("Lag Tricks", CasterConfig.CheatAlertLagTricks.Value);
             panel.Hint(CasterConfig.CheatAlertLagTricks);
+        }
+
+        private static void DrawDiagnostics(IPanelSurface panel)
+        {
+            CasterConfig.CheatAlertLogRawStats.Value = panel.Toggle("Log Raw Stats", CasterConfig.CheatAlertLogRawStats.Value);
+            panel.Hint(CasterConfig.CheatAlertLogRawStats);
         }
     }
 }

@@ -66,6 +66,8 @@
 	<ItemGroup>
 		<Compile Include="..\..\Base\PluginInfo.cs" />
 		<Compile Include="..\..\Base\DataFolders.cs" />
+		<Compile Include="..\..\Cheats\Signals\RawStats.cs" />
+		<Compile Include="..\..\Cheats\Signals\RawStatsWatch.cs" />
 		<Compile Include="..\..\Player\Lobbies\LobbyRequest.cs" />
 		<Compile Include="..\..\Player\Local\NameVerdict.cs" />
 		<Compile Include="..\..\Player\Local\NameVerdicts.cs" />

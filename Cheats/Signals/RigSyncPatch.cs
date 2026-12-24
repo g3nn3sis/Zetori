@@ -14,8 +14,12 @@ namespace Zetori.Cheats.Signals
 
         static void Postfix(VRRig __instance, InputStruct data)
         {
-            try { CheatSignals.ObserveSync(__instance, (data.packedFields & TeleportedFlag) != 0, data.serverTimeStamp); }
-            catch (Exception e) { Log.ExceptionOnce("rig-sync", e, "Reading a player's position failed"); }
+            try
+            {
+                CheatSignals.ObserveSync(__instance, (data.packedFields & TeleportedFlag) != 0, data.serverTimeStamp);
+                CheatSignals.ObserveRawStats(__instance, new RawStats(data.packedGTPlayerStats, data.gtPlayerStatsFlags));
+            }
+            catch (Exception e) { Log.ExceptionOnce("rig-sync", e, "Reading a player's update failed"); }
         }
     }
 }
