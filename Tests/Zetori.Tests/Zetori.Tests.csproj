@@ -12,6 +12,7 @@
 		<Using Include="Zetori.UI.Desktop" />
 		<PackageReference Include="BepInEx.BaseLib" Version="5.4.21" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
@@ -227,5 +228,38 @@
 		<Compile Include="..\..\GameCamera\Framing\SafeZone*.cs" />
 		<Compile Include="..\..\GameCamera\Framing\SubjectFollow.cs" />
 		<Compile Include="..\..\GameCamera\Framing\Letterbox*.cs" Exclude="..\..\GameCamera\Framing\LetterboxOverlay.cs;..\..\GameCamera\Framing\LetterboxSettings.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Include="..\..\Obs\IObsTransport.cs" />
+		<Compile Include="..\..\Obs\ObsAction.cs" />
+		<Compile Include="..\..\Obs\ObsActionKind.cs" />
+		<Compile Include="..\..\Obs\ObsAuthentication.cs" />
+		<Compile Include="..\..\Obs\ObsAutomation.cs" />
+		<Compile Include="..\..\Obs\ObsBackoff.cs" />
+		<Compile Include="..\..\Obs\ObsClient.cs" />
+		<Compile Include="..\..\Obs\ObsConnectionState.cs" />
+		<Compile Include="..\..\Obs\ObsCredentialStore.cs" />
+		<Compile Include="..\..\Obs\ObsDataProtection.cs" />
+		<Compile Include="..\..\Obs\ObsEndpoint.cs" />
+		<Compile Include="..\..\Obs\ObsEvent.cs" />
+		<Compile Include="..\..\Obs\ObsEventType.cs" />
+		<Compile Include="..\..\Obs\ObsFailure.cs" />
+		<Compile Include="..\..\Obs\ObsFailures.cs" />
+		<Compile Include="..\..\Obs\ObsFrame.cs" />
+		<Compile Include="..\..\Obs\ObsInbox.cs" />
+		<Compile Include="..\..\Obs\ObsJson.cs" />
+		<Compile Include="..\..\Obs\ObsMessageBuffer.cs" />
+		<Compile Include="..\..\Obs\ObsOpCode.cs" />
+		<Compile Include="..\..\Obs\ObsOutcome.cs" />
+		<Compile Include="..\..\Obs\ObsProtocol.cs" />
+		<Compile Include="..\..\Obs\ObsRequestType.cs" />
+		<Compile Include="..\..\Obs\ObsResponse.cs" />
+		<Compile Include="..\..\Obs\ObsSession.cs" />
+		<Compile Include="..\..\Obs\ObsSession.Commands.cs" />
+		<Compile Include="..\..\Obs\ObsSocketTransport.cs" />
+		<Compile Include="..\..\Obs\ObsStatus.cs" />
+		<Compile Include="..\..\Obs\ObsStatusReader.cs" />
+		<Compile Include="..\..\Obs\ObsTrigger.cs" />
+		<Compile Include="..\..\Obs\ObsUpdate.cs" />
 	</ItemGroup>
 </Project>
