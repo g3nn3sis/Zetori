@@ -221,6 +221,37 @@ namespace Zetori.Tests.Replay.Storage
         public void DuplicateRejectsAMissingRecording() => Assert.Throws<FileNotFoundException>(() => files.Duplicate("old"));
 
         [Fact]
+        public void CopyToTakesTheReplayAndItsCompanionsButNotTheThumbnail()
+        {
+            string folder = Path.Combine(root, "Exports");
+            Record("old", files.All("old"));
+
+            Assert.Equal("old", files.CopyTo("old", folder));
+
+            Assert.Equal(new[] { "old.gcinfo", "old.gcmix", "old.gcpath", "old.gcpaths", "old.gcpaths.bak", "old.gcreplay" },
+                Directory.GetFiles(folder).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal));
+            Assert.All(files.All("old"), path => Assert.True(File.Exists(path)));
+        }
+
+        [Fact]
+        public void CopyToNeverOverwritesAnEarlierExport()
+        {
+            string folder = Directory.CreateDirectory(Path.Combine(root, "Exports")).FullName;
+            File.WriteAllText(Path.Combine(folder, "old.gcpath"), "other");
+            Record("old", files.PathOf("old"));
+
+            Assert.Equal("old (2)", files.CopyTo("old", folder));
+            Assert.Equal("old (3)", files.CopyTo("old", folder));
+
+            Assert.Equal("other", File.ReadAllText(Path.Combine(folder, "old.gcpath")));
+            Assert.False(File.Exists(Path.Combine(folder, "old.gcreplay")));
+        }
+
+        [Fact]
+        public void CopyToRejectsAMissingRecording() =>
+            Assert.Throws<FileNotFoundException>(() => files.CopyTo("old", Path.Combine(root, "Exports")));
+
+        [Fact]
         public void MoveInBringsNeighbouringCompanions()
         {
             string outside = Directory.CreateDirectory(Path.Combine(root, "Outside")).FullName;

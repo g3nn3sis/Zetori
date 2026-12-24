@@ -1,0 +1,47 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+
+namespace Zetori.UI.Desktop
+{
+    internal sealed partial class Panel
+    {
+        private const float MinimumMediaWidth = 66f;
+        private const float MediaShape = 9f / 16f;
+        private const float MediaInset = 3f;
+
+        internal int MediaColumns => Mathf.Max(1, Mathf.FloorToInt(Surface.AvailableWidth() / MinimumMediaWidth));
+
+        internal void MediaTile(int columns, string caption, string hint, bool selected, Thumbnail thumbnail, Action open, Action mark)
+        {
+            Rect area = TileBody(Mathf.Floor(Surface.AvailableWidth() / columns * MediaShape));
+            Event current = Event.current;
+            if (GUI.enabled && current.type == EventType.MouseDown && current.button == 1 && area.Contains(current.mousePosition))
+            {
+                current.Use();
+                mark();
+            }
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none)) open();
+            if (current.type == EventType.Repaint)
+            {
+                bool hover = GUI.enabled && area.Contains(current.mousePosition);
+                GUI.skin.button.Draw(area, GUIContent.none, hover, false, selected, false);
+                CustomHint(area, hint);
+                DrawMedia(area, thumbnail);
+            }
+            Button(caption, open, mark);
+            Hint(hint);
+        }
+
+        private static void DrawMedia(Rect area, Thumbnail thumbnail)
+        {
+            var inner = new Rect(area.x + MediaInset, area.y + MediaInset, area.width - MediaInset * 2f, area.height - MediaInset * 2f);
+            if (inner.width <= 0f || inner.height <= 0f || !thumbnail(out Texture texture, out Rect uv, out float aspect)) return;
+            float height = Mathf.Min(inner.width / aspect, inner.height);
+            var size = new Vector2(height * aspect, height);
+            GUI.DrawTextureWithTexCoords(new Rect(inner.center - size * 0.5f, size), texture, uv);
+        }
+    }
+}

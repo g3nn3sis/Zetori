@@ -7,6 +7,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player;
 using Zetori.Replay.CameraPaths;
+using Zetori.Replay.Library;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Recording;
 using Zetori.Replay.Storage;
@@ -89,16 +90,21 @@ namespace Zetori.Replay
             float to = player.Edit.End;
             ReplayRecording source = player.Recording;
             PathSet paths = player.Paths.Set.Slice(from, to);
-            saves.Enqueue(ClipPrefix + ReplayFile.NewName(), name =>
+            ReplayLibrary.CaptureForSave(saves.Enqueue(ClipPrefix + ReplayFile.NewName(), name =>
             {
                 ReplayRecording clip = source.Slice(from, to);
                 if (clip.Actors.Count == 0) throw new InvalidDataException("No players were recorded in the selected range.");
                 ReplayFile.Save(clip, name, saves.ReportProgress);
-            }, paths.IsEmpty ? null : name => PathLibrary.WriteNew(name, paths));
+                ReplayLibrary.WriteDetails(name, clip);
+            }, paths.IsEmpty ? null : name => PathLibrary.WriteNew(name, paths)));
         }
 
         private static void QueueSave(ReplayRecording recording, string name) =>
-            saves.Enqueue(name, target => ReplayFile.Save(recording, target, saves.ReportProgress));
+            ReplayLibrary.CaptureForSave(saves.Enqueue(name, target =>
+            {
+                ReplayFile.Save(recording, target, saves.ReportProgress);
+                ReplayLibrary.WriteDetails(target, recording);
+            }));
 
         internal static void Play(string name)
         {
@@ -107,15 +113,25 @@ namespace Zetori.Replay
             loading = Task.Run(() => LoadedReplay.Load(name));
         }
 
-        internal static bool Busy(string name) => saves.Contains(name)
-            || string.Equals(name, loadingName, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(name, player?.Name, StringComparison.OrdinalIgnoreCase);
+        internal static bool Busy(string name) => Blocked(name) != null;
 
-        internal static void Delete(string name)
+        internal static string? Blocked(string name)
         {
-            if (Busy(name)) return;
-            ReplayFile.Delete(name);
+            if (saves.Contains(name)) return $"\"{name}\" is still being saved.";
+            if (string.Equals(name, loadingName, StringComparison.OrdinalIgnoreCase)) return $"\"{name}\" is loading.";
+            if (string.Equals(name, player?.Name, StringComparison.OrdinalIgnoreCase))
+                return $"\"{name}\" is open. Stop the replay before renaming or deleting it.";
+            return null;
+        }
+
+        internal static string Reserve(string name, Action<string> write) => saves.Import(name, write);
+
+        internal static bool Delete(string name)
+        {
+            if (Busy(name)) return false;
+            bool deleted = ReplayFile.Delete(name);
             listDirty = true;
+            return deleted;
         }
 
         internal static bool Rename(string name, string newName)
@@ -181,6 +197,7 @@ namespace Zetori.Replay
             while (saves.TryTake(out string name, out Exception? error, out Exception? cameraError))
             {
                 listDirty = true;
+                ReplayLibrary.Saved(name, error == null);
                 bool clip = name.StartsWith(ClipPrefix, StringComparison.Ordinal);
                 if (error != null)
                 {
@@ -205,6 +222,7 @@ namespace Zetori.Replay
         private static string Imported(string name)
         {
             listDirty = true;
+            ReplayLibrary.Refresh();
             return $"replay '{name}'";
         }
 
@@ -225,6 +243,7 @@ namespace Zetori.Replay
             try
             {
                 player = new ReplayPlayer(finished.Result);
+                ReplayLibrary.Opened(finished.Result);
                 Toast.Show(ToastTopic.Replays, $"Replay loaded: {name}", ToastKind.Success);
             }
             catch (Exception e)

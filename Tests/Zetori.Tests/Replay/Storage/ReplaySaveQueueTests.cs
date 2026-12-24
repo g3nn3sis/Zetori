@@ -13,6 +13,21 @@ namespace Zetori.Tests.Replay.Storage
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
         [Fact]
+        public void EnqueueReturnsTheReservedName()
+        {
+            var queue = new ReplaySaveQueue(name => name == "Taken");
+            var written = new List<string>();
+
+            string first = queue.Enqueue("Taken", written.Add);
+            string second = queue.Enqueue("Taken", written.Add);
+
+            Assert.True(queue.Wait(Timeout));
+            Assert.Equal(new[] { first, second }, written);
+            Assert.DoesNotContain("Taken", written);
+            Assert.NotEqual(first, second);
+        }
+
+        [Fact]
         public void FailedWriteYieldsItsOwnResultAndDoesNotCancelTheNextSave()
         {
             var queue = new ReplaySaveQueue(_ => false);

@@ -22,6 +22,8 @@ namespace Zetori.Replay.Storage
         private readonly string replays;
         private readonly string thumbnails;
 
+        internal static IReadOnlyList<string> Companions => CompanionExtensions;
+
         internal ReplayFiles(string replays, string thumbnails)
         {
             this.replays = replays;
@@ -65,19 +67,42 @@ namespace Zetori.Replay.Storage
 
         internal string Duplicate(string name)
         {
-            string source = PathOf(name);
-            if (!File.Exists(source)) throw new FileNotFoundException($"Replay '{name}' does not exist.", source);
             string copy = CopyName(name);
-            AllOrNothing(Pairs(name, copy), File.Copy, (_, target) => File.Delete(target));
+            CopyAs(name, copy);
             return copy;
         }
 
-        private string CopyName(string name)
+        internal void CopyAs(string name, string copy)
+        {
+            Require(name);
+            AllOrNothing(Pairs(name, copy), File.Copy, (_, target) => File.Delete(target));
+        }
+
+        internal string CopyName(string name)
         {
             string copy = $"{name} copy";
             for (int number = 2; Exists(copy); number++) copy = $"{name} copy {number}";
             return copy;
         }
+
+        internal string CopyTo(string name, string folder)
+        {
+            Require(name);
+            Directory.CreateDirectory(folder);
+            var destination = new ReplayFiles(folder, thumbnails);
+            string copy = name;
+            for (int number = 2; destination.Stored(copy).Any(File.Exists); number++) copy = $"{name} ({number})";
+            AllOrNothing(Stored(name).Zip(destination.Stored(copy), (source, target) => (source, target)), File.Copy, (_, target) => File.Delete(target));
+            return copy;
+        }
+
+        private void Require(string name)
+        {
+            string source = PathOf(name);
+            if (!File.Exists(source)) throw new FileNotFoundException($"Replay '{name}' does not exist.", source);
+        }
+
+        private IEnumerable<string> Stored(string name) => CompanionExtensions.Select(extension => PathOf(name, extension)).Prepend(PathOf(name));
 
         private IEnumerable<(string Source, string Target)> Pairs(string name, string newName) =>
             All(name).Zip(All(newName), (source, target) => (source, target));

@@ -16,6 +16,7 @@ namespace Zetori.Base
         internal static string Fonts => Path.Combine(Root, "Fonts");
         internal static string Replays => Path.Combine(Root, "Replays");
         internal static string Thumbnails => Path.Combine(Root, "Thumbnails");
+        internal static string ReplayExports => Path.Combine(Root, "Exported Replays");
         internal static string Webs => Path.Combine(Root, "Webs");
         internal static string CameraPaths => Path.Combine(Root, "CameraPaths");
         internal static string CameraPositions => Path.Combine(Root, "CameraPositions.txt");

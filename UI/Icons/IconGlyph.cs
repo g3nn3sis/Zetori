@@ -49,6 +49,7 @@ namespace Zetori.UI.Icons
         Burst,
         Crop,
         Mixer,
-        Route
+        Route,
+        Library
     }
 }

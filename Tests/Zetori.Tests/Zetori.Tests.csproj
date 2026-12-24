@@ -94,6 +94,17 @@
 		<Compile Include="..\..\Replay\Library\ReplayPage.cs" />
 		<Compile Include="..\..\Replay\Library\ReplayQuery.cs" />
 		<Compile Include="..\..\Replay\Library\ReplaySortKey.cs" />
+		<Compile Include="..\..\Replay\Library\FallbackThumbnail.cs" />
+		<Compile Include="..\..\Replay\Library\LibraryView.cs" />
+		<Compile Include="..\..\Replay\Library\LibraryWorker.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayCatalog.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayIndexer.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayInfoStore.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayScanRow.cs" />
+		<Compile Include="..\..\Replay\Library\ReplayScanner.cs" />
+		<Compile Include="..\..\Replay\Library\ThumbnailHandoff.cs" />
+		<Compile Include="..\..\Replay\Library\ThumbnailStore.cs" />
+		<Compile Include="..\..\UI\DisplayFormat.cs" />
 		<Compile Include="..\..\Shared\LruCache.cs" />
 		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />

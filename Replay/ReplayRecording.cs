@@ -16,6 +16,7 @@ namespace Zetori.Replay
         internal List<ReplayEvent> Events { get; } = new List<ReplayEvent>();
         internal List<(float Time, EnvironmentState State)> Environment { get; } = new List<(float, EnvironmentState)>();
         internal float Duration { get; set; }
+        internal string Map { get; set; } = string.Empty;
 
         internal ReplayActor? Actor(int id) => id >= 0 && id < Actors.Count ? Actors[id] : null;
 
@@ -63,7 +64,7 @@ namespace Zetori.Replay
 
         internal ReplayRecording Slice(float from, float to)
         {
-            var slice = new ReplayRecording { Duration = to - from };
+            var slice = new ReplayRecording { Duration = to - from, Map = Map };
             var ids = new Dictionary<int, int>();
             foreach (ReplayActor actor in Actors)
             {

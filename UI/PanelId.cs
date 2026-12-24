@@ -44,6 +44,7 @@ namespace Zetori.UI
         Framing,
         Mixer,
         CameraPath,
+        ReplayLibrary,
         Count
     }
 }

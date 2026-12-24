@@ -100,7 +100,7 @@ namespace Zetori.DiscordRichPresence
 
         private static string Details()
         {
-            string? map = MapName();
+            string? map = ZoneNames.Current();
             string activity = map != null ? $"{ActivityName()} in {map}" : ActivityName();
             return ReplaySession.IsRecording ? $"{activity} · Recording" : activity;
         }
@@ -127,29 +127,6 @@ namespace Zetori.DiscordRichPresence
             string? mode = GameModeName();
             return mode != null ? $"{mode} · {visibility}" : visibility;
         }
-
-        private static string? MapName()
-        {
-            ZoneManagement? zones = ZoneManagement.instance;
-            if (zones == null || zones.activeZones.Count == 0) return null;
-            return ZoneName(zones.activeZones[0]);
-        }
-
-        private static string? ZoneName(GTZone zone) => zone switch
-        {
-            GTZone.none => null,
-            GTZone.canyon => "Canyons",
-            GTZone.mountain => "Mountains",
-            GTZone.skyJungle => "Clouds",
-            GTZone.cave => "Caves",
-            GTZone.cityWithSkyJungle or GTZone.cityNoBuildings => "City",
-            GTZone.forestWithCity => "Forest",
-            GTZone.customMaps => "Virtual Stump",
-            GTZone.monkeBlocks or GTZone.monkeBlocksShared => "Monke Blocks",
-            GTZone.hoverboard => "Hoverpark",
-            GTZone.ghostReactor or GTZone.ghostReactorTunnel or GTZone.ghostReactorDrill => "Ghost Reactor",
-            _ => DisplayNames.Humanize(zone.ToString())
-        };
 
         private static string? GameModeName()
         {

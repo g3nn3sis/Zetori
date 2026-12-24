@@ -10,6 +10,7 @@ using Zetori.Player.Rig;
 using Zetori.Replay.Cosmetics;
 using Zetori.Replay.Storage;
 using Zetori.Replay.Voice;
+using Zetori.Shared;
 using Zetori.World;
 using Photon.Voice;
 using UnityEngine;
@@ -37,7 +38,7 @@ namespace Zetori.Replay.Recording
             internal RecordedSignal Signals;
         }
 
-        private readonly ReplayRecording recording = new ReplayRecording();
+        private readonly ReplayRecording recording = new ReplayRecording { Map = ZoneNames.Current() ?? string.Empty };
         private readonly Dictionary<string, Binding> bindings = new Dictionary<string, Binding>();
         private readonly Dictionary<string, int> actorIds = new Dictionary<string, int>();
         private readonly HashSet<string> seen = new HashSet<string>();

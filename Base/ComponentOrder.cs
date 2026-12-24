@@ -23,6 +23,7 @@ using Zetori.Player.Movement;
 using Zetori.Player.Performance;
 using Zetori.Player.Voice;
 using Zetori.Replay;
+using Zetori.Replay.Library;
 using Zetori.Shared.Assets;
 using Zetori.Sky;
 using Zetori.TagManager;
@@ -44,6 +45,7 @@ namespace Zetori.Base
             typeof(CoreUI),
             typeof(WebMarkers),
             typeof(ReplaySession),
+            typeof(ReplayLibrary),
             typeof(CheatSignals),
             typeof(GorillaController),
             typeof(LocalPlayerManager),

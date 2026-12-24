@@ -26,6 +26,7 @@ namespace Zetori.UI
                 CasterConfig.CameraPaths.SelectedColor, CasterConfig.CameraPaths.Opacity, CasterConfig.CameraPaths.Quality,
                 CasterConfig.CameraPaths.Snapping
             },
+            PanelId.ReplayLibrary => new ConfigEntryBase[] { CasterConfig.Library.View, CasterConfig.Library.Sort, CasterConfig.Library.Descending },
             PanelId.Mixer => new ConfigEntryBase[]
             {
                 CasterConfig.Ducking.Enabled, CasterConfig.Ducking.Preset, CasterConfig.Ducking.Threshold,

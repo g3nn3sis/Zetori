@@ -45,6 +45,7 @@ namespace Zetori.Replay.Library
             ReplaySortKey.Duration => x.Info.Facts.Duration.CompareTo(y.Info.Facts.Duration),
             ReplaySortKey.Size => x.Size.CompareTo(y.Size),
             ReplaySortKey.Name => StringComparer.OrdinalIgnoreCase.Compare(x.Name, y.Name),
+            ReplaySortKey.Opened => x.Info.Notes.LastOpenedTicks.CompareTo(y.Info.Notes.LastOpenedTicks),
             _ => x.Date.CompareTo(y.Date)
         };
 

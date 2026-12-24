@@ -9,6 +9,9 @@ namespace Zetori.UI
 {
     internal static class DisplayFormat
     {
+        private const long BytesPerUnit = 1024;
+
+        private static readonly string[] SizeUnits = { "KB", "MB", "GB", "TB" };
         private static readonly Regex NoParseTag = new Regex("</?noparse>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         internal static string Clock(float seconds)
@@ -33,5 +36,18 @@ namespace Zetori.UI
         }
 
         internal static string Decimal(float value) => value.ToString("0.0", CultureInfo.InvariantCulture);
+
+        internal static string FileSize(long bytes)
+        {
+            if (bytes < BytesPerUnit) return $"{bytes} B";
+            double size = bytes / (double)BytesPerUnit;
+            int unit = 0;
+            while (size >= BytesPerUnit && unit < SizeUnits.Length - 1)
+            {
+                size /= BytesPerUnit;
+                unit++;
+            }
+            return size.ToString(size < 10d ? "0.0" : "0", CultureInfo.InvariantCulture) + " " + SizeUnits[unit];
+        }
     }
 }

@@ -4,5 +4,5 @@
 
 namespace Zetori.Replay.Library
 {
-    internal enum ReplaySortKey { Date, Duration, Size, Name }
+    internal enum ReplaySortKey { Date, Duration, Size, Name, Opened }
 }

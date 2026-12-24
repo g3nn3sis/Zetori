@@ -49,7 +49,7 @@ namespace Zetori.Replay.Storage
             finally { Release(candidate); }
         }
 
-        internal void Enqueue(string name, Action<string> save, Action<string>? saveCamera = null)
+        internal string Enqueue(string name, Action<string> save, Action<string>? saveCamera = null)
         {
             string candidate = Reserve(name);
             var task = tail.ContinueWith<(string, Exception?, Exception?)>(_ =>
@@ -63,6 +63,7 @@ namespace Zetori.Replay.Storage
             }, TaskScheduler.Default);
             pending.Enqueue(task);
             tail = task;
+            return candidate;
         }
 
         internal bool TryTake(out string name, out Exception? error, out Exception? cameraError)

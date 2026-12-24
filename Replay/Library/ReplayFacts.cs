@@ -33,5 +33,8 @@ namespace Zetori.Replay.Library
         }
 
         internal bool Matches(long length, long writeTicks) => Length == length && WriteTicks == writeTicks;
+
+        internal static ReplayFacts Unknown(long length, long writeTicks) =>
+            new ReplayFacts(length, writeTicks, 0f, 0, 0, Array.Empty<string>(), string.Empty, false, 0, false);
     }
 }

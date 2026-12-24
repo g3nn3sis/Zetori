@@ -80,7 +80,7 @@ namespace Zetori.Replay.Storage
             }
         }
 
-        internal static void Delete(string name)
+        internal static bool Delete(string name)
         {
             try
             {
@@ -88,8 +88,13 @@ namespace Zetori.Replay.Storage
                 foreach ((string file, Exception error) in failures)
                     Log.Exception(error, $"Deleting '{Path.GetFileName(file)}' of replay '{name}' failed");
                 if (failures.Count == 0) Log.Info($"Deleted replay '{name}'.");
+                return failures.Count == 0;
             }
-            catch (Exception e) { Log.Exception(e, $"Deleting replay '{name}' failed"); }
+            catch (Exception e)
+            {
+                Log.Exception(e, $"Deleting replay '{name}' failed");
+                return false;
+            }
         }
 
         internal static string Import(string source, ReplaySaveQueue saves)
