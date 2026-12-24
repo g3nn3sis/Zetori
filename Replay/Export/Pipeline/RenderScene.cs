@@ -43,10 +43,10 @@ namespace Zetori.Replay.Export.Pipeline
             vSync = QualitySettings.vSyncCount;
             targetFrameRate = Application.targetFrameRate;
             ahead = 1f / job.Fps;
-            drawn = Texture(job.RenderWidth, job.RenderHeight);
-            output = drawn.width == job.Width && drawn.height == job.Height ? drawn : Texture(job.Width, job.Height);
             try
             {
+                drawn = Texture(job.RenderWidth, job.RenderHeight);
+                output = drawn.width == job.Width && drawn.height == job.Height ? drawn : Texture(job.Width, job.Height);
                 CasterConfig.Override(RenderSettingsPlan.For(job));
                 replay.BeginExport(job.Camera.ActorId);
                 shots = new RenderShots(job, replay);
