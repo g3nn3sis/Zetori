@@ -13,20 +13,20 @@ namespace Zetori.Replay
         internal string Name { get; }
         internal ReplayRecording Recording { get; }
         internal IReadOnlyList<ReplayHighlight> Highlights { get; }
-        internal CameraPath Path { get; }
+        internal PathLibrary Paths { get; }
 
-        private LoadedReplay(string name, ReplayRecording recording, IReadOnlyList<ReplayHighlight> highlights, CameraPath path)
+        private LoadedReplay(string name, ReplayRecording recording, IReadOnlyList<ReplayHighlight> highlights, PathLibrary paths)
         {
             Name = name;
             Recording = recording;
             Highlights = highlights;
-            Path = path;
+            Paths = paths;
         }
 
         internal static LoadedReplay Load(string name)
         {
             ReplayRecording recording = ReplayFile.Load(name);
-            return new LoadedReplay(name, recording, HighlightFinder.Find(recording), CameraPathFile.Load(name));
+            return new LoadedReplay(name, recording, HighlightFinder.Find(recording), new PathLibrary(name));
         }
     }
 }

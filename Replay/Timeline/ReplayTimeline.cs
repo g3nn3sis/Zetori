@@ -7,7 +7,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
-using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Voice;
@@ -240,9 +239,9 @@ namespace Zetori.Replay.Timeline
                 Fill(new Rect(highlightX - HighlightWidth * 0.5f, rail.y - HighlightHeight - 2f, HighlightWidth, HighlightHeight), HighlightColor);
             }
 
-            foreach (CameraKeyframe keyframe in replay.Path.Keyframes)
+            for (int i = 0; i < replay.Paths.Track.Keyframes.Count; i++)
             {
-                float keyframeX = rail.x + rail.width * Progress(keyframe.Time, recording);
+                float keyframeX = rail.x + rail.width * Progress(replay.Paths.PlaybackTime(i), recording);
                 Fill(new Rect(keyframeX - KeyframeSize * 0.5f, rail.yMax + KeyframeGap, KeyframeSize, KeyframeSize), KeyframeColor);
             }
 

@@ -20,6 +20,12 @@ namespace Zetori.UI
                 CasterConfig.Transitions.RotationSmoothing, CasterConfig.Transitions.ZoomSmoothing,
                 CasterConfig.Transitions.AvoidWalls, CasterConfig.Transitions.WallDistance, CasterConfig.Transitions.ReturnTime
             },
+            PanelId.CameraPath => new ConfigEntryBase[]
+            {
+                CasterConfig.CameraPaths.ShowTimeline, CasterConfig.CameraPaths.ShowPath, CasterConfig.CameraPaths.PathColor,
+                CasterConfig.CameraPaths.SelectedColor, CasterConfig.CameraPaths.Opacity, CasterConfig.CameraPaths.Quality,
+                CasterConfig.CameraPaths.Snapping
+            },
             PanelId.Mixer => new ConfigEntryBase[]
             {
                 CasterConfig.Ducking.Enabled, CasterConfig.Ducking.Preset, CasterConfig.Ducking.Threshold,

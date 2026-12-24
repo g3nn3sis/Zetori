@@ -11,6 +11,8 @@ using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Replay.Mixer;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Studio;
+using Zetori.Replay.Storage;
+using Zetori.Shared.Geometry;
 using Zetori.World;
 using UnityEngine;
 
@@ -34,13 +36,15 @@ namespace Zetori.Replay.Playback
         private readonly CosmeticLibrary cosmetics = new CosmeticLibrary();
         private readonly TimeManager.Snapshot? liveEnvironment;
         private EnvironmentState? appliedEnvironment;
+        private readonly Func<int, float, Float3?> headOf;
         private int spectated;
+        private float? previewEnd;
         private float posedCursor;
 
         internal string Name { get; }
         internal ReplayRecording Recording { get; }
         internal IReadOnlyList<ReplayHighlight> Highlights { get; }
-        internal CameraPath Path { get; }
+        internal PathLibrary Paths { get; }
         internal ReplayMixer Mixer { get; }
         internal ReplayEdit Edit { get; }
         internal float PosedAt => posedCursor;
@@ -70,10 +74,11 @@ namespace Zetori.Replay.Playback
         internal ReplayPlayer(LoadedReplay loaded)
         {
             Name = loaded.Name;
+            headOf = HeadOf;
             Recording = loaded.Recording;
             Highlights = loaded.Highlights;
             Edit = new ReplayEdit(Recording.Duration, Highlights);
-            Path = loaded.Path;
+            Paths = loaded.Paths;
             try
             {
                 foreach (ReplayActor actor in Recording.Actors) actor.Name = PlayerNames.Show(actor.Name);
@@ -138,6 +143,12 @@ namespace Zetori.Replay.Playback
                     Cursor = Recording.Duration;
                     Playing = false;
                 }
+                if (previewEnd is float end && Cursor >= end)
+                {
+                    Cursor = end;
+                    Playing = false;
+                    previewEnd = null;
+                }
             }
             mask.Enforce();
             float step = Cursor - posedCursor;
@@ -149,12 +160,15 @@ namespace Zetori.Replay.Playback
                 puppet.PlayHandTaps(Cursor - step, Cursor, Playing);
             }
             Mixer.Tick(deltaTime, Ducker.ReplayGain);
+            Paths.Tick();
+            if (Camera == CameraMode.Path && !Paths.HasPath) Camera = CameraMode.Spectator;
             ApplyEnvironment();
             if (Spectated == null) SpectateNextVisible(1);
         }
 
         internal void Seek(float time)
         {
+            previewEnd = null;
             Edit.Stop();
             Cursor = Mathf.Clamp(time, 0f, Recording.Duration);
         }
@@ -238,22 +252,73 @@ namespace Zetori.Replay.Playback
         {
             CameraWrapper? output = CameraManager.camera;
             if (output == null || !output.IsAlive) return;
-            Path.Add(new CameraKeyframe(Cursor, output.Transform.position, output.Transform.rotation, CameraManager.ShotFieldOfView));
-            CameraPathFile.Save(Name, Path);
+            var shot = new CameraShot(output.Transform.position.ToFloat3(), output.Transform.rotation.ToFloatQuaternion(), CameraManager.ShotFieldOfView);
+            Paths.Editor.Add(Paths.TrackTime(Cursor), shot);
         }
 
-        internal void RemoveKeyframe(int index)
+        internal void ShowKeyframe(int id)
         {
-            Path.RemoveAt(index);
-            CameraPathFile.Save(Name, Path);
-            if (Path.IsEmpty && Camera == CameraMode.Path) Camera = CameraMode.Spectator;
+            int index = IndexOfKeyframe(id);
+            if (index < 0) return;
+            Paths.Editor.Selection.Select(id);
+            Playing = false;
+            Seek(Paths.PlaybackTime(index));
+            Camera = CameraMode.Path;
         }
 
-        internal void ClearPath()
+        internal void StepKeyframe(int direction)
         {
-            Path.Clear();
-            CameraPathFile.Save(Name, Path);
-            if (Camera == CameraMode.Path) Camera = CameraMode.Spectator;
+            int count = Paths.Track.Keyframes.Count;
+            int start = direction > 0 ? 0 : count - 1;
+            for (int i = start; i >= 0 && i < count; i += direction)
+            {
+                if ((Paths.PlaybackTime(i) - Cursor) * direction <= FrameEpsilon) continue;
+                ShowKeyframe(Paths.Track.Keyframes[i].Id);
+                return;
+            }
+        }
+
+        internal void PreviewSegment()
+        {
+            IReadOnlyList<PathKeyframe> keyframes = Paths.Track.Keyframes;
+            if (keyframes.Count < 2) return;
+            int index = Paths.Editor.Selected is PathKeyframe selected ? IndexOfKeyframe(selected.Id) : LastKeyframeBy(Cursor);
+            index = Mathf.Clamp(index, 0, keyframes.Count - 2);
+            Seek(Paths.PlaybackTime(index));
+            previewEnd = Paths.PlaybackTime(index + 1);
+            Camera = CameraMode.Path;
+            Playing = true;
+        }
+
+        private int IndexOfKeyframe(int id)
+        {
+            for (int i = 0; i < Paths.Track.Keyframes.Count; i++)
+                if (Paths.Track.Keyframes[i].Id == id) return i;
+            return -1;
+        }
+
+        private int LastKeyframeBy(float time)
+        {
+            int index = 0;
+            while (index + 1 < Paths.Track.Keyframes.Count && Paths.PlaybackTime(index + 1) <= time + FrameEpsilon) index++;
+            return index;
+        }
+
+        internal bool TryEvaluatePath(float time, out CameraShot shot) => Paths.TryEvaluate(time, headOf, out shot);
+
+        private Float3? HeadOf(int actorId, float time)
+        {
+            foreach (ReplayActor actor in Recording.Actors)
+            {
+                if (actor.Id != actorId) continue;
+                if (!actor.TryFindSpan(time, ReplayRecording.SampleInterval, out int index, out float blend)) return null;
+                ActorFrame from = actor.Frames[index];
+                ActorFrame to = blend > 0f ? actor.Frames[index + 1] : from;
+                Quaternion rotation = PackedRotation.Blend(from.Rotation, to.Rotation, blend);
+                Vector3 eyes = Vector3.Lerp(from.EyePosition, to.EyePosition, blend) * Mathf.Lerp(from.Scale, to.Scale, blend);
+                return (Vector3.Lerp(from.Position, to.Position, blend) + rotation * eyes).ToFloat3();
+            }
+            return null;
         }
 
         internal void Spectate(int index)
@@ -313,6 +378,7 @@ namespace Zetori.Replay.Playback
         public void Dispose()
         {
             Mixer.Dispose();
+            Paths.Dispose();
             foreach (ReplayPuppet puppet in puppets) puppet.Dispose();
             puppets.Clear();
             cosmetics.Dispose();

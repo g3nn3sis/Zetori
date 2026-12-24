@@ -13,7 +13,7 @@ namespace Zetori.UI
         {
             new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.MapLoader, PanelId.Wardrobe),
             new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
-            new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay),
+            new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.CameraPath),
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
@@ -63,6 +63,7 @@ namespace Zetori.UI
             PanelId.Soundboard => "Soundboard",
             PanelId.Framing => "Framing",
             PanelId.Mixer => "Audio Mixer",
+            PanelId.CameraPath => "Camera Path",
             _ => id.ToString()
         };
 
@@ -105,6 +106,7 @@ namespace Zetori.UI
             PanelId.Soundboard => "Play soundboard files through your mic.",
             PanelId.Framing => "Vertical and square frames, safe zones, guides and cinematic letterbox bars.",
             PanelId.Mixer => "Mix each voice in a replay, and turn other audio down while you speak.",
+            PanelId.CameraPath => "Keyframe camera moves through a replay.",
             _ => string.Empty
         };
 
@@ -147,6 +149,7 @@ namespace Zetori.UI
             PanelId.Soundboard => IconGlyph.Speaker,
             PanelId.Framing => IconGlyph.Crop,
             PanelId.Mixer => IconGlyph.Mixer,
+            PanelId.CameraPath => IconGlyph.Route,
             _ => IconGlyph.Zetori
         };
 

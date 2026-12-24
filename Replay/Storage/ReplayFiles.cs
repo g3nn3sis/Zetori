@@ -9,11 +9,15 @@ namespace Zetori.Replay.Storage
         internal const string ReplayExtension = ".gcreplay";
         internal const string CameraPathExtension = ".gcpath";
         internal const string CameraPathsExtension = ".gcpaths";
+        internal const string CameraPathsBackupExtension = ".gcpaths.bak";
         internal const string InfoExtension = ".gcinfo";
         internal const string MixExtension = ".gcmix";
         internal const string ThumbnailExtension = ".png";
 
-        private static readonly string[] CompanionExtensions = { CameraPathExtension, CameraPathsExtension, InfoExtension, MixExtension };
+        private static readonly string[] CompanionExtensions =
+        {
+            CameraPathExtension, CameraPathsExtension, CameraPathsBackupExtension, InfoExtension, MixExtension
+        };
 
         private readonly string replays;
         private readonly string thumbnails;

@@ -43,6 +43,7 @@ namespace Zetori.UI
         ZfxEffects,
         Framing,
         Mixer,
+        CameraPath,
         Count
     }
 }

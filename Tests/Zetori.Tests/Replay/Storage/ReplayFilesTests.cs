@@ -29,6 +29,7 @@ namespace Zetori.Tests.Replay.Storage
                 Path.Combine(replays, "a.gcreplay"),
                 Path.Combine(replays, "a.gcpath"),
                 Path.Combine(replays, "a.gcpaths"),
+                Path.Combine(replays, "a.gcpaths.bak"),
                 Path.Combine(replays, "a.gcinfo"),
                 Path.Combine(replays, "a.gcmix"),
                 Path.Combine(thumbnails, "a.png")
@@ -113,7 +114,7 @@ namespace Zetori.Tests.Replay.Storage
         {
             Record("old", files.All("old"));
             Assert.True(files.Rename("old", "Old"));
-            Assert.Equal(new[] { "Old.gcinfo", "Old.gcmix", "Old.gcpath", "Old.gcpaths", "Old.gcreplay" },
+            Assert.Equal(new[] { "Old.gcinfo", "Old.gcmix", "Old.gcpath", "Old.gcpaths", "Old.gcpaths.bak", "Old.gcreplay" },
                 Directory.GetFiles(replays).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal));
             Assert.Equal("Old.png", Path.GetFileName(Assert.Single(Directory.GetFiles(thumbnails))));
         }
@@ -223,7 +224,7 @@ namespace Zetori.Tests.Replay.Storage
         public void MoveInBringsNeighbouringCompanions()
         {
             string outside = Directory.CreateDirectory(Path.Combine(root, "Outside")).FullName;
-            string[] extensions = { ".gcreplay", ".gcpath", ".gcpaths", ".gcinfo", ".gcmix" };
+            string[] extensions = { ".gcreplay", ".gcpath", ".gcpaths", ".gcpaths.bak", ".gcinfo", ".gcmix" };
             Record("shared", extensions.Select(extension => Path.Combine(outside, "shared" + extension)).ToArray());
             Assert.True(files.MoveIn(Path.Combine(outside, "shared.gcreplay"), "shared (2)"));
             Assert.All(extensions, extension => Assert.True(File.Exists(files.PathOf("shared (2)", extension))));

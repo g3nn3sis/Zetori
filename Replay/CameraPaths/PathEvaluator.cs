@@ -34,12 +34,21 @@ namespace Zetori.Replay.CameraPaths
 
         private IReadOnlyList<PathKeyframe> Keys => track.Keyframes;
 
+        internal float TrackTime(float time) => Keys.Count == 0 ? time : Keys[0].Time + (time - Keys[0].Time) * track.Speed;
+
+        internal float PlaybackTime(int index)
+        {
+            Refresh();
+            float first = Keys[0].Time;
+            return first + (starts[index] - first) / track.Speed;
+        }
+
         internal bool TryEvaluate(float time, Func<int, float, Float3?>? targets, out CameraShot shot)
         {
             shot = default;
             if (Keys.Count == 0) return false;
             Refresh();
-            float at = Looped(Keys[0].Time + (time - Keys[0].Time) * track.Speed);
+            float at = Looped(TrackTime(time));
             int last = Keys.Count - 1;
             if (last == 0 || at <= Keys[0].Time) shot = Held(Keys[0], time, targets);
             else if (at >= Keys[last].Time) shot = Held(Keys[last], time, targets);

@@ -7,7 +7,6 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Vr;
 using Zetori.Replay;
-using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Studio;
@@ -25,7 +24,6 @@ namespace Zetori.UI.Panels
 
         private Vector2 puppetScroll;
         private Vector2 highlightScroll;
-        private Vector2 keyframeScroll;
         private Vector2 savedScroll;
         private string? renaming;
         private string renameText = string.Empty;
@@ -127,7 +125,7 @@ namespace Zetori.UI.Panels
                 }
                 panel.Button("Web", () => replay.Camera = CameraMode.Web, replay.Camera != CameraMode.Web);
                 panel.Hint("Watch the replay from the camera web.");
-                panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && !replay.Path.IsEmpty);
+                panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && replay.Paths.HasPath);
                 panel.Hint("Fly the replay camera along the camera path.");
             }
             using (panel.Row())
@@ -140,7 +138,6 @@ namespace Zetori.UI.Panels
             replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
             panel.Hint("How smoothly recorded players move between recorded frames.");
             if (panel.Fold("Highlights")) panel.Indented(() => DrawHighlights(panel, replay));
-            if (panel.Fold("Camera Path")) panel.Indented(() => DrawPath(panel, replay));
             panel.Label(CameraStatus(replay));
             IReadOnlyList<ReplayPuppet> puppets = replay.Puppets;
             puppetScroll = panel.ScrollArea(puppetScroll, Panel.ListHeight, puppets.Count, () =>
@@ -236,34 +233,6 @@ namespace Zetori.UI.Panels
             });
         }
 
-        private void DrawPath(IPanelSurface panel, ReplayPlayer replay)
-        {
-            IReadOnlyList<CameraKeyframe> keyframes = replay.Path.Keyframes;
-            using (panel.Row())
-            {
-                panel.Button("Add Keyframe", replay.AddKeyframe);
-                panel.Hint("Add the current camera view to the camera path.");
-                panel.Button("Clear Path", () => panel.Confirm("Clear Camera Path", "Every keyframe is removed from this replay's saved camera path. This can't be undone.", replay.ClearPath), keyframes.Count > 0);
-                panel.Hint("Remove every keyframe from the camera path.");
-            }
-            if (keyframes.Count == 0) return;
-            keyframeScroll = panel.ScrollArea(keyframeScroll, Panel.ListHeight, keyframes.Count, () =>
-            {
-                for (int i = 0; i < keyframes.Count; i++)
-                {
-                    int index = i;
-                    float time = keyframes[i].Time;
-                    using (panel.Row())
-                    {
-                        panel.Button($"Keyframe {index + 1} at {ReplayTimeline.FormatPrecise(time)}", () => replay.Seek(time));
-                        panel.Hint("Jump to this camera keyframe.");
-                        panel.Button("x", () => replay.RemoveKeyframe(index));
-                        panel.Hint("Remove this camera keyframe.");
-                    }
-                }
-            });
-        }
-
         private static void DrawSpeed(IPanelSurface panel, ReplayPlayer replay)
         {
             using (panel.Row())
@@ -287,7 +256,7 @@ namespace Zetori.UI.Panels
         {
             CameraMode.Freecam => "FreeCam: hold right mouse and use the fly keys",
             CameraMode.Web => "Web: watching from the camera web",
-            CameraMode.Path => $"Path: flying through {replay.Path.Keyframes.Count} keyframes",
+            CameraMode.Path => $"Path: flying through {replay.Paths.Track.Keyframes.Count} keyframes",
             _ => $"Spectating: {replay.Spectated?.Actor.Name ?? "nobody"}"
         };
     }

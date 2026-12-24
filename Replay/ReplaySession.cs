@@ -88,13 +88,13 @@ namespace Zetori.Replay
             float from = player.Edit.Start;
             float to = player.Edit.End;
             ReplayRecording source = player.Recording;
-            CameraPath path = player.Path.Slice(from, to);
+            PathSet paths = player.Paths.Set.Slice(from, to);
             saves.Enqueue(ClipPrefix + ReplayFile.NewName(), name =>
             {
                 ReplayRecording clip = source.Slice(from, to);
                 if (clip.Actors.Count == 0) throw new InvalidDataException("No players were recorded in the selected range.");
                 ReplayFile.Save(clip, name, saves.ReportProgress);
-            }, path.IsEmpty ? null : name => CameraPathFile.Write(name, path, overwrite: false));
+            }, paths.IsEmpty ? null : name => PathLibrary.WriteNew(name, paths));
         }
 
         private static void QueueSave(ReplayRecording recording, string name) =>
