@@ -29,12 +29,14 @@ namespace Zetori.UI.InGame
         private const float RimBoostLift = 0.65f;
         private const int GradientTextureSize = 64;
         private const string TextureKeyword = "_USE_TEXTURE";
+        private const int BlendedQueue = (int)RenderQueue.Transparent - 10;
 
         private static readonly Color32[] GradientPixels = new Color32[GradientTextureSize * GradientTextureSize];
         private static readonly Color32[] GradientLookup = new Color32[GradientTextureSize * 2 - 1];
         private static readonly bool[] GradientLookupFilled = new bool[GradientTextureSize * 2 - 1];
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly int BaseMapProperty = Shader.PropertyToID("_BaseMap");
+        private static readonly int DepthTestProperty = Shader.PropertyToID("unity_GUIZTestMode");
         private static readonly Color BodyColor = new Color(0.12f, 0.12f, 0.14f);
         internal static readonly Color FaceColor = new Color(0.03f, 0.03f, 0.04f);
         private static readonly Color HandleColor = new Color(0.2f, 0.22f, 0.26f);
@@ -109,6 +111,14 @@ namespace Zetori.UI.InGame
         {
             var material = new Material(UberShader.ReferenceMaterial);
             material.SetColor(BaseColorProperty, color);
+            materials.Add(material);
+            return material;
+        }
+
+        public Material CreateBlendedMaterial()
+        {
+            var material = new Material(Canvas.GetDefaultCanvasMaterial()) { renderQueue = BlendedQueue };
+            material.SetFloat(DepthTestProperty, (float)CompareFunction.LessEqual);
             materials.Add(material);
             return material;
         }

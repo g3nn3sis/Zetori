@@ -9,41 +9,38 @@ namespace Zetori.UI.InGame.Visuals
     internal sealed class InGameImage
     {
         private const string TextureKeyword = "_USE_TEXTURE";
-        private const string CutoutKeyword = "_ALPHATEST_ON";
-        private const float CutoutLevel = 0.35f;
-        private const int CutoutQueue = 2450;
-        private const int SolidQueue = -1;
 
         private static readonly int BaseMapProperty = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
-        private static readonly int CutoffProperty = Shader.PropertyToID("_Cutoff");
         private static readonly Rect WholeUv = new Rect(0f, 0f, 1f, 1f);
 
         private readonly GameObject imageObject;
         private readonly Transform imageTransform;
-        private readonly Material material;
+        private readonly Material solid;
+        private readonly Material blended;
+        private readonly MeshRenderer renderer;
         private readonly RoundedMesh shape;
-        private Texture? shownTexture;
-        private Color shownTint = Color.white;
+        private Texture? solidTexture;
+        private Texture? blendedTexture;
+        private Color solidTint = Color.white;
         private InGameClip clip = InGameClip.None;
         private InGamePose pose = InGamePose.Identity;
         private bool used;
-        private bool cutOut;
 
-        public Renderer Renderer { get; }
+        public Renderer Renderer => renderer;
 
-        public InGameImage(Transform parent, RoundedMesh shape, Material material)
+        public InGameImage(InGameModel model, RoundedMesh shape)
         {
-            this.material = material;
             this.shape = shape;
-            material.EnableKeyword(TextureKeyword);
+            solid = model.CreateMaterial(Color.white);
+            solid.EnableKeyword(TextureKeyword);
+            blended = model.CreateBlendedMaterial();
             imageObject = new GameObject("image");
             imageTransform = imageObject.transform;
-            imageTransform.SetParent(parent, false);
+            imageTransform.SetParent(model.Content, false);
             imageObject.AddComponent<MeshFilter>().sharedMesh = shape.Mesh;
-            var renderer = imageObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            Renderer = renderer;
+            renderer = imageObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = solid;
             imageObject.SetActive(false);
         }
 
@@ -66,45 +63,54 @@ namespace Zetori.UI.InGame.Visuals
         public void Fit(Texture texture, Vector2 center, Vector2 bounds, float depth, Rect uv, float aspect)
         {
             Vector2 size = bounds.x > bounds.y * aspect ? new Vector2(bounds.y * aspect, bounds.y) : new Vector2(bounds.x, bounds.x / aspect);
-            CutOut(true);
-            Draw(texture, center, size, depth, uv, 0f, Color.white);
+            Blend(texture, Color.white, Color.white);
+            Place(center, size, depth, uv, 0f);
         }
 
         public void Fill(Texture texture, Vector2 center, Vector2 size, float depth, Rect uv, float aspect, float radius, Color tint)
         {
-            float wanted = size.x / Mathf.Max(size.y, 0.0001f);
-            float across = Mathf.Min(1f, wanted / aspect);
-            float along = Mathf.Min(1f, aspect / wanted);
-            CutOut(false);
-            var cropped = new Rect(uv.x + uv.width * (1f - across) * 0.5f, uv.y + uv.height * (1f - along) * 0.5f, uv.width * across, uv.height * along);
-            Draw(texture, center, size, depth, cropped, radius, tint);
+            if (solidTexture != texture)
+            {
+                solidTexture = texture;
+                solid.SetTexture(BaseMapProperty, texture);
+            }
+            if (solidTint != tint)
+            {
+                solidTint = tint;
+                solid.SetColor(BaseColorProperty, tint);
+            }
+            shape.Tint(Color.white, Color.white);
+            Use(solid);
+            Place(center, size, depth, Cropped(size, uv, aspect), radius);
         }
 
-        private void CutOut(bool wanted)
+        public void FadeIn(Texture texture, Vector2 center, Vector2 size, float depth, Rect uv, float aspect, float radius, Color tint)
         {
-            if (cutOut == wanted) return;
-            cutOut = wanted;
-            if (wanted) material.EnableKeyword(CutoutKeyword);
-            else material.DisableKeyword(CutoutKeyword);
-            material.SetFloat(CutoffProperty, CutoutLevel);
-            material.renderQueue = wanted ? CutoutQueue : SolidQueue;
+            Blend(texture, new Color(tint.r, tint.g, tint.b, 0f), tint);
+            Place(center, size, depth, Cropped(size, uv, aspect), radius);
         }
 
-        private void Draw(Texture texture, Vector2 center, Vector2 size, float depth, Rect uv, float radius, Color tint)
+        private void Blend(Texture texture, Color left, Color right)
+        {
+            if (blendedTexture != texture)
+            {
+                blendedTexture = texture;
+                blended.mainTexture = texture;
+            }
+            shape.Tint(left, right);
+            Use(blended);
+        }
+
+        private void Use(Material wanted)
+        {
+            if (renderer.sharedMaterial != wanted) renderer.sharedMaterial = wanted;
+        }
+
+        private void Place(Vector2 center, Vector2 size, float depth, Rect uv, float radius)
         {
             if (!clip.Trim(center.y, size.y, out float bottom, out float top)) return;
             used = true;
             if (!imageObject.activeSelf) imageObject.SetActive(true);
-            if (shownTexture != texture)
-            {
-                shownTexture = texture;
-                material.SetTexture(BaseMapProperty, texture);
-            }
-            if (shownTint != tint)
-            {
-                shownTint = tint;
-                material.SetColor(BaseColorProperty, tint);
-            }
             Vector2 placed = pose.Apply(center);
             var position = new Vector3(placed.x, placed.y, pose.Depth(depth));
             if (imageTransform.localPosition != position) imageTransform.localPosition = position;
@@ -116,6 +122,14 @@ namespace Zetori.UI.InGame.Visuals
         public void Hide()
         {
             if (imageObject.activeSelf) imageObject.SetActive(false);
+        }
+
+        private static Rect Cropped(Vector2 size, Rect uv, float aspect)
+        {
+            float wanted = size.x / Mathf.Max(size.y, 0.0001f);
+            float across = Mathf.Min(1f, wanted / aspect);
+            float along = Mathf.Min(1f, aspect / wanted);
+            return new Rect(uv.x + uv.width * (1f - across) * 0.5f, uv.y + uv.height * (1f - along) * 0.5f, uv.width * across, uv.height * along);
         }
 
         private static float AspectOf(Texture texture) => texture.width / (float)Mathf.Max(1, texture.height);

@@ -20,11 +20,15 @@ namespace Zetori.UI.InGame.Visuals
 
         private readonly Vector3[] vertices = new Vector3[Points + 1];
         private readonly Vector2[] uvs = new Vector2[Points + 1];
+        private readonly Color[] colors = new Color[Points + 1];
         private Vector2 shownSize = new Vector2(float.NaN, float.NaN);
         private float shownRadius;
         private float shownLower;
         private float shownUpper;
         private Rect shownUv;
+        private Color left = Color.white;
+        private Color right = Color.white;
+        private bool tinted;
 
         public Mesh Mesh { get; }
 
@@ -35,6 +39,15 @@ namespace Zetori.UI.InGame.Visuals
             Mesh.vertices = vertices;
             Mesh.normals = Normals;
             Mesh.triangles = Triangles;
+        }
+
+        public void Tint(Color leftEdge, Color rightEdge)
+        {
+            if (tinted && left == leftEdge && right == rightEdge) return;
+            tinted = true;
+            left = leftEdge;
+            right = rightEdge;
+            shownSize = new Vector2(float.NaN, float.NaN);
         }
 
         public void Shape(Vector2 size, float radius) => Shape(size, radius, -0.5f, 0.5f, WholeUv);
@@ -64,13 +77,16 @@ namespace Zetori.UI.InGame.Visuals
             Set(Points, new Vector2(0f, (bottom + top) * 0.5f), size, uv);
             Mesh.vertices = vertices;
             Mesh.uv = uvs;
+            if (tinted) Mesh.colors = colors;
             Mesh.RecalculateBounds();
         }
 
         private void Set(int index, Vector2 point, Vector2 size, Rect uv)
         {
             vertices[index] = point;
-            uvs[index] = new Vector2(uv.x + (point.x / Mathf.Max(size.x, Tolerance) + 0.5f) * uv.width, uv.y + (point.y / Mathf.Max(size.y, Tolerance) + 0.5f) * uv.height);
+            float across = point.x / Mathf.Max(size.x, Tolerance) + 0.5f;
+            colors[index] = Color.Lerp(left, right, across);
+            uvs[index] = new Vector2(uv.x + across * uv.width, uv.y + (point.y / Mathf.Max(size.y, Tolerance) + 0.5f) * uv.height);
         }
 
         private static bool Same(float a, float b) => Mathf.Abs(a - b) < Tolerance;

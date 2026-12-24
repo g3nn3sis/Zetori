@@ -41,8 +41,6 @@ namespace Zetori.Sky
         internal static SkyScene At(float hour, float clouds, MoonChoice moon = MoonChoice.None, float haze = 1f, float stars = 1f, float galaxy = 1f, float brightness = 1f, float saturation = 1f) =>
             new SkyScene(SkyMode.DayAndNight, true, hour, moon, clouds, 1f, stars, galaxy, haze, brightness, saturation);
 
-        internal SkyScene HeldAt(float hour) => new SkyScene(Mode, true, hour, Moon, Clouds, CloudDrift, Stars, Galaxy, Haze, Brightness, Saturation);
-
         internal string Serialize() => string.Join(Separator.ToString(), Mode, HoldTime, Text(Hour), Moon, Text(Clouds), Text(CloudDrift), Text(Stars), Text(Galaxy), Text(Haze), Text(Brightness), Text(Saturation));
 
         internal static bool TryParse(string text, out SkyScene scene)

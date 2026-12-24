@@ -21,6 +21,7 @@ namespace Zetori.UI.InGame
         private const string LessText = "-";
         private const string MoreText = "+";
         private const string OnText = "On";
+        private const string NoPictureText = "No picture of this one";
         private const string OffText = "Off";
         private const float PickerWeight = 6f;
         private const float SwitchWeight = 8f;
@@ -276,6 +277,7 @@ namespace Zetori.UI.InGame
             InGameElement element = Launcher(InGameElementKind.Card, title, InGameMetrics.CardHeight, onClick);
             element.Thumbnail = picture;
             element.Color = tint ?? Color.white;
+            element.Tinted = element.Color != Color.white;
             element.Marked = marked;
             Decorate(element, detail, icon);
         }
@@ -299,10 +301,10 @@ namespace Zetori.UI.InGame
             Decorate(element, detail, icon);
         }
 
-        public void Photo(Texture? picture, float aspect, string waiting)
+        public void Photo(Thumbnail? picture, float aspect)
         {
-            InGameElement element = Add(InGameElementKind.Preview, waiting, RegionWidth / aspect, false);
-            element.Texture = picture;
+            InGameElement element = Add(InGameElementKind.Preview, picture == null ? NoPictureText : string.Empty, RegionWidth / aspect, false);
+            element.Thumbnail = picture;
             element.Fills = true;
         }
 

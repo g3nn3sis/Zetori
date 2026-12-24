@@ -20,8 +20,12 @@ namespace Zetori.Sky
     {
         private const float FadeSeconds = 1.8f;
         private const float SettleSeconds = 1.5f;
+        private const float DriftCycle = 0.022f;
         private const float DegreesPerTurn = 360f;
         private const float SecondsPerMinute = 60f;
+        private const float HazeFalloff = 9f;
+        private const float StarThreshold = 0.09f;
+        private const float MaximumTime = 4096f;
         private const float NoonSlot = 5f;
         private const int SlotsPerDay = 10;
 
@@ -70,18 +74,6 @@ namespace Zetori.Sky
             WatchSetting(Settings.Saturation, () => mapStale = true);
         }
 
-        internal static long Night => instance?.night ?? 0;
-
-        internal static bool PaintsSky => instance is { Drawing: true };
-
-        internal static void Repaint()
-        {
-            if (instance is not { } controller) return;
-            if (controller.liveShare > 0f) controller.live.Reshare();
-            else Shader.SetGlobalVector(LiveSkyIds.Blend, Vector4.zero);
-            if (controller.shown is { Texture: not null } painted) controller.Paint(painted);
-        }
-
         internal static void Choose(SkyEntry entry)
         {
             Settings.Name.Value = entry.Name;
@@ -123,7 +115,7 @@ namespace Zetori.Sky
                 return;
             }
             ReadClock();
-            if (!live.Paint(Settings.Read(), Settings.Rotation.Value, Settings.HoldTime.Value ? SunTurn.AtHour(Settings.Hour.Value) : SunTurn.At(slot, slotCount), night, raining, Mathf.SmoothStep(0f, 1f, liveShare), deltaTime))
+            if (!live.Paint(Settings, Settings.HoldTime.Value ? SunTurn.AtHour(Settings.Hour.Value) : SunTurn.At(slot, slotCount), night, raining, Mathf.SmoothStep(0f, 1f, liveShare), deltaTime))
             {
                 liveShare = 0f;
                 Settings.Mode.Value = SkyMode.Game;
@@ -231,7 +223,21 @@ namespace Zetori.Sky
             float blend = next != null ? Mathf.SmoothStep(0f, 1f, fade) : 0f;
             Texture current = texture.Texture!;
             Texture coming = next != null && fade > 0f && next.Texture != null ? next.Texture : current;
-            PanoramaSky.Share(from, current, to, coming, blend, Rotation, Settings.Read());
+            float time = Mathf.Repeat(Time.time, MaximumTime);
+            float brightness = Settings.Brightness.Value;
+            Vector3 sun = to.SunDirection(Rotation);
+            Color haze = Color.Lerp(from.Haze, to.Haze, blend);
+            float hazeAmount = Mathf.Clamp01(Mathf.Lerp(from.HazeAmount, to.HazeAmount, blend) * Settings.Haze.Value);
+            Shader.SetGlobalTexture(SkyUniforms.First, current);
+            Shader.SetGlobalTexture(SkyUniforms.Second, coming);
+            Shader.SetGlobalVector(SkyUniforms.Parameters, new Vector4(blend, Rotation, brightness, HazeFalloff));
+            Shader.SetGlobalVector(SkyUniforms.Motion, new Vector4(Mathf.Lerp(from.Drift, to.Drift, blend) * Settings.CloudDrift.Value, time * DriftCycle, time, 0f));
+            Shader.SetGlobalVector(SkyUniforms.Tint, new Vector4(1f, 1f, 1f, Settings.Saturation.Value));
+            Shader.SetGlobalVector(SkyUniforms.Haze, new Vector4(haze.linear.r, haze.linear.g, haze.linear.b, hazeAmount));
+            Shader.SetGlobalVector(SkyUniforms.Stars, new Vector4(Mathf.Lerp(from.Stars, to.Stars, blend) * Settings.Stars.Value, StarThreshold, 1f, 0f));
+            Shader.SetGlobalVector(SkyUniforms.Sun, new Vector4(sun.x, sun.y, sun.z, Mathf.Lerp(from.SunGlow, to.SunGlow, blend)));
+            Shader.SetGlobalVector(SkyUniforms.SunColor, to.SunColor.linear);
+            Shader.SetGlobalVector(SkyUniforms.Glow, new Vector4(Mathf.Lerp(from.Shimmer, to.Shimmer, blend), 0f, 0f, 0f));
             if (!mapStale) return;
             mapStale = false;
             map = baker.BakePanorama(current, coming, blend, new Vector4(1f, 1f, 1f, Settings.Saturation.Value));
@@ -243,7 +249,7 @@ namespace Zetori.Sky
             if (liveShare > 0.5f) return live.Lighting;
             if (shown == null || map == null) return null;
             SkyEntry entry = next != null && fade > 0.5f ? next.Entry : shown.Entry;
-            return PanoramaSky.LightOf(entry, map, Rotation, Settings.Brightness.Value);
+            return new SkyLighting(map, Rotation, Settings.Brightness.Value, entry.SunDirection(Rotation), entry.LightDirection(Rotation), entry.SunColor, entry.SunLight, entry.Haze, true, entry.Moment == SkyMoment.Night ? 1f : 0f);
         }
 
         private void ReplaceSurfaces()

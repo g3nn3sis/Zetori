@@ -11,8 +11,6 @@ using Zetori.Player;
 using Zetori.Player.Rig;
 using Zetori.Previews;
 using Zetori.Replay;
-using Zetori.Sky;
-using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -173,7 +171,7 @@ namespace Zetori.UI.InGame.Pages
         internal Thumbnail? PictureOf(InGameSection section, out Color tint)
         {
             tint = Color.white;
-            if (section.Title == InGamePages.PlayersTitle || section.Panel is PanelId.Player or PanelId.Wardrobe)
+            if (section.Panel == PanelId.Player)
             {
                 if (NetworkedPlayerManager.LocalRig is { } rig) fur.Use(RigSkin.Of(rig));
                 tint = fur.Tint;
@@ -181,12 +179,11 @@ namespace Zetori.UI.InGame.Pages
             }
             return section.Panel switch
             {
-                PanelId.Sky when CasterConfig.Sky.Mode.Value == SkyMode.Chosen && SkyLibrary.Find(CasterConfig.Sky.Name.Value) is { } sky => LookSubjects.PhotoOf(sky),
-                PanelId.Zfx when ZfxPresets.Find(CasterConfig.Zfx.Preset.Value) is { } preset => LookSubjects.PhotoOf(preset),
-                PanelId.Sky => LookSubjects.PhotoOf(SkyMoment.Day),
-                PanelId.Time => LookSubjects.PhotoOf(SkyMoment.Evening),
-                PanelId.LookPresets => LookSubjects.PhotoOf(ZfxPresets.All[ZfxPresets.All.Count - 2]),
-                PanelId.Main or PanelId.MapLoader or PanelId.ZfxEffects or PanelId.Camera or PanelId.Framing or PanelId.Replay or PanelId.CameraPath => LookSubjects.PhotoOf(LookSubject.Here),
+                PanelId.Zfx => ForestPhotos.CurrentLook.Banner,
+                PanelId.ZfxEffects => ForestPhotos.Effects.Banner,
+                PanelId.Sky => ForestPhotos.CurrentSky?.Banner,
+                PanelId.LookPresets => ForestPhotos.Looks.Banner,
+                PanelId.Time => ForestPhotos.CurrentTime.Banner,
                 _ => null
             };
         }

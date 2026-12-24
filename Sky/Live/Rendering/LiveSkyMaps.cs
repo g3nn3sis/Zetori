@@ -18,6 +18,7 @@ namespace Zetori.Sky.Live.Rendering
         private const int CloudPass = FirstPass + 3;
         private const int MapPass = FirstPass + 4;
         private const int NoiseSize = 96;
+        private const int CloudSize = 1536;
         private const int CloudTiles = 8;
         private const int AllTiles = CloudTiles * CloudTiles;
         private const int MapWidth = 256;
@@ -25,7 +26,6 @@ namespace Zetori.Sky.Live.Rendering
 
         private readonly CommandBuffer commands = new CommandBuffer { name = "Zetori Live Sky" };
         private readonly RenderTexture?[] clouds = new RenderTexture?[3];
-        private readonly int cloudSize;
         private Material? material;
         private RenderTexture? noise;
         private RenderTexture? air;
@@ -35,8 +35,6 @@ namespace Zetori.Sky.Live.Rendering
         private int tile;
         private int newest;
         private bool cloudsReady;
-
-        internal LiveSkyMaps(int cloudSize) => this.cloudSize = cloudSize;
 
         internal Texture? Map => map;
 
@@ -55,7 +53,7 @@ namespace Zetori.Sky.Live.Rendering
             noise = Create(NoiseSize, NoiseSize, GraphicsFormat.R8G8B8A8_UNorm, "Noise", TextureWrapMode.Repeat, NoiseSize);
             air = Create(128, 192, GraphicsFormat.R16G16B16A16_SFloat, "Air", TextureWrapMode.Clamp);
             galaxy = Create(2048, 512, GraphicsFormat.B10G11R11_UFloatPack32, "Galaxy", TextureWrapMode.Repeat);
-            for (int i = 0; i < clouds.Length; i++) clouds[i] = Create(cloudSize, cloudSize, GraphicsFormat.R16G16B16A16_SFloat, $"Clouds {i}", TextureWrapMode.Clamp);
+            for (int i = 0; i < clouds.Length; i++) clouds[i] = Create(CloudSize, CloudSize, GraphicsFormat.R16G16B16A16_SFloat, $"Clouds {i}", TextureWrapMode.Clamp);
             map = new RenderTexture(MapWidth, MapHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
             {
                 name = "_Zetori Live Map",
@@ -92,27 +90,10 @@ namespace Zetori.Sky.Live.Rendering
             if (refreshMap) map!.GenerateMips();
         }
 
-        internal void Restart()
-        {
-            cloudsReady = false;
-            tile = 0;
-        }
-
-        internal void Share(in LiveSkyState state)
-        {
-            Shader.SetGlobalTexture(LiveSkyIds.Air, air);
-            Shader.SetGlobalTexture(LiveSkyIds.Galaxy, galaxy);
-            Shader.SetGlobalVector(LiveSkyIds.CloudLight, state.CloudLight);
-            Shader.SetGlobalVector(LiveSkyIds.CloudColor, state.CloudColor);
-            Shader.SetGlobalVector(LiveSkyIds.Weather, state.Weather);
-            Shader.SetGlobalTexture(LiveSkyIds.CloudsBefore, clouds[(newest + 2) % clouds.Length]);
-            Shader.SetGlobalTexture(LiveSkyIds.CloudsAfter, clouds[newest]);
-        }
-
         private void DrawClouds(int tiles)
         {
             RenderTexture target = clouds[(newest + 1) % clouds.Length]!;
-            int size = cloudSize / CloudTiles;
+            int size = CloudSize / CloudTiles;
             commands.SetRenderTarget(target);
             commands.SetGlobalVector(LiveSkyIds.Target, SizeOf(target));
             if (tiles >= AllTiles)

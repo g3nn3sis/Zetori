@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.Previews;
 using Zetori.Sky;
 using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
@@ -15,9 +16,8 @@ namespace Zetori.UI.Panels
         private const int TileColumns = 3;
         private const string ImportHint = "Add your own 360 degree panorama: a JPG or PNG twice as wide as it is tall. It is copied into the Skies folder.";
 
-        private static readonly Rect WholeImage = new Rect(0f, 0f, 1f, 1f);
+        private static readonly Thumbnail Unpictured = NoPicture;
 
-        private readonly Dictionary<SkyEntry, Thumbnail> thumbnails = new Dictionary<SkyEntry, Thumbnail>();
         private Vector2 scroll;
 
         private static SkySettings Settings => CasterConfig.Sky;
@@ -57,7 +57,7 @@ namespace Zetori.UI.Panels
             }
         }
 
-        private void DrawTiles(InGameSurface surface)
+        private static void DrawTiles(InGameSurface surface)
         {
             IReadOnlyList<SkyEntry> skies = SkyLibrary.All;
             for (int first = 0; first < skies.Count; first += TileColumns)
@@ -73,10 +73,10 @@ namespace Zetori.UI.Panels
             }
         }
 
-        private void DrawTile(InGameSurface surface, SkyEntry entry)
+        private static void DrawTile(InGameSurface surface, SkyEntry entry)
         {
             int first = surface.Count;
-            surface.Tile(entry.Name, IsChosen(entry), ThumbnailOf(entry), () => SkyController.Choose(entry), true, true);
+            surface.Tile(entry.Name, IsChosen(entry), ForestPhotos.Of(entry)?.Whole ?? Unpictured, () => SkyController.Choose(entry), true, true);
             surface.Hint(entry.Description);
             surface.Spot(first, entry);
         }
@@ -131,19 +131,12 @@ namespace Zetori.UI.Panels
 
         private static bool IsChosen(SkyEntry entry) => Settings.Mode.Value == SkyMode.Chosen && Settings.Name.Value == entry.Name;
 
-        private Thumbnail ThumbnailOf(SkyEntry entry)
+        private static bool NoPicture(out Texture texture, out Rect uv, out float aspect)
         {
-            if (thumbnails.TryGetValue(entry, out Thumbnail? thumbnail)) return thumbnail;
-            thumbnail = (out Texture texture, out Rect uv, out float aspect) =>
-            {
-                Texture2D? image = SkyThumbnails.Of(entry);
-                texture = image != null ? image : Texture2D.grayTexture;
-                uv = WholeImage;
-                aspect = SkyThumbnails.Aspect;
-                return image != null;
-            };
-            thumbnails[entry] = thumbnail;
-            return thumbnail;
+            texture = Texture2D.blackTexture;
+            uv = default;
+            aspect = 1f;
+            return false;
         }
     }
 }

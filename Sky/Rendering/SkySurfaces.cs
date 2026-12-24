@@ -44,27 +44,10 @@ namespace Zetori.Sky.Rendering
             Log.Debug($"Painting {replaced.Count} sky materials.");
         }
 
-        internal void Borrow()
-        {
-            if (replaced.Count == 0)
-            {
-                Replace();
-                return;
-            }
-            if (ShaderLibrary.Find(ShaderLibrary.Sky) is not { } sky) return;
-            foreach (Material material in replaced.Keys)
-                if (material != null) material.shader = sky;
-        }
-
-        internal void GiveBack()
+        internal void Restore()
         {
             foreach (KeyValuePair<Material, Shader> entry in replaced)
                 if (entry.Key != null && entry.Value != null) entry.Key.shader = entry.Value;
-        }
-
-        internal void Restore()
-        {
-            GiveBack();
             replaced.Clear();
         }
 

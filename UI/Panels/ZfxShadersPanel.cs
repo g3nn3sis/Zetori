@@ -71,7 +71,7 @@ namespace Zetori.UI.Panels
                         }
                         ZfxPreset preset = presets[i];
                         int tile = surface.Count;
-                        surface.Tile(preset.Name, Settings.Enabled.Value && Settings.Preset.Value == preset.Name, LookSubjects.PhotoOf(preset), () => PresetPicker.Use(preset), true, true);
+                        surface.Tile(preset.Name, Settings.Enabled.Value && Settings.Preset.Value == preset.Name, ForestPhotos.Of(preset).Whole, () => PresetPicker.Use(preset), true, true);
                         surface.Hint(preset.Description);
                         surface.Spot(tile, preset);
                     }

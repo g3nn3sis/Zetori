@@ -14,27 +14,24 @@ namespace Zetori.UI.InGame.Companions.Views
     {
         private const int DescriptionLines = 3;
         private const float ReflectionMaximum = 1.5f;
-        private const string CurrentTitle = "Right Now";
         private const string OffTitle = "ZFX Off";
-        private const string CurrentTip = "Where you stand, with the look you have now. It follows every slider.";
-        private const string OffTip = "Where you stand without ZFX. Point at a look to see it here.";
-        private const string Developing = "Taking the picture...";
+        private const string OffTip = "Forest without ZFX. Point at a look to see it here.";
 
-        private ZfxPreset? preset;
+        private ZfxPreset? pointed;
 
         public float Height => 0.262f;
 
-        internal void Use(ZfxPreset? shown) => preset = shown;
+        internal void Use(ZfxPreset? shown) => pointed = shown;
 
         public void Draw(InGameSurface surface)
         {
             bool on = CasterConfig.Zfx.Enabled.Value;
+            ZfxPreset? preset = pointed ?? (on ? ZfxPresets.Find(CasterConfig.Zfx.Preset.Value) : null);
             surface.EnterRegion(InGameRegion.Header);
-            surface.Title(preset?.Name ?? (on ? CurrentTitle : OffTitle), Color.white);
+            surface.Title(preset?.Name ?? (on ? CasterConfig.Zfx.Preset.Value : OffTitle), Color.white);
             surface.EnterRegion(InGameRegion.Body);
-            LookSubject subject = preset != null ? LookSubjects.Of(preset) : LookSubject.Here;
-            surface.Photo(LookStudio.Look(subject, true), LookStudio.Aspect, Developing);
-            surface.Caption(preset?.Description ?? (on ? CurrentTip : OffTip), DescriptionLines);
+            surface.Photo((preset != null ? ForestPhotos.Of(preset) : ForestPhotos.CurrentLook).Whole, ForestPhoto.Aspect);
+            surface.Caption(preset?.Description ?? (on ? string.Empty : OffTip), DescriptionLines);
             float mist = ValueOf(ZfxControl.Fog, on);
             float shine = ValueOf(ZfxControl.Reflections, on) / ReflectionMaximum;
             using (surface.Row())
@@ -44,12 +41,12 @@ namespace Zetori.UI.InGame.Companions.Views
             }
         }
 
-        private float ValueOf(ZfxControl control, bool on) => preset != null ? preset.Look[control] : on ? CasterConfig.Zfx.Of(control).Value : 0f;
+        private float ValueOf(ZfxControl control, bool on) => pointed != null ? pointed.Look[control] : on ? CasterConfig.Zfx.Of(control).Value : 0f;
 
         public void Present(InGameModel model, float deltaTime)
         {
         }
 
-        public void Conceal() => preset = null;
+        public void Conceal() => pointed = null;
     }
 }

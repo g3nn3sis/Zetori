@@ -26,6 +26,7 @@ namespace Zetori.UI.Panels
 
         private readonly GTZone[] shownZones;
         private readonly string[] zoneNames;
+        private readonly IconGlyph[] zoneIcons;
         private readonly Action[] zoneButtons;
         private Vector2 mapScroll;
         private Vector2 timePresetScroll;
@@ -36,6 +37,7 @@ namespace Zetori.UI.Panels
             GTZone[] zones = ((GTZone[])Enum.GetValues(typeof(GTZone))).Distinct().Where(z => !NonZones.Contains(z.ToString())).ToArray();
             shownZones = zones;
             zoneNames = zones.Select(z => DisplayNames.Humanize(z.ToString())).ToArray();
+            zoneIcons = Array.ConvertAll(zones, ZoneIcons.Of);
             zoneButtons = new Action[zones.Length];
             for (int i = 0; i < zones.Length; i++)
             {
@@ -63,7 +65,7 @@ namespace Zetori.UI.Panels
                 {
                     SkyMoment shown = moment;
                     int first = surface.Count;
-                    surface.Tile(shown.ToString(), IsNow(shown), LookSubjects.PhotoOf(shown), () => TimeManager.Show(shown), true, true);
+                    surface.Tile(shown.ToString(), IsNow(shown), ForestPhotos.Of(shown).Whole, () => TimeManager.Show(shown), true, true);
                     surface.Hint($"Set the time of day to {shown.ToString().ToLowerInvariant()}.");
                     surface.Spot(first, shown);
                 }
@@ -178,7 +180,7 @@ namespace Zetori.UI.Panels
                             surface.Spacer();
                             continue;
                         }
-                        surface.Action(zoneNames[i], (int)IconGlyph.Map, zoneButtons[i], ZoneManagement.IsInZone(shownZones[i]));
+                        surface.Action(zoneNames[i], (int)zoneIcons[i], zoneButtons[i], ZoneManagement.IsInZone(shownZones[i]));
                         surface.Hint("Load this map.");
                     }
                 }

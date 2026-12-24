@@ -14,10 +14,9 @@ namespace Zetori.UI.InGame.Companions.Views
         private const int DescriptionLines = 3;
         private const string LiveTitle = "Day & Night";
         private const string GameTitle = "Game Sky";
-        private const string NowTip = "Where you stand, right now. Point at a sky or a time of day to see it here first.";
-        private const string Developing = "Taking the picture...";
+        private const string NowTip = "On right now. Point at a sky or a time of day to see it over Forest.";
 
-        private LookSubject subject = LookSubject.Here;
+        private ForestPhoto? photo;
         private string title = string.Empty;
         private string description = string.Empty;
 
@@ -28,20 +27,20 @@ namespace Zetori.UI.InGame.Companions.Views
             switch (pointed)
             {
                 case SkyEntry entry:
-                    Show(LookSubjects.Of(entry), entry.Name, entry.Description);
+                    Show(ForestPhotos.Of(entry), entry.Name, entry.Description);
                     break;
                 case SkyMoment moment:
-                    Show(LookSubjects.Of(moment), moment.ToString(), $"This place in the {moment.ToString().ToLowerInvariant()}.");
+                    Show(ForestPhotos.Of(moment), moment.ToString(), $"Forest in the {moment.ToString().ToLowerInvariant()}.");
                     break;
                 default:
-                    Show(LookSubject.Here, NowTitle(), NowTip);
+                    Show(ForestPhotos.CurrentSky, NowTitle(), NowTip);
                     break;
             }
         }
 
-        private void Show(LookSubject shown, string name, string words)
+        private void Show(ForestPhoto? shown, string name, string words)
         {
-            subject = shown;
+            photo = shown;
             title = name;
             description = words;
         }
@@ -58,9 +57,7 @@ namespace Zetori.UI.InGame.Companions.Views
             surface.EnterRegion(InGameRegion.Header);
             surface.Title(title, Color.white);
             surface.EnterRegion(InGameRegion.Body);
-            Texture? picture = LookStudio.Look(subject, true);
-            if (picture == null && subject.Sky != null) picture = SkyThumbnails.Of(subject.Sky);
-            surface.Photo(picture, LookStudio.Aspect, Developing);
+            surface.Photo(photo?.Whole, ForestPhoto.Aspect);
             surface.Caption(description, DescriptionLines);
         }
 
@@ -68,6 +65,6 @@ namespace Zetori.UI.InGame.Companions.Views
         {
         }
 
-        public void Conceal() => subject = LookSubject.Here;
+        public void Conceal() => photo = null;
     }
 }

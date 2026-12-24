@@ -65,7 +65,13 @@ namespace Zetori.UI.InGame.Visuals
         private const float VoiceRate = 11f;
         private const float FillingHeight = 0.76f;
         private const float CardBarShare = 0.5f;
-        private const float PictureShade = 0.55f;
+        private const float FurShade = 0.55f;
+        private const float PictureShare = 0.72f;
+        private const float PictureLight = 0.9f;
+        private const float EmblemRatio = 0.86f;
+        private const float EmblemTint = 0.35f;
+        private const float EmblemGlow = 0.8f;
+        private const float HeroTextShare = 0.72f;
         private const float BackdropSink = 0.0002f;
         private const float StateSplit = 0.45f;
         private const float PlayerNameRatio = 0.62f;
@@ -394,12 +400,12 @@ namespace Zetori.UI.InGame.Visuals
         {
             InGameVisual frameVisual = Next();
             frameVisual.ShowQuad(element.Center, element.Size, InGameMetrics.QuadDepth - lift, InGameTheme.IdleColor, InGameTheme.CardRadius);
-            if (element.Texture == null)
+            if (element.Thumbnail == null || !element.Thumbnail(out Texture texture, out Rect uv, out float aspect))
             {
                 frameVisual.ShowText(element.Text, element.Center, element.Size, InGameMetrics.TextDepth - lift, InGameTextStyle.Note, InGameTheme.LabelColor);
                 return;
             }
-            NextImage().Fill(element.Texture, element.Center, element.Size, InGameMetrics.FillDepth - lift, new Rect(0f, 0f, 1f, 1f), element.Texture.width / (float)element.Texture.height, InGameTheme.CardRadius, Color.white);
+            NextImage().Fill(texture, element.Center, element.Size, InGameMetrics.FillDepth - lift, uv, aspect, InGameTheme.CardRadius, Color.white);
         }
 
         private void DrawControl(InGameElement element, InGameElementFeedback state, float lift)
@@ -432,12 +438,31 @@ namespace Zetori.UI.InGame.Visuals
             if (element.Marked) DrawUnexploredMarker(center, size, lift);
         }
 
-        private void DrawBackdrop(InGameElement element, float hover, float lift)
+        private bool DrawBackdrop(InGameElement element, float hover, float lift)
         {
-            if (element.Thumbnail == null || !element.Thumbnail(out Texture texture, out Rect uv, out float aspect)) return;
-            Color shade = element.Color * (PictureShade + hover * HoverLift);
-            shade.a = 1f;
-            NextImage().Fill(texture, element.Center, element.Size, InGameMetrics.FillDepth + BackdropSink - lift, uv, aspect, InGameTheme.CardRadius, shade);
+            if (element.Thumbnail == null || !element.Thumbnail(out Texture texture, out Rect uv, out float aspect)) return false;
+            float depth = InGameMetrics.FillDepth + BackdropSink - lift;
+            if (element.Tinted)
+            {
+                Color shade = element.Color * (FurShade + hover * HoverLift);
+                shade.a = 1f;
+                NextImage().Fill(texture, element.Center, element.Size, depth, uv, aspect, InGameTheme.CardRadius, shade);
+                return true;
+            }
+            var size = new Vector2(element.Size.x * PictureShare, element.Size.y);
+            var center = new Vector2(element.Center.x + (element.Size.x - size.x) * 0.5f, element.Center.y);
+            NextImage().FadeIn(texture, center, size, depth, uv, aspect, InGameTheme.CardRadius, Color.white * (PictureLight + hover * (1f - PictureLight)));
+            return true;
+        }
+
+        private void DrawEmblem(InGameElement element, float lift)
+        {
+            if (Glyph(element) is not Mesh icon) return;
+            float side = element.Size.y * EmblemRatio;
+            var place = new Vector2(element.Center.x + element.Size.x * 0.5f - side * 0.5f - HeroInset, element.Center.y);
+            Color glow = AccentAt(place);
+            NextImage().FadeIn(Texture2D.whiteTexture, element.Center, element.Size, InGameMetrics.FillDepth + BackdropSink - lift, new Rect(0f, 0f, 1f, 1f), 1f, InGameTheme.CardRadius, glow.linear * EmblemGlow);
+            NextIcon().Show(icon, place, side, InGameMetrics.FillDepth - lift, Color.Lerp(glow, InGameTheme.TextOn(glow), EmblemTint));
         }
 
         private void DrawSwitch(InGameElement element, InGameElementFeedback state, float lift)
@@ -469,14 +494,14 @@ namespace Zetori.UI.InGame.Visuals
             Vector2 size = element.Size;
             float depth = InGameMetrics.TextDepth - lift;
             Next().ShowQuad(center, size, InGameMetrics.QuadDepth - lift, Color.Lerp(InGameTheme.IdleColor, AccentAt(center), CardTint), InGameTheme.CardRadius);
-            DrawBackdrop(element, 0f, lift);
+            if (!DrawBackdrop(element, 0f, lift)) DrawEmblem(element, lift);
             var badge = new Vector2(center.x - size.x * 0.5f + HeroInset + HeroBadge * 0.5f, center.y);
             Color tint = element.Tinted ? InGameTheme.LiftedIcon(element.Color) : AccentAt(badge);
             Next().ShowQuad(badge, Vector2.one * HeroBadge, InGameMetrics.KnobDepth - lift, tint, InGameTheme.CardRadius);
             if (element.Badge != null) NextImage().Show(element.Badge, badge, Vector2.one * (HeroBadge * HeroIconRatio), depth);
             else if (Glyph(element) is Mesh icon) NextIcon().Show(icon, badge, HeroBadge * HeroIconRatio, depth, InGameTheme.TextOn(tint));
             float left = badge.x + HeroBadge * 0.5f + HeroInset;
-            float right = center.x + size.x * 0.5f - StatInset;
+            float right = element.Tinted ? center.x + size.x * 0.5f - StatInset : center.x + size.x * (HeroTextShare - 0.5f);
             float titleHeight = size.y * HeroTitleShare;
             bool titled = element.Text.Length > 0;
             var words = new Vector2((left + right) * 0.5f, center.y + size.y * 0.5f - StatInset);
@@ -908,7 +933,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             if (imagesUsed == images.Count)
             {
-                var image = new InGameImage(model.Content, NewShape(), model.CreateMaterial(Color.white));
+                var image = new InGameImage(model, NewShape());
                 model.Register(image.Renderer);
                 images.Add(image);
             }

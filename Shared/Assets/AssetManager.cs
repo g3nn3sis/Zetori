@@ -64,7 +64,7 @@ namespace Zetori.Shared.Assets
                 Log.Error($"Missing embedded image {resourceName}.");
                 return null;
             }
-            return ImageDecoder.Decode(resourceName, bytes);
+            return ImageDecoder.Decode(resourceName, bytes, true);
         }
 
         private static Sprite? LoadIconSprite(string resourceName)

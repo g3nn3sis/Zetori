@@ -34,8 +34,6 @@ namespace Zetori.Sky.Live
 
         internal static float AtHour(float hour) => Wrap((hour - 6f) / 24f, 1f);
 
-        internal static float HourOf(float turn) => Wrap(turn * 24f + 6f, 24f);
-
         internal static float SlotAt(float turn, int slotCount)
         {
             float low = 0f;

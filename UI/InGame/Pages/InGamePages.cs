@@ -8,7 +8,6 @@ using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
-using Zetori.Previews;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Discovery;
@@ -241,7 +240,8 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawSection(InGameSection section)
         {
-            surface.Hero(home.DetailOf(page), section.Tip, (int)section.Icon, home.PictureOf(section, out Color tint) ?? LookSubjects.PhotoOf(LookSubject.Here), tint);
+            string detail = home.DetailOf(page);
+            surface.Hero(detail.Length > 0 ? detail : section.Title, section.Tip, (int)section.Icon, home.PictureOf(section, out Color tint), tint);
             try { section.Draw(surface); }
             catch (Exception e) { Log.ExceptionOnce($"in-game-panel-{section.Title}", e, $"Drawing the in-game {section.Title} page failed"); }
         }

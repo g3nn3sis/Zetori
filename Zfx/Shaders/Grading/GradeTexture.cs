@@ -26,8 +26,6 @@ namespace Zetori.Zfx.Shaders.Grading
 
         internal bool Ready { get; private set; }
 
-        internal bool Settled => Ready && !stale && work == null;
-
         internal void Invalidate() => stale = true;
 
         internal void Tick(ZfxLook look)

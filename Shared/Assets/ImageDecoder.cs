@@ -13,14 +13,14 @@ namespace Zetori.Shared.Assets
         private static readonly MethodInfo? LoadImageBytes = typeof(ImageConversion).GetMethod(
             "LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
 
-        internal static Texture2D? Decode(string name, byte[] bytes)
+        internal static Texture2D? Decode(string name, byte[] bytes, bool mipmaps = false)
         {
             if (LoadImageBytes == null)
             {
                 Log.Error("ImageConversion.LoadImage(Texture2D, byte[], bool) was not found; images cannot load.");
                 return null;
             }
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipmaps);
             if (!(LoadImageBytes.Invoke(null, new object[] { texture, bytes, false }) is bool loaded && loaded))
             {
                 Log.Error($"Failed to decode image {name} ({bytes.Length} bytes).");

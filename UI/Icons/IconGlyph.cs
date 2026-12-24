@@ -52,6 +52,18 @@ namespace Zetori.UI.Icons
         Route,
         Library,
         Export,
-        Broadcast
+        Broadcast,
+        Tree,
+        City,
+        Canyon,
+        Palm,
+        Cave,
+        Blocks,
+        Gamepad,
+        Pickaxe,
+        Ghost,
+        Planet,
+        Bag,
+        Paw
     }
 }

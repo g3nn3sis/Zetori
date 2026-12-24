@@ -106,7 +106,7 @@
 		<EmbeddedResource Include="Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Shaders\zetori.shaders" LogicalName="Zetori.Shaders.zetori.shaders" />
 		<EmbeddedResource Include="Resources\Skies\*.jpg" LogicalName="Zetori.Skies.%(Filename)%(Extension)" />
-		<EmbeddedResource Include="Resources\Skies\Thumbs\*.jpg" LogicalName="Zetori.Skies.Thumbs.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Previews\*.jpg" LogicalName="Zetori.Previews.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Loading\banner.jpg" LogicalName="Zetori.Loading.banner.jpg" />
 		<EmbeddedResource Include="Resources\Icons\*.png" LogicalName="Zetori.Icons.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Fonts\*.ttf;Resources\Fonts\OFL.txt" LogicalName="Zetori.Fonts.%(Filename)%(Extension)" />

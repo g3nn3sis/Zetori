@@ -119,6 +119,10 @@
 		<Compile Include="..\..\Base\Config\PresetStore.cs" />
 		<Compile Include="..\..\Base\Config\Keys\ShortcutMap.cs" />
 		<Compile Include="..\..\Base\Config\Keys\ListeningBind.cs" />
+		<Compile Include="..\..\Previews\PhotoNames.cs" />
+		<EmbeddedResource Include="..\..\Resources\Previews\*.jpg" LogicalName="Zetori.Previews.%(Filename)%(Extension)" />
+		<BuiltInSky Include="..\..\Resources\Skies\*.jpg" />
+		<AssemblyMetadata Include="@(BuiltInSky->'%(Filename)%(Extension)')" Value="Built-in sky" />
 		<EmbeddedResource Include="..\..\Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
 		<Compile Include="..\..\UI\Gradients\GradientDirection.cs" />
 		<Compile Include="..\..\UI\Loading\HeadsetPreparation.cs" />

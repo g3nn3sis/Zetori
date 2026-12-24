@@ -119,7 +119,7 @@ GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen mark
 GameCamera/Transitions/ Blends between camera views and wall avoidance
 GameCamera/Framing/    Frame shapes, guides, safe zones and letterbox
 GameCamera/Bookmarks/  Saved camera positions
-Previews/              Real previews for the headset menus: the look studio photographs the map with any ZFX preset, sky or time of day
+Previews/              Forest photos for the headset menus: every ZFX preset, sky and time of day, loaded from Resources/Previews
 Previews/Effects/      Clones of the game's own effects, sorted by group and played on a side panel
 Replay/                ReplaySession and the recording model the recorder and player share
 Replay/Recording/      Recorder and the hand-tap patch
@@ -340,9 +340,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `VrPreview.Active` shows the headset menus on desktop; `VrCameraRig.HeadsetActive` stays false, so ZFX, presets and layout still
   follow the desktop. Anything the hand can touch must be offered to the mouse with `VrPreview.Offer` each frame.
 - A control's text is part of its identity while it is pressed. Give a dragged control text that does not change with its value.
-- Previews in the headset show the real thing, never a drawing of it. `LookStudio` renders the player's surroundings one step
-  at a time and restores the sky, lightmaps and shader values it borrows. Pages ask for a picture each frame with
-  `LookSubjects.PhotoOf`; it stops working when nobody asks.
+- Previews in the headset show the real thing, never a drawing of it and never the player's current view, which may be a wall.
+  Looks, skies and times of day use photos of Forest from `ForestPhotos`. A new preset or sky needs its photo in
+  `Resources/Previews`, which `PhotoNamesTests` checks. Put a picture only on a page it is about; other pages get their icon.
+- Pictures with transparency in the headset use `InGameImage.Fit`. The game has no cutout version of its shader for ordinary
+  textures, so `_ALPHATEST_ON` on it draws a black background.
 - Avoid pages of plain text in the headset. Use `Hero`, `Stat`, `Action`, `Player`, `Tile` and `Card` on `InGameSurface`.
 - Items in an `InGameStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
 - `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a

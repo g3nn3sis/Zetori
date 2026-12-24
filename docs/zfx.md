@@ -117,11 +117,12 @@ To add your own, drop a JPG or PNG panorama that is twice as wide as it is tall 
 ### Adding a built-in sky
 
 1. Prepare the image: `python Tools/Skies/prepare.py source.png Resources/Skies/name.jpg`. This closes
-   the seam, smooths the poles and writes `Resources/Skies/Thumbs/name.jpg`. It needs Pillow and NumPy.
+   the seam and smooths the poles. It needs Pillow and NumPy.
    Add `--sun longitude height radius` to redraw a sun that came out oval, and `--soft` for a sky of
    light without hard edges.
 2. Add an entry to `Sky/SkyCatalog.cs`. `SunLongitude` is the sun's place across the image from 0 to 1,
    `SunHeight` its angle above the horizon in degrees.
+3. Add `Resources/Previews/sky-name.jpg`, a 640 by 360 picture of the sky over Forest. The headset menus show it.
 
 Three built-in skies are ElevenLabs paintings. Scripts paint the other nine, most of them from those.
 `Tools/Skies/prompts.md` lists which, with the prompts and commands. An entry whose image is not in the
