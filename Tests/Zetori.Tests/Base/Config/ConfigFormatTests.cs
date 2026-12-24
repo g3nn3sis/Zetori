@@ -17,6 +17,17 @@ namespace Zetori.Tests.Base.Config
         public void Dispose() => File.Delete(path);
 
         [Fact]
+        public void WritesTheGivenValueInPlaceOfTheCurrentOne()
+        {
+            var config = new ConfigFile(path, false) { SaveOnConfigSet = false };
+            config.Bind("UI", "Scale", 1.25f, "");
+
+            string text = ConfigFormat.Serialize(config.Select(pair => pair.Value), entry => "2");
+
+            Assert.Equal("2", ConfigFormat.StoredValues(text)[("UI", "Scale")]);
+        }
+
+        [Fact]
         public void SnapshotMatchesFilteredBepInExOutputAndReloads()
         {
             var config = new ConfigFile(path, false) { SaveOnConfigSet = false };

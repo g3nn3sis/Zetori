@@ -3,8 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
+using Zetori.Replay.CameraPaths;
 using Zetori.Replay.Export;
+using Zetori.Replay.Mixer;
 using Zetori.Replay.Storage;
+using Zetori.Shared.Geometry;
 using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.Tests.Replay.Export
@@ -31,7 +34,6 @@ namespace Zetori.Tests.Replay.Export
                 builder.Encoder = EncoderPreference.Intel;
                 builder.Audio = new AudioOptions(false, true, false, 256);
                 builder.Ranges.Add(new RenderRange(30.5, 33.25));
-                builder.OverwriteConfirmed = true;
                 builder.Options = RenderOptions.Scoreboard | RenderOptions.Letterbox | RenderOptions.Zfx;
                 builder.ZfxQualityOverride = ZfxQuality.Ultra;
                 builder.Supersampling = 1.5f;
@@ -52,7 +54,7 @@ namespace Zetori.Tests.Replay.Export
             Assert.Equal(EncoderPreference.Intel, job.Encoder);
             Assert.Equal((false, true, false, 256), (job.Audio.IncludeVoices, job.Audio.IncludeEffects, job.Audio.UseMixer, job.Audio.AacKbps));
             Assert.Equal(new[] { new RenderRange(2.0, 12.0), new RenderRange(30.5, 33.25) }, job.Ranges);
-            Assert.Equal((@"C:\Videos", "clip", true), (job.OutputDirectory, job.FileName, job.OverwriteConfirmed));
+            Assert.Equal((@"C:\Videos", "clip"), (job.OutputDirectory, job.FileName));
             Assert.Equal(RenderOptions.Scoreboard | RenderOptions.Letterbox | RenderOptions.Zfx, job.Options);
             Assert.Equal(ZfxQuality.Ultra, job.ZfxQualityOverride);
             Assert.Equal((1.5f, 8), (job.Supersampling, job.MotionBlurSamples));
@@ -81,6 +83,39 @@ namespace Zetori.Tests.Replay.Export
             Assert.Equal(new[] { RenderItemState.Failed, RenderItemState.Waiting }, loaded.Items.Select(item => item.State));
             Assert.Equal("No space left.", loaded.Items[0].Error);
             Assert.Equal(3, loaded.Add(ExportJobs.Job()).Id);
+        }
+
+        [Fact]
+        public void KeepsWhatWasCapturedWithTheJob()
+        {
+            var mixer = new MixerState();
+            mixer.Master.Volume = 0.5f;
+            var track = new PathTrack("Orbit") { ConstantSpeed = true };
+            track.Add(1f, ExportJobs.Builder().Camera.Shot);
+            var queue = new RenderQueue();
+            queue.Add(ExportJobs.Job(builder => builder.Capture =
+                RenderCapture.Of("[Framing]\nEnabled = true", mixer, track, new[] { new Float3(4f, 5f, 6f) })));
+
+            RenderQueueFile.Write(path, queue);
+            RenderQueueFile.Read(path, out RenderQueue loaded);
+
+            RenderCapture capture = loaded.Items[0].Job.Capture;
+            Assert.Equal("[Framing]\nEnabled = true", capture.Settings);
+            Assert.Equal(0.5f, capture.Mixer().Master.Volume);
+            Assert.Equal(("Orbit", true, 1), (capture.Path()!.Name, capture.Path()!.ConstantSpeed, capture.Path()!.Keyframes.Count));
+            Assert.Equal(new[] { new Float3(4f, 5f, 6f) }, capture.WebNodes);
+        }
+
+        [Fact]
+        public void AsksAgainBeforeOverwritingAfterARestart()
+        {
+            var queue = new RenderQueue();
+            queue.Add(ExportJobs.Job(builder => builder.OverwriteConfirmed = true));
+
+            RenderQueueFile.Write(path, queue);
+            RenderQueueFile.Read(path, out RenderQueue loaded);
+
+            Assert.False(loaded.Items[0].Job.OverwriteConfirmed);
         }
 
         [Fact]

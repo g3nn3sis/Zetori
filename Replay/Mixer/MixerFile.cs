@@ -18,7 +18,7 @@ namespace Zetori.Replay.Mixer
         internal static bool Write(string path, MixerState state) =>
             SidecarFile.Write(path, Magic, FormatVersion, writer => Encode(writer, state), (reader, _) => Decode(reader, new MixerState()));
 
-        private static void Encode(BinaryWriter writer, MixerState state)
+        internal static void Encode(BinaryWriter writer, MixerState state)
         {
             writer.Write(state.Normalise);
             Encode(writer, state.Master);
@@ -38,7 +38,7 @@ namespace Zetori.Replay.Mixer
             writer.Write(channel.Solo);
         }
 
-        private static void Decode(BinaryReader reader, MixerState state)
+        internal static void Decode(BinaryReader reader, MixerState state)
         {
             bool normalise = reader.ReadBoolean();
             (float, bool, bool) master = Values(reader);

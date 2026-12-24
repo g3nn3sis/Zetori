@@ -107,6 +107,7 @@
 		<Compile Include="..\..\UI\DisplayFormat.cs" />
 		<Compile Include="..\..\Shared\LruCache.cs" />
 		<Compile Include="..\..\Base\Config\ConfigFormat.cs" />
+		<Compile Include="..\..\Base\Config\SettingsOverride.cs" />
 		<Compile Include="..\..\Base\Config\SettingsHistory.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScope.cs" />
 		<Compile Include="..\..\Base\Config\Keys\KeyScopes.cs" />
@@ -296,6 +297,8 @@
 		<Compile Include="..\..\Replay\Export\OutputPath.cs" />
 		<Compile Include="..\..\Replay\Export\PcmClip.cs" />
 		<Compile Include="..\..\Replay\Export\RateControl.cs" />
+		<Compile Include="..\..\Replay\Export\RenderCapture.cs" />
+		<Compile Include="..\..\Replay\Export\RenderSettingSections.cs" />
 		<Compile Include="..\..\Replay\Export\RenderClock.cs" />
 		<Compile Include="..\..\Replay\Export\RenderEnvironment.cs" />
 		<Compile Include="..\..\Replay\Export\RenderEstimate.cs" />

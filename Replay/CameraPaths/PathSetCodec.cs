@@ -29,17 +29,19 @@ namespace Zetori.Replay.CameraPaths
         {
             writer.Write(set.ActiveIndex);
             writer.Write(set.Paths.Count);
-            foreach (PathTrack track in set.Paths)
-            {
-                writer.Write(track.Name);
-                writer.Write(track.ConstantSpeed);
-                writer.Write(track.Loop);
-                writer.Write(track.LoopStart);
-                writer.Write(track.LoopEnd);
-                writer.Write(track.Speed);
-                writer.Write(track.Keyframes.Count);
-                foreach (PathKeyframe keyframe in track.Keyframes) Encode(writer, keyframe);
-            }
+            foreach (PathTrack track in set.Paths) WriteTrack(writer, track);
+        }
+
+        internal static void WriteTrack(BinaryWriter writer, PathTrack track)
+        {
+            writer.Write(track.Name);
+            writer.Write(track.ConstantSpeed);
+            writer.Write(track.Loop);
+            writer.Write(track.LoopStart);
+            writer.Write(track.LoopEnd);
+            writer.Write(track.Speed);
+            writer.Write(track.Keyframes.Count);
+            foreach (PathKeyframe keyframe in track.Keyframes) Encode(writer, keyframe);
         }
 
         private static void Encode(BinaryWriter writer, PathKeyframe keyframe)
@@ -72,21 +74,23 @@ namespace Zetori.Replay.CameraPaths
         {
             int active = reader.ReadInt32();
             var tracks = new PathTrack[Count(reader, PathSet.MaximumPaths)];
-            for (int i = 0; i < tracks.Length; i++)
-            {
-                var track = new PathTrack(reader.ReadString())
-                {
-                    ConstantSpeed = reader.ReadBoolean(),
-                    Loop = reader.ReadBoolean(),
-                    LoopStart = Number(reader),
-                    LoopEnd = Number(reader),
-                    Speed = Number(reader)
-                };
-                int keyframes = Count(reader, MaximumKeyframes);
-                for (int k = 0; k < keyframes; k++) Decode(reader, track);
-                tracks[i] = track;
-            }
+            for (int i = 0; i < tracks.Length; i++) tracks[i] = ReadTrack(reader);
             return new PathSet(tracks, active);
+        }
+
+        internal static PathTrack ReadTrack(BinaryReader reader)
+        {
+            var track = new PathTrack(reader.ReadString())
+            {
+                ConstantSpeed = reader.ReadBoolean(),
+                Loop = reader.ReadBoolean(),
+                LoopStart = Number(reader),
+                LoopEnd = Number(reader),
+                Speed = Number(reader)
+            };
+            int keyframes = Count(reader, MaximumKeyframes);
+            for (int k = 0; k < keyframes; k++) Decode(reader, track);
+            return track;
         }
 
         private static void Decode(BinaryReader reader, PathTrack track)

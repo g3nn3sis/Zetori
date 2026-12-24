@@ -44,6 +44,7 @@ namespace Zetori.Base.Config
 
         private static readonly ConfigEntry<string>[] panelPositions = new ConfigEntry<string>[(int)PanelId.Count];
         private static ConfigFile? file;
+        private static SettingsOverride? overriding;
         private static HashSet<(string Section, string Key)> presetKeys = new HashSet<(string Section, string Key)>();
         private static bool dirty;
         private static float lastChange;
@@ -671,10 +672,28 @@ namespace Zetori.Base.Config
             if (file == null) throw new InvalidOperationException("Settings are not bound.");
             dirty = true;
             lastChange = Time.unscaledTime;
-            string snapshot = ConfigFormat.Serialize(file);
+            string snapshot = overriding == null ? ConfigFormat.Serialize(file) : ConfigFormat.Serialize(Entries, overriding.StoredValue);
             AtomicFile.WriteAllText(file.ConfigFilePath, snapshot);
             dirty = false;
             return snapshot;
+        }
+
+        internal static IEnumerable<ConfigEntryBase> Entries =>
+            file == null ? Enumerable.Empty<ConfigEntryBase>() : file.Select(pair => pair.Value);
+
+        internal static void Override(string values)
+        {
+            EndOverride();
+            var pending = new SettingsOverride(Entries);
+            overriding = pending;
+            SettingsHistory.Silently(() => pending.Apply(values));
+        }
+
+        internal static void EndOverride()
+        {
+            if (overriding == null) return;
+            SettingsHistory.Silently(overriding.Restore);
+            overriding = null;
         }
 
         internal static string SavePresetSnapshot() => ConfigFormat.KeepKeys(SaveSnapshot(), presetKeys);

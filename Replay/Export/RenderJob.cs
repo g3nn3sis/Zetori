@@ -35,6 +35,7 @@ namespace Zetori.Replay.Export
                 ? MinimumSupersampling
                 : Math.Max(MinimumSupersampling, Math.Min(MaximumSupersampling, builder.Supersampling));
             MotionBlurSamples = Math.Max(MinimumMotionBlurSamples, Math.Min(MaximumMotionBlurSamples, builder.MotionBlurSamples));
+            Capture = builder.Capture;
         }
 
         internal string ReplayName { get; }
@@ -54,6 +55,7 @@ namespace Zetori.Replay.Export
         internal ZfxQuality? ZfxQualityOverride { get; }
         internal float Supersampling { get; }
         internal int MotionBlurSamples { get; }
+        internal RenderCapture Capture { get; }
 
         internal bool IsImageSequence => Format == RenderFormat.PngSequence || Format == RenderFormat.TransparentPngSequence;
         internal int RenderWidth => Supersampled(Width);
@@ -78,7 +80,8 @@ namespace Zetori.Replay.Export
                 Options = Options,
                 ZfxQualityOverride = ZfxQualityOverride,
                 Supersampling = Supersampling,
-                MotionBlurSamples = MotionBlurSamples
+                MotionBlurSamples = MotionBlurSamples,
+                Capture = Capture
             };
             builder.Ranges.AddRange(Ranges);
             return builder;

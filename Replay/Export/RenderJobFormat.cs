@@ -36,11 +36,11 @@ namespace Zetori.Replay.Export
             }
             writer.Write(job.OutputDirectory);
             writer.Write(job.FileName);
-            writer.Write(job.OverwriteConfirmed);
             writer.Write((int)job.Options);
             writer.Write(job.ZfxQualityOverride is ZfxQuality quality ? (int)quality : NoOverride);
             writer.Write(job.Supersampling);
             writer.Write(job.MotionBlurSamples);
+            job.Capture.Write(writer);
         }
 
         internal static RenderJob Read(BinaryReader reader)
@@ -63,12 +63,12 @@ namespace Zetori.Replay.Export
             for (int i = 0; i < ranges; i++) builder.Ranges.Add(new RenderRange(reader.ReadDouble(), reader.ReadDouble()));
             builder.OutputDirectory = reader.ReadString();
             builder.FileName = reader.ReadString();
-            builder.OverwriteConfirmed = reader.ReadBoolean();
             builder.Options = (RenderOptions)reader.ReadInt32();
             int quality = reader.ReadInt32();
             builder.ZfxQualityOverride = quality == NoOverride ? null : Defined((ZfxQuality)quality);
             builder.Supersampling = reader.ReadSingle();
             builder.MotionBlurSamples = reader.ReadInt32();
+            builder.Capture = RenderCapture.Read(reader);
             return builder.Build();
         }
 

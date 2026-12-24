@@ -31,6 +31,7 @@ namespace Zetori.Replay.Export
         internal ZfxQuality? ZfxQualityOverride { get; set; }
         internal float Supersampling { get; set; } = RenderJob.MinimumSupersampling;
         internal int MotionBlurSamples { get; set; } = RenderJob.MinimumMotionBlurSamples;
+        internal RenderCapture Capture { get; set; } = RenderCapture.Empty;
 
         internal RenderJob Build() => new RenderJob(this);
     }

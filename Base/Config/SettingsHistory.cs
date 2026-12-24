@@ -49,6 +49,14 @@ namespace Zetori.Base.Config
             undone.Clear();
         }
 
+        internal static void Silently(Action change)
+        {
+            bool wasApplying = applying;
+            applying = true;
+            try { change(); }
+            finally { applying = wasApplying; }
+        }
+
         internal static void Undo() => Transfer(steps, undone, "Undid");
 
         internal static void Redo() => Transfer(undone, steps, "Redid");

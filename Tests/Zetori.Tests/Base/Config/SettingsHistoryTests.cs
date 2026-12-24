@@ -56,6 +56,20 @@ namespace Zetori.Tests.Base.Config
         }
 
         [Fact]
+        public void ASilentChangeAddsNoUndoStep()
+        {
+            SettingsHistory.Silently(() => scale.Value = 0.5f);
+
+            Assert.False(SettingsHistory.CanUndo);
+
+            NextFrame();
+            scale.Value = 0.75f;
+            SettingsHistory.Undo();
+
+            Assert.Equal(0.5f, scale.Value);
+        }
+
+        [Fact]
         public void RedoRestoresTheGroupAndNewChangesDiscardTheRedoBranch()
         {
             ApplyLook(true, HudStyle.Classic, 0.65f, -64f);

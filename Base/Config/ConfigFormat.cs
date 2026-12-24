@@ -16,7 +16,9 @@ namespace Zetori.Base.Config
 
         internal static string Serialize(ConfigFile config) => Serialize(config.Select(pair => pair.Value));
 
-        internal static string Serialize(IEnumerable<ConfigEntryBase> entries)
+        internal static string Serialize(IEnumerable<ConfigEntryBase> entries) => Serialize(entries, entry => entry.GetSerializedValue());
+
+        internal static string Serialize(IEnumerable<ConfigEntryBase> entries, Func<ConfigEntryBase, string> valueOf)
         {
             var result = new StringBuilder();
             foreach (var group in entries.GroupBy(entry => entry.Definition.Section).OrderBy(group => group.Key))
@@ -25,7 +27,7 @@ namespace Zetori.Base.Config
                 result.Append(SectionMarker).Append(group.Key).Append(SectionEndMarker).AppendLine();
                 foreach (ConfigEntryBase entry in group)
                 {
-                    string value = entry.GetSerializedValue().TrimEnd();
+                    string value = valueOf(entry).TrimEnd();
                     result.Append(entry.Definition.Key).Append(" =");
                     if (value.Length > 0) result.Append(' ').Append(value);
                     result.AppendLine();
