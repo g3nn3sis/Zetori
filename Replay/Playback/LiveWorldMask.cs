@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Player;
+using Zetori.Player.Voice;
 using UnityEngine;
 
 namespace Zetori.Replay.Playback
@@ -13,6 +14,7 @@ namespace Zetori.Replay.Playback
 
         private readonly HashSet<Renderer> hidden = new HashSet<Renderer>();
         private readonly HashSet<AudioSource> muted = new HashSet<AudioSource>();
+        private readonly HashSet<VoiceGain> suppressedVoices = new HashSet<VoiceGain>();
         private readonly List<Renderer> renderers = new List<Renderer>();
         private readonly List<AudioSource> sources = new List<AudioSource>();
         private readonly List<Renderer> rendererScratch = new List<Renderer>();
@@ -71,12 +73,21 @@ namespace Zetori.Replay.Playback
             rig.GetComponentsInChildren(true, rendererScratch);
             renderers.AddRange(rendererScratch);
             rig.GetComponentsInChildren(true, sourceScratch);
-            sources.AddRange(sourceScratch);
+            AudioSource? voice = rig.isOfflineVRRig ? null : RigAppearance.VoiceOf(rig);
+            foreach (AudioSource source in sourceScratch)
+                if (source != voice) sources.Add(source);
+            if (voice == null) return;
+            if (!voice.TryGetComponent(out VoiceGain gain)) gain = voice.gameObject.AddComponent<VoiceGain>();
+            gain.Suppressed = true;
+            suppressedVoices.Add(gain);
         }
 
         public void Dispose()
         {
             Application.onBeforeRender -= Hide;
+            foreach (VoiceGain gain in suppressedVoices)
+                if (gain != null) gain.Suppressed = false;
+            suppressedVoices.Clear();
             foreach (Renderer renderer in hidden)
                 if (renderer != null) renderer.forceRenderingOff = false;
             foreach (AudioSource source in muted)

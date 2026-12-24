@@ -165,6 +165,7 @@ namespace Zetori.Replay.Playback
 
         internal void Tick(float deltaTime)
         {
+            mask.Enforce();
             if (Exporting) return;
             if (Playing)
             {
@@ -184,7 +185,6 @@ namespace Zetori.Replay.Playback
                     previewEnd = null;
                 }
             }
-            mask.Enforce();
             float step = Cursor - posedCursor;
             posedCursor = Cursor;
             foreach (ReplayPuppet puppet in puppets)
@@ -417,12 +417,14 @@ namespace Zetori.Replay.Playback
 
         public void Dispose()
         {
-            Mixer.Dispose();
-            Paths.Dispose();
-            foreach (ReplayPuppet puppet in puppets) puppet.Dispose();
-            puppets.Clear();
-            cosmetics.Dispose();
-            mask.Dispose();
+            using (mask)
+            {
+                Mixer.Dispose();
+                Paths.Dispose();
+                foreach (ReplayPuppet puppet in puppets) puppet.Dispose();
+                puppets.Clear();
+                cosmetics.Dispose();
+            }
             if (liveEnvironment != null) TimeManager.Restore(liveEnvironment);
         }
     }

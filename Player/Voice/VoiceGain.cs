@@ -11,6 +11,9 @@ namespace Zetori.Player.Voice
         private const float NoChange = 1f;
 
         private volatile float gain = NoChange;
+        private volatile bool suppressed;
+
+        internal bool Suppressed { set => suppressed = value; }
 
         internal float Gain
         {
@@ -20,6 +23,11 @@ namespace Zetori.Player.Voice
 
         internal void OnAudioFilterRead(float[] data, int channels)
         {
+            if (suppressed)
+            {
+                Array.Clear(data, 0, data.Length);
+                return;
+            }
             float current = gain;
             if (current == NoChange) return;
             for (int i = 0; i < data.Length; i++) data[i] *= current;

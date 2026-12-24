@@ -33,8 +33,7 @@ namespace Zetori.UI.Desktop
             if (GUI.Button(area, GUIContent.none, GUIStyle.none)) open();
             if (current.type == EventType.Repaint)
             {
-                bool hover = GUI.enabled && area.Contains(current.mousePosition);
-                GUI.skin.button.Draw(area, GUIContent.none, hover, false, selected, false);
+                if (Surface is PanelWindow window) window.DrawTileFrame(area, selected);
                 CustomHint(area, hint);
                 DrawMedia(area, thumbnail);
             }

@@ -137,6 +137,9 @@ namespace Zetori.UI.Desktop.Workspace
         private static Rect Shrunk(Rect area, float by) =>
             new(area.x + by, area.y + by, Mathf.Max(1, area.width - by * 2), Mathf.Max(1, area.height - by * 2));
 
+        internal void DrawTileFrame(Rect area, bool selected) =>
+            skin.DrawControl(area, false, selected ? PressedAlpha : GUI.enabled && Over(area) ? HoverAlpha : 0);
+
         internal void DrawGrip(Rect area)
         {
             float strength = GUI.enabled && Over(area) ? 1 : 0.6f;

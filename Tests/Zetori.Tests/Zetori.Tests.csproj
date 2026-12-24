@@ -69,6 +69,7 @@
 		<Compile Include="..\..\Player\Local\NameVerdict.cs" />
 		<Compile Include="..\..\Player\Local\NameVerdicts.cs" />
 		<Compile Include="..\..\Player\Movement\TagHold.cs" />
+		<Compile Include="..\..\Player\Voice\VoiceGain.cs" />
 		<Compile Include="..\..\Base\Config\PresetCatalog.cs" />
 		<Compile Include="..\..\Base\PollingComponent.cs" />
 		<Compile Include="..\..\Base\ObjectComponent.cs" />
