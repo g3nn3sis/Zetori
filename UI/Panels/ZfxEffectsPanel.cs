@@ -14,6 +14,10 @@ namespace Zetori.UI.Panels
     {
         private const string ColorHelp = "The colour of these effects. Drag on the wheel for the shade and along the bar for brightness.";
 
+        private static readonly PresetList<(float Amount, float Size, float Speed, float Brightness)> strengths =
+            new PresetList<(float Amount, float Size, float Speed, float Brightness)>(
+                ("Off", default), ("Subtle", (0.5f, 0.75f, 1f, 0.75f)), ("Normal", (1f, 1f, 1f, 1f)), ("Big", (2f, 1.5f, 1f, 1.25f)));
+
         private static EffectSettings Settings => CasterConfig.Effects;
 
         internal static void Draw(IPanelSurface panel)
@@ -24,9 +28,8 @@ namespace Zetori.UI.Panels
                 EffectGroupSettings shown = group;
                 var surface = panel as InGameSurface;
                 int first = surface?.Count ?? 0;
-                shown.Shown.Value = panel.FoldToggle(shown.Info.Title, shown.Shown.Value, out bool open);
-                panel.Hint(shown.Shown);
-                if (open) panel.Indented(() => DrawGroup(panel, shown));
+                if (CasterConfig.AdvancedMode.Value) DrawFold(panel, shown);
+                else DrawStrength(panel, shown);
                 surface?.Spot(first, shown);
             }
         }
@@ -36,6 +39,27 @@ namespace Zetori.UI.Panels
             if (!Settings.Enabled.Value) return "Off";
             int changed = Settings.Groups.Count(group => !group.Read().IsPlain);
             return changed == 0 ? "As the game has them" : $"{changed} changed";
+        }
+
+        private static void DrawFold(IPanelSurface panel, EffectGroupSettings group)
+        {
+            group.Shown.Value = panel.FoldToggle(group.Info.Title, group.Shown.Value, out bool open);
+            panel.Hint(group.Shown);
+            if (open) panel.Indented(() => DrawGroup(panel, group));
+        }
+
+        private static void DrawStrength(IPanelSurface panel, EffectGroupSettings group)
+        {
+            var current = group.Shown.Value ? (Amount: group.Amount.Value, Size: group.Size.Value, Speed: group.Speed.Value, Brightness: group.Brightness.Value) : default;
+            var chosen = PresetControls.Draw(panel, group.Info.Title, strengths, current);
+            panel.Hint(group.Info.Description);
+            if (chosen == current) return;
+            group.Shown.Value = chosen != default;
+            if (!group.Shown.Value) return;
+            group.Amount.Value = chosen.Amount;
+            group.Size.Value = chosen.Size;
+            group.Speed.Value = chosen.Speed;
+            group.Brightness.Value = chosen.Brightness;
         }
 
         private static void DrawGroup(IPanelSurface panel, EffectGroupSettings group)
