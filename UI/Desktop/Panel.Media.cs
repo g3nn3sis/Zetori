@@ -33,7 +33,11 @@ namespace Zetori.UI.Desktop
             if (GUI.Button(area, GUIContent.none, GUIStyle.none)) open();
             if (current.type == EventType.Repaint)
             {
-                if (Surface is PanelWindow window) window.DrawTileFrame(area, selected);
+                if (Surface is PanelWindow window)
+                {
+                    window.DrawTileFrame(area, selected);
+                    window.Settle();
+                }
                 CustomHint(area, hint);
                 DrawMedia(area, thumbnail);
             }

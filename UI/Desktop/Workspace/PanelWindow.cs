@@ -26,8 +26,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal readonly PanelState State = new();
         private readonly PanelPress gesture = new();
         private readonly PanelMotion motion = new();
-        private readonly Func<int, Func<float, float, Color>?, Texture2D?>? factory;
-        private readonly Func<float, float, Color> tint;
+        private readonly int? icon;
         private Theme? local;
 
         private Action<IPanelSurface>? body;
@@ -37,7 +36,7 @@ namespace Zetori.UI.Desktop.Workspace
         private float visibility = 1, lift, heightVelocity;
         private bool interactive;
         private int sequence;
-        private Texture2D? symbol, wheel, arrow;
+        private Texture2D? wheel;
         private readonly Lens lens = new();
         private RenderTexture? pane;
         private readonly string prefix;
@@ -83,13 +82,12 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool ReduceMotion => host.Theme.ReducedMotion || Style.ReducedMotion;
 
-        internal PanelWindow(float width, string title, WindowHost owner, Func<int, Func<float, float, Color>?, Texture2D?>? iconFactory)
+        internal PanelWindow(float width, string title, WindowHost owner, int? icon)
         {
             Navigation = new PanelNavigation(this, owner);
             Title = title;
             host = owner;
-            factory = iconFactory;
-            tint = (x, y) => Style.Sample(x);
+            this.icon = icon;
             current = State;
             rect = new Rect(0, 0, width, HeaderHeight);
             drawnSize = rect.size;
@@ -99,11 +97,7 @@ namespace Zetori.UI.Desktop.Workspace
             callback = Window;
         }
 
-        internal void OverrideTheme(Theme? theme)
-        {
-            local = theme;
-            appearance.Revision = -1;
-        }
+        internal void OverrideTheme(Theme? theme) => local = theme;
 
         internal void OpenFold(string name) => State.Folds.Open(name);
 
@@ -165,31 +159,11 @@ namespace Zetori.UI.Desktop.Workspace
 
         private void Rollback() => rect.position -= new Vector2(gesture.DraggedX, gesture.DraggedY);
 
-        private void Refresh()
-        {
-            skin.Ensure(Style, host.Scale);
-            if (appearance.Revision == Style.SkinRevision && appearance.Scale == host.Scale) return;
-            appearance.Scale = host.Scale;
-            if (symbol != null) UnityEngine.Object.Destroy(symbol);
-            symbol = factory?.Invoke(SkinMath.Px(IconSize, host.Scale), BakeIcon ? tint : null);
-            if (arrow == null) arrow = Textures.CreateTriangle(ArrowTextureWidth, ArrowTextureHeight, true);
-            appearance.Title = new GUIStyle(Style.Skin.label)
-            {
-                fontStyle = FontStyle.Bold,
-                fontSize = Style.FontSize + 1,
-                padding = new RectOffset(),
-                margin = new RectOffset(),
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                alignment = TextAnchor.MiddleLeft
-            };
-            BuildChrome();
-            appearance.Revision = Style.SkinRevision;
-        }
+        private void Refresh() => appearance = Style.Look(host.Scale);
 
         internal void DrawPreview(Rect target)
         {
-            skin.Ensure(Style, host.Scale);
+            Refresh();
             Color previous = PanelSkin.Tint(new Color(1, 1, 1, PreviewAlpha));
             try { skin.DrawFrame(target, HeaderHeight, 0); }
             finally { GUI.color = previous; }
@@ -205,21 +179,30 @@ namespace Zetori.UI.Desktop.Workspace
             drawnSize = window.size;
             Vector2 stretch = ReduceMotion ? Vector2.one : motion.Scale * RevealScale(reveal, host.Animations.RevealOvershoot);
             float rise = ReduceMotion ? 0 : (1 - Easing.OutCubic(reveal)) * RevealRise;
+            bool deformed = stretch != Vector2.one || rise != 0;
             Color outer = GUI.color;
             Matrix4x4 baseMatrix = GUI.matrix;
             Rect after;
             try
             {
-                if (stretch != Vector2.one || rise != 0) GUI.matrix = baseMatrix * Deformation(window.center, stretch, rise);
+                if (deformed)
+                {
+                    skin.Settle();
+                    GUI.matrix = baseMatrix * Deformation(window.center, stretch, rise);
+                }
                 Frost(window);
                 GUI.color = outer * new Color(1, 1, 1, visibility);
-                skin.DrawRaisedShadow(window, lift);
-                skin.DrawGlow(window, lift);
+                using (skin.Together())
+                {
+                    skin.DrawRaisedShadow(window, lift);
+                    skin.DrawGlow(window, lift);
+                }
                 GUI.color = outer;
                 after = GUI.Window(id, window, callback, GUIContent.none, GUIStyle.none);
             }
             finally
             {
+                if (deformed) skin.Settle();
                 GUI.color = outer;
                 GUI.matrix = baseMatrix;
             }
@@ -245,6 +228,8 @@ namespace Zetori.UI.Desktop.Workspace
                 }
             }
         }
+
+        internal QuadBatch.Scope Together() => skin.Together();
 
         internal void Frost(Rect window)
         {
@@ -274,13 +259,9 @@ namespace Zetori.UI.Desktop.Workspace
 
         public void Dispose()
         {
-            if (symbol is not null && symbol != null) UnityEngine.Object.Destroy(symbol);
             if (wheel is not null && wheel != null) UnityEngine.Object.Destroy(wheel);
-            if (arrow is not null && arrow != null) UnityEngine.Object.Destroy(arrow);
-            if (sideArrow is not null && sideArrow != null) UnityEngine.Object.Destroy(sideArrow);
             lens.Dispose();
             pane = null;
-            skin.Dispose();
             body = null;
         }
     }

@@ -133,6 +133,7 @@ namespace Zetori.UI.Desktop.Workspace
             {
                 current.FoldHeights.TryGetValue(title!, out float height);
                 float size = Mathf.Max(1, height * amount);
+                Settle();
                 GUILayout.BeginScrollView(Vector2.zero, false, false, GUIStyle.none, GUIStyle.none, GUILayout.Height(size));
                 pointerInside = Over(new Rect(0, 0, Width, size));
                 GUI.color *= new Color(1, 1, 1, amount);
@@ -158,7 +159,11 @@ namespace Zetori.UI.Desktop.Workspace
             finally
             {
                 pointerInside = outer;
-                if (sliding) GUILayout.EndScrollView();
+                if (sliding)
+                {
+                    Settle();
+                    GUILayout.EndScrollView();
+                }
                 GUI.color = before;
                 GUI.enabled = enabled;
             }
@@ -173,9 +178,12 @@ namespace Zetori.UI.Desktop.Workspace
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
         {
             float size = Mathf.Min(maximumHeight, buttonRows * (Line + Gap));
+            Settle();
             var next = GUILayout.BeginScrollView(scroll, GUILayout.Height(size));
             bool outer = pointerInside;
             pointerInside = Over(new Rect(next.x, next.y, Width, size));
+            float bar = barInset;
+            if (buttonRows * (Line + Gap) > maximumHeight) barInset += PanelMetrics.ScrollBar + PanelMetrics.ScrollBarGap;
             scrollDepth++;
             int start = Navigation.Cursor;
             float extent = 0;
@@ -188,7 +196,9 @@ namespace Zetori.UI.Desktop.Workspace
             finally
             {
                 scrollDepth--;
+                barInset = bar;
                 pointerInside = outer;
+                Settle();
                 GUILayout.EndScrollView();
             }
             if (Event.current.type == EventType.Repaint) PaintScrollFades(GUILayoutUtility.GetLastRect(), next.y, extent);

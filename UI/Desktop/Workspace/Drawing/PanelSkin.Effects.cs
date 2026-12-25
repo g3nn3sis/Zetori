@@ -20,88 +20,92 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float BeamSpacing = 4, BeamSize = 13, BeamSpeed = 0.14f;
         private const int ParticleCount = 22;
         private const float ParticleSize = 7;
+        private const int RadialSize = 64;
         private const float ScanlinePitch = 3, ScanlineAlpha = 0.16f, SweepHeight = 46, SweepAlpha = 0.22f, SweepSpeed = 0.17f;
-        private const int MaximumGlowSegments = 32;
-        private const float GlowSegmentWidth = 5;
         private const float AuroraInterval = 1f / 30;
 
-        private Texture2D? glow, controlGlow, rim, radial, scanlines, aurora, gloss;
+        private SkinSprite glow = null!, controlGlow = null!, rim = null!, radial = null!;
+        private Texture2D? scanlines, aurora, gloss;
         private Color32[]? auroraPixels;
         private float auroraTime = float.NegativeInfinity;
+        private readonly Vector3[] particlePlaces = new Vector3[ParticleCount];
+        private readonly Color[] particleTints = new Color[ParticleCount];
+        private BatchQuad[] particleQuads = Array.Empty<BatchQuad>();
+        private Vector2 particleArea;
+        private Color particleOuter;
+        private float particleTime = float.NegativeInfinity, particleStrength;
         private int glowCorner, controlGlowCorner, rimCorner;
+
+        private void AddEffects(Theme next)
+        {
+            int radius = Mathf.RoundToInt(next.CornerRadius * scale);
+            int blur = SkinMath.Px(GlowBlur, scale);
+            glowCorner = frameCorner + blur;
+            int size = glowCorner * 2 + 2;
+            glow = atlas.Add(size, size, EffectTextures.GlowPixels(size, radius, blur));
+            blur = SkinMath.Px(ControlGlowBlur, scale);
+            controlGlowCorner = controlCorner + blur;
+            size = controlGlowCorner * 2 + 2;
+            controlGlow = atlas.Add(size, size, EffectTextures.GlowPixels(size, Mathf.RoundToInt(next.ControlRadius * scale), blur));
+            int depth = SkinMath.Px(RimDepth, scale);
+            rimCorner = Math.Max(frameCorner, depth);
+            size = rimCorner * 2 + 2;
+            rim = atlas.Add(size, size, EffectTextures.RimPixels(size, radius, Mathf.Max(1, scale), depth));
+            radial = atlas.Add(RadialSize, RadialSize, EffectTextures.RadialPixels(RadialSize));
+        }
 
         internal void DrawGlow(Rect area, float lift)
         {
             if (Event.current.type != EventType.Repaint || theme!.Glow <= 0) return;
-            if (glow == null)
-            {
-                int blur = SkinMath.Px(GlowBlur, scale);
-                glowCorner = frameCorner + blur;
-                glow = Own(Textures.Build(glowCorner * 2 + 2, glowCorner * 2 + 2,
-                    EffectTextures.GlowPixels(glowCorner * 2 + 2, Mathf.RoundToInt(theme.CornerRadius * scale), blur)));
-            }
             float breath = theme.Animated ? 1 - GlowBreath * (0.5f + 0.5f * Mathf.Sin(theme.Clock * 1.8f)) : 1;
-            DrawHalo(glow, area, GlowBlur, glowCorner, theme.Glow * breath * Mathf.Lerp(GlowRestLevel, 1, Mathf.Clamp01(lift)));
+            DrawHalo(StampShape.Glow, glow, area, GlowBlur, glowCorner, theme.Glow * breath * Mathf.Lerp(GlowRestLevel, 1, Mathf.Clamp01(lift)));
         }
 
         internal void DrawControlGlow(Rect area, float strength, Color? color = null)
         {
             if (Event.current.type != EventType.Repaint || theme!.Glow <= 0 || strength <= 0) return;
-            if (controlGlow == null)
-            {
-                int blur = SkinMath.Px(ControlGlowBlur, scale);
-                controlGlowCorner = controlCorner + blur;
-                controlGlow = Own(Textures.Build(controlGlowCorner * 2 + 2, controlGlowCorner * 2 + 2,
-                    EffectTextures.GlowPixels(controlGlowCorner * 2 + 2, Mathf.RoundToInt(theme.ControlRadius * scale), blur)));
-            }
-            DrawHalo(controlGlow, area, ControlGlowBlur, controlGlowCorner, theme.Glow * Mathf.Clamp01(strength), color);
+            DrawHalo(StampShape.ControlGlow, controlGlow, area, ControlGlowBlur, controlGlowCorner, theme.Glow * Mathf.Clamp01(strength), color);
         }
 
-        private void DrawHalo(Texture2D texture, Rect area, float blur, int corner, float alpha, Color? color = null)
+        private void DrawHalo(StampShape shape, SkinSprite sprite, Rect area, float blur, int corner, float alpha, Color? color = null)
         {
+            using var scope = batch.Open();
             var spread = new Rect(area.x - blur, area.y - blur, area.width + blur * 2, area.height + blur * 2);
-            Color previous = GUI.color;
-            if (color.HasValue || !theme!.Gradient)
-            {
-                Tint(WithAlpha(color ?? theme!.Accent, alpha));
-                DrawNineSlice(texture, spread, corner);
-                GUI.color = previous;
-                return;
-            }
-            SetSlices(spread, corner, texture.width);
+            Color tint = GUI.color;
+            bool blended = !color.HasValue && theme!.Gradient;
+            if (blended) tint.a *= alpha;
+            else tint *= WithAlpha(color ?? theme!.Accent, alpha);
+            var key = new StampKey(shape, spread.size, tint, blended ? 1 : 0);
+            bool still = !theme!.Cycles;
+            if (still && Stamped(key, spread.position)) return;
+            if (blended) DrawBlendedHalo(sprite, spread, corner, tint);
+            else DrawNineSlice(sprite, spread, corner, tint);
+            if (still) Keep(key);
+        }
+
+        private void DrawBlendedHalo(SkinSprite sprite, Rect spread, int corner, Color tint)
+        {
+            SetSlices(spread, corner, sprite.Width);
             float left = sliceX[1], right = sliceX[2], top = sliceY[1], bottom = sliceY[2];
-            int segments = Mathf.Clamp(Mathf.CeilToInt((right - left) / GlowSegmentWidth), 1, MaximumGlowSegments);
+            Color first = tint * Accent(0), last = tint * Accent(1);
             for (int row = 0; row < 3; row += 2)
             {
                 float y = sliceY[row], height = sliceY[row + 1] - y;
                 float v = sliceV[row + 1], tall = sliceV[row] - v;
-                Halo(texture, new Rect(sliceX[0], y, left - sliceX[0], height), new Rect(0, v, sliceU[1], tall), 0, alpha);
-                Halo(texture, new Rect(right, y, sliceX[3] - right, height), new Rect(sliceU[2], v, 1 - sliceU[2], tall), 1, alpha);
-                float before = left;
-                for (int part = 1; part <= segments; part++)
-                {
-                    float after = part == segments ? right : left + Mathf.Round((right - left) * part / segments * scale) / scale;
-                    Halo(texture, new Rect(before, y, after - before, height), new Rect(0.5f, v, 0, tall),
-                        (part - 0.5f) / segments, alpha);
-                    before = after;
-                }
+                batch.Add(atlas, sprite, new Rect(sliceX[0], y, left - sliceX[0], height), new Rect(0, v, sliceU[1], tall), first, first);
+                batch.Add(atlas, sprite, new Rect(right, y, sliceX[3] - right, height), new Rect(sliceU[2], v, 1 - sliceU[2], tall), last, last);
+                DrawGradient(sprite, new Rect(left, y, right - left, height), new Rect(0.5f, v, 0, tall), 0, 1, tint);
             }
-            Halo(texture, new Rect(sliceX[0], top, left - sliceX[0], bottom - top), new Rect(0, 0.5f, sliceU[1], 0), 0, alpha);
-            Halo(texture, new Rect(right, top, sliceX[3] - right, bottom - top), new Rect(sliceU[2], 0.5f, 1 - sliceU[2], 0), 1, alpha);
-            GUI.color = previous;
+            batch.Add(atlas, sprite, new Rect(sliceX[0], top, left - sliceX[0], bottom - top), new Rect(0, 0.5f, sliceU[1], 0), first, first);
+            batch.Add(atlas, sprite, new Rect(right, top, sliceX[3] - right, bottom - top), new Rect(sliceU[2], 0.5f, 1 - sliceU[2], 0), last, last);
         }
 
-        private void Halo(Texture2D texture, Rect target, Rect source, float across, float alpha)
+        private void DrawRounded(Rect area, Texture texture, Color color, float topRadius, float bottomRadius)
         {
-            if (target.width <= 0 || target.height <= 0) return;
-            Color previous = Tint(WithAlpha(Accent(across), alpha));
-            GUI.DrawTextureWithTexCoords(target, texture, source);
-            GUI.color = previous;
-        }
-
-        private void DrawRounded(Rect area, Texture texture, Color color, float topRadius, float bottomRadius) =>
+            batch.Flush();
             GUI.DrawTexture(area, texture, ScaleMode.StretchToFill, true, 0, GUI.color * color, Vector4.zero,
                 new Vector4(topRadius, topRadius, bottomRadius, bottomRadius));
+        }
 
         private void DrawAmbient(Rect area, float corner)
         {
@@ -127,12 +131,12 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             float now = theme!.Clock;
             if (aurora != null && Mathf.Abs(now - auroraTime) < AuroraInterval) return aurora;
             if (aurora == null)
-                aurora = Own(new Texture2D(size, size, TextureFormat.RGBA32, false)
+                aurora = new Texture2D(size, size, TextureFormat.RGBA32, false)
                 {
                     filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp,
                     hideFlags = HideFlags.HideAndDontSave
-                });
+                };
             auroraPixels ??= new Color32[size * size];
             auroraTime = now;
             EffectTextures.Aurora(auroraPixels, size, now, theme.Accent, theme.Secondary);
@@ -143,22 +147,44 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         private void DrawParticles(Rect area, float strength)
         {
+            bool moved = MoveParticles(strength);
             Color outer = GUI.color;
+            if (!moved && Aligned && area.size == particleArea && outer == particleOuter && particleQuads.Length > 0)
+            {
+                batch.Stamp(atlas.Texture!, particleQuads, area.position);
+                return;
+            }
+            (particleArea, particleOuter) = (area.size, outer);
+            batch.Record(area.position);
             for (int i = 0; i < ParticleCount; i++)
             {
-                var (x, y, size, alpha) = EffectMath.Particle(i, theme!.Clock);
-                float extent = ParticleSize * size;
-                Tint(WithAlpha(theme.Gradient ? Color.Lerp(theme.Accent, theme.Secondary, x) : theme.Accent, alpha * strength));
-                GUI.DrawTexture(new Rect(area.x + x * (area.width - extent), area.y + y * (area.height - extent), extent, extent), Radial());
-                GUI.color = outer;
+                Vector3 place = particlePlaces[i];
+                float extent = place.z;
+                Color tint = outer * particleTints[i];
+                batch.Add(atlas, radial, new Rect(area.x + place.x * (area.width - extent), area.y + place.y * (area.height - extent), extent, extent), Whole, tint, tint);
             }
+            batch.EndRecordInto(ref particleQuads);
+        }
+
+        private bool MoveParticles(float strength)
+        {
+            float clock = theme!.Clock;
+            if (clock == particleTime && strength == particleStrength) return false;
+            (particleTime, particleStrength) = (clock, strength);
+            for (int i = 0; i < ParticleCount; i++)
+            {
+                var (x, y, size, alpha) = EffectMath.Particle(i, clock);
+                particlePlaces[i] = new Vector3(x, y, ParticleSize * size);
+                particleTints[i] = WithAlpha(theme.Gradient ? Color.Lerp(theme.Accent, theme.Secondary, x) : theme.Accent, alpha * strength);
+            }
+            return true;
         }
 
         private void DrawScanlines(Rect area, float strength)
         {
             if (scanlines == null)
             {
-                scanlines = Own(Textures.Build(1, 4, EffectTextures.ScanlinePixels()));
+                scanlines = Textures.Build(1, 4, EffectTextures.ScanlinePixels(), true);
                 scanlines.wrapMode = TextureWrapMode.Repeat;
             }
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
@@ -166,7 +192,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             Rect source = new(0, theme.Clock * 0.4f, 1, area.height / ScanlinePitch);
             DrawMasked(scanlines, area, source, area, corner, color);
             float y = EffectMath.Fraction(theme.Clock * SweepSpeed) * (area.height + SweepHeight) - SweepHeight;
-            DrawMasked(Radial(), new Rect(area.x - area.width * 0.25f, area.y + y, area.width * 1.5f, SweepHeight), new Rect(0, 0, 1, 1),
+            DrawMasked(null, new Rect(area.x - area.width * 0.25f, area.y + y, area.width * 1.5f, SweepHeight), new Rect(0, 0, 1, 1),
                 area, corner, WithAlpha(theme.Accent, strength * SweepAlpha));
         }
 
@@ -176,17 +202,18 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
             var light = new Rect(pointer.x - SpotlightRadius, pointer.y - SpotlightRadius, SpotlightRadius * 2, SpotlightRadius * 2);
             Color color = Color.Lerp(Accent(Mathf.Clamp01((pointer.x - area.x) / Mathf.Max(1, area.width))), Color.white, 0.4f);
-            DrawMasked(Radial(), light, new Rect(0, 0, 1, 1), area, corner, WithAlpha(color, strength * SpotlightAlpha));
+            DrawMasked(null, light, new Rect(0, 0, 1, 1), area, corner, WithAlpha(color, strength * SpotlightAlpha));
         }
 
         internal void DrawRipple(Rect area, Vector2 origin, float progress)
         {
             if (Event.current.type != EventType.Repaint || progress >= 1) return;
+            using var scope = batch.Open();
             float reach = new Vector2(Mathf.Max(origin.x, area.width - origin.x), Mathf.Max(origin.y, area.height - origin.y)).magnitude;
             float radius = reach * 1.6f * Easing.OutCubic(progress);
             float corner = SkinMath.CornerUnits(controlCorner, area.width, area.height, scale);
             var wave = new Rect(area.x + origin.x - radius, area.y + origin.y - radius, radius * 2, radius * 2);
-            DrawMasked(Radial(), wave, new Rect(0, 0, 1, 1), area, corner,
+            DrawMasked(null, wave, new Rect(0, 0, 1, 1), area, corner,
                 WithAlpha(Color.Lerp(Accent(0.5f), Color.white, 0.5f), theme!.Ripple * RippleAlpha * 2 * (1 - progress)));
         }
 
@@ -195,20 +222,10 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             float shine = theme!.GlassShine;
             if (shine <= 0) return;
             float height = Mathf.Min(area.height, Mathf.Max(24, area.height * GlossShare));
-            DrawRounded(new Rect(area.x, area.y, area.width, height), GlossTexture(), new Color(1, 1, 1, shine * GlossAlpha), corner, 0);
-            if (rim == null)
-            {
-                int depth = SkinMath.Px(RimDepth, scale);
-                rimCorner = Math.Max(frameCorner, depth);
-                rim = Own(Textures.Build(rimCorner * 2 + 2, rimCorner * 2 + 2, EffectTextures.RimPixels(rimCorner * 2 + 2,
-                    Mathf.RoundToInt(theme.CornerRadius * scale), Mathf.Max(1, scale), depth)));
-            }
-            Color previous = Tint(new Color(1, 1, 1, shine));
-            DrawNineSlice(rim, area, rimCorner);
-            GUI.color = previous;
+            gloss ??= Textures.CreateGloss(64);
+            DrawRounded(new Rect(area.x, area.y, area.width, height), gloss, new Color(1, 1, 1, shine * GlossAlpha), corner, 0);
+            DrawNineSlice(rim, area, rimCorner, GUI.color * new Color(1, 1, 1, shine));
         }
-
-        private Texture2D GlossTexture() => gloss ??= Own(Textures.CreateGloss(64));
 
         private void DrawBeam(Rect area, float corner)
         {
@@ -223,44 +240,50 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
                 var (x, y) = EffectMath.Perimeter(area.width, area.height, corner, head - i * BeamSpacing / length);
                 float size = BeamSize * (1 - tail * 0.6f), fade = 1 - tail;
                 Color color = Color.Lerp(Color.Lerp(theme.Accent, Color.white, 0.55f), theme.Gradient ? theme.Secondary : theme.Accent, Mathf.Min(1, tail * 2));
-                Tint(WithAlpha(color, strength * fade * fade * 0.75f));
-                GUI.DrawTexture(new Rect(area.x + x - size / 2, area.y + y - size / 2, size, size), Radial());
-                GUI.color = outer;
+                Color tint = outer * WithAlpha(color, strength * fade * fade * 0.75f);
+                batch.Add(atlas, radial, new Rect(area.x + x - size / 2, area.y + y - size / 2, size, size), Whole, tint, tint);
             }
         }
 
-        private Texture2D Radial() => radial ??= Own(Textures.Build(64, 64, EffectTextures.RadialPixels(64)));
-
-        private void DrawMasked(Texture2D texture, Rect target, Rect source, Rect shape, float corner, Color color)
+        private void DrawMasked(Texture? texture, Rect target, Rect source, Rect shape, float corner, Color color)
         {
-            Color previous = Tint(color);
+            Color tint = GUI.color * color;
             int rows = Mathf.RoundToInt(corner * scale);
             float edge = rows / scale;
             for (int row = 0; row < rows; row++)
             {
                 float inset = EffectMath.RowInset((row + 0.5f) / scale, corner);
                 float width = shape.width - inset * 2;
-                DrawPart(texture, target, source, new Rect(shape.x + inset, shape.y + row / scale, width, 1 / scale));
-                DrawPart(texture, target, source, new Rect(shape.x + inset, shape.yMax - (row + 1) / scale, width, 1 / scale));
+                DrawPart(texture, target, source, new Rect(shape.x + inset, shape.y + row / scale, width, 1 / scale), tint);
+                DrawPart(texture, target, source, new Rect(shape.x + inset, shape.yMax - (row + 1) / scale, width, 1 / scale), tint);
             }
-            DrawPart(texture, target, source, new Rect(shape.x, shape.y + edge, shape.width, shape.height - edge * 2));
-            GUI.color = previous;
+            DrawPart(texture, target, source, new Rect(shape.x, shape.y + edge, shape.width, shape.height - edge * 2), tint);
         }
 
-        private static void DrawPart(Texture2D texture, Rect target, Rect source, Rect clip)
+        private void DrawPart(Texture? texture, Rect target, Rect source, Rect clip, Color tint)
         {
             float left = Mathf.Max(target.x, clip.x), right = Mathf.Min(target.xMax, clip.xMax);
             float top = Mathf.Max(target.y, clip.y), bottom = Mathf.Min(target.yMax, clip.yMax);
             if (right <= left || bottom <= top) return;
             float u = source.width / target.width, v = source.height / target.height;
-            GUI.DrawTextureWithTexCoords(new Rect(left, top, right - left, bottom - top), texture,
-                new Rect(source.x + (left - target.x) * u, source.y + (target.yMax - bottom) * v, (right - left) * u, (bottom - top) * v));
+            var area = new Rect(left, top, right - left, bottom - top);
+            var part = new Rect(source.x + (left - target.x) * u, source.y + (target.yMax - bottom) * v, (right - left) * u, (bottom - top) * v);
+            if (texture != null) batch.Add(texture, area, part, tint, tint);
+            else batch.Add(atlas, radial, area, part, tint, tint);
         }
 
         private void ReleaseEffects()
         {
-            glow = controlGlow = rim = radial = scanlines = aurora = gloss = null;
-            auroraTime = float.NegativeInfinity;
+            Discard(ref scanlines);
+            Discard(ref aurora);
+            Discard(ref gloss);
+            auroraTime = particleTime = float.NegativeInfinity;
+        }
+
+        private static void Discard(ref Texture2D? texture)
+        {
+            if (texture is not null && texture != null) UnityEngine.Object.Destroy(texture);
+            texture = null;
         }
     }
 }

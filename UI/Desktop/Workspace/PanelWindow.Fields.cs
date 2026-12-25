@@ -56,6 +56,7 @@ namespace Zetori.UI.Desktop.Workspace
                 if (active) skin.DrawFocusRing(box);
                 GUI.color = outer;
             }
+            Settle();
             GUI.SetNextControlName(key);
             string result = mask ? GUI.PasswordField(box, text, '•', limit, flatField) : GUI.TextField(box, text, limit, flatField);
             if (edit)
@@ -144,7 +145,7 @@ namespace Zetori.UI.Desktop.Workspace
                     var caption = new Rect(region.x, region.y, Mathf.Max(1, region.width - width - 6), height);
                     var amount = new Rect(region.xMax - width, region.y, width, height);
                     Color previous = Dim(0.8f);
-                    GUI.Label(caption, label);
+                    Write(caption, label, GUI.skin.label);
                     GUI.color = previous;
                     Caption(amount, number, valueStyle);
                 }

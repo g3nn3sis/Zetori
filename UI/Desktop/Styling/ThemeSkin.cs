@@ -116,10 +116,10 @@ namespace Zetori.UI.Desktop.Styling
                 style.padding = style.margin = new RectOffset();
                 style.fixedHeight = style.fixedWidth = 0;
             }
-            skin.verticalScrollbar.fixedWidth = skin.verticalScrollbarThumb.fixedWidth = 3;
-            skin.horizontalScrollbar.fixedHeight = skin.horizontalScrollbarThumb.fixedHeight = 3;
-            skin.verticalScrollbar.margin = new RectOffset(1, 0, 0, 0);
-            skin.horizontalScrollbar.margin = new RectOffset(0, 0, 1, 0);
+            skin.verticalScrollbar.fixedWidth = skin.verticalScrollbarThumb.fixedWidth = PanelMetrics.ScrollBar;
+            skin.horizontalScrollbar.fixedHeight = skin.horizontalScrollbarThumb.fixedHeight = PanelMetrics.ScrollBar;
+            skin.verticalScrollbar.margin = new RectOffset(PanelMetrics.ScrollBarGap, 0, 0, 0);
+            skin.horizontalScrollbar.margin = new RectOffset(0, 0, PanelMetrics.ScrollBarGap, 0);
             SetSurface(skin.verticalScrollbarThumb, 2, idle, lit, lit, lit);
             SetSurface(skin.horizontalScrollbarThumb, 2, idle, lit, lit, lit);
         }

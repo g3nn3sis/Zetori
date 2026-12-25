@@ -12,6 +12,8 @@ namespace Zetori.UI.Desktop.Workspace
         internal const float NarrowestPanel = 120;
         internal const float WidestPanel = 2048;
         internal const float HandleWidth = 8;
+        internal const int ScrollBar = 3;
+        internal const int ScrollBarGap = 1;
 
         internal static float Header(int fontSize) => fontSize + 13;
 

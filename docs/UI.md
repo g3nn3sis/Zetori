@@ -53,6 +53,14 @@ IMGUI rules the framework relies on:
 - Measuring text is slow, so `PanelWindow` caches measurements until the theme or scale changes.
 - Unity rounds each texture to device pixels separately. `SkinMath.Slice` keeps the parts of a
   rounded shape on whole pixels so they stay joined.
+- Each IMGUI texture is its own draw call, and hundreds of them halve the frame rate. `PanelSkin` packs its
+  shapes and the panel icons into one `SkinAtlas` and draws them through `QuadBatch`. Add a shape there instead of
+  calling `GUI.DrawTexture`. Shapes that repeat are kept as stamps under a `StampKey`, so everything that changes how
+  one looks belongs in its key.
+- While a panel draws, its shapes and captions are held back and then drawn together, captions last. Call
+  `PanelWindow.Settle` before opening or closing a clip area or scroll view, and before drawing a texture or text field
+  over a shape.
+- All windows with the same `Theme` share one `PanelAppearance`.
 - Read effect values while drawing. `Theme.SkinRevision` ignores them, so changing one does not
   rebuild textures.
 

@@ -5,9 +5,9 @@
 using UnityEngine;
 using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Desktop.Workspace.Docking;
+using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Desktop.Workspace.Layouts;
 using Zetori.UI.Desktop.Workspace.Navigation;
-using Zetori.UI.Icons;
 
 namespace Zetori.UI.Desktop.Workspace
 {
@@ -111,13 +111,7 @@ namespace Zetori.UI.Desktop.Workspace
             Identifiers.Validate(id, nameof(id));
             if (indices.ContainsKey(id)) throw new ArgumentException($"Duplicate panel '{id}'.", nameof(id));
 
-            Func<int, Func<float, float, Color>?, Texture2D?>? makeIcon = null;
-            if (svg != null)
-            {
-                var shape = SvgIcon.Parse(svg);
-                makeIcon = (pixels, color) => SvgIcon.CreateTexture(shape, id, pixels, color);
-            }
-            var window = new PanelWindow(width, title, host, makeIcon);
+            var window = new PanelWindow(width, title, host, svg != null ? PanelIcons.Register(svg) : null);
             window.Expanded = layout.TryRead(id, out var record) ? record.Expanded : expanded;
             indices[id] = entries.Count;
             entries.Add(new(id, column, expanded, window, draw));

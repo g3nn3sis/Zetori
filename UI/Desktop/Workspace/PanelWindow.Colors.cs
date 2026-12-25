@@ -95,6 +95,7 @@ namespace Zetori.UI.Desktop.Workspace
                 Color previous = Dim();
                 try
                 {
+                    Settle();
                     GUI.DrawTexture(disc, Disc());
                     skin.DrawDisc(new Rect(point.x - 6.5f, point.y - 6.5f, 13, 13), new Color(0, 0, 0, 0.45f));
                     skin.DrawDisc(new Rect(point.x - 5.5f, point.y - 5.5f, 11, 11), Color.white);

@@ -32,59 +32,8 @@ namespace Zetori.UI.Desktop.Workspace
         private const float ShimmerSeconds = 1.4f;
         private static readonly Color SwitchOff = new(0.32f, 0.33f, 0.38f, 0.6f);
 
-        private Texture2D? sideArrow;
         private int switchNumber;
         private const float RippleSeconds = 0.6f;
-
-        private void BuildChrome()
-        {
-            var none = new RectOffset(0, 0, 0, 0);
-            appearance.Sizes.Clear();
-            appearance.Heights.Clear();
-            appearance.Widths.Clear();
-            appearance.Flat = new GUIStyle(Style.Skin.button)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                padding = new RectOffset(3, 3, 1, 1),
-                margin = none
-            };
-            appearance.Row = new GUIStyle(Style.Skin.label)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                padding = new RectOffset(5, 2, 0, 0),
-                margin = none
-            };
-            appearance.Value = new GUIStyle(Style.Skin.label)
-            {
-                alignment = TextAnchor.MiddleRight,
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                fontStyle = FontStyle.Bold,
-                padding = new RectOffset(2, 2, 0, 0),
-                margin = none
-            };
-            appearance.Entry = new GUIStyle(Style.Skin.textField)
-            {
-                clipping = TextClipping.Clip,
-                padding = new RectOffset(4, 4, 1, 1),
-                margin = none,
-                alignment = TextAnchor.MiddleCenter
-            };
-            Clear(flat!);
-            flatField!.fixedHeight = 0;
-            Clear(flatField);
-            sideArrow ??= Textures.CreateRightTriangle(ArrowTextureHeight, ArrowTextureWidth);
-        }
-
-        private static void Clear(GUIStyle style)
-        {
-            style.normal.background = style.hover.background = style.active.background = style.focused.background = null;
-            style.onNormal.background = style.onHover.background = style.onActive.background = style.onFocused.background = null;
-        }
 
         private Color Dim(float opacity = 1)
         {
@@ -117,21 +66,9 @@ namespace Zetori.UI.Desktop.Workspace
         private void Caption(Rect area, string text, GUIStyle style, float opacity = 1, int? size = null, Color? ink = null)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0) return;
-            int points = style.fontSize;
-            Color before = style.normal.textColor;
             Color previous = Dim(opacity);
-            try
-            {
-                if (ink is { } color) style.normal.textColor = style.hover.textColor = color;
-                style.fontSize = size ?? Fit(text, area.width, style);
-                GUI.Label(area, text, style);
-            }
-            finally
-            {
-                if (ink.HasValue) style.normal.textColor = style.hover.textColor = before;
-                style.fontSize = points;
-                GUI.color = previous;
-            }
+            Write(area, text, style, size ?? Fit(text, area.width, style), ink);
+            GUI.color = previous;
         }
 
         private static Rect Shrunk(Rect area, float by) =>
@@ -170,6 +107,7 @@ namespace Zetori.UI.Desktop.Workspace
             bool pressed = over && Pointer.Held;
             Rect painted = pressed && sink ? Shrunk(area, PressSink) : area;
             Color previous = Dim();
+            using var scope = skin.Together();
             try
             {
                 skin.DrawControlGlow(painted, level / HoverAlpha);
@@ -208,8 +146,7 @@ namespace Zetori.UI.Desktop.Workspace
             float height = right ? ArrowWidth : size;
             var area = new Rect(center.x - width / 2, center.y - height / 2, width, height);
             Color previous = Dim();
-            GUI.color *= Style.Text;
-            GUI.DrawTextureWithTexCoords(area, right ? sideArrow : arrow, sideways || turn > 0 ? Upright : Flipped);
+            skin.DrawArrow(area, right, !sideways && turn <= 0);
             GUI.color = previous;
         }
 
@@ -237,6 +174,7 @@ namespace Zetori.UI.Desktop.Workspace
             Caption(new Rect(area.x, area.y, track.x - SwitchGap - area.x, area.height), label, rowLabel!);
             Color previous = Dim();
             Color on = Accent(1);
+            using var scope = skin.Together();
             skin.DrawControlGlow(Shrunk(track, 1), slide * 0.8f, on);
             skin.DrawPill(track, Color.Lerp(SwitchOff, on, slide));
             skin.DrawDisc(new Rect(x, track.center.y - knob * 0.5f, knob, knob),

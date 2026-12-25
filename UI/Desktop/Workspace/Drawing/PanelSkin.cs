@@ -20,57 +20,138 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const int PillRadius = 8;
         private const int DiscDiameter = 18;
         internal const float FadeLength = 10;
+        internal const float IconSize = 14;
+        private const int ArrowLength = 32, ArrowDepth = 20;
+        private static readonly Rect Whole = new(0, 0, 1, 1), Flipped = new(0, 1, 1, -1), Middle = new(0.5f, 0.5f, 0, 0);
 
-        private readonly List<Texture2D> owned = new();
+        private const int MostStamps = 1024;
+        private readonly Dictionary<StampKey, BatchQuad[]> stamps = new();
+        private readonly QuadBatch batch = new();
         private readonly float[] sliceX = new float[4];
         private readonly float[] sliceY = new float[4];
         private readonly float[] sliceU = new float[4];
         private readonly float[] sliceV = new float[4];
+        private SkinAtlas atlas = new();
         private Theme? theme;
-        private Texture2D? fill, ring, shadow, frameHighlight, button, field, buttonBody, fieldBody, controlRing, highlight, pill, disc, ramp;
-        private Texture2D? check, outline, tick;
-        private Texture2D? shine, brightness;
+        private SkinSprite fill = null!, ring = null!, shadow = null!, frameHighlight = null!, button = null!, field = null!, buttonBody = null!, fieldBody = null!;
+        private SkinSprite controlRing = null!, highlight = null!, pill = null!, disc = null!, ramp = null!, solid = null!;
+        private SkinSprite check = null!, outline = null!, tick = null!, arrow = null!, sideArrow = null!;
+        private SkinSprite shine = null!, brightness = null!;
+        private SkinSprite[] icons = Array.Empty<SkinSprite>();
         private int revision = -1;
         private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels, controlBorderPixels;
         private float scale = 1;
 
         internal void Ensure(Theme next, float uiScale)
         {
-            if (fill != null && ReferenceEquals(theme, next) && revision == next.SkinRevision && Mathf.Approximately(scale, uiScale)) return;
+            if (atlas.Texture != null && ReferenceEquals(theme, next) && revision == next.SkinRevision && Mathf.Approximately(scale, uiScale) &&
+                icons.Length == PanelIcons.Count) return;
             Release();
             theme = next;
             revision = next.SkinRevision;
             scale = uiScale;
-            int frameRadius = Mathf.RoundToInt(next.CornerRadius * scale);
+            AddFrame(next);
+            AddControls(next);
+            AddMarks();
+            AddEffects(next);
+            AddIcons();
+            atlas.Build();
+        }
+
+        private void AddFrame(Theme next)
+        {
+            int radius = Mathf.RoundToInt(next.CornerRadius * scale);
             borderPixels = SkinMath.Px(next.Border, scale);
             frameCorner = SkinMath.FrameCorner(next.CornerRadius, scale, borderPixels);
-            int frameSize = frameCorner * 2 + 2;
-            Color background = next.PanelColor;
-            fill = Own(Textures.CreateTexture(frameSize, frameSize, background, background, 0, frameRadius));
-            ring = Own(Textures.CreateRing(frameSize, borderPixels, frameRadius));
-            frameHighlight = Own(Textures.CreateTexture(frameSize, frameSize, Color.white, Color.white, 0, frameRadius));
+            int size = frameCorner * 2 + 2;
+            fill = Rounded(size, next.PanelColor, next.PanelColor, 0, radius);
+            ring = Ring(size, borderPixels, radius);
+            frameHighlight = Rounded(size, Color.white, Color.white, 0, radius);
             int blur = SkinMath.Px(ShadowBlur, scale);
             shadowCorner = frameCorner + blur;
-            shadow = Own(Textures.CreateShadow(shadowCorner * 2 + 2, frameRadius, blur));
-            int controlRadius = Mathf.RoundToInt(next.ControlRadius * scale);
+            size = shadowCorner * 2 + 2;
+            shadow = atlas.Add(size, size, Textures.ShadowPixels(size, radius, blur));
+        }
+
+        private void AddControls(Theme next)
+        {
+            int radius = Mathf.RoundToInt(next.ControlRadius * scale);
             controlBorderPixels = SkinMath.Px(ControlBorder, scale);
             controlCorner = SkinMath.FrameCorner(next.ControlRadius, scale, controlBorderPixels);
-            int controlSize = controlCorner * 2 + 2;
-            button = Own(Textures.CreateTexture(controlSize, controlSize, next.Button, next.Accent, controlBorderPixels, controlRadius));
-            field = Own(Textures.CreateTexture(controlSize, controlSize, next.Field, next.Accent, controlBorderPixels, controlRadius));
-            buttonBody = Own(Textures.CreateTexture(controlSize, controlSize, next.Button, next.Button, 0, controlRadius));
-            fieldBody = Own(Textures.CreateTexture(controlSize, controlSize, next.Field, next.Field, 0, controlRadius));
-            controlRing = Own(Textures.CreateRing(controlSize, controlBorderPixels, controlRadius));
-            highlight = Own(Textures.CreateTexture(controlSize, controlSize, Color.white, Color.white, 0, controlRadius));
+            int size = controlCorner * 2 + 2;
+            button = Rounded(size, next.Button, next.Accent, controlBorderPixels, radius);
+            field = Rounded(size, next.Field, next.Accent, controlBorderPixels, radius);
+            buttonBody = Rounded(size, next.Button, next.Button, 0, radius);
+            fieldBody = Rounded(size, next.Field, next.Field, 0, radius);
+            controlRing = Ring(size, controlBorderPixels, radius);
+            highlight = Rounded(size, Color.white, Color.white, 0, radius);
             pillCorner = SkinMath.Px(PillRadius, scale);
-            pill = Own(Textures.CreateTexture(pillCorner * 2 + 2, pillCorner * 2 + 2, Color.white, Color.white, 0, pillCorner));
-            disc = Own(Textures.CreateDisc(SkinMath.Px(DiscDiameter, scale)));
+            pill = Rounded(pillCorner * 2 + 2, Color.white, Color.white, 0, pillCorner);
+        }
+
+        private void AddMarks()
+        {
+            int diameter = SkinMath.Px(DiscDiameter, scale);
+            disc = Rounded(diameter, Color.white, Color.white, 0, diameter / 2);
             int size = SkinMath.Px(12, scale);
             int radius = SkinMath.Px(3, scale);
-            check = Own(Textures.CreateTexture(size, size, Color.white, Color.white, 0, radius));
-            outline = Own(Textures.CreateRing(size, controlBorderPixels, radius));
-            tick = Own(Textures.CreateTick(size));
-            ramp = Own(Textures.CreateRamp(Math.Max(2, SkinMath.Px(FadeLength, scale))));
+            check = Rounded(size, Color.white, Color.white, 0, radius);
+            outline = Ring(size, controlBorderPixels, radius);
+            tick = atlas.Add(size, size, Textures.TickPixels(size));
+            solid = Rounded(2, Color.white, Color.white, 0, 0);
+            int length = Math.Max(2, SkinMath.Px(FadeLength, scale));
+            ramp = atlas.Add(1, length, Textures.RampPixels(length));
+            arrow = atlas.Add(ArrowLength, ArrowDepth, Textures.TrianglePixels(ArrowLength, ArrowDepth, true));
+            sideArrow = atlas.Add(ArrowDepth, ArrowLength, Textures.RightTrianglePixels(ArrowDepth, ArrowLength));
+            brightness = atlas.Add(2, 1, Textures.BrightnessPixels());
+            shine = atlas.Add(Textures.ShimmerLength, 1, Textures.ShimmerPixels());
+        }
+
+        private void AddIcons()
+        {
+            int size = SkinMath.Px(IconSize, scale);
+            var masks = PanelIcons.Masks(size);
+            icons = new SkinSprite[masks.Count];
+            for (int i = 0; i < icons.Length; i++) icons[i] = atlas.Add(size, size, masks[i]);
+        }
+
+        private SkinSprite Rounded(int size, Color32 body, Color32 border, int thickness, int radius) => atlas.Add(size, size,
+            Textures.RoundedPixels(size, size, (body.r, body.g, body.b, body.a), (border.r, border.g, border.b, border.a), thickness, radius));
+
+        private SkinSprite Ring(int size, int thickness, int radius) =>
+            Rounded(size, new Color32(255, 255, 255, 0), new Color32(255, 255, 255, 255), thickness, radius);
+
+        internal QuadBatch.Scope Together() => batch.Open();
+
+        internal void Settle() => batch.Flush();
+
+        private bool Aligned => Mathf.Approximately(batch.Scale.x, scale) && Mathf.Approximately(batch.Scale.y, scale);
+
+        private bool Stamped(in StampKey key, Vector2 origin)
+        {
+            if (!Aligned) return false;
+            if (stamps.TryGetValue(key, out BatchQuad[] quads))
+            {
+                batch.Stamp(atlas.Texture!, quads, origin);
+                return true;
+            }
+            batch.Record(origin);
+            return false;
+        }
+
+        private void Keep(in StampKey key)
+        {
+            if (!batch.EndRecord(out BatchQuad[] quads)) return;
+            if (stamps.Count >= MostStamps) stamps.Clear();
+            stamps[key] = quads;
+        }
+
+        internal void DrawIcon(int index, Rect area, Color from, Color to)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
+            Color tint = GUI.color;
+            batch.Add(atlas, icons[index], area, Whole, tint * from, tint * to);
         }
 
         internal static Color WithAlpha(Color color, float alpha) => new(color.r, color.g, color.b, alpha);
@@ -96,31 +177,45 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         internal void DrawFrame(Rect area, float headerHeight, float lift, Texture? pane = null, Vector2? pointer = null)
         {
             if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
             bool glass = pane != null;
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
             if (glass) DrawRounded(area, pane!, Color.white, corner, corner);
-            DrawNineSlice(fill!, area, frameCorner);
+            Color tint = GUI.color;
+            var body = new StampKey(StampShape.FrameBody, area.size, tint);
+            if (!Stamped(body, area.position))
+            {
+                DrawNineSlice(fill, area, frameCorner, tint);
+                Keep(body);
+            }
             DrawAmbient(area, corner);
-            if (pointer is { } position) DrawSpotlight(area, position, theme!.Spotlight * Mathf.Clamp01(lift));
-            DrawHeaderBand(area, headerHeight, HeaderBandAlpha + HeaderBandLiftAlpha * Mathf.Clamp01(lift));
-            if (!glass) DrawSolid(new Rect(area.x + corner, area.y + borderPixels / scale, area.width - corner * 2, 1), new Color(1, 1, 1, theme!.Glass ? 0.28f : 0.07f));
-            DrawBorder(area, Mathf.Lerp(BorderRestAlpha, 1, Mathf.Clamp01(lift)) * (glass ? 1 - GlassBorderFade * theme!.GlassShine : 1));
+            lift = Mathf.Clamp01(lift);
+            if (pointer is { } position) DrawSpotlight(area, position, theme!.Spotlight * lift);
+            DrawTrim(area, headerHeight, lift, corner, glass, tint);
             if (glass) DrawGlass(area, corner);
             DrawBeam(area, corner);
+        }
+
+        private void DrawTrim(Rect area, float headerHeight, float lift, float corner, bool glass, Color tint)
+        {
+            float border = Mathf.Lerp(BorderRestAlpha, 1, lift) * (glass ? 1 - GlassBorderFade * theme!.GlassShine : 1);
+            var trim = new StampKey(StampShape.FrameTrim, area.size, tint, lift, border + (glass ? headerHeight : -headerHeight));
+            bool still = !theme!.Cycles;
+            if (still && Stamped(trim, area.position)) return;
+            DrawHeaderBand(area, headerHeight, HeaderBandAlpha + HeaderBandLiftAlpha * lift);
+            if (!glass) DrawSolid(new Rect(area.x + corner, area.y + borderPixels / scale, area.width - corner * 2, 1), new Color(1, 1, 1, theme.Glass ? 0.28f : 0.07f));
+            DrawBorder(area, border);
+            if (still) Keep(trim);
         }
 
         internal void DrawMenu(Rect area, Texture? pane)
         {
             if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
             if (pane != null) DrawRounded(area, pane, Color.white, corner, corner);
-            else
-            {
-                Color previous = Tint(WithAlpha(theme!.PanelColor, 1));
-                DrawNineSlice(frameHighlight!, area, frameCorner);
-                GUI.color = previous;
-            }
-            DrawNineSlice(fill!, area, frameCorner);
+            else DrawNineSlice(frameHighlight, area, frameCorner, GUI.color * WithAlpha(theme!.PanelColor, 1));
+            DrawNineSlice(fill, area, frameCorner, GUI.color);
             DrawBorder(area, 1);
             if (pane != null) DrawGlass(area, corner);
         }
@@ -128,127 +223,132 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         internal void DrawControl(Rect area, bool isField, float highlightAlpha)
         {
             if (Event.current.type != EventType.Repaint) return;
-            if (theme!.Gradient)
+            using var scope = batch.Open();
+            Color tint = GUI.color;
+            var key = new StampKey(isField ? StampShape.Field : StampShape.Button, area.size, tint, highlightAlpha);
+            bool still = !theme!.Cycles;
+            if (still && Stamped(key, area.position)) return;
+            if (theme.Gradient)
             {
-                DrawNineSlice(isField ? fieldBody! : buttonBody!, area, controlCorner);
-                DrawGradientShape(controlRing!, area, controlCorner, controlBorderPixels / scale);
+                DrawNineSlice(isField ? fieldBody : buttonBody, area, controlCorner, tint);
+                DrawGradientShape(controlRing, area, controlCorner, controlBorderPixels / scale, tint);
+                if (highlightAlpha > 0) DrawGradientShape(highlight, area, controlCorner, 0, tint * new Color(1, 1, 1, highlightAlpha));
             }
-            else DrawNineSlice(isField ? field! : button!, area, controlCorner);
-            if (highlightAlpha <= 0) return;
-            Color previous = Tint(WithAlpha(theme.Gradient ? Color.white : theme.Accent, highlightAlpha));
-            if (theme.Gradient) DrawGradientShape(highlight!, area, controlCorner, 0);
-            else DrawNineSlice(highlight!, area, controlCorner);
-            GUI.color = previous;
+            else
+            {
+                DrawNineSlice(isField ? field : button, area, controlCorner, tint);
+                if (highlightAlpha > 0) DrawNineSlice(highlight, area, controlCorner, tint * WithAlpha(theme.Accent, highlightAlpha));
+            }
+            if (still) Keep(key);
         }
 
         internal void DrawControlSheen(Rect area, float alpha)
         {
             if (Event.current.type != EventType.Repaint || alpha <= 0) return;
-            GUI.BeginClip(new Rect(area.x, area.y, area.width, area.height * 0.5f));
-            Color previous = Tint(new Color(1, 1, 1, alpha));
-            try { DrawNineSlice(highlight!, new Rect(0, 0, area.width, area.height), controlCorner, area.height * 0.5f); }
-            finally
-            {
-                GUI.color = previous;
-                GUI.EndClip();
-            }
+            using var scope = batch.Open();
+            Color tint = GUI.color * new Color(1, 1, 1, alpha);
+            var key = new StampKey(StampShape.Sheen, area.size, tint);
+            if (Stamped(key, area.position)) return;
+            DrawNineSlice(highlight, area, controlCorner, tint, area.y + area.height * 0.5f);
+            Keep(key);
         }
 
         internal void DrawFocusRing(Rect area)
         {
             if (Event.current.type != EventType.Repaint) return;
-            if (theme!.Gradient)
-            {
-                DrawGradientShape(controlRing!, area, controlCorner, controlBorderPixels / scale);
-                return;
-            }
-            Color previous = Tint(theme.Accent);
-            DrawNineSlice(controlRing!, area, controlCorner);
-            GUI.color = previous;
+            using var scope = batch.Open();
+            if (theme!.Gradient) DrawGradientShape(controlRing, area, controlCorner, controlBorderPixels / scale, GUI.color);
+            else DrawNineSlice(controlRing, area, controlCorner, GUI.color * theme.Accent);
         }
 
         internal void DrawPill(Rect area, Color color)
         {
             if (Event.current.type != EventType.Repaint) return;
-            Color previous = Tint(color);
-            DrawNineSlice(pill!, area, pillCorner);
-            GUI.color = previous;
+            using var scope = batch.Open();
+            Color tint = GUI.color * color;
+            var key = new StampKey(StampShape.Pill, area.size, tint);
+            if (Stamped(key, area.position)) return;
+            DrawNineSlice(pill, area, pillCorner, tint);
+            Keep(key);
         }
 
         internal void DrawAccentPill(Rect area)
         {
             if (Event.current.type != EventType.Repaint) return;
-            if (theme!.Gradient) DrawGradientShape(pill!, area, pillCorner, 0);
-            else DrawPill(area, theme.Accent);
+            using var scope = batch.Open();
+            if (theme!.Gradient) DrawGradientShape(pill, area, pillCorner, 0, GUI.color);
+            else DrawNineSlice(pill, area, pillCorner, GUI.color * theme.Accent);
         }
 
         internal void DrawMark(Rect area, bool selected, Color color)
         {
             if (Event.current.type != EventType.Repaint) return;
-            Color previous = Tint(selected ? color : WithAlpha(theme!.Text, 0.45f));
-            try
-            {
-                GUI.DrawTexture(area, selected ? check : outline);
-                if (!selected) return;
-                GUI.color = previous * Ink(color);
-                GUI.DrawTexture(area, tick);
-            }
-            finally { GUI.color = previous; }
+            using var scope = batch.Open();
+            DrawSprite(selected ? check : outline, area, selected ? color : WithAlpha(theme!.Text, 0.45f));
+            if (selected) DrawSprite(tick, area, Ink(color));
         }
 
-        internal void DrawDisc(Rect area, Color color)
+        internal void DrawDisc(Rect area, Color color) => DrawSprite(disc, area, color);
+
+        internal void DrawArrow(Rect area, bool sideways, bool flipped)
         {
             if (Event.current.type != EventType.Repaint) return;
-            Color previous = Tint(color);
-            GUI.DrawTexture(area, disc);
-            GUI.color = previous;
+            using var scope = batch.Open();
+            Color tint = GUI.color * theme!.Text;
+            batch.Add(atlas, sideways ? sideArrow : arrow, area, flipped ? Flipped : Whole, tint, tint);
         }
 
         internal void DrawSolid(Rect area, Color color)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0 || area.height <= 0) return;
-            Color previous = Tint(color);
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = previous;
+            using var scope = batch.Open();
+            Color tint = GUI.color * color;
+            batch.Add(atlas, solid, area, Middle, tint, tint);
+        }
+
+        private void DrawSprite(SkinSprite sprite, Rect area, Color color)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
+            Color tint = GUI.color * color;
+            batch.Add(atlas, sprite, area, Whole, tint, tint);
         }
 
         internal void DrawFade(Rect area, bool atTop, Color color)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0 || area.height <= 0) return;
-            Color previous = Tint(color);
-            GUI.DrawTextureWithTexCoords(area, ramp!, atTop ? new Rect(0, 1, 1, -1) : new Rect(0, 0, 1, 1));
-            GUI.color = previous;
+            using var scope = batch.Open();
+            Color tint = GUI.color * color;
+            batch.Add(atlas, ramp, area, atTop ? Flipped : Whole, tint, tint);
         }
 
         internal void DrawBrightness(Rect area, Color color)
         {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
             DrawSolid(area, Color.black);
-            Color previous = Tint(color);
-            try { GUI.DrawTextureWithTexCoords(area, brightness ??= Own(Textures.CreateBrightness()), new Rect(0.25f, 0, 0.5f, 1)); }
-            finally { GUI.color = previous; }
+            Color tint = GUI.color * color;
+            batch.Add(atlas, brightness, area, new Rect(0.25f, 0, 0.5f, 1), tint, tint);
         }
 
         internal void DrawShimmer(Rect area, float phase)
         {
             const float width = 24;
-            shine ??= Own(Textures.CreateShimmer());
+            if (Event.current.type != EventType.Repaint) return;
             float x = (area.width + width) * phase - width;
             float start = Mathf.Max(0, x);
             float span = Mathf.Min(area.width, x + width) - start;
             if (span <= 0) return;
-            Color previous = Tint(new Color(1, 1, 1, 0.18f));
-            try
-            {
-                GUI.DrawTextureWithTexCoords(new Rect(area.x + start, area.y, span, area.height), shine,
-                    new Rect((start - x) / width, 0, span / width, 1));
-            }
-            finally { GUI.color = previous; }
+            using var scope = batch.Open();
+            Color tint = GUI.color * new Color(1, 1, 1, 0.18f);
+            batch.Add(atlas, shine, new Rect(area.x + start, area.y, span, area.height), new Rect((start - x) / width, 0, span / width, 1), tint, tint);
         }
 
         internal void DrawAccentLine(Rect area)
         {
             if (Event.current.type != EventType.Repaint) return;
-            if (theme!.Gradient) theme.DrawGradient(area);
+            using var scope = batch.Open();
+            if (theme!.Gradient) DrawGradient(area, 0, 1, GUI.color);
             else DrawSolid(area, theme.Accent);
         }
 
@@ -259,90 +359,90 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private void DrawShadow(Rect area, float strength, float offset)
         {
             if (Event.current.type != EventType.Repaint || theme!.Shadow <= 0) return;
+            using var scope = batch.Open();
             var spread = new Rect(area.x - ShadowBlur, area.y - ShadowBlur + offset, area.width + ShadowBlur * 2, area.height + ShadowBlur * 2);
-            Color previous = Tint(new Color(1, 1, 1, theme.Shadow * (theme.Glass ? 0.36f : 1) * strength));
-            DrawNineSlice(shadow!, spread, shadowCorner);
-            GUI.color = previous;
+            Color tint = GUI.color * new Color(1, 1, 1, theme.Shadow * (theme.Glass ? 0.36f : 1) * strength);
+            var key = new StampKey(StampShape.Shadow, spread.size, tint);
+            if (Stamped(key, spread.position)) return;
+            DrawNineSlice(shadow, spread, shadowCorner, tint);
+            Keep(key);
         }
 
         private void DrawBorder(Rect area, float alpha)
         {
-            if (theme!.Gradient)
-            {
-                Color outer = Tint(new Color(1, 1, 1, theme.Glass ? alpha : 1));
-                DrawGradientShape(ring!, area, frameCorner, borderPixels / scale);
-                GUI.color = outer;
-                return;
-            }
-            Color previous = Tint(WithAlpha(theme.Accent, theme.Accent.a * alpha));
-            DrawNineSlice(ring!, area, frameCorner);
-            GUI.color = previous;
+            Color tint = GUI.color;
+            if (theme!.Gradient) DrawGradientShape(ring, area, frameCorner, borderPixels / scale, tint * new Color(1, 1, 1, theme.Glass ? alpha : 1));
+            else DrawNineSlice(ring, area, frameCorner, tint * WithAlpha(theme.Accent, theme.Accent.a * alpha));
         }
 
         private void DrawHeaderBand(Rect frame, float height, float alpha)
         {
             Color tint = Accent(0.5f);
-            GUI.BeginClip(new Rect(frame.x, frame.y, frame.width, height));
-            Color previous = Tint(WithAlpha(tint, tint.a * alpha));
-            try { DrawNineSlice(frameHighlight!, new Rect(0, 0, frame.width, frame.height), frameCorner, height); }
-            finally
-            {
-                GUI.color = previous;
-                GUI.EndClip();
-            }
+            DrawNineSlice(frameHighlight, frame, frameCorner, GUI.color * WithAlpha(tint, tint.a * alpha), frame.y + height);
         }
 
-        private void DrawGradientShape(Texture2D texture, Rect area, int cornerPixels, float thickness)
+        private void DrawGradientShape(SkinSprite sprite, Rect area, int cornerPixels, float thickness, Color tint)
         {
             if (area.width <= 0 || area.height <= 0) return;
-            SetSlices(area, cornerPixels, texture.width);
+            SetSlices(area, cornerPixels, sprite.Width);
             for (int row = 0; row <= 2; row += 2)
                 for (int column = 0; column <= 2; column += 2)
-                    DrawGradientCorner(texture, area, column, row);
+                    DrawGradientCorner(sprite, area, column, row, tint);
             float left = sliceX[0], top = sliceY[0], right = sliceX[3], bottom = sliceY[3];
             float middleWidth = sliceX[2] - sliceX[1];
             float middleHeight = sliceY[2] - sliceY[1];
             float from = (sliceX[1] - left) / area.width, to = 1 - from;
+            Color first = tint * Accent(0), last = tint * Accent(1);
             if (thickness > 0)
             {
-                DrawStripe(new Rect(sliceX[1], top, middleWidth, thickness), from, to);
-                DrawStripe(new Rect(sliceX[1], bottom - thickness, middleWidth, thickness), from, to);
-                DrawSolid(new Rect(left, sliceY[1], thickness, middleHeight), Accent(0));
-                DrawSolid(new Rect(right - thickness, sliceY[1], thickness, middleHeight), Accent(1));
+                DrawGradient(new Rect(sliceX[1], top, middleWidth, thickness), from, to, tint);
+                DrawGradient(new Rect(sliceX[1], bottom - thickness, middleWidth, thickness), from, to, tint);
+                batch.Add(atlas, solid, new Rect(left, sliceY[1], thickness, middleHeight), Middle, first, first);
+                batch.Add(atlas, solid, new Rect(right - thickness, sliceY[1], thickness, middleHeight), Middle, last, last);
                 return;
             }
-            DrawStripe(new Rect(sliceX[1], top, middleWidth, bottom - top), from, to);
-            DrawSolid(new Rect(left, sliceY[1], sliceX[1] - left, middleHeight), Accent(0));
-            DrawSolid(new Rect(sliceX[2], sliceY[1], right - sliceX[2], middleHeight), Accent(1));
+            DrawGradient(new Rect(sliceX[1], top, middleWidth, bottom - top), from, to, tint);
+            batch.Add(atlas, solid, new Rect(left, sliceY[1], sliceX[1] - left, middleHeight), Middle, first, first);
+            batch.Add(atlas, solid, new Rect(sliceX[2], sliceY[1], right - sliceX[2], middleHeight), Middle, last, last);
         }
 
-        private void DrawStripe(Rect target, float from, float to)
+        private void DrawGradient(Rect target, float from, float to, Color tint) => DrawGradient(solid, target, Middle, from, to, tint);
+
+        private void DrawGradient(SkinSprite sprite, Rect target, Rect source, float from, float to, Color tint)
         {
             if (target.width <= 0 || target.height <= 0) return;
-            theme!.DrawGradient(target, from, to);
+            float start = from, x = target.xMin;
+            Color before = tint * Accent(from);
+            while (start < to)
+            {
+                float end = Mathf.Min(to, theme!.NextTurn(start));
+                float next = end >= to ? target.xMax : batch.AlignX(Mathf.Lerp(target.xMin, target.xMax, (end - from) / (to - from)));
+                Color after = tint * Accent(end);
+                batch.Add(atlas, sprite, new Rect(x, target.y, next - x, target.height), source, before, after);
+                (start, before, x) = (end, after, next);
+            }
         }
 
-        private void DrawGradientCorner(Texture2D texture, Rect area, int column, int row)
+        private void DrawGradientCorner(SkinSprite sprite, Rect area, int column, int row, Color tint)
         {
             var target = new Rect(sliceX[column], sliceY[row], sliceX[column + 1] - sliceX[column], sliceY[row + 1] - sliceY[row]);
             if (target.width <= 0 || target.height <= 0) return;
             var coordinates = new Rect(sliceU[column], sliceV[row + 1], sliceU[column + 1] - sliceU[column], sliceV[row] - sliceV[row + 1]);
-            Color previous = Tint(Accent(area.width > 0 ? Mathf.Clamp01((target.center.x - area.x) / area.width) : 0));
-            GUI.DrawTextureWithTexCoords(target, texture, coordinates);
-            GUI.color = previous;
+            Color color = tint * Accent(area.width > 0 ? Mathf.Clamp01((target.center.x - area.x) / area.width) : 0);
+            batch.Add(atlas, sprite, target, coordinates, color, color);
         }
 
-        private void DrawNineSlice(Texture2D texture, Rect area, int cornerPixels, float clipHeight = float.PositiveInfinity)
+        private void DrawNineSlice(SkinSprite sprite, Rect area, int cornerPixels, Color tint, float floor = float.PositiveInfinity)
         {
-            SetSlices(area, cornerPixels, texture.width);
+            SetSlices(area, cornerPixels, sprite.Width);
             for (int row = 0; row < 3; row++)
             {
                 for (int column = 0; column < 3; column++)
                 {
                     var target = new Rect(sliceX[column], sliceY[row], sliceX[column + 1] - sliceX[column], sliceY[row + 1] - sliceY[row]);
-                    if (target.width <= 0 || target.height <= 0 || target.y >= clipHeight) continue;
+                    if (target.width <= 0 || target.height <= 0 || target.y >= floor) continue;
                     var coordinates = new Rect(sliceU[column], sliceV[row + 1], sliceU[column + 1] - sliceU[column], sliceV[row] - sliceV[row + 1]);
-                    GUI.DrawTextureWithTexCoords(target, texture, coordinates);
+                    batch.Add(atlas, sprite, target, coordinates, tint, tint, floor);
                 }
             }
         }
@@ -351,9 +451,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         {
             float corner = SkinMath.CornerUnits(cornerPixels, area.width, area.height, scale);
             float uv = corner * scale / textureSize;
-            Matrix4x4 view = GUI.matrix;
-            SkinMath.Slice(sliceX, area.x, area.width, corner, view.m00);
-            SkinMath.Slice(sliceY, area.y, area.height, corner, view.m11);
+            SkinMath.Slice(sliceX, area.x, area.width, corner, batch.Scale.x);
+            SkinMath.Slice(sliceY, area.y, area.height, corner, batch.Scale.y);
             Fill(sliceU, 0, uv, 1 - uv, 1);
             Fill(sliceV, 1, 1 - uv, uv, 0);
         }
@@ -366,18 +465,11 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             slices[3] = d;
         }
 
-        private Texture2D Own(Texture2D texture)
-        {
-            owned.Add(texture);
-            return texture;
-        }
-
         private void Release()
         {
-            foreach (var texture in owned) if (texture != null) UnityEngine.Object.Destroy(texture);
-            owned.Clear();
-            fill = ring = shadow = frameHighlight = button = field = buttonBody = fieldBody = controlRing = highlight = pill = disc = ramp = null;
-            check = outline = tick = shine = brightness = null;
+            atlas.Dispose();
+            atlas = new SkinAtlas();
+            stamps.Clear();
             ReleaseEffects();
             revision = -1;
         }
@@ -385,6 +477,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         public void Dispose()
         {
             Release();
+            batch.Dispose();
             theme = null;
         }
     }

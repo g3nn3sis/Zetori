@@ -8,6 +8,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 {
     internal static class Textures
     {
+        internal const int ShimmerLength = 32;
+
         internal static (byte, byte, byte, byte)[] RoundedPixels(int width, int height, (byte, byte, byte, byte) fill, (byte, byte, byte, byte) border, int thickness, int radius)
         {
             var pixels = new (byte, byte, byte, byte)[width * height];
@@ -52,8 +54,6 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             Coverage(size, size, (x, y) => x >= 0.17f && x <= 0.84f &&
                 Math.Abs(y - (0.29f + Math.Abs(x - 0.42f))) <= 0.1f);
 
-        internal static Texture2D CreateTick(int size) => Build(size, size, TickPixels(size));
-
         private static (byte, byte, byte, byte)[] Coverage(int width, int height, Func<float, float, bool> inside)
         {
             const int samples = 4;
@@ -72,20 +72,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             return pixels;
         }
 
-        internal static Texture2D CreateTriangle(int width, int height, bool pointsDown) => Build(width, height, TrianglePixels(width, height, pointsDown));
-
-        internal static Texture2D CreateRightTriangle(int width, int height) => Build(width, height, RightTrianglePixels(width, height));
-
         internal static Texture2D CreateTexture(int width, int height, Color32 fill, Color32 border, int thickness, int radius) =>
             Build(width, height, RoundedPixels(width, height, (fill.r, fill.g, fill.b, fill.a), (border.r, border.g, border.b, border.a), thickness, radius));
-
-        internal static Texture2D CreateRing(int size, int thickness, int radius) =>
-            CreateTexture(size, size, new Color32(255, 255, 255, 0), new Color32(255, 255, 255, 255), thickness, radius);
-
-        internal static Texture2D CreateDisc(int diameter) =>
-            CreateTexture(diameter, diameter, new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), 0, diameter / 2);
-
-        internal static Texture2D CreateShadow(int size, int radius, int blur) => Build(size, size, ShadowPixels(size, radius, blur));
 
         internal static (byte, byte, byte, byte)[] RampPixels(int length)
         {
@@ -98,16 +86,14 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             return pixels;
         }
 
-        internal static Texture2D CreateRamp(int length) => Build(1, length, RampPixels(length));
+        internal static (byte, byte, byte, byte)[] BrightnessPixels() => new (byte, byte, byte, byte)[] { (255, 255, 255, 0), (255, 255, 255, 255) };
 
-        internal static Texture2D CreateBrightness() => Build(2, 1, new (byte, byte, byte, byte)[] { (255, 255, 255, 0), (255, 255, 255, 255) });
-
-        internal static Texture2D CreateShimmer()
+        internal static (byte, byte, byte, byte)[] ShimmerPixels()
         {
-            var pixels = new (byte, byte, byte, byte)[32];
+            var pixels = new (byte, byte, byte, byte)[ShimmerLength];
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = (255, 255, 255, (byte)Math.Round(255 * Math.Sin(Math.PI * i / (pixels.Length - 1))));
-            return Build(pixels.Length, 1, pixels);
+            return pixels;
         }
 
         internal static Texture2D CreateGloss(int length)
@@ -117,11 +103,11 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             return Build(1, length, pixels);
         }
 
-        internal static Texture2D Build(int width, int height, (byte, byte, byte, byte)[] pixels)
+        internal static Texture2D Build(int width, int height, (byte, byte, byte, byte)[] pixels, bool raw = false)
         {
             var colors = new Color32[pixels.Length];
             for (int i = 0; i < colors.Length; i++) colors[i] = new Color32(pixels[i].Item1, pixels[i].Item2, pixels[i].Item3, pixels[i].Item4);
-            var texture = new Texture2D(width, height, TextureFormat.ARGB32, false)
+            var texture = new Texture2D(width, height, TextureFormat.ARGB32, false, raw)
             {
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp,

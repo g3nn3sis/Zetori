@@ -10,6 +10,7 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class PanelWindow
     {
+        private const float MeasuredShare = 0.96f;
         private bool drawBody;
         private bool pointerInside = true;
 
@@ -30,6 +31,8 @@ namespace Zetori.UI.Desktop.Workspace
             bool inside = new Rect(Vector2.zero, drawnSize).Contains(e.mousePosition);
             bool pressed = interactive && inside && e.type == EventType.MouseDown;
             bool right = e.button == 1;
+            layered = e.type == EventType.Repaint;
+            using var scope = skin.Together();
             try
             {
                 GUI.skin = Style.Skin;
@@ -51,6 +54,8 @@ namespace Zetori.UI.Desktop.Workspace
             }
             finally
             {
+                Settle();
+                layered = false;
                 pointerInside = true;
                 (GUI.skin, GUI.enabled, GUI.color) = saved;
             }
@@ -87,6 +92,7 @@ namespace Zetori.UI.Desktop.Workspace
             var area = new Rect(pad, top - slide, Width, Mathf.Max(1, rect.height - top - pad - footer + slide));
             bool outside = pointerInside;
             bool inside = outside && area.Contains(Event.current.mousePosition);
+            Settle();
             GUILayout.BeginArea(area);
             try
             {
@@ -95,8 +101,10 @@ namespace Zetori.UI.Desktop.Workspace
                 float view = maxHeight - top - pad - stripHeight - footer;
                 if (scrollContent)
                 {
+                    Settle();
                     pointerInside = inside && Event.current.mousePosition.y >= stripHeight;
                     current.Scroll = GUILayout.BeginScrollView(current.Scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.Height(view));
+                    barInset = PanelMetrics.ScrollBar + PanelMetrics.ScrollBarGap;
                 }
                 float extent = 0;
                 int start = Navigation.Cursor;
@@ -111,12 +119,21 @@ namespace Zetori.UI.Desktop.Workspace
                         extent = inner.yMax;
                     }
                 }
-                finally { if (scrollContent) GUILayout.EndScrollView(); }
+                finally
+                {
+                    barInset = 0;
+                    if (scrollContent)
+                    {
+                        Settle();
+                        GUILayout.EndScrollView();
+                    }
+                }
                 if (scrollContent && Event.current.type == EventType.Repaint) PaintScrollFades(GUILayoutUtility.GetLastRect(), current.Scroll.y, extent);
             }
             finally
             {
                 pointerInside = outside;
+                Settle();
                 GUILayout.EndArea();
                 GUI.color = outer;
             }
@@ -166,7 +183,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         private float TextHeight(string text, float width, GUIStyle style)
         {
-            width = Mathf.Max(1, width);
+            width = Mathf.Max(1, width * MeasuredShare);
             var key = (text, width, style);
             if (!appearance.Heights.TryGet(key, out float natural))
             {
@@ -193,8 +210,8 @@ namespace Zetori.UI.Desktop.Workspace
         {
             Rect area = Reserve(TextHeight(text, Width - 2, GUI.skin.label));
             Color previous = Dim(alpha);
-            try { GUI.Label(area, text); }
-            finally { GUI.color = previous; }
+            Write(area, text, GUI.skin.label);
+            GUI.color = previous;
             return area;
         }
 

@@ -175,6 +175,7 @@ namespace Zetori.UI.Desktop.Workspace
                 pointerInside = Over(view);
                 if (!popup) skin.DrawControl(view, true, 0);
                 Navigation.FollowList(ref scroll, view.height, count, pitch);
+                Settle();
                 scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, width, height), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
                 try
                 {
@@ -187,7 +188,11 @@ namespace Zetori.UI.Desktop.Workspace
                     }
                     Navigation.Skip(count - range.End);
                 }
-                finally { GUI.EndScrollView(); }
+                finally
+                {
+                    Settle();
+                    GUI.EndScrollView();
+                }
                 PaintScrollFades(view, scroll.y, height);
             }
             finally

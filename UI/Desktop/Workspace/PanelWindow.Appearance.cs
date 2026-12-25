@@ -9,20 +9,8 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class PanelWindow
     {
-        private const int MeasureCapacity = 2048;
-
-        private sealed class Appearance
-        {
-            internal readonly PanelSkin Skin = new();
-            internal readonly MeasureCache<(string Text, float Width, GUIStyle Style), int> Sizes = new(MeasureCapacity);
-            internal readonly MeasureCache<(string Text, float Width, GUIStyle Style), float> Heights = new(MeasureCapacity);
-            internal readonly MeasureCache<(string Text, GUIStyle Style), float> Widths = new(MeasureCapacity);
-            internal GUIStyle? Title, Flat, Row, Value, Entry;
-            internal int Revision = -1;
-            internal float Scale;
-        }
-
-        private readonly Appearance appearance = new();
+        private PanelAppearance appearance = null!;
+        private float barInset;
 
         private PanelSkin skin => appearance.Skin;
 
@@ -36,6 +24,6 @@ namespace Zetori.UI.Desktop.Workspace
 
         private GUIStyle? flatField => appearance.Entry;
 
-        internal float AvailableWidth => Mathf.Max(1, rect.width - Style.Padding * 2 - indent);
+        internal float AvailableWidth => Mathf.Max(1, rect.width - Style.Padding * 2 - indent - barInset);
     }
 }

@@ -47,6 +47,7 @@
 		<Compile Include="..\..\UI\Desktop\Workspace\Docking\SnapMath.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Docking\WindowEdge.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\EffectMath.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\ShelfPacker.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\SkinMath.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Headers\HeaderFit.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Headers\HeaderLayout.cs" />

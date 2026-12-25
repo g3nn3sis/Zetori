@@ -186,7 +186,7 @@ namespace Zetori.UI.Desktop.Workspace
             if ((litEdges & WindowEdge.Bottom) != 0) Line(new Rect(inset, rect.height - EdgeLine, wide, EdgeLine));
             GUI.color = previous;
 
-            void Line(Rect area) => GUI.DrawTexture(PixelAligned(area), Texture2D.whiteTexture);
+            void Line(Rect area) => skin.DrawSolid(PixelAligned(area), Color.white);
         }
     }
 }

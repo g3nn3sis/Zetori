@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace.Drawing;
 
 namespace Zetori.UI.Desktop.Workspace.Docking
 {
@@ -278,18 +279,24 @@ namespace Zetori.UI.Desktop.Workspace.Docking
                 Vector2 corner = DockPosition(hint.Lane, previewY, moving, size, Screen.width / context.Scale, Screen.height / context.Scale);
                 moving.DrawPreview(new Rect(corner, new Vector2(size, hint.Size)));
             }
-            for (int i = 0; i < windows.Length; i++)
+            QuadBatch.Scope? shadows = null;
+            try
             {
-                if (hidden[i]) continue;
-                PanelWindow window = windows[i];
-                Rect area = window.Rect;
-                float visibility = window.ReduceMotion ? 1 : WindowReveal.Of(fade,
-                    area.x * context.Scale / Screen.width, area.y * context.Scale / Screen.height);
-                if (visibility <= 0) continue;
-                window.Draw(content[i], visibility);
-                if (window.Dragged && !docked) SnapWindow(i);
-                window.Dragged = false;
+                for (int i = 0; i < windows.Length; i++)
+                {
+                    if (hidden[i]) continue;
+                    PanelWindow window = windows[i];
+                    Rect area = window.Rect;
+                    float visibility = window.ReduceMotion ? 1 : WindowReveal.Of(fade,
+                        area.x * context.Scale / Screen.width, area.y * context.Scale / Screen.height);
+                    if (visibility <= 0) continue;
+                    window.Draw(content[i], visibility);
+                    shadows ??= window.Together();
+                    if (window.Dragged && !docked) SnapWindow(i);
+                    window.Dragged = false;
+                }
             }
+            finally { shadows?.Dispose(); }
         }
     }
 }

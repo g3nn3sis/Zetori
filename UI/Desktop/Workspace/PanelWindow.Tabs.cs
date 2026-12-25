@@ -105,9 +105,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint || host.Landing is not { Gap: { } gap } landing || landing.Window != this) return;
             float x = Mathf.Clamp(row.x + gap - GapWidth / 2, row.x, row.xMax - GapWidth);
-            Color previous = PanelSkin.Tint(Style.Text);
-            GUI.DrawTexture(PixelAligned(new Rect(x, row.y, GapWidth, row.height)), Texture2D.whiteTexture);
-            GUI.color = previous;
+            skin.DrawSolid(PixelAligned(new Rect(x, row.y, GapWidth, row.height)), Style.Text);
         }
 
         private void PaintLanding()

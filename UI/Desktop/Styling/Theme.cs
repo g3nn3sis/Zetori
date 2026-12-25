@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 
 namespace Zetori.UI.Desktop.Styling
@@ -12,11 +13,13 @@ namespace Zetori.UI.Desktop.Styling
         private const float DesktopOpacity = 0.63f;
         private const float GlassPanelAlpha = 0.68f;
         private const float CycleSpeed = 0.18f;
+        private const float TurnTolerance = 0.0001f;
         private static readonly Color DesktopButton = new Color32(20, 5, 8, 190);
         private static readonly Color DesktopBackground = new Color32(10, 10, 10, 255);
         private static readonly Color DesktopField = new Color32(20, 20, 20, 230);
         private static readonly Color DefaultSecondary = new Color32(56, 197, 248, 255);
         private readonly ThemeSkin skin = new();
+        private readonly PanelAppearance appearance = new();
         private Color accent = Color.red, secondary = DefaultSecondary;
         private Color button = DesktopButton, background = DesktopBackground, fieldColor = DesktopField, text = Color.white;
         private bool compact, animated, gradient, glass, reducedMotion;
@@ -159,6 +162,21 @@ namespace Zetori.UI.Desktop.Styling
             return Color.Lerp(Accent, Secondary, Cycles ? Mathf.PingPong(2 * t + Phase * 2, 1) : Mathf.Clamp01(t));
         }
 
+        internal float NextTurn(float t)
+        {
+            if (!Cycles) return float.PositiveInfinity;
+            float turns = 2 * (t + Phase);
+            float next = Mathf.Floor(turns) + 1;
+            if (next - turns < TurnTolerance) next++;
+            return next / 2 - Phase;
+        }
+
+        internal PanelAppearance Look(float scale)
+        {
+            appearance.Ensure(this, scale);
+            return appearance;
+        }
+
         internal void DrawGradient(Rect area, float from = 0, float to = 1)
         {
             if (Event.current.type == EventType.Repaint) skin.Stripe(this, area, from, to);
@@ -218,6 +236,10 @@ namespace Zetori.UI.Desktop.Styling
             Revision++;
         }
 
-        public void Dispose() => skin.Dispose();
+        public void Dispose()
+        {
+            skin.Dispose();
+            appearance.Dispose();
+        }
     }
 }

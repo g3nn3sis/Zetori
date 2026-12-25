@@ -16,20 +16,14 @@ namespace Zetori.UI.Desktop.Workspace
         private const float ArrowWidth = 8;
         private const float ArrowHeight = 5;
         private const float MinimumArrowHeight = 0.5f;
-        private const int ArrowTextureWidth = 32;
-        private const int ArrowTextureHeight = 20;
-        private const float IconSize = 14;
+        private const float IconSize = PanelSkin.IconSize;
         private const float IconGap = 5;
         private const float TitleIndent = 3;
         private const float UnderlineAlpha = 0.7f;
         private const float UnderlineHeight = 1;
         private const float ContentSlide = 10;
-        private static readonly Rect Upright = new(0, 0, 1, 1);
-        private static readonly Rect Flipped = new(0, 1, 1, -1);
 
         private bool ShowsContent => Expanded || rect.height > HeaderHeight + 0.5f;
-
-        private bool BakeIcon => Style.Gradient && (!Style.Animated || Style.ReducedMotion);
 
         private float Openness
         {
@@ -57,7 +51,7 @@ namespace Zetori.UI.Desktop.Workspace
             PaintLanding();
             float arrowX = width - ArrowAreaWidth;
             float x = Style.Padding + TitleIndent;
-            if (symbol != null)
+            if (icon is { } symbol)
             {
                 DrawIcon(new Rect(x, (height - IconSize) * 0.5f, IconSize, IconSize), symbol);
                 x += IconSize + IconGap;
@@ -97,13 +91,12 @@ namespace Zetori.UI.Desktop.Workspace
 
         private Color Accent(float across) => Style.Gradient ? Style.Sample(Mathf.Clamp01(across)) : Style.Accent;
 
-        private void DrawIcon(Rect area, Texture2D art)
+        private void DrawIcon(Rect area, int symbol)
         {
             if (Event.current.type != EventType.Repaint) return;
-            Color previous = GUI.color;
-            if (!BakeIcon) GUI.color = previous * Accent(area.center.x / drawnSize.x);
-            GUI.DrawTexture(area, art, ScaleMode.ScaleToFit);
-            GUI.color = previous;
+            bool cycles = Style.Gradient && Style.Cycles;
+            Color from = cycles ? Accent(area.center.x / drawnSize.x) : Accent(0);
+            skin.DrawIcon(symbol, area, from, cycles ? from : Accent(1));
         }
 
         private void DrawUnderline(float width, float height, float open)

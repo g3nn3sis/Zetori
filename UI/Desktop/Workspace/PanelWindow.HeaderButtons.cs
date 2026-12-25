@@ -61,19 +61,13 @@ namespace Zetori.UI.Desktop.Workspace
         {
             float space = BadgeSpace(badge);
             area.width = Mathf.Max(0, area.width - space);
-            if (headerItems.Count == 0 && badge == null)
+            float text = area.width;
+            if (headerItems.Count == 0 && badge == null) Write(area, Title, titleStyle!);
+            else
             {
-                GUI.Label(area, Title, titleStyle);
-                return;
+                text = Mathf.Min(area.width, TextWidth(Title, titleStyle!));
+                Write(area, Title, titleStyle!, text == area.width ? Fit(Title, area.width, titleStyle!) : null);
             }
-            float text = Mathf.Min(area.width, TextWidth(Title, titleStyle!));
-            int points = titleStyle!.fontSize;
-            try
-            {
-                if (text == area.width) titleStyle.fontSize = Fit(Title, area.width, titleStyle);
-                GUI.Label(area, Title, titleStyle);
-            }
-            finally { titleStyle.fontSize = points; }
             if (badge == null || Event.current.type != EventType.Repaint) return;
             float x = area.x + text + BadgeGap;
             PaintBadge(badge, new Rect(x, area.y, space - BadgeGap, area.height), Accent(0.5f));
@@ -185,6 +179,7 @@ namespace Zetori.UI.Desktop.Workspace
             if (texture == null) return;
             float size = pixels / host.Scale;
             Vector2 corner = PixelAligned(new Rect(area.center.x - size / 2, area.center.y - size / 2, 0, 0)).position;
+            Settle();
             Color previous = PanelSkin.Tint(color);
             GUI.DrawTexture(new Rect(corner.x, corner.y, size, size), texture);
             GUI.color = previous;
