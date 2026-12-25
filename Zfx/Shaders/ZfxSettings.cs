@@ -25,7 +25,7 @@ namespace Zetori.Zfx.Shaders
             KeepFrameRate = config.Bind(Section, "Keep Frame Rate", true, "Lower ZFX quality by itself when the game falls behind, and raise it again when there is room.");
             SmoothEdges = config.Bind(Section, "Smooth Edges", true, "Anti-aliasing that softens jagged edges.");
             RealSurfaces = config.Bind(Section, "Real Surfaces", true, "Reads the true colour, shape and shine of everything in view, for sharper light and Own Light. Draws the map once more, so turn it off on a slow PC.");
-            SteadyPicture = config.Bind(Section, "Steady Picture", true, "Blends each frame with the last few so edges and leaves stop shimmering. Never used in the headset.");
+            SteadyPicture = config.Bind(Section, "Steady Picture", false, "Blends each frame with the last few so edges and leaves stop shimmering. Never used in the headset.");
             RainReacts = config.Bind(Section, "Rain Wets The World", true, "Add puddles, wet surfaces and mist while it rains in the game.");
             for (int i = 0; i < controls.Length; i++)
             {
