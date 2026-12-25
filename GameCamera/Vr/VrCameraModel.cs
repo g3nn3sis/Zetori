@@ -135,6 +135,13 @@ namespace Zetori.GameCamera.Vr
             previewCamera.enabled = false;
         }
 
+        internal void WarmPreview(Transform view)
+        {
+            shell.Hide();
+            previewCamera.transform.SetPositionAndRotation(view.position, view.rotation);
+            previewCamera.enabled = true;
+        }
+
         internal Pose LensPose(float scale) =>
             new Pose(Root.position + Root.rotation * (Lens.localPosition * scale), Root.rotation * Lens.localRotation);
 

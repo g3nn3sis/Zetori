@@ -44,7 +44,7 @@ namespace Zetori.UI.Desktop.Workspace.Headers
             textures.Clear();
         }
 
-        private static IconGraphic Shape(string body) => SvgIcon.Parse(Frame + body + "</svg>");
+        private static IconGraphic Shape(string body) => SvgReader.Read(Frame + body + "</svg>");
 
         private static void Release(Texture2D? texture)
         {

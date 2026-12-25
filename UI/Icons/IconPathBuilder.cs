@@ -6,6 +6,8 @@ namespace Zetori.UI.Icons
 {
     internal sealed class IconPathBuilder
     {
+        private const double SmoothTurn = 0.94;
+
         private readonly IconShape? fill, stroke;
 
         private readonly double radius;
@@ -15,6 +17,8 @@ namespace Zetori.UI.Icons
         private Point start;
 
         private bool hasSegment;
+
+        private Point heading;
 
         internal Point Current { get; private set; }
 
@@ -48,11 +52,26 @@ namespace Zetori.UI.Icons
 
         internal void Line(Point to)
         {
-            if (hasSegment) stroke?.Round(Current, radius);
+            Point next = Direction(Current, to);
+            if (hasSegment) Join(next);
             fill?.Connect(Current, to);
             stroke?.Stroke(Current, to, radius);
             Current = to;
             hasSegment = true;
+            heading = next;
+        }
+
+        private void Join(Point next)
+        {
+            if (heading.X * next.X + heading.Y * next.Y > SmoothTurn) stroke?.Wedge(Current, heading, next, radius);
+            else stroke?.Round(Current, radius);
+        }
+
+        private static Point Direction(Point from, Point to)
+        {
+            Point delta = to - from;
+            double length = delta.Length;
+            return length > 0 ? delta * (1 / length) : default;
         }
 
         internal void Cubic(Point first, Point second, Point target)

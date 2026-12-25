@@ -41,6 +41,29 @@ namespace Zetori.Tests.UI.Icons
         }
 
         [Fact]
+        public void PanelGlyphMeshesStayLightAndCoverTheSameAreaAsTheirPicture()
+        {
+            const int size = 96;
+            var assembly = typeof(IconRenderingTests).Assembly;
+            foreach (IconGlyph glyph in Enum.GetValues(typeof(IconGlyph)))
+            {
+                using var stream = assembly.GetManifestResourceStream($"Zetori.Icons.Panels.{glyph.ToString().ToLowerInvariant()}.svg");
+                Assert.NotNull(stream);
+                using var reader = new StreamReader(stream);
+                var graphic = SvgReader.Read(reader.ReadToEnd());
+                var mesh = IconTessellator.Tessellate(graphic);
+
+                Assert.InRange(mesh.VertexCount, 4, 4000);
+                if (graphic.Layers.Count > 1) continue;
+                double area = 0;
+                for (int i = 0; i < mesh.VertexCount; i += 4)
+                    area += (mesh[i + 1].X - mesh[i].X + mesh[i + 2].X - mesh[i + 3].X) / 2 * (mesh[i + 2].Y - mesh[i].Y);
+                double covered = graphic.Coverage(size).Sum(alpha => (double)alpha) / (size * size);
+                Assert.InRange(area, covered * 0.98, covered * 1.02);
+            }
+        }
+
+        [Fact]
         public void PanelGlyphsDrawCurvesWithCubicsBecauseTheArcRendererMisplacesCentres()
         {
             var assembly = typeof(IconRenderingTests).Assembly;

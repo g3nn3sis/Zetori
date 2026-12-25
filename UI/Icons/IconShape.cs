@@ -58,6 +58,19 @@ namespace Zetori.UI.Icons
             Connect(a + normal, a - normal);
         }
 
+        internal void Wedge(Point corner, Point before, Point after, double radius)
+        {
+            double turn = before.X * after.Y - before.Y * after.X;
+            if (turn == 0) return;
+            double reach = turn > 0 ? -radius : radius;
+            Point first = corner + new Point(-before.Y, before.X) * reach;
+            Point second = corner + new Point(-after.Y, after.X) * reach;
+            if (turn < 0) (first, second) = (second, first);
+            Connect(corner, first);
+            Connect(first, second);
+            Connect(second, corner);
+        }
+
         internal void Round(Point center, double radius)
         {
             Point start = center + new Point(radius, 0);

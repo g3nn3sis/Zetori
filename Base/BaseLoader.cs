@@ -7,6 +7,9 @@ using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Player.Movement;
 using Zetori.Shared;
+using Zetori.UI;
+using Zetori.UI.Desktop.Workspace.Drawing;
+using Zetori.UI.Icons;
 using Zetori.UI.Loading;
 using Zetori.Updates;
 
@@ -43,6 +46,7 @@ namespace Zetori.Base
         void Start()
         {
             if (stopped) return;
+            IconLibrary.Preload(SkinMath.Px(PanelSkin.IconSize, UiScale.Factor));
             ComponentHost.Prepare();
             try { HarmonyPatches.ApplyHarmonyPatches(); }
             catch (Exception e) { Log.Exception(e, "Applying Harmony patches failed"); }

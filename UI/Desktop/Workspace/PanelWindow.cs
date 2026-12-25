@@ -173,8 +173,8 @@ namespace Zetori.UI.Desktop.Workspace
         {
             Refresh();
             body = draw;
-            visibility = RevealAlpha(reveal);
-            interactive = GUI.enabled;
+            visibility = host.Veiled ? 0 : RevealAlpha(reveal);
+            interactive = GUI.enabled && !host.Veiled;
             Rect window = PixelAligned(rect);
             drawnSize = window.size;
             Vector2 stretch = ReduceMotion ? Vector2.one : motion.Scale * RevealScale(reveal, host.Animations.RevealOvershoot);

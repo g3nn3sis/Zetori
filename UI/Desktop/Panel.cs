@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.UI.Icons;
 
 namespace Zetori.UI.Desktop
 {
@@ -12,7 +13,7 @@ namespace Zetori.UI.Desktop
         internal const float ListHeight = 160f;
         private readonly PanelHost host;
         private readonly Action<IPanelSurface> render;
-        private readonly string? svg;
+        private readonly IconGraphic? icon;
         private Action<IPanelSurface>? content;
         private DesktopMenu? menu;
         private bool standalone;
@@ -23,10 +24,10 @@ namespace Zetori.UI.Desktop
         private float lastHeight;
         private Vector2 position;
 
-        internal Panel(float width, string title, PanelHost host, string? svg)
+        internal Panel(float width, string title, PanelHost host, IconGraphic? icon)
         {
             this.host = host;
-            this.svg = svg;
+            this.icon = icon;
             Width = width;
             Title = title;
             render = host.Rendering.Bind(this, Render);
@@ -73,7 +74,7 @@ namespace Zetori.UI.Desktop
             menu = owner;
             Id = id;
             content = draw;
-            owner.Workspace.AddPanel(id, Title, render, column, expanded, svg);
+            owner.Workspace.AddPanel(id, Title, render, column, expanded, icon);
         }
 
         internal void SetMarked(bool marked)

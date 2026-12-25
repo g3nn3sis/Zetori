@@ -11,6 +11,7 @@ namespace Zetori.UI.Desktop.Workspace.Docking
     {
         private const float Margin = DockingOptions.Margin, Gap = DockingOptions.Gap;
         private const float SnapSeconds = 0.1f;
+        private const float VeiledFade = 0.0001f;
         private readonly PanelWindow[] windows;
         private readonly WindowHost context;
         private readonly Func<int, Vector2?> load;
@@ -152,7 +153,8 @@ namespace Zetori.UI.Desktop.Workspace.Docking
 
         internal void Reveal(bool visible, float dt)
         {
-            fade = WindowReveal.Advance(fade, visible, dt * context.Theme.AnimationSpeed, context.Theme.ReducedMotion);
+            if (context.Veiled) fade = VeiledFade;
+            else fade = WindowReveal.Advance(fade, visible, dt * context.Theme.AnimationSpeed, context.Theme.ReducedMotion);
         }
 
         private void Persist()
@@ -287,7 +289,7 @@ namespace Zetori.UI.Desktop.Workspace.Docking
                     if (hidden[i]) continue;
                     PanelWindow window = windows[i];
                     Rect area = window.Rect;
-                    float visibility = window.ReduceMotion ? 1 : WindowReveal.Of(fade,
+                    float visibility = window.ReduceMotion || context.Veiled ? 1 : WindowReveal.Of(fade,
                         area.x * context.Scale / Screen.width, area.y * context.Scale / Screen.height);
                     if (visibility <= 0) continue;
                     window.Draw(content[i], visibility);

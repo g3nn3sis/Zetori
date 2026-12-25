@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Diagnostics;
 using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -32,6 +33,7 @@ namespace Zetori.UI.InGame
         private const int WarmVisualsPerCard = 4;
         private const int WarmIconsPerCard = 2;
         private const float WarmDepth = 5000f;
+        private const double WarmSeconds = 0.004;
         private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
@@ -188,8 +190,11 @@ namespace Zetori.UI.InGame
             GorillaTagger? tagger = GorillaTagger.Instance;
             GTPlayer? player = GTPlayer.Instance;
             if (tagger == null || player == null) return false;
-            EnsureModel();
-            if (model == null || visuals == null) return false;
+            if (model == null || visuals == null)
+            {
+                EnsureModel();
+                return false;
+            }
             if (Warming(visuals))
             {
                 WarmUp(tagger, player, model, visuals, Time.unscaledTime);
@@ -368,11 +373,17 @@ namespace Zetori.UI.InGame
 
         private void WarmUp(GorillaTagger tagger, GTPlayer player, InGameModel panel, InGameVisuals drawn, float now)
         {
+            Stopwatch spent = Stopwatch.StartNew();
+            while (Warming(drawn) && spent.Elapsed.TotalSeconds < WarmSeconds)
+            {
+                if (drawn.Warming) drawn.WarmStep();
+                else companions?.WarmStep();
+            }
+            if (Warming(drawn)) return;
             panel.Root.position = player.transform.position + Vector3.down * WarmDepth;
             panel.Show();
             panel.SetScale(0f, Vector2.one);
             UpdateContent(tagger, panel, drawn, ColorSpace.Current.Color, now);
-            if (!drawn.Warming) companions?.WarmStep();
         }
 
         private void Recenter()

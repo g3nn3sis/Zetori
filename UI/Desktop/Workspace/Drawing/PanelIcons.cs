@@ -8,19 +8,18 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 {
     internal static class PanelIcons
     {
-        private static readonly Dictionary<string, int> known = new(StringComparer.Ordinal);
         private static readonly List<IconGraphic> graphics = new();
         private static readonly List<(byte, byte, byte, byte)[]> masks = new();
         private static int maskSize;
 
         internal static int Count => graphics.Count;
 
-        internal static int Register(string svg)
+        internal static int Register(IconGraphic graphic)
         {
-            if (known.TryGetValue(svg, out int index)) return index;
-            known.Add(svg, index = graphics.Count);
-            graphics.Add(SvgIcon.Parse(svg));
-            return index;
+            int index = graphics.IndexOf(graphic);
+            if (index >= 0) return index;
+            graphics.Add(graphic);
+            return graphics.Count - 1;
         }
 
         internal static IReadOnlyList<(byte, byte, byte, byte)[]> Masks(int pixels)
@@ -33,7 +32,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         private static (byte, byte, byte, byte)[] Mask(IconGraphic graphic, int size)
         {
-            float[] coverage = IconRasterizer.Coverage(graphic, size);
+            float[] coverage = graphic.Coverage(size);
             var pixels = new (byte, byte, byte, byte)[coverage.Length];
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)

@@ -30,6 +30,7 @@ namespace Zetori.UI
     internal sealed class CoreUI : ObjectComponent
     {
         internal const float FadeDuration = 0.18f;
+        private const int WarmDraws = 2;
 
         private readonly IdlePanels idle = new IdlePanels();
         private PanelOrchestrator? panels;
@@ -37,6 +38,8 @@ namespace Zetori.UI
         private ReplayTimeline? timeline;
         private float timelineProgress;
         private bool panelsShown = true;
+        private bool panelsReleased;
+        private int warmDraws;
         private bool wasReplaying;
         private bool wasInVr;
         private bool desktopDefaultApplied;
@@ -53,7 +56,7 @@ namespace Zetori.UI
 
         private static bool CtrlHeld => Keyboard.current is Keyboard keyboard && keyboard.ctrlKey.isPressed;
 
-        private bool UpdatePromptHoldsPanels => panels == null && updatePrompt != null && updatePrompt.Expanded && !VrCameraRig.HeadsetActive;
+        private bool UpdatePromptHoldsPanels => !panelsReleased && updatePrompt != null && updatePrompt.Expanded && !VrCameraRig.HeadsetActive;
 
         internal void Update()
         {
@@ -63,6 +66,8 @@ namespace Zetori.UI
             TickUpdatePrompt();
             if (UpdatePromptHoldsPanels) return;
             panels ??= new PanelOrchestrator();
+            if (!panelsReleased) panels.Veil(false);
+            panelsReleased = true;
             KeyBinds.Tick();
             ApplyDefaultPreset(panels);
             TickTour(panels);
@@ -143,9 +148,10 @@ namespace Zetori.UI
             if (LoadingScreen.Showing)
             {
                 PrepareInGamePanel();
+                PrepareDesktopPanels();
                 return;
             }
-            if (panels == null) return;
+            if (panels == null || !panelsReleased) return;
             if (VrCameraRig.HeadsetActive || VrPreview.MouseDriven) inGamePanel ??= new InGamePanel(panels);
             try { inGamePanel?.Tick(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel", e, "Updating the in-game panel failed"); }
@@ -158,9 +164,9 @@ namespace Zetori.UI
             try
             {
                 Stopwatch watch = StartupTiming.Begin();
-                panels ??= new PanelOrchestrator();
-                inGamePanel ??= new InGamePanel(panels);
-                if (inGamePanel.Prepare()) preparation.MarkPanelReady();
+                if (panels == null) panels = new PanelOrchestrator();
+                else if (inGamePanel == null) inGamePanel = new InGamePanel(panels);
+                else if (inGamePanel.Prepare()) preparation.MarkPanelReady();
                 StartupTiming.Report("preparing the in-game panel", watch);
             }
             catch (Exception e)
@@ -168,6 +174,37 @@ namespace Zetori.UI
                 preparation.Fail();
                 Log.ExceptionOnce("in-game-panel-prepare", e, "Preparing the in-game panel failed");
             }
+        }
+
+        private void PrepareDesktopPanels()
+        {
+            if (VrCameraRig.HeadsetActive || warmDraws >= WarmDraws) return;
+            try
+            {
+                if (panels == null)
+                {
+                    Stopwatch watch = StartupTiming.Begin();
+                    panels = new PanelOrchestrator();
+                    panels.Veil(true);
+                    ApplyDefaultPreset(panels);
+                    StartupTiming.Report("creating the desktop panels", watch);
+                }
+                DesktopHost.Instance.SyncTheme();
+                panels.Reveal(true);
+                panels.Tick(false);
+            }
+            catch (Exception e)
+            {
+                warmDraws = WarmDraws;
+                Log.ExceptionOnce("desktop-panels-prepare", e, "Preparing the desktop panels failed");
+            }
+        }
+
+        private void WarmDesktopPanels()
+        {
+            if (panels == null || VrCameraRig.HeadsetActive || warmDraws >= WarmDraws) return;
+            panels.Draw();
+            if (Event.current.type == EventType.Repaint) warmDraws++;
         }
 
         private void ApplyDefaultPreset(PanelOrchestrator orchestrator)
@@ -201,11 +238,15 @@ namespace Zetori.UI
 
         internal void OnGUI()
         {
-            if (LoadingScreen.Showing) return;
-            if (panels != null) DrawLayers(panels);
+            if (LoadingScreen.Showing)
+            {
+                WarmDesktopPanels();
+                return;
+            }
+            if (panels != null && panelsReleased) DrawLayers(panels);
             DrawPrompts();
             Toast.Feed.Draw();
-            panels?.DrawHoverHelp();
+            if (panelsReleased) panels?.DrawHoverHelp();
         }
 
         private void DrawPrompts()

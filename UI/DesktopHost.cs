@@ -13,7 +13,7 @@ namespace Zetori.UI
         internal static readonly PanelHost Instance = new PanelHost();
 
         internal static Panel Create(float width, string title, IconGlyph glyph) =>
-            new Panel(width, title, Instance, IconLibrary.Svg(glyph));
+            new Panel(width, title, Instance, IconLibrary.Graphic(glyph));
 
         internal static void ApplyText(GUIStyle style, Theme theme)
         {

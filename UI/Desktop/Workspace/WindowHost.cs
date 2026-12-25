@@ -37,6 +37,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool Keyboard { get; set; } = true;
 
+        internal bool Veiled { get; set; }
+
         internal PopupState Popup { get; } = new();
 
         internal Theme? PopupTheme { get; set; }

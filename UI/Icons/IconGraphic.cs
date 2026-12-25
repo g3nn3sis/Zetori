@@ -14,12 +14,26 @@ namespace Zetori.UI.Icons
 
         internal int EdgeCount;
 
+        private float[]? coverage;
+
+        private int coverageSize;
+
         internal IconGraphic(double x, double y, double width, double height)
         {
             double side = Math.Max(width, height);
             if (Math.Min(width, height) < 0.00001) throw new FormatException("Invalid SVG viewBox.");
             Scale = 1 / side;
             Offset = new Point((side - width) / 2 - x, (side - height) / 2 - y);
+        }
+
+        internal float[] Coverage(int size)
+        {
+            lock (Layers)
+            {
+                if (coverage != null && coverageSize == size) return coverage;
+                coverageSize = size;
+                return coverage = IconRasterizer.Coverage(this, size);
+            }
         }
 
         internal Point Normalize(Point p) => (p + Offset) * Scale;

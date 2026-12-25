@@ -159,6 +159,8 @@ namespace Zetori.UI.Desktop
             wardrobe.Show(value && visible[Wardrobe]);
         }
 
+        internal void Veil(bool veiled) => desktop.Workspace.Veiled = veiled;
+
         private bool UpdateVisibility()
         {
             bool special = false;

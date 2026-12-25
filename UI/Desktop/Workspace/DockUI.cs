@@ -8,6 +8,7 @@ using Zetori.UI.Desktop.Workspace.Docking;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Desktop.Workspace.Layouts;
 using Zetori.UI.Desktop.Workspace.Navigation;
+using Zetori.UI.Icons;
 
 namespace Zetori.UI.Desktop.Workspace
 {
@@ -61,6 +62,11 @@ namespace Zetori.UI.Desktop.Workspace
 
         public bool Visible { get; set; } = true;
 
+        internal bool Veiled
+        {
+            set => host.Veiled = value;
+        }
+
         public bool Typing => Visible && !disposed && (HasModal || host.Popup.Blocks || host.Carried != null || host.MovesTab || host.Typing);
 
         internal float Scale { get; set; } = 1;
@@ -105,13 +111,13 @@ namespace Zetori.UI.Desktop.Workspace
             }
         }
 
-        public void AddPanel(string id, string title, Action<IPanelSurface> draw, int column = 0, bool expanded = true, string? svg = null)
+        public void AddPanel(string id, string title, Action<IPanelSurface> draw, int column = 0, bool expanded = true, IconGraphic? icon = null)
         {
             CheckAlive();
             Identifiers.Validate(id, nameof(id));
             if (indices.ContainsKey(id)) throw new ArgumentException($"Duplicate panel '{id}'.", nameof(id));
 
-            var window = new PanelWindow(width, title, host, svg != null ? PanelIcons.Register(svg) : null);
+            var window = new PanelWindow(width, title, host, icon != null ? PanelIcons.Register(icon) : null);
             window.Expanded = layout.TryRead(id, out var record) ? record.Expanded : expanded;
             indices[id] = entries.Count;
             entries.Add(new(id, column, expanded, window, draw));

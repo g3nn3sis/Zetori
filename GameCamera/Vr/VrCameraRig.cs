@@ -121,11 +121,16 @@ namespace Zetori.GameCamera.Vr
             }
         }
 
-        internal void Prepare(CameraWrapper output)
+        internal bool Prepare(CameraWrapper output)
         {
-            if (model != null) return;
+            if (model != null)
+            {
+                model.Hide();
+                return true;
+            }
             model = VrCameraModel.Create(output.Camera);
-            model.Hide();
+            model.WarmPreview(output.Transform);
+            return false;
         }
 
         internal void PutAway()

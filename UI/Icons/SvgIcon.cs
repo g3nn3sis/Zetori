@@ -8,21 +8,16 @@ namespace Zetori.UI.Icons
 {
     internal static class SvgIcon
     {
-        public static IconGraphic Parse(string svg) => SvgReader.Read(svg);
-
-        public static Texture2D? CreateTexture(IconGraphic graphic, string name, int size,
-            Func<float, float, Color>? tint = null)
+        internal static Texture2D? CreateTexture(IconGraphic graphic, string name, int size)
         {
-            if (graphic == null || size < 1) return null;
-            float[] mask = IconRasterizer.Coverage(graphic, size);
+            if (size < 1) return null;
+            float[] mask = graphic.Coverage(size);
             var pixels = new Color[mask.Length];
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    Color color = tint?.Invoke((x + 0.5f) / size, (y + 0.5f) / size) ?? Color.white;
-                    color.a *= mask[y * size + x];
-                    pixels[(size - 1 - y) * size + x] = color;
+                    pixels[(size - 1 - y) * size + x] = new Color(1f, 1f, 1f, mask[y * size + x]);
                 }
             }
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -41,10 +36,8 @@ namespace Zetori.UI.Icons
             }
         }
 
-        public static Mesh? CreateMesh(IconGraphic graphic, string name)
+        internal static Mesh CreateMesh(IconGeometry data, string name)
         {
-            if (graphic == null) return null;
-            var data = IconTessellator.Tessellate(graphic);
             var vertices = new Vector3[data.VertexCount];
             var uv = new Vector2[vertices.Length];
             for (int i = 0; i < vertices.Length; i++)

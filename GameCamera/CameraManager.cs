@@ -235,8 +235,7 @@ namespace Zetori.GameCamera
             {
                 Stopwatch watch = StartupTiming.Begin();
                 vrRig ??= new VrCameraRig();
-                vrRig.Prepare(output);
-                preparation.MarkTabletReady();
+                if (vrRig.Prepare(output)) preparation.MarkTabletReady();
                 StartupTiming.Report("building the camera tablet", watch);
             }
             catch (Exception e)
@@ -248,6 +247,7 @@ namespace Zetori.GameCamera
 
         private void PutVrCameraAway()
         {
+            if (LoadingScreen.Showing) return;
             try { vrRig?.PutAway(); }
             catch (Exception e) { Log.ExceptionOnce("vr-camera-put-away", e, "Putting away the VR camera failed"); }
         }

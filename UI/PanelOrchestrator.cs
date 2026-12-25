@@ -53,6 +53,8 @@ namespace Zetori.UI
             workspace.Show(shown);
         }
 
+        internal void Veil(bool veiled) => workspace.Veil(veiled);
+
         internal void Tick(bool timelineVisible)
         {
             for (int i = 0; i < PanelCount; i++) SyncMarker(i);
