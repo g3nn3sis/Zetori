@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Base.Config;
 using Zetori.History;
 using Zetori.Player.Lobbies;
 using Zetori.Player.Local;
@@ -40,8 +41,16 @@ namespace Zetori.UI.Panels
             panel.Hint("Leave this public room and request another with the same map, mode and queue. Matchmaking may return the same room.");
             if (PublicLobbies.Status.Length > 0) panel.Label(PublicLobbies.Status);
             DrawSavedRooms(panel);
+            DrawMode(panel);
             panel.Button("Reset Layout", () => panel.Confirm("Reset Layout", "Every panel goes back to its default place, and tabs, sizes, pins and closed panels are reset. This can't be undone.", owner.ResetLayout));
             panel.Hint("Put every panel back in its default place.");
+        }
+
+        private static void DrawMode(IPanelSurface panel)
+        {
+            bool simple = panel.Toggle("Mode", !CasterConfig.AdvancedMode.Value, "Simple", "Advanced");
+            panel.Hint(CasterConfig.AdvancedMode);
+            CasterConfig.AdvancedMode.Value = !simple;
         }
 
         private void DrawSavedRooms(IPanelSurface panel)

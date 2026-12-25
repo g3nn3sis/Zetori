@@ -44,6 +44,22 @@ namespace Zetori.UI.Desktop.Workspace
             if (maximized == id) maximized = null;
         }
 
+        public void ShelvePanel(string id)
+        {
+            CheckAlive();
+            var entry = Entry(id);
+            if (Root(entry) == entry && Neighbour(entry, entry) is { } heir) Hand(entry, heir);
+            ClosePanel(id);
+        }
+
+        public void UnhidePanel(string id)
+        {
+            CheckAlive();
+            var entry = Entry(id);
+            entry.Hidden = false;
+            entry.ClosedAlone = false;
+        }
+
         public void MinimizePanel(string id)
         {
             CheckAlive();

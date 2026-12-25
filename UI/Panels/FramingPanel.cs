@@ -38,6 +38,7 @@ namespace Zetori.UI.Panels
             panel.Hint(Framing.Aspect);
             Framing.Aspect.Value = aspect;
             if (aspect == FramingAspect.Custom) DrawCustomShape(panel);
+            if (!CasterConfig.AdvancedMode.Value) return;
             if (panel.Fold("Frame")) panel.Indented(() => DrawFrame(panel));
             if (panel.Fold("Guides")) panel.Indented(() => DrawGuides(panel));
             Letterbox.Enabled.Value = panel.FoldToggle("Letterbox", Letterbox.Enabled.Value, out bool open);

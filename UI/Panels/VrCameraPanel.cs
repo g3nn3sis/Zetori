@@ -33,17 +33,22 @@ namespace Zetori.UI.Panels
                 ShotButton(panel, "Follow", VrCameraMode.Follower);
                 ShotButton(panel, "Hand", VrCameraMode.Handheld);
             }
+            if (CasterConfig.AdvancedMode.Value) DrawTuning(panel);
+            CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, MinimumFieldOfView, MaximumFieldOfView, "F0", "°");
+            panel.Hint(CasterConfig.FieldOfView);
+            panel.Label("With Stream From Camera on, double press right primary to bring out the camera tablet.");
+            DrawFilming(panel);
+            if (panel.Fold("Spots")) panel.Indented(() => DrawSpots(panel));
+        }
+
+        private static void DrawTuning(IPanelSurface panel)
+        {
             CasterConfig.VrFirstPersonCosmetics.Value = panel.Toggle("First Person Cosmetics", CasterConfig.VrFirstPersonCosmetics.Value);
             panel.Hint(CasterConfig.VrFirstPersonCosmetics);
             CasterConfig.VrRollLock.Value = panel.Toggle("Roll Lock", CasterConfig.VrRollLock.Value);
             panel.Hint(CasterConfig.VrRollLock);
             CasterConfig.VrSmoothing.Value = panel.Toggle("Smooth Camera", CasterConfig.VrSmoothing.Value);
             panel.Hint(CasterConfig.VrSmoothing);
-            CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, MinimumFieldOfView, MaximumFieldOfView, "F0", "°");
-            panel.Hint(CasterConfig.FieldOfView);
-            panel.Label("With Stream From Camera on, double press right primary to bring out the camera tablet.");
-            DrawFilming(panel);
-            if (panel.Fold("Spots")) panel.Indented(() => DrawSpots(panel));
         }
 
         private static void DrawFilming(IPanelSurface panel)

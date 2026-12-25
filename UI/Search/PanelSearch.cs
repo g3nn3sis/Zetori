@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Base.Config;
 using System.Text;
 using UnityEngine;
 using Zetori.Base.Config.Keys;
@@ -17,6 +18,8 @@ namespace Zetori.UI.Search
         private const int QueryLength = 40;
         private const int MaximumResults = 8;
         private const string Title = "Search";
+
+        private const string AdvancedSuggestion = "Webs";
 
         private static readonly string[] Suggestions = { "Replay", "Skies", "Webs", "Scoreboard" };
 
@@ -123,6 +126,7 @@ namespace Zetori.UI.Search
             if (surface == null) return;
             for (int i = 0; i < Suggestions.Length; i++)
             {
+                if (Suggestions[i] == AdvancedSuggestion && !CasterConfig.AdvancedMode.Value) continue;
                 surface.Button(Suggestions[i], suggest[i]);
                 surface.Hint(suggestHints[i]);
             }

@@ -33,19 +33,35 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.InGamePreviewPanel);
             CasterConfig.InGameYouPanel.Value = panel.Toggle("You Panel", CasterConfig.InGameYouPanel.Value);
             panel.Hint(CasterConfig.InGameYouPanel);
-            CasterConfig.InGamePanelHaptics.Value = panel.Toggle("Haptics", CasterConfig.InGamePanelHaptics.Value);
-            panel.Hint(CasterConfig.InGamePanelHaptics);
-            InteractionSoundControls.Draw(panel);
+            if (CasterConfig.AdvancedMode.Value) DrawFeedback(panel);
             CasterConfig.InGamePanelOnStream.Value = panel.Toggle("Show On Stream", CasterConfig.InGamePanelOnStream.Value);
             panel.Hint(CasterConfig.InGamePanelOnStream);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
             panel.Hint(CasterConfig.HideRoomCodes);
-            CasterConfig.ShowTips.Value = panel.Toggle("Tips", CasterConfig.ShowTips.Value);
-            panel.Hint(CasterConfig.ShowTips);
-            FontPicker.Draw(panel, CasterConfig.HudFont, "Headset Text Font");
+            if (CasterConfig.AdvancedMode.Value) DrawText(panel);
             drawing = panel;
             try { panel.HorizontalArea(placementRow); }
             finally { drawing = null; }
+            if (CasterConfig.AdvancedMode.Value) DrawControls(panel);
+            panel.Label("Double press left primary to open or close this panel. Grip a side handle to move it; it stays where you leave it. Swipe the figures to turn them. Hold a button to do what right-clicking it does on desktop.");
+        }
+
+        private static void DrawFeedback(IPanelSurface panel)
+        {
+            CasterConfig.InGamePanelHaptics.Value = panel.Toggle("Haptics", CasterConfig.InGamePanelHaptics.Value);
+            panel.Hint(CasterConfig.InGamePanelHaptics);
+            InteractionSoundControls.Draw(panel);
+        }
+
+        private static void DrawText(IPanelSurface panel)
+        {
+            CasterConfig.ShowTips.Value = panel.Toggle("Tips", CasterConfig.ShowTips.Value);
+            panel.Hint(CasterConfig.ShowTips);
+            FontPicker.Draw(panel, CasterConfig.HudFont, "Headset Text Font");
+        }
+
+        private static void DrawControls(IPanelSurface panel)
+        {
             if (panel.Fold("Home Shortcuts"))
             {
                 DrawShortcut(panel, "Slot 1", CasterConfig.InGameShortcut1);
@@ -54,7 +70,6 @@ namespace Zetori.UI.Panels
             }
             CasterConfig.InGameHoldTime.Value = panel.Slider("Hold Time", CasterConfig.InGameHoldTime.Value, CasterConfig.MinimumHoldTime, CasterConfig.MaximumHoldTime, "F2", "s", 0.05f);
             panel.Hint(CasterConfig.InGameHoldTime);
-            panel.Label("Double press left primary to open or close this panel. Grip a side handle to move it; it stays where you leave it. Swipe the figures to turn them. Hold a button to do what right-clicking it does on desktop.");
         }
 
         private static void DrawShortcut(IPanelSurface panel, string label, ConfigEntry<HomeShortcut> entry)

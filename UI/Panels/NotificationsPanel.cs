@@ -21,6 +21,7 @@ namespace Zetori.UI.Panels
             bool enabled = panel.Toggle("Notifications", CasterConfig.Toasts.Value);
             panel.Hint(CasterConfig.Toasts);
             CasterConfig.Toasts.Value = enabled;
+            if (!CasterConfig.AdvancedMode.Value) return;
             DrawPlacement(panel, enabled);
             panel.Button("Show Test", showTest, enabled);
             panel.Hint("Show an example notification to check where it appears.");

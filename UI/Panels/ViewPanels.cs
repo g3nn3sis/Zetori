@@ -30,6 +30,22 @@ namespace Zetori.UI.Panels
                 panel.Button("Spectator", () => CameraManager.mode = CameraMode.Spectator, CameraManager.mode != CameraMode.Spectator);
                 panel.Hint("Follow the selected player. Number keys and the bracket keys pick who.");
             }
+            if (!VrCameraRig.HeadsetActive || CasterConfig.AdvancedMode.Value) DrawFlyingModes(panel);
+            if (VrCameraRig.HeadsetActive)
+            {
+                panel.Button("Camera Tablet", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera);
+                panel.Hint("Show the in-game VR camera tablet's view.");
+            }
+            DrawLens(panel);
+            if (CasterConfig.AdvancedMode.Value) TransitionControls.Draw(panel);
+            if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
+            if (!CasterConfig.AdvancedMode.Value) return;
+            if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
+            if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
+        }
+
+        private static void DrawFlyingModes(IPanelSurface panel)
+        {
             using (panel.Row())
             {
                 if (!VrCameraRig.HeadsetActive)
@@ -37,19 +53,10 @@ namespace Zetori.UI.Panels
                     panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam);
                     panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys.");
                 }
+                if (!CasterConfig.AdvancedMode.Value) return;
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
                 panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
             }
-            if (VrCameraRig.HeadsetActive)
-            {
-                panel.Button("Camera Tablet", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera);
-                panel.Hint("Show the in-game VR camera tablet's view.");
-            }
-            DrawLens(panel);
-            TransitionControls.Draw(panel);
-            if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
-            if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
-            if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
         }
 
         private static void DrawLens(IPanelSurface panel)
@@ -65,6 +72,7 @@ namespace Zetori.UI.Panels
                 panel.Button("FOV 110", () => CameraManager.fieldOfView = 110f);
                 panel.Hint(CasterConfig.FieldOfView);
             }
+            if (!CasterConfig.AdvancedMode.Value) return;
             CameraManager.nearClipPlane = panel.Slider("Near Clip", CameraManager.nearClipPlane, 0.01f, 0.99f);
             panel.Hint(CasterConfig.NearClipPlane);
             NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
@@ -138,8 +146,11 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.FreecamMovementSpeed);
             CasterConfig.FreecamRotationSensitivity.Value = panel.Slider("Rotation Sensitivity", CasterConfig.FreecamRotationSensitivity.Value, 0.05f, 2f);
             panel.Hint(CasterConfig.FreecamRotationSensitivity);
-            panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
-            panel.Hint("Move your own player to where the freecam is.");
+            if (CasterConfig.AdvancedMode.Value)
+            {
+                panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
+                panel.Hint("Move your own player to where the freecam is.");
+            }
             savedPositions.Draw(panel);
         }
 
@@ -151,13 +162,19 @@ namespace Zetori.UI.Panels
         {
             MiniMap.enabled = panel.Toggle("MiniMap", MiniMap.enabled);
             panel.Hint(CasterConfig.MiniMapEnabled);
-            MiniMap.draggable = panel.Toggle("Draggable", MiniMap.draggable);
-            panel.Hint(CasterConfig.MiniMapDraggable);
+            if (CasterConfig.AdvancedMode.Value)
+            {
+                MiniMap.draggable = panel.Toggle("Draggable", MiniMap.draggable);
+                panel.Hint(CasterConfig.MiniMapDraggable);
+            }
             PositionPicker.Draw(panel, HudSlot.MiniMap);
             MiniMap.miniMapSize = Mathf.Round(panel.Slider("Size", MiniMap.miniMapSize, 100f, 520f, "F0", " px"));
             panel.Hint(CasterConfig.MiniMapSize);
-            MiniMap.cameraHeight = panel.Slider("Camera Height", MiniMap.cameraHeight, 1f, 50f, "F0", " m");
-            panel.Hint(CasterConfig.MiniMapHeight);
+            if (CasterConfig.AdvancedMode.Value)
+            {
+                MiniMap.cameraHeight = panel.Slider("Camera Height", MiniMap.cameraHeight, 1f, 50f, "F0", " m");
+                panel.Hint(CasterConfig.MiniMapHeight);
+            }
             panel.Button("Reset Position", MiniMap.ResetPosition);
             panel.Hint("Put the minimap back in its corner.");
             HudEditButton.Draw(panel);

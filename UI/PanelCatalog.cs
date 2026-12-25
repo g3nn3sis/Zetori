@@ -189,6 +189,10 @@ namespace Zetori.UI
             _ => FunctionReach.Both
         };
 
+        internal static bool AdvancedOnly(PanelId id) => IsAutoRefPart(id) || id is PanelId.Wasd or PanelId.Web or PanelId.CameraPath
+            or PanelId.ClosestLava or PanelId.ZfxEffects or PanelId.LookPresets or PanelId.AutoRef or PanelId.TagManager or PanelId.Voice
+            or PanelId.Soundboard or PanelId.Mixer or PanelId.CheatAlerts or PanelId.Keybinds or PanelId.Performance or PanelId.Presets;
+
         internal static bool DesktopOnly(PanelId id) => id
             is PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds or PanelId.Web or PanelId.TagManager
             or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap;

@@ -26,6 +26,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.NameTags);
             NameTag.size = panel.Slider("Size", NameTag.size, CasterConfig.MinimumNameTagSize, CasterConfig.MaximumNameTagSize, "F2", "x");
             panel.Hint(CasterConfig.NameTagSize);
+            if (!CasterConfig.AdvancedMode.Value) return;
             if (panel.Fold("Name")) panel.Indented(DrawNameFold);
             NameTag.hzDisplay = panel.FoldToggle("Player FPS", NameTag.hzDisplay, out bool fpsOpen);
             panel.Hint(CasterConfig.NameTagFps);
@@ -66,23 +67,28 @@ namespace Zetori.UI.Panels
             Leaderboard.enabled = panel.Toggle("Leaderboard", Leaderboard.enabled);
             panel.Hint(CasterConfig.LeaderboardEnabled);
             StylePicker.Draw(panel, CasterConfig.LeaderboardStyle);
+            if (CasterConfig.AdvancedMode.Value) DrawLeaderboardColumns(panel);
+            DrawPlacement(panel, HudSlot.Leaderboard, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
+            if (CasterConfig.AdvancedMode.Value) FontPicker.Draw(panel, CasterConfig.LeaderboardFont);
+        }
+
+        private static void DrawLeaderboardColumns(IPanelSurface panel)
+        {
             CasterConfig.LeaderboardPlatformIcons.Value = panel.Toggle("Platform Icons", CasterConfig.LeaderboardPlatformIcons.Value);
             panel.Hint(CasterConfig.LeaderboardPlatformIcons);
             CasterConfig.LeaderboardFps.Value = panel.Toggle("Show FPS", CasterConfig.LeaderboardFps.Value);
             panel.Hint(CasterConfig.LeaderboardFps);
-            DrawPlacement(panel, HudSlot.Leaderboard, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
-            FontPicker.Draw(panel, CasterConfig.LeaderboardFont);
         }
 
         internal static void DrawScoreboard(IPanelSurface panel)
         {
             ScoreboardControls.DrawToggle(panel);
             StylePicker.Draw(panel, CasterConfig.ScoreboardStyle, HudStyles.ForScoreboard);
-            if (CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
+            if (CasterConfig.AdvancedMode.Value && CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
             DrawPlacement(panel, HudSlot.Scoreboard, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
             if (panel.Fold("Teams")) panel.Indented(DrawTeams);
             if (panel.Fold("Timer")) panel.Indented(DrawTimer);
-            FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
+            if (CasterConfig.AdvancedMode.Value) FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
 
             void DrawTeams()
             {
@@ -113,7 +119,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.KillFeedEnabled);
             StylePicker.Draw(panel, CasterConfig.KillFeedStyle);
             DrawPlacement(panel, HudSlot.KillFeed, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
-            FontPicker.Draw(panel, CasterConfig.KillFeedFont);
+            if (CasterConfig.AdvancedMode.Value) FontPicker.Draw(panel, CasterConfig.KillFeedFont);
         }
 
         private static void DrawLeagueColors(IPanelSurface panel)
@@ -163,12 +169,17 @@ namespace Zetori.UI.Panels
                 if (slot.HasValue) PositionPicker.Draw(panel, slot.Value);
                 scale.Value = panel.Slider("Scale", scale.Value, 0.5f, 2f, "F2", "x");
                 panel.Hint(scale);
-                offsetX.Value = panel.Slider("Offset X", offsetX.Value, -800f, 800f, "F0", "px");
-                panel.Hint(offsetX);
-                offsetY.Value = panel.Slider("Offset Y", offsetY.Value, -500f, 500f, "F0", "px");
-                panel.Hint(offsetY);
+                if (CasterConfig.AdvancedMode.Value) DrawOffsets(panel, offsetX, offsetY);
                 HudEditButton.Draw(panel);
             });
+        }
+
+        private static void DrawOffsets(IPanelSurface panel, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
+        {
+            offsetX.Value = panel.Slider("Offset X", offsetX.Value, -800f, 800f, "F0", "px");
+            panel.Hint(offsetX);
+            offsetY.Value = panel.Slider("Offset Y", offsetY.Value, -500f, 500f, "F0", "px");
+            panel.Hint(offsetY);
         }
     }
 }

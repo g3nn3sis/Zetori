@@ -23,7 +23,7 @@ namespace Zetori.UI.Discovery
         internal static void MarkExplored(PanelId id) => Tracker.MarkExplored(id);
 
         internal static bool ShowsMarker(PanelId id) =>
-            CasterConfig.FeatureHints.Value && id < PanelId.Count && id != PanelId.Main && !PanelCatalog.OpensHidden(id) && !IsExplored(id);
+            CasterConfig.FeatureHints.Value && id < PanelId.Count && id != PanelId.Main && !PanelCatalog.OpensHidden(id) && PanelVisibility.InMode(id) && !IsExplored(id);
 
         private static bool WasUsedBefore(PanelId id) =>
             id == PanelId.Main || HasChangedSetting(id) || id switch

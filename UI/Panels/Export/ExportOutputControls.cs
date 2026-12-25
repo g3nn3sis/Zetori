@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Base.Config;
 using Zetori.Replay.Export;
 using Zetori.Replay.Export.Pipeline;
 using Zetori.Shared;
@@ -44,6 +45,7 @@ namespace Zetori.UI.Panels.Export
             panel.Label(RenderService.OutputFolder);
             panel.Button("Open Folder", OpenOutput);
             panel.Hint("Show the folder videos are saved to.");
+            if (!CasterConfig.AdvancedMode.Value) return;
 
             panel.Label("Custom FFmpeg (optional)");
             string executable = panel.TextField(paths.Encoder, PathLength);

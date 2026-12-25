@@ -272,6 +272,7 @@ namespace Zetori.Base.Config
 
         internal static ConfigEntry<float> UiScale = null!;
         internal static ConfigEntry<bool> SnapPanels = null!;
+        internal static ConfigEntry<bool> AdvancedMode = null!;
         internal static ConfigEntry<bool> InteractionSoundsEnabled = null!;
         internal static ConfigEntry<float> InteractionVolume = null!;
         internal static ConfigEntry<bool> ShowTips = null!;
@@ -337,6 +338,7 @@ namespace Zetori.Base.Config
             HashSet<(string Section, string Key)> stored = StoredKeys(config);
             config.SaveOnConfigSet = false;
 
+            AdvancedMode = config.Bind("Mode", "Advanced", stored.Count > 0, "Advanced shows every panel and setting. Simple keeps what a recording needs; hidden settings keep their values.");
             Zfx = new ZfxSettings(config);
             Effects = new EffectSettings(config);
             Sky = new SkySettings(config);

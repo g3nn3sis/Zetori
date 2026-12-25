@@ -127,10 +127,7 @@ namespace Zetori.UI.Panels
                     panel.Button("FreeCam", () => replay.Camera = CameraMode.Freecam, replay.Camera != CameraMode.Freecam);
                     panel.Hint("Fly freely around the replay.");
                 }
-                panel.Button("Web", () => replay.Camera = CameraMode.Web, replay.Camera != CameraMode.Web);
-                panel.Hint("Watch the replay from the camera web.");
-                panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && replay.Paths.HasPath);
-                panel.Hint("Fly the replay camera along the camera path.");
+                if (CasterConfig.AdvancedMode.Value) DrawPlacedCameras(panel, replay);
             }
             using (panel.Row())
             {
@@ -139,8 +136,11 @@ namespace Zetori.UI.Panels
                 panel.Button("Next", () => replay.SpectateNext(1));
                 panel.Hint("Spectate the next player.");
             }
-            replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
-            panel.Hint("How smoothly recorded players move between recorded frames.");
+            if (CasterConfig.AdvancedMode.Value)
+            {
+                replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
+                panel.Hint("How smoothly recorded players move between recorded frames.");
+            }
             if (panel.Fold("Highlights")) panel.Indented(() => DrawHighlights(panel, replay));
             panel.Label(CameraStatus(replay));
             IReadOnlyList<ReplayPuppet> puppets = replay.Puppets;
@@ -153,6 +153,14 @@ namespace Zetori.UI.Panels
                     panel.Hint("Spectate this player.");
                 }
             });
+        }
+
+        private static void DrawPlacedCameras(IPanelSurface panel, ReplayPlayer replay)
+        {
+            panel.Button("Web", () => replay.Camera = CameraMode.Web, replay.Camera != CameraMode.Web);
+            panel.Hint("Watch the replay from the camera web.");
+            panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && replay.Paths.HasPath);
+            panel.Hint("Fly the replay camera along the camera path.");
         }
 
         private static void DrawStudio(IPanelSurface panel, ReplayPlayer replay)

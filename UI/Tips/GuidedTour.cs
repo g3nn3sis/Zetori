@@ -48,7 +48,8 @@ namespace Zetori.UI.Tips
                     () => $"That's it. Press {KeyNames.Of(CasterConfig.SearchKey.Value)} to search for any setting, and rest the mouse on a setting to see what it does.",
                     null, () => { }, () => false)
             };
-            progress = new TourProgress<PanelId>(steps, panels.Reveal, TipsSeen.MarkTourFinished);
+            var offered = steps.Where(step => step.Target is not PanelId target || PanelVisibility.InMode(target)).ToArray();
+            progress = new TourProgress<PanelId>(offered, panels.Reveal, TipsSeen.MarkTourFinished);
             draw = new TourControls<PanelId>(progress).Draw;
             TipsSeen.MarkTourPending();
         }

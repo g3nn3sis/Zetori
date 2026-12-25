@@ -128,15 +128,18 @@ namespace Zetori.UI.Panels
         {
             CameraManager.audioListener = panel.Toggle("Audio Listener", CameraManager.audioListener);
             panel.Hint(CasterConfig.AudioListener);
-            NetworkedPlayerManager.RegisterNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.RegisterNewRigs);
-            panel.Hint(CasterConfig.RegisterNewRigs);
+            if (CasterConfig.AdvancedMode.Value)
+            {
+                NetworkedPlayerManager.RegisterNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.RegisterNewRigs);
+                panel.Hint(CasterConfig.RegisterNewRigs);
+            }
             CasterConfig.DiscordPresence.Value = panel.Toggle("Discord Presence", CasterConfig.DiscordPresence.Value);
             panel.Hint(CasterConfig.DiscordPresence);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
             panel.Hint(CasterConfig.HideRoomCodes);
             CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
             panel.Hint(CasterConfig.DisableAfkKick);
-            if (panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
+            if (CasterConfig.AdvancedMode.Value && panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
         }
 
         private static void DrawPerformance(IPanelSurface panel)
@@ -150,6 +153,11 @@ namespace Zetori.UI.Panels
         internal void DrawUiControl(IPanelSurface panel)
         {
             DrawUiScale(panel);
+            if (!CasterConfig.AdvancedMode.Value)
+            {
+                DrawUndo(panel);
+                return;
+            }
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
             if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);

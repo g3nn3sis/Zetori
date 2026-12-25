@@ -6,6 +6,6 @@ namespace Zetori.Base.Config
 {
     internal static class MachineSettings
     {
-        internal static bool Holds(string section) => section is "OBS" or "Export";
+        internal static bool Holds(string section) => section is "OBS" or "Export" or "Mode";
     }
 }

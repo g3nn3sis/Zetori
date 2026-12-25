@@ -94,7 +94,7 @@ namespace Zetori.UI.Panels
             return panel =>
             {
                 draw(panel);
-                reset.Draw(panel);
+                if (CasterConfig.AdvancedMode.Value) reset.Draw(panel);
             };
         }
 

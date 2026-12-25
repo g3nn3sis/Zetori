@@ -38,6 +38,7 @@ namespace Zetori.UI.Panels.Export
         internal static void Draw(IPanelSurface panel)
         {
             if (panel.Fold("Picture")) panel.Indented(() => DrawPicture(panel));
+            if (!CasterConfig.AdvancedMode.Value) return;
             if (panel.Fold("Layers")) panel.Indented(() => DrawLayers(panel));
             if (panel.Fold("Encoding")) panel.Indented(() => DrawEncoding(panel));
             if (panel.Fold("Sound")) panel.Indented(() => DrawSound(panel));
@@ -50,8 +51,12 @@ namespace Zetori.UI.Panels.Export
             int chosen = panel.Choice("Frame Rate", rate, FrameRates);
             panel.Hint(Settings.Fps);
             if (chosen != rate && chosen >= 0 && chosen < FrameRates.Length) Settings.Fps.Value = int.Parse(FrameRates[chosen]);
-            SettingSliders.Stepped(panel, "Supersampling", Settings.Supersampling, 1f, 0.25f, "F2", "x");
-            SettingSliders.Whole(panel, "Motion Blur Samples", Settings.MotionBlur);
+            if (CasterConfig.AdvancedMode.Value)
+            {
+                SettingSliders.Stepped(panel, "Supersampling", Settings.Supersampling, 1f, 0.25f, "F2", "x");
+                SettingSliders.Whole(panel, "Motion Blur Samples", Settings.MotionBlur);
+            }
+            else if (!Settings.UseBitrate.Value) EnumChoice.Draw(panel, "Quality", Settings.Quality);
         }
 
         private static void DrawSize(IPanelSurface panel)
