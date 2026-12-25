@@ -9,7 +9,6 @@ using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Desktop.Workspace;
-using Zetori.UI.Desktop.Workspace.Navigation;
 using Command = Zetori.UI.Desktop.Workspace.Navigation.NavigationCommand;
 
 namespace Zetori.UI.Desktop
@@ -22,6 +21,7 @@ namespace Zetori.UI.Desktop
         private readonly Vector2[] locations;
         private const string ListId = "panels";
         private const float PollSeconds = 0.5f;
+        private const int FocusFrames = 10;
         private readonly bool primary;
         private string? pendingState;
         private bool listShown;
@@ -33,7 +33,7 @@ namespace Zetori.UI.Desktop
         private int syncAt = -1;
         private bool pressed;
         private int lastFrame = -1;
-        private int focusStep;
+        private int focusTries;
 
         internal DesktopMenu(PanelHost host, string name, float width, Panel[] panels, bool primary = false)
         {
@@ -105,7 +105,7 @@ namespace Zetori.UI.Desktop
 
         internal void ClearNavigation()
         {
-            focusStep = 0;
+            StopFocusing();
             if (host.Keyboard.Owns(this, Time.frameCount) && !Typing) Workspace.Navigate(Command.Cancel);
             host.Keyboard.Observe(this, Time.frameCount, false);
         }
@@ -113,7 +113,13 @@ namespace Zetori.UI.Desktop
         internal void FocusField()
         {
             host.Selected = this;
-            focusStep = 1;
+            focusTries = FocusFrames;
+        }
+
+        private void StopFocusing()
+        {
+            focusTries = 0;
+            Workspace.FocusFirstField(false);
         }
 
         internal void Place(Panel panel, Vector2 point)
@@ -263,19 +269,9 @@ namespace Zetori.UI.Desktop
                     PanelHost.Error("Layout", error);
                 }
             }
-            if (focusStep == 0 || !Workspace.Visible) return;
-            if (Typing || Mouse.current?.leftButton.wasPressedThisFrame == true)
-            {
-                focusStep = 0;
-                return;
-            }
-            if (Workspace.Focused?.Role == ControlRole.Text || focusStep == 4 && Workspace.Focused == null)
-            {
-                Workspace.Navigate(Command.Activate);
-                focusStep = 0;
-            }
-            else if (focusStep <= 6) Workspace.Navigate(focusStep++ == 1 ? Command.First : Command.Next);
-            else focusStep = 0;
+            if (focusTries == 0 || !Workspace.Visible) return;
+            focusTries = Typing || Mouse.current?.leftButton.wasPressedThisFrame == true ? 0 : focusTries - 1;
+            Workspace.FocusFirstField(focusTries > 0);
         }
 
         private void HandleInput()
@@ -284,7 +280,7 @@ namespace Zetori.UI.Desktop
             int frame = Time.frameCount;
             if (input.rawType == EventType.MouseDown)
             {
-                focusStep = 0;
+                StopFocusing();
                 host.Keyboard.Observe(this, frame, false);
                 pressed = Workspace.PointerOverUI;
                 if (pressed) host.Selected = this;
@@ -298,7 +294,7 @@ namespace Zetori.UI.Desktop
             host.Keyboard.Observe(this, frame, active);
             if (active && input.type == EventType.KeyDown && !input.alt && input.keyCode == KeyCode.Tab)
             {
-                focusStep = 0;
+                StopFocusing();
                 host.Keyboard.Accept(this, frame, input.shift ? Command.Previous : Command.Next, Typing);
             }
             Workspace.Keyboard = active && (Typing || host.Keyboard.Owns(this, frame));

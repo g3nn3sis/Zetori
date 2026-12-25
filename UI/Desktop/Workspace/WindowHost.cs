@@ -63,6 +63,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool CancelTyping { get; set; }
 
+        internal bool FieldWanted { get; set; }
+
         internal float Scale { get; set; } = 1;
 
         internal Action<string, bool>? Tooltip { get; set; }

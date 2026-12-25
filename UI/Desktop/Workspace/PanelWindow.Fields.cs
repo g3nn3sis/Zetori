@@ -39,6 +39,12 @@ namespace Zetori.UI.Desktop.Workspace
             var e = Event.current;
             bool edit = Navigation.Take(box, host.Typing, out _, mask ? ControlRole.Other : ControlRole.Text);
             if (startTyping && Navigation.Focused) edit = true;
+            if (host.FieldWanted && GUI.enabled)
+            {
+                host.FieldWanted = false;
+                Navigation.Start(Navigation.Cursor - 1, false);
+                edit = true;
+            }
             bool active = GUI.enabled && GUI.GetNameOfFocusedControl() == key;
             bool tab = host.Keyboard && e.keyCode == KeyCode.Tab && !e.alt && !e.control;
             if (active && e.type == EventType.KeyDown && (tab ||

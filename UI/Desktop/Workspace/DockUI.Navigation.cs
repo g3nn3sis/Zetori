@@ -19,6 +19,8 @@ namespace Zetori.UI.Desktop.Workspace
             pending = command;
         }
 
+        internal void FocusFirstField(bool wanted) => host.FieldWanted = wanted;
+
         private void PollNavigation()
         {
             NavigationCommand action = pending;
