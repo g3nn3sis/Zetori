@@ -8,6 +8,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Shared.Vr;
 using Zetori.UI;
+using Zetori.UI.InGame;
 using Zetori.UI.Loading;
 
 namespace Zetori.GameCamera.Vr.Preview
@@ -17,20 +18,30 @@ namespace Zetori.GameCamera.Vr.Preview
         private static PreviewHand? hand;
         private static CameraMode? modeBefore;
         private static bool on;
+        private static bool tabletOn;
+        private static Pose? targetView;
         private static bool panelToggleRequested;
         private static int steppedFrame = -1;
 
         internal static bool Active => on && !VrCameraRig.HeadsetActive;
 
-        internal static bool Pointing => Active && hand is { } used && (used.OnTarget || used.Gripping);
+        internal static bool TabletActive => tabletOn && !VrCameraRig.HeadsetActive;
+
+        internal static bool MouseDriven => Active || TabletActive;
+
+        private static Vector2 PreviewReach => new Vector2(0.25f, 6f);
+
+        internal static bool Pointing => MouseDriven && hand is { } used && (used.OnTarget || used.Gripping);
 
         private void Update()
         {
             if (LoadingScreen.Showing || VrCameraRig.HeadsetActive)
             {
                 if (on) Leave();
+                CloseTablet();
                 return;
             }
+            if (CameraManager.Takeover != null) CloseTablet();
             if (CasterConfig.KeyPressed(CasterConfig.VrPreviewKey)) Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.VrPreviewPanelKey)) TogglePanel();
             if (CasterConfig.KeyPressed(CasterConfig.VrPreviewCameraKey)) ToggleCamera();
@@ -44,8 +55,22 @@ namespace Zetori.GameCamera.Vr.Preview
 
         internal static void TogglePanel()
         {
-            Enter();
-            panelToggleRequested = true;
+            if (on) panelToggleRequested = true;
+            else if (tabletOn) CloseTablet();
+            else if (!VrCameraRig.HeadsetActive)
+            {
+                tabletOn = true;
+                targetView = null;
+                Log.Info("Desktop VR tablet on.");
+            }
+        }
+
+        internal static void CloseTablet()
+        {
+            if (!tabletOn) return;
+            tabletOn = false;
+            hand?.Rest();
+            Log.Info("Desktop VR tablet off.");
         }
 
         internal static void ToggleCamera()
@@ -64,7 +89,7 @@ namespace Zetori.GameCamera.Vr.Preview
 
         internal static void Offer(PreviewTarget target)
         {
-            if (Active) hand?.Offer(target);
+            if (MouseDriven) hand?.Offer(target);
         }
 
         internal static void Sync(HandGrip grip)
@@ -93,12 +118,29 @@ namespace Zetori.GameCamera.Vr.Preview
                 used.Rest();
                 return;
             }
-            used.Step(view.Camera.ScreenPointToRay(pointer), view.Transform.rotation, mouse.leftButton.isPressed, Mathf.Clamp(mouse.scroll.ReadValue().y, -1f, 1f));
+            StepFromTargetView(used, view, view.Camera.ScreenPointToRay(pointer), mouse.leftButton.isPressed, Mathf.Clamp(mouse.scroll.ReadValue().y, -1f, 1f));
+        }
+
+        private static void StepFromTargetView(PreviewHand used, CameraWrapper view, Ray ray, bool pressed, float notches)
+        {
+            var current = new Pose(view.Transform.position, view.Transform.rotation);
+            Pose offered = TabletActive && targetView is { } last ? last : current;
+            targetView = current;
+            Quaternion back = offered.rotation * Quaternion.Inverse(current.rotation);
+            var offeredRay = new Ray(offered.position + back * (ray.origin - current.position), back * ray.direction);
+            used.Step(offeredRay, offered.rotation, pressed, notches, TabletActive ? DesktopPlacement.ReachRange(view.Camera) : PreviewReach);
+            Quaternion forward = Quaternion.Inverse(back);
+            used.Pointing.SetPositionAndRotation(current.position + forward * (used.Pointing.position - offered.position), forward * used.Pointing.rotation);
         }
 
         private static void Enter()
         {
             if (on || VrCameraRig.HeadsetActive) return;
+            if (tabletOn)
+            {
+                CloseTablet();
+                panelToggleRequested = true;
+            }
             on = true;
             modeBefore = CameraManager.mode;
             CameraManager.mode = CameraMode.Default;
@@ -118,6 +160,7 @@ namespace Zetori.GameCamera.Vr.Preview
         protected override void OnShutdown()
         {
             if (on) Leave();
+            CloseTablet();
         }
 
         protected override void OnDestroy()

@@ -127,6 +127,7 @@ namespace Zetori.UI.Panels
             GorillaController.mouseClick = panel.Toggle("Mouse Click", GorillaController.mouseClick);
             panel.Hint(CasterConfig.MouseClick);
             DrawFlightSpeeds(panel);
+            DrawVrTabletButton(panel);
             if (panel.Fold("VR Preview")) panel.Indented(() => DrawVrPreview(panel));
         }
 
@@ -162,6 +163,13 @@ namespace Zetori.UI.Panels
             HudEditButton.Draw(panel);
         }
 
+        private static void DrawVrTabletButton(IPanelSurface panel)
+        {
+            if (VrCameraRig.HeadsetActive) return;
+            panel.Button("VR Tablet", VrPreview.TogglePanel);
+            panel.Hint(CasterConfig.VrPreviewPanelKey);
+        }
+
         private static void DrawVrPreview(IPanelSurface panel)
         {
             if (VrCameraRig.HeadsetActive)
@@ -171,13 +179,8 @@ namespace Zetori.UI.Panels
             }
             if (panel.Toggle("VR Preview", VrPreview.Active) != VrPreview.Active) VrPreview.Toggle();
             panel.Hint(CasterConfig.VrPreviewKey);
-            using (panel.Row())
-            {
-                panel.Button("VR Tablet", VrPreview.TogglePanel);
-                panel.Hint(CasterConfig.VrPreviewPanelKey);
-                panel.Button("Camera Tablet", VrPreview.ToggleCamera);
-                panel.Hint(CasterConfig.VrPreviewCameraKey);
-            }
+            panel.Button("Camera Tablet", VrPreview.ToggleCamera);
+            panel.Hint(CasterConfig.VrPreviewCameraKey);
             panel.Label("Click to press. Drag a side handle to move a tablet and scroll to bring it nearer or further. Hold right mouse with WASD on to look around and fly.");
         }
 

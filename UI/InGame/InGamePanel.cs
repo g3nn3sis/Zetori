@@ -66,6 +66,8 @@ namespace Zetori.UI.InGame
         private InGameVisuals? visuals;
         private InGameHands? hands;
         private InGameWireframe? wireframe;
+        private readonly DesktopPlacement placement = new DesktopPlacement();
+        private bool overCamera;
         private Vector3 lastRootPosition;
         private bool open;
         private float rimFlash;
@@ -93,9 +95,13 @@ namespace Zetori.UI.InGame
 
         private static bool ShownOffHeadset => CasterConfig.InGamePanelOnStream.Value || VrPreview.Active || CameraManager.ActiveMode == CameraMode.Camera;
 
+        private static CameraWrapper? Output => CameraManager.camera is { IsAlive: true } output ? output : null;
+
         internal void Tick()
         {
-            if (!VrCameraRig.HeadsetActive && !VrPreview.Active)
+            bool headsetMenus = VrCameraRig.HeadsetActive || VrPreview.Active;
+            FollowDesktopRequest(headsetMenus);
+            if (!headsetMenus && !overCamera)
             {
                 HideNow();
                 HideReplayBody();
@@ -111,36 +117,62 @@ namespace Zetori.UI.InGame
 
             float now = Time.unscaledTime;
             bool toggled = VrPreview.TryTakePanelToggle();
-            if (VrPreview.Active) VrPreview.Sync(grip);
+            if (VrPreview.MouseDriven) VrPreview.Sync(grip);
             else grip.Sync(tagger, input);
-            UpdateReplayBody(tagger, player, now);
-            if (summonPress.Update(input.leftControllerPrimaryButton, now) || toggled) Toggle(tagger, player);
+            if (overCamera) HideReplayBody();
+            else UpdateReplayBody(tagger, player, now);
+            if (overCamera)
+            {
+                if (VrPreview.TabletActive && !open) Toggle(tagger, player);
+            }
+            else if (summonPress.Update(input.leftControllerPrimaryButton, now) || toggled) Toggle(tagger, player);
             EnsureModel();
             if (model == null || visuals == null) return;
 
             transition.Step(open, Time.unscaledDeltaTime);
             if (transition.Closed)
             {
+                if (!open) overCamera = false;
                 if (Warming(visuals)) WarmUp(tagger, player, model, visuals, now);
                 else HideNow();
                 return;
             }
             model.Show();
+            CameraWrapper? view = overCamera ? Output : null;
+            if (view != null)
+            {
+                placement.Place(model.Root, view);
+                lastRootPosition = model.Root.position;
+            }
             if (Interactive) UpdateGrab(tagger, model);
             else grip.Release();
+            if (view != null && grip.Holder != null) placement.Keep(model.Root, view);
+            float unit = view != null ? DesktopPlacement.Scale(view.Camera) : player.scale;
             float deltaTime = Time.unscaledDeltaTime;
-            Vector3 moved = TakeRootMovement(model.Root, player.scale);
+            Vector3 moved = TakeRootMovement(model.Root, unit);
             motion.Tick(deltaTime, new Vector2(moved.x, moved.y) * MotionPerMetre, grip.Holder != null);
-            model.SetScale(player.scale * Size * transition.Scale, motion.Scale);
+            model.SetScale(unit * Size * transition.Scale, motion.Scale);
             UpdateRim(model, deltaTime);
             Color32 accent = ColorSpace.Current.Color;
             if (PanelGradient.Active) model.SetRimGradient();
             else model.SetAccent(accent);
             UpdateContent(tagger, model, visuals, accent, now);
             UpdateCompanions(tagger, model, moved.z, accent, now, deltaTime);
-            if (!VrPreview.Active || !Interactive) return;
+            if (!VrPreview.MouseDriven || !Interactive) return;
             layout.OfferToPreview(model.Content, model.Keyboard);
             model.OfferHandlesToPreview();
+        }
+
+        private void FollowDesktopRequest(bool headsetMenus)
+        {
+            if (headsetMenus || CameraManager.Takeover != null)
+            {
+                if (!overCamera) return;
+                overCamera = false;
+                HideNow();
+            }
+            else if (VrPreview.TabletActive) overCamera = true;
+            else if (overCamera && open) Close();
         }
 
         private bool Warming(InGameVisuals drawn) => drawn.Warming || companions is { Warming: true };
@@ -286,7 +318,7 @@ namespace Zetori.UI.InGame
             {
                 Summon(tagger, player);
                 InteractionSounds.Play(InteractionCue.Open);
-                if (!VrPreview.Active) TipsSeen.MarkInGamePanelOpened();
+                if (!VrPreview.MouseDriven) TipsSeen.MarkInGamePanelOpened();
             }
             InGameTouch.Pulse(tagger, true, SummonStrength, SummonSeconds);
         }
@@ -295,13 +327,9 @@ namespace Zetori.UI.InGame
         {
             EnsureModel();
             if (model == null) return;
-            Pose head = HeadView.Eyes(tagger.offlineVRRig);
-            float scale = player.scale;
-            Vector3 position = head.position
-                + VrCameraShots.FlatForward(head.rotation) * (SummonDistance * scale)
-                + Vector3.down * (SummonDrop * scale);
-            model.Root.SetPositionAndRotation(position, VrCameraShots.LookAt(head.position, position, head.rotation));
-            lastRootPosition = position;
+            if (overCamera) SummonOverCamera(model.Root);
+            else SummonBeforeHead(model.Root, tagger, player);
+            lastRootPosition = model.Root.position;
             if (!open)
             {
                 transition.Reset();
@@ -311,6 +339,22 @@ namespace Zetori.UI.InGame
             }
             open = true;
             grip.Release();
+        }
+
+        private void SummonOverCamera(Transform root)
+        {
+            placement.Reset();
+            if (Output is { } view) placement.Place(root, view);
+        }
+
+        private static void SummonBeforeHead(Transform root, GorillaTagger tagger, GTPlayer player)
+        {
+            Pose head = HeadView.Eyes(tagger.offlineVRRig);
+            float scale = player.scale;
+            Vector3 position = head.position
+                + VrCameraShots.FlatForward(head.rotation) * (SummonDistance * scale)
+                + Vector3.down * (SummonDrop * scale);
+            root.SetPositionAndRotation(position, VrCameraShots.LookAt(head.position, position, head.rotation));
         }
 
         private void EnsureModel()
@@ -343,6 +387,7 @@ namespace Zetori.UI.InGame
         {
             if (open && !VrCameraDirector.SummonRequested) InteractionSounds.Play(InteractionCue.Close);
             open = false;
+            if (overCamera) VrPreview.CloseTablet();
             grip.Release();
             surface.StopEditing();
             motion.Kick(PanelMotion.CloseKick);
@@ -380,7 +425,10 @@ namespace Zetori.UI.InGame
             bool headset = player != null && camera == player.mainCamera;
             if (model != null && model.Shown)
             {
-                bool hidden = CameraFeed.Films(camera) || (!headset && !ShownOffHeadset);
+                CameraWrapper? output = Output;
+                bool isOutput = output != null && output.Camera == camera;
+                if (overCamera && isOutput) placement.Place(model.Root, output!);
+                bool hidden = CameraFeed.Films(camera) || (overCamera ? !isOutput : !headset && !ShownOffHeadset);
                 model.SetHiddenFromView(hidden);
                 companions?.SetHiddenFromView(hidden);
                 companions?.SetFeedHidden(CameraFeed.Copies(camera));

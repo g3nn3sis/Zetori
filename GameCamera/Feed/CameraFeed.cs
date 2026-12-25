@@ -53,13 +53,13 @@ namespace Zetori.GameCamera.Feed
 
         internal static bool Films(Camera camera) => current is { } feed && feed.shotCamera != null && feed.shotCamera == camera;
 
-        internal static bool Copies(Camera camera) => current is { Wanted: true } && !VrPreview.Active && IsOutput(camera);
+        internal static bool Copies(Camera camera) => current is { Wanted: true } && !VrPreview.MouseDriven && IsOutput(camera);
 
         private static bool IsOutput(Camera camera) => CameraManager.camera is { IsAlive: true } output && output.Camera == camera;
 
         internal void Tick()
         {
-            CameraShotView? shot = Wanted && VrPreview.Active ? CameraManager.HiddenShot : null;
+            CameraShotView? shot = Wanted && VrPreview.MouseDriven ? CameraManager.HiddenShot : null;
             if (shot is not { } view || CameraManager.camera is not { IsAlive: true } output)
             {
                 if (shotCamera != null) shotCamera.enabled = false;

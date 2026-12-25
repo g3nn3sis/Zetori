@@ -339,7 +339,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `InGamePages.Topic`. To preview what the hand points at, a page calls `surface.Spot(first, subject)` after drawing the
   controls for that subject, and `InGameCompanions` reads it from `surface.Spotlight`.
 - `VrPreview.Active` shows the headset menus on desktop; `VrCameraRig.HeadsetActive` stays false, so ZFX, presets and layout still
-  follow the desktop. Anything the hand can touch must be offered to the mouse with `VrPreview.Offer` each frame.
+  follow the desktop. `VrPreview.TabletActive` is the VR tablet over the desktop camera (F9); `MouseDriven` covers both.
+  Anything the hand can touch must be offered to the mouse with `VrPreview.Offer` each frame.
 - A control's text is part of its identity while it is pressed. Give a dragged control text that does not change with its value.
 - Previews in the headset show the real thing, never a drawing of it and never the player's current view, which may be a wall.
   Looks, skies and times of day use photos of Forest from `ForestPhotos`. A new preset or sky needs its photo in

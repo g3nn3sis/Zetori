@@ -9,8 +9,6 @@ namespace Zetori.GameCamera.Vr.Preview
     internal sealed class PreviewHand : IDisposable
     {
         private const float ReachPerNotch = 0.08f;
-        private const float NearestReach = 0.25f;
-        private const float FarthestReach = 6f;
 
         private static readonly Vector3 Away = new Vector3(0f, -10000f, 0f);
 
@@ -37,13 +35,13 @@ namespace Zetori.GameCamera.Vr.Preview
 
         internal void Offer(PreviewTarget target) => targets.Add(target);
 
-        internal void Step(Ray ray, Quaternion facing, bool pressed, float notches)
+        internal void Step(Ray ray, Quaternion facing, bool pressed, float notches, Vector2 reachRange)
         {
             bool started = pressed && !wasPressed;
             wasPressed = pressed;
             Gripping &= pressed;
-            if (Gripping) Carry(ray, facing, notches);
-            else Point(ray, facing, pressed, started);
+            if (Gripping) Carry(ray, facing, notches, reachRange);
+            else Point(ray, facing, pressed, started, reachRange);
             targets.Clear();
         }
 
@@ -57,13 +55,13 @@ namespace Zetori.GameCamera.Vr.Preview
             Pointing.position = Away;
         }
 
-        private void Carry(Ray ray, Quaternion facing, float notches)
+        private void Carry(Ray ray, Quaternion facing, float notches, Vector2 reachRange)
         {
-            reach = Mathf.Clamp(reach * (1f + notches * ReachPerNotch), NearestReach, FarthestReach);
+            reach = Mathf.Clamp(reach * (1f + notches * ReachPerNotch), reachRange.x, reachRange.y);
             Pointing.SetPositionAndRotation(ray.GetPoint(reach), facing);
         }
 
-        private void Point(Ray ray, Quaternion facing, bool pressed, bool started)
+        private void Point(Ray ray, Quaternion facing, bool pressed, bool started, Vector2 reachRange)
         {
             OnTarget = TryFindNearest(ray, out PreviewTarget target, out float distance);
             if (started) engaged = OnTarget;
@@ -77,7 +75,7 @@ namespace Zetori.GameCamera.Vr.Preview
             {
                 Gripping = true;
                 reach = distance;
-                Carry(ray, facing, 0f);
+                Carry(ray, facing, 0f, reachRange);
                 return;
             }
             Pointing.SetPositionAndRotation(target.FingerAt(ray.GetPoint(distance), engaged && !target.IsHandle), facing);

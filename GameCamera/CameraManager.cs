@@ -85,6 +85,7 @@ namespace Zetori.GameCamera
             RunMode(camera);
             if (transitioning) ApplyTransitions(camera);
             Frame(camera);
+            if (VrPreview.TabletActive) HiddenShot = CameraShotView.Of(camera);
         }
 
         private void PreviewVr(CameraWrapper output, bool listens)
@@ -208,6 +209,11 @@ namespace Zetori.GameCamera
 
         internal static void SummonVrCamera()
         {
+            if (VrPreview.TabletActive)
+            {
+                VrPreview.CloseTablet();
+                VrPreview.Toggle();
+            }
             mode = CameraMode.Camera;
             VrCameraDirector.RequestSummon();
         }

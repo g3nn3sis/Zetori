@@ -558,7 +558,7 @@ namespace Zetori.Base.Config
             SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any panel or setting.");
             UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");
             VrPreviewKey = config.Bind("Interface", "VR Preview Key", Key.F8, "Try the headset menus on desktop: look through your gorilla's eyes and use the mouse as your hand.");
-            VrPreviewPanelKey = config.Bind("Interface", "VR Preview Tablet Key", Key.F9, "Open or close the VR tablet on desktop. Turns VR Preview on.");
+            VrPreviewPanelKey = config.Bind("Interface", "VR Preview Tablet Key", Key.F9, "Open or close the VR tablet on desktop, over the current camera. The mouse presses, drags and scrolls it.");
             VrPreviewCameraKey = config.Bind("Interface", "VR Preview Camera Key", Key.F10, "Bring out or put away the VR camera tablet on desktop. Turns VR Preview on.");
             EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
