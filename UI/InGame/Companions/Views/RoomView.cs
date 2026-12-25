@@ -15,9 +15,6 @@ namespace Zetori.UI.InGame.Companions.Views
     internal sealed class RoomView : ICompanionView
     {
         private const float RefreshInterval = 0.5f;
-        private const float HeadHeight = 0.076f;
-        private const float RowPitch = InGameMetrics.SmallPlayerHeight + InGameMetrics.RowGap;
-        private const int MostRows = 8;
         private const float VoiceGain = 6f;
         private const string Title = "Room";
         private const string ReplayTitle = "In Replay";
@@ -58,7 +55,7 @@ namespace Zetori.UI.InGame.Companions.Views
             this.openRecorded = openRecorded;
         }
 
-        public float Height => Mathf.Min(CompanionWing.FullHeight, entries.Count == 0 ? HeadHeight + RowPitch * 2f : HeadHeight + entries.Count * RowPitch);
+        public float Height => RoomRows.Height(entries.Count);
 
         public void Draw(InGameSurface surface)
         {
@@ -102,7 +99,7 @@ namespace Zetori.UI.InGame.Companions.Views
         {
             foreach (ReplayPuppet puppet in replay.Puppets)
             {
-                if (!puppet.Visible || entries.Count == MostRows) continue;
+                if (!puppet.Visible || entries.Count == RoomRows.Most) continue;
                 entries.Add(new Entry(DisplayFormat.NoParse(puppet.Actor.Name), null, puppet, () => openRecorded(replay, puppet), puppet.Actor.Platform, puppet.Current.Tag != ReplayTagState.None, RigSkin.Of(NetworkedPlayerManager.LocalRig?.materialsToChangeTo, puppet.Current.Material, puppet.Actor.Color)));
             }
             int recorded = InGamePlayersPage.RecordedCount(replay);
@@ -113,7 +110,7 @@ namespace Zetori.UI.InGame.Companions.Views
         {
             var room = LiveRoom.Current;
             if (room == null) return;
-            foreach (VRRig rig in LiveRoom.PlayersLocalFirst().Take(MostRows))
+            foreach (VRRig rig in LiveRoom.PlayersLocalFirst().Take(RoomRows.Most))
                 entries.Add(new Entry(DisplayFormat.NoParse(TagManagerControl.NameOf(rig.Creator)), rig, null, () => openPlayer(rig), RigPlatform.Resolve(rig), RigTagState.IsTagged(rig), RigSkin.Of(rig)));
             summary = $"{StreamerMode.RoomCode(room.Name)}   {room.PlayerCount} of {room.MaxPlayers}";
         }

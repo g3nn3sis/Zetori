@@ -154,6 +154,8 @@
 		<Compile Include="..\..\UI\InGame\Companions\Figures\FigureSpin.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\FigureWave.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\LineupSlots.cs" />
+		<Compile Include="..\..\UI\InGame\Companions\Views\RoomRows.cs" />
+		<Compile Include="..\..\UI\InGame\InGameMetrics.cs" />
 		<Compile Include="..\..\Player\Local\ColorDial.cs" />
 		<Compile Include="..\..\UI\Panels\Controls\SteppedValue.cs" />
 		<Compile Include="..\..\UI\Sounds\InteractionCue.cs" />

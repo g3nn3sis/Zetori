@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using UnityEngine;
-
 namespace Zetori.UI.InGame
 {
     internal static class InGameMetrics
@@ -81,8 +79,8 @@ namespace Zetori.UI.InGame
 
         public static float LabelHeight(string text, float width)
         {
-            int perLine = Mathf.Max(1, Mathf.FloorToInt(width / LabelCharacterWidth));
-            int lines = Mathf.Clamp((text.Length + perLine - 1) / perLine, 1, MaximumLabelLines);
+            int perLine = Math.Max(1, (int)Math.Floor(width / LabelCharacterWidth));
+            int lines = Math.Max(1, Math.Min(MaximumLabelLines, (text.Length + perLine - 1) / perLine));
             return lines * LabelLineHeight + LabelPadding;
         }
     }
