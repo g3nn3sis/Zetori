@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace.Docking;
 using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.Workspace
@@ -33,7 +34,7 @@ namespace Zetori.UI.Desktop.Workspace
             Refresh();
             if (Time.frameCount != dialogFrame) AdvanceDialog();
             rect.width = Mathf.Min(Dialog.Width, Mathf.Max(1, screenWidth - 2 * DialogMargin));
-            maxHeight = Mathf.Max(HeaderHeight + LeastContent, screenHeight - 2 * DialogMargin);
+            maxHeight = Mathf.Max(HeaderHeight + HeightShare.LeastContent, screenHeight - 2 * DialogMargin);
             MeasureButtons(shown);
             rect.height = Mathf.Min(ContentHeight, maxHeight);
             rect.position = new Vector2((screenWidth - rect.width) / 2, (screenHeight - rect.height) / 2);

@@ -75,7 +75,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         private void Content()
         {
-            buttonNumber = sequence = switchNumber = 0;
+            buttonNumber = sequence = switchNumber = rowNumber = 0;
+            row = null;
             currentFold = null;
             Color outer = GUI.color;
             float open = Openness;
@@ -161,9 +162,10 @@ namespace Zetori.UI.Desktop.Workspace
             }
         }
 
-        internal Rect Reserve(float height)
+        internal Rect Reserve(float height, float? width = null)
         {
-            Rect region = GUILayoutUtility.GetRect(0, 10000, height + Gap, height + Gap, LayoutOptions.ExpandAcross);
+            row?.Mix();
+            Rect region = GUILayoutUtility.GetRect(width ?? 0, width ?? 10000, height + Gap, height + Gap, LayoutOptions.ExpandAcross);
             region.x += 1;
             region.width = Mathf.Max(1, region.width - 2);
             region.height = height;

@@ -18,6 +18,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool Listed { get; set; } = true;
 
+        internal float HeightCap { get; set; } = float.PositiveInfinity;
+
         internal string? TabHost => entry.TabParent;
     }
 }

@@ -53,7 +53,7 @@ namespace Zetori.UI.Panels
 
         private static void DrawTiming(IPanelSurface panel, bool enabled)
         {
-            CasterConfig.ToastSeconds.Value = panel.Slider("Duration", CasterConfig.ToastSeconds.Value, 1f, 10f, "F1", " s", 0.5f, enabled);
+            CasterConfig.ToastSeconds.Value = panel.Slider("Duration", CasterConfig.ToastSeconds.Value, 1f, 10f, "F1", " s", 0.2f, enabled);
             panel.Hint(CasterConfig.ToastSeconds);
             CasterConfig.ToastLimit.Value = Mathf.RoundToInt(panel.Slider("Max Shown", CasterConfig.ToastLimit.Value, 1f, 8f, "F0", step: 1f, interactable: enabled));
             panel.Hint(CasterConfig.ToastLimit);

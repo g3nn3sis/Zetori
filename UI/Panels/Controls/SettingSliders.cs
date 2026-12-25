@@ -14,8 +14,9 @@ namespace Zetori.UI.Panels.Controls
         internal static void Stepped(IPanelSurface panel, string label, ConfigEntry<float> entry, float scale, float step, string format, string unit)
         {
             var range = (AcceptableValueRange<float>)entry.Description.AcceptableValues;
-            float shown = panel.Slider(label, entry.Value / scale, range.MinValue / scale, range.MaxValue / scale, format, unit, step);
-            entry.Value = Mathf.Round(shown / step) * step * scale;
+            float shown = entry.Value / scale;
+            float chosen = panel.Slider(label, shown, range.MinValue / scale, range.MaxValue / scale, format, unit, step);
+            if (chosen != shown) entry.Value = SteppedValue.Stored(chosen, step, scale);
             panel.Hint(entry);
         }
 

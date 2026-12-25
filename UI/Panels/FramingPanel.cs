@@ -58,7 +58,7 @@ namespace Zetori.UI.Panels
             SettingSliders.Stepped(panel, "Size", Framing.Scale, Percent, 1f, "F0", "%");
             SettingSliders.Stepped(panel, "Across", Framing.OffsetX, Percent, 1f, "F0", "%");
             SettingSliders.Stepped(panel, "Up", Framing.OffsetY, Percent, 1f, "F0", "%");
-            panel.Button("Centre Frame", CentreFrame);
+            panel.Button("Center Frame", CentreFrame);
             panel.Hint("Put the frame back in the middle at full size.");
             Framing.FollowSubject.Value = panel.Toggle("Follow Player", Framing.FollowSubject.Value);
             panel.Hint(Framing.FollowSubject);
@@ -76,7 +76,7 @@ namespace Zetori.UI.Panels
         {
             Framing.Thirds.Value = panel.Toggle("Thirds", Framing.Thirds.Value);
             panel.Hint(Framing.Thirds);
-            Framing.Centre.Value = panel.Toggle("Centre Cross", Framing.Centre.Value);
+            Framing.Centre.Value = panel.Toggle("Center Cross", Framing.Centre.Value);
             panel.Hint(Framing.Centre);
             Framing.SafeZone.Value = (SafeZonePreset)panel.Choice("Safe Zone", (int)Framing.SafeZone.Value, SafeZoneNames);
             panel.Hint(Framing.SafeZone);

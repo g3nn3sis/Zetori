@@ -65,9 +65,9 @@ namespace Zetori.UI.Panels
                 panel.Hint("Jump to the keyframe before the playhead.");
                 panel.Button("Next Key", () => replay.StepKeyframe(1), replay.Paths.HasPath);
                 panel.Hint("Jump to the keyframe after the playhead.");
-                panel.Button("Preview Segment", () => replay.PreviewSegment(), replay.Paths.HasPath);
-                panel.Hint("Fly from the selected keyframe to the next one, then pause.");
             }
+            panel.Button("Preview Segment", () => replay.PreviewSegment(), replay.Paths.HasPath);
+            panel.Hint("Fly from the selected keyframe to the next one, then pause.");
             using (panel.Row())
             {
                 panel.Button("Undo", () => editor.Undo(), editor.CanUndo);
@@ -173,9 +173,9 @@ namespace Zetori.UI.Panels
                 panel.Hint("Copy the selected keyframes right after themselves.");
                 panel.Button("Delete Keys", editor.Delete, editor.Selection.Count > 0);
                 panel.Hint("Remove the selected keyframes. Undo brings them back.");
-                panel.Button("Clear Path", () => panel.Confirm("Clear Camera Path", "Every keyframe of this path is removed. Undo brings them back.", editor.Clear), replay.Paths.HasPath);
-                panel.Hint("Remove every keyframe from this path.");
             }
+            panel.Button("Clear Path", () => panel.Confirm("Clear Camera Path", "Every keyframe of this path is removed. Undo brings them back.", editor.Clear), replay.Paths.HasPath);
+            panel.Hint("Remove every keyframe from this path.");
             IReadOnlyList<PathKeyframe> keyframes = editor.Track.Keyframes;
             if (keyframes.Count == 0) return;
             keyframeScroll = panel.ScrollArea(keyframeScroll, Panel.ListHeight, keyframes.Count, () =>
@@ -225,9 +225,9 @@ namespace Zetori.UI.Panels
             SettingSliders.Stepped(panel, "Opacity", Settings.Opacity, Percent, 5f, "F0", "%");
             Settings.Quality.Value = Mathf.RoundToInt(panel.Slider("Detail", Settings.Quality.Value, 2f, 32f, "F0", string.Empty, 1f));
             panel.Hint(Settings.Quality);
-            panel.Label("Path Colour");
+            panel.Label("Path Color");
             HexColorControl.Draw(panel, Settings.PathColor);
-            panel.Label("Selected Colour");
+            panel.Label("Selected Color");
             HexColorControl.Draw(panel, Settings.SelectedColor);
             Settings.Snapping.Value = panel.Toggle("Snapping", Settings.Snapping.Value);
             panel.Hint(Settings.Snapping);

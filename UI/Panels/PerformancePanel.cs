@@ -63,8 +63,8 @@ namespace Zetori.UI.Panels
                 panel.Label(lows);
                 panel.Hint("FPS from the average of the slowest 1% of frames, plus the longest frame time in the same window.");
             }
-            if (panel.Fold("Frame time history")) panel.Indented(() => DrawHistory(panel));
-            panel.Button("Restart measurement", FrameMonitor.History.Reset);
+            if (panel.Fold("Frame Time History")) panel.Indented(() => DrawHistory(panel));
+            panel.Button("Restart Measurement", FrameMonitor.History.Reset);
             panel.Hint("Clear recent frame samples to compare changes.");
         }
 
@@ -91,8 +91,8 @@ namespace Zetori.UI.Panels
                 surface.Hint("Frames taking at least twice the median frame time.");
             }
             surface.Label(advice);
-            if (surface.Fold("Frame time history")) DrawHistory(surface);
-            surface.Button("Restart measurement", history.Reset);
+            if (surface.Fold("Frame Time History")) DrawHistory(surface);
+            surface.Button("Restart Measurement", history.Reset);
             surface.Hint("Clear recent frame samples to compare changes.");
         }
 

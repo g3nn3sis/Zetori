@@ -5,6 +5,7 @@
 using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.UI.Desktop.Workspace;
+using Zetori.UI.Desktop.Workspace.Docking;
 using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop
@@ -25,6 +26,8 @@ namespace Zetori.UI.Desktop
         private readonly int[] columns = new int[Count];
         private readonly float[] rows = new float[Count];
         private readonly float[] heights = new float[Count];
+        private readonly float[] measured = new float[Count];
+        private readonly float[] caps = new float[Count];
         private readonly float[] stackedY = new float[Count];
         private readonly bool[] visible = new bool[Count];
         private readonly Vector2[] defaults = new Vector2[Count];
@@ -202,7 +205,7 @@ namespace Zetori.UI.Desktop
             if (visible[Wardrobe]) PlaceWardrobe();
             if (special && snapping)
                 for (int i = 0; i < Count; i++)
-                    if (i != Wardrobe && visible[i] && heights[i] != panels[i].Height) refresh = true;
+                    if (i != Wardrobe && visible[i] && measured[i] != panels[i].Height) refresh = true;
             if (!refresh) return;
             refresh = false;
             bool nativeSnap = snapping && !special;
@@ -212,10 +215,10 @@ namespace Zetori.UI.Desktop
             for (int i = 0; i < Count; i++)
             {
                 if (i == Wardrobe) continue;
+                desktop.Workspace.Options(panels[i].Id).HeightCap = special && snapping ? caps[i] : float.PositiveInfinity;
                 Vector2 point = saved[i];
                 if (special && snapping && visible[i]) point = new Vector2(Margin + columns[i] * Pitch, stackedY[i]);
                 else if (!snapping && leader.HasValue) point.y = Mathf.Max(point.y, top);
-                heights[i] = panels[i].Height;
                 desktop.Place(panels[i], point);
             }
         }
@@ -241,11 +244,14 @@ namespace Zetori.UI.Desktop
                 if (i != Wardrobe) layout.SetHidden((PanelId)i, !visible[i] || desktop.Joined(panels[i]));
                 columns[i] = ColumnOf(saved[i].x, fitting);
                 rows[i] = saved[i].y;
-                heights[i] = panels[i].Height;
+                measured[i] = panels[i].Height;
             }
             layout.Arrange(columns, rows);
             layout.Lift(PanelId.Wardrobe);
             layout.Fit(fitting);
+            layout.ShareHeights(measured, Gap, bottom - top, caps);
+            for (int i = 0; i < Count; i++)
+                heights[i] = panels[i].Expanded ? Mathf.Min(measured[i], Mathf.Max(caps[i], panels[i].HeaderHeight + HeightShare.LeastContent)) : measured[i];
             layout.Place(leader, heights, Gap, top, bottom, null, stackedY);
             for (int column = 0; column < layout.ColumnCount; column++)
             {

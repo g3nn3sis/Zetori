@@ -13,14 +13,13 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class PanelWindow
     {
-        private const float LeastContent = 64;
         private const float EdgeReach = 4, EdgePixels = 5, CornerReach = 2.5f;
         private const float EdgeLine = 3.5f, EdgeFadeSeconds = 0.12f;
         private const WindowEdge Across = WindowEdge.Left | WindowEdge.Right;
         private int resizeControl;
         private Vector2 resizePointer;
-        private bool scrollContent, adjustHeight, fixedHeight, settle;
-        private float maxHeight;
+        private bool scrollContent, adjustHeight, fixedHeight, settle, opened;
+        private float maxHeight, tallest;
         private float heightLimit = float.PositiveInfinity;
         private float? exactHeight;
         private WindowEdge edges, grip, litEdges;
@@ -36,7 +35,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool Placed { get; set; }
 
-        internal float LeastHeight => HeaderHeight + LeastContent;
+        internal float LeastHeight => HeaderHeight + HeightShare.LeastContent;
 
         internal float? OwnHeight => exactHeight ?? (float.IsPositiveInfinity(heightLimit) ? (float?)null : heightLimit);
 
@@ -80,10 +79,15 @@ namespace Zetori.UI.Desktop.Workspace
         {
             rect.width = width;
             (edges, grip) = (draggable, corner);
-            maxHeight = Mathf.Max(LeastHeight, Screen.height / host.Scale - 2 * DockingOptions.Margin);
+            tallest = Mathf.Max(LeastHeight, Screen.height / host.Scale - 2 * DockingOptions.Margin);
             fixedHeight = FullScreen || free && exactHeight != null;
-            if (!FullScreen && free) maxHeight = Mathf.Min(maxHeight, exactHeight is { } exact ? Mathf.Max(LeastHeight, exact) : heightLimit);
+            if (!FullScreen && free) tallest = Mathf.Min(tallest, exactHeight is { } exact ? Mathf.Max(LeastHeight, exact) : heightLimit);
+            maxHeight = tallest;
         }
+
+        internal float WantedHeight => HeightWithin(tallest);
+
+        internal void LimitHeight(float cap) => maxHeight = FullScreen ? tallest : Mathf.Min(tallest, Mathf.Max(LeastHeight, cap));
 
         internal void FinishResize() => (Resizing, ResizeEnded) = (WindowEdge.None, false);
 
@@ -93,8 +97,10 @@ namespace Zetori.UI.Desktop.Workspace
             FinishResize();
         }
 
-        private float TargetHeight => !Expanded && !FullScreen ? HeaderHeight :
-            fixedHeight ? maxHeight : Mathf.Min(ContentHeight, maxHeight);
+        private float TargetHeight => HeightWithin(maxHeight);
+
+        private float HeightWithin(float most) => !Expanded && !FullScreen ? HeaderHeight :
+            fixedHeight ? most : Mathf.Min(ContentHeight, most);
 
         private Rect GripArea => new((grip & WindowEdge.Left) != 0 ? 0 : rect.width - 10, rect.height - 16, 10, 16);
 

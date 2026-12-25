@@ -20,6 +20,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal readonly Dictionary<int, Choice> Choices = new();
         internal readonly Dictionary<int, (Color Value, float Hue, float Saturation)> Hues = new();
         internal readonly HashSet<int> SaturationFocus = new();
+        internal readonly List<ButtonRow> Rows = new();
         internal readonly List<float> Highlights = new(), Slides = new();
         internal Vector2 Scroll, RippleOrigin;
         internal int? Menu, NextMenu;

@@ -64,7 +64,7 @@ namespace Zetori.AutoRef.Rules.Conditions
 
         public static string Title(PlayerProperty property) => property switch
         {
-            PlayerProperty.Colour => "Colour",
+            PlayerProperty.Colour => "Color",
             PlayerProperty.Platform => "Platform",
             PlayerProperty.Cosmetic => "Cosmetic",
             PlayerProperty.ZetoriUser => "Zetori user",

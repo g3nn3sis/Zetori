@@ -101,7 +101,7 @@ namespace Zetori.Tests.AutoRef.Rules.Flagging
 
             var decoded = RuleCodec.DecodeConditions(RuleCodec.Encode(conditions));
 
-            Assert.Equal(new[] { "Colour is not red", "Name starts with [AX]" }, decoded.Select(condition => condition.Describe()));
+            Assert.Equal(new[] { "Color is not red", "Name starts with [AX]" }, decoded.Select(condition => condition.Describe()));
         }
 
         [Fact]

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.UI.Desktop.Workspace.Docking;
+
 namespace Zetori.UI.Desktop
 {
     internal class PanelLayout<T> where T : struct
@@ -13,6 +15,7 @@ namespace Zetori.UI.Desktop
         private readonly float[] floors;
         private readonly bool[] bottomDocked;
         private readonly List<T> order;
+        private readonly List<float> wantedInColumn;
         private readonly bool[] hidden;
         private readonly bool[] wide;
         private readonly T[] ids;
@@ -35,6 +38,7 @@ namespace Zetori.UI.Desktop
             }
             bottomDocked = new bool[panelCount];
             order = new List<T>(panelCount);
+            wantedInColumn = new List<float>(panelCount);
             hidden = new bool[panelCount];
             wide = new bool[panelCount];
             columns = new List<T>[columnCapacity];
@@ -143,6 +147,32 @@ namespace Zetori.UI.Desktop
         }
 
         public IReadOnlyList<T> Stacked(int column) => columns[column];
+
+        public void ShareHeights(float[] wanted, float gap, float room, float[] caps)
+        {
+            for (int i = 0; i < caps.Length; i++) caps[i] = float.PositiveInfinity;
+            for (int column = 0; column < ColumnCount; column++)
+            {
+                wantedInColumn.Clear();
+                AddWanted(column, false, wanted);
+                if (column > 0) AddWanted(column - 1, true, wanted);
+                float cap = HeightShare.Cap(wantedInColumn, gap, room);
+                Lower(column, false, cap, caps);
+                if (column > 0) Lower(column - 1, true, cap, caps);
+            }
+        }
+
+        private void AddWanted(int column, bool spanningOnly, float[] wanted)
+        {
+            foreach (T id in columns[column])
+                if (!hidden[indexOf(id)] && (!spanningOnly || SpansNext(id, column))) wantedInColumn.Add(wanted[indexOf(id)]);
+        }
+
+        private void Lower(int column, bool spanningOnly, float cap, float[] caps)
+        {
+            foreach (T id in columns[column])
+                if (!spanningOnly || SpansNext(id, column)) caps[indexOf(id)] = Math.Min(caps[indexOf(id)], cap);
+        }
 
         public void Place(T? leader, float[] heights, float gap, float top, float bottom, (int Column, int Index, bool AtBottom, float Height)? opening, float[] placed)
         {

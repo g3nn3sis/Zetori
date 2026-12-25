@@ -127,7 +127,9 @@ namespace Zetori.UI.Desktop.Workspace
                 panel.ConfigureSize(Mathf.Min(available, size), !Snapping,
                     Snapping ? inner : resizable && Windows.EdgeResize ? AllEdges : WindowEdge.None,
                     Snapping ? inner : resizable ? WindowEdge.Right | WindowEdge.Bottom : WindowEdge.None);
+                if (!Snapping) panel.LimitHeight(entries[i].Options.HeightCap);
             }
+            grid.ShareHeights();
         }
 
         private bool ColumnsResize => Snapping && Docking.ResizeColumns;

@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.Workspace.Docking
         private readonly Func<bool> apart;
         private readonly float panelWidth;
         private readonly Vector2[] defaults, velocities;
-        private readonly float[] sizes, targets, ranks;
+        private readonly float[] sizes, targets, ranks, wanted, caps;
         private readonly int[] places;
         private readonly bool[] hidden;
         private readonly ColumnLayout order;
@@ -47,6 +47,8 @@ namespace Zetori.UI.Desktop.Workspace.Docking
             sizes = new float[count];
             targets = new float[count];
             ranks = new float[count];
+            wanted = new float[count];
+            caps = new float[count];
             places = new int[count];
             widths = new float[order.ColumnCapacity * 2];
             chosen = new float[widths.Length];
@@ -186,6 +188,15 @@ namespace Zetori.UI.Desktop.Workspace.Docking
             previewY = order.PlaceWithPreview(sizes, Margin, height - Margin, hole, targets);
             PositionWindows(held, width, height, dt);
             fresh = false;
+        }
+
+        internal void ShareHeights()
+        {
+            if (!docked) return;
+            for (int i = 0; i < windows.Length; i++) wanted[i] = windows[i].WantedHeight;
+            order.ShareHeights(wanted, Screen.height / context.Scale - 2 * Margin, hole is { } opening ? (opening.Lane, opening.Size) : null, caps);
+            for (int i = 0; i < windows.Length; i++)
+                if (i != dragging) windows[i].LimitHeight(caps[i]);
         }
 
         private int AnimateWindows(float dt)

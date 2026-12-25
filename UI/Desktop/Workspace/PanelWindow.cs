@@ -141,6 +141,7 @@ namespace Zetori.UI.Desktop.Workspace
                 heightVelocity = 0;
             }
             else rect.height = HeightSpring.Step(rect.height, ref heightVelocity, target, time, HeaderHeight);
+            opened = Expanded && (opened || rect.height >= target - 0.5f);
             float goal = IsDragging || host.Carried == this ? DraggedLift : PointerOverPanel() ? 1 : 0;
             lift = ReduceMotion ? 0 : Easing.MoveTowards(lift, goal, time / LiftSeconds);
             if (ReduceMotion) motion.Reset();

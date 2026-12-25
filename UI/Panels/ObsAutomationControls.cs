@@ -28,8 +28,17 @@ namespace Zetori.UI.Panels
             }
             panel.Label("Scene when the camera changes");
             foreach (CameraMode mode in (CameraMode[])Enum.GetValues(typeof(CameraMode)))
-                DrawScene(panel, $"{mode} Camera", Settings.CameraScene(mode), status);
+                DrawScene(panel, CameraLabel(mode), Settings.CameraScene(mode), status);
         }
+
+        private static string CameraLabel(CameraMode mode) => mode switch
+        {
+            CameraMode.Camera => "VR Camera",
+            CameraMode.Freecam => "Freecam",
+            CameraMode.Web => "Camera Web",
+            CameraMode.Path => "Camera Path",
+            _ => $"{mode} Camera"
+        };
 
         private static void DrawScene(IPanelSurface panel, string label, BepInEx.Configuration.ConfigEntry<string> entry, ObsStatus? status)
         {

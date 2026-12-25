@@ -29,6 +29,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             get
             {
+                if (Expanded && opened) return 1;
                 float header = HeaderHeight;
                 float full = maxHeight > 0 ? Mathf.Min(ContentHeight, maxHeight) : ContentHeight;
                 if (full - header < 0.5f) return Expanded ? 1 : 0;

@@ -10,10 +10,14 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class PanelWindow
     {
+        private const float ButtonTextRoom = 8;
         private string? currentFold;
         private float indent;
         private int scrollDepth;
         private int buttonNumber;
+        private int rowNumber;
+        private ButtonRow? row;
+        private Action? endRow;
 
         private bool AdjustWithWheel(Event input) => input.type == EventType.ScrollWheel &&
             input.delta.y != 0 && (input.control || !scrollContent && scrollDepth == 0);
@@ -36,16 +40,16 @@ namespace Zetori.UI.Desktop.Workspace
             finally { GUI.enabled = state; }
         }
 
-        internal bool ActionButton(string text) => Activate(Reserve(Line), text);
+        internal bool ActionButton(string text) => Activate(ButtonArea(text), text);
 
         public void Button(string text, Action? onClick, bool interactable = true)
         {
-            if (Activate(Reserve(Line), text, interactable)) onClick?.Invoke();
+            if (Activate(ButtonArea(text), text, interactable)) onClick?.Invoke();
         }
 
         public void Button(string text, Action? onClick, Action onRightClick, bool interactable = true)
         {
-            var area = Reserve(Line);
+            var area = ButtonArea(text);
             Event e = Event.current;
             if (interactable && GUI.enabled && e.type == EventType.MouseDown && e.button == 1 && Over(area))
             {
@@ -141,7 +145,8 @@ namespace Zetori.UI.Desktop.Workspace
             }
             try
             {
-                using (Row())
+                GUILayout.BeginHorizontal();
+                try
                 {
                     GUILayout.Space(inset);
                     GUILayout.BeginVertical();
@@ -153,6 +158,7 @@ namespace Zetori.UI.Desktop.Workspace
                         GUILayout.EndVertical();
                     }
                 }
+                finally { GUILayout.EndHorizontal(); }
                 if (title != null && Event.current.type == EventType.Repaint)
                     current.FoldHeights[title] = GUILayoutUtility.GetLastRect().height;
             }
@@ -172,7 +178,26 @@ namespace Zetori.UI.Desktop.Workspace
         public PanelRow Row()
         {
             GUILayout.BeginHorizontal();
-            return new PanelRow(GUILayout.EndHorizontal);
+            if (rowNumber == current.Rows.Count) current.Rows.Add(new ButtonRow());
+            row = current.Rows[rowNumber++];
+            row.Begin();
+            return new PanelRow(endRow ??= EndRow);
+        }
+
+        private void EndRow()
+        {
+            GUILayout.EndHorizontal();
+            if (Event.current.type == EventType.Repaint) row?.End(Width);
+            row = null;
+        }
+
+        private Rect ButtonArea(string text)
+        {
+            if (row is not { } cells) return Reserve(Line);
+            float? width = cells.Next(TextWidth(text, flat!) + ButtonTextRoom);
+            row = null;
+            try { return Reserve(Line, width); }
+            finally { row = cells; }
         }
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)

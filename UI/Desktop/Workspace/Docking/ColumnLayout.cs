@@ -14,6 +14,7 @@ namespace Zetori.UI.Desktop.Workspace.Docking
         private const float Gap = DockingOptions.Gap;
         private readonly List<int>[] lanes;
         private readonly List<int> visible = new();
+        private readonly List<float> wantedInLane = new();
         private readonly HashSet<int> lower = new();
         private readonly HashSet<int> muted = new();
         private readonly int panelCount;
@@ -314,6 +315,19 @@ namespace Zetori.UI.Desktop.Workspace.Docking
                 slot += bottom ? -1 : 1;
             }
             return slot;
+        }
+
+        internal void ShareHeights(float[] wanted, float room, (int Lane, float Size)? reserved, float[] caps)
+        {
+            for (int lane = 0; lane < lanes.Length; lane++)
+            {
+                wantedInLane.Clear();
+                foreach (int panel in lanes[lane])
+                    if (!muted.Contains(panel)) wantedInLane.Add(wanted[panel]);
+                float taken = reserved is { } gap && gap.Lane == lane ? gap.Size + Gap : 0;
+                float cap = HeightShare.Cap(wantedInLane, Gap, room - taken);
+                foreach (int panel in lanes[lane]) caps[panel] = cap;
+            }
         }
 
         internal float PlaceWithPreview(float[] heights, float top, float bottom,
