@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
+using Zetori.GameCamera.Feed;
 using Zetori.GameCamera.Vr.Preview;
 using Zetori.Shared;
 using Zetori.Shared.Dynamics;
@@ -329,6 +330,7 @@ namespace Zetori.GameCamera.Vr
 
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
+            shell.SetHiddenFromView(CameraFeed.Films(camera));
             bool hidden = camera == previewCamera;
             toasts.SetHidden(hidden);
             if (hidden == screenHidden) return;

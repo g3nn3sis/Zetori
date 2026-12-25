@@ -32,6 +32,7 @@ namespace Zetori.UI.InGame
         public int Steps { get; set; }
         public bool Fills { get; set; }
         public Texture? Badge { get; set; }
+        public IReadOnlyList<float>? Levels { get; set; }
         public Thumbnail? Thumbnail { get; set; }
         public Texture? Texture { get; set; }
         public InGameStrip? Strip { get; set; }
@@ -72,6 +73,7 @@ namespace Zetori.UI.InGame
             Steps = 0;
             Fills = false;
             Badge = null;
+            Levels = null;
             Thumbnail = null;
             Texture = null;
             Strip = null;

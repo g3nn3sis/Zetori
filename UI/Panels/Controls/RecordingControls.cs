@@ -28,7 +28,7 @@ namespace Zetori.UI.Panels.Controls
             panel.Hint("Record the match into a replay until you stop it.");
         }
 
-        private static void StartRecording()
+        internal static void StartRecording()
         {
             if (ReplaySession.IsRecording) return;
             ReplaySession.StartRecording();

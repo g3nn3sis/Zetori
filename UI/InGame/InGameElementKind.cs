@@ -28,6 +28,7 @@ namespace Zetori.UI.InGame
         Action,
         Fold,
         Picker,
-        Player
+        Player,
+        Wave
     }
 }

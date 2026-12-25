@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Feed;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.GameCamera.Vr.Preview;
@@ -379,9 +380,10 @@ namespace Zetori.UI.InGame
             bool headset = player != null && camera == player.mainCamera;
             if (model != null && model.Shown)
             {
-                bool hidden = !headset && !ShownOffHeadset;
+                bool hidden = CameraFeed.Films(camera) || (!headset && !ShownOffHeadset);
                 model.SetHiddenFromView(hidden);
                 companions?.SetHiddenFromView(hidden);
+                companions?.SetFeedHidden(CameraFeed.Copies(camera));
             }
             if (hands != null && hands.Shown) hands.SetHiddenFromView(!headset);
             if (wireframe == null || !wireframe.Shown) return;

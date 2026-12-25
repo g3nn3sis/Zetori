@@ -58,6 +58,8 @@ namespace Zetori.Mic
 
         internal static bool IsPlaying(MicLane lane) => instance != null && instance.mix.IsPlaying(lane, Now);
 
+        internal static float Progress(MicLane lane) => instance != null ? instance.mix.Progress(lane, Now) : 0f;
+
         internal static float TakeInputPeak() => instance != null ? instance.mix.TakeInputPeak() : 0f;
 
         internal static void Attach(Recorder recorder, LocalVoice voice)

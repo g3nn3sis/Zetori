@@ -64,6 +64,12 @@ namespace Zetori.UI.Icons
         Ghost,
         Planet,
         Bag,
-        Paw
+        Paw,
+        Play,
+        Pause,
+        Next,
+        Previous,
+        Stop,
+        Record
     }
 }

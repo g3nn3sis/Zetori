@@ -120,6 +120,13 @@ The headset and HUD editor use the full gradient.
 - Check that Steam and Meta logos and cosmetic pictures have no black background, on the window and in the headset.
 - Open **ZFX Effects** and point at every group. Check that real effects play on the left side panel and follow the sliders.
 - Open a player with cosmetics. Check the fur banner, live tiles, cosmetic pictures and buttons.
+- Open **VR Camera** in the headset and turn **Stream** on. Check that the left side panel shows the same picture as the game window, with ZFX,
+  and stays dark inside itself when the camera faces it. Change shots, save a spot and go back to it. Repeat with **F8** on desktop.
+- Open **Replay Studio**. Check the newest replay, then point at another one. Record, add a marker and stop. Play it back, drag the timeline,
+  jump between marks and change player.
+- Open **Host** in a room. Check that everyone stands on the side panel, that a tagged player walks over to the other side, and that with
+  AutoRef on they stand in their teams.
+- Open **Voice** and **Soundboard**. Check that the wave follows your voice, the bar follows a playing sound, and a looped sound starts over.
 - Compare the headset frame rate with the side panels on and off in a full room.
 - Close SteamVR while the game runs. Check that the log switches to the Desktop features and that
   WASD works.

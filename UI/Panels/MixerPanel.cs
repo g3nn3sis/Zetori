@@ -19,7 +19,6 @@ namespace Zetori.UI.Panels
         private const float FullVolume = 100f;
         private const float MaxPercent = 200f;
         private const float VolumeStep = 5f;
-        private const float MeterFloor = -60f;
         private const float DeviceRefreshSeconds = 3f;
         private const string VoiceChat = "Voice Chat";
 
@@ -52,7 +51,7 @@ namespace Zetori.UI.Panels
         {
             MixerState state = mixer.State;
             if (Volume(panel, "Master", state.Master, MasterHint)) mixer.Changed();
-            panel.ProgressBar(Meter(mixer.MasterLevel));
+            panel.ProgressBar(Decibels.Meter(mixer.MasterLevel));
             bool normalise = panel.Toggle("Even Out Voices", state.Normalise);
             panel.Hint(NormaliseHint);
             if (normalise != state.Normalise)
@@ -74,7 +73,7 @@ namespace Zetori.UI.Panels
         {
             MixerChannel channel = mixer.Channel(strip);
             if (Volume(panel, strip.Name, channel, VolumeHint)) mixer.Changed();
-            panel.ProgressBar(Meter(strip.Level));
+            panel.ProgressBar(Decibels.Meter(strip.Level));
             using (panel.Row())
             {
                 panel.Button(channel.Muted ? "Unmute" : "Mute", () =>
@@ -117,7 +116,7 @@ namespace Zetori.UI.Panels
             Settings.Replay.Value = panel.Toggle("Replay", Settings.Replay.Value);
             panel.Hint(Settings.Replay);
             DrawDevice(panel);
-            panel.ProgressBar(Meter(Ducker.Level));
+            panel.ProgressBar(Decibels.Meter(Ducker.Level));
             panel.Label(Ducker.Ducking ? "Speaking: other audio is turned down." : "Quiet.");
             panel.Button("Test", Ducker.Test, Settings.Enabled.Value);
             panel.Hint(TestHint);
@@ -151,7 +150,5 @@ namespace Zetori.UI.Panels
             string chosen = Settings.Device.Value;
             if (chosen.Length > 0 && !devices.Contains(chosen)) devices.Add(chosen);
         }
-
-        private static float Meter(float peak) => Mathf.InverseLerp(MeterFloor, 0f, Decibels.FromGain(peak));
     }
 }

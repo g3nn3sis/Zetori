@@ -29,6 +29,8 @@ namespace Zetori.Hud.Overlays
 
         internal static bool Driven => driven;
 
+        internal static float Seconds => Clock;
+
         internal static string TimeString => FormatTime(Clock);
 
         internal static string HalfName => CurrentHalf == Half.First ? "First Half" : "Second Half";

@@ -11,6 +11,10 @@ namespace Zetori.UI.InGame.Companions
         Wardrobe,
         Look,
         Sky,
-        Effects
+        Effects,
+        Camera,
+        Replay,
+        Match,
+        Sound
     }
 }

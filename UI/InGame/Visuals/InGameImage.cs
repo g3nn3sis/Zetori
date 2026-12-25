@@ -119,6 +119,11 @@ namespace Zetori.UI.InGame.Visuals
             if (imageTransform.localScale != scale) imageTransform.localScale = scale;
         }
 
+        public void SetHidden(Texture picture, bool hidden)
+        {
+            if (renderer.sharedMaterial == solid && solidTexture == picture) renderer.forceRenderingOff = hidden;
+        }
+
         public void Hide()
         {
             if (imageObject.activeSelf) imageObject.SetActive(false);

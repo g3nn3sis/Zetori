@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.GameCamera.Feed;
 using Zetori.GameCamera.Framing;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Transitions;
@@ -34,6 +35,8 @@ namespace Zetori.GameCamera
 
         internal static float ShotFieldOfView { get; private set; }
 
+        internal static CameraShotView? HiddenShot { get; private set; }
+
         internal static Action<CameraWrapper>? Takeover { get; set; }
 
         private float nextAttempt;
@@ -46,6 +49,7 @@ namespace Zetori.GameCamera
         internal void LateUpdate()
         {
             RunsSpectator = false;
+            if (!VrPreview.Active) HiddenShot = null;
             LimitDesktopControls();
             if (!EnsureCamera()) return;
             previewEyes.Restore();
@@ -85,15 +89,34 @@ namespace Zetori.GameCamera
 
         private void PreviewVr(CameraWrapper output, bool listens)
         {
-            if (ActiveMode == CameraMode.Camera) RunVr(output, listens);
+            if (ActiveMode == CameraMode.Camera)
+            {
+                RunVr(output, listens);
+                HiddenShot = CameraShotView.Of(output);
+            }
             else
             {
                 PutVrCameraAway();
-                LeaveDesktopMode();
+                if (CameraFeed.WantsHiddenShot && ActiveMode != CameraMode.Freecam) RunHidden(output, listens);
+                else
+                {
+                    LeaveDesktopMode();
+                    HiddenShot = null;
+                }
             }
             framing.Reset();
             previewEyes.Show(output, listens);
             ShotFieldOfView = output.Camera.fieldOfView;
+        }
+
+        private void RunHidden(CameraWrapper output, bool listens)
+        {
+            transitions.Reset();
+            output.Apply(fieldOfView, nearClipPlane, listens);
+            if (HiddenShot is { } last) output.SetPose(last.Pose.position, last.Pose.rotation);
+            SwitchMode(output);
+            RunMode(output);
+            HiddenShot = CameraShotView.Of(output);
         }
 
         private void Frame(CameraWrapper output)

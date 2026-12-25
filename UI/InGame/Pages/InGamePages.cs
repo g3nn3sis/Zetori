@@ -134,7 +134,19 @@ namespace Zetori.UI.InGame.Pages
             PanelId.Zfx or PanelId.LookPresets => CompanionTopic.Look,
             PanelId.Sky or PanelId.Time => CompanionTopic.Sky,
             PanelId.ZfxEffects => CompanionTopic.Effects,
-            _ => section.Title == PlayersTitle ? CompanionTopic.Players : CompanionTopic.Room
+            PanelId.Camera or PanelId.Framing => CompanionTopic.Camera,
+            PanelId.Replay or PanelId.ReplayLibrary or PanelId.Export or PanelId.CameraPath => CompanionTopic.Replay,
+            PanelId.AutoRef => CompanionTopic.Match,
+            PanelId.Voice or PanelId.Soundboard or PanelId.Mixer => CompanionTopic.Sound,
+            _ => TopicOf(section.Title)
+        };
+
+        private static CompanionTopic TopicOf(string title) => title switch
+        {
+            PlayersTitle => CompanionTopic.Players,
+            VrCameraTitle or OverlaysTitle => CompanionTopic.Camera,
+            HostTitle => CompanionTopic.Match,
+            _ => CompanionTopic.Room
         };
 
         internal void LeaveWardrobe() => wardrobe.CloseHeadset();

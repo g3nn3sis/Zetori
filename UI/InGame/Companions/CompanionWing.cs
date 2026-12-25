@@ -18,6 +18,7 @@ namespace Zetori.UI.InGame.Companions
         internal const float FullHeight = InGameMetrics.FaceHalfHeight * 2f;
         private const float HalfWidth = Width * 0.5f;
         private const float Margin = 0.009f;
+        internal const float ContentWidth = Width - Margin * 2f;
         private const float HingeAcross = 0.29f;
         private const float OpenAngle = 40f;
         private const float FoldedAngle = -75f;
@@ -34,7 +35,7 @@ namespace Zetori.UI.InGame.Companions
         private const float TurnKick = 1.6f;
         private const float LeastFold = 0.02f;
         private const float UsableFold = 0.85f;
-        private const int WarmVisuals = 36;
+        private const int WarmVisuals = 60;
         private const int WarmIcons = 12;
 
         private readonly string logKey;
@@ -161,6 +162,8 @@ namespace Zetori.UI.InGame.Companions
             Vector3 local = Model.Content.InverseTransformPoint(hand.Finger.position);
             InGameTouch.Feel(tagger, pointer, pointer.Update(local, hand == grip.Holder, Surface, layout, now));
         }
+
+        internal void SetPictureHidden(Texture picture, bool hidden) => visuals.SetPictureHidden(picture, hidden || Model.HiddenFromView);
 
         internal Pose TopInPanel(out float scale)
         {

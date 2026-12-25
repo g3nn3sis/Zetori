@@ -55,6 +55,11 @@ namespace Zetori.UI.InGame.Visuals
         private const float FoldMark = 0.0085f;
         private const float FoldStroke = 0.0016f;
         private const float PickerDot = 0.0026f;
+        private const float MarkWidth = 0.0014f;
+        private const float MarkHeightRatio = 0.62f;
+        private const int MostMarks = 24;
+        private const float WaveInset = 0.005f;
+        private const float WaveBarShare = 0.62f;
         private const float PickerDotGap = 0.0052f;
         private const int MostPickerDots = 14;
         private const float PlayerInset = 0.0035f;
@@ -105,6 +110,7 @@ namespace Zetori.UI.InGame.Visuals
         private static readonly Color ThumbColor = new Color(0.32f, 0.33f, 0.38f);
         private static readonly Color TaggedColor = new Color(1f, 0.52f, 0.3f);
         private static readonly Color PictureRest = new Color(0.88f, 0.88f, 0.9f);
+        private static readonly Color MarkColor = new Color(1f, 0.82f, 0.3f);
         private static readonly Color MenuColor = new Color(0.11f, 0.12f, 0.14f);
 
         private readonly InGameModel model;
@@ -371,6 +377,9 @@ namespace Zetori.UI.InGame.Visuals
                     break;
                 case InGameElementKind.Player:
                     DrawPlayer(element, state, lift);
+                    break;
+                case InGameElementKind.Wave:
+                    DrawWave(element, lift);
                     break;
                 case InGameElementKind.Spacer:
                     break;
@@ -833,6 +842,7 @@ namespace Zetori.UI.InGame.Visuals
         {
             float engaged = state.Engaged;
             DrawTrack(element, engaged, lift);
+            DrawMarks(element, lift);
             Vector2 center = element.Center;
             float width = element.Size.x;
             float left = center.x - width * 0.5f;
@@ -842,6 +852,32 @@ namespace Zetori.UI.InGame.Visuals
             float knobX = Mathf.Clamp(left + fill, left + knobWidth * 0.5f, left + width - knobWidth * 0.5f);
             Color knob = Color.Lerp(KnobColor, AccentAt(new Vector2(knobX, center.y)), HoverLift * engaged);
             Next().ShowQuad(new Vector2(knobX, center.y), new Vector2(knobWidth, knobHeight), InGameMetrics.KnobDepth - lift, knob, knobWidth);
+        }
+
+        private void DrawMarks(InGameElement element, float lift)
+        {
+            if (element.Levels is not { } marks) return;
+            float left = element.Center.x - element.Size.x * 0.5f;
+            var size = new Vector2(MarkWidth, element.Size.y * MarkHeightRatio);
+            for (int i = 0; i < marks.Count && i < MostMarks; i++)
+                Next().ShowQuad(new Vector2(left + element.Size.x * marks[i], element.Center.y), size, InGameMetrics.FillDepth + BackdropSink - lift, MarkColor, MarkWidth);
+        }
+
+        private void DrawWave(InGameElement element, float lift)
+        {
+            if (element.Levels is not { Count: > 0 } levels) return;
+            Vector2 center = element.Center;
+            Vector2 size = element.Size;
+            Next().ShowQuad(center, size, InGameMetrics.QuadDepth - lift, FieldColor, InGameTheme.CardRadius);
+            float pitch = (size.x - WaveInset * 2f) / levels.Count;
+            float width = pitch * WaveBarShare;
+            float tallest = size.y - WaveInset * 2f;
+            for (int i = 0; i < levels.Count; i++)
+            {
+                var place = new Vector2(center.x - size.x * 0.5f + WaveInset + pitch * (i + 0.5f), center.y);
+                float age = (i + 1f) / levels.Count;
+                Next().ShowQuad(place, new Vector2(width, Mathf.Max(width, tallest * levels[i])), InGameMetrics.FillDepth - lift, Color.Lerp(TrackColor, AccentAt(place), 0.25f + 0.75f * age), width);
+            }
         }
 
         private void DrawWheel(InGameElement element, float lift)
@@ -927,6 +963,11 @@ namespace Zetori.UI.InGame.Visuals
             InGameIcon next = icons[iconsUsed++];
             next.BeginFrame(canvas, clip, pose);
             return next;
+        }
+
+        public void SetPictureHidden(Texture picture, bool hidden)
+        {
+            for (int i = 0; i < images.Count; i++) images[i].SetHidden(picture, hidden);
         }
 
         private InGameImage NextImage()

@@ -301,11 +301,26 @@ namespace Zetori.UI.InGame
             Decorate(element, detail, icon);
         }
 
-        public void Photo(Thumbnail? picture, float aspect)
+        public void Photo(Thumbnail? picture, float aspect, string waiting = "")
         {
-            InGameElement element = Add(InGameElementKind.Preview, picture == null ? NoPictureText : string.Empty, RegionWidth / aspect, false);
+            InGameElement element = Add(InGameElementKind.Preview, picture == null ? NoPictureText : waiting, RegionWidth / aspect, false);
             element.Thumbnail = picture;
             element.Fills = true;
+        }
+
+        public void Reading(string label, string value) => Add(InGameElementKind.Reading, label, InGameMetrics.ReadingHeight, false).Detail = value;
+
+        public void Wave(IReadOnlyList<float> levels) => Add(InGameElementKind.Wave, string.Empty, InGameMetrics.WaveHeight, false).Levels = levels;
+
+        public bool Timeline(float fraction, IReadOnlyList<float> marks, out float moved)
+        {
+            controlStart = Count;
+            InGameElement track = Add(InGameElementKind.Slider, string.Empty, InGameMetrics.SliderHeight, true);
+            track.Fraction = Mathf.Clamp01(fraction);
+            track.Levels = marks;
+            if (!Take(InteractionType.Slide, track, out moved)) return false;
+            track.Fraction = moved;
+            return true;
         }
 
         public void Stat(string value, string label, int icon, float fraction = -1f, Color? tint = null)

@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.GameCamera.Feed;
 using Zetori.Player;
 using Zetori.Player.Rig;
 using Zetori.Player.Wardrobe;
@@ -44,6 +45,12 @@ namespace Zetori.UI.InGame.Companions
         private readonly SkyView sky = new SkyView();
         private readonly EffectStage stage;
         private readonly EffectView effects;
+        private readonly CameraFeed feed = new CameraFeed();
+        private readonly TeamLineup lineup;
+        private readonly CameraView camera;
+        private readonly ReplayView replay;
+        private readonly MatchView match;
+        private readonly SoundView sound = new SoundView();
         private Spring crossing;
         private bool greeted;
         private int outfit;
@@ -59,6 +66,10 @@ namespace Zetori.UI.InGame.Companions
             wardrobe = new WardrobeView(wardrobePanel);
             stage = new EffectStage(panel.Root);
             effects = new EffectView(stage);
+            lineup = new TeamLineup(panel.Root);
+            camera = new CameraView(feed);
+            replay = new ReplayView(feed);
+            match = new MatchView(lineup);
         }
 
         internal bool Warming => left.Warming || right.Warming;
@@ -86,6 +97,8 @@ namespace Zetori.UI.InGame.Companions
             ShowSelf(deltaTime);
             ShowGuest(deltaTime);
             ShowEffect(deltaTime);
+            ShowTeams(deltaTime);
+            feed.Tick();
             if (!interactive) return;
             self.Touch(tagger, grip, deltaTime);
             guest.Touch(tagger, grip, deltaTime);
@@ -99,6 +112,8 @@ namespace Zetori.UI.InGame.Companions
             self.Hide();
             guest.Hide();
             stage.Hide();
+            lineup.Hide();
+            feed.Tick();
             greeted = false;
         }
 
@@ -109,7 +124,10 @@ namespace Zetori.UI.InGame.Companions
             self.SetHiddenFromView(hidden);
             guest.SetHiddenFromView(hidden);
             stage.SetHiddenFromView(hidden);
+            lineup.SetHiddenFromView(hidden);
         }
+
+        internal void SetFeedHidden(bool hidden) => left.SetPictureHidden(feed.Picture, hidden);
 
         private ICompanionView ViewFor(CompanionTopic topic, object? spotlight)
         {
@@ -128,6 +146,15 @@ namespace Zetori.UI.InGame.Companions
                 case CompanionTopic.Effects:
                     effects.Use(spotlight as EffectGroupSettings);
                     return effects;
+                case CompanionTopic.Camera:
+                    return camera;
+                case CompanionTopic.Replay:
+                    replay.Use(spotlight as string);
+                    return replay;
+                case CompanionTopic.Match:
+                    return match;
+                case CompanionTopic.Sound:
+                    return sound;
                 default:
                     return room;
             }
@@ -189,6 +216,17 @@ namespace Zetori.UI.InGame.Companions
             stage.Show(group, effects.Tuning, top, scale * left.Openness, deltaTime);
         }
 
+        private void ShowTeams(float deltaTime)
+        {
+            if (pages.Topic != CompanionTopic.Match || !left.Shown || ReplaySession.IsReplaying)
+            {
+                lineup.Hide();
+                return;
+            }
+            Pose top = left.TopInPanel(out float scale);
+            lineup.Show(top, scale, left.Openness, deltaTime);
+        }
+
         private static FigureMount MountOn(CompanionWing wing, float height)
         {
             Pose top = wing.TopInPanel(out float scale);
@@ -200,6 +238,8 @@ namespace Zetori.UI.InGame.Companions
             self.Dispose();
             guest.Dispose();
             stage.Dispose();
+            lineup.Dispose();
+            feed.Dispose();
             left.Dispose();
             right.Dispose();
         }

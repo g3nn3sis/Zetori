@@ -58,6 +58,11 @@ namespace Zetori.Mic
             }
         }
 
+        internal float Progress(MicLane lane, double now)
+        {
+            lock (gate) return tracks[(int)lane]?.Progress(now) ?? 0f;
+        }
+
         internal void Mix(float[] frame, int channels, int frameSampleRate, bool liveInput = true)
         {
             if (liveInput && !mutesInput) Heard(SampleLevels.Peak(frame, 0, frame.Length));
@@ -133,6 +138,12 @@ namespace Zetori.Mic
             {
                 if (Looping && !looping) StartedAt = now - (now - StartedAt) % Duration;
                 Looping = looping;
+            }
+
+            internal float Progress(double now)
+            {
+                double played = (now - StartedAt) / Duration;
+                return (float)(Looping ? played % 1d : Math.Min(1d, played));
             }
 
             internal float Next(int outputRate)

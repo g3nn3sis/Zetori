@@ -31,6 +31,18 @@ namespace Zetori.Tests.Mic
         }
 
         [Fact]
+        public void ProgressRunsToTheEndAndStartsOverWhenLooping()
+        {
+            var mix = new MicMix();
+            Assert.Equal(0f, mix.Progress(MicLane.Sound, 0d));
+            mix.Play(MicLane.Sound, new float[Rate * 2], Rate, 1f, 10d);
+            Assert.Equal(0.25f, mix.Progress(MicLane.Sound, 10.5d), 3);
+            Assert.Equal(1f, mix.Progress(MicLane.Sound, 12.5d), 3);
+            mix.SetLooping(MicLane.Sound, true, 10.5d);
+            Assert.Equal(0.25f, mix.Progress(MicLane.Sound, 12.5d), 3);
+        }
+
+        [Fact]
         public void LanesAddToEachOther()
         {
             MicMix mix = Playing(MicLane.Speech, 0.25f, 0.25f);

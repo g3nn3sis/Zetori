@@ -115,6 +115,7 @@ GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera mode
 GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid
 GameCamera/Vr/         VR camera tablet
 GameCamera/Vr/Preview/ VR Preview: the headset menus on desktop, with the mouse as the hand
+GameCamera/Feed/       The spectator camera's picture for the headset's side panel, copied from the game window
 GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen markers
 GameCamera/Transitions/ Blends between camera views and wall avoidance
 GameCamera/Framing/    Frame shapes, guides, safe zones and letterbox
@@ -166,8 +167,8 @@ UI/Panels/Library/     The Replay Library panel
 UI/Panels/Controls/    Controls several panels share: colour, gradient, font, position, range and style pickers, import, mute, reset, HUD edit
 UI/InGame/             In-game VR panel: shell, model, InGameSurface and its elements, layout and metrics
 UI/InGame/Companions/  Side panels beside the VR panel: the hinged wing, its plate and which view each page shows
-UI/InGame/Companions/Figures/ The 3D player figures standing on the side panels: placement, spin and wave
-UI/InGame/Companions/Views/ What a side panel shows: you, room, player, wardrobe mirror, look, sky and effects
+UI/InGame/Companions/Figures/ The 3D player figures standing on the side panels: placement, spin, wave and the team lineup
+UI/InGame/Companions/Views/ What a side panel shows: you, room, player, wardrobe mirror, look, sky, effects, camera, replay, match and sound
 UI/InGame/Feedback/    Element feedback, reveal, scroll glide and swipe strips
 UI/InGame/Interaction/ Game hand tracking, pointer, press and keyboard input, haptics
 UI/InGame/Pages/       Home, sections, players, recorded-player, report and mirror pages

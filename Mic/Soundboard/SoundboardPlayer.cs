@@ -23,6 +23,8 @@ namespace Zetori.Mic.Soundboard
 
         internal static bool IsBusy => instance != null && (instance.Loading || MicOutput.IsPlaying(MicLane.Sound));
 
+        internal static string Playing => instance != null ? instance.playingSound : string.Empty;
+
         private bool Loading => decoding != null || request != null;
 
         internal static string Status

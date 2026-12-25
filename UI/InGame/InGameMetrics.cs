@@ -33,6 +33,7 @@ namespace Zetori.UI.InGame
         public const float TileHeight = 0.074f;
         public const float HeroHeight = 0.054f;
         public const float ReadingHeight = 0.0165f;
+        public const float WaveHeight = 0.044f;
         public const float StatHeight = 0.041f;
         public const float ActionHeight = 0.041f;
         public const float PickerHeight = 0.034f;

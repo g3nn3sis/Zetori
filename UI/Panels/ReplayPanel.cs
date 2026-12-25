@@ -11,6 +11,7 @@ using Zetori.Replay.Highlights;
 using Zetori.Replay.Playback;
 using Zetori.Replay.Studio;
 using Zetori.Replay.Timeline;
+using Zetori.UI.InGame;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
 
@@ -68,6 +69,8 @@ namespace Zetori.UI.Panels
 
         private void DrawReplayRow(IPanelSurface panel, string name)
         {
+            var surface = panel as InGameSurface;
+            int first = surface?.Count ?? 0;
             using (panel.Row())
             {
                 bool available = !ReplaySession.Busy(name);
@@ -76,6 +79,7 @@ namespace Zetori.UI.Panels
                 panel.Button("x", () => panel.Confirm("Delete Replay", $"The replay \"{name}\" and its camera path are deleted for good. This can't be undone.", () => ReplaySession.Delete(name)), available);
                 panel.Hint("Delete this replay.");
             }
+            surface?.Spot(first, name);
         }
 
         private void DrawRenameRow(IPanelSurface panel, string name)
