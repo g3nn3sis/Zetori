@@ -70,7 +70,7 @@ namespace Zetori.UI
         private void SyncMarker(int index)
         {
             var id = (PanelId)index;
-            if (panels[index].Expanded && PanelVisibility.InMode(id) && !(id == PanelId.Replay && replayLayout)) ExploredPanels.MarkExplored(id);
+            if (panels[index].Expanded && !(id == PanelId.Replay && replayLayout)) ExploredPanels.MarkExplored(id);
             panels[index].SetMarked(ExploredPanels.ShowsMarker(id));
         }
 
@@ -125,7 +125,6 @@ namespace Zetori.UI
         {
             bool redirected = PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled;
             if (redirected) id = PanelId.AutoRef;
-            if (!PanelVisibility.InMode(id)) return;
             PanelVisibility.Show(id);
             workspace.Open(id);
             if (!redirected)

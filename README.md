@@ -23,9 +23,9 @@ you get the full panels, WASD flight, freecam and every casting tool. In **VR** 
 panel, the camera tablet and in-view notifications, with simpler pages for the same features. Each can
 have its own default preset, and the desktop panels still open on the game window while you play in VR.
 
-**Simple or Advanced:** new installs start in Simple, which keeps what you need to record. The **Mode** switch at
-the bottom of the Home panel (the Room page in VR) shows everything, including the Keybinds, Presets and Camera Web
-panels mentioned below. Switching resets nothing.
+**Simple or Advanced:** new installs start in Simple, which has every panel with plainer steps and ready-made
+choices. The **Mode** switch at the bottom of the Home panel (the Room page in VR) brings back the fine-tuning
+controls. Switching resets nothing.
 
 - **[ZFX Shaders](docs/zfx.md):** sun, moon and sky light, optional lamp light, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Ten presets are ready: Natural, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
 - **[ZFX Effects](docs/zfx.md#zfx-effects):** change the amount, size, speed, brightness and colour of the game's own effects, such as fire, tag bursts, hand taps, cosmetics, splashes and rain, or hide them. Only your screen changes.

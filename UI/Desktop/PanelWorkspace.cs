@@ -37,7 +37,6 @@ namespace Zetori.UI.Desktop
         private bool constrained;
         private bool refresh;
         private bool shown;
-        private bool advanced;
         private PanelId? leader;
         private float top;
         private float bottom;
@@ -73,9 +72,10 @@ namespace Zetori.UI.Desktop
                     Panel panel = panels[i];
                     panel.Register(desktop, id.ToString(), lower ?? column, content.For(id));
                     desktop.Workspace.SetPanelWidth(panel.Id, panel.Width);
-                    List(id);
+                    PanelOptions options = desktop.Workspace.Options(panel.Id);
+                    options.Listed = PanelVisibility.Listed(id);
+                    options.CanClose = PanelVisibility.Closable(id);
                 }
-            advanced = CasterConfig.AdvancedMode.Value;
             Restore();
             for (int i = 0; i < Count; i++)
             {
@@ -85,31 +85,6 @@ namespace Zetori.UI.Desktop
                 layout.SetHidden(id, !visible[i]);
                 if (!visible[i] && !PanelVisibility.Closable(id)) desktop.Workspace.ClosePanel(panels[i].Id);
             }
-        }
-
-        private void List(PanelId id)
-        {
-            PanelOptions options = desktop.Workspace.Options(panels[(int)id].Id);
-            options.Listed = PanelVisibility.Listed(id);
-            options.CanClose = PanelVisibility.Closable(id);
-        }
-
-        private void ApplyMode()
-        {
-            advanced = CasterConfig.AdvancedMode.Value;
-            for (int i = 0; i < Count; i++)
-            {
-                if (i == Wardrobe) continue;
-                var id = (PanelId)i;
-                List(id);
-                bool active = PanelVisibility.IsShown(id);
-                if (visible[i] == active) continue;
-                visible[i] = active;
-                layout.SetHidden(id, !active);
-                if (active) desktop.Workspace.UnhidePanel(panels[i].Id);
-                else desktop.Workspace.ShelvePanel(panels[i].Id);
-            }
-            refresh = true;
         }
 
         private Vector2 GridPoint(int column, int row, bool lower) =>
@@ -211,7 +186,6 @@ namespace Zetori.UI.Desktop
 
         internal void Tick(PanelId? first, float upper, float lower)
         {
-            if (advanced != CasterConfig.AdvancedMode.Value) ApplyMode();
             if (!CasterConfig.Windows.CanReopen) ReopenAll();
             bool special = UpdateVisibility() || first.HasValue;
             bool snap = CasterConfig.SnapPanels.Value;

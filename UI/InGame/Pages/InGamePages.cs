@@ -167,8 +167,7 @@ namespace Zetori.UI.InGame.Pages
         {
             if (wardrobe.InHeadset) return WardrobePage;
             if (page == WardrobePage) return returnPage;
-            int next = requestedPage ?? page;
-            return next >= 0 && !sections[next].Offered ? Home : next;
+            return requestedPage ?? page;
         }
 
         internal void Draw()
@@ -323,7 +322,7 @@ namespace Zetori.UI.InGame.Pages
         {
             for (int i = 0; i < sections.Length; i++)
             {
-                if (sections[i].Panel != id || !sections[i].Offered) continue;
+                if (sections[i].Panel != id) continue;
                 Open(i);
                 return;
             }

@@ -19,6 +19,8 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\UI\Desktop\PanelRow.cs" />
+		<Compile Include="..\..\UI\Panels\Controls\PresetList.cs" />
+		<Compile Include="..\..\GameCamera\Webs\WebNames.cs" />
 		<Compile Include="..\..\Base\Config\Keys\TypingFocus.cs" />
 		<Compile Include="..\..\UI\Icons\Edge.cs" />
 		<Compile Include="..\..\UI\Icons\IconGeometry.cs" />

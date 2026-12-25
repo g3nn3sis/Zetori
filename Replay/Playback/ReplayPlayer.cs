@@ -318,6 +318,16 @@ namespace Zetori.Replay.Playback
             }
         }
 
+        internal void PlayPath()
+        {
+            int count = Paths.Track.Keyframes.Count;
+            if (count < 2) return;
+            Seek(Paths.PlaybackTime(0));
+            previewEnd = Paths.PlaybackTime(count - 1);
+            Camera = CameraMode.Path;
+            Playing = true;
+        }
+
         internal void PreviewSegment()
         {
             IReadOnlyList<PathKeyframe> keyframes = Paths.Track.Keyframes;

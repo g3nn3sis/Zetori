@@ -30,7 +30,16 @@ namespace Zetori.UI.Panels
                 panel.Button("Spectator", () => CameraManager.mode = CameraMode.Spectator, CameraManager.mode != CameraMode.Spectator);
                 panel.Hint("Follow the selected player. Number keys and the bracket keys pick who.");
             }
-            if (!VrCameraRig.HeadsetActive || CasterConfig.AdvancedMode.Value) DrawFlyingModes(panel);
+            using (panel.Row())
+            {
+                if (!VrCameraRig.HeadsetActive)
+                {
+                    panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam);
+                    panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys.");
+                }
+                panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
+                panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
+            }
             if (VrCameraRig.HeadsetActive)
             {
                 panel.Button("Camera Tablet", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera);
@@ -42,21 +51,6 @@ namespace Zetori.UI.Panels
             if (!CasterConfig.AdvancedMode.Value) return;
             if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
             if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
-        }
-
-        private static void DrawFlyingModes(IPanelSurface panel)
-        {
-            using (panel.Row())
-            {
-                if (!VrCameraRig.HeadsetActive)
-                {
-                    panel.Button("Freecam", () => CameraManager.mode = CameraMode.Freecam, CameraManager.mode != CameraMode.Freecam);
-                    panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys.");
-                }
-                if (!CasterConfig.AdvancedMode.Value) return;
-                panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
-                panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
-            }
         }
 
         private static void DrawLens(IPanelSurface panel)
@@ -146,11 +140,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.FreecamMovementSpeed);
             CasterConfig.FreecamRotationSensitivity.Value = panel.Slider("Rotation Sensitivity", CasterConfig.FreecamRotationSensitivity.Value, 0.05f, 2f);
             panel.Hint(CasterConfig.FreecamRotationSensitivity);
-            if (CasterConfig.AdvancedMode.Value)
-            {
-                panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
-                panel.Hint("Move your own player to where the freecam is.");
-            }
+            panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
+            panel.Hint("Move your own player to where the freecam is.");
             savedPositions.Draw(panel);
         }
 

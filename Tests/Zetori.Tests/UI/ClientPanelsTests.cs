@@ -82,24 +82,6 @@ namespace Zetori.Tests.UI
         }
 
         [Fact]
-        public void SimpleModeHidesOnlyTheAgreedPanels()
-        {
-            var hidden = Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i)
-                .Where(PanelCatalog.AdvancedOnly).ToHashSet();
-            Assert.Equal(new[]
-            {
-                PanelId.Wasd, PanelId.Web, PanelId.CameraPath, PanelId.ClosestLava, PanelId.ZfxEffects, PanelId.LookPresets,
-                PanelId.AutoRef, PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags,
-                PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.CheatAlerts,
-                PanelId.Keybinds, PanelId.Performance, PanelId.Presets
-            }.OrderBy(id => id), hidden.OrderBy(id => id));
-        }
-
-        [Fact]
-        public void EveryHeadsetTabKeepsSomethingInSimpleMode() =>
-            Assert.All(InGameHomeTabs.All, tab => Assert.Contains(tab.Panels, id => !PanelCatalog.AdvancedOnly(id)));
-
-        [Fact]
         public void PinsUseExactIds()
         {
             SessionPins.Toggle("abc");

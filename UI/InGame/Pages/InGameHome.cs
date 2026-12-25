@@ -76,8 +76,8 @@ namespace Zetori.UI.InGame.Pages
         {
             DrawShortcuts();
             InGameHomeTab tab = tabs[shownTab];
-            for (int next = NextOffered(tab.First, tab.End); next < tab.End;)
-                using (surface.Row()) next = DrawCardRow(next, tab.End);
+            for (int first = tab.First; first < tab.End; first += CardColumns)
+                using (surface.Row()) DrawCardRow(first, tab.End);
         }
 
         private void DrawShortcuts()
@@ -124,7 +124,7 @@ namespace Zetori.UI.InGame.Pages
 
         private void DrawLink(int index)
         {
-            if (index < 0 || !sections[index].Offered) return;
+            if (index < 0) return;
             surface.Button(sections[index].Title, openSection[index]);
             surface.Hint(sections[index].Tip);
         }
@@ -149,25 +149,13 @@ namespace Zetori.UI.InGame.Pages
             }
         }
 
-        private int DrawCardRow(int next, int end)
+        private void DrawCardRow(int first, int end)
         {
-            for (int column = 0; column < CardColumns; column++)
+            for (int i = first; i < first + CardColumns; i++)
             {
-                if (next >= end)
-                {
-                    surface.Spacer();
-                    continue;
-                }
-                DrawCard(next);
-                next = NextOffered(next + 1, end);
+                if (i < end) DrawCard(i);
+                else surface.Spacer();
             }
-            return next;
-        }
-
-        private int NextOffered(int index, int end)
-        {
-            while (index < end && !sections[index].Offered) index++;
-            return index;
         }
 
         private void DrawCard(int index)

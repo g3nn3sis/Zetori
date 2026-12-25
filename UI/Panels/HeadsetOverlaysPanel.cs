@@ -27,11 +27,8 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.LeaderboardEnabled);
             CasterConfig.KillFeedEnabled.Value = panel.Toggle("Kill Feed", CasterConfig.KillFeedEnabled.Value);
             panel.Hint(CasterConfig.KillFeedEnabled);
-            if (CasterConfig.AdvancedMode.Value)
-            {
-                CasterConfig.ClosestLavaEnabled.Value = panel.Toggle("Closest Lava", CasterConfig.ClosestLavaEnabled.Value);
-                panel.Hint(CasterConfig.ClosestLavaEnabled);
-            }
+            CasterConfig.ClosestLavaEnabled.Value = panel.Toggle("Closest Lava", CasterConfig.ClosestLavaEnabled.Value);
+            panel.Hint(CasterConfig.ClosestLavaEnabled);
             CasterConfig.MiniMapEnabled.Value = panel.Toggle("MiniMap", CasterConfig.MiniMapEnabled.Value);
             panel.Hint(CasterConfig.MiniMapEnabled);
         }

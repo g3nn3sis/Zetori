@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Base.Config;
 using System.Text;
 using UnityEngine;
+using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
@@ -18,8 +18,6 @@ namespace Zetori.UI.Search
         private const int QueryLength = 40;
         private const int MaximumResults = 8;
         private const string Title = "Search";
-
-        private const string AdvancedSuggestion = "Webs";
 
         private static readonly string[] Suggestions = { "Replay", "Skies", "Webs", "Scoreboard" };
 
@@ -35,6 +33,7 @@ namespace Zetori.UI.Search
         private readonly Action drawSuggestions;
         private IPanelSurface? suggestSurface;
         private SearchIndex? index;
+        private bool indexedAdvanced;
         private SearchEntry<PanelId>[] results = Array.Empty<SearchEntry<PanelId>>();
         private string query = string.Empty;
         private string searched = string.Empty;
@@ -126,7 +125,6 @@ namespace Zetori.UI.Search
             if (surface == null) return;
             for (int i = 0; i < Suggestions.Length; i++)
             {
-                if (Suggestions[i] == AdvancedSuggestion && !CasterConfig.AdvancedMode.Value) continue;
                 surface.Button(Suggestions[i], suggest[i]);
                 surface.Hint(suggestHints[i]);
             }
@@ -151,9 +149,11 @@ namespace Zetori.UI.Search
 
         private void Refresh()
         {
-            if (query == searched) return;
+            bool advanced = CasterConfig.AdvancedMode.Value;
+            if (query == searched && advanced == indexedAdvanced) return;
             searched = query;
-            index ??= new SearchIndex(content);
+            if (index == null || advanced != indexedAdvanced) index = new SearchIndex(content);
+            indexedAdvanced = advanced;
             results = index.Find(query, MaximumResults);
             for (int i = 0; i < results.Length; i++) resultLabels[i] = results[i].Shown;
         }

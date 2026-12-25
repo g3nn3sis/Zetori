@@ -26,15 +26,75 @@ namespace Zetori.UI.Panels.AutoRef
         private const string RemoveRuleHint = "Remove this rule.";
         private const string AddRuleHint = "Add a rule that flags players by one of their properties.";
 
+        private const int NoWarnings = -1;
+
+        private static readonly PresetList<int> warningLimits = new PresetList<int>(("Off", NoWarnings), ("1", 1), ("2", 2), ("3", 3));
+        private static readonly PresetList<WarningPenalty> penalties = new PresetList<WarningPenalty>(
+            ("Lose The Match", WarningPenalty.Forfeit), ("Lose A Round", WarningPenalty.PenaltyRound), ("Player Sits Out", WarningPenalty.SitOut), ("Only Announce", WarningPenalty.None));
+        private static readonly PresetList<FlagAction> falseStartChoices = new PresetList<FlagAction>(("Ignore", FlagAction.Off), ("Warn", FlagAction.Warn), ("Restart The Turn", FlagAction.ReplayHalf));
+        private static readonly PresetList<FlagStep> flagChoices = new PresetList<FlagStep>(
+            ("Off", FlagStep.Off), ("Call It Out", FlagStep.Of(FlagAction.Note)), ("Warn", FlagStep.Of(FlagAction.Warn)), ("Block The Tag", FlagStep.Of(FlagAction.BlockTag)));
+
         private static readonly FlagAction[] FalseStartActions = { FlagAction.Off, FlagAction.Note, FlagAction.Warn, FlagAction.TimePenalty, FlagAction.ReplayHalf, FlagAction.SitOutHalf };
 
         internal static void Draw(IPanelSurface panel)
         {
+            if (!CasterConfig.AdvancedMode.Value)
+            {
+                DrawSimple(panel);
+                return;
+            }
             DrawWarnings(panel);
             AutoRefControls.Choice(panel, "False Starts", CasterConfig.AutoRefFalseStarts, FalseStartActions);
             SettingSliders.Stepped(panel, "False Start Leeway", CasterConfig.AutoRefFalseStartLeeway, WholeSecond, WholeSecond, "F0", " s");
             SettingSliders.Stepped(panel, "Penalty Seconds", CasterConfig.AutoRefPenaltySeconds, WholeSecond, WholeSecond, "F0", " s");
             DrawRules(panel);
+        }
+
+        private static void DrawSimple(IPanelSurface panel)
+        {
+            DrawSimpleWarnings(panel);
+            FlagAction falseStart = CasterConfig.AutoRefFalseStarts.Value;
+            FlagAction chosen = PresetControls.Draw(panel, "False Starts", falseStartChoices, falseStart);
+            panel.Hint(CasterConfig.AutoRefFalseStarts);
+            if (chosen != falseStart) CasterConfig.AutoRefFalseStarts.Value = chosen;
+            DrawSimpleRules(panel);
+        }
+
+        private static void DrawSimpleWarnings(IPanelSurface panel)
+        {
+            int current = CasterConfig.AutoRefWarningsEnabled.Value ? CasterConfig.AutoRefWarnings.Value : NoWarnings;
+            int chosen = PresetControls.Draw(panel, "Warnings Before A Penalty", warningLimits, current);
+            panel.Hint("How many warnings are allowed before the penalty. Off gives no warnings.");
+            if (chosen != current)
+            {
+                CasterConfig.AutoRefWarningsEnabled.Value = chosen != NoWarnings;
+                if (chosen != NoWarnings) CasterConfig.AutoRefWarnings.Value = chosen;
+            }
+            if (chosen == NoWarnings) return;
+            WarningPenalty penalty = CasterConfig.AutoRefWarningPenalty.Value;
+            WarningPenalty picked = PresetControls.Draw(panel, "Penalty", penalties, penalty);
+            panel.Hint(CasterConfig.AutoRefWarningPenalty);
+            if (picked != penalty) CasterConfig.AutoRefWarningPenalty.Value = picked;
+        }
+
+        private static void DrawSimpleRules(IPanelSurface panel)
+        {
+            IReadOnlyList<FlagRule> rules = AutoRefConfig.FlagRules;
+            for (int i = 0; i < rules.Count; i++)
+            {
+                FlagRule rule = rules[i];
+                if (rule.Steps.Count > 1)
+                {
+                    panel.Label($"{rule.Title}: gets stricter each time. Change it in Advanced.");
+                    continue;
+                }
+                FlagStep chosen = PresetControls.Draw(panel, rule.Title, flagChoices, rule.Step);
+                panel.Hint("What AutoRef does when this happens.");
+                if (chosen.Equals(rule.Step)) continue;
+                var edited = new List<FlagRule>(rules) { [i] = rule.WithStep(0, chosen) };
+                AutoRefConfig.FlagRules = edited;
+            }
         }
 
         private static void DrawWarnings(IPanelSurface panel)

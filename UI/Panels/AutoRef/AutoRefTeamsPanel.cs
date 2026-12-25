@@ -29,6 +29,15 @@ namespace Zetori.UI.Panels.AutoRef
         private const string RemoveConditionHint = "Remove this condition.";
         private const string AddConditionHint = "Add a condition. A player who matches any of a team's conditions joins it.";
 
+        private const int AutomaticChoice = 0;
+        private const int CoinTossChoice = 2;
+
+        private static readonly PresetList<TeamSource> teamSources = new PresetList<TeamSource>(("By Shirt Colour", TeamSource.Colour), ("By Hand", TeamSource.Manual));
+        private static readonly PresetList<(int A, int B, bool Even)> teamSizes = new PresetList<(int A, int B, bool Even)>(
+            ("Any Number", (0, 0, true)), ("1 v 1", (1, 1, true)), ("2 v 2", (2, 2, true)), ("3 v 3", (3, 3, true)), ("4 v 4", (4, 4, true)), ("5 v 5", (5, 5, true)));
+        private static readonly string[] pickChoices = { Auto, string.Empty, string.Empty, SitOut };
+        private static readonly string[] firstChoices = { string.Empty, string.Empty, "Coin Toss" };
+
         private static Vector2 pickScroll;
 
         internal static void Draw(IPanelSurface panel)
@@ -36,6 +45,11 @@ namespace Zetori.UI.Panels.AutoRef
             Match? match = AutoRefController.Current;
             if (AutoRefController.TeamsLocked && match != null) DrawLineup(panel, match);
             else DrawPreview(panel, AutoRefController.Preview);
+            if (!CasterConfig.AdvancedMode.Value)
+            {
+                DrawSimple(panel);
+                return;
+            }
             DrawSource(panel);
             DrawPicks(panel);
             panel.Button("Reset Teams", () => panel.Confirm("Reset Teams", "Every pick and sit out is cleared, and the team source decides all teams again. This can't be undone.", AutoRefController.ResetTeams), !AutoRefController.TeamsLocked && AutoRefController.Pins.Count > 0);
@@ -43,6 +57,82 @@ namespace Zetori.UI.Panels.AutoRef
             DrawNames(panel);
             DrawRunsFirst(panel);
         }
+
+        private static void DrawSimple(IPanelSurface panel)
+        {
+            bool locked = AutoRefController.TeamsLocked;
+            DrawSimpleSource(panel, !locked);
+            DrawSimpleSize(panel, !locked);
+            DrawSimpleFirst(panel);
+            DrawSimplePicks(panel, locked);
+            panel.Button("Reset Teams", () => panel.Confirm("Reset Teams", "Every pick and sit out is cleared, and the team source decides all teams again. This can't be undone.", AutoRefController.ResetTeams), !locked && AutoRefController.Pins.Count > 0);
+            panel.Hint(ResetTeamsHint);
+        }
+
+        private static void DrawSimpleSource(IPanelSurface panel, bool interactable)
+        {
+            TeamSource current = CasterConfig.AutoRefTeamSource.Value;
+            TeamSource chosen = PresetControls.Draw(panel, "Pick Teams", teamSources, current, interactable);
+            panel.Hint(CasterConfig.AutoRefTeamSource);
+            if (chosen != current) CasterConfig.AutoRefTeamSource.Value = chosen;
+        }
+
+        private static void DrawSimpleSize(IPanelSurface panel, bool interactable)
+        {
+            var current = (A: CasterConfig.AutoRefTeamAPlayers.Value, B: CasterConfig.AutoRefTeamBPlayers.Value, Even: CasterConfig.AutoRefEvenTeams.Value);
+            var chosen = PresetControls.Draw(panel, "Team Size", teamSizes, current, interactable);
+            panel.Hint("How many players each team needs before the match can start.");
+            if (chosen == current) return;
+            CasterConfig.AutoRefTeamAPlayers.Value = chosen.A;
+            CasterConfig.AutoRefTeamBPlayers.Value = chosen.B;
+            CasterConfig.AutoRefEvenTeams.Value = chosen.Even;
+        }
+
+        private static void DrawSimpleFirst(IPanelSurface panel)
+        {
+            firstChoices[0] = AutoRefControls.SideTitle(TeamSide.A);
+            firstChoices[1] = AutoRefControls.SideTitle(TeamSide.B);
+            int current = CasterConfig.AutoRefCoinToss.Value ? CoinTossChoice : AutoRefController.FirstRunner == TeamSide.A ? 0 : 1;
+            int chosen = panel.Choice("Who Runs First", current, firstChoices, !AutoRefController.IsRunning);
+            panel.Hint("Which team runs first, or let a coin toss decide once the teams are set.");
+            if (chosen == current) return;
+            CasterConfig.AutoRefCoinToss.Value = chosen == CoinTossChoice;
+            if (chosen != CoinTossChoice) AutoRefController.FirstRunner = chosen == 0 ? TeamSide.A : TeamSide.B;
+        }
+
+        private static void DrawSimplePicks(IPanelSurface panel, bool locked)
+        {
+            IReadOnlyList<Contestant> players = AutoRefController.Players;
+            if (players.Count == 0)
+            {
+                panel.Label(NoPlayers);
+                return;
+            }
+            pickChoices[1] = AutoRefControls.SideTitle(TeamSide.A);
+            pickChoices[2] = AutoRefControls.SideTitle(TeamSide.B);
+            foreach (Contestant player in players)
+            {
+                int current = AutoRefController.Pins.TryGetValue(player.Key, out TeamPin pin) ? ChoiceOf(pin) : AutomaticChoice;
+                int chosen = panel.Choice(player.Name, current, pickChoices, !locked);
+                panel.Hint("Leave on Auto, or put this player on a team yourself.");
+                if (chosen != current) AutoRefController.Pin(player.Key, PinOf(chosen));
+            }
+        }
+
+        private static int ChoiceOf(TeamPin pin) => pin switch
+        {
+            TeamPin.A => 1,
+            TeamPin.B => 2,
+            _ => 3
+        };
+
+        private static TeamPin? PinOf(int choice) => choice switch
+        {
+            1 => TeamPin.A,
+            2 => TeamPin.B,
+            3 => TeamPin.Out,
+            _ => null
+        };
 
         private static void DrawPreview(IPanelSurface panel, TeamDetection teams)
         {

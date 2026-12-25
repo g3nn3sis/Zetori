@@ -6,6 +6,7 @@ using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
 using Zetori.GameCamera;
 using Zetori.GameCamera.Modes;
+using Zetori.GameCamera.Vr;
 using Zetori.GameCamera.Webs;
 using Zetori.Shared;
 using UnityEngine;
@@ -28,6 +29,11 @@ namespace Zetori.UI.Panels
             CameraWeb.Sync();
             if (websDirty || webFolder.Changed()) RefreshWebs();
             int nodes = CameraWeb.Nodes.Count;
+            if (!CasterConfig.AdvancedMode.Value)
+            {
+                DrawSimple(panel, nodes);
+                return;
+            }
             panel.Label(Status(nodes));
             panel.Button("Use Web Camera", CameraManager.UseWeb, CameraManager.ActiveMode != CameraMode.Web);
             panel.Hint("Switch the spectator camera to the camera web.");
@@ -78,11 +84,67 @@ namespace Zetori.UI.Panels
             panel.Hint("Type a name for the web.");
             panel.Button("Save Web", () => ConfirmSaveWeb(panel), webName.Trim().Length > 0 && nodes > 0);
             panel.Hint("Save the nodes under this name.");
-            if (webNames.Length == 0)
+            if (webNames.Length == 0) panel.Label("No webs saved.");
+            else DrawSaved(panel);
+        }
+
+        private void DrawSimple(IPanelSurface panel, int nodes)
+        {
+            panel.Label(SimpleStatus(nodes));
+            if (WebCamera.Editing) DrawPlacing(panel, nodes);
+            else DrawWatching(panel, nodes);
+            if (webNames.Length == 0) return;
+            panel.Label("Saved camera sets");
+            DrawSaved(panel);
+        }
+
+        private static string SimpleStatus(int nodes) => nodes switch
+        {
+            0 => "Place a few cameras around the map. The view then switches to whichever sees the action best.",
+            1 => "1 camera placed. Add more to switch between.",
+            _ => $"{nodes} cameras placed."
+        };
+
+        private static void DrawPlacing(IPanelSurface panel, int nodes)
+        {
+            panel.Label(VrCameraRig.HeadsetActive
+                ? "Move the camera to a good view, then add a camera there."
+                : "Hold right mouse to look around and use the fly keys. At a good view, add a camera.");
+            panel.Button("Add Camera Here", AddNodeAtCamera);
+            panel.Hint("Place a camera where you are looking from.");
+            panel.Button("Remove Nearest Camera", RemoveNodeNearestCamera, nodes > 0);
+            panel.Hint("Remove the camera closest to you.");
+            panel.Button("Done", () => WebCamera.SetEditing(false));
+            panel.Hint("Stop placing and watch from your cameras.");
+        }
+
+        private void DrawWatching(IPanelSurface panel, int nodes)
+        {
+            panel.Button(nodes == 0 ? "Place Cameras" : "Change Cameras", () => WebCamera.SetEditing(true));
+            panel.Hint("Fly around and choose where the cameras go.");
+            if (nodes == 0) return;
+            panel.Button("Watch From These Cameras", CameraManager.UseWeb, CameraManager.ActiveMode != CameraMode.Web);
+            panel.Hint("Switch the view to your cameras.");
+            DrawSelection(panel, nodes);
+            string name = CameraWeb.Name;
+            using (panel.Row())
             {
-                panel.Label("No webs saved.");
-                return;
+                panel.Button(name.Length == 0 ? "Save" : "Save Changes", () => SaveSimple(panel));
+                panel.Hint("Keep these cameras so you can use them again.");
+                panel.Button("Start Over", () => panel.Confirm("Start Over", "These cameras are removed so you can place new ones. Changes you haven't saved are lost, and saved sets are kept.", () => CameraWeb.Load(string.Empty)));
+                panel.Hint("Remove these cameras and place a new set.");
             }
+        }
+
+        private void SaveSimple(IPanelSurface panel)
+        {
+            string name = CameraWeb.Name;
+            if (name.Length == 0) SaveWeb(WebNames.Free(webNames));
+            else panel.Confirm("Save Changes", $"\"{name}\" is replaced with these cameras. This can't be undone.", () => SaveWeb(name));
+        }
+
+        private void DrawSaved(IPanelSurface panel)
+        {
             scroll = panel.ScrollArea(scroll, Panel.ListHeight, webNames.Length, () =>
             {
                 for (int i = 0; i < webNames.Length; i++)

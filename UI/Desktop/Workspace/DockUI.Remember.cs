@@ -26,9 +26,7 @@ namespace Zetori.UI.Desktop.Workspace
             foreach (var entry in entries)
             {
                 if (entry.Defaults != null || entry.Removed) continue;
-                PanelSnapshot standard = Describe(entry);
-                if (!entry.Options.Listed) standard.Closed = false;
-                entry.Defaults = standard;
+                entry.Defaults = Describe(entry);
                 arrivals.Add(entry);
             }
             if (arrivals.Count > 0 && Windows.Remember && !resetRequested)

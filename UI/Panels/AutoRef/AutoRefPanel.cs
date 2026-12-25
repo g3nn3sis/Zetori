@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using Zetori.Base.Config;
 using Zetori.AutoRef;
 using Zetori.AutoRef.Rules;
 using Zetori.AutoRef.Rules.Rounds;
@@ -31,6 +32,14 @@ namespace Zetori.UI.Panels.AutoRef
         private const string SubForHint = "Swap this player out. During a chase the swap waits for the next half.";
         private const string StopPickingHint = "Stop picking a sub.";
         private const string CancelSubHint = "Call off this sub before the next half starts.";
+        private const string StartHint = "Ask everyone to leave and rejoin until you are master, then remind players every 20 seconds until the teams are ready, then lock the teams and start round one.";
+        private const string PauseHint = "Hold the match. The half in play starts again from positions when you resume.";
+        private const string ResumeHint = "Carry on after a pause, starting the half again from positions.";
+        private const string StopHint = "Cancel team setup or end the match now and hand tagging back.";
+        private const string NewScrimHint = "End any match and clear teams, picks, team names, rounds, scores, warnings and the scoreboard for a new scrim.";
+        private const string SimpleNext = "Next: check the teams in AutoRef Teams, then press Start Match in AutoRef Match.";
+        private const string SimpleSteps = "Check the teams below, then press Start Match. Players are asked to rejoin if AutoRef needs master.";
+        private const float SecondsPerMinute = 60f;
 
         private static Vector2 warningScroll;
         private static readonly ConditionalWeakTable<IPanelSurface, SubPick> subPicks = new ConditionalWeakTable<IPanelSurface, SubPick>();
@@ -40,6 +49,7 @@ namespace Zetori.UI.Panels.AutoRef
             panel.Label(LauncherStatus());
             if (AutoRefController.Enabled)
             {
+                if (!CasterConfig.AdvancedMode.Value && !AutoRefController.IsRunning) panel.Label(SimpleNext);
                 panel.Button("Disable AutoRef", AutoRefController.Disable);
                 panel.Hint("Turn AutoRef off: end any match, hand tagging back and close the AutoRef panels.");
                 return;
@@ -51,6 +61,11 @@ namespace Zetori.UI.Panels.AutoRef
 
         internal static void DrawMatch(IPanelSurface panel)
         {
+            if (!CasterConfig.AdvancedMode.Value)
+            {
+                DrawSimpleMatch(panel);
+                return;
+            }
             DrawLive(panel);
             DrawControls(panel);
             AutoRefSpeakControls.Draw(panel);
@@ -62,8 +77,71 @@ namespace Zetori.UI.Panels.AutoRef
                 DrawWarnings(panel, match);
                 if (AutoRefController.IsRunning) DrawSubs(panel, match);
             }
+            DrawNewScrim(panel);
+        }
+
+        private static void DrawSimpleMatch(IPanelSurface panel)
+        {
+            Match? match = AutoRefController.Current;
+            if (AutoRefController.WaitingForTeams)
+            {
+                DrawLive(panel);
+                DrawStop(panel, true);
+            }
+            else if (AutoRefController.IsRunning && match != null) DrawSimpleRunning(panel, match);
+            else DrawSimpleSetup(panel, match);
+            AutoRefSpeakControls.Draw(panel);
+        }
+
+        private static void DrawSimpleSetup(IPanelSurface panel, Match? match)
+        {
+            if (match != null)
+            {
+                DrawLive(panel);
+                if (panel.Fold("Fix A Mistake")) panel.Indented(() => DrawCorrections(panel, match, false));
+                if (panel.Fold("Warnings")) panel.Indented(() => DrawWarnings(panel, match));
+            }
+            panel.Label(SimpleSteps);
+            panel.Label(TeamsLine(AutoRefController.Preview));
+            panel.Label($"First to {CasterConfig.AutoRefFirstTo.Value} rounds, turns up to {CasterConfig.AutoRefTimecap.Value / SecondsPerMinute:0.#} min.");
+            string? blocker = AutoRefController.Blocker;
+            if (blocker != null) panel.Label(blocker);
+            panel.Button("Start Match", AutoRefController.StartMatch, blocker == null);
+            panel.Hint(StartHint);
+            if (match != null) DrawNewScrim(panel);
+        }
+
+        private static string TeamsLine(TeamDetection teams) => teams.Ready
+            ? $"{AutoRefControls.SideTitle(TeamSide.A)}: {AutoRefControls.Names(teams.A)}   against   {AutoRefControls.SideTitle(TeamSide.B)}: {AutoRefControls.Names(teams.B)}"
+            : teams.Problem;
+
+        private static void DrawSimpleRunning(IPanelSurface panel, Match match)
+        {
+            DrawLive(panel);
+            bool held = IsHeld(match);
+            bool resumable = held || match.Phase == MatchPhase.NeedMaster;
+            using (panel.Row())
+            {
+                panel.Button(resumable ? "Resume" : "Pause", resumable ? AutoRefController.ResumeMatch : AutoRefController.PauseMatch);
+                panel.Hint(resumable ? ResumeHint : PauseHint);
+                DrawStop(panel, true);
+            }
+            if (panel.Fold("Fix A Mistake")) panel.Indented(() => DrawCorrections(panel, match, true));
+            if (panel.Fold("Warnings")) panel.Indented(() => DrawWarnings(panel, match));
+            if (panel.Fold("Substitutions")) panel.Indented(() => DrawSubs(panel, match));
+            if (match.CanForfeit) AutoRefForfeitControls.Draw(panel, match);
+        }
+
+        private static void DrawStop(IPanelSurface panel, bool running)
+        {
+            panel.Button("Stop", () => ConfirmStop(panel), running);
+            panel.Hint(StopHint);
+        }
+
+        private static void DrawNewScrim(IPanelSurface panel)
+        {
             panel.Button("New Scrim", () => panel.Confirm("New Scrim", "Any match in play ends, and teams, picks, team names, rounds, scores, warnings and the scoreboard are cleared. This can't be undone.", AutoRefController.NewScrim));
-            panel.Hint("End any match and clear teams, picks, team names, rounds, scores, warnings and the scoreboard for a new scrim.");
+            panel.Hint(NewScrimHint);
         }
 
         private static string LauncherStatus()
@@ -105,13 +183,12 @@ namespace Zetori.UI.Panels.AutoRef
             using (panel.Row())
             {
                 panel.Button("Start Match", AutoRefController.StartMatch, startable);
-                panel.Hint("Ask everyone to leave and rejoin until you are master, then remind players every 20 seconds until the teams are ready, then lock the teams and start round one.");
+                panel.Hint(StartHint);
                 panel.Button("Pause", AutoRefController.PauseMatch, running && match != null && !held);
-                panel.Hint("Hold the match. The half in play starts again from positions when you resume.");
+                panel.Hint(PauseHint);
                 panel.Button("Resume", AutoRefController.ResumeMatch, resumable);
-                panel.Hint("Carry on after a pause, starting the half again from positions.");
-                panel.Button("Stop", () => ConfirmStop(panel), running);
-                panel.Hint("Cancel team setup or end the match now and hand tagging back.");
+                panel.Hint(ResumeHint);
+                DrawStop(panel, running);
             }
         }
 

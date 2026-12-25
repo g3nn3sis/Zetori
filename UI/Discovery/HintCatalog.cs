@@ -48,7 +48,7 @@ namespace Zetori.UI.Discovery
                 "TagManager",
                 () => "You're the host of this infection room. Tag Manager lets you run the tag game yourself.",
                 PanelId.TagManager,
-                () => Advanced && TagManagerControl.CanControl,
+                () => TagManagerControl.CanControl,
                 () => ExploredPanels.IsExplored(PanelId.TagManager),
                 20f),
             new FeatureHint<PanelId>(
@@ -76,21 +76,21 @@ namespace Zetori.UI.Discovery
                 "CameraWeb",
                 () => "Camera Webs are fixed camera spots around the map that turn to follow the action by themselves.",
                 PanelId.Web,
-                () => Advanced && InRoom && CameraManager.ActiveMode == CameraMode.Freecam,
+                () => InRoom && CameraManager.ActiveMode == CameraMode.Freecam,
                 () => signals.UsedWebCamera,
                 180f),
             new FeatureHint<PanelId>(
                 "AutoRef",
                 () => "Running a scrim? AutoRef can referee it by voice: teams, positions, timing and score.",
                 PanelId.AutoRef,
-                () => Advanced && InRoom && CasterConfig.ScoreboardEnabled.Value && !AutoRefController.Enabled,
+                () => InRoom && CasterConfig.ScoreboardEnabled.Value && !AutoRefController.Enabled,
                 () => signals.EnabledAutoRef || ExploredPanels.IsExplored(PanelId.AutoRef),
                 120f),
             new FeatureHint<PanelId>(
                 "Presets",
                 () => "Save this setup as a preset, then set it as the default so it loads every time you start.",
                 PanelId.Presets,
-                () => Advanced && SettingsHistory.CanUndo && signals.PresetCount == 0,
+                () => SettingsHistory.CanUndo && signals.PresetCount == 0,
                 () => signals.PresetCount > 0,
                 300f),
             new FeatureHint<PanelId>(
@@ -156,8 +156,6 @@ namespace Zetori.UI.Discovery
         };
 
         internal static string SeenLine(string id) => FeatureHint<PanelId>.Key(id);
-
-        private static bool Advanced => CasterConfig.AdvancedMode.Value;
 
         private static bool InRoom => PhotonNetwork.InRoom;
 

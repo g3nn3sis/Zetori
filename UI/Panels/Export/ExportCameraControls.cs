@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Base.Config;
 using UnityEngine;
 using Zetori.GameCamera.Webs;
 using Zetori.Replay;
@@ -24,7 +23,6 @@ namespace Zetori.UI.Panels.Export
         {
             "Current Camera", "Spectated Player", "First Person", "Third Person", "Fixed Freecam", "Camera Web", "Camera Path"
         };
-        private static readonly string[] SimpleSources = Sources.Take((int)ExportCameraChoice.CameraWeb).ToArray();
         private static readonly string[] Explanations =
         {
             "Renders what your camera is doing now.",
@@ -42,9 +40,8 @@ namespace Zetori.UI.Panels.Export
         internal static void Draw(IPanelSurface panel, ReplayPlayer? replay)
         {
             ExportDraft draft = RenderService.Draft;
-            string[] sources = CasterConfig.AdvancedMode.Value || draft.Camera >= ExportCameraChoice.CameraWeb ? Sources : SimpleSources;
-            int source = panel.Choice("Camera Source", (int)draft.Camera, sources);
-            draft.Camera = (ExportCameraChoice)Mathf.Clamp(source, 0, sources.Length - 1);
+            int source = panel.Choice("Camera Source", (int)draft.Camera, Sources);
+            draft.Camera = (ExportCameraChoice)Mathf.Clamp(source, 0, Sources.Length - 1);
             panel.Hint("Which camera the video is filmed with.");
             panel.Label(Explanations[(int)draft.Camera]);
             switch (draft.Camera)
