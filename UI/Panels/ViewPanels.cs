@@ -20,6 +20,8 @@ namespace Zetori.UI.Panels
     {
         private static readonly SavedPositionControls savedPositions = new SavedPositionControls();
 
+        private static readonly PresetList<float> miniMapSizes = new PresetList<float>(("Small", 260f), ("Medium", 380f), ("Large", 520f));
+
         internal static void DrawCamera(IPanelSurface panel)
         {
             panel.Label($"Mode: {(CameraManager.mode == CameraMode.Camera ? "VR Camera" : CameraManager.mode.ToString())}");
@@ -153,19 +155,19 @@ namespace Zetori.UI.Panels
         {
             MiniMap.enabled = panel.Toggle("MiniMap", MiniMap.enabled);
             panel.Hint(CasterConfig.MiniMapEnabled);
-            if (CasterConfig.AdvancedMode.Value)
+            if (!CasterConfig.AdvancedMode.Value)
             {
-                MiniMap.draggable = panel.Toggle("Draggable", MiniMap.draggable);
-                panel.Hint(CasterConfig.MiniMapDraggable);
+                PresetControls.DrawSetting(panel, "Size", miniMapSizes, CasterConfig.MiniMapSize);
+                SimpleOverlayControls.DrawMove(panel, HudSlot.MiniMap);
+                return;
             }
+            MiniMap.draggable = panel.Toggle("Draggable", MiniMap.draggable);
+            panel.Hint(CasterConfig.MiniMapDraggable);
             PositionPicker.Draw(panel, HudSlot.MiniMap);
             MiniMap.miniMapSize = Mathf.Round(panel.Slider("Size", MiniMap.miniMapSize, 100f, 520f, "F0", " px"));
             panel.Hint(CasterConfig.MiniMapSize);
-            if (CasterConfig.AdvancedMode.Value)
-            {
-                MiniMap.cameraHeight = panel.Slider("Camera Height", MiniMap.cameraHeight, 1f, 50f, "F0", " m");
-                panel.Hint(CasterConfig.MiniMapHeight);
-            }
+            MiniMap.cameraHeight = panel.Slider("Camera Height", MiniMap.cameraHeight, 1f, 50f, "F0", " m");
+            panel.Hint(CasterConfig.MiniMapHeight);
             panel.Button("Reset Position", MiniMap.ResetPosition);
             panel.Hint("Put the minimap back in its corner.");
             HudEditButton.Draw(panel);

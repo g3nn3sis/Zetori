@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.UI.Panels.Controls;
 
@@ -40,19 +39,11 @@ namespace Zetori.UI.Panels.AutoRef
 
         private static void DrawSimple(IPanelSurface panel)
         {
-            DrawPreset(panel, "Rounds To Win", roundsToWin, CasterConfig.AutoRefFirstTo);
-            DrawPreset(panel, "Longest Turn", turnLengths, CasterConfig.AutoRefTimecap);
-            DrawPreset(panel, "Head Start", headStarts, CasterConfig.AutoRefHeadStart);
+            PresetControls.DrawSetting(panel, "Rounds To Win", roundsToWin, CasterConfig.AutoRefFirstTo);
+            PresetControls.DrawSetting(panel, "Longest Turn", turnLengths, CasterConfig.AutoRefTimecap);
+            PresetControls.DrawSetting(panel, "Head Start", headStarts, CasterConfig.AutoRefHeadStart);
             SettingSliders.Stepped(panel, "Referee Volume", CasterConfig.AutoRefVolume, VolumePercent, VolumeStep, "F0", "%");
             AutoRefVoiceControls.DrawTest(panel);
-        }
-
-        private static void DrawPreset<T>(IPanelSurface panel, string label, PresetList<T> presets, ConfigEntry<T> entry)
-        {
-            T current = entry.Value;
-            T chosen = PresetControls.Draw(panel, label, presets, current);
-            panel.Hint(entry);
-            if (!EqualityComparer<T>.Default.Equals(chosen, current)) entry.Value = chosen;
         }
     }
 }
