@@ -19,7 +19,7 @@ namespace Zetori.GameCamera.Transitions
 
         internal TransitionSettings(ConfigFile config)
         {
-            Enabled = config.Bind(Section, "Enabled", false, "Blend the camera when the view changes: another player, mode, web spot or saved position.");
+            Enabled = config.Bind(Section, "Enabled", true, "Blend the camera when the view changes: another player, mode, web spot or saved position.");
             Style = config.Bind(Section, "Style", TransitionStyle.EaseInOut, "Cut, Linear, EaseIn, EaseOut, EaseInOut, Smooth or Fade to black.");
             Duration = Range(config, "Duration", 0.75f, MinimumDuration, MaximumDuration, "Seconds a transition takes.");
             PositionSmoothing = Range(config, "Position Smoothing", 0f, 0f, MaximumSmoothing, "Extra lag on where the camera is, in seconds. 0 adds none.");

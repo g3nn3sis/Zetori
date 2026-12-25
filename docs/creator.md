@@ -1,10 +1,11 @@
 # Creator tools
 
-Tools for filming, editing and publishing replays. Each has a panel, and every one is off or idle until you use it.
+Tools for filming, editing and publishing replays. Each has a panel. Camera transitions are on by default; every
+other tool is off or idle until you use it.
 
 ## Camera transitions
 
-Turn on **Transitions** in the **Camera** panel to blend the camera when the view changes: another player,
+**Transitions** in the **Camera** panel, on by default, blend the camera when the view changes: another player,
 mode, web spot, saved position or keyframe. Styles are Cut, Linear, Ease In, Ease Out, Ease In Out, Smooth and
 Fade. **Avoid Walls** pulls an orbiting camera in front of walls. Transitions never move the headset camera.
 
