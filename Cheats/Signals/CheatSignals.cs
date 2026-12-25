@@ -122,7 +122,7 @@ namespace Zetori.Cheats.Signals
         protected override void Awake()
         {
             base.Awake();
-            WatchSetting(CasterConfig.CheatAlertLogRawStats, LogEveryoneAgain);
+            WatchSetting(CasterConfig.CheatAlertLogRawStats, RestartRawStatsLog);
             try { NetworkTraffic.Listen(); }
             catch (Exception e) { Log.Exception(e, "Listening for players' network messages failed; the network spam signal is off."); }
             try { PropertyChanges.Listen(); }
@@ -166,9 +166,10 @@ namespace Zetori.Cheats.Signals
             catch (Exception e) { Log.ExceptionOnce("cheat-signals", e, "Watching players for cheat signals failed"); }
         }
 
-        private static void LogEveryoneAgain()
+        private static void RestartRawStatsLog()
         {
             foreach (SignalRecord record in records.Values) record.StatsWatch.Reset();
+            Log.Info($"Raw stats logging {(CasterConfig.CheatAlertLogRawStats.Value ? "on" : "off")}.");
         }
 
         private static bool TrackRoom()
