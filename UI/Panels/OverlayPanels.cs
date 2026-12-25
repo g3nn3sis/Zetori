@@ -145,11 +145,12 @@ namespace Zetori.UI.Panels
         {
             name.Value = panel.TextField(name.Value, TeamNameLength);
             panel.Hint(name);
+            panel.Label($"Score: {score.Value}");
             using (panel.Row())
             {
-                panel.Button($"- {score.Value}", () => Scoreboard.AddScore(team, -1), !Scoreboard.Driven);
+                panel.Button("-1", () => Scoreboard.AddScore(team, -1), !Scoreboard.Driven);
                 panel.Hint(score);
-                panel.Button("+", () => Scoreboard.AddScore(team, 1), !Scoreboard.Driven);
+                panel.Button("+1", () => Scoreboard.AddScore(team, 1), !Scoreboard.Driven);
                 panel.Hint(score);
             }
         }

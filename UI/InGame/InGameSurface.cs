@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using System.Globalization;
 using UnityEngine;
 using Zetori.UI.InGame.Feedback;
 using Zetori.UI.InGame.Interaction;
@@ -530,7 +529,7 @@ namespace Zetori.UI.InGame
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             int start = Count;
-            Add(InGameElementKind.Reading, label, InGameMetrics.ReadingHeight, false).Detail = value.ToString(format, CultureInfo.InvariantCulture) + unit;
+            Add(InGameElementKind.Reading, label, InGameMetrics.ReadingHeight, false).Detail = DisplayFormat.Number(value, format) + unit;
             float increment = Mathf.Max(step, (max - min) * SliderStep);
             using (Row())
             {

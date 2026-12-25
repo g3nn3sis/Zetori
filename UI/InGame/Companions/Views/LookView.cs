@@ -36,8 +36,8 @@ namespace Zetori.UI.InGame.Companions.Views
             float shine = ValueOf(ZfxControl.Reflections, on) / ReflectionMaximum;
             using (surface.Row())
             {
-                surface.Stat($"{mist:P0}", "Mist", (int)IconGlyph.Cloud, mist);
-                surface.Stat($"{shine:P0}", "Shine", (int)IconGlyph.Sparkles, shine);
+                surface.Stat(DisplayFormat.Number(mist, "P0"), "Mist", (int)IconGlyph.Cloud, mist);
+                surface.Stat(DisplayFormat.Number(shine, "P0"), "Shine", (int)IconGlyph.Sparkles, shine);
             }
         }
 

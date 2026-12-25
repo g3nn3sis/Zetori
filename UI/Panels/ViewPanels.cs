@@ -22,7 +22,7 @@ namespace Zetori.UI.Panels
 
         internal static void DrawCamera(IPanelSurface panel)
         {
-            panel.Label($"Mode: {CameraManager.mode}");
+            panel.Label($"Mode: {(CameraManager.mode == CameraMode.Camera ? "VR Camera" : CameraManager.mode.ToString())}");
             using (panel.Row())
             {
                 panel.Button("Default", () => CameraManager.mode = CameraMode.Default, CameraManager.mode != CameraMode.Default);

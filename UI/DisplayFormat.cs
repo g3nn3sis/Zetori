@@ -14,6 +14,10 @@ namespace Zetori.UI
         private static readonly string[] SizeUnits = { "KB", "MB", "GB", "TB" };
         private static readonly Regex NoParseTag = new Regex("</?noparse>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        private static readonly NumberFormatInfo Numbers = new NumberFormatInfo { PercentPositivePattern = 1, PercentNegativePattern = 1 };
+
+        internal static string Number(float value, string format) => value.ToString(format, Numbers);
+
         internal static string Clock(float seconds)
         {
             var span = TimeSpan.FromSeconds(Math.Max(0f, seconds));

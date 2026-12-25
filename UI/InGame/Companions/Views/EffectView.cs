@@ -15,7 +15,7 @@ namespace Zetori.UI.InGame.Companions.Views
         private const string Earlier = "<";
         private const string Later = ">";
         private const string Listing = "Looking for it...";
-        private const string Missing = "Not on this map right now";
+        private const string Missing = "Not on this map";
         private const string SkipHint = "See another of the game's effects in this group.";
         private const float NameWeight = 4f;
         private const float MostScale = 3f;

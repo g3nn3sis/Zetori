@@ -10,6 +10,7 @@ namespace Zetori.UI.InGame.Visuals
     internal sealed class InGameVisual
     {
         private const int NoProbe = -1;
+        private const float TextScale = 0.01f;
 
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly Vector4 ControlMargin = new Vector4(0.003f, 0f, 0.003f, 0f);
@@ -56,7 +57,6 @@ namespace Zetori.UI.InGame.Visuals
             textTransform = text.rectTransform;
             text.overflowMode = TextOverflowModes.Ellipsis;
             text.enableAutoSizing = true;
-            text.fontSizeMin = InGameMetrics.MinimumFontSize;
             text.color = Color.white;
             if (font != null) text.font = font;
             TextRenderer = textObject.GetComponent<Renderer>();
@@ -116,8 +116,10 @@ namespace Zetori.UI.InGame.Visuals
             Vector2 placed = pose.Apply(center);
             var position = new Vector3(placed.x, placed.y, pose.Depth(depth));
             if (textTransform.localPosition != position) textTransform.localPosition = position;
-            if (textTransform.localScale.x != pose.Scale) textTransform.localScale = Vector3.one * pose.Scale;
-            if (text.rectTransform.sizeDelta != size) text.rectTransform.sizeDelta = size;
+            float scale = pose.Scale * TextScale;
+            if (textTransform.localScale.x != scale) textTransform.localScale = Vector3.one * scale;
+            Vector2 box = size / TextScale;
+            if (text.rectTransform.sizeDelta != box) text.rectTransform.sizeDelta = box;
             if (!string.Equals(text.text, value, StringComparison.Ordinal)) text.text = value;
             if (text.color != color) text.color = color;
             if (clip.CoversBox(center.y, size.y)) RestoreLines();
@@ -154,7 +156,7 @@ namespace Zetori.UI.InGame.Visuals
             for (int i = 0; i < info.lineCount; i++)
             {
                 TMP_LineInfo line = info.lineInfo[i];
-                if (!clip.Covers(centerY + line.descender, centerY + line.ascender)) continue;
+                if (!clip.Covers(centerY + line.descender * TextScale, centerY + line.ascender * TextScale)) continue;
                 if (last < 0) first = i;
                 last = i;
             }
@@ -244,10 +246,11 @@ namespace Zetori.UI.InGame.Visuals
         {
             text.alignment = alignment;
             text.textWrappingMode = wrapping;
-            text.fontSizeMax = fontSize;
+            text.fontSizeMin = InGameMetrics.MinimumFontSize / TextScale;
+            text.fontSizeMax = fontSize / TextScale;
             text.fontStyle = fontStyle;
-            text.margin = margin;
-            text.fontSize = fontSize;
+            text.margin = margin / TextScale;
+            text.fontSize = fontSize / TextScale;
         }
     }
 }

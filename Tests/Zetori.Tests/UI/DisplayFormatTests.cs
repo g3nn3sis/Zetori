@@ -18,5 +18,12 @@ namespace Zetori.Tests.UI
         [InlineData(3L * 1024 * 1024 * 1024, "3.0 GB")]
         public void FileSizesUseTheLargestFittingUnit(long bytes, string expected) =>
             Assert.Equal(expected, DisplayFormat.FileSize(bytes));
+
+        [Theory]
+        [InlineData(0.92f, "P0", "92%")]
+        [InlineData(-0.05f, "P0", "-5%")]
+        [InlineData(1.5f, "F2", "1.50")]
+        public void NumbersReadTheSameInEveryLanguage(float value, string format, string expected) =>
+            Assert.Equal(expected, DisplayFormat.Number(value, format));
     }
 }
