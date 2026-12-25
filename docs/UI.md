@@ -31,7 +31,9 @@ Custom graphics and deferred draws that miss the workspace's tooltip pass use a 
 hover window.
 
 The wardrobe has a separate free-floating menu so it can keep its width without
-changing the main grid. Snapped panels in a column share its width. During
+changing the main grid. Snapped panels in a column share its width
+and its height: when they do not fit, the tallest ones shrink and scroll (`HeightShare`), so none slides off the screen. A row
+of buttons gives long captions more width than short ones (`ButtonRow`). During
 AutoRef and replay, `PanelWorkspace` uses free windows to allow two-column panels,
 put Replay Studio first and reserve space for the timeline.
 

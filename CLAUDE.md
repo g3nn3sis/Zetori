@@ -352,6 +352,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Previews in the headset show the real thing, never a drawing of it and never the player's current view, which may be a wall.
   Looks, skies and times of day use photos of Forest from `ForestPhotos`. A new preset or sky needs its photo in
   `Resources/Previews`, which `PhotoNamesTests` checks. Put a picture only on a page it is about; other pages get their icon.
+- TextMeshPro changes an automatic font size in steps of 0.05, about half the size of headset text, and resets its limits when an
+  object that was created inactive wakes up. `InGameVisual` lays text out at 100 times its size and sets the limits with each style.
 - Pictures with transparency in the headset use `InGameImage.Fit`. The game has no cutout version of its shader for ordinary
   textures, so `_ALPHATEST_ON` on it draws a black background.
 - Avoid pages of plain text in the headset. Use `Hero`, `Stat`, `Action`, `Player`, `Tile` and `Card` on `InGameSurface`.
