@@ -51,7 +51,6 @@ belongs to (`Replay/`, `GameCamera/`, `Player/`, `UI/`).
 Base/                  Plugin bootstrap: BaseLoader, ComponentHost, ObjectComponent, PollingComponent, ObjectPatcher, ComponentOrder, HarmonyPatches, Log, PluginInfo, DataFolders, EmbeddedResources, SessionFiles, LegacyExtracts, LaunchHistory
 Base/Config/           CasterConfig, presets and preset keys, undo history, the config file format and cleanup
 Base/Config/Keys/      Key binds, scopes, conflict detection, key capture, key names and typing focus
-Base/Community/        Shareable look codes (colour, gradient, HUD styles) and their OneDrive backup
 AutoRef/               AutoRef, the automatic scrim referee: its component and settings, the game-side host and output, and the arena bound outlines
 AutoRef/Rules/         Pure referee rules with no Unity types, compiled into the test project: Match, RefereeSession, the host and output interfaces and the model they share
 AutoRef/Rules/Colors/      Referee colours and colour naming
@@ -72,15 +71,15 @@ Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), D
 Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerNames (names as the game allows them to be shown), PlayerCache, RigPlatform, RigFrameRate, Zetori users
 Player/Local/          Local player manager, name and room code screening, local rig patches, head movement
 Player/Rig/            Rig skin and swatch textures, tag state, and RigDouble, the live miniature copy of a rig
+Player/Inspection/     Another player's colour, and the cosmetics they are wearing
+Player/Lobbies/        Public lobby hopping and joining the loaded map's lobby
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
-Player/Exaggeration/   Rig Exaggeration and its patch
 Player/Voice/          Microphone device, per-player volume
 Player/Performance/    Frame time history and monitor
 Player/Wardrobe/       Owned cosmetics: inventory, filter, thumbnails and model previews
 Player/Moderation/     Mute and report through the game's scoreboard
-History/               Players met, saved rooms, session stats
-History/Profile/       Lifetime and recent session records, badges
-History/Social/        Room invite text and session player pins
+History/               The rooms saved in the room book
+History/Social/        Session player pins
 Cheats/                Cheat alerts, shown as notifications
 Cheats/Signals/        Cheat and mod signal detection and the patches that feed them
 Hud/                   Canvas HUD framework: HudOverlay, HudPlacement, HudFlow, styles, colours, build helpers, headset-only text
@@ -101,18 +100,25 @@ Mic/Ducking/           Lowers soundboard and replay audio while you speak
 Obs/                   OBS WebSocket client, session, automation, credentials and the controller
 NameTags/              Nametags
 TagManager/            Tag Manager and its patches
-FunFeatures/           Fun Features: poses on your own rig that the room sees, and the patch that applies them
+SavedLooks/            Saved looks for ZFX Shaders, ZFX Effects and Skies, separate from the main presets
 Functions/             Desktop and headset switching: which components and panels each one gets, updated when a headset comes or goes
 World/                 Time of day and weather
 Sky/                   Skies: painted panoramas, the catalogue, and the light a sky gives ZFX
-Sky/Live/              The calculated Day & Night sky: sun turn, nightly plan, colours and baked maps
+Sky/Rendering/         Drawing a sky: textures, the baked map, shader values and the game surfaces that show it
+Sky/Live/              The calculated Day & Night sky: sun turn, nightly plan and colours
+Sky/Live/Rendering/    The Day & Night sky's baked maps and shader values
 Zfx/Shaders/           ZFX Shaders, the shader engine: settings, controller, looks, colour grading, lamps, cover map and render passes
+Zfx/Shaders/Looks/     The presets, the controls, and quality with its frame rate governor
+Zfx/Shaders/Lamps/     Finding the map's fires, lights and glowing surfaces
+Zfx/Shaders/Cover/     The cover map: what stands under a roof or a tree
+Zfx/Shaders/Grading/   The colour grading table
+Zfx/Shaders/Surfaces/  Each surface's own colour, normal and glow, drawn for the passes to read
+Zfx/Shaders/Rendering/ The passes, their frame history, jitter and shader values
 Zfx/Effects/           ZFX Effects, changes to how the game's own effects look: groups, settings and the controller
 Zfx/Effects/Tuning/    What changes one effect: particles, trails, campfire flames, ripples, colour and brightness
 Zfx/Effects/Tracking/  Finding the game's effects, sorting them into groups, and the patches that catch new and changed ones
 GameCamera/            Spectator camera: CameraManager, CameraWrapper, CameraMode
 GameCamera/Modes/      The Default, Spectator, Freecam, Web and Path camera modes, and their shared HeadView
-GameCamera/Photo/      Photos: capture, cutout and chroma-key backgrounds, player isolation, thirds grid
 GameCamera/Vr/         VR camera tablet
 GameCamera/Vr/Preview/ VR Preview: the headset menus on desktop, with the mouse as the hand
 GameCamera/Feed/       The spectator camera's picture for the headset's side panel, copied from the game window
@@ -131,6 +137,7 @@ Replay/Voice/          Voice capture, voice tracks and the game's voice falloff
 Replay/Storage/        Replay file format and packed values
 Replay/Highlights/     Highlight detection
 Replay/CameraPaths/    Keyframed camera paths: model, interpolation, editing, files and world drawing
+Replay/CameraPaths/Editing/ Keyframe edits, selection, snapping and undo
 Replay/CameraPaths/Window/ Keyframe timeline window
 Replay/Library/        Replay catalogue, per-replay info files, thumbnails and file actions
 Replay/Mixer/          Per-replay voice mix and gain
@@ -246,7 +253,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Nullable reference types are **on**; honour the annotations.
 - Log through `Log`; per-frame failures use `Log.*Once`. Never an empty `catch`.
 - Every user-facing setting goes in `CasterConfig`. The exceptions have their own files: preset slot keys (`PresetKeys.txt`) and the default preset
-  (`PresetDefaults.txt`). Undo and Restore Defaults skip the `Layout` and `Updates` sections and
+  (`PresetDefaults.txt`). Undo and Restore Defaults skip the `Layout`, `Updates` and `OBS` sections and
   `Font Name`. **Never rename an existing config
   section/key** — it is a saved-data contract. Every entry is bound in `CasterConfig.Bind`;
   at startup any key no longer bound is deleted from `Default.cfg` and every preset, so removing

@@ -34,7 +34,7 @@ namespace Zetori.Cheats.Signals
 
         private static readonly HashSet<string> GameKeys = new HashSet<string>(StringComparer.Ordinal)
         {
-            "didTutorial", "platform", "mothershipId", "gtfcExpirationTime", "isRedTeam", ZetoriUsers.PropertyKey
+            "didTutorial", "platform", "mothershipId", "gtfcExpirationTime", "giftDeploy", "isRedTeam", ZetoriUsers.PropertyKey
         };
 
         private static readonly Dictionary<string, string> ReadableReasons = new Dictionary<string, string>(StringComparer.Ordinal)

@@ -23,6 +23,14 @@ namespace Zetori.Zfx.Effects
 
         private static readonly EffectTuning[] Tunings = Enumerable.Repeat(EffectTuning.Plain, EffectGroups.Count).ToArray();
 
+        private static readonly Func<Component[]>[] Searches =
+        {
+            () => FindObjectsByType<Campfire>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+            () => FindObjectsByType<WaterRippleEffect>(FindObjectsSortMode.None),
+            () => FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+            () => FindObjectsByType<TrailRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+        };
+
         private static EffectController? instance;
 
         private readonly EffectRoster roster = new EffectRoster();
@@ -33,6 +41,7 @@ namespace Zetori.Zfx.Effects
         private bool wasReplaying;
         private int next;
         private int nextWaiting;
+        private int nextSearch = Searches.Length;
         private int version = 1;
         private float nextScan;
 
@@ -133,16 +142,16 @@ namespace Zetori.Zfx.Effects
                 SortWaiting();
                 return;
             }
+            if (nextSearch < Searches.Length)
+            {
+                waiting.AddRange(Searches[nextSearch++]());
+                return;
+            }
             if (Time.unscaledTime < nextScan) return;
             nextScan = Time.unscaledTime + ScanInterval;
             roster.DropGone();
             next = 0;
-            waiting.Clear();
-            nextWaiting = 0;
-            waiting.AddRange(FindObjectsByType<Campfire>(FindObjectsInactive.Include, FindObjectsSortMode.None));
-            waiting.AddRange(FindObjectsByType<WaterRippleEffect>(FindObjectsSortMode.None));
-            waiting.AddRange(FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None));
-            waiting.AddRange(FindObjectsByType<TrailRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            nextSearch = 0;
         }
 
         private void SortWaiting()

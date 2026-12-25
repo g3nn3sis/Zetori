@@ -4,6 +4,7 @@
 
 using Zetori.Base.Config;
 using Zetori.Shared;
+using Zetori.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -44,7 +45,7 @@ namespace Zetori.GameCamera.Modes
         {
             Mouse? mouse = Mouse.current;
             Keyboard? keyboard = Keyboard.current;
-            bool look = mouse != null && keyboard != null && mouse.rightButton.isPressed;
+            bool look = mouse != null && keyboard != null && FlightButton.Held(mouse);
             SetLooking(look);
             if (requested is (Vector3 to, Quaternion facing))
             {

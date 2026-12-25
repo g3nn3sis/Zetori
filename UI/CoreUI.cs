@@ -78,7 +78,8 @@ namespace Zetori.UI
                 if (HudEditor.Editing) HudEditor.End();
                 else
                 {
-                    Visible = !Visible;
+                    Visible = !Visible || idle.Hidden;
+                    idle.Wake();
                     InteractionSounds.Play(Visible ? InteractionCue.Open : InteractionCue.Close);
                 }
             }

@@ -51,6 +51,22 @@ namespace Zetori.Tests.UI.Onboarding
         }
 
         [Fact]
+        public void FirstTipStopsAfterItsShowingsAcrossInterruptions()
+        {
+            var cadence = new TipCadence(delay: 0f, duration: 10f, repeat: 20f, fade: 1f, showings: 3);
+            Assert.Equal(1f, cadence.Opacity(5f, true) + cadence.Opacity(10f, true));
+            Assert.Equal(1f, cadence.Opacity(30f, true));
+            Assert.Equal(0f, cadence.Opacity(31f, false));
+            Assert.Equal(0f, cadence.Opacity(32f, false));
+            Assert.Equal(0f, cadence.Opacity(100f, true));
+            Assert.Equal(1f, cadence.Opacity(105f, true));
+            Assert.Equal(0f, cadence.Opacity(125f, true));
+            Assert.Equal(0f, cadence.Opacity(126f, false));
+            Assert.Equal(0f, cadence.Opacity(200f, true));
+            Assert.Equal(0f, cadence.Opacity(205f, true));
+        }
+
+        [Fact]
         public void DiscoverySeedsOnlyOnceAndRetiredHintsStayHidden()
         {
             string path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

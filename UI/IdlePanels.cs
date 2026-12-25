@@ -22,6 +22,12 @@ namespace Zetori.UI
             Hidden = now - lastActivity >= CasterConfig.AutoHideSeconds.Value;
         }
 
+        internal void Wake()
+        {
+            lastActivity = Time.unscaledTime;
+            Hidden = false;
+        }
+
         private static bool MouseActive()
         {
             Mouse? mouse = Mouse.current;

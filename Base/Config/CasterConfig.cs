@@ -551,7 +551,7 @@ namespace Zetori.Base.Config
             SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
             InteractionSoundsEnabled = config.Bind("Interface", "Interaction Sounds", true, "Play sounds for desktop and VR controls. Turning this off keeps your volume and haptics settings.");
             InteractionVolume = Range(config, "Interface", "Interaction Volume", 0.25f, 0f, 1f, "Volume of local desktop and VR control sounds. Set to zero to mute them without changing haptics.");
-            ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, remind you in the headset how to open the in-game panel until you have opened it, and offer the Getting Started tour on the desktop.");
+            ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, remind you in the headset, up to three times each launch, how to open the in-game panel until you have opened it, and offer the Getting Started tour on the desktop.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on panels you have never opened, and a short tip when something would help.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");

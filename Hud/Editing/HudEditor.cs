@@ -42,6 +42,7 @@ namespace Zetori.Hud.Editing
         private float canvasScale = 1f;
 
         internal static bool Editing { get; private set; }
+        internal static bool PointerOverOverlay { get; private set; }
 
         protected override void Awake()
         {
@@ -64,6 +65,7 @@ namespace Zetori.Hud.Editing
             if (!Editing) return;
             closeRequested = false;
             Editing = false;
+            PointerOverOverlay = false;
             CoreUI.Visible = panelsWereVisible;
             prompt?.Dispose();
             prompt = null;
@@ -92,6 +94,7 @@ namespace Zetori.Hud.Editing
                 bool overPrompt = prompt?.Hovered == true;
                 if (dragging != null || !overPrompt) HandleInput();
                 Vector2 mouse = Event.current.mousePosition;
+                PointerOverOverlay = overPrompt || Hit(mouse) != null;
                 foreach ((HudPlacement placement, Rect area) in boxes)
                     HudFrame.Draw(area, placement.Name, placement == dragging || (dragging == null && !overPrompt && area.Contains(mouse)));
             }

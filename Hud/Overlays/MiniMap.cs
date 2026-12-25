@@ -29,9 +29,11 @@ namespace Zetori.Hud.Overlays
         private const float EditMinimumSize = 100f;
         private const float EditMaximumSize = 520f;
         private const float HeadsetRedrawRate = 30f;
+        private const float DesktopRedrawRate = 60f;
 
         private readonly int windowId = Zetori.UI.Desktop.WindowIds.Next();
         private readonly Cadence headsetRedraw = new Cadence(HeadsetRedrawRate);
+        private readonly Cadence desktopRedraw = new Cadence(DesktopRedrawRate);
         private static MiniMap? instance;
 
         private Camera? topViewCamera;
@@ -88,7 +90,7 @@ namespace Zetori.Hud.Overlays
             }
             EnsureTexture(Mathf.RoundToInt(miniMapSize * UI.UiScale.Factor));
             topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, target.rotation.eulerAngles.y, 0f));
-            topViewCamera.enabled = !VrCameraRig.HeadsetActive || headsetRedraw.Due(Time.unscaledTime);
+            topViewCamera.enabled = (VrCameraRig.HeadsetActive ? headsetRedraw : desktopRedraw).Due(Time.unscaledTime);
         }
 
         private void EnsureTexture(int size)
@@ -99,6 +101,7 @@ namespace Zetori.Hud.Overlays
             renderTexture = new RenderTexture(size, size, 16) { name = "_Zetori MiniMap" };
             topViewCamera!.targetTexture = renderTexture;
             headsetRedraw.Reset();
+            desktopRedraw.Reset();
         }
 
         private void ReleaseTexture()
