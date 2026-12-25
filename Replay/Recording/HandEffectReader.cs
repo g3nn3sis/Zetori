@@ -4,12 +4,13 @@
 
 using HarmonyLib;
 using UnityEngine;
+using Zetori.Shared;
 
 namespace Zetori.Replay.Recording
 {
     internal static class HandEffectReader
     {
-        private static readonly Type? ContextType = AccessTools.TypeByName("HandEffectContext");
+        private static readonly Type? ContextType = GameTypes.Find("HandEffectContext");
         private static readonly AccessTools.FieldRef<object, AudioClip>? SoundField = FieldOf<AudioClip>("soundFX");
         private static readonly AccessTools.FieldRef<object, float>? VolumeField = FieldOf<float>("soundVolume");
 

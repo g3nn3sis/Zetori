@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Diagnostics;
 using BepInEx;
 using UnityEngine;
 using Zetori.Base.Config;
@@ -32,8 +33,10 @@ namespace Zetori.Base
         private void Initialize()
         {
             bool returningUser = Directory.Exists(DataFolders.Root) || File.Exists(Config.ConfigFilePath);
+            Stopwatch watch = StartupTiming.Begin();
             CasterConfig.Bind(ConfigStorage.Open(Config.ConfigFilePath, MetadataHelper.GetMetadata(this)));
             settingsReady = true;
+            StartupTiming.Report("reading the settings", watch);
             LaunchHistory.Record(returningUser);
             Log.Info($"{PluginInfo.Name} v{PluginInfo.Version} loaded.");
             StaleVersions.Remove();
@@ -48,8 +51,10 @@ namespace Zetori.Base
             if (stopped) return;
             IconLibrary.Preload(SkinMath.Px(PanelSkin.IconSize, UiScale.Factor));
             ComponentHost.Prepare();
+            Stopwatch watch = StartupTiming.Begin();
             try { HarmonyPatches.ApplyHarmonyPatches(); }
             catch (Exception e) { Log.Exception(e, "Applying Harmony patches failed"); }
+            StartupTiming.Report("attaching to the game", watch);
         }
 
         void Update()

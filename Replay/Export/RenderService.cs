@@ -125,8 +125,9 @@ namespace Zetori.Replay.Export
             try
             {
                 paths = ExportPaths.Load(PathsPath);
-                if (RenderQueueFile.Read(QueuePath, out queue) == SidecarState.Newer)
-                    Log.Warning("The render queue was saved by a newer Zetori and is left unchanged.");
+                SidecarState state = RenderQueueFile.Read(QueuePath, out queue);
+                if (state == SidecarState.Newer) Log.Warning("The render queue was saved by a newer Zetori and is left unchanged.");
+                else if (state == SidecarState.Damaged) Log.Warning("The render queue was damaged and starts empty.");
                 RemoveLeftovers();
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)

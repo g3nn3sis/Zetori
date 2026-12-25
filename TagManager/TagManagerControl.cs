@@ -8,6 +8,7 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Player;
 using Zetori.Replay;
+using Zetori.Shared;
 using GorillaGameModes;
 using UnityEngine;
 
@@ -199,7 +200,7 @@ namespace Zetori.TagManager
 
         private static void SendTagFreeze(NetPlayer target)
         {
-            Type room = AccessTools.TypeByName("RoomSystem");
+            Type room = GameTypes.Find("RoomSystem") ?? throw new MissingMemberException("The game has no RoomSystem.");
             Type effects = AccessTools.Inner(room, "StatusEffects");
             MethodInfo send = AccessTools.Method(room, "SendStatusEffectToPlayer", new[] { effects, typeof(NetPlayer) });
             send.Invoke(null, new[] { Enum.Parse(effects, "TaggedTime"), target });

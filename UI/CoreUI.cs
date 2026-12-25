@@ -37,7 +37,6 @@ namespace Zetori.UI
         private InGamePanel? inGamePanel;
         private ReplayTimeline? timeline;
         private float timelineProgress;
-        private bool panelsShown = true;
         private bool panelsReleased;
         private int warmDraws;
         private bool wasReplaying;
@@ -53,6 +52,8 @@ namespace Zetori.UI
         private FeatureHints? hints;
         internal static bool Visible = true;
         internal static bool TimelineVisible = true;
+
+        internal static bool PanelsShown { get; private set; } = true;
 
         private static bool CtrlHeld => Keyboard.current is Keyboard keyboard && keyboard.ctrlKey.isPressed;
 
@@ -95,11 +96,11 @@ namespace Zetori.UI
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
             idle.Tick(hints != null && hints.KeepsPanelsAwake);
-            panelsShown = Visible && !idle.Hidden;
-            (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, panelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
-            panels.Reveal(panelsShown);
+            PanelsShown = Visible && !idle.Hidden;
+            (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, PanelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
+            panels.Reveal(PanelsShown);
             timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, Time.unscaledDeltaTime / FadeDuration);
-            if (panelsShown) panels.Tick(timelineProgress > 0f);
+            if (PanelsShown) panels.Tick(timelineProgress > 0f);
         }
 
         private void TickUpdatePrompt()
@@ -275,7 +276,7 @@ namespace Zetori.UI
                     GUI.matrix = previousMatrix;
                 }
                 else timeline?.ReleaseEditor();
-                BeginLayer(previousColor, previousEnabled, 1f, panelsShown);
+                BeginLayer(previousColor, previousEnabled, 1f, PanelsShown);
                 orchestrator.Draw();
             }
             finally

@@ -61,7 +61,7 @@ AutoRef/Rules/Teams/       Team detection, rules, setup, picking and splitting
 AutoRef/Rules/Warnings/    Warning ledger, scopes and penalties
 AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee speech and sound output, and dictation (speech recognition)
-Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, Cadence, DisplayNames, FlightInput, Smoothing, Http, DiskChangeCheck, PictureClock
+Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, Cadence, DisplayNames, FlightInput, Smoothing, Http, DiskChangeCheck, PictureClock, GameTypes
 Shared/Geometry/       Unity-free vectors, rotations and camera shots for testable camera maths
 Shared/Audio/          SampleClip owns mono clip playback resources. SampleReader handles PCM reads and seeks.
 Shared/Dynamics/       Easing, spring and transition maths
@@ -75,7 +75,7 @@ Player/Inspection/     Another player's colour, and the cosmetics they are weari
 Player/Lobbies/        Public lobby hopping and joining the loaded map's lobby
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
 Player/Voice/          Microphone device, per-player volume
-Player/Performance/    Frame time history and monitor
+Player/Performance/    Frame time history and monitor, and the average frame rate written to the log
 Player/Wardrobe/       Owned cosmetics: inventory, filter, thumbnails and model previews
 Player/Moderation/     Mute and report through the game's scoreboard
 History/               The rooms saved in the room book
@@ -360,6 +360,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Items in an `InGameStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
 - `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a
   `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.
+- Look up an internal game type with `GameTypes.Find`. `AccessTools.TypeByName` searches every loaded assembly and froze start-up.
 - A video export runs slower or faster than real time. Anything in the picture that moves by itself steps with `PictureClock.Step`,
   not `Time.unscaledDeltaTime`, or it runs at the wrong speed in the video.
 - Desktop controls already play interaction cues through `DesktopHost`; elsewhere call `InteractionSounds.Play`, which

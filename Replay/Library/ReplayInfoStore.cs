@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Base;
 using Zetori.Replay.Storage;
 
 namespace Zetori.Replay.Library
@@ -51,8 +52,12 @@ namespace Zetori.Replay.Library
             lock (gate) return change();
         }
 
-        private ReplayInfo? Load(string name) =>
-            ReplayInfoFile.Read(PathOf(name), out ReplayInfo? info) == SidecarState.Loaded ? info : null;
+        private ReplayInfo? Load(string name)
+        {
+            SidecarState state = ReplayInfoFile.Read(PathOf(name), out ReplayInfo? info);
+            if (state == SidecarState.Damaged) Log.WarningOnce($"replay-info-{name}", $"The saved details of replay '{name}' were damaged and are not used.");
+            return state == SidecarState.Loaded ? info : null;
+        }
 
         private bool Save(string name, ReplayInfo info) => File.Exists(files.PathOf(name)) && ReplayInfoFile.Write(PathOf(name), info);
 

@@ -5,13 +5,14 @@
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
+using Zetori.Shared;
 
 namespace Zetori.Zfx.Effects.Tracking
 {
     [HarmonyPatch]
     internal static class HandTapEffectPatch
     {
-        static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("HandEffectContext"), "OnPlayVisualFX");
+        static MethodBase TargetMethod() => AccessTools.Method(GameTypes.Find("HandEffectContext"), "OnPlayVisualFX");
 
         static void Postfix(GameObject fx) => EffectController.Appeared(fx, EffectGroup.HandTaps);
     }

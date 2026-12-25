@@ -222,6 +222,7 @@
 		<Compile Include="..\..\Player\Wardrobe\PreviewCache.cs" />
 		<Compile Include="..\..\Player\Wardrobe\WardrobeFilter.cs" />
 		<Compile Include="..\..\Player\Performance\FrameHistory.cs" />
+		<Compile Include="..\..\Player\Performance\FrameRateSample.cs" />
 		<Compile Include="..\..\Replay\Studio\ReplayEdit.cs" />
 		<Compile Include="..\..\Replay\Highlights\ReplayHighlight.cs" />
 		<Compile Include="..\..\Replay\Highlights\HighlightKind.cs" />
