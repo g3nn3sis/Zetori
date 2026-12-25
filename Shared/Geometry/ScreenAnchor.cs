@@ -17,7 +17,7 @@ namespace Zetori.Shared.Geometry
             this.depth = depth;
         }
 
-        internal static ScreenAnchor Centered => new ScreenAnchor(0f, 0f, 1f);
+        internal static ScreenAnchor Ahead(float depth) => new ScreenAnchor(0f, 0f, depth);
 
         internal Float3 ViewOffset(float distance, float halfViewTangent) =>
             new Float3(across * distance * halfViewTangent, up * distance * halfViewTangent, depth * distance);

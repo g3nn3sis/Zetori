@@ -12,11 +12,12 @@ namespace Zetori.UI.InGame
     {
         private const float NearClipRoom = 3f;
         private const float LeastDistance = 0.15f;
-        private const float FaceShareOfView = 0.33f;
+        private const float FaceShareOfView = 0.45f;
+        private const float OpeningDepth = 1.3f;
         private const float NearestReach = 0.6f;
         private const float FarthestReach = 4f;
 
-        private ScreenAnchor anchor = ScreenAnchor.Centered;
+        private ScreenAnchor anchor = ScreenAnchor.Ahead(OpeningDepth);
         private Quaternion facing = Quaternion.identity;
 
         internal static float Scale(Camera camera) => FaceShareOfView * Distance(camera) * HalfViewTangent(camera) / InGameMetrics.FaceHalfHeight;
@@ -25,7 +26,7 @@ namespace Zetori.UI.InGame
 
         internal void Reset()
         {
-            anchor = ScreenAnchor.Centered;
+            anchor = ScreenAnchor.Ahead(OpeningDepth);
             facing = Quaternion.identity;
         }
 

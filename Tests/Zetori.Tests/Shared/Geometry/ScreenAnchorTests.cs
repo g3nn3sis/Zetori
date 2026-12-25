@@ -12,13 +12,13 @@ namespace Zetori.Tests.Shared.Geometry
         private const int Precision = 5;
 
         [Fact]
-        public void CenteredSitsStraightAheadAtTheViewingDistance()
+        public void AheadSitsStraightAheadAtItsShareOfTheViewingDistance()
         {
-            Float3 offset = ScreenAnchor.Centered.ViewOffset(0.4f, 1.7f);
+            Float3 offset = ScreenAnchor.Ahead(1.5f).ViewOffset(0.4f, 1.7f);
 
             Assert.Equal(0f, offset.X, Precision);
             Assert.Equal(0f, offset.Y, Precision);
-            Assert.Equal(0.4f, offset.Z, Precision);
+            Assert.Equal(0.6f, offset.Z, Precision);
         }
 
         [Fact]
