@@ -25,7 +25,9 @@ namespace Zetori.UI.Panels
             bool controlling = CasterConfig.TagManagerEnabled.Value;
             CasterConfig.TagManagerEnabled.Value = panel.Toggle("Take Control", controlling, interactable: available || (controlling && !refereed));
             panel.Hint(CasterConfig.TagManagerEnabled);
-            if (controlling) DrawControls(panel, available);
+            if (!controlling) return;
+            if (CasterConfig.AdvancedMode.Value) DrawControls(panel, available);
+            else DrawSimple(panel, available);
         }
 
         private void DrawControls(IPanelSurface panel, bool master)
@@ -36,6 +38,20 @@ namespace Zetori.UI.Panels
             panel.Label($"Tagged: {TagManagerControl.TaggedNames}");
 
             bool canTag = master && (localFirst || !onlyMe);
+            DrawTagButtons(panel, canTag);
+            DrawPlayers(panel, canTag);
+        }
+
+        private void DrawSimple(IPanelSurface panel, bool master)
+        {
+            bool canTag = master && (CasterConfig.TagManagerLocalFirst.Value || !CasterConfig.TagManagerRefereeOnly.Value);
+            if (master && !canTag) panel.Label("The Only Me Tagged rule is on. Turn it off in Advanced to tag others.");
+            DrawPlayers(panel, canTag);
+            DrawTagButtons(panel, canTag);
+        }
+
+        private static void DrawTagButtons(IPanelSurface panel, bool canTag)
+        {
             using (panel.Row())
             {
                 panel.Button("Tag Me", TagManagerControl.TagLocal, canTag && !TagManagerControl.IsTagged(TagManagerControl.LocalPlayer));
@@ -45,7 +61,6 @@ namespace Zetori.UI.Panels
                 panel.Button("Clear Tags", TagManagerControl.ClearTags, canTag && TagManagerControl.AnyoneTagged);
                 panel.Hint("Make everyone a runner again.");
             }
-            DrawPlayers(panel, canTag);
         }
 
         private static void DrawRules(IPanelSurface panel, bool master, bool localFirst, bool onlyMe)
