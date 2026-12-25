@@ -45,9 +45,7 @@ namespace Zetori.UI.Panels.AutoRef
                 return;
             }
             DrawWarnings(panel);
-            AutoRefControls.Choice(panel, "False Starts", CasterConfig.AutoRefFalseStarts, FalseStartActions);
-            SettingSliders.Stepped(panel, "False Start Leeway", CasterConfig.AutoRefFalseStartLeeway, WholeSecond, WholeSecond, "F0", " s");
-            SettingSliders.Stepped(panel, "Penalty Seconds", CasterConfig.AutoRefPenaltySeconds, WholeSecond, WholeSecond, "F0", " s");
+            DrawFalseStarts(panel);
             DrawRules(panel);
         }
 
@@ -59,6 +57,21 @@ namespace Zetori.UI.Panels.AutoRef
             panel.Hint(CasterConfig.AutoRefFalseStarts);
             if (chosen != falseStart) CasterConfig.AutoRefFalseStarts.Value = chosen;
             DrawSimpleRules(panel);
+            if (panel.Fold("More Flag Settings")) panel.Indented(() => DrawFineFlags(panel));
+        }
+
+        private static void DrawFineFlags(IPanelSurface panel)
+        {
+            DrawWarningSettings(panel);
+            DrawFalseStarts(panel);
+            DrawRules(panel);
+        }
+
+        private static void DrawFalseStarts(IPanelSurface panel)
+        {
+            AutoRefControls.Choice(panel, "False Starts", CasterConfig.AutoRefFalseStarts, FalseStartActions);
+            SettingSliders.Stepped(panel, "False Start Leeway", CasterConfig.AutoRefFalseStartLeeway, WholeSecond, WholeSecond, "F0", " s");
+            SettingSliders.Stepped(panel, "Penalty Seconds", CasterConfig.AutoRefPenaltySeconds, WholeSecond, WholeSecond, "F0", " s");
         }
 
         private static void DrawSimpleWarnings(IPanelSurface panel)

@@ -13,8 +13,6 @@ namespace Zetori.UI.Panels.AutoRef
         private const float WholeSecond = 1f;
         private const float HalfMinute = 0.5f;
         private const float HalfSecond = 0.5f;
-        private const float VolumePercent = 0.01f;
-        private const float VolumeStep = 5f;
 
         private static readonly PresetList<int> roundsToWin = new PresetList<int>(("1", 1), ("2", 2), ("3", 3), ("5", 5));
         private static readonly PresetList<float> turnLengths = new PresetList<float>(("2 min", 120f), ("3 min", 180f), ("5 min", 300f));
@@ -42,8 +40,16 @@ namespace Zetori.UI.Panels.AutoRef
             PresetControls.DrawSetting(panel, "Rounds To Win", roundsToWin, CasterConfig.AutoRefFirstTo);
             PresetControls.DrawSetting(panel, "Longest Turn", turnLengths, CasterConfig.AutoRefTimecap);
             PresetControls.DrawSetting(panel, "Head Start", headStarts, CasterConfig.AutoRefHeadStart);
-            SettingSliders.Stepped(panel, "Referee Volume", CasterConfig.AutoRefVolume, VolumePercent, VolumeStep, "F0", "%");
-            AutoRefVoiceControls.DrawTest(panel);
+            if (panel.Fold("More Rules")) panel.Indented(() => DrawFineRules(panel));
+            AutoRefVoiceControls.Draw(panel);
+        }
+
+        private static void DrawFineRules(IPanelSurface panel)
+        {
+            SettingSliders.Stepped(panel, "Grace Period", CasterConfig.AutoRefGrace, SecondsPerMinute, HalfMinute, "F1", " min");
+            SettingSliders.Stepped(panel, "Tie Window", CasterConfig.AutoRefTieWindow, WholeSecond, HalfSecond, "F1", " s");
+            CasterConfig.AutoRefShowBounds.Value = panel.Toggle("Show Bounds", CasterConfig.AutoRefShowBounds.Value);
+            panel.Hint(CasterConfig.AutoRefShowBounds);
         }
     }
 }

@@ -82,7 +82,7 @@ namespace Zetori.UI.Panels
         {
             webName = panel.TextField(webName, WebNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the web.");
-            panel.Button("Save Web", () => ConfirmSaveWeb(panel), webName.Trim().Length > 0 && nodes > 0);
+            panel.Button("Save Web", () => ConfirmSaveWeb(panel, webName.Trim()), webName.Trim().Length > 0 && nodes > 0);
             panel.Hint("Save the nodes under this name.");
             if (webNames.Length == 0) panel.Label("No webs saved.");
             else DrawSaved(panel);
@@ -126,21 +126,28 @@ namespace Zetori.UI.Panels
             panel.Button("Watch From These Cameras", CameraManager.UseWeb, CameraManager.ActiveMode != CameraMode.Web);
             panel.Hint("Switch the view to your cameras.");
             DrawSelection(panel, nodes);
-            string name = CameraWeb.Name;
+            webName = panel.TextField(webName, WebNameLength, Presets.Sanitize);
+            panel.Hint("Name these cameras, or leave it empty.");
             using (panel.Row())
             {
-                panel.Button(name.Length == 0 ? "Save" : "Save Changes", () => SaveSimple(panel));
+                panel.Button("Save", () => ConfirmSaveWeb(panel, SimpleName()));
                 panel.Hint("Keep these cameras so you can use them again.");
-                panel.Button("Start Over", () => panel.Confirm("Start Over", "These cameras are removed so you can place new ones. Changes you haven't saved are lost, and saved sets are kept.", () => CameraWeb.Load(string.Empty)));
+                panel.Button("Start Over", () => panel.Confirm("Start Over", "These cameras are removed so you can place new ones. Changes you haven't saved are lost, and saved sets are kept.", StartOver));
                 panel.Hint("Remove these cameras and place a new set.");
             }
         }
 
-        private void SaveSimple(IPanelSurface panel)
+        private string SimpleName()
         {
-            string name = CameraWeb.Name;
-            if (name.Length == 0) SaveWeb(WebNames.Free(webNames));
-            else panel.Confirm("Save Changes", $"\"{name}\" is replaced with these cameras. This can't be undone.", () => SaveWeb(name));
+            string typed = webName.Trim();
+            if (typed.Length > 0) return typed;
+            return CameraWeb.Name.Length > 0 ? CameraWeb.Name : WebNames.Free(webNames);
+        }
+
+        private void StartOver()
+        {
+            webName = string.Empty;
+            CameraWeb.Load(string.Empty);
         }
 
         private void DrawSaved(IPanelSurface panel)
@@ -174,9 +181,8 @@ namespace Zetori.UI.Panels
             if (camera != null && camera.IsAlive) CameraWeb.RemoveNearest(camera.Transform.position);
         }
 
-        private void ConfirmSaveWeb(IPanelSurface panel)
+        private void ConfirmSaveWeb(IPanelSurface panel, string name)
         {
-            string name = webName.Trim();
             panel.ConfirmIf(webNames.Contains(name, StringComparer.OrdinalIgnoreCase), "Replace Web",
                 $"The camera web \"{name}\" already exists and is replaced with the current nodes. This can't be undone.", () => SaveWeb(name));
         }

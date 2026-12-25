@@ -48,9 +48,8 @@ namespace Zetori.UI.Panels
                 panel.Hint("Show the in-game VR camera tablet's view.");
             }
             DrawLens(panel);
-            if (CasterConfig.AdvancedMode.Value) TransitionControls.Draw(panel);
+            TransitionControls.Draw(panel);
             if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
-            if (!CasterConfig.AdvancedMode.Value) return;
             if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
             if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
         }
@@ -68,7 +67,6 @@ namespace Zetori.UI.Panels
                 panel.Button("FOV 110", () => CameraManager.fieldOfView = 110f);
                 panel.Hint(CasterConfig.FieldOfView);
             }
-            if (!CasterConfig.AdvancedMode.Value) return;
             CameraManager.nearClipPlane = panel.Slider("Near Clip", CameraManager.nearClipPlane, 0.01f, 0.99f);
             panel.Hint(CasterConfig.NearClipPlane);
             NetworkedPlayerManager.BodyLerping = panel.Slider("Rig Interpolation", NetworkedPlayerManager.BodyLerping, 0.1f, 2.5f, "F2", "x");
@@ -155,22 +153,22 @@ namespace Zetori.UI.Panels
         {
             MiniMap.enabled = panel.Toggle("MiniMap", MiniMap.enabled);
             panel.Hint(CasterConfig.MiniMapEnabled);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                PresetControls.DrawSetting(panel, "Size", miniMapSizes, CasterConfig.MiniMapSize);
-                SimpleOverlayControls.DrawMove(panel, HudSlot.MiniMap);
-                return;
-            }
             MiniMap.draggable = panel.Toggle("Draggable", MiniMap.draggable);
             panel.Hint(CasterConfig.MiniMapDraggable);
             PositionPicker.Draw(panel, HudSlot.MiniMap);
-            MiniMap.miniMapSize = Mathf.Round(panel.Slider("Size", MiniMap.miniMapSize, 100f, 520f, "F0", " px"));
-            panel.Hint(CasterConfig.MiniMapSize);
+            bool advanced = CasterConfig.AdvancedMode.Value;
+            if (advanced)
+            {
+                MiniMap.miniMapSize = Mathf.Round(panel.Slider("Size", MiniMap.miniMapSize, 100f, 520f, "F0", " px"));
+                panel.Hint(CasterConfig.MiniMapSize);
+            }
+            else PresetControls.DrawSetting(panel, "Size", miniMapSizes, CasterConfig.MiniMapSize);
             MiniMap.cameraHeight = panel.Slider("Camera Height", MiniMap.cameraHeight, 1f, 50f, "F0", " m");
             panel.Hint(CasterConfig.MiniMapHeight);
             panel.Button("Reset Position", MiniMap.ResetPosition);
             panel.Hint("Put the minimap back in its corner.");
-            HudEditButton.Draw(panel);
+            if (advanced) HudEditButton.Draw(panel);
+            else SimpleOverlayControls.DrawMove(panel);
         }
 
         private static void DrawVrTabletButton(IPanelSurface panel)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.GameCamera.Vr;
 using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
@@ -18,19 +19,12 @@ namespace Zetori.UI.Panels
     {
         private const int TeamNameLength = 16;
 
-        private static readonly PresetList<float> nameTagSizes = new PresetList<float>(("Small", 0.75f), ("Medium", 1f), ("Large", 1.5f));
-
         private static string[] leagueColorNames = Array.Empty<string>();
 
         internal static void DrawNameTags(IPanelSurface panel)
         {
             NameTag.enabled = panel.Toggle("NameTags", NameTag.enabled);
             panel.Hint(CasterConfig.NameTags);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                PresetControls.DrawSetting(panel, "Size", nameTagSizes, CasterConfig.NameTagSize);
-                return;
-            }
             NameTag.size = panel.Slider("Size", NameTag.size, CasterConfig.MinimumNameTagSize, CasterConfig.MaximumNameTagSize, "F2", "x");
             panel.Hint(CasterConfig.NameTagSize);
             if (panel.Fold("Name")) panel.Indented(DrawNameFold);
@@ -72,39 +66,24 @@ namespace Zetori.UI.Panels
         {
             Leaderboard.enabled = panel.Toggle("Leaderboard", Leaderboard.enabled);
             panel.Hint(CasterConfig.LeaderboardEnabled);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                SimpleOverlayControls.Draw(panel, CasterConfig.LeaderboardScale, HudSlot.Leaderboard);
-                return;
-            }
             StylePicker.Draw(panel, CasterConfig.LeaderboardStyle);
-            DrawLeaderboardColumns(panel);
-            DrawPlacement(panel, HudSlot.Leaderboard, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
-            FontPicker.Draw(panel, CasterConfig.LeaderboardFont);
-        }
-
-        private static void DrawLeaderboardColumns(IPanelSurface panel)
-        {
             CasterConfig.LeaderboardPlatformIcons.Value = panel.Toggle("Platform Icons", CasterConfig.LeaderboardPlatformIcons.Value);
             panel.Hint(CasterConfig.LeaderboardPlatformIcons);
             CasterConfig.LeaderboardFps.Value = panel.Toggle("Show FPS", CasterConfig.LeaderboardFps.Value);
             panel.Hint(CasterConfig.LeaderboardFps);
+            DrawPlacement(panel, HudSlot.Leaderboard, CasterConfig.LeaderboardScale, CasterConfig.LeaderboardOffsetX, CasterConfig.LeaderboardOffsetY);
+            FontPicker.Draw(panel, CasterConfig.LeaderboardFont);
         }
 
         internal static void DrawScoreboard(IPanelSurface panel)
         {
             ScoreboardControls.DrawToggle(panel);
-            bool advanced = CasterConfig.AdvancedMode.Value;
-            if (advanced)
-            {
-                StylePicker.Draw(panel, CasterConfig.ScoreboardStyle, HudStyles.ForScoreboard);
-                if (CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
-                DrawPlacement(panel, HudSlot.Scoreboard, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
-            }
-            else SimpleOverlayControls.Draw(panel, CasterConfig.ScoreboardScale, HudSlot.Scoreboard);
+            StylePicker.Draw(panel, CasterConfig.ScoreboardStyle, HudStyles.ForScoreboard);
+            if (CasterConfig.ScoreboardStyle.Value == HudStyle.League) DrawLeagueColors(panel);
+            DrawPlacement(panel, HudSlot.Scoreboard, CasterConfig.ScoreboardScale, CasterConfig.ScoreboardOffsetX, CasterConfig.ScoreboardOffsetY);
             if (panel.Fold("Teams")) panel.Indented(DrawTeams);
             if (panel.Fold("Timer")) panel.Indented(DrawTimer);
-            if (advanced) FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
+            FontPicker.Draw(panel, CasterConfig.ScoreboardFont);
 
             void DrawTeams()
             {
@@ -124,11 +103,6 @@ namespace Zetori.UI.Panels
         {
             ClosestLava.enabled = panel.Toggle("Closest Lava", ClosestLava.enabled);
             panel.Hint(CasterConfig.ClosestLavaEnabled);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                SimpleOverlayControls.Draw(panel, CasterConfig.ClosestLavaScale, null);
-                return;
-            }
             StylePicker.Draw(panel, CasterConfig.ClosestLavaStyle);
             DrawPlacement(panel, null, CasterConfig.ClosestLavaScale, CasterConfig.ClosestLavaOffsetX, CasterConfig.ClosestLavaOffsetY);
             FontPicker.Draw(panel, CasterConfig.ClosestLavaFont);
@@ -138,11 +112,6 @@ namespace Zetori.UI.Panels
         {
             KillFeed.enabled = panel.Toggle("Kill Feed", KillFeed.enabled);
             panel.Hint(CasterConfig.KillFeedEnabled);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                SimpleOverlayControls.Draw(panel, CasterConfig.KillFeedScale, HudSlot.KillFeed);
-                return;
-            }
             StylePicker.Draw(panel, CasterConfig.KillFeedStyle);
             DrawPlacement(panel, HudSlot.KillFeed, CasterConfig.KillFeedScale, CasterConfig.KillFeedOffsetX, CasterConfig.KillFeedOffsetY);
             FontPicker.Draw(panel, CasterConfig.KillFeedFont);
@@ -189,6 +158,12 @@ namespace Zetori.UI.Panels
 
         private static void DrawPlacement(IPanelSurface panel, HudSlot? slot, ConfigEntry<float> scale, ConfigEntry<float> offsetX, ConfigEntry<float> offsetY)
         {
+            if (!CasterConfig.AdvancedMode.Value)
+            {
+                SimpleOverlayControls.Draw(panel, scale, slot);
+                if (VrCameraRig.HeadsetActive) DrawOffsets(panel, offsetX, offsetY);
+                return;
+            }
             if (!panel.Fold("Placement")) return;
             panel.Indented(() =>
             {

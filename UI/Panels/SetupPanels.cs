@@ -139,7 +139,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.HideRoomCodes);
             CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
             panel.Hint(CasterConfig.DisableAfkKick);
-            if (CasterConfig.AdvancedMode.Value && panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
+            if (panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
         }
 
         private static void DrawPerformance(IPanelSurface panel)
@@ -153,11 +153,6 @@ namespace Zetori.UI.Panels
         internal void DrawUiControl(IPanelSurface panel)
         {
             DrawUiScale(panel);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                DrawUndo(panel);
-                return;
-            }
             CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
             panel.Hint(CasterConfig.SnapPanels);
             if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);

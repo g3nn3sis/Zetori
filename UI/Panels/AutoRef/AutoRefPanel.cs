@@ -91,6 +91,7 @@ namespace Zetori.UI.Panels.AutoRef
             else if (AutoRefController.IsRunning && match != null) DrawSimpleRunning(panel, match);
             else DrawSimpleSetup(panel, match);
             AutoRefSpeakControls.Draw(panel);
+            DrawNewScrim(panel);
         }
 
         private static void DrawSimpleSetup(IPanelSurface panel, Match? match)
@@ -108,7 +109,6 @@ namespace Zetori.UI.Panels.AutoRef
             if (blocker != null) panel.Label(blocker);
             panel.Button("Start Match", AutoRefController.StartMatch, blocker == null);
             panel.Hint(StartHint);
-            if (match != null) DrawNewScrim(panel);
         }
 
         private static string TeamsLine(TeamDetection teams) => teams.Ready

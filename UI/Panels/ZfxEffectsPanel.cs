@@ -18,6 +18,8 @@ namespace Zetori.UI.Panels
             new PresetList<(float Amount, float Size, float Speed, float Brightness)>(
                 ("Off", default), ("Subtle", (0.5f, 0.75f, 1f, 0.75f)), ("Normal", (1f, 1f, 1f, 1f)), ("Big", (2f, 1.5f, 1f, 1.25f)));
 
+        private static readonly Dictionary<EffectGroup, string> detailTitles = EffectGroups.All.ToDictionary(info => info.Group, info => $"{info.Title} Details");
+
         private static EffectSettings Settings => CasterConfig.Effects;
 
         internal static void Draw(IPanelSurface panel)
@@ -29,7 +31,11 @@ namespace Zetori.UI.Panels
                 var surface = panel as InGameSurface;
                 int first = surface?.Count ?? 0;
                 if (CasterConfig.AdvancedMode.Value) DrawFold(panel, shown);
-                else DrawStrength(panel, shown);
+                else
+                {
+                    DrawStrength(panel, shown);
+                    if (panel.Fold(detailTitles[shown.Info.Group])) panel.Indented(() => DrawGroup(panel, shown));
+                }
                 surface?.Spot(first, shown);
             }
         }

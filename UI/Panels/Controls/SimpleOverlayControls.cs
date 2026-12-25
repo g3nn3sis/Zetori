@@ -16,16 +16,13 @@ namespace Zetori.UI.Panels.Controls
         internal static void Draw(IPanelSurface panel, ConfigEntry<float> scale, HudSlot? slot)
         {
             PresetControls.DrawSetting(panel, "Size", sizes, scale);
-            DrawMove(panel, slot);
+            if (slot.HasValue) PositionPicker.Draw(panel, slot.Value);
+            DrawMove(panel);
         }
 
-        internal static void DrawMove(IPanelSurface panel, HudSlot? slot)
+        internal static void DrawMove(IPanelSurface panel)
         {
-            if (VrCameraRig.HeadsetActive)
-            {
-                if (slot.HasValue) PositionPicker.Draw(panel, slot.Value);
-                return;
-            }
+            if (VrCameraRig.HeadsetActive) return;
             panel.Button("Move It On Screen", HudEditor.Begin);
             panel.Hint("Hide the panels, then drag the overlay to where you want it.");
         }

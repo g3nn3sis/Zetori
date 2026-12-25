@@ -44,10 +44,13 @@ namespace Zetori.UI.Panels
 
         private void DrawSimple(IPanelSurface panel, bool master)
         {
-            bool canTag = master && (CasterConfig.TagManagerLocalFirst.Value || !CasterConfig.TagManagerRefereeOnly.Value);
-            if (master && !canTag) panel.Label("The Only Me Tagged rule is on. Turn it off in Advanced to tag others.");
+            bool localFirst = CasterConfig.TagManagerLocalFirst.Value;
+            bool onlyMe = CasterConfig.TagManagerRefereeOnly.Value;
+            bool canTag = master && (localFirst || !onlyMe);
+            if (master && !canTag) panel.Label("The Only Me Tagged rule is on. Turn it off under Rules to tag others.");
             DrawPlayers(panel, canTag);
             DrawTagButtons(panel, canTag);
+            if (panel.Fold("Rules")) panel.Indented(() => DrawRules(panel, master, localFirst, onlyMe));
         }
 
         private static void DrawTagButtons(IPanelSurface panel, bool canTag)

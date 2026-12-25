@@ -294,9 +294,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - A new key bind goes in `KeyBinds.All` with the `KeyScope` it is read in, so the Keybinds panel only warns about keys
   that clash while both are live. The preset slot keys are the exception: `PresetKeys` stores them and `KeyConflicts` adds them,
   along with the fixed number keys in `SpectatorKeys`.
-- `CasterConfig.AdvancedMode` off is Simple mode, the default for new installs. Every panel and feature stays in Simple,
-  made easier to set up: steps in order, ready-made choices (`PresetList`, `PresetControls`) instead of sliders, plain words,
-  and fine-tuning left to Advanced. A choice that matches no preset shows as Custom, and switching modes changes no setting.
+- `CasterConfig.AdvancedMode` off is Simple mode, the default for new installs. It keeps every panel, feature and
+  configuration and only hides a few rarely used ones: interaction volume, camera path and framing colours, Register New
+  Rigs and the custom FFmpeg path. Never hide anything else without being asked. Where Simple puts an easier control first
+  (steps in order, ready-made `PresetList` choices), the detailed settings stay below it. Switching modes changes no setting.
 - Panel content draws against `IPanelSurface`, implemented by the desktop `Panel`, the in-game VR `InGameSurface` and
   `SearchSurface`, which records labels for panel search, so a new interface member needs all three. Every desktop panel
   also appears on the in-game panel's home page, except those in `PanelCatalog.DesktopOnly`, the AutoRef parts, which show

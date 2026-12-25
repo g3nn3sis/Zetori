@@ -32,7 +32,7 @@ namespace Zetori.UI.Panels.AutoRef
         private const int AutomaticChoice = 0;
         private const int CoinTossChoice = 2;
 
-        private static readonly PresetList<TeamSource> teamSources = new PresetList<TeamSource>(("By Shirt Colour", TeamSource.Colour), ("By Hand", TeamSource.Manual));
+        private static readonly PresetList<TeamSource> teamSources = new PresetList<TeamSource>(("By Shirt Colour", TeamSource.Colour), ("By Conditions", TeamSource.Conditions), ("By Hand", TeamSource.Manual));
         private static readonly PresetList<(int A, int B, bool Even)> teamSizes = new PresetList<(int A, int B, bool Even)>(
             ("Any Number", (0, 0, true)), ("1 v 1", (1, 1, true)), ("2 v 2", (2, 2, true)), ("3 v 3", (3, 3, true)), ("4 v 4", (4, 4, true)), ("5 v 5", (5, 5, true)));
         private static readonly string[] pickChoices = { Auto, string.Empty, string.Empty, SitOut };
@@ -64,9 +64,16 @@ namespace Zetori.UI.Panels.AutoRef
             DrawSimpleSource(panel, !locked);
             DrawSimpleSize(panel, !locked);
             DrawSimpleFirst(panel);
+            DrawTossNow(panel);
             DrawSimplePicks(panel, locked);
             panel.Button("Reset Teams", () => panel.Confirm("Reset Teams", "Every pick and sit out is cleared, and the team source decides all teams again. This can't be undone.", AutoRefController.ResetTeams), !locked && AutoRefController.Pins.Count > 0);
             panel.Hint(ResetTeamsHint);
+            if (panel.Fold("More Team Settings"))
+                panel.Indented(() =>
+                {
+                    DrawSourceSettings(panel);
+                    DrawNames(panel);
+                });
         }
 
         private static void DrawSimpleSource(IPanelSurface panel, bool interactable)
@@ -98,6 +105,12 @@ namespace Zetori.UI.Panels.AutoRef
             if (chosen == current) return;
             CasterConfig.AutoRefCoinToss.Value = chosen == CoinTossChoice;
             if (chosen != CoinTossChoice) AutoRefController.FirstRunner = chosen == 0 ? TeamSide.A : TeamSide.B;
+        }
+
+        private static void DrawTossNow(IPanelSurface panel)
+        {
+            panel.Button("Coin Toss Now", AutoRefController.TossCoin, !AutoRefController.IsRunning);
+            panel.Hint("Pick at random which team runs first.");
         }
 
         private static void DrawSimplePicks(IPanelSurface panel, bool locked)
@@ -167,6 +180,11 @@ namespace Zetori.UI.Panels.AutoRef
         private static void DrawSource(IPanelSurface panel)
         {
             AutoRefControls.Choice(panel, "Team Source", CasterConfig.AutoRefTeamSource, EnumNames.All<TeamSource>());
+            DrawSourceSettings(panel);
+        }
+
+        private static void DrawSourceSettings(IPanelSurface panel)
+        {
             CasterConfig.AutoRefEvenTeams.Value = panel.Toggle("Even Teams", CasterConfig.AutoRefEvenTeams.Value);
             panel.Hint(CasterConfig.AutoRefEvenTeams);
             SettingSliders.Whole(panel, "Team A Players", CasterConfig.AutoRefTeamAPlayers);

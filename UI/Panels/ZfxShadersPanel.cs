@@ -46,7 +46,6 @@ namespace Zetori.UI.Panels
             if (chosen != current && chosen >= 0) PresetPicker.Use(ZfxPresets.All[chosen]);
             DrawStrength(panel);
             if (panel.Fold("Quality")) panel.Indented(() => DrawQuality(panel));
-            if (!CasterConfig.AdvancedMode.Value) return;
             foreach (ZfxGroup group in Groups)
             {
                 ZfxGroup shown = group;
@@ -80,7 +79,7 @@ namespace Zetori.UI.Panels
             }
             DrawStrength(surface);
             EnumChoice.Draw(surface, "Headset Quality", Settings.HeadsetQuality);
-            if (CasterConfig.AdvancedMode.Value && surface.Fold("Quick Adjust"))
+            if (surface.Fold("Quick Adjust"))
                 foreach (ZfxControl control in QuickControls) DrawControl(surface, ZfxControls.Of(control));
             if (surface.Fold("Where And How")) DrawQuality(surface);
         }
@@ -98,7 +97,6 @@ namespace Zetori.UI.Panels
             if (VrCameraRig.HeadsetActive) DrawSwitch(panel, "Headset", Settings.InHeadset);
             if (VrCameraRig.HeadsetActive && panel is not InGameSurface) EnumChoice.Draw(panel, "Headset Quality", Settings.HeadsetQuality);
             DrawSwitch(panel, "Keep Frame Rate", Settings.KeepFrameRate);
-            if (!CasterConfig.AdvancedMode.Value) return;
             DrawSwitch(panel, "Smooth Edges", Settings.SmoothEdges);
             DrawSwitch(panel, "Steady Picture", Settings.SteadyPicture);
             DrawSwitch(panel, "Real Surfaces", Settings.RealSurfaces);

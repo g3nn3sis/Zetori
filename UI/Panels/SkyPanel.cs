@@ -100,7 +100,6 @@ namespace Zetori.UI.Panels
             Settings.MatchLight.Value = panel.Toggle("Match World Light", Settings.MatchLight.Value);
             panel.Hint(Settings.MatchLight);
             if (Settings.Mode.Value == SkyMode.DayAndNight) DrawClock(panel);
-            if (!CasterConfig.AdvancedMode.Value) return;
             if (panel.Fold("Appearance")) panel.Indented(() => DrawAppearance(panel));
             if (panel.Fold("Movement")) panel.Indented(() => DrawMovement(panel));
         }

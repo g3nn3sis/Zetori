@@ -38,12 +38,6 @@ namespace Zetori.UI.Panels
             panel.Hint(Framing.Aspect);
             Framing.Aspect.Value = aspect;
             if (aspect == FramingAspect.Custom) DrawCustomShape(panel);
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                Letterbox.Enabled.Value = panel.Toggle("Letterbox", Letterbox.Enabled.Value);
-                panel.Hint(Letterbox.Enabled);
-                return;
-            }
             if (panel.Fold("Frame")) panel.Indented(() => DrawFrame(panel));
             if (panel.Fold("Guides")) panel.Indented(() => DrawGuides(panel));
             Letterbox.Enabled.Value = panel.FoldToggle("Letterbox", Letterbox.Enabled.Value, out bool open);
@@ -88,7 +82,7 @@ namespace Zetori.UI.Panels
             panel.Hint(Framing.SafeZone);
             if (Framing.SafeZone.Value == SafeZonePreset.Custom) DrawInsets(panel);
             panel.Label("Guide Color");
-            HexColorControl.Draw(panel, Framing.GuideColor);
+            if (CasterConfig.AdvancedMode.Value) HexColorControl.Draw(panel, Framing.GuideColor);
             SettingSliders.Stepped(panel, "Guide Opacity", Framing.GuideOpacity, Percent, 1f, "F0", "%");
             SettingSliders.Stepped(panel, "Darken Outside", Framing.Darkening, Percent, 1f, "F0", "%");
         }
@@ -109,7 +103,7 @@ namespace Zetori.UI.Panels
             if (shape == LetterboxShape.CustomRatio) SettingSliders.Stepped(panel, "Ratio", Letterbox.CustomRatio, 1f, 0.01f, "F2", ":1");
             if (shape == LetterboxShape.CustomThickness) SettingSliders.Stepped(panel, "Thickness", Letterbox.Thickness, Percent, 1f, "F0", "%");
             panel.Label("Bar Color");
-            HexColorControl.Draw(panel, Letterbox.Color);
+            if (CasterConfig.AdvancedMode.Value) HexColorControl.Draw(panel, Letterbox.Color);
             SettingSliders.Stepped(panel, "Opacity", Letterbox.Opacity, Percent, 1f, "F0", "%");
             SettingSliders.Stepped(panel, "Open Time", Letterbox.Duration, 1f, 0.05f, "F2", "s");
             int easing = Math.Max(0, Array.IndexOf(Easings, Letterbox.Easing.Value));

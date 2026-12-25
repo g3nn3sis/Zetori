@@ -46,27 +46,9 @@ namespace Zetori.UI.Panels
         internal void Draw(IPanelSurface panel)
         {
             ReplayPlayer? replay = ReplaySession.Player;
-            if (!CasterConfig.AdvancedMode.Value)
-            {
-                if (replay == null) panel.Label(NoReplay);
-                else DrawSimple(panel, replay);
-                return;
-            }
             if (replay == null) panel.Label(NoReplay);
             else DrawEditor(panel, replay);
             if (panel.Fold("Path Display")) panel.Indented(() => DrawDisplay(panel));
-        }
-
-        private void DrawSimple(IPanelSurface panel, ReplayPlayer replay)
-        {
-            PathEditor editor = replay.Paths.Editor;
-            int points = editor.Track.Keyframes.Count;
-            panel.Label(SimpleStatus(points));
-            if (editor.Set.Paths.Count > 1) DrawPathChoice(panel, editor);
-            DrawSimpleSteps(panel, replay);
-            if (points > 0) DrawPoints(panel, replay);
-            DrawSimpleChanges(panel, editor, points);
-            if (panel.Fold("Import And Export")) panel.Indented(() => DrawTransfer(panel, replay));
         }
 
         private static string SimpleStatus(int points) => points switch
@@ -101,40 +83,9 @@ namespace Zetori.UI.Panels
             panel.Hint("Watch the camera fly through your points.");
         }
 
-        private void DrawPoints(IPanelSurface panel, ReplayPlayer replay)
+        private static void DrawSimpleSpeed(IPanelSurface panel, PathEditor editor)
         {
-            PathEditor editor = replay.Paths.Editor;
-            IReadOnlyList<PathKeyframe> keyframes = editor.Track.Keyframes;
-            keyframeScroll = panel.ScrollArea(keyframeScroll, Panel.ListHeight, keyframes.Count, () =>
-            {
-                for (int i = 0; i < keyframes.Count; i++)
-                {
-                    int id = keyframes[i].Id;
-                    using (panel.Row())
-                    {
-                        panel.Button($"Point {i + 1} at {ReplayTimeline.FormatPrecise(replay.Paths.PlaybackTime(i))}", () => replay.ShowKeyframe(id));
-                        panel.Hint("Jump to this point.");
-                        panel.Button("x", () =>
-                        {
-                            editor.Selection.Select(id);
-                            editor.Delete();
-                        });
-                        panel.Hint("Remove this point. Undo brings it back.");
-                    }
-                }
-            });
-        }
-
-        private static void DrawSimpleChanges(IPanelSurface panel, PathEditor editor, int points)
-        {
-            using (panel.Row())
-            {
-                panel.Button("Undo", () => editor.Undo(), editor.CanUndo);
-                panel.Hint("Undo the last change.");
-                panel.Button("Start Over", () => panel.Confirm("Start Over", "Every point of this camera move is removed. Undo brings them back.", editor.Clear), points > 0);
-                panel.Hint("Remove every point.");
-            }
-            if (points < 2) return;
+            if (editor.Track.Keyframes.Count < 2) return;
             float speed = PresetControls.Draw(panel, "Speed", moveSpeeds, editor.Track.Speed);
             panel.Hint("How fast the camera flies the move.");
             if (speed != editor.Track.Speed) editor.ChangeTrack(changed => changed.Speed = speed);
@@ -143,11 +94,21 @@ namespace Zetori.UI.Panels
         private void DrawEditor(IPanelSurface panel, ReplayPlayer replay)
         {
             PathEditor editor = replay.Paths.Editor;
+            bool advanced = CasterConfig.AdvancedMode.Value;
+            if (!advanced)
+            {
+                panel.Label(SimpleStatus(editor.Track.Keyframes.Count));
+                DrawSimpleSteps(panel, replay);
+                DrawSimpleSpeed(panel, editor);
+            }
             DrawPaths(panel, editor);
             using (panel.Row())
             {
-                panel.Button("Add Keyframe", replay.AddKeyframe);
-                panel.Hint("Add the current camera view to the path at the playhead.");
+                if (advanced)
+                {
+                    panel.Button("Add Keyframe", replay.AddKeyframe);
+                    panel.Hint("Add the current camera view to the path at the playhead.");
+                }
                 panel.Button("Fly Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && replay.Paths.HasPath);
                 panel.Hint("Fly the replay camera along this path.");
             }
@@ -323,12 +284,17 @@ namespace Zetori.UI.Panels
             SettingSliders.Stepped(panel, "Opacity", Settings.Opacity, Percent, 5f, "F0", "%");
             Settings.Quality.Value = Mathf.RoundToInt(panel.Slider("Detail", Settings.Quality.Value, 2f, 32f, "F0", string.Empty, 1f));
             panel.Hint(Settings.Quality);
+            if (CasterConfig.AdvancedMode.Value) DrawPathColors(panel);
+            Settings.Snapping.Value = panel.Toggle("Snapping", Settings.Snapping.Value);
+            panel.Hint(Settings.Snapping);
+        }
+
+        private static void DrawPathColors(IPanelSurface panel)
+        {
             panel.Label("Path Color");
             HexColorControl.Draw(panel, Settings.PathColor);
             panel.Label("Selected Color");
             HexColorControl.Draw(panel, Settings.SelectedColor);
-            Settings.Snapping.Value = panel.Toggle("Snapping", Settings.Snapping.Value);
-            panel.Hint(Settings.Snapping);
         }
     }
 }

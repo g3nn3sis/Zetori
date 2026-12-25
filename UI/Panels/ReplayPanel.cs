@@ -139,11 +139,8 @@ namespace Zetori.UI.Panels
                 panel.Button("Next", () => replay.SpectateNext(1));
                 panel.Hint("Spectate the next player.");
             }
-            if (CasterConfig.AdvancedMode.Value)
-            {
-                replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
-                panel.Hint("How smoothly recorded players move between recorded frames.");
-            }
+            replay.RigLerp = panel.Slider("Rig Lerp", replay.RigLerp, ReplayPlayer.MinRigLerp, ReplayPlayer.MaxRigLerp);
+            panel.Hint("How smoothly recorded players move between recorded frames.");
             if (panel.Fold("Highlights")) panel.Indented(() => DrawHighlights(panel, replay));
             panel.Label(CameraStatus(replay));
             IReadOnlyList<ReplayPuppet> puppets = replay.Puppets;
