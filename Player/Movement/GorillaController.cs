@@ -29,9 +29,8 @@ namespace Zetori.Player.Movement
         private bool flying;
         private bool clickBlocked;
         private bool clickQueued;
-        private bool noClipActive;
         private Rigidbody? heldBody;
-        private readonly List<MeshCollider> disabledColliders = new List<MeshCollider>();
+        private readonly NoClip noClip = new NoClip();
 
         internal void FixedUpdate()
         {
@@ -105,7 +104,7 @@ namespace Zetori.Player.Movement
             flying = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            SetNoClip(false);
+            noClip.Close();
         }
 
         private void Fly(GTPlayer player, GorillaTagger tagger, Mouse mouse)
@@ -119,26 +118,8 @@ namespace Zetori.Player.Movement
             input.Look(mouse, MouseSensitivity);
             tagger.headCollider.transform.rotation = input.Rotation;
 
-            SetNoClip(CasterConfig.KeyHeld(CasterConfig.NoClipKey));
-        }
-
-        private void SetNoClip(bool noClip)
-        {
-            if (noClip == noClipActive) return;
-            noClipActive = noClip;
-            if (noClip)
-            {
-                foreach (MeshCollider collider in UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                {
-                    if (!collider.enabled) continue;
-                    collider.enabled = false;
-                    disabledColliders.Add(collider);
-                }
-                return;
-            }
-            foreach (MeshCollider collider in disabledColliders)
-                if (collider != null) collider.enabled = true;
-            disabledColliders.Clear();
+            if (CasterConfig.KeyHeld(CasterConfig.NoClipKey)) noClip.OpenAround(tagger.headCollider.transform.position);
+            else noClip.Close();
         }
 
         private void QueueClick(Mouse mouse)
