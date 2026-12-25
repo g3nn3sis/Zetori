@@ -1208,6 +1208,50 @@ namespace Zetori.Tests.AutoRef.Rules
         }
 
         [Fact]
+        public void UndoingARoundBringsBackPlayersItsWarningsSatOut()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player, Warnings = 0, WarningPenalty = WarningPenalty.SitOut });
+            var time = PlayHalf(0f, 95f);
+            match.IssueWarning("a1");
+            Assert.True(match.IsBenched("a1"));
+            PlayHalf(time, 60f);
+
+            match.UndoRound(Field(500f, true, Placed(TeamSide.A)));
+
+            Assert.False(match.IsBenched("a1"));
+            Assert.Equal(1, output.Count(RefLines.BackIn("a1")));
+        }
+
+        [Fact]
+        public void UndoingARoundKeepsPlayersSatOutBeforeIt()
+        {
+            match = NewMatch(new MatchSettings { WarningScope = WarningScope.Player, Warnings = 0, WarningPenalty = WarningPenalty.SitOut });
+            var time = PlayHalf(0f, 95f);
+            match.IssueWarning("a1");
+            time = PlayHalf(PlayHalf(PlayHalf(time, 60f), 95f), 60f);
+            Assert.Equal(3, match.Round);
+
+            match.UndoRound(Field(time + 500f, true, Placed(TeamSide.A)));
+
+            Assert.Equal(2, match.Round);
+            Assert.True(match.IsBenched("a1"));
+        }
+
+        [Fact]
+        public void TakingAPointAwayNeverEndsTheMatch()
+        {
+            match = NewMatch(new MatchSettings { FirstTo = 4 });
+            Start();
+            for (int i = 0; i < 3; i++) match.AdjustScore(TeamSide.A, 1);
+            match.UpdateSettings(new MatchSettings { FirstTo = 2 });
+
+            match.AdjustScore(TeamSide.A, -1);
+
+            Assert.Equal(2, match.ScoreA);
+            Assert.NotEqual(MatchPhase.MatchOver, match.Phase);
+        }
+
+        [Fact]
         public void PausingWithdrawsPositioningDirections()
         {
             match.Start(Field(0f, true, OnConcrete("a1"), AtTable("a2"), AtTable("b1"), AtTable("b2")));

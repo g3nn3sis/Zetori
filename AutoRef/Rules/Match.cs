@@ -32,13 +32,13 @@ namespace Zetori.AutoRef.Rules
         private readonly Dictionary<string, string> directions = new Dictionary<string, string>();
         private readonly GraceWait grace = new GraceWait();
         private readonly WarningLedger ledger = new WarningLedger();
-        private readonly HashSet<string> benched = new HashSet<string>();
+        private readonly RoundRecord<string> benched = new RoundRecord<string>();
         private readonly HashSet<string> benchedForHalf = new HashSet<string>();
         private readonly Dictionary<TeamSide, float> timePenalties = new Dictionary<TeamSide, float>();
-        private readonly Dictionary<(FlagRule Rule, string Player), int> offences = new Dictionary<(FlagRule, string), int>();
+        private readonly RoundRecord<(FlagRule Rule, string Player)> offences = new RoundRecord<(FlagRule, string)>();
         private readonly HashSet<string> heldByRule = new HashSet<string>();
-        private readonly HashSet<string> heldForMatch = new HashSet<string>();
-        private readonly HashSet<(FlagRule Rule, string Player)> raisedFlags = new HashSet<(FlagRule, string)>();
+        private readonly RoundRecord<string> heldForMatch = new RoundRecord<string>();
+        private readonly RoundRecord<(FlagRule Rule, string Player)> raisedFlags = new RoundRecord<(FlagRule, string)>();
         private readonly Dictionary<string, Contestant> facts = new Dictionary<string, Contestant>();
         private readonly List<Substitution> queuedSwaps = new List<Substitution>();
         private readonly string nameA;
@@ -113,7 +113,7 @@ namespace Zetori.AutoRef.Rules
 
         public IReadOnlyList<Substitution> QueuedSwaps => queuedSwaps;
 
-        public IEnumerable<string> Benched => benched.Union(benchedForHalf).Union(heldForMatch);
+        public IEnumerable<string> Benched => benched.Items.Union(benchedForHalf).Union(heldForMatch.Items);
 
         public bool IsBenched(string key) => benched.Contains(key) || benchedForHalf.Contains(key) || heldForMatch.Contains(key);
 
@@ -308,7 +308,7 @@ namespace Zetori.AutoRef.Rules
             {
                 foreach (var rule in FlagRules.Raised(settings.FlagRules, player).ToList())
                 {
-                    if (!raisedFlags.Add((rule, player.Key)))
+                    if (!raisedFlags.AddOnce((rule, player.Key), Round))
                         continue;
 
                     output.Mark(RefereeMark.PlayerFlagged, Round);
@@ -410,7 +410,7 @@ namespace Zetori.AutoRef.Rules
             output.SetScore(ScoreA, ScoreB);
             output.Say(RefLines.ScoreCorrected());
             SayScore();
-            if (ScoreOf(side) < settings.FirstTo)
+            if (delta <= 0 || ScoreOf(side) < settings.FirstTo)
                 return;
 
             WithdrawAllDirections();
@@ -442,12 +442,17 @@ namespace Zetori.AutoRef.Rules
             Winner = null;
             heldByReferee = false;
             ledger.RemoveFrom(Round);
+            offences.RemoveFrom(Round);
+            raisedFlags.RemoveFrom(Round);
+            var returning = benched.RemoveFrom(Round).Union(heldForMatch.RemoveFrom(Round)).ToList();
             halfTimes.Clear();
             timePenalties.Clear();
             benchedForHalf.Clear();
             replayPending = false;
             output.SetScore(ScoreA, ScoreB);
             output.Say(RefLines.RoundUndone(Round));
+            foreach (var key in returning.Where(key => !IsHeld(key)))
+                output.Say(RefLines.BackIn(NameOf(key)));
             Restart(field);
         }
 
@@ -496,7 +501,7 @@ namespace Zetori.AutoRef.Rules
 
         private bool IsSidelined(PlayerSnapshot player) => IsHeld(player.Key) || (!sides.ContainsKey(player.Key) && !spectators.Contains(player.Key));
 
-        private IEnumerable<string> HeldTagged => lateJoiners.Concat(benched).Concat(benchedForHalf).Concat(heldByRule).Concat(heldForMatch);
+        private IEnumerable<string> HeldTagged => lateJoiners.Concat(benched.Items).Concat(benchedForHalf).Concat(heldByRule).Concat(heldForMatch.Items);
 
         private void Restart(FieldSnapshot field)
         {
@@ -719,7 +724,7 @@ namespace Zetori.AutoRef.Rules
             var reason = rule.Reason(attempt.Distance);
             Offend(rule, tagger);
             output.Mark(RefereeMark.TagBlocked, Round);
-            if (step.Holds && heldForMatch.Add(tagger.Key) && !heldByRule.Contains(tagger.Key))
+            if (step.Holds && heldForMatch.AddOnce(tagger.Key, Round) && !heldByRule.Contains(tagger.Key))
                 Hold(tagger, reason);
 
             if (rule.Condition.OnTags && step.Calls)
@@ -732,12 +737,12 @@ namespace Zetori.AutoRef.Rules
 
         private FlagStep StepFor(FlagRule rule, Contestant player) => rule.StepAt(OffencesBy(rule, player) + 1);
 
-        private int OffencesBy(FlagRule rule, Contestant player) => offences.TryGetValue((rule, player.Key), out var count) ? count : 0;
+        private int OffencesBy(FlagRule rule, Contestant player) => offences.Count((rule, player.Key));
 
         private void Offend(FlagRule rule, Contestant player)
         {
             if (rule.Escalates)
-                offences[(rule, player.Key)] = OffencesBy(rule, player) + 1;
+                offences.Add((rule, player.Key), Round);
         }
 
         private bool Call(Contestant player, FlagStep step, string reason)
@@ -868,7 +873,7 @@ namespace Zetori.AutoRef.Rules
 
         private bool SitOut(Contestant player)
         {
-            if (!benched.Add(player.Key))
+            if (!benched.AddOnce(player.Key, Round))
                 return false;
 
             WithdrawDirection(player);

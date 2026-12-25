@@ -121,7 +121,7 @@ namespace Zetori.UI.Panels.AutoRef
         private static void ConfirmUndoRound(IPanelSurface panel, Match match)
         {
             int round = match.Round;
-            panel.Confirm("Undo Round", "The last round's result and any warnings given since it began are taken back, and that round is played again. A half in play is thrown away.", () =>
+            panel.Confirm("Undo Round", "The last round's result, and any warnings and sit outs given since it began, are taken back, and that round is played again. A half in play is thrown away.", () =>
             {
                 if (AutoRefController.Current == match && match.Round == round) AutoRefController.UndoRound();
             });
@@ -151,9 +151,9 @@ namespace Zetori.UI.Panels.AutoRef
             using (panel.Row())
             {
                 panel.Button($"{team} -1", () => AutoRefController.AdjustScore(side, -UnitStep), adjustable);
-                panel.Hint("Take a round win from this team. Correcting the score never ends the match.");
+                panel.Hint("Take a round win from this team. Taking one away never ends the match.");
                 panel.Button($"{team} +1", () => AutoRefController.AdjustScore(side, UnitStep), adjustable);
-                panel.Hint("Give this team a round win. Correcting the score never ends the match.");
+                panel.Hint("Give this team a round win. If that reaches First To, they win the match.");
             }
         }
 
