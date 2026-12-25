@@ -23,19 +23,21 @@ namespace Zetori.UI.Loading
             Color background = Average(source, banner.width * Math.Min(BackgroundRows, banner.height));
             int bannerHeight = Math.Max(1, width * banner.height / banner.width);
             var pixels = new Color32[width * height];
-            for (int y = 0; y < height; y++)
+            int sourceWidth = banner.width;
+            int sourceHeight = banner.height;
+            Parallel.For(0, height, y =>
             {
                 int fromTop = height - 1 - y;
                 float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FadeStart * PixelsPerUnit, bannerHeight - 1, fromTop));
-                int sourceRow = (bannerHeight - 1 - fromTop) * banner.height / bannerHeight;
+                int sourceRow = (bannerHeight - 1 - fromTop) * sourceHeight / bannerHeight;
                 for (int x = 0; x < width; x++)
                 {
                     Color color = fromTop < bannerHeight
-                        ? Color.Lerp(source[sourceRow * banner.width + x * banner.width / width], background, fade)
+                        ? Color.Lerp(source[sourceRow * sourceWidth + x * sourceWidth / width], background, fade)
                         : background;
                     pixels[y * width + x] = Shaped(color, x, y, width, height);
                 }
-            }
+            });
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
