@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
+using Zetori.Shared;
 using Zetori.Zfx.Shaders.Cover;
 using Zetori.Zfx.Shaders.Looks;
 using Zetori.Zfx.Shaders.Surfaces;
@@ -270,12 +271,12 @@ namespace Zetori.Zfx.Shaders.Rendering
         {
             float dust = look[ZfxControl.SunDust] * environment.SunVisibility;
             int dustCells = headset ? budget.DustCells / 2 : budget.DustCells;
-            float adapted = 1f - Mathf.Exp(-EyeRate * Time.unscaledDeltaTime);
+            float adapted = 1f - Mathf.Exp(-EyeRate * PictureClock.Step);
             material.SetVector(ZfxShaderIds.WorldShadow, new Vector4(CastsWorldShadows ? look[ZfxControl.WorldShadows] : 0f, budget.ShadowTaps, 0.5f / CoverSpan.Near.HalfSize, CoverSpan.Near.DepthRange));
             material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
             material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, dustCells > 0 ? dust : 0f, dustCells, 0f));
             material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
-            material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * Time.unscaledDeltaTime), 0f, 0f, 0f));
+            material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * PictureClock.Step), 0f, 0f, 0f));
             material.SetMatrix(ZfxShaderIds.SteadyNow, steadyNow);
             material.SetMatrix(ZfxShaderIds.SteadyBefore, steadyBefore);
             if (environment.Players != null) material.SetVectorArray(ZfxShaderIds.Players, environment.Players);

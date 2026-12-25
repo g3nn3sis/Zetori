@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Shared;
 using Zetori.Sky.Live;
 using Zetori.Sky.Live.Rendering;
 using Zetori.Sky.Rendering;
@@ -74,6 +75,8 @@ namespace Zetori.Sky
             WatchSetting(Settings.Saturation, () => mapStale = true);
         }
 
+        internal static bool Settled => instance == null || instance.ShowsChoice;
+
         internal static void Choose(SkyEntry entry)
         {
             Settings.Name.Value = entry.Name;
@@ -82,7 +85,7 @@ namespace Zetori.Sky
 
         private void Update()
         {
-            try { Tick(Time.unscaledDeltaTime); }
+            try { Tick(PictureClock.Step); }
             catch (Exception e) { Log.ExceptionOnce("sky", e, "Updating the sky failed"); }
         }
 
@@ -100,15 +103,24 @@ namespace Zetori.Sky
 
         private bool Drawing => shown != null || liveShare > 0f;
 
+        private bool ShowsChoice => Settings.Mode.Value switch
+        {
+            SkyMode.Chosen => SkyLibrary.Find(Settings.Name.Value) is not { } wanted || (liveShare <= 0f && next == null && shown != null && shown.Entry.Matches(wanted)),
+            SkyMode.DayAndNight => liveShare >= 1f,
+            _ => !Drawing
+        };
+
+        private static float FadeStep(float deltaTime) => PictureClock.Paced ? 1f : deltaTime / FadeSeconds;
+
         private void FadeLive(float deltaTime)
         {
             bool wanted = Settings.Mode.Value == SkyMode.DayAndNight;
             if (wanted && matching != HoldsTime) MatchLight();
             bool covered = shown == null;
             float before = liveShare;
-            if (wanted) liveShare = covered ? 1f : Mathf.MoveTowards(liveShare, 1f, deltaTime / FadeSeconds);
+            if (wanted) liveShare = covered ? 1f : Mathf.MoveTowards(liveShare, 1f, FadeStep(deltaTime));
             else if (Settings.Mode.Value == SkyMode.Game) liveShare = 0f;
-            else if (!covered) liveShare = Mathf.MoveTowards(liveShare, 0f, deltaTime / FadeSeconds);
+            else if (!covered) liveShare = Mathf.MoveTowards(liveShare, 0f, FadeStep(deltaTime));
             if (liveShare <= 0f)
             {
                 if (before > 0f) Shader.SetGlobalVector(LiveSkyIds.Blend, Vector4.zero);
@@ -169,7 +181,7 @@ namespace Zetori.Sky
                 ReplaceSurfaces();
                 return;
             }
-            fade += deltaTime / FadeSeconds;
+            fade += FadeStep(deltaTime);
             mapStale = true;
             if (fade >= 1f) Show(next);
         }

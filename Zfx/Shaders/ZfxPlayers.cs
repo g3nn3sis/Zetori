@@ -5,6 +5,7 @@
 using UnityEngine;
 using Zetori.Player;
 using Zetori.Replay;
+using Zetori.Replay.Playback;
 using Zetori.Zfx.Shaders.Surfaces;
 
 namespace Zetori.Zfx.Shaders
@@ -28,8 +29,21 @@ namespace Zetori.Zfx.Shaders
         internal void Find()
         {
             Count = 0;
-            if (ReplaySession.Player is { } replay)
-                for (int i = 0; i < replay.Puppets.Count; i++) Add(replay.Puppets[i].Body, 1f);
+            if (ReplaySession.Player is { } replay) FindRecorded(replay);
+            else FindLive();
+        }
+
+        private void FindRecorded(ReplayPlayer replay)
+        {
+            for (int i = 0; i < replay.Puppets.Count; i++)
+            {
+                ReplayPuppet puppet = replay.Puppets[i];
+                if (puppet.Visible) Add(puppet.Body, puppet.Body.localScale.x);
+            }
+        }
+
+        private void FindLive()
+        {
             VRRig? local = NetworkedPlayerManager.LocalRig;
             if (local != null) Add(local.transform, local.scaleFactor);
             IReadOnlyList<VRRig> rigs = VRRigCache.ActiveRigs;

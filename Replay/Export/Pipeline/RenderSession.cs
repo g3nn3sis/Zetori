@@ -7,11 +7,14 @@ using UnityEngine;
 using Zetori.Base;
 using Zetori.Replay.Export.Spatial;
 using Zetori.Replay.Playback;
+using Zetori.Sky;
 
 namespace Zetori.Replay.Export.Pipeline
 {
     internal sealed class RenderSession : IDisposable
     {
+        private const float LongestSettle = 10f;
+
         private readonly RenderJob job;
         private readonly ReplayPlayer replay;
         private readonly RenderClock clock;
@@ -36,6 +39,7 @@ namespace Zetori.Replay.Export.Pipeline
         private bool presentedLast;
         private int segment;
         private int warmed;
+        private float settleBy;
         private int sample;
 
         internal RenderSession(RenderJob job, ReplayPlayer replay, string encoderPath)
@@ -128,6 +132,7 @@ namespace Zetori.Replay.Export.Pipeline
             sink = job.IsImageSequence
                 ? RenderSink.Sequence(job, target)
                 : RenderSink.Video(job, codec!, Encoders!.Executable!, target, audio);
+            settleBy = Time.realtimeSinceStartup + LongestSettle;
             Phase = RenderPhase.WarmingUp;
         }
 
@@ -170,6 +175,11 @@ namespace Zetori.Replay.Export.Pipeline
         private void WarmUp()
         {
             Collect();
+            if (warmed == 0 && !SkyController.Settled && Time.realtimeSinceStartup < settleBy)
+            {
+                scene!.Hold();
+                return;
+            }
             if (warmed < clock.WarmUpFrames)
             {
                 scene!.Present(clock.WarmUpTime(segment, warmed), clock.FirstFrame(segment) / (double)clock.Fps, warmed == 0, 1.0 / clock.Fps);

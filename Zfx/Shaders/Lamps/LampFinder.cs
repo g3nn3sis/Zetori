@@ -4,6 +4,8 @@
 
 using UnityEngine;
 using Zetori.Player.Rig;
+using Zetori.Replay;
+using Zetori.Replay.Playback;
 using Zetori.Zfx.Effects;
 
 namespace Zetori.Zfx.Shaders.Lamps
@@ -69,15 +71,31 @@ namespace Zetori.Zfx.Shaders.Lamps
 
         private void OfferPlayers(Vector3 viewer)
         {
+            if (ReplaySession.Player is { } replay) OfferRecorded(replay, viewer);
+            else OfferLive(viewer);
+        }
+
+        private void OfferRecorded(ReplayPlayer replay, Vector3 viewer)
+        {
+            for (int i = 0; i < replay.Puppets.Count; i++)
+            {
+                ReplayPuppet puppet = replay.Puppets[i];
+                if (puppet.Visible && puppet.Current.Tag == ReplayTagState.Lava) OfferLava(puppet.Body.position, viewer);
+            }
+        }
+
+        private void OfferLive(Vector3 viewer)
+        {
             IReadOnlyList<VRRig> rigs = VRRigCache.ActiveRigs;
             for (int i = 0; i < rigs.Count; i++)
             {
                 VRRig rig = rigs[i];
-                if (rig == null || !rig.isActiveAndEnabled || !RigTagState.IsLava(rig)) continue;
-                Vector3 place = rig.transform.position + Vector3.up * LavaHeight;
-                board.Offer(new Lamp(place, LavaRange, EffectLight.OfTaggedPlayer(LavaColor), LavaSize), viewer);
+                if (rig != null && rig.isActiveAndEnabled && RigTagState.IsLava(rig)) OfferLava(rig.transform.position, viewer);
             }
         }
+
+        private void OfferLava(Vector3 player, Vector3 viewer) =>
+            board.Offer(new Lamp(player + Vector3.up * LavaHeight, LavaRange, EffectLight.OfTaggedPlayer(LavaColor), LavaSize), viewer);
 
         private static bool IsBaked(Light light) => light.bakingOutput.isBaked && light.bakingOutput.lightmapBakeType == LightmapBakeType.Baked;
 

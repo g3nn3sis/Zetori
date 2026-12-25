@@ -89,6 +89,7 @@ namespace Zetori.Replay.Cosmetics.Puppets
             CosmeticKey prefab = key.Prefab;
             if (!entries.TryGetValue(prefab, out Entry entry))
             {
+                if (!CosmeticCatalog.Ready) return null;
                 entry = Request(prefab);
                 entries.Add(prefab, entry);
             }

@@ -54,6 +54,24 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
+        public void IgnoresAShortRunOfHitches()
+        {
+            var governor = new ZfxGovernor();
+            Run(governor, Target, 5f, ZfxQuality.Quality);
+            Run(governor, 0.15f, 1.5f, ZfxQuality.Quality);
+            Run(governor, Target, 5f, ZfxQuality.Quality);
+            Assert.Equal(ZfxQuality.Quality, governor.LimitWindow(ZfxQuality.Quality));
+        }
+
+        [Fact]
+        public void LowersQualityWhenTheGameCrawls()
+        {
+            var governor = new ZfxGovernor();
+            Run(governor, 0.15f, 8f, ZfxQuality.Quality);
+            Assert.Equal(ZfxQuality.Performance, governor.LimitWindow(ZfxQuality.Quality));
+        }
+
+        [Fact]
         public void ResetForgetsReductions()
         {
             var governor = new ZfxGovernor();

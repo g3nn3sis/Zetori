@@ -13,6 +13,8 @@ namespace Zetori.Zfx.Shaders.Looks
         private const float SlowSeconds = 1.5f;
         private const float FastSeconds = 12f;
         private const float LongestFrame = 0.1f;
+        private const float LongestCrawl = 0.5f;
+        private const int CrawlFrames = 15;
         private const float LongestWait = 1800f;
         private const float WaitGrowth = 4f;
         private const float TrialSeconds = 20f;
@@ -22,6 +24,7 @@ namespace Zetori.Zfx.Shaders.Looks
         private float fastFor;
         private float patience = FastSeconds;
         private float trialLeft;
+        private int crawling;
         private int windowReduction;
         private int headsetReduction;
 
@@ -42,13 +45,19 @@ namespace Zetori.Zfx.Shaders.Looks
 
         internal void Observe(float frameSeconds, float targetSeconds, ZfxQuality? window, ZfxQuality? headset)
         {
-            if (frameSeconds <= 0f || frameSeconds > LongestFrame || targetSeconds <= 0f) return;
+            if (frameSeconds <= 0f || targetSeconds <= 0f || IsHitch(frameSeconds)) return;
             average = average <= 0f ? frameSeconds : average + (frameSeconds - average) * Smoothing;
             slowFor = average > targetSeconds * SlowRatio ? slowFor + frameSeconds : 0f;
             fastFor = average < targetSeconds * FastRatio ? fastFor + frameSeconds : 0f;
             trialLeft = Math.Max(0f, trialLeft - frameSeconds);
             if (slowFor >= SlowSeconds) SlowDown(average > targetSeconds * VerySlowRatio ? 2 : 1, window, headset);
             else if (fastFor >= patience) SpeedUp();
+        }
+
+        private bool IsHitch(float frameSeconds)
+        {
+            crawling = frameSeconds > LongestFrame && frameSeconds <= LongestCrawl ? crawling + 1 : 0;
+            return frameSeconds > LongestFrame && crawling < CrawlFrames;
         }
 
         private void SlowDown(int steps, ZfxQuality? window, ZfxQuality? headset)

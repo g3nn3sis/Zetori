@@ -114,6 +114,7 @@ namespace Zetori.Replay.Cosmetics
         private WornItem? Identify(GameObject item, bool overrides, Transform[] bones)
         {
             if (identified.TryGetValue(item, out WornItem? known)) return known;
+            if (!CosmeticCatalog.Ready) return null;
             WornItem? worn = null;
             if (CosmeticCatalog.TryParse(item.name, out string playFabId, out ECosmeticSelectSide side)
                 && CosmeticCatalog.Find(playFabId) is CosmeticSO cosmetic

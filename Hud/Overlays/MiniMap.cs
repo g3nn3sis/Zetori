@@ -90,7 +90,7 @@ namespace Zetori.Hud.Overlays
             }
             EnsureTexture(Mathf.RoundToInt(miniMapSize * UI.UiScale.Factor));
             topViewCamera.transform.SetPositionAndRotation(target.position + Vector3.up * cameraHeight, Quaternion.Euler(90f, target.rotation.eulerAngles.y, 0f));
-            topViewCamera.enabled = (VrCameraRig.HeadsetActive ? headsetRedraw : desktopRedraw).Due(Time.unscaledTime);
+            topViewCamera.enabled = PictureClock.Paced || (VrCameraRig.HeadsetActive ? headsetRedraw : desktopRedraw).Due(Time.unscaledTime);
         }
 
         private void EnsureTexture(int size)

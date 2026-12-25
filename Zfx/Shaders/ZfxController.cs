@@ -16,9 +16,11 @@ using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
 using Zetori.Replay;
+using Zetori.Shared;
 using Zetori.Shared.Assets;
 using Zetori.Sky;
 using Zetori.Sky.Rendering;
+using Zetori.UI.Loading;
 using Zetori.World;
 using Zetori.Zfx.Shaders.Cover;
 using Zetori.Zfx.Shaders.Grading;
@@ -127,7 +129,7 @@ namespace Zetori.Zfx.Shaders
         private void LateUpdate()
         {
             if (!Settings.Enabled.Value) return;
-            try { Prepare(Time.unscaledDeltaTime); }
+            try { Prepare(PictureClock.Step); }
             catch (Exception e) { Log.ExceptionOnce("zfx-prepare", e, "Preparing ZFX failed"); }
         }
 
@@ -155,7 +157,7 @@ namespace Zetori.Zfx.Shaders
             headsetInUse = headset;
             ZfxQuality? window = Settings.OnScreen.Value ? Settings.ScreenQuality.Value : null;
             ZfxQuality? eyes = headset && Settings.InHeadset.Value ? Settings.HeadsetQuality.Value : null;
-            if (Settings.KeepFrameRate.Value) governor.Observe(deltaTime, TargetFrame(), window, eyes);
+            if (Settings.KeepFrameRate.Value && !LoadingScreen.Showing) governor.Observe(deltaTime, TargetFrame(), window, eyes);
             WindowReducedTo = window is { } screen && WindowQuality != screen ? WindowQuality : null;
             HeadsetReducedTo = eyes is { } worn && HeadsetQuality != worn ? HeadsetQuality : null;
         }
@@ -190,7 +192,6 @@ namespace Zetori.Zfx.Shaders
                 SunColor = sky.SunColor.linear,
                 SunVisibility = Mathf.Clamp01(sky.SunLight * (1f - rain * 0.7f)),
                 FogColor = sky.Haze.linear,
-                FogBase = FogFloor(),
                 Rain = rain,
                 FocusDistance = FocusDistance(),
                 Players = players.Places,
@@ -276,10 +277,10 @@ namespace Zetori.Zfx.Shaders
             return GameSkyLight.At(moment, gameSkyMap);
         }
 
-        private static float FogFloor()
+        private static float FogFloor(float viewer)
         {
             GTPlayer? player = GTPlayer.Instance;
-            return player != null ? Mathf.Min(player.transform.position.y, player.transform.position.y - MistFloor) : 0f;
+            return (player != null ? Mathf.Min(player.transform.position.y, viewer) : viewer) - MistFloor;
         }
 
         private static float FocusDistance()
@@ -315,6 +316,7 @@ namespace Zetori.Zfx.Shaders
             }
             ZfxEnvironment surroundings = environment;
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
+            surroundings.FogBase = FogFloor(camera.transform.position.y);
             ZfxQuality quality = headset ? HeadsetQuality : WindowQuality;
             if (!headset && Settings.SteadyPicture.Value) Shake(camera, view);
             else view.HoldStill();

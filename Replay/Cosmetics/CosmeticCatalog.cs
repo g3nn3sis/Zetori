@@ -15,6 +15,8 @@ namespace Zetori.Replay.Cosmetics
 
         private static Dictionary<string, CosmeticSO>? byPlayFabId;
 
+        internal static bool Ready => Lookup() != null;
+
         internal static CosmeticSO? Find(string playFabId)
         {
             Dictionary<string, CosmeticSO>? lookup = Lookup();
