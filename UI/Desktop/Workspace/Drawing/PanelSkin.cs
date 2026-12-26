@@ -125,11 +125,13 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         internal void Settle() => batch.Flush();
 
+        internal bool Moving { get; set; }
+
         private bool Aligned => Mathf.Approximately(batch.Scale.x, scale) && Mathf.Approximately(batch.Scale.y, scale);
 
         private bool Stamped(in StampKey key, Vector2 origin)
         {
-            if (!Aligned) return false;
+            if (Moving || !Aligned) return false;
             if (stamps.TryGetValue(key, out BatchQuad[] quads))
             {
                 batch.Stamp(atlas.Texture!, quads, origin);
@@ -148,7 +150,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         internal void DrawIcon(int index, Rect area, Color from, Color to)
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint || index >= icons.Length) return;
             using var scope = batch.Open();
             Color tint = GUI.color;
             batch.Add(atlas, icons[index], area, Whole, tint * from, tint * to);

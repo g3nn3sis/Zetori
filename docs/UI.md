@@ -31,7 +31,10 @@ Custom graphics and deferred draws that miss the workspace's tooltip pass use a 
 hover window.
 
 The wardrobe has a separate free-floating menu so it can keep its width without
-changing the main grid. Snapped panels in a column share its width
+changing the main grid. It follows the headset's wardrobe: the mirror on the left, the cosmetics in the middle and
+your player on the right. `IStripSurface` is what lets one method draw the category tabs and the carousel on both:
+the headset lays a `SwipeStrip` out itself, and the desktop does it in `PanelWindow.Strips.cs`, where `StripView`
+turns the mouse into swipes. Pictures in a strip are drawn after its shapes and captions, so a strip stays a few draw calls. Snapped panels in a column share its width
 and its height: when they do not fit, the tallest ones shrink and scroll (`HeightShare`), so none slides off the screen. A row
 of buttons gives long captions more width than short ones (`ButtonRow`). During
 AutoRef and replay, `PanelWorkspace` uses free windows to allow two-column panels,
@@ -109,8 +112,10 @@ The headset and HUD editor use the full gradient.
   **Cancel**, Escape and Enter on the box as it opens change nothing, that **OK** does it once, and that the headset list keeps its scroll position.
 - Import a file from the desktop, cancel a second selection and check the status.
   Try the headset picker and confirm the result appears in both interfaces.
-- Open the wardrobe, rotate the preview, scroll categories and try both hand options.
-  Check that scrolling and filtering clear keyboard focus on the previous item.
+- Open the wardrobe. Check that your player stands in the frame with the panel showing behind it, that a flick keeps it turning,
+  that it stays where you left it, that a double-click faces it forward and that changing outfit twirls it once.
+- In the wardrobe, drag, flick and wheel through the tabs and the cosmetics. Check that a drag never equips anything, that a click
+  does, that a hand item offers both hands, and that Tab brings items off the edge into view.
 - Start on desktop and then in a headset. Check the log for `Loading the Desktop features` or
   `Loading the Headset features`, that WASD and Freecam only show on desktop, and that the headset
   panel's **Overlays** page switches the overlays on the game window.

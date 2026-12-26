@@ -11,6 +11,7 @@ namespace Zetori.UI.Desktop.Workspace
     internal sealed partial class PanelWindow
     {
         private const float ButtonTextRoom = 8;
+        private const float StepperWidth = 34;
         private string? currentFold;
         private float indent;
         private int scrollDepth;
@@ -58,6 +59,16 @@ namespace Zetori.UI.Desktop.Workspace
             }
             if (Activate(area, text, interactable)) onClick?.Invoke();
             else if (Navigation.Context && interactable) onRightClick();
+        }
+
+        internal int Stepper(string caption, bool available)
+        {
+            Rect area = Reserve(Line);
+            int step = 0;
+            if (Activate(new Rect(area.x, area.y, StepperWidth, area.height), "<", available)) step = -1;
+            if (Activate(new Rect(area.xMax - StepperWidth, area.y, StepperWidth, area.height), ">", available)) step = 1;
+            Caption(new Rect(area.x + StepperWidth, area.y, area.width - StepperWidth * 2, area.height), caption, flat!);
+            return step;
         }
 
         public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true)

@@ -42,6 +42,32 @@ namespace Zetori.Tests.UI.InGame.Companions.Figures
         }
 
         [Fact]
+        public void AFigureThatDoesNotReturnStaysTurnedUntilToldToFace()
+        {
+            var spin = new FigureSpin(false);
+            spin.Drag(0.4f, 0.4f, Frame);
+            Run(spin, 10f);
+            float turned = spin.Degrees;
+            Assert.True(turned < -50f);
+            Run(spin, 1f);
+            Assert.Equal(turned, spin.Degrees, 1);
+            spin.Face();
+            Run(spin, 4f);
+            Assert.Equal(0f, spin.Degrees);
+        }
+
+        [Fact]
+        public void DraggingAgainStopsTheTurnToTheFront()
+        {
+            var spin = new FigureSpin(false);
+            spin.Drag(0.4f, 0.4f, Frame);
+            spin.Face();
+            spin.Drag(0.1f, 0.4f, Frame);
+            Run(spin, 10f);
+            Assert.True(spin.Degrees < -50f);
+        }
+
+        [Fact]
         public void TwirlsOnceAndEndsWhereItStarted()
         {
             var spin = new FigureSpin();

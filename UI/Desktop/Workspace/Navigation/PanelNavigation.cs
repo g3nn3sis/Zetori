@@ -29,6 +29,8 @@ namespace Zetori.UI.Desktop.Workspace.Navigation
 
         internal bool Focused { get; private set; }
 
+        internal bool Followed => follow && Focused;
+
         internal bool Context { get; private set; }
 
         internal ControlRole Role { get; private set; }

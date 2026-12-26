@@ -3,25 +3,25 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.UI.InGame.Feedback;
+using Zetori.UI;
 
-namespace Zetori.Tests.UI.InGame.Feedback
+namespace Zetori.Tests.UI
 {
-    public sealed class InGameStripTests
+    public sealed class SwipeStripTests
     {
         private const float Frame = 1f / 72f;
         private const float View = 0.4f;
 
-        private static InGameStrip Filled(int count, int rows = 2)
+        private static SwipeStrip Filled(int count, int rows = 2)
         {
-            var strip = new InGameStrip(rows, 0.0965f, 0.074f, 0.0035f, 0.0028f);
+            var strip = new SwipeStrip(rows, 0.0965f, 0.074f, 0.0035f, 0.0028f);
             strip.Begin();
             for (int i = 0; i < count; i++) strip.Take();
             strip.Step(View, Frame);
             return strip;
         }
 
-        private static void Settle(InGameStrip strip)
+        private static void Settle(SwipeStrip strip)
         {
             for (int i = 0; i < 200; i++) strip.Step(View, Frame);
         }
@@ -29,7 +29,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void FillsEachColumnBeforeStartingTheNext()
         {
-            InGameStrip strip = Filled(5);
+            SwipeStrip strip = Filled(5);
             Assert.Equal(3, strip.Columns);
             Assert.Equal(strip.AcrossOf(0), strip.AcrossOf(1));
             Assert.True(strip.DownOf(1) > strip.DownOf(0));
@@ -39,7 +39,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void FewItemsNeverScroll()
         {
-            InGameStrip strip = Filled(6);
+            SwipeStrip strip = Filled(6);
             Assert.False(strip.Scrollable);
             strip.Drag(-0.3f, Frame);
             strip.Release();
@@ -50,7 +50,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void TilesInViewAreFullSizeAndTilesOutsideVanish()
         {
-            InGameStrip strip = Filled(40);
+            SwipeStrip strip = Filled(40);
             Assert.Equal(1f, strip.ScaleOf(0), 3);
             Assert.Equal(1f, strip.ScaleOf(4), 3);
             Assert.Equal(0f, strip.ScaleOf(39));
@@ -59,7 +59,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void SwipingFollowsTheFingerThenSettlesOnAColumn()
         {
-            InGameStrip strip = Filled(40);
+            SwipeStrip strip = Filled(40);
             float before = strip.AcrossOf(10);
             strip.Drag(-0.15f, Frame);
             Assert.Equal(before - 0.15f, strip.AcrossOf(10), 3);
@@ -73,7 +73,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void FlingCannotLeaveTheEnds()
         {
-            InGameStrip strip = Filled(40);
+            SwipeStrip strip = Filled(40);
             for (int i = 0; i < 10; i++) strip.Drag(-0.5f, Frame);
             strip.Release();
             Settle(strip);
@@ -84,7 +84,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void PagingAndSeekingStayInRange()
         {
-            InGameStrip strip = Filled(40);
+            SwipeStrip strip = Filled(40);
             strip.Page(-1);
             Assert.Equal(0f, strip.Fraction);
             strip.Page(1);
@@ -93,10 +93,36 @@ namespace Zetori.Tests.UI.InGame.Feedback
             Assert.Equal(1f, strip.Fraction, 3);
         }
 
+        [Theory]
+        [InlineData(440f, 5)]
+        [InlineData(300f, 3)]
+        [InlineData(40f, 1)]
+        public void FittingFillsTheWidthWithWholeColumns(float width, int columns)
+        {
+            var strip = new SwipeStrip(2, 84f, 110f, 5f, 5f);
+            strip.Fit(width, 205f);
+            Assert.Equal(width, columns * strip.ColumnWidth + (columns - 1) * 5f, 2);
+            Assert.Equal(100f, strip.RowHeight, 3);
+            Assert.Equal(205f, strip.Height, 3);
+        }
+
+        [Fact]
+        public void AFittedStripThatIsExactlyFullDoesNotScroll()
+        {
+            var strip = new SwipeStrip(2, 84f, 110f, 5f, 5f);
+            strip.Fit(437.3f, 205f);
+            strip.Begin();
+            for (int i = 0; i < 10; i++) strip.Take();
+            strip.Step(437.3f, Frame);
+            Assert.False(strip.Scrollable);
+            Assert.Equal(1f, strip.ScaleOf(0), 2);
+            Assert.Equal(1f, strip.ScaleOf(9), 2);
+        }
+
         [Fact]
         public void EnteringSlidesInFromTheSideAndComesToRest()
         {
-            InGameStrip strip = Filled(40);
+            SwipeStrip strip = Filled(40);
             strip.Enter(true);
             Assert.True(strip.AcrossOf(0) > 0.1f);
             Settle(strip);
@@ -106,7 +132,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void RevealingBringsAnItemIntoView()
         {
-            InGameStrip strip = Filled(20, 1);
+            SwipeStrip strip = Filled(20, 1);
             strip.Reveal(12);
             Settle(strip);
             Assert.Equal(1f, strip.ScaleOf(12), 2);

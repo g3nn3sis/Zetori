@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.InGame.Feedback;
 using Zetori.UI.InGame.Visuals;
 
 namespace Zetori.UI.InGame
@@ -35,7 +34,7 @@ namespace Zetori.UI.InGame
         public IReadOnlyList<float>? Levels { get; set; }
         public Thumbnail? Thumbnail { get; set; }
         public Texture? Texture { get; set; }
-        public InGameStrip? Strip { get; set; }
+        public SwipeStrip? Strip { get; set; }
         public int StripSlot { get; set; }
         public Vector2 Center { get; set; }
         public Vector2 Size { get; set; }

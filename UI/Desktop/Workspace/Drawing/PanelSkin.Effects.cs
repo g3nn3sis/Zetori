@@ -16,6 +16,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float GlossAlpha = 0.16f, GlossShare = 0.45f;
         private const float SpotlightRadius = 130, SpotlightAlpha = 0.3f;
         private const float RippleAlpha = 0.34f;
+        private const float StageHaloAlpha = 0.34f, StageHaloShare = 1.25f, StageHaloLift = 0.04f;
+        private const float StageFloorAlpha = 0.62f, StageFloorWidth = 0.86f, StageFloorHeight = 0.17f;
         private const int BeamDots = 30;
         private const float BeamSpacing = 4, BeamSize = 13, BeamSpeed = 0.14f;
         private const int ParticleCount = 22;
@@ -215,6 +217,20 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             var wave = new Rect(area.x + origin.x - radius, area.y + origin.y - radius, radius * 2, radius * 2);
             DrawMasked(null, wave, new Rect(0, 0, 1, 1), area, corner,
                 WithAlpha(Color.Lerp(Accent(0.5f), Color.white, 0.5f), theme!.Ripple * RippleAlpha * 2 * (1 - progress)));
+        }
+
+        internal void DrawStage(Rect area, float floor, float strength)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
+            float corner = SkinMath.CornerUnits(controlCorner, area.width, area.height, scale);
+            Color light = Accent(0.5f);
+            float reach = Mathf.Min(area.width, area.height) * StageHaloShare;
+            var halo = new Rect(area.center.x - reach * 0.5f, area.center.y - reach * (0.5f + StageHaloLift), reach, reach);
+            DrawMasked(null, halo, Whole, area, corner, WithAlpha(light, StageHaloAlpha * strength));
+            var size = new Vector2(area.width * StageFloorWidth, area.height * StageFloorHeight);
+            var pool = new Rect(area.center.x - size.x * 0.5f, area.y + area.height * floor - size.y * 0.5f, size.x, size.y);
+            DrawMasked(null, pool, Whole, area, corner, WithAlpha(Color.Lerp(light, Color.white, 0.35f), StageFloorAlpha * strength));
         }
 
         private void DrawGlass(Rect area, float corner)

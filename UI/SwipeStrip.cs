@@ -4,9 +4,9 @@
 
 using Zetori.Shared.Dynamics;
 
-namespace Zetori.UI.InGame.Feedback
+namespace Zetori.UI
 {
-    internal sealed class InGameStrip
+    internal sealed class SwipeStrip
     {
         private const float GlideRate = 13f;
         private const float SpeedResponse = 20f;
@@ -16,11 +16,12 @@ namespace Zetori.UI.InGame.Feedback
         private const float EdgeReach = 0.17f;
         private const float EntryColumns = 1.6f;
 
-        private readonly float columnWidth;
+        private readonly float preferredWidth;
         private readonly float columnGap;
-        private readonly float rowHeight;
         private readonly float rowGap;
         private readonly int rows;
+        private float columnWidth;
+        private float rowHeight;
         private int count;
         private float viewWidth;
         private float position;
@@ -28,9 +29,10 @@ namespace Zetori.UI.InGame.Feedback
         private float speed;
         private bool dragging;
 
-        public InGameStrip(int rows, float columnWidth, float rowHeight, float columnGap, float rowGap)
+        public SwipeStrip(int rows, float columnWidth, float rowHeight, float columnGap, float rowGap)
         {
             this.rows = rows;
+            preferredWidth = columnWidth;
             this.columnWidth = columnWidth;
             this.rowHeight = rowHeight;
             this.columnGap = columnGap;
@@ -45,7 +47,7 @@ namespace Zetori.UI.InGame.Feedback
 
         public int Columns => (count + rows - 1) / rows;
 
-        public bool Scrollable => Limit > 0f;
+        public bool Scrollable => Limit > RestDistance;
 
         public float Fraction => Limit > 0f ? Easing.Clamp01(target / Limit) : 0f;
 
@@ -54,6 +56,13 @@ namespace Zetori.UI.InGame.Feedback
         private float VisibleColumns => (viewWidth + columnGap) / Pitch;
 
         private float Limit => viewWidth > 0f ? Math.Max(0f, Columns - VisibleColumns) : 0f;
+
+        public void Fit(float width, float height)
+        {
+            int columns = Math.Max(1, (int)Math.Round((width + columnGap) / (preferredWidth + columnGap)));
+            columnWidth = (width + columnGap) / columns - columnGap;
+            rowHeight = (height + rowGap) / rows - rowGap;
+        }
 
         public void Begin() => count = 0;
 

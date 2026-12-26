@@ -4,9 +4,9 @@
 
 using Zetori.Shared.Dynamics;
 
-namespace Zetori.UI.InGame.Feedback
+namespace Zetori.UI
 {
-    internal sealed class InGameElementFeedback
+    internal sealed class ElementFeedback
     {
         private const float HoverRate = 18f;
         private const float ActiveRate = 13f;

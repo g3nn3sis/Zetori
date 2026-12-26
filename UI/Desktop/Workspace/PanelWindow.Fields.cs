@@ -9,6 +9,7 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class PanelWindow
     {
+        private const float ClearWidth = 52;
         private readonly List<string> names = new();
         private readonly Dictionary<string, (float Value, string Format, string Unit, IFormatProvider Culture, string Text)> numbers = new();
 
@@ -80,6 +81,22 @@ namespace Zetori.UI.Desktop.Workspace
         {
             var result = Entry(Reserve(Line), Token(), text ?? "", maxLength, false);
             return normalize?.Invoke(result) ?? result;
+        }
+
+        internal string SearchField(string text, int maxLength, string placeholder)
+        {
+            Rect area = Reserve(Line);
+            string key = Token();
+            var box = new Rect(area.x, area.y, area.width - ClearWidth - Gap, area.height);
+            string result = Entry(box, key, text, maxLength, false);
+            if (result.Length == 0 && GUI.GetNameOfFocusedControl() != key) Caption(box, placeholder, flat!, 0.5f);
+            if (Activate(new Rect(area.xMax - ClearWidth, area.y, ClearWidth, area.height), "Clear", text.Length > 0))
+            {
+                FinishTyping();
+                result = string.Empty;
+            }
+            last = area;
+            return result;
         }
 
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null)

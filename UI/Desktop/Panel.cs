@@ -4,11 +4,12 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Icons;
 
 namespace Zetori.UI.Desktop
 {
-    internal sealed partial class Panel : IPanelSurface, IDisposable
+    internal sealed partial class Panel : IStripSurface, IDisposable
     {
         internal const float ListHeight = 160f;
         private readonly PanelHost host;
@@ -209,7 +210,7 @@ namespace Zetori.UI.Desktop
             resetSlider = false;
             if (!CasterConfig.HoverHelp.Value) return;
             if (menu?.Drawing == true) Surface.Hint(text);
-            else if (Event.current.type == EventType.Repaint) CustomHint(GUILayoutUtility.GetLastRect(), text);
+            else if (Event.current.type == EventType.Repaint) CustomHint(Surface is PanelWindow { StripCell: { } cell } ? cell : GUILayoutUtility.GetLastRect(), text);
         }
 
         public void Dispose()

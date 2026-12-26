@@ -119,7 +119,7 @@ namespace Zetori.UI.InGame.Visuals
         private readonly List<InGameImage> images = new List<InGameImage>();
         private readonly Dictionary<int, Mesh?> iconMeshes = new Dictionary<int, Mesh?>();
         private readonly List<int> warmGlyphs = new List<int>();
-        private readonly InGameFeedbackBank feedback = new InGameFeedbackBank();
+        private readonly FeedbackBank feedback = new FeedbackBank();
         private readonly InGameReveal mainReveal = new InGameReveal();
         private readonly InGameReveal menuReveal = new InGameReveal();
         private readonly InGameReveal keyboardReveal = new InGameReveal();
@@ -246,7 +246,7 @@ namespace Zetori.UI.InGame.Visuals
             {
                 InGameElement element = surface[i];
                 if (element.Plane != plane || (element.Region == InGameRegion.Menu) != menu) continue;
-                InGameElementFeedback state = feedback.For(element.Index, (int)element.Kind);
+                ElementFeedback state = feedback.For(element.Index, (int)element.Kind);
                 StepFeedback(state, element, pointers);
                 if (!element.Visible) continue;
                 float reveal = RevealOf(element, layout);
@@ -259,7 +259,7 @@ namespace Zetori.UI.InGame.Visuals
             clip = InGameClip.None;
         }
 
-        private void StepFeedback(InGameElementFeedback state, InGameElement element, InGamePointer[] pointers)
+        private void StepFeedback(ElementFeedback state, InGameElement element, InGamePointer[] pointers)
         {
             bool pressed = element.Interactable && AnyTargets(pointers, element.Index);
             float hover = !element.Interactable ? 0f : pressed ? 1f : StrongestReach(pointers, element.Index);
@@ -276,7 +276,7 @@ namespace Zetori.UI.InGame.Visuals
             return menuReveal.Of((menuTop - element.Center.y) / Mathf.Max(layout.MenuSize.y, Mathf.Epsilon));
         }
 
-        private static InGamePose PoseOf(InGameElement element, InGameElementFeedback state, float reveal)
+        private static InGamePose PoseOf(InGameElement element, ElementFeedback state, float reveal)
         {
             float squash = 1f;
             float sink = 0f;
@@ -314,7 +314,7 @@ namespace Zetori.UI.InGame.Visuals
             return false;
         }
 
-        private void Draw(InGameElement element, InGameElementFeedback state, float lift)
+        private void Draw(InGameElement element, ElementFeedback state, float lift)
         {
             switch (element.Kind)
             {
@@ -417,7 +417,7 @@ namespace Zetori.UI.InGame.Visuals
             NextImage().Fill(texture, element.Center, element.Size, InGameMetrics.FillDepth - lift, uv, aspect, InGameTheme.CardRadius, Color.white);
         }
 
-        private void DrawControl(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawControl(InGameElement element, ElementFeedback state, float lift)
         {
             Color background = Background(element, state);
             Color text = ControlTextColor(element, state);
@@ -427,7 +427,7 @@ namespace Zetori.UI.InGame.Visuals
             if (element.Marked) DrawUnexploredMarker(element.Center, element.Size, lift);
         }
 
-        private void DrawTab(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawTab(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -474,7 +474,7 @@ namespace Zetori.UI.InGame.Visuals
             NextIcon().Show(icon, place, side, InGameMetrics.FillDepth - lift, Color.Lerp(glow, InGameTheme.TextOn(glow), EmblemTint));
         }
 
-        private void DrawSwitch(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawSwitch(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -548,7 +548,7 @@ namespace Zetori.UI.InGame.Visuals
             if (fill > StatBar) Next().ShowQuad(new Vector2(left + fill * 0.5f, bar.y), new Vector2(fill, StatBar), InGameMetrics.KnobDepth - lift, tint, StatBar);
         }
 
-        private void DrawAction(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawAction(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -562,7 +562,7 @@ namespace Zetori.UI.InGame.Visuals
             NextIcon().Show(icon, place, ActionIcon * (1f + state.Hover * CardTint), depth, element.Interactable && state.Active < 0.5f ? IconTint(place) : text);
         }
 
-        private void DrawFold(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawFold(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -578,7 +578,7 @@ namespace Zetori.UI.InGame.Visuals
             if (upright > FoldStroke) Next().ShowQuad(mark, new Vector2(FoldStroke, upright), InGameMetrics.FillDepth - lift, tint, FoldStroke);
         }
 
-        private void DrawPicker(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawPicker(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -597,7 +597,7 @@ namespace Zetori.UI.InGame.Visuals
             }
         }
 
-        private void DrawPlayer(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawPlayer(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -633,7 +633,7 @@ namespace Zetori.UI.InGame.Visuals
             }
         }
 
-        private Color ControlTextColor(InGameElement element, InGameElementFeedback state)
+        private Color ControlTextColor(InGameElement element, ElementFeedback state)
         {
             if (!element.Interactable) return InGameTheme.DisabledTextColor;
             bool onAccent = state.Active > 0.5f && state.PressMix < 0.5f && element.Kind != InGameElementKind.Field;
@@ -658,7 +658,7 @@ namespace Zetori.UI.InGame.Visuals
             Next().ShowText(BrandMarkup(element), textCenter, new Vector2(right - textLeft, size.y), depth, InGameTextStyle.Brand, InGameTheme.TextColor);
         }
 
-        private void DrawCard(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawCard(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -686,7 +686,7 @@ namespace Zetori.UI.InGame.Visuals
             if (element.Marked) DrawUnexploredMarker(center, size, lift);
         }
 
-        private void DrawTile(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawTile(InGameElement element, ElementFeedback state, float lift)
         {
             Vector2 center = element.Center;
             Vector2 size = element.Size;
@@ -778,7 +778,7 @@ namespace Zetori.UI.InGame.Visuals
             return brandMarkup;
         }
 
-        private static Color CardBackground(Color tint, InGameElementFeedback state)
+        private static Color CardBackground(Color tint, ElementFeedback state)
         {
             Color resting = Color.Lerp(Color.Lerp(InGameTheme.IdleColor, InGameTheme.HoverColor, state.Hover), tint, CardTint);
             return Color.Lerp(resting, Color.Lerp(tint, Color.black, PressedShade), state.PressMix);
@@ -816,7 +816,7 @@ namespace Zetori.UI.InGame.Visuals
             return mesh;
         }
 
-        private Color Background(InGameElement element, InGameElementFeedback state)
+        private Color Background(InGameElement element, ElementFeedback state)
         {
             Color tint = AccentAt(element.Center);
             if (!element.Interactable) return element.Active ? Color.Lerp(InGameTheme.DisabledColor, tint, InGameTheme.DisabledActiveTint) : InGameTheme.DisabledColor;
@@ -838,7 +838,7 @@ namespace Zetori.UI.InGame.Visuals
             if (fill > 0f) Next().ShowQuad(filled, new Vector2(fill, thickness), InGameMetrics.FillDepth - lift, element.Tinted ? element.Color : AccentAt(filled), thickness);
         }
 
-        private void DrawSlider(InGameElement element, InGameElementFeedback state, float lift)
+        private void DrawSlider(InGameElement element, ElementFeedback state, float lift)
         {
             float engaged = state.Engaged;
             DrawTrack(element, engaged, lift);

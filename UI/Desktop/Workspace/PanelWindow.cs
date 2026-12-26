@@ -10,7 +10,7 @@ using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.Workspace
 {
-    internal sealed partial class PanelWindow : IPanelSurface, IDisposable
+    internal sealed partial class PanelWindow : IStripSurface, IDisposable
     {
         private const float RevealFadeSpeed = 1.6f;
         private const float LiftSeconds = 0.15f;

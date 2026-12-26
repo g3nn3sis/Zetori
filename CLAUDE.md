@@ -146,7 +146,7 @@ Replay/Export/Pipeline/ Offline frame rendering, audio mix, encoder process and 
 Replay/Export/Spatial/ Where each voice and hand tap is heard from in an exported video
 Replay/Timeline/       Replay timeline bar
 Replay/Studio/         Replay editing: trim, loop and highlight reel
-UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat
+UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat, and the swipe strips and element feedback the desktop and headset share
 UI/Desktop/            Desktop panels, layout, controls and styling
 UI/Desktop/Styling/    Desktop panel styles, the theme they set and the IMGUI skin it generates
 UI/Desktop/Workspace/  DockUI, the desktop window framework: PanelWindow and its controls, dialogs, tooltips, the panel list
@@ -176,7 +176,7 @@ UI/InGame/             In-game VR panel: shell, model, InGameSurface and its ele
 UI/InGame/Companions/  Side panels beside the VR panel: the hinged wing, its plate and which view each page shows
 UI/InGame/Companions/Figures/ The 3D player figures standing on the side panels: placement, spin, wave and the team lineup
 UI/InGame/Companions/Views/ What a side panel shows: you, room, player, wardrobe mirror, look, sky, effects, camera, replay, match and sound
-UI/InGame/Feedback/    Element feedback, reveal, scroll glide and swipe strips
+UI/InGame/Feedback/    Reveal and scroll glide
 UI/InGame/Interaction/ Game hand tracking, pointer, press and keyboard input, haptics
 UI/InGame/Pages/       Home, sections, players, recorded-player, report and mirror pages
 UI/InGame/Visuals/     VR panel drawing: element visuals, text styles, icons, images, theme, clipping and wireframe
@@ -361,7 +361,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Pictures with transparency in the headset use `InGameImage.Fit`. The game has no cutout version of its shader for ordinary
   textures, so `_ALPHATEST_ON` on it draws a black background.
 - Avoid pages of plain text in the headset. Use `Hero`, `Stat`, `Action`, `Player`, `Tile` and `Card` on `InGameSurface`.
-- Items in an `InGameStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
+- Items in a `SwipeStrip` (`BeginStrip`/`EndStrip`) scroll sideways and are pressed on release, so a swipe never selects one.
+  Draw a strip that both the desktop and the headset show through `IStripSurface`.
 - `Toast.Show(topic, …)` drops the toast unless notifications and that topic are on. A new `ToastTopic` needs a
   `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.
 - Look up an internal game type with `GameTypes.Find`. `AccessTools.TypeByName` searches every loaded assembly and froze start-up.

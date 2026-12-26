@@ -30,6 +30,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal GUIStyle? Value { get; private set; }
 
+        internal GUIStyle? Centred { get; private set; }
+
         internal GUIStyle? Entry { get; private set; }
 
         internal void Ensure(Theme theme, float uiScale)
@@ -48,6 +50,7 @@ namespace Zetori.UI.Desktop.Workspace
             Row = Text(skin.label, TextAnchor.MiddleLeft, new RectOffset(5, 2, 0, 0));
             Value = Text(skin.label, TextAnchor.MiddleRight, new RectOffset(2, 2, 0, 0));
             Value.fontStyle = FontStyle.Bold;
+            Centred = Text(skin.label, TextAnchor.MiddleCenter, new RectOffset());
             Entry = new GUIStyle(skin.textField)
             {
                 clipping = TextClipping.Clip,

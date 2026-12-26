@@ -26,6 +26,7 @@ namespace Zetori.UI.InGame.Pages
         private const float MinimumScale = 0.01f;
         private const float TurnSmoothTime = 0.6f;
         private const float RescanInterval = 1f;
+        private static readonly Color Cleared = new Color(InGameModel.FaceColor.r, InGameModel.FaceColor.g, InGameModel.FaceColor.b, 0f);
 
         private readonly List<Renderer> renderers = new List<Renderer>();
         private readonly List<GameObject> isolated = new List<GameObject>();
@@ -38,10 +39,10 @@ namespace Zetori.UI.InGame.Pages
         private float yawVelocity;
         private float nextScan;
 
-        internal Texture Follow(VRRig rig, Vector2 orbit = default) =>
-            Follow(rig.transform, rig.scaleFactor, orbit, RigRenderers.HeadCosmetics(rig));
+        internal Texture Follow(VRRig rig, Vector2 orbit = default, bool cutOut = false) =>
+            Follow(rig.transform, rig.scaleFactor, orbit, RigRenderers.HeadCosmetics(rig), cutOut);
 
-        internal Texture Follow(Transform body, float scale, Vector2 orbit = default, IReadOnlyList<GameObject>? attachments = null)
+        internal Texture Follow(Transform body, float scale, Vector2 orbit = default, IReadOnlyList<GameObject>? attachments = null, bool cutOut = false)
         {
             if (camera == null || texture == null) Create();
             bool retargeted = body != target;
@@ -52,6 +53,7 @@ namespace Zetori.UI.InGame.Pages
             }
             if (Time.unscaledTime >= nextScan) Rescan(body, attachments);
             Camera view = camera!;
+            view.backgroundColor = cutOut ? Cleared : InGameModel.FaceColor;
             Aim(view, body, scale, retargeted || !view.enabled, orbit);
             if (!view.enabled) view.enabled = true;
             return texture!;
@@ -73,7 +75,6 @@ namespace Zetori.UI.InGame.Pages
             camera.cameraType = CameraType.Reflection;
             camera.stereoTargetEye = StereoTargetEyeMask.None;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = InGameModel.FaceColor;
             camera.cullingMask = 1 << IsolatedLayer;
             camera.fieldOfView = FieldOfView;
             camera.useOcclusionCulling = false;

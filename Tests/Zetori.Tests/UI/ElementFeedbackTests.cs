@@ -3,18 +3,18 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
-using Zetori.UI.InGame.Feedback;
+using Zetori.UI;
 
-namespace Zetori.Tests.UI.InGame.Feedback
+namespace Zetori.Tests.UI
 {
-    public sealed class InGameElementFeedbackTests
+    public sealed class ElementFeedbackTests
     {
         private const float Frame = 1f / 60f;
 
         [Fact]
         public void HoverEasesTowardTheTargetInsteadOfSnapping()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             feedback.Step(Frame, 1f, false, false);
             Assert.InRange(feedback.Hover, 0.05f, 0.95f);
             for (int i = 0; i < 120; i++) feedback.Step(Frame, 1f, false, false);
@@ -24,7 +24,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void HoverReleasesBackToZero()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             for (int i = 0; i < 120; i++) feedback.Step(Frame, 1f, false, false);
             for (int i = 0; i < 240; i++) feedback.Step(Frame, 0f, false, false);
             Assert.Equal(0f, feedback.Hover, 0.01f);
@@ -33,7 +33,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void PressRisesWhilePressedAndReboundsPastZeroOnRelease()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             for (int i = 0; i < 30; i++) feedback.Step(Frame, 1f, true, false);
             Assert.Equal(1f, feedback.Press, 0.05f);
             float lowest = 0f;
@@ -48,7 +48,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void PressMixNeverLeavesTheUnitRange()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             for (int i = 0; i < 40; i++)
             {
                 feedback.Step(Frame, 1f, i % 10 < 5, false);
@@ -59,7 +59,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void FirstSightOfAnActiveElementStartsFullyActive()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             feedback.Step(Frame, 0f, false, true);
             Assert.Equal(1f, feedback.Active, 0.0001f);
         }
@@ -67,7 +67,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void TurningActiveCrossfadesAndBumpsTheElement()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             feedback.Step(Frame, 0f, false, false);
             feedback.Step(Frame, 0f, false, true);
             Assert.InRange(feedback.Active, 0.05f, 0.95f);
@@ -83,7 +83,7 @@ namespace Zetori.Tests.UI.InGame.Feedback
         [Fact]
         public void ResetReturnsToTheUntouchedState()
         {
-            var feedback = new InGameElementFeedback();
+            var feedback = new ElementFeedback();
             for (int i = 0; i < 30; i++) feedback.Step(Frame, 1f, true, true);
             feedback.Reset();
             Assert.Equal(0f, feedback.Hover);

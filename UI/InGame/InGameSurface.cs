@@ -3,12 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.InGame.Feedback;
 using Zetori.UI.InGame.Interaction;
 
 namespace Zetori.UI.InGame
 {
-    internal sealed class InGameSurface : IPanelSurface
+    internal sealed class InGameSurface : IStripSurface
     {
         private const string Caret = "_";
         private const string PreviewHint = "Drag to look around the player. Double-tap to face forward.";
@@ -96,8 +95,8 @@ namespace Zetori.UI.InGame
         private bool dismissMenu;
         private bool menuChosen;
         private object? spotted;
-        private InGameStrip? strip;
-        private readonly List<InGameStrip> strips = new List<InGameStrip>();
+        private SwipeStrip? strip;
+        private readonly List<SwipeStrip> strips = new List<SwipeStrip>();
         private string editText = string.Empty;
         private int editMaxLength;
 
@@ -123,7 +122,7 @@ namespace Zetori.UI.InGame
 
         public int Pointed { get; set; } = InGamePointer.Nothing;
         public object? Spotlight { get; private set; }
-        public IReadOnlyList<InGameStrip> Strips => strips;
+        public IReadOnlyList<SwipeStrip> Strips => strips;
 
         public InGameElement this[int index] => elements[index];
 
@@ -201,7 +200,7 @@ namespace Zetori.UI.InGame
             Pointed = InGamePointer.Nothing;
         }
 
-        public void BeginStrip(InGameStrip shown)
+        public void BeginStrip(SwipeStrip shown)
         {
             strip = shown;
             strips.Add(shown);
@@ -215,7 +214,7 @@ namespace Zetori.UI.InGame
             rowDepth--;
         }
 
-        public void StripScroller(InGameStrip scrolled)
+        public void StripScroller(SwipeStrip scrolled)
         {
             int start = Count;
             using (Row())
@@ -289,6 +288,8 @@ namespace Zetori.UI.InGame
             element.Icon = icon;
         }
 
+        public void Tab(string title, int icon, bool selected, Action onClick) => Tab(title, icon, selected, false, onClick);
+
         public void Hero(string title, string detail, int icon, Thumbnail? picture, Color tint, Texture? badge = null)
         {
             controlStart = Count;
@@ -352,7 +353,7 @@ namespace Zetori.UI.InGame
             element.Marked = tagged;
         }
 
-        public void Tile(string name, bool selected, Thumbnail thumbnail, Action select, bool enabled, bool fills = false)
+        public void Tile(string name, bool selected, Thumbnail thumbnail, Action select, bool enabled, bool fills)
         {
             controlStart = Count;
             InGameElement element = Add(InGameElementKind.Tile, name, InGameMetrics.TileHeight, enabled);
@@ -361,6 +362,9 @@ namespace Zetori.UI.InGame
             element.Active = selected;
             if (enabled && Take(InteractionType.Click, element, out _)) select();
         }
+
+        public void Tile(string name, bool selected, Thumbnail thumbnail, Action select, bool enabled) =>
+            Tile(name, selected, thumbnail, select, enabled, false);
 
         public void ResetInteraction()
         {

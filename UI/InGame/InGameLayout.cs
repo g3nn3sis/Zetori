@@ -204,7 +204,7 @@ namespace Zetori.UI.InGame
             return end;
         }
 
-        private static void PlaceStrip(InGameSurface surface, int start, int end, InGameStrip strip, float left, float top)
+        private static void PlaceStrip(InGameSurface surface, int start, int end, SwipeStrip strip, float left, float top)
         {
             for (int i = start; i < end; i++)
             {

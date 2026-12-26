@@ -17,17 +17,23 @@ namespace Zetori.UI.InGame.Companions.Figures
         private const float RestDegrees = 0.05f;
         private const float TwirlSeconds = 0.9f;
 
+        private readonly bool returns;
         private float turned;
         private float speed;
         private float untouched;
         private float twirl = 1f;
         private bool held;
+        private bool facing;
+
+        public FigureSpin(bool returns = true) => this.returns = returns;
 
         public float Degrees => turned + (1f - Easing.OutCubic(twirl)) * FullTurn;
 
         public bool Resting => turned == 0f && speed == 0f && twirl >= 1f;
 
         public void Twirl() => twirl = 0f;
+
+        public void Face() => facing = true;
 
         public void Reset()
         {
@@ -36,6 +42,7 @@ namespace Zetori.UI.InGame.Companions.Figures
             untouched = 0f;
             twirl = 1f;
             held = false;
+            facing = false;
         }
 
         public void Drag(float distance, float radius, float deltaTime)
@@ -46,6 +53,7 @@ namespace Zetori.UI.InGame.Companions.Figures
             speed = Easing.Approach(speed, moved / deltaTime, SpeedResponse, deltaTime);
             untouched = 0f;
             held = true;
+            facing = false;
         }
 
         public void Step(float deltaTime)
@@ -59,7 +67,8 @@ namespace Zetori.UI.InGame.Companions.Figures
             turned += speed * deltaTime;
             speed = Easing.Approach(speed, 0f, Friction, deltaTime);
             untouched += deltaTime;
-            if (untouched < ReturnDelay) return;
+            facing |= returns && untouched >= ReturnDelay;
+            if (!facing) return;
             speed = 0f;
             turned = Easing.Approach(Nearest(turned), 0f, ReturnRate, deltaTime);
             if (Math.Abs(turned) < RestDegrees) turned = 0f;

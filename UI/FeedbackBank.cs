@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-namespace Zetori.UI.InGame.Feedback
+namespace Zetori.UI
 {
-    internal sealed class InGameFeedbackBank
+    internal sealed class FeedbackBank
     {
         private const int NoKind = -1;
 
-        private readonly List<InGameElementFeedback> slots = new List<InGameElementFeedback>();
+        private readonly List<ElementFeedback> slots = new List<ElementFeedback>();
         private readonly List<int> kinds = new List<int>();
 
-        public InGameElementFeedback For(int index, int kind)
+        public ElementFeedback For(int index, int kind)
         {
             while (slots.Count <= index)
             {
-                slots.Add(new InGameElementFeedback());
+                slots.Add(new ElementFeedback());
                 kinds.Add(NoKind);
             }
             if (kinds[index] != kind)

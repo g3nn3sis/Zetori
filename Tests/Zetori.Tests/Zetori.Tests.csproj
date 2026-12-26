@@ -41,6 +41,7 @@
 		<Compile Include="..\..\UI\Desktop\Workspace\PanelMetrics.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\PanelPress.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\PanelPressOutcome.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\TwoLines.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\WindowReveal.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\ButtonRow.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Docking\ColumnLayout.cs" />
@@ -146,11 +147,11 @@
 		<Compile Include="..\..\Shared\AtomicFile.cs" />
 		<Compile Include="..\..\Shared\FileHash.cs" />
 		<Compile Include="..\..\Shared\Http.cs" />
-		<Compile Include="..\..\UI\InGame\Feedback\InGameElementFeedback.cs" />
-		<Compile Include="..\..\UI\InGame\Feedback\InGameFeedbackBank.cs" />
+		<Compile Include="..\..\UI\ElementFeedback.cs" />
+		<Compile Include="..\..\UI\FeedbackBank.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\InGameReveal.cs" />
 		<Compile Include="..\..\UI\InGame\Feedback\InGameScrollGlide.cs" />
-		<Compile Include="..\..\UI\InGame\Feedback\InGameStrip.cs" />
+		<Compile Include="..\..\UI\SwipeStrip.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\FigureSpin.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\FigureWave.cs" />
 		<Compile Include="..\..\UI\InGame\Companions\Figures\LineupSlots.cs" />

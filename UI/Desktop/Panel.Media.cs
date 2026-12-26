@@ -13,6 +13,7 @@ namespace Zetori.UI.Desktop
         private const float MinimumMediaWidth = 66f;
         private const float MediaShape = 9f / 16f;
         private const float MediaInset = 3f;
+        private static readonly GUILayoutOption[] StretchTile = { GUILayout.ExpandWidth(true) };
 
         internal void Menu(IReadOnlyList<MenuEntry> entries)
         {
@@ -52,12 +53,26 @@ namespace Zetori.UI.Desktop
             if (Event.current.type == EventType.Repaint) DrawMedia(area, thumbnail);
         }
 
-        private static Rect Inset(Rect area) =>
-            new Rect(area.x + MediaInset, area.y + MediaInset, area.width - MediaInset * 2f, area.height - MediaInset * 2f);
+        internal static Rect TileSpace(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height, StretchTile);
+
+        private static Rect TileBody(float height)
+        {
+            Rect area = TileSpace(height);
+            area.xMin++;
+            area.xMax--;
+            area.yMin++;
+            return area;
+        }
+
+        internal static void CustomHint(Rect area, string text)
+        {
+            if (GUI.enabled && Event.current.type == EventType.Repaint && area.Contains(Event.current.mousePosition))
+                HoverHelp.Report(text);
+        }
 
         private static void DrawMedia(Rect area, Thumbnail thumbnail)
         {
-            Rect inner = Inset(area);
+            var inner = new Rect(area.x + MediaInset, area.y + MediaInset, area.width - MediaInset * 2f, area.height - MediaInset * 2f);
             if (inner.width <= 0f || inner.height <= 0f || !thumbnail(out Texture texture, out Rect uv, out float aspect)) return;
             float height = Mathf.Min(inner.width / aspect, inner.height);
             var size = new Vector2(height * aspect, height);

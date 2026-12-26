@@ -16,7 +16,6 @@ using Zetori.Player.Voice;
 using Zetori.Replay;
 using Zetori.TagManager;
 using Zetori.UI.Icons;
-using Zetori.UI.InGame.Feedback;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -47,7 +46,7 @@ namespace Zetori.UI.InGame.Pages
         private readonly InGamePlayerPreview preview;
         private readonly WornCosmetics worn = new WornCosmetics();
         private readonly FurPicture fur = new FurPicture();
-        private readonly InGameStrip wornStrip = new InGameStrip(1, WornWidth, InGameMetrics.TileHeight, InGameMetrics.ColumnGap, InGameMetrics.RowGap);
+        private readonly SwipeStrip wornStrip = new SwipeStrip(1, WornWidth, InGameMetrics.TileHeight, InGameMetrics.ColumnGap, InGameMetrics.RowGap);
         private readonly Action copyColor;
         private readonly Action doNothing = () => { };
         private readonly Action toggleMute;

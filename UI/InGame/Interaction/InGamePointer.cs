@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.InGame.Feedback;
 
 namespace Zetori.UI.InGame.Interaction
 {
@@ -28,7 +27,7 @@ namespace Zetori.UI.InGame.Interaction
         private float previewTappedAt = float.NegativeInfinity;
         private Vector2 draggedFrom;
         private float draggedAt;
-        private InGameStrip? strip;
+        private SwipeStrip? strip;
         private float stripPressedX;
         private bool swiped;
 
@@ -157,7 +156,7 @@ namespace Zetori.UI.InGame.Interaction
             return InGamePress.Hold;
         }
 
-        private void BeginSwipe(InGameStrip pressed, Vector2 point, float now)
+        private void BeginSwipe(SwipeStrip pressed, Vector2 point, float now)
         {
             strip = pressed;
             stripPressedX = point.x;
@@ -166,7 +165,7 @@ namespace Zetori.UI.InGame.Interaction
             draggedAt = now;
         }
 
-        private void Swipe(InGameStrip pressed, Vector2 point, float now)
+        private void Swipe(SwipeStrip pressed, Vector2 point, float now)
         {
             swiped |= Mathf.Abs(point.x - stripPressedX) > SwipeDistance;
             if (swiped) pressed.Drag(point.x - draggedFrom.x, now - draggedAt);
