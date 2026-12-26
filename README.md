@@ -27,8 +27,8 @@ have its own default preset, and the desktop panels still open on the game windo
 a few rarely used settings. The **Mode** switch is at the bottom of the Home panel (the Room page in VR). Switching
 resets nothing.
 
-- **[ZFX Shaders](docs/zfx.md):** sun, moon and sky light, optional lamp light, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Ten presets are ready: Natural, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
-- **[ZFX Effects](docs/zfx.md#zfx-effects):** change the amount, size, speed, brightness and colour of the game's own effects, such as fire, tag bursts, hand taps, cosmetics, splashes and rain, or hide them. Only your screen changes.
+- **ZFX Shaders:** sun, moon and sky light, optional lamp light, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Ten presets are ready: Natural, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
+- **ZFX Effects:** change the amount, size, speed, brightness and colour of the game's own effects, such as fire, tag bursts, hand taps, cosmetics, splashes and rain, or hide them. Only your screen changes.
 - **Skies:** **Day & Night** moves a live sun across the sky with the game's clock, through sunset into nights with their own stars, galaxy and moon. Or pick a painted sky, or add your own 360 degree panorama.
 - **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.
 - **Wardrobe:** open **Your Player → Wardrobe**, pick a category and drag or scroll sideways to browse. Click a cosmetic to wear it, and choose a hand for two-sided ones. Drag your player to turn it and double-click to face it forward. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab with a 3D mirror beside it, and **Back** returns to where you came from.
@@ -38,8 +38,8 @@ resets nothing.
 - **Overlays:** nametags, minimap, leaderboard, two-team scoreboard and timer, kill feed, and closest-lava distance.
 - **AutoRef:** a voice referee for scrims that tracks teams, positions, timing, score and warnings.
 - **Replay Studio:** record players, cosmetics, voices and world state. Watch a highlight reel, loop a shot or save a trimmed replay with its camera path.
-- **Creator tools:** a replay library, a keyframe camera path editor, transitions, vertical framing and letterbox, a replay voice mixer and audio ducking. See [creator tools](docs/creator.md).
-- **[Video export](docs/creator.md#export-video)** lets you render replays to MP4 or PNG sequences. The first MP4 render downloads FFmpeg if needed.
+- **Creator tools:** a replay library, a keyframe camera path editor, transitions, vertical framing and letterbox, a replay voice mixer and audio ducking.
+- **Video export:** render replays to MP4 or PNG sequences. The first MP4 render downloads FFmpeg if needed.
 - **OBS control:** record, stream and switch scenes in OBS Studio from inside the game.
 - **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
@@ -72,8 +72,6 @@ full control list and the Presets panel to save a setup.
 In VR, touch controls to use them and grip the panel handles or camera side bars to move them.
 Tap **SAVE SPOT** on the tablet to save its position and angle. In **Settings → Panel → Home Shortcuts**, pin up to three controls or choose **Context** for a shortcut that follows your activity.
 Freecam and WASD flight are desktop-only.
-
-See [room and inspector controls](docs/player-tools.md) for matchmaking limits and pointing in VR.
 
 ## Saved files
 
@@ -108,11 +106,10 @@ Set `GamePath` in `Directory.Build.props` if your game is outside the default St
 dotnet build .\Zetori.csproj -c Release --nologo
 ```
 
-See the [UI guide](docs/UI.md) for UI development and [the ZFX guide](docs/zfx.md) for rebuilding the shaders.
+See the [UI guide](docs/UI.md) for UI development.
 
 The build copies the versioned DLL into the game's `BepInEx\plugins\Zetori\` folder.
-See [the integration guide](docs/integrations.md) for read-only access from another BepInEx plugin,
-[CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release steps, and
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release steps, and
 [CLAUDE.md](CLAUDE.md) for development guidance.
 
 ## License

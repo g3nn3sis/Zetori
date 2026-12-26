@@ -181,7 +181,7 @@ UI/InGame/Interaction/ Game hand tracking, pointer, press and keyboard input, ha
 UI/InGame/Pages/       Home, sections, players, recorded-player, report and mirror pages
 UI/InGame/Visuals/     VR panel drawing: element visuals, text styles, icons, images, theme, clipping and wireframe
 Updates/               Update check and install, What's New release notes
-Integrations/          ClientSnapshotV1, the public read-only API for other plugins (docs/integrations.md)
+Integrations/          ClientSnapshotV1, the public read-only API for other plugins
 DiscordRichPresence/   Mod-side Discord integration
 External/              Vendored third-party source (DiscordRPC, built as its own DLL by Tools/DiscordRPC) — do not modify
 Tests/                 Zetori.Tests: xunit project for the pure-logic code (anything that runs without a Unity scene); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
@@ -405,4 +405,3 @@ unavailable. Every worker follows the same repository rules.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution policy, code style, release steps
 - [README.md](README.md) — what the mod does, install, controls, build-from-source
 - [docs/UI.md](docs/UI.md) — desktop panel integration, styles and UI checks
-- [docs/integrations.md](docs/integrations.md) — the read-only API for other plugins
