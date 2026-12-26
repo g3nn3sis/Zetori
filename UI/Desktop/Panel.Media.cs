@@ -52,9 +52,12 @@ namespace Zetori.UI.Desktop
             if (Event.current.type == EventType.Repaint) DrawMedia(area, thumbnail);
         }
 
+        private static Rect Inset(Rect area) =>
+            new Rect(area.x + MediaInset, area.y + MediaInset, area.width - MediaInset * 2f, area.height - MediaInset * 2f);
+
         private static void DrawMedia(Rect area, Thumbnail thumbnail)
         {
-            var inner = new Rect(area.x + MediaInset, area.y + MediaInset, area.width - MediaInset * 2f, area.height - MediaInset * 2f);
+            Rect inner = Inset(area);
             if (inner.width <= 0f || inner.height <= 0f || !thumbnail(out Texture texture, out Rect uv, out float aspect)) return;
             float height = Mathf.Min(inner.width / aspect, inner.height);
             var size = new Vector2(height * aspect, height);

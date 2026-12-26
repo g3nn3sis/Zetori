@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace;
 
 namespace Zetori.UI.Desktop
 {
@@ -28,12 +29,12 @@ namespace Zetori.UI.Desktop
                 GUILayout.BeginVertical(previewColumn);
                 try
                 {
-                    Rect preview = Reserve(width);
+                    Rect preview = Reserve(Mathf.Floor(image != null ? width * image.height / image.width : width));
                     DragPreview(preview, image != null, ref orbit);
                     if (Event.current.type == EventType.Repaint)
                     {
                         GUI.skin.box.Draw(preview, GUIContent.none, false, false, false, false);
-                        if (image != null) GUI.DrawTexture(preview, image, ScaleMode.ScaleToFit);
+                        if (image != null) GUI.DrawTexture(Inset(preview), image, ScaleMode.ScaleAndCrop);
                         else GUI.Label(preview, "Preview unavailable");
                         if (image != null) CustomHint(preview, "Drag to look around your player. Double-click to face forward.");
                     }
@@ -128,7 +129,11 @@ namespace Zetori.UI.Desktop
                 if (GUI.Button(image, GUIContent.none, GUIStyle.none)) select();
                 if (current.type == EventType.Repaint)
                 {
-                    GUI.skin.button.Draw(image, GUIContent.none, hover, false, equipped, false);
+                    if (Surface is PanelWindow window)
+                    {
+                        window.DrawTileFrame(image, equipped);
+                        window.Settle();
+                    }
                     if (pointerInCollection) CustomHint(image, hint);
                     if (previous && image.width > 8f && thumbnail(out Texture texture, out Rect uv, out float aspect))
                     {
