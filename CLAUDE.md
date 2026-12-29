@@ -372,7 +372,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `CasterConfig` entry, a case in `Toast.Setting` (it throws otherwise) and a control in Notifications.
 - Look up an internal game type with `GameTypes.Find`. `AccessTools.TypeByName` searches every loaded assembly and froze start-up.
 - With a headset on, ZFX takes a cheaper route: `ZfxView.Headset.cs` and `ZfxHeadset.hlsl` shade a small picture and apply it in one
-  full-size pass. A change to how `ZfxLighting.hlsl` or `ZfxFinish.hlsl` looks has to be made there too. Own Light still uses the full route.
+  full-size pass. A change to how `ZfxLighting.hlsl` or `ZfxFinish.hlsl` looks has to be made there too. Own Light uses the full route, so the headset leaves it out at Performance (`ZfxBudget.Relights`).
+- Own Light replaces the painted light, so it works from `OpaquePicture`, a copy taken before see-through things are drawn, and puts
+  flames, glass and nametags back on top. Bounce and reflections read last frame's finished light, so keep `FinishedBounce` low enough not to feed itself.
+- `ZfxControls` defaults are Natural. When they change, `ClassicLook` holds the former values for Natural Classic and Clear View, and a new
+  control needs its value there.
 - A video export runs slower or faster than real time. Anything in the picture that moves by itself steps with `PictureClock.Step`,
   not `Time.unscaledDeltaTime`, or it runs at the wrong speed in the video.
 - Desktop controls already play interaction cues through `DesktopHost`; elsewhere call `InteractionSounds.Play`, which

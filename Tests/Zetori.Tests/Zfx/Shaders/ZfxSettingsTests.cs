@@ -74,8 +74,39 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.Equal(0.75f, settings.Of(ZfxControl.Grain).Value);
         }
 
+        [Fact]
+        public void AnUntouchedClassicNaturalMovesToTheNewLight()
+        {
+            settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
+            settings.Preset.Value = ZfxPresets.DefaultName;
+            settings.Upgrade(Stored(_ => true));
+            Assert.True(Current().Matches(new ZfxLook()));
+        }
+
+        [Fact]
+        public void AChangedClassicNaturalKeepsItsSliders()
+        {
+            settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
+            settings.Preset.Value = ZfxPresets.DefaultName;
+            settings.Of(ZfxControl.Bloom).Value = 0.9f;
+            settings.Upgrade(Stored(_ => true));
+            Assert.Equal(0.9f, settings.Of(ZfxControl.Bloom).Value);
+            Assert.Equal(0f, settings.Of(ZfxControl.OwnLight).Value);
+        }
+
+        [Fact]
+        public void NaturalClassicPickedOnPurposeStays()
+        {
+            settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
+            settings.Upgrade(Stored(_ => true));
+            Assert.Equal(ZfxPresets.Classic, settings.Preset.Value);
+            Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.Classic)!.Look));
+        }
+
         private void UseFormerNatural()
         {
+            settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
+            settings.Preset.Value = ZfxPresets.DefaultName;
             foreach ((ZfxControl control, float value) in FormerValues) settings.Of(control).Value = value;
         }
 

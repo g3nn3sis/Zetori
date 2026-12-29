@@ -6,8 +6,6 @@ namespace Zetori.Zfx.Shaders.Looks
 {
     internal static class FormerNatural
     {
-        private const float Tolerance = 0.0005f;
-
         private static readonly Dictionary<ZfxControl, float> replaced = new Dictionary<ZfxControl, float>
         {
             [ZfxControl.Occlusion] = 0.6f,
@@ -40,15 +38,6 @@ namespace Zetori.Zfx.Shaders.Looks
             [ZfxControl.MotionBlur] = 0f
         };
 
-        internal static bool Matches(ZfxLook look)
-        {
-            for (int i = 0; i < ZfxControls.Count; i++)
-            {
-                var control = (ZfxControl)i;
-                float former = replaced.TryGetValue(control, out float value) ? value : ZfxControls.Of(control).Default;
-                if (Math.Abs(look[control] - former) > Tolerance) return false;
-            }
-            return true;
-        }
+        internal static float ValueOf(ZfxControl control) => replaced.TryGetValue(control, out float value) ? value : ClassicLook.Look[control];
     }
 }

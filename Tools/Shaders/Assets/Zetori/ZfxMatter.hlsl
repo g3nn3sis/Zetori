@@ -76,9 +76,10 @@ float ZfxOpenSky(float3 world, float turn)
     float farEdge = _ZfxFarCover.w > 0.5 ? ZfxCoverEdge(far.xy) : 0.0;
     float closed = 0.0;
     float total = 0.0;
-    for (int i = 0; i < 14; i++)
+    int taps = max((int)(_ZfxWorldShadow.y * 0.5), 3);
+    for (int i = 0; i < taps; i++)
     {
-        float2 offset = ZfxSpiral(i, 14, turn);
+        float2 offset = ZfxSpiral(i, taps, turn);
         float weight = 1.2 - dot(offset, offset) * 0.7;
         float covered = 0.0;
         if (nearEdge < 1.0 && farEdge > 0.0)

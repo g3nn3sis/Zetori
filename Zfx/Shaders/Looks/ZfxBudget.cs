@@ -55,6 +55,8 @@ namespace Zetori.Zfx.Shaders.Looks
             _ => new ZfxBudget(2f / 3f, 3, 16, 20, 44, 3, 6, 36, 36, 3072, 20, 24)
         };
 
+        internal static bool Relights(ZfxQuality quality, bool eased) => !eased || quality > ZfxQuality.Performance;
+
         internal static bool ReadsSurfaces(bool eased, bool lightNeedsThem) => lightNeedsThem || !eased;
     }
 }

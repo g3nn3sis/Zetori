@@ -10,6 +10,7 @@ namespace Zetori.Zfx.Shaders
     internal sealed class ZfxSettings
     {
         private const string Section = "ZFX";
+        private const float Tolerance = 0.0005f;
 
         private readonly ConfigEntry<float>[] controls = new ConfigEntry<float>[ZfxControls.Count];
 
@@ -24,7 +25,7 @@ namespace Zetori.Zfx.Shaders
             HeadsetQuality = config.Bind(Section, "Headset Quality", ZfxQuality.Performance, "How many rays and steps ZFX uses in the headset. Lower is faster.");
             KeepFrameRate = config.Bind(Section, "Keep Frame Rate", true, "Lower ZFX quality by itself when the game falls behind, and raise it again when there is room. With a headset on, the game window stays at Performance so your view comes first.");
             SmoothEdges = config.Bind(Section, "Smooth Edges", true, "Anti-aliasing that softens jagged edges.");
-            RealSurfaces = config.Bind(Section, "Real Surfaces", true, "Reads the true colour, shape and shine of everything in view, for sharper light and Own Light. Draws the map once more, so turn it off on a slow PC. In the headset only Own Light and Lamp Light use it.");
+            RealSurfaces = config.Bind(Section, "Real Surfaces", true, "Reads the true colour, shape and shine of everything in view, for sharper light and Own Light. Draws the map once more, so turn it off on a slow PC. In the headset only Own Light uses it.");
             SteadyPicture = config.Bind(Section, "Steady Picture", false, "Blends each frame with the last few so edges and leaves stop shimmering. Never used in the headset.");
             RainReacts = config.Bind(Section, "Rain Wets The World", true, "Add puddles, wet surfaces and mist while it rains in the game.");
             for (int i = 0; i < controls.Length; i++)
@@ -79,11 +80,20 @@ namespace Zetori.Zfx.Shaders
 
         internal void Upgrade(HashSet<(string Section, string Key)> stored)
         {
-            var saved = new ZfxLook();
-            Read(saved);
-            bool former = !stored.Contains(KeyOf(ZfxControl.WorldShadows)) && Preset.Value == ZfxPresets.DefaultName && FormerNatural.Matches(saved);
-            if (former) Use(ZfxPresets.Find(ZfxPresets.DefaultName)!);
+            bool natural = Preset.Value == ZfxPresets.DefaultName;
+            bool first = !stored.Contains(KeyOf(ZfxControl.WorldShadows)) && Holds(FormerNatural.ValueOf, stored);
+            if (natural && (first || Holds(control => ClassicLook.Look[control], stored))) Use(ZfxPresets.Find(ZfxPresets.DefaultName)!);
             else FillMissing(stored);
+        }
+
+        private bool Holds(Func<ZfxControl, float> expected, HashSet<(string Section, string Key)> stored)
+        {
+            for (int i = 0; i < controls.Length; i++)
+            {
+                var control = (ZfxControl)i;
+                if (stored.Contains(KeyOf(control)) && Math.Abs(controls[i].Value - expected(control)) > Tolerance) return false;
+            }
+            return true;
         }
 
         internal void FillMissing(HashSet<(string Section, string Key)> stored)

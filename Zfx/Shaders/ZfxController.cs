@@ -182,8 +182,15 @@ namespace Zetori.Zfx.Shaders
 
         private bool EasesWindow => headsetInUse && Settings.KeepFrameRate.Value && !PictureClock.Paced;
 
-        private bool ReadsSurfaces(bool eased) =>
-            Settings.RealSurfaces.Value && ZfxBudget.ReadsSurfaces(eased, look.Uses(ZfxControl.OwnLight) || look.Uses(ZfxControl.LampLight));
+        private bool Relights(ZfxQuality quality, bool eased) =>
+            Settings.RealSurfaces.Value && look.Uses(ZfxControl.OwnLight) && ZfxBudget.Relights(quality, eased);
+
+        private bool WindowRelights => Settings.OnScreen.Value && Relights(WindowQuality, EasesWindow);
+
+        private bool HeadsetRelights => headsetInUse && Settings.InHeadset.Value && Relights(HeadsetQuality, true);
+
+        private bool ReadsSurfaces(ZfxQuality quality, bool eased) =>
+            Settings.RealSurfaces.Value && ZfxBudget.ReadsSurfaces(eased, Relights(quality, eased));
 
         private ZfxEnvironment Surroundings(float deltaTime)
         {
@@ -217,7 +224,7 @@ namespace Zetori.Zfx.Shaders
         }
 
         private bool MarksPlayers =>
-            (Settings.OnScreen.Value && ReadsSurfaces(EasesWindow)) || (headsetInUse && Settings.InHeadset.Value && ReadsSurfaces(true));
+            (Settings.OnScreen.Value && ReadsSurfaces(WindowQuality, EasesWindow)) || (headsetInUse && Settings.InHeadset.Value && ReadsSurfaces(HeadsetQuality, true));
 
         private bool AllRest => (WindowRests || !Settings.OnScreen.Value) && HeadsetRests;
 
@@ -226,7 +233,7 @@ namespace Zetori.Zfx.Shaders
         private void CoverWorld()
         {
             if (AllRest) return;
-            bool relights = look.Uses(ZfxControl.OwnLight) && Settings.RealSurfaces.Value;
+            bool relights = WindowRelights || HeadsetRelights;
             bool shades = NeedsCover && environment.SunVisibility > ZfxView.LeastSunVisibility;
             if ((!relights && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
             DrawOneCover(centre, layers, ZfxBudget.For(quality).CoverResolution, shades, relights);
@@ -346,8 +353,8 @@ namespace Zetori.Zfx.Shaders
             bool rests = headset ? HeadsetRests : WindowRests;
             if (!eased && Settings.SteadyPicture.Value) Shake(camera, view);
             else view.HoldStill();
-            view.Configure(rests ? restingLook : look, quality, Settings.SmoothEdges.Value, ReadsSurfaces(eased), headset, eased, surroundings, grade!.Texture);
-            camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(view);
+            view.Configure(rests ? restingLook : look, quality, Settings.SmoothEdges.Value, ReadsSurfaces(quality, eased), headset, eased, surroundings, grade!.Texture);
+            view.Enqueue(camera.GetUniversalAdditionalCameraData().scriptableRenderer);
         }
 
         private void Shake(Camera camera, ZfxView view)

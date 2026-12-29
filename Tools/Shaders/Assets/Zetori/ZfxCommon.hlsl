@@ -34,6 +34,7 @@ TEXTURE2D_X(_ZfxBaked);
 TEXTURE2D_X(_ZfxFilter);
 TEXTURE2D_X(_ZfxGain);
 TEXTURE2D_X(_ZfxVeil);
+TEXTURE2D_X(_ZfxOpaque);
 TEXTURE2D_X(_ZfxAlbedo);
 TEXTURE2D_X(_ZfxSurfaceNormal);
 TEXTURE2D_X(_ZfxEmission);
@@ -93,6 +94,7 @@ float4 _ZfxLens;
 float4 _ZfxFocus;
 float4 _ZfxFinish;
 float4 _ZfxFuse;
+float4 _ZfxRelit;
 float4 _ZfxStyle;
 float4 _ZfxStyleColor;
 

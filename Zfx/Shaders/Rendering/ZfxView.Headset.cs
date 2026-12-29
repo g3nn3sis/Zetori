@@ -15,6 +15,7 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private TextureHandle RecordFused(RenderGraph graph, TextureHandle color, TextureHandle depth, GraphicsFormat format, bool smooths)
         {
+            SetRelit(false);
             bool glows = look.Uses(ZfxControl.Bloom);
             material.SetVector(ZfxShaderIds.Fuse, new Vector4(Shades ? 1f : 0f, smooths ? 1f : 0f, 0f, 0f));
             TextureHandle picture = Shades || glows || Meters ? RecordShrink(graph, color, format) : TextureHandle.nullHandle;

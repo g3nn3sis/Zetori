@@ -86,6 +86,8 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal static readonly int Filter = Shader.PropertyToID("_ZfxFilter");
         internal static readonly int Gain = Shader.PropertyToID("_ZfxGain");
         internal static readonly int Veil = Shader.PropertyToID("_ZfxVeil");
+        internal static readonly int Opaque = Shader.PropertyToID("_ZfxOpaque");
+        internal static readonly int Relit = Shader.PropertyToID("_ZfxRelit");
         internal static readonly int Fuse = Shader.PropertyToID("_ZfxFuse");
         internal static readonly int Finish = Shader.PropertyToID("_ZfxFinish");
         internal static readonly int Style = Shader.PropertyToID("_ZfxStyle");

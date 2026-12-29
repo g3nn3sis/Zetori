@@ -17,6 +17,12 @@ namespace Zetori.Zfx.Shaders.Looks
             foreach ((ZfxControl control, float value) in changes) look[control] = value;
         }
 
+        internal ZfxPreset(string name, string description, ZfxLook basis, params (ZfxControl Control, float Value)[] changes) : this(name, description)
+        {
+            look.CopyFrom(basis);
+            foreach ((ZfxControl control, float value) in changes) look[control] = value;
+        }
+
         internal string Name { get; }
 
         internal string Description { get; }

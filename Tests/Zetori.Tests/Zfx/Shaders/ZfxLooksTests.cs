@@ -41,6 +41,25 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.Null(ZfxPresets.Find("missing"));
         }
 
+        [Theory]
+        [InlineData((int)ZfxControl.OwnLight, 0f, 0f)]
+        [InlineData((int)ZfxControl.LampLight, 0f, 0f)]
+        [InlineData((int)ZfxControl.SunLight, 0.75f, 0f)]
+        [InlineData((int)ZfxControl.Reflections, 0.38f, 0f)]
+        [InlineData((int)ZfxControl.Exposure, 0.04f, 0.18f)]
+        [InlineData((int)ZfxControl.Contrast, -0.04f, 0.2f)]
+        [InlineData((int)ZfxControl.Saturation, 0.16f, 0.16f)]
+        [InlineData((int)ZfxControl.Temperature, -0.21f, -0.21f)]
+        [InlineData((int)ZfxControl.Tint, 0.16f, 0.16f)]
+        [InlineData((int)ZfxControl.Filmic, 0.28f, 0f)]
+        [InlineData((int)ZfxControl.Sharpen, 0.55f, 0.55f)]
+        [InlineData((int)ZfxControl.Vignette, 0.95f, 0f)]
+        public void NaturalClassicAndClearViewKeepTheirFormerValues(int control, float classic, float clear)
+        {
+            Assert.Equal(classic, ZfxPresets.Find(ZfxPresets.Classic)!.Look[(ZfxControl)control]);
+            Assert.Equal(clear, ZfxPresets.Find(ZfxPresets.ClearView)!.Look[(ZfxControl)control]);
+        }
+
         [Fact]
         public void LooksClampToTheirRange()
         {
@@ -63,9 +82,9 @@ namespace Zetori.Tests.Zfx.Shaders
         [Fact]
         public void EveryOtherPresetBringsItsOwnSky()
         {
-            Assert.InRange(ZfxPresets.All.Count, 5, 10);
+            Assert.InRange(ZfxPresets.All.Count, 5, 11);
             foreach (ZfxPreset preset in ZfxPresets.All)
-                Assert.Equal(preset.Name != ZfxPresets.DefaultName && preset.Name != ZfxPresets.ClearView, preset.Sky.HasValue);
+                Assert.Equal(preset.Name is not (ZfxPresets.DefaultName or ZfxPresets.Classic or ZfxPresets.ClearView), preset.Sky.HasValue);
         }
 
         [Fact]
@@ -145,6 +164,14 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.True(ZfxBudget.ReadsSurfaces(false, false));
             Assert.False(ZfxBudget.ReadsSurfaces(true, false));
             Assert.True(ZfxBudget.ReadsSurfaces(true, true));
+        }
+
+        [Fact]
+        public void TheHeadsetKeepsItsCheapLightAtPerformance()
+        {
+            Assert.False(ZfxBudget.Relights(ZfxQuality.Performance, true));
+            Assert.True(ZfxBudget.Relights(ZfxQuality.Balanced, true));
+            Assert.All((ZfxQuality[])Enum.GetValues(typeof(ZfxQuality)), quality => Assert.True(ZfxBudget.Relights(quality, false)));
         }
 
         [Theory]
