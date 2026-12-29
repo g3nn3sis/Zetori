@@ -3,12 +3,14 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Previews.Effects;
 using Zetori.Replay;
+using Zetori.Zfx.Effects.Engine;
 using Zetori.Zfx.Effects.Tracking;
 using Zetori.Zfx.Effects.Tuning;
 
@@ -16,10 +18,9 @@ namespace Zetori.Zfx.Effects
 {
     internal sealed class EffectController : ObjectComponent
     {
-        private const float ScanInterval = 8f;
+        private const float ScanInterval = 20f;
         private const float SettleSeconds = 1.5f;
-        private const int SortedPerFrame = 60;
-        private const int AdjustedPerFrame = 120;
+        private const double FrameShare = 0.3;
 
         private static readonly EffectTuning[] Tunings = Enumerable.Repeat(EffectTuning.Plain, EffectGroups.Count).ToArray();
 
@@ -28,12 +29,15 @@ namespace Zetori.Zfx.Effects
             () => FindObjectsByType<Campfire>(FindObjectsInactive.Include, FindObjectsSortMode.None),
             () => FindObjectsByType<WaterRippleEffect>(FindObjectsSortMode.None),
             () => FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None),
-            () => FindObjectsByType<TrailRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            () => FindObjectsByType<TrailRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+            () => FindObjectsByType<SnowballThrowable>(FindObjectsInactive.Include, FindObjectsSortMode.None)
         };
 
         private static EffectController? instance;
 
-        private readonly EffectRoster roster = new EffectRoster();
+        private readonly Stopwatch work = new Stopwatch();
+        private EffectEngine engine = null!;
+        private EffectRoster roster = null!;
         private readonly List<Component> waiting = new List<Component>();
         private bool settingsChanged = true;
         private bool adjusting;
@@ -55,6 +59,8 @@ namespace Zetori.Zfx.Effects
         {
             base.Awake();
             instance = this;
+            engine = new EffectEngine();
+            roster = new EffectRoster(engine.World);
             WatchSetting(Settings.Enabled, OnSettingChanged);
             foreach (EffectGroupSettings group in Settings.Groups)
             {
@@ -90,8 +96,11 @@ namespace Zetori.Zfx.Effects
             catch (Exception e) { Log.ExceptionOnce("effect-changed", e, "Adjusting an effect the game changed failed"); }
         }
 
+        private bool HasTime => work.Elapsed.TotalMilliseconds < FrameShare;
+
         private void Update()
         {
+            work.Restart();
             if (settingsChanged) ReadSettings();
             if (wasReplaying != ReplaySession.IsReplaying)
             {
@@ -103,6 +112,13 @@ namespace Zetori.Zfx.Effects
             ContinuePass();
         }
 
+        private void LateUpdate()
+        {
+            if (!adjusting && !engine.World.IsAlive) return;
+            try { engine.Step(); }
+            catch (Exception e) { Log.ExceptionOnce("effect-engine", e, "Drawing the effects failed"); }
+        }
+
         protected override void OnShutdown()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -111,6 +127,7 @@ namespace Zetori.Zfx.Effects
             for (int i = 0; i < Tunings.Length; i++) Tunings[i] = EffectTuning.Plain;
             for (int i = 0; i < roster.Count; i++) Use(roster[i]);
             roster.Clear();
+            engine.Dispose();
         }
 
         private void OnSettingChanged() => settingsChanged = true;
@@ -131,6 +148,7 @@ namespace Zetori.Zfx.Effects
                 adjusting |= !tuning.IsPlain;
             }
             version++;
+            engine.World.Tune();
             passWanted = true;
             if (adjusting && !wasAdjusting) nextScan = 0f;
         }
@@ -156,8 +174,7 @@ namespace Zetori.Zfx.Effects
 
         private void SortWaiting()
         {
-            int stop = Math.Min(waiting.Count, nextWaiting + SortedPerFrame);
-            for (; nextWaiting < stop; nextWaiting++)
+            for (; nextWaiting < waiting.Count && HasTime; nextWaiting++)
             {
                 Component source = waiting[nextWaiting];
                 if (source != null && !IsRestingInPool(source)) Sort(source);
@@ -183,8 +200,7 @@ namespace Zetori.Zfx.Effects
                 passWanted = false;
                 next = 0;
             }
-            int stop = Math.Min(roster.Count, next + AdjustedPerFrame);
-            for (; next < stop; next++) Use(roster[next]);
+            for (; next < roster.Count && HasTime; next++) Use(roster[next]);
             if (next >= roster.Count && !adjusting && !passWanted) roster.Clear();
         }
 
@@ -201,12 +217,15 @@ namespace Zetori.Zfx.Effects
                 bool moved = group is EffectGroup wanted && effect.Group != wanted;
                 if (moved) effect.Group = group!.Value;
                 if (moved || effect.Version != version) Use(effect);
+                effect.OnAppeared();
             }
         }
 
         private void UseAgain(Component source)
         {
-            if (roster.Find(source) is TunedEffect effect) Use(effect);
+            if (roster.Find(source) is not TunedEffect effect) return;
+            Use(effect);
+            effect.OnAppeared();
         }
 
         private static bool IsRestingInPool(Component source) =>

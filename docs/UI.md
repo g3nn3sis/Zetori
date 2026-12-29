@@ -133,7 +133,7 @@ The headset and HUD editor use the full gradient.
 - Point at ZFX presets, skies, effect groups and players. Check that the left side panel previews each one.
 - Open **ZFX Shaders**, **Skies** and **Time**. Check that every tile and the left side panel show the Forest photo that belongs to it.
 - Check that Steam and Meta logos and cosmetic pictures have no black background, on the window and in the headset.
-- Open **ZFX Effects** and point at every group. Check that real effects play on the left side panel and follow the sliders.
+- Open **ZFX Effects** and point at every group. Check that the effects play on the left side panel, follow the sliders and change with **Realistic**.
 - Open a player with cosmetics. Check the fur banner, live tiles, cosmetic pictures and buttons.
 - Open **VR Camera** in the headset and turn **Stream** on. Check that the left side panel shows the same picture as the game window, with ZFX,
   and stays dark inside itself when the camera faces it. Change shots, save a spot and go back to it. Repeat with **F8** on desktop.

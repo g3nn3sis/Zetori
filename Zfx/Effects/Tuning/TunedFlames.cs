@@ -3,6 +3,8 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Zfx.Effects.Engine;
+using Zetori.Zfx.Effects.Engine.Drawing;
 
 namespace Zetori.Zfx.Effects.Tuning
 {
@@ -23,10 +25,10 @@ namespace Zetori.Zfx.Effects.Tuning
                 surface = new EffectSurface(renderer);
             }
 
-            internal void Adjust(in EffectTuning tuning)
+            internal void Adjust(in EffectTuning tuning, bool replaced)
             {
                 if (flame == null) return;
-                visibility?.Show(tuning.Shown);
+                visibility?.Show(tuning.Shown && !replaced);
                 surface?.Adjust(tuning, EffectColors.Of(tuning), true);
                 Vector3 size = scale.Original(flame.localScale) * tuning.Size;
                 if (!scale.NeedsWrite(flame.localScale, size)) return;
@@ -37,17 +39,24 @@ namespace Zetori.Zfx.Effects.Tuning
 
         private readonly Campfire fire;
         private readonly Tongue[] tongues;
+        private readonly CampfireFollower follower;
+        private readonly EffectScene scene;
         private readonly TunedValue<Vector3> flicker = new TunedValue<Vector3>((a, b) => a == b);
 
-        internal TunedFlames(Campfire fire) : base(fire, EffectGroup.Fire, false)
+        internal TunedFlames(Campfire fire, EffectScene scene) : base(fire, EffectGroup.Fire, false)
         {
             this.fire = fire;
+            this.scene = scene;
+            follower = new CampfireFollower(fire);
             tongues = new[] { fire.baseFire, fire.middleFire, fire.topFire }.Where(flame => flame != null).Select(flame => new Tongue(flame)).ToArray();
         }
 
         protected override void Adjust(in EffectTuning tuning)
         {
-            foreach (Tongue tongue in tongues) tongue.Adjust(tuning);
+            bool realistic = tuning.Realistic && EffectMaterials.Available;
+            if (realistic) scene.Follow(follower);
+            else scene.Release(follower);
+            foreach (Tongue tongue in tongues) tongue.Adjust(tuning, realistic);
             var current = new Vector3(fire.baseMultiplier, fire.middleMultiplier, fire.topMultiplier);
             Vector3 pace = flicker.Original(current) * tuning.Speed;
             if (!flicker.NeedsWrite(current, pace)) return;

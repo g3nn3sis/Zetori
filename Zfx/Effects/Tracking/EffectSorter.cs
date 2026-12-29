@@ -10,6 +10,7 @@ using GorillaTagScripts.Builder;
 using TagEffects;
 using UnityEngine;
 using Zetori.Replay;
+using Zetori.Zfx.Effects.Engine;
 
 namespace Zetori.Zfx.Effects.Tracking
 {
@@ -42,6 +43,12 @@ namespace Zetori.Zfx.Effects.Tracking
             foreach ((Type owner, EffectGroup? group) in Owners)
                 if (effect.GetComponentInParent(owner, true) != null) return group;
             return EffectNames.Sort(Path(effect));
+        }
+
+        internal static StandIn PartOf(ParticleSystem system, EffectGroup group)
+        {
+            if (!system.TryGetComponent(out ParticleSystemRenderer renderer) || renderer.sharedMaterial == null) return StandIn.None;
+            return StandIns.Choose(group, Path(system), renderer.sharedMaterial.name, renderer.renderMode == ParticleSystemRenderMode.Mesh);
         }
 
         internal static bool IsAsleep(Component effect)

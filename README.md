@@ -28,7 +28,7 @@ a few rarely used settings. The **Mode** switch is at the bottom of the Home pan
 resets nothing.
 
 - **ZFX Shaders:** sun, moon and sky light, optional lamp light, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Ten presets are ready: Natural, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
-- **ZFX Effects:** change the amount, size, speed, brightness and colour of the game's own effects, such as fire, tag bursts, hand taps, splashes and rain, or hide them. Only your screen changes.
+- **ZFX Effects:** realistic fire, snowballs, water, lava, sparks, dust, rain, snow and smoke in place of the game's own. Turn **Realistic** off for any group to keep the game's look, change its amount, size, speed, brightness and colour, or hide it. Cosmetics are left alone, and only your screen changes.
 - **Skies:** **Day & Night** moves a live sun across the sky with the game's clock, through sunset into nights with their own stars, galaxy and moon. Or pick a painted sky, or add your own 360 degree panorama.
 - **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.
 - **Wardrobe:** open **Your Player → Wardrobe**, pick a category and drag or scroll sideways to browse. Click a cosmetic to wear it, and choose a hand for two-sided ones. Drag your player to turn it and double-click to face it forward. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab with a 3D mirror beside it, and **Back** returns to where you came from.

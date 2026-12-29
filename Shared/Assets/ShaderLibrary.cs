@@ -13,16 +13,30 @@ namespace Zetori.Shared.Assets
         internal const string Surface = "ZfxSurface";
         internal const string Sky = "ZetoriSky";
         internal const string SkyMap = "ZetoriSkyMap";
+        internal const string Effect = "ZfxEffect";
+        internal const string EffectBend = "ZfxEffectBend";
+        internal const string EffectSolid = "ZfxEffectSolid";
+        internal const string EffectGlow = "ZfxEffectGlow";
+        internal const string Flame = "flame";
+        internal const string Smoke = "smoke";
+        internal const string Splash = "splash";
 
         private const string Resource = "Zetori.Shaders.zetori.shaders";
 
         private static readonly Dictionary<string, Shader> shaders = new Dictionary<string, Shader>();
+        private static readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>();
         private static bool loaded;
 
         internal static Shader? Find(string name)
         {
             if (!loaded) Load();
             return shaders.TryGetValue(name, out Shader? shader) && shader != null ? shader : null;
+        }
+
+        internal static Texture2D? Picture(string name)
+        {
+            if (!loaded) Load();
+            return pictures.TryGetValue(name, out Texture2D? picture) && picture != null ? picture : null;
         }
 
         private static void Load()
@@ -37,7 +51,8 @@ namespace Zetori.Shared.Assets
             }
             try
             {
-                foreach (string name in new[] { Zfx, Surface, Sky, SkyMap }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Zfx, Surface, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Flame, Smoke, Splash }) Keep(name, bundle.LoadAsset<Texture2D>(name));
             }
             finally { bundle.Unload(false); }
         }
@@ -51,6 +66,17 @@ namespace Zetori.Shared.Assets
             }
             shader.hideFlags = HideFlags.DontUnloadUnusedAsset;
             shaders[name] = shader;
+        }
+
+        private static void Keep(string name, Texture2D? picture)
+        {
+            if (picture == null)
+            {
+                Log.Error($"The {name} picture could not be loaded.");
+                return;
+            }
+            picture.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            pictures[name] = picture;
         }
     }
 }

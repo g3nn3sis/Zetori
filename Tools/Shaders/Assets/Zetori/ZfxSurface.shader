@@ -56,6 +56,7 @@ Shader "Hidden/Zetori/ZFX Surface"
             float _Cutoff;
             float _Cull;
             float _SrcBlend;
+            float _ZfxUnseen;
 
             struct SurfaceAttributes
             {
@@ -136,7 +137,7 @@ Shader "Hidden/Zetori/ZFX Surface"
             SurfaceTargets SurfaceFragment(SurfaceVaryings input, bool front : SV_IsFrontFace)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                if (SurfaceIsHidden(front) || SurfaceIsUnseen(input.positionCS)) discard;
+                if (_ZfxUnseen > 0.5 || SurfaceIsHidden(front) || SurfaceIsUnseen(input.positionCS)) discard;
                 SurfaceTargets output;
                 float4 base = SurfaceBase(input);
                 if (_TransparencyMode == 1) clip(base.a - max(_Cutoff, 0.002));

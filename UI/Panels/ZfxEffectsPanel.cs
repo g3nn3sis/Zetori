@@ -43,8 +43,9 @@ namespace Zetori.UI.Panels
         internal static string Summary()
         {
             if (!Settings.Enabled.Value) return "Off";
-            int changed = Settings.Groups.Count(group => !group.Read().IsPlain);
-            return changed == 0 ? "As the game has them" : $"{changed} changed";
+            int changed = Settings.Groups.Count(group => !group.Read().IsUntouched);
+            if (changed > 0) return $"{changed} changed";
+            return Settings.Groups.Any(group => group.Realistic.Value) ? "Realistic" : "As the game has them";
         }
 
         private static void DrawFold(IPanelSurface panel, EffectGroupSettings group)
@@ -70,6 +71,7 @@ namespace Zetori.UI.Panels
 
         private static void DrawGroup(IPanelSurface panel, EffectGroupSettings group)
         {
+            DrawSwitch(panel, "Realistic", group.Realistic);
             RangeSlider.Draw(panel, "Amount", group.Amount, "F2", "x");
             RangeSlider.Draw(panel, "Size", group.Size, "F2", "x");
             RangeSlider.Draw(panel, "Speed", group.Speed, "F2", "x");

@@ -3,6 +3,8 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Zfx.Effects.Engine;
+using Zetori.Zfx.Effects.Engine.Drawing;
 
 namespace Zetori.Zfx.Effects.Tuning
 {
@@ -10,18 +12,27 @@ namespace Zetori.Zfx.Effects.Tuning
     {
         private readonly SpriteRenderer sprite;
         private readonly EffectVisibility visibility;
+        private readonly RippleFollower follower;
+        private readonly EffectScene scene;
         private readonly TunedValue<Color> color = new TunedValue<Color>(SameShade);
         private readonly TunedValue<Vector3> scale = new TunedValue<Vector3>((a, b) => a == b);
 
-        internal TunedRipple(SpriteRenderer sprite) : base(sprite, EffectGroup.Water, false)
+        internal TunedRipple(SpriteRenderer sprite, EffectScene scene) : base(sprite, EffectGroup.Water, false)
         {
+            this.scene = scene;
+            follower = new RippleFollower(sprite);
             this.sprite = sprite;
             visibility = new EffectVisibility(sprite);
         }
 
+        internal override void OnAppeared() => scene.Wake(follower);
+
         protected override void Adjust(in EffectTuning tuning)
         {
-            visibility.Show(tuning.Shown);
+            bool realistic = tuning.Realistic && EffectMaterials.Available;
+            if (realistic) scene.Follow(follower);
+            else scene.Release(follower);
+            visibility.Show(tuning.Shown && !realistic);
             Transform place = sprite.transform;
             Vector3 size = scale.Original(place.localScale) * tuning.Size;
             if (scale.NeedsWrite(place.localScale, size))

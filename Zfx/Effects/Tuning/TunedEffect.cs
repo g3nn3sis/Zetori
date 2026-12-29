@@ -33,6 +33,10 @@ namespace Zetori.Zfx.Effects.Tuning
             Version = version;
         }
 
+        internal virtual void OnAppeared()
+        {
+        }
+
         protected abstract void Adjust(in EffectTuning tuning);
 
         private bool IsAsleep()

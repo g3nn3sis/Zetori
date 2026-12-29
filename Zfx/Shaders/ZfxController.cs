@@ -83,6 +83,8 @@ namespace Zetori.Zfx.Shaders
 
         internal static bool HeadsetRests { get; private set; }
 
+        internal static bool LampsLit { get; private set; }
+
         private static ZfxSettings Settings => CasterConfig.Zfx;
 
         private static bool cutPending;
@@ -133,6 +135,7 @@ namespace Zetori.Zfx.Shaders
 
         private void LateUpdate()
         {
+            LampsLit = false;
             if (!Settings.Enabled.Value) return;
             try { Prepare(PictureClock.Step); }
             catch (Exception e) { Log.ExceptionOnce("zfx-prepare", e, "Preparing ZFX failed"); }
@@ -258,6 +261,7 @@ namespace Zetori.Zfx.Shaders
             environment.Lamps = lamps.Board.Places;
             environment.LampColors = lamps.Board.Colors;
             environment.LampCount = lamps.Board.Count;
+            LampsLit = true;
         }
 
         private bool TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)

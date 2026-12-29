@@ -6,6 +6,8 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Zetori.Replay.Cosmetics.Puppets;
 using Zetori.Zfx.Effects;
+using Zetori.Zfx.Effects.Engine;
+using Zetori.Zfx.Effects.Tracking;
 using Zetori.Zfx.Effects.Tuning;
 
 namespace Zetori.Previews.Effects
@@ -36,7 +38,9 @@ namespace Zetori.Previews.Effects
         private readonly List<TunedEffect> tuned = new List<TunedEffect>();
         private readonly List<float> across = new List<float>();
         private readonly List<float> upward = new List<float>();
+        private readonly List<bool> gameHidden = new List<bool>();
         private readonly CloneFlames? flames;
+        private readonly EffectScene scene;
         private readonly float cycle;
         private ParticleSystem.Particle[] particles = new ParticleSystem.Particle[256];
         private EffectTuning? used;
@@ -45,6 +49,7 @@ namespace Zetori.Previews.Effects
         private int version;
         private float sizes;
         private float averageSize;
+        private bool hiddenFromView;
 
         internal EffectClone(GameObject source, EffectGroup group, Transform stand, Vector2 room)
         {
@@ -69,15 +74,28 @@ namespace Zetori.Previews.Effects
             mount.transform.SetParent(null, false);
             mount.SetActive(true);
             Fit(stand, room);
-            foreach (ParticleSystem system in systems) tuned.Add(new TunedParticles(system, group, false));
+            scene = new EffectScene(mount.transform, _ => used ?? EffectTuning.Plain);
+            ParticleSystem[] originals = source.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < systems.Count; i++)
+            {
+                ParticleSystem original = originals.Length == systems.Count ? originals[i] : systems[i];
+                tuned.Add(new TunedParticles(systems[i], group, false, chosen => original != null ? EffectSorter.PartOf(original, chosen) : StandIn.None, scene));
+            }
             foreach (TrailRenderer trail in trails) tuned.Add(new TunedTrail(trail, group, false));
             Play();
         }
 
         internal void SetHiddenFromView(bool hidden)
         {
-            foreach (Renderer renderer in renderers)
-                if (renderer != null) renderer.forceRenderingOff = hidden || used is { Shown: false };
+            if (hidden == hiddenFromView) return;
+            hiddenFromView = hidden;
+            if (hidden) gameHidden.Clear();
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                if (hidden) gameHidden.Add(renderers[i] == null || renderers[i].forceRenderingOff);
+                if (renderers[i] != null) renderers[i].forceRenderingOff = hidden || gameHidden[i];
+            }
+            scene.SetHidden(hidden);
         }
 
         internal void Step(in EffectTuning tuning, float deltaTime)
@@ -85,7 +103,9 @@ namespace Zetori.Previews.Effects
             if (used is not { } before || !before.Equals(tuning)) Use(tuning);
             played += deltaTime * Mathf.Max(0.25f, tuning.Speed);
             if (played >= cycle) Play();
-            flames?.Step(deltaTime);
+            flames?.Step(scene, deltaTime);
+            scene.Step(deltaTime, mount.transform.position, 1f, false, false);
+            if (scene.Bends) EffectEngine.BendForPreview();
             if (trails.Count == 0) return;
             turn += deltaTime * OrbitRate;
             mount.transform.localPosition = new Vector3(Mathf.Cos(turn), Mathf.Sin(turn * 2f) * 0.5f, Mathf.Sin(turn)) * OrbitRadius;
@@ -95,6 +115,7 @@ namespace Zetori.Previews.Effects
         {
             used = tuning;
             version++;
+            scene.Tune();
             foreach (TunedEffect effect in tuned) effect.Use(tuning, version);
             flames?.Use(tuning);
             Play();
@@ -255,6 +276,7 @@ namespace Zetori.Previews.Effects
 
         public void Dispose()
         {
+            scene.Dispose();
             if (mount != null) UnityEngine.Object.Destroy(mount);
         }
     }

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Zfx.Effects.Engine;
 using Zetori.Zfx.Effects.Tuning;
 
 namespace Zetori.Zfx.Effects.Tracking
@@ -16,6 +17,10 @@ namespace Zetori.Zfx.Effects.Tracking
         private readonly List<ParticleSystem> particles = new List<ParticleSystem>();
         private readonly List<TrailRenderer> trails = new List<TrailRenderer>();
         private readonly List<int> gone = new List<int>();
+
+        private readonly EffectScene scene;
+
+        internal EffectRoster(EffectScene scene) => this.scene = scene;
 
         internal int Count => effects.Count;
 
@@ -47,6 +52,7 @@ namespace Zetori.Zfx.Effects.Tracking
             foreach (ParticleSystem system in particles) Add(found, system);
             foreach (TrailRenderer trail in trails) Add(found, trail);
             if (root.TryGetComponent(out WaterRippleEffect ripple)) Add(found, ripple);
+            if (root.TryGetComponent(out SlingshotProjectile projectile)) Add(found, projectile);
             inside = found.ToArray();
             pooled.Add(id, inside);
             return inside;
@@ -80,12 +86,13 @@ namespace Zetori.Zfx.Effects.Tracking
             if (Find(source) is TunedEffect effect) found.Add(effect);
         }
 
-        private static TunedEffect? Create(Component source) => source switch
+        private TunedEffect? Create(Component source) => source switch
         {
-            ParticleSystem system when EffectSorter.Sort(system) is EffectGroup group => new TunedParticles(system, group, EffectSorter.IsAsleep(system)),
+            ParticleSystem system when EffectSorter.Sort(system) is EffectGroup group => new TunedParticles(system, group, EffectSorter.IsAsleep(system), chosen => EffectSorter.PartOf(system, chosen), scene),
             TrailRenderer trail when EffectSorter.Sort(trail) is EffectGroup group => new TunedTrail(trail, group, EffectSorter.IsAsleep(trail)),
-            Campfire fire => new TunedFlames(fire),
-            WaterRippleEffect ripple when ripple.TryGetComponent(out SpriteRenderer sprite) => new TunedRipple(sprite),
+            Campfire fire => new TunedFlames(fire, scene),
+            WaterRippleEffect ripple when ripple.TryGetComponent(out SpriteRenderer sprite) => new TunedRipple(sprite, scene),
+            SlingshotProjectile or SnowballThrowable => TunedSnowball.For(source, scene),
             _ => null
         };
     }

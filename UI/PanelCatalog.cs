@@ -103,7 +103,7 @@ namespace Zetori.UI
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
             PanelId.Zfx => "Real sun, moon and lamp light, reflections, glow and colour. Pick a preset or tune every part.",
-            PanelId.ZfxEffects => "Change how fire, tag bursts, splashes, rain and the game's other effects look on your screen.",
+            PanelId.ZfxEffects => "Realistic fire, snow, water, lava, sparks and smoke in place of the game's effects, on your screen only.",
             PanelId.Sky => "A live sun, moon and stars that follow the game's clock, or a painted sky you pick.",
             PanelId.LookPresets => "Save your ZFX and Skies settings together and switch between them.",
             PanelId.Voice => "Type something and have it spoken to the room through your mic.",

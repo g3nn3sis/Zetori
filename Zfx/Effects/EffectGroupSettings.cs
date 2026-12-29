@@ -15,6 +15,7 @@ namespace Zetori.Zfx.Effects
         {
             Info = info;
             Shown = config.Bind(section, $"{info.Key} Show", true, info.Description);
+            Realistic = config.Bind(section, $"{info.Key} Realistic", true, RealisticHelp(info.Group));
             Amount = Scale(config, section, "Amount", 0f, AmountHelp(info.Group));
             Size = Scale(config, section, "Size", LeastScale, "How big they are.");
             Speed = Scale(config, section, "Speed", LeastScale, "How fast they move and fade.");
@@ -28,6 +29,8 @@ namespace Zetori.Zfx.Effects
         internal EffectGroupInfo Info { get; }
 
         internal ConfigEntry<bool> Shown { get; }
+
+        internal ConfigEntry<bool> Realistic { get; }
 
         internal ConfigEntry<float> Amount { get; }
 
@@ -45,17 +48,29 @@ namespace Zetori.Zfx.Effects
 
         internal ConfigEntry<float> Blue { get; }
 
-        internal IEnumerable<ConfigEntry<bool>> Switches => new[] { Shown, OwnColor };
+        internal IEnumerable<ConfigEntry<bool>> Switches => new[] { Shown, Realistic, OwnColor };
 
         internal IEnumerable<ConfigEntry<float>> Sliders => new[] { Amount, Size, Speed, Brightness, Red, Green, Blue };
 
         internal IEnumerable<ConfigEntryBase> All => Switches.Cast<ConfigEntryBase>().Concat(Sliders);
 
         internal EffectTuning Read() => new EffectTuning(Shown.Value, Amount.Value, Size.Value, Speed.Value, Brightness.Value,
-            OwnColor.Value ? (Red.Value, Green.Value, Blue.Value) : ((float Red, float Green, float Blue)?)null);
+            OwnColor.Value ? (Red.Value, Green.Value, Blue.Value) : ((float Red, float Green, float Blue)?)null, Realistic.Value);
+
+        private static string RealisticHelp(EffectGroup group) => group switch
+        {
+            EffectGroup.Fire => "Rolling flames, embers, smoke and heat shimmer in place of the game's fire.",
+            EffectGroup.TaggedPlayers => "Molten lava, stone chips, ice and snow in place of the game's squares.",
+            EffectGroup.Tags => "Sparks and a flash of light. Tag effects a player bought keep their own look.",
+            EffectGroup.HandTaps => "Soft dust and grit in the colour of what was hit.",
+            EffectGroup.Throwables => "Packed snowballs that burst into powder, and water and lava that splash. Food and gifts keep their own look.",
+            EffectGroup.Water => "Splash crowns, droplets and ripples that bend what is behind them.",
+            EffectGroup.Weather => "Fine rain and soft snowflakes. Leaves and blossom keep their own look.",
+            _ => "Volcano, chimney and engine smoke, embers, sparks and fireworks. Hearts, stars and other shapes keep their own look."
+        };
 
         private static string AmountHelp(EffectGroup group) => group == EffectGroup.Fire
-            ? "How many particles there are. Campfires are models, so this leaves them alone."
+            ? "How many particles there are. The game's own campfires are models, so this only changes realistic ones."
             : "How many particles there are, and how long trails last.";
 
         private ConfigEntry<float> Scale(ConfigFile config, string section, string name, float least, string help) =>

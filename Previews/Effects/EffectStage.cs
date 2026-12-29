@@ -68,7 +68,7 @@ namespace Zetori.Previews.Effects
             if (clone == null) return;
             shownFor += deltaTime;
             clone.Step(tuning, deltaTime);
-            if (shownFor > SecondsEach && tuning.IsPlain) Skip(1);
+            if (shownFor > SecondsEach && tuning.IsUntouched) Skip(1);
         }
 
         private void Create(EffectGroup wanted)
