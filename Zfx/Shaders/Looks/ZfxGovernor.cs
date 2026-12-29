@@ -8,6 +8,7 @@ namespace Zetori.Zfx.Shaders.Looks
     {
         private const float Smoothing = 0.05f;
         private const float SlowRatio = 1.12f;
+        private const float WornSlowRatio = 1.05f;
         private const float VerySlowRatio = 1.4f;
         private const float FastRatio = 1.03f;
         private const float SlowSeconds = 1.5f;
@@ -18,6 +19,9 @@ namespace Zetori.Zfx.Shaders.Looks
         private const float LongestWait = 1800f;
         private const float WaitGrowth = 4f;
         private const float TrialSeconds = 20f;
+        private const float TrialSlowSeconds = 0.35f;
+        private const float JudgeSeconds = 3f;
+        private const float WorthwhileShare = 0.95f;
 
         private float average;
         private float slowFor;
@@ -27,8 +31,16 @@ namespace Zetori.Zfx.Shaders.Looks
         private int crawling;
         private int windowReduction;
         private int headsetReduction;
+        private bool worn;
+        private float lateAverage;
+        private float judgeIn;
+        private float restlessFor;
 
-        internal ZfxQuality LimitWindow(ZfxQuality wanted) => Lower(wanted, windowReduction);
+        internal bool WindowRests { get; private set; }
+
+        internal bool HeadsetRests { get; private set; }
+
+        internal ZfxQuality LimitWindow(ZfxQuality wanted) => worn ? ZfxQuality.Performance : Lower(wanted, windowReduction);
 
         internal ZfxQuality LimitHeadset(ZfxQuality wanted) => Lower(wanted, headsetReduction);
 
@@ -41,17 +53,41 @@ namespace Zetori.Zfx.Shaders.Looks
             windowReduction = 0;
             headsetReduction = 0;
             patience = FastSeconds;
+            worn = false;
+            restlessFor = 0f;
+            WakeUp();
         }
 
-        internal void Observe(float frameSeconds, float targetSeconds, ZfxQuality? window, ZfxQuality? headset)
+        private void WakeUp()
         {
+            WindowRests = false;
+            HeadsetRests = false;
+            lateAverage = 0f;
+            judgeIn = 0f;
+        }
+
+        internal void Observe(float frameSeconds, float targetSeconds, ZfxQuality? window, ZfxQuality? headset, bool headsetWorn)
+        {
+            worn = headsetWorn;
             if (frameSeconds <= 0f || targetSeconds <= 0f || IsHitch(frameSeconds)) return;
             average = average <= 0f ? frameSeconds : average + (frameSeconds - average) * Smoothing;
-            slowFor = average > targetSeconds * SlowRatio ? slowFor + frameSeconds : 0f;
+            slowFor = average > targetSeconds * (worn ? WornSlowRatio : SlowRatio) ? slowFor + frameSeconds : 0f;
             fastFor = average < targetSeconds * FastRatio ? fastFor + frameSeconds : 0f;
             trialLeft = Math.Max(0f, trialLeft - frameSeconds);
-            if (slowFor >= SlowSeconds) SlowDown(average > targetSeconds * VerySlowRatio ? 2 : 1, window, headset);
+            restlessFor = Math.Max(0f, restlessFor - frameSeconds);
+            if (judgeIn > 0f && Judge(frameSeconds)) return;
+            if (slowFor >= (trialLeft > 0f ? TrialSlowSeconds : SlowSeconds)) SlowDown(average > targetSeconds * VerySlowRatio ? 2 : 1, window, headset);
             else if (fastFor >= patience) SpeedUp();
+        }
+
+        private bool Judge(float frameSeconds)
+        {
+            judgeIn -= frameSeconds;
+            if (judgeIn > 0f || average <= lateAverage * WorthwhileShare) return false;
+            WakeUp();
+            slowFor = 0f;
+            restlessFor = LongestWait;
+            return true;
         }
 
         private bool IsHitch(float frameSeconds)
@@ -62,10 +98,12 @@ namespace Zetori.Zfx.Shaders.Looks
 
         private void SlowDown(int steps, ZfxQuality? window, ZfxQuality? headset)
         {
+            float late = average;
             bool lowered = false;
             for (int i = 0; i < steps; i++) lowered |= LowerOnce(window, headset);
             slowFor = 0f;
             if (!lowered) return;
+            if (lateAverage <= 0f) lateAverage = late;
             fastFor = 0f;
             if (trialLeft > 0f) patience = Math.Min(LongestWait, patience * WaitGrowth);
             trialLeft = 0f;
@@ -73,16 +111,30 @@ namespace Zetori.Zfx.Shaders.Looks
 
         private bool LowerOnce(ZfxQuality? window, ZfxQuality? headset)
         {
-            if (window is { } screen && windowReduction < (int)screen) windowReduction++;
+            if (worn) return LowerWorn(window, headset);
+            if (window is not { } screen || windowReduction >= (int)screen) return false;
+            windowReduction++;
+            return true;
+        }
+
+        private bool LowerWorn(ZfxQuality? window, ZfxQuality? headset)
+        {
+            bool mayRest = restlessFor <= 0f;
+            if (mayRest && window != null && !WindowRests) WindowRests = true;
             else if (headset is { } eyes && headsetReduction < (int)eyes) headsetReduction++;
+            else if (mayRest && headset != null && !HeadsetRests) HeadsetRests = true;
             else return false;
+            judgeIn = JudgeSeconds;
             return true;
         }
 
         private void SpeedUp()
         {
             fastFor = 0f;
-            if (headsetReduction > 0) headsetReduction--;
+            lateAverage = 0f;
+            if (HeadsetRests) HeadsetRests = false;
+            else if (headsetReduction > 0) headsetReduction--;
+            else if (WindowRests) WindowRests = false;
             else if (windowReduction > 0) windowReduction--;
             else return;
             trialLeft = TrialSeconds;

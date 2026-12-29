@@ -9,6 +9,7 @@ namespace Zetori.Zfx.Shaders.Looks
         private const float ReferencePixels = 1920f * 1080f;
         private const float HeadsetPixelShare = 0.6f;
         private const float SmallestScale = 0.25f;
+        private const float HeadsetSmallestScale = 0.2f;
 
         internal readonly float TraceScale;
         internal readonly int Rays;
@@ -43,7 +44,7 @@ namespace Zetori.Zfx.Shaders.Looks
         {
             float pixels = headset ? ReferencePixels * HeadsetPixelShare : ReferencePixels;
             float share = (float)Math.Sqrt(pixels / Math.Max(1f, (float)width * height));
-            return Math.Max(SmallestScale, TraceScale * Math.Min(1f, share));
+            return Math.Max(headset ? HeadsetSmallestScale : SmallestScale, TraceScale * Math.Min(1f, share));
         }
 
         internal static ZfxBudget For(ZfxQuality quality) => quality switch
@@ -54,7 +55,6 @@ namespace Zetori.Zfx.Shaders.Looks
             _ => new ZfxBudget(2f / 3f, 3, 16, 20, 44, 3, 6, 36, 36, 3072, 20, 24)
         };
 
-        internal static bool ReadsSurfaces(ZfxQuality quality, bool headsetInUse, bool lightNeedsThem) =>
-            lightNeedsThem || !headsetInUse || quality >= ZfxQuality.Quality;
+        internal static bool ReadsSurfaces(bool eased, bool lightNeedsThem) => lightNeedsThem || !eased;
     }
 }

@@ -25,6 +25,14 @@ namespace Zetori.Zfx.Shaders.Looks
 
         internal void CopyFrom(ZfxLook other) => Array.Copy(other.values, values, values.Length);
 
+        internal void RestFrom(ZfxLook other)
+        {
+            foreach (ZfxControlInfo info in ZfxControls.All)
+                values[(int)info.Control] = Costs(info.Group) ? Plain.values[(int)info.Control] : other.values[(int)info.Control];
+        }
+
+        private static bool Costs(ZfxGroup group) => group is ZfxGroup.Light or ZfxGroup.Reflections or ZfxGroup.Atmosphere or ZfxGroup.Glow;
+
         internal void Blend(ZfxLook from, ZfxLook to, float amount)
         {
             for (int i = 0; i < values.Length; i++)

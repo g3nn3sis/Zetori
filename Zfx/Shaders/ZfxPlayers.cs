@@ -57,7 +57,7 @@ namespace Zetori.Zfx.Shaders
             nextMark = (nextMark + 1) % Count;
             Transform? body = bodies[nextMark];
             if (body == null) return;
-            body.GetComponentsInChildren(true, renderers);
+            body.GetComponentsInChildren(false, renderers);
             for (int i = 0; i < renderers.Count; i++)
                 if ((renderers[i].renderingLayerMask & SurfaceMarks.Player) == 0) renderers[i].renderingLayerMask |= SurfaceMarks.Player;
         }

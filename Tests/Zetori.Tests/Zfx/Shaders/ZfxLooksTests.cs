@@ -140,12 +140,27 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
-        public void RealSurfacesAreLeftOutOfLightLevelsWhileAHeadsetIsWorn()
+        public void RealSurfacesAreLeftOutWhileAHeadsetIsWornUnlessTheLightNeedsThem()
         {
-            Assert.True(ZfxBudget.ReadsSurfaces(ZfxQuality.Performance, false, false));
-            Assert.False(ZfxBudget.ReadsSurfaces(ZfxQuality.Balanced, true, false));
-            Assert.True(ZfxBudget.ReadsSurfaces(ZfxQuality.Quality, true, false));
-            Assert.True(ZfxBudget.ReadsSurfaces(ZfxQuality.Performance, true, true));
+            Assert.True(ZfxBudget.ReadsSurfaces(false, false));
+            Assert.False(ZfxBudget.ReadsSurfaces(true, false));
+            Assert.True(ZfxBudget.ReadsSurfaces(true, true));
+        }
+
+        [Theory]
+        [InlineData((int)ZfxControl.Occlusion, false)]
+        [InlineData((int)ZfxControl.Reflections, false)]
+        [InlineData((int)ZfxControl.LiveRays, false)]
+        [InlineData((int)ZfxControl.Bloom, false)]
+        [InlineData((int)ZfxControl.Saturation, true)]
+        [InlineData((int)ZfxControl.Filmic, true)]
+        [InlineData((int)ZfxControl.Sharpen, true)]
+        public void ARestingLookKeepsItsColourOnly(int control, bool kept)
+        {
+            var natural = new ZfxLook();
+            var resting = new ZfxLook();
+            resting.RestFrom(natural);
+            Assert.Equal(kept ? natural[(ZfxControl)control] : 0f, resting[(ZfxControl)control]);
         }
     }
 }

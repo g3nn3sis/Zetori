@@ -27,7 +27,7 @@ namespace Zetori.Zfx.Shaders.Cover
 
         private void Add(Transform subject)
         {
-            subject.GetComponentsInChildren(true, scratch);
+            subject.GetComponentsInChildren(false, scratch);
             renderers.AddRange(scratch);
         }
     }

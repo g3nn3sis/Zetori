@@ -450,7 +450,7 @@ float ZfxLeaf(float3 color)
     return smoothstep(0.06, 0.3, green);
 }
 
-float3 ZfxApplyHaze(float3 color, float2 uv, float depth)
+float4 ZfxHaze(float2 uv, float depth)
 {
     float3 ray = ZfxToWorldPosition(ZfxViewPosition(uv, depth)) - _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
     float distance = length(ray);
@@ -458,10 +458,10 @@ float3 ZfxApplyHaze(float3 color, float2 uv, float depth)
     float opacity = 1.0 - exp(-max(distance - 8.0, 0.0) * _ZfxAir.x);
     float3 sky = ZfxSkyLight(normalize(float3(direction.x, max(direction.y, 0.0) + 0.12, direction.z)), 4.0);
     float glow = pow(saturate(dot(direction, _ZfxSunDirection.xyz)), 6.0) * _ZfxSunDirection.w;
-    return lerp(color, sky * 0.7 + _ZfxSunColor.rgb * glow * 0.3, opacity);
+    return float4(sky * 0.7 + _ZfxSunColor.rgb * glow * 0.3, opacity);
 }
 
-float3 ZfxApplyFog(float3 color, float2 uv, float depth)
+float4 ZfxMist(float2 uv, float depth)
 {
     float3 ray = ZfxToWorldPosition(ZfxViewPosition(uv, min(depth, _ZfxSky.x))) - _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
     float distance = length(ray);
@@ -480,8 +480,10 @@ float3 ZfxApplyFog(float3 color, float2 uv, float depth)
     float3 sky = ZfxSkyLight(normalize(float3(direction.x, max(direction.y, 0.0) + 0.06, direction.z)), 4.0);
     float glow = pow(saturate(dot(direction, _ZfxSunDirection.xyz)), 8.0);
     float3 fog = lerp(_ZfxFogColor.rgb, sky * 0.62, _ZfxFogColor.a) + _ZfxSunColor.rgb * glow * _ZfxSunColor.a * 0.4;
-    return lerp(color, fog, opacity);
+    return float4(fog, opacity);
 }
+
+float3 ZfxVeil(float3 color, float4 veil) { return lerp(color, veil.rgb, veil.a); }
 
 float3 ZfxOwnLight(float3 normal, float shadow, float open, float occlusion, float3 bounced)
 {
@@ -583,8 +585,8 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
         }
         color = lerp(color, reflection.rgb * lerp(1.0, albedo, 0.25), reflection.a);
     }
-    if (_ZfxAir.x > 0.0 && !ZfxIsSky(depth)) color = ZfxApplyHaze(color, input.uv, depth);
-    if (_ZfxFog.x > 0.0) color = ZfxApplyFog(color, input.uv, depth);
+    if (_ZfxAir.x > 0.0 && !ZfxIsSky(depth)) color = ZfxVeil(color, ZfxHaze(input.uv, depth));
+    if (_ZfxFog.x > 0.0) color = ZfxVeil(color, ZfxMist(input.uv, depth));
     return float4(ZfxCompress(color), 1.0);
 }
 

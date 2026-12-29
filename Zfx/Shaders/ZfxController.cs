@@ -54,6 +54,7 @@ namespace Zetori.Zfx.Shaders
         private readonly Dictionary<Camera, ZfxView> views = new Dictionary<Camera, ZfxView>();
         private readonly ZfxLook chosen = new ZfxLook();
         private readonly ZfxLook look = new ZfxLook();
+        private readonly ZfxLook restingLook = new ZfxLook();
         private readonly ZfxGovernor governor = new ZfxGovernor();
         private readonly SkyMapBaker gameSky = new SkyMapBaker();
         private readonly CoverLayer nearSun = new CoverLayer("Zetori ZFX Cover", CoverSpan.Near, NearMove, NearAge);
@@ -77,6 +78,10 @@ namespace Zetori.Zfx.Shaders
         internal static ZfxQuality? WindowReducedTo { get; private set; }
 
         internal static ZfxQuality? HeadsetReducedTo { get; private set; }
+
+        internal static bool WindowRests { get; private set; }
+
+        internal static bool HeadsetRests { get; private set; }
 
         private static ZfxSettings Settings => CasterConfig.Zfx;
 
@@ -140,6 +145,7 @@ namespace Zetori.Zfx.Shaders
                 lookChanged = false;
                 Settings.Read(chosen);
                 look.Blend(ZfxLook.Plain, chosen, Settings.Strength.Value);
+                restingLook.RestFrom(look);
                 grade!.Invalidate();
             }
             grade!.Tick(look);
@@ -157,9 +163,11 @@ namespace Zetori.Zfx.Shaders
             headsetInUse = headset;
             ZfxQuality? window = Settings.OnScreen.Value ? Settings.ScreenQuality.Value : null;
             ZfxQuality? eyes = headset && Settings.InHeadset.Value ? Settings.HeadsetQuality.Value : null;
-            if (Settings.KeepFrameRate.Value && !LoadingScreen.Showing) governor.Observe(deltaTime, TargetFrame(), window, eyes);
+            if (Settings.KeepFrameRate.Value && !LoadingScreen.Showing) governor.Observe(deltaTime, TargetFrame(), window, eyes, headset);
             WindowReducedTo = window is { } screen && WindowQuality != screen ? WindowQuality : null;
             HeadsetReducedTo = eyes is { } worn && HeadsetQuality != worn ? HeadsetQuality : null;
+            WindowRests = window != null && governor.WindowRests;
+            HeadsetRests = eyes != null && governor.HeadsetRests;
         }
 
         private static float TargetFrame() =>
@@ -169,8 +177,10 @@ namespace Zetori.Zfx.Shaders
 
         private ZfxQuality HeadsetQuality => governor.LimitHeadset(Settings.HeadsetQuality.Value);
 
-        private bool ReadsSurfaces(ZfxQuality quality) =>
-            Settings.RealSurfaces.Value && ZfxBudget.ReadsSurfaces(quality, headsetInUse, look.Uses(ZfxControl.OwnLight) || look.Uses(ZfxControl.LampLight));
+        private bool EasesWindow => headsetInUse && Settings.KeepFrameRate.Value && !PictureClock.Paced;
+
+        private bool ReadsSurfaces(bool eased) =>
+            Settings.RealSurfaces.Value && ZfxBudget.ReadsSurfaces(eased, look.Uses(ZfxControl.OwnLight) || look.Uses(ZfxControl.LampLight));
 
         private ZfxEnvironment Surroundings(float deltaTime)
         {
@@ -180,7 +190,7 @@ namespace Zetori.Zfx.Shaders
             float blown = CloudSpeed * CasterConfig.Sky.CloudDrift.Value * deltaTime;
             cloudOffset = new Vector2(Mathf.Repeat(cloudOffset.x + blown, CloudCycle), Mathf.Repeat(cloudOffset.y + blown * 0.4f, CloudCycle));
             players.Find();
-            players.MarkNext();
+            if (MarksPlayers) players.MarkNext();
             return new ZfxEnvironment
             {
                 SkyMap = sky.Map,
@@ -203,10 +213,16 @@ namespace Zetori.Zfx.Shaders
             };
         }
 
+        private bool MarksPlayers =>
+            (Settings.OnScreen.Value && ReadsSurfaces(EasesWindow)) || (headsetInUse && Settings.InHeadset.Value && ReadsSurfaces(true));
+
+        private bool AllRest => (WindowRests || !Settings.OnScreen.Value) && HeadsetRests;
+
         private bool NeedsCover => look.Uses(ZfxControl.LiveRays) || look.Uses(ZfxControl.WorldShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SunDust);
 
         private void CoverWorld()
         {
+            if (AllRest) return;
             bool relights = look.Uses(ZfxControl.OwnLight) && Settings.RealSurfaces.Value;
             bool shades = NeedsCover && environment.SunVisibility > ZfxView.LeastSunVisibility;
             if ((!relights && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
@@ -237,7 +253,7 @@ namespace Zetori.Zfx.Shaders
 
         private void LightLamps()
         {
-            if (!look.Uses(ZfxControl.LampLight) || !TryCoverCentre(out Vector3 viewer, out _, out _)) return;
+            if (AllRest || !look.Uses(ZfxControl.LampLight) || !TryCoverCentre(out Vector3 viewer, out _, out _)) return;
             lamps.Find(viewer);
             environment.Lamps = lamps.Board.Places;
             environment.LampColors = lamps.Board.Colors;
@@ -246,19 +262,23 @@ namespace Zetori.Zfx.Shaders
 
         private bool TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)
         {
-            bool headset = VrCameraRig.HeadsetActive;
             centre = default;
             layers = 0;
-            quality = headset ? HeadsetQuality : WindowQuality;
-            if (!Settings.OnScreen.Value && !(headset && Settings.InHeadset.Value)) return false;
+            quality = HeadsetQuality;
+            if (headsetInUse && Settings.InHeadset.Value && !PictureClock.Paced && TryPlayerCentre(out centre, out layers)) return true;
+            quality = WindowQuality;
+            if (!Settings.OnScreen.Value) return false;
             CameraWrapper? output = CameraManager.camera;
-            if (Settings.OnScreen.Value && output != null && output.IsAlive)
-            {
-                centre = output.Transform.position;
-                quality = WindowQuality;
-                layers = output.Camera.cullingMask;
-                return true;
-            }
+            if (output == null || !output.IsAlive) return TryPlayerCentre(out centre, out layers);
+            centre = output.Transform.position;
+            layers = output.Camera.cullingMask;
+            return true;
+        }
+
+        private static bool TryPlayerCentre(out Vector3 centre, out int layers)
+        {
+            centre = default;
+            layers = 0;
             GTPlayer? player = GTPlayer.Instance;
             if (player == null || player.mainCamera == null) return false;
             centre = player.transform.position;
@@ -318,9 +338,11 @@ namespace Zetori.Zfx.Shaders
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
             surroundings.FogBase = FogFloor(camera.transform.position.y);
             ZfxQuality quality = headset ? HeadsetQuality : WindowQuality;
-            if (!headset && Settings.SteadyPicture.Value) Shake(camera, view);
+            bool eased = headset || EasesWindow;
+            bool rests = headset ? HeadsetRests : WindowRests;
+            if (!eased && Settings.SteadyPicture.Value) Shake(camera, view);
             else view.HoldStill();
-            view.Configure(look, quality, Settings.SmoothEdges.Value, ReadsSurfaces(quality), headset, surroundings, grade!.Texture);
+            view.Configure(rests ? restingLook : look, quality, Settings.SmoothEdges.Value, ReadsSurfaces(eased), headset, eased, surroundings, grade!.Texture);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(view);
         }
 

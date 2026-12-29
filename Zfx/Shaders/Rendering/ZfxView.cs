@@ -15,7 +15,7 @@ using Zetori.Zfx.Shaders.Surfaces;
 
 namespace Zetori.Zfx.Shaders.Rendering
 {
-    internal sealed class ZfxView : ScriptableRenderPass, IDisposable
+    internal sealed partial class ZfxView : ScriptableRenderPass, IDisposable
     {
         private const string StereoKeyword = "ZFX_STEREO";
         private const int Eyes = 2;
@@ -69,6 +69,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         private ZfxBudget budget = ZfxBudget.For(ZfxQuality.Balanced);
         private ZfxEnvironment environment;
         private bool headset;
+        private bool eased;
         private bool smoothEdges;
         private bool matricesReady;
         private bool steadyReady;
@@ -92,13 +93,14 @@ namespace Zetori.Zfx.Shaders.Rendering
             ConfigureInput(ScriptableRenderPassInput.Depth);
         }
 
-        internal void Configure(ZfxLook source, ZfxQuality quality, bool antiAliasing, bool realSurfaces, bool inHeadset, in ZfxEnvironment surroundings, Texture lut)
+        internal void Configure(ZfxLook source, ZfxQuality quality, bool antiAliasing, bool realSurfaces, bool inHeadset, bool isEased, in ZfxEnvironment surroundings, Texture lut)
         {
             look = source;
             budget = ZfxBudget.For(quality);
             smoothEdges = antiAliasing;
             readsSurfaces = realSurfaces && recorder != null;
             headset = inHeadset;
+            eased = isEased;
             environment = surroundings;
             material.SetTexture(ZfxShaderIds.Lut, lut);
         }
@@ -128,7 +130,7 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private bool Meters => look.Uses(ZfxControl.EyeAdjustment) || Focuses;
 
-        private bool Focuses => look.Uses(ZfxControl.FocusBlur) && !headset;
+        private bool Focuses => look.Uses(ZfxControl.FocusBlur) && !eased;
 
         private bool Traces => look.Uses(ZfxControl.Occlusion) || look.Uses(ZfxControl.Bounce) || look.Uses(ZfxControl.SunShadows) || CastsWorldShadows || Lamps || Relights;
 
@@ -146,6 +148,12 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private bool CastsShafts => look.Uses(ZfxControl.LiveRays) && environment.SunVisibility > LeastSunVisibility;
 
+        private bool Shades => Lights || CastsRays || CastsShafts || (Fuses && Dusts);
+
+        private int DustCells => headset ? budget.DustCells / 2 : budget.DustCells;
+
+        private bool Dusts => DustCells > 0 && look[ZfxControl.SunDust] * environment.SunVisibility > 0f;
+
         public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
         {
             var resources = frameData.Get<UniversalResourceData>();
@@ -160,20 +168,31 @@ namespace Zetori.Zfx.Shaders.Rendering
             TextureHandle depth = resources.cameraDepthTexture;
             TextureHandle color = source;
             GraphicsFormat format = camera.cameraTargetDescriptor.graphicsFormat;
+            bool smooths = smoothEdges && !(headset && camera.cameraTargetDescriptor.msaaSamples > 1);
+            if (Fuses)
+            {
+                HandOn(graph, resources, camera, RecordFused(graph, source, depth, format, smooths));
+                return;
+            }
 
             TextureHandle halfDepth = TextureHandle.nullHandle;
-            if (Lights || CastsRays || CastsShafts) color = RecordLighting(graph, color, depth, format, out halfDepth);
+            if (Shades) color = RecordLighting(graph, color, depth, format, out halfDepth);
             if (steadies) color = RecordSteady(graph, color, depth);
             TextureHandle meter = Meters ? RecordMeter(graph, color, depth) : TextureHandle.nullHandle;
             if (Focuses) color = RecordFocus(graph, color, depth, meter, format);
-            if (look.Uses(ZfxControl.MotionBlur) && !headset) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
+            if (look.Uses(ZfxControl.MotionBlur) && !eased) color = RecordScreen(graph, ZfxStep.Motion, color, depth, format);
             TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : TextureHandle.nullHandle;
             TextureHandle shafts = CastsShafts ? RecordShafts(graph, halfDepth) : TextureHandle.nullHandle;
-            TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color) : TextureHandle.nullHandle;
+            TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color, fullSize, Halved(fullSize), budget.BloomLevels) : TextureHandle.nullHandle;
             color = RecordFinish(graph, color, depth, halfDepth, bloom, rays, shafts, meter, format);
-            if (smoothEdges && !(headset && camera.cameraTargetDescriptor.msaaSamples > 1)) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
+            if (smooths) color = RecordScreen(graph, ZfxStep.Smooth, color, depth, format);
+            HandOn(graph, resources, camera, color);
+        }
+
+        private void HandOn(RenderGraph graph, UniversalResourceData resources, UniversalCameraData camera, TextureHandle color)
+        {
             if (camera.resolveFinalTarget) resources.cameraColor = color;
-            else graph.AddBlitPass(color, source, Vector2.one, Vector2.zero, passName: "ZFX Hand On");
+            else graph.AddBlitPass(color, resources.activeColorTexture, Vector2.one, Vector2.zero, passName: "ZFX Hand On");
             StoreMatrices();
         }
 
@@ -190,7 +209,8 @@ namespace Zetori.Zfx.Shaders.Rendering
             halfSize = SizeOf(halfWidth, halfHeight);
             int views = camera.xr.enabled ? Mathf.Min(Eyes, camera.xr.viewCount) : 1;
             for (int eye = 0; eye < Eyes; eye++) PrepareEye(camera, eye, Mathf.Min(eye, views - 1));
-            if (Lights || CastsRays || CastsShafts) history.Advance(halfWidth, halfHeight, slices);
+            if (Shades) history.Advance(halfWidth, halfHeight, slices);
+            else history.Forget();
             frame = (frame + 1) % FrameCycle;
             if (steadies) steadyNow = steadyProjection * camera.GetViewMatrix();
             if (!steadyReady) steadyBefore = steadyNow;
@@ -269,12 +289,10 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private void SetNature()
         {
-            float dust = look[ZfxControl.SunDust] * environment.SunVisibility;
-            int dustCells = headset ? budget.DustCells / 2 : budget.DustCells;
             float adapted = 1f - Mathf.Exp(-EyeRate * PictureClock.Step);
             material.SetVector(ZfxShaderIds.WorldShadow, new Vector4(CastsWorldShadows ? look[ZfxControl.WorldShadows] : 0f, budget.ShadowTaps, 0.5f / CoverSpan.Near.HalfSize, CoverSpan.Near.DepthRange));
             material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
-            material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, dustCells > 0 ? dust : 0f, dustCells, 0f));
+            material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, Dusts ? look[ZfxControl.SunDust] * environment.SunVisibility : 0f, DustCells, 0f));
             material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
             material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * PictureClock.Step), 0f, 0f, 0f));
             material.SetMatrix(ZfxShaderIds.SteadyNow, steadyNow);
@@ -386,31 +404,42 @@ namespace Zetori.Zfx.Shaders.Rendering
             return resolved;
         }
 
-        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle depth, GraphicsFormat format, out TextureHandle halfDepth)
+        private TextureHandle RecordGeometry(RenderGraph graph, TextureHandle depth, out TextureHandle normal)
         {
-            ZfxHistory.Buffers written = history.Written;
-            ZfxHistory.Buffers previous = history.Previous;
-            halfDepth = graph.ImportTexture(written.Depth!);
-            TextureHandle normal = Create(graph, halfSize, GraphicsFormat.A2B10G10R10_UNormPack32, "_Zfx Normal");
+            TextureHandle halfDepth = graph.ImportTexture(history.Written.Depth!);
+            normal = Create(graph, halfSize, GraphicsFormat.A2B10G10R10_UNormPack32, "_Zfx Normal");
             Read(ZfxShaderIds.Depth, depth);
             ReadSurfaces();
             Draw(graph, ZfxStep.Geometry, halfDepth, normal, fullSize, halfSize);
+            return halfDepth;
+        }
+
+        private TextureHandle RecordShrink(RenderGraph graph, TextureHandle color, GraphicsFormat format)
+        {
+            TextureHandle dim = Create(graph, halfSize, format, "_Zfx Small Color");
+            Read(ZfxShaderIds.Source, color);
+            Draw(graph, ZfxStep.Shrink, dim, TextureHandle.nullHandle, fullSize, halfSize);
+            return dim;
+        }
+
+        private void RecordRayTracing(RenderGraph graph, TextureHandle dim, TextureHandle halfDepth, TextureHandle normal,
+            out TextureHandle light, out TextureHandle shadow, out TextureHandle reflection)
+        {
+            light = TextureHandle.nullHandle;
+            shadow = TextureHandle.nullHandle;
+            reflection = TextureHandle.nullHandle;
+            TextureHandle previousDepth = graph.ImportTexture(history.Previous.Depth!);
+            if (Traces) RecordTrace(graph, dim, halfDepth, normal, previousDepth, history.Written, history.Previous, out light, out shadow);
+            if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, previousDepth, history.Written, history.Previous);
+        }
+
+        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle depth, GraphicsFormat format, out TextureHandle halfDepth)
+        {
+            halfDepth = RecordGeometry(graph, depth, out TextureHandle normal);
             if (!Lights) return color;
 
-            TextureHandle dim = color;
-            if (Traces || Reflects)
-            {
-                dim = Create(graph, halfSize, format, "_Zfx Small Color");
-                Read(ZfxShaderIds.Source, color);
-                Draw(graph, ZfxStep.Shrink, dim, TextureHandle.nullHandle, fullSize, halfSize);
-            }
-            TextureHandle light = TextureHandle.nullHandle;
-            TextureHandle shadow = TextureHandle.nullHandle;
-            TextureHandle previousDepth = graph.ImportTexture(previous.Depth!);
-            if (Traces) RecordTrace(graph, dim, halfDepth, normal, previousDepth, written, previous, out light, out shadow);
-            TextureHandle reflection = TextureHandle.nullHandle;
-            if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, previousDepth, written, previous);
-
+            TextureHandle dim = Traces || Reflects ? RecordShrink(graph, color, format) : color;
+            RecordRayTracing(graph, dim, halfDepth, normal, out TextureHandle light, out TextureHandle shadow, out TextureHandle reflection);
             TextureHandle baked = Relights ? RecordBaked(graph, color, depth) : TextureHandle.nullHandle;
             TextureHandle lit = Create(graph, fullSize, format, "_Zfx Lit");
             Read(ZfxShaderIds.Source, color);
@@ -501,16 +530,15 @@ namespace Zetori.Zfx.Shaders.Rendering
             return rays;
         }
 
-        private TextureHandle RecordBloom(RenderGraph graph, TextureHandle color)
+        private TextureHandle RecordBloom(RenderGraph graph, TextureHandle color, Vector4 colorSize, Vector4 size, int mostLevels)
         {
-            Vector4 size = Halved(fullSize);
             int levels = 0;
-            while (levels < budget.BloomLevels && size.x > 8f && size.y > 8f)
+            while (levels < mostLevels && size.x > 8f && size.y > 8f)
             {
                 bloomSizes[levels] = size;
                 bloomLevels[levels] = Create(graph, size, GraphicsFormat.B10G11R11_UFloatPack32, "_Zfx Bloom");
                 Read(ZfxShaderIds.Source, levels == 0 ? color : bloomLevels[levels - 1]);
-                Draw(graph, levels == 0 ? ZfxStep.BloomFilter : ZfxStep.BloomDown, bloomLevels[levels], TextureHandle.nullHandle, fullSize, levels == 0 ? size : bloomSizes[levels - 1]);
+                Draw(graph, levels == 0 ? ZfxStep.BloomFilter : ZfxStep.BloomDown, bloomLevels[levels], TextureHandle.nullHandle, colorSize, levels == 0 ? size : bloomSizes[levels - 1]);
                 size = Halved(size);
                 levels++;
             }
@@ -543,7 +571,7 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private void Read(int id, TextureHandle texture) => inputs.Add((id, texture));
 
-        private void Draw(RenderGraph graph, ZfxStep step, TextureHandle target, TextureHandle second, Vector4 sourceSize, Vector4 targetSize)
+        private void Draw(RenderGraph graph, ZfxStep step, TextureHandle target, TextureHandle second, Vector4 sourceSize, Vector4 targetSize, TextureHandle third = default, TextureHandle fourth = default)
         {
             using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass(Names[(int)step], out ZfxDraw draw, Samplers[(int)step]))
             {
@@ -561,6 +589,8 @@ namespace Zetori.Zfx.Shaders.Rendering
                 inputs.Clear();
                 builder.SetRenderAttachment(target, 0);
                 if (second.IsValid()) builder.SetRenderAttachment(second, 1);
+                if (third.IsValid()) builder.SetRenderAttachment(third, 2);
+                if (fourth.IsValid()) builder.SetRenderAttachment(fourth, 3);
                 builder.AllowPassCulling(false);
                 builder.SetRenderFunc<ZfxDraw>(ZfxDraw.Execute);
             }

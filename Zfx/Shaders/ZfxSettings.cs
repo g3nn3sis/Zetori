@@ -22,9 +22,9 @@ namespace Zetori.Zfx.Shaders
             Strength = config.Bind(Section, "Strength", 1f, new ConfigDescription("How much of the look is used, from the plain game to the full look.", new AcceptableValueRange<float>(0f, 1f)));
             ScreenQuality = config.Bind(Section, "Window Quality", ZfxQuality.Quality, "How many rays and steps ZFX uses on the game window. Lower is faster.");
             HeadsetQuality = config.Bind(Section, "Headset Quality", ZfxQuality.Performance, "How many rays and steps ZFX uses in the headset. Lower is faster.");
-            KeepFrameRate = config.Bind(Section, "Keep Frame Rate", true, "Lower ZFX quality by itself when the game falls behind, and raise it again when there is room.");
+            KeepFrameRate = config.Bind(Section, "Keep Frame Rate", true, "Lower ZFX quality by itself when the game falls behind, and raise it again when there is room. With a headset on, the game window stays at Performance so your view comes first.");
             SmoothEdges = config.Bind(Section, "Smooth Edges", true, "Anti-aliasing that softens jagged edges.");
-            RealSurfaces = config.Bind(Section, "Real Surfaces", true, "Reads the true colour, shape and shine of everything in view, for sharper light and Own Light. Draws the map once more, so turn it off on a slow PC.");
+            RealSurfaces = config.Bind(Section, "Real Surfaces", true, "Reads the true colour, shape and shine of everything in view, for sharper light and Own Light. Draws the map once more, so turn it off on a slow PC. In the headset only Own Light and Lamp Light use it.");
             SteadyPicture = config.Bind(Section, "Steady Picture", false, "Blends each frame with the last few so edges and leaves stop shimmering. Never used in the headset.");
             RainReacts = config.Bind(Section, "Rain Wets The World", true, "Add puddles, wet surfaces and mist while it rains in the game.");
             for (int i = 0; i < controls.Length; i++)

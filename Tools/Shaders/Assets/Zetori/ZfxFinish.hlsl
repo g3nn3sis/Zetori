@@ -197,7 +197,7 @@ float ZfxShaftLight(float2 uv)
     return light / total;
 }
 
-float ZfxDust(float2 uv)
+float ZfxDust(float2 uv, float texel)
 {
     float3 eye = _ZfxCameraToWorld[ZFX_EYE]._m03_m13_m23;
     float3 ray = ZfxToWorldPosition(ZfxViewPosition(uv, min(ZfxLinearDepth(uv), 9.0))) - eye;
@@ -211,7 +211,7 @@ float ZfxDust(float2 uv)
     float3 forward = sign(direction);
     float3 per = 1.0 / max(abs(direction), 1e-5);
     float3 next = (forward > 0.0 ? 1.0 - frac(start) : frac(start)) * per;
-    float pixel = _ZfxUnproject[ZFX_EYE].y * 2.0 * _ZfxSize.w;
+    float pixel = _ZfxUnproject[ZFX_EYE].y * 2.0 * texel;
     float light = 0.0;
     for (int i = 0; i < (int)_ZfxAir.z; i++)
     {
@@ -386,6 +386,27 @@ float4 ZfxSteadyFragment(ZfxVaryings input) : SV_Target
     return float4(max(ZfxFromChroma(steady), 0.0), 1.0);
 }
 
+float4 ZfxDevelop(float3 light, float2 uv, float2 pixel)
+{
+    float3 color = ZfxCompress(light);
+    if (_ZfxStyle.x > 0.0) color = lerp(color, _ZfxStyleColor.rgb, ZfxOutline(uv) * _ZfxStyle.x);
+    color = ZfxGrade(color);
+    if (_ZfxStyle.z > 1.0)
+    {
+        float luma = max(ZfxLuma(color), 1e-3);
+        float level = sqrt(luma) * _ZfxStyle.z;
+        float stepped = max(floor(level) + smoothstep(0.42, 0.58, frac(level)), 0.45) / _ZfxStyle.z;
+        color *= stepped * stepped / luma;
+    }
+    float vignette = smoothstep(0.85, 0.85 - _ZfxLens.z, length((uv - 0.5) * float2(1.15, 1.0)) * 1.1);
+    color *= lerp(1.0, vignette, _ZfxLens.y);
+    float noise = ZfxHash(pixel + _ZfxFrame.w) - 0.5;
+    float brightness = ZfxLuma(color);
+    color += noise * _ZfxLens.w * 0.16 * sqrt(saturate(brightness)) * (1.0 - brightness * 0.6);
+    float3 encoded = LinearToSRGB(saturate(color)) + noise * _ZfxFinish.z / 255.0;
+    return float4(SRGBToLinear(saturate(encoded)), 1.0);
+}
+
 float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -419,25 +440,9 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
     }
     if (_ZfxRaySettings.x > 0.0) light += ZFX_LINEAR(_ZfxRays, uv).r * _ZfxSunColor.rgb * _ZfxRaySettings.x;
     if (_ZfxShaft.x > 0.0) light += ZfxShaftLight(uv) * _ZfxSunColor.rgb * _ZfxShaft.x;
-    if (_ZfxAir.y > 0.0) light += ZfxDust(uv) * _ZfxSunColor.rgb * _ZfxAir.y;
+    if (_ZfxAir.y > 0.0) light += ZfxDust(uv, _ZfxSize.w) * _ZfxSunColor.rgb * _ZfxAir.y;
     if (_ZfxEye.x > 0.0) light *= exp2(ZfxMeterRead(0.5).x * _ZfxEye.x);
-    color = ZfxCompress(light);
-    if (_ZfxStyle.x > 0.0) color = lerp(color, _ZfxStyleColor.rgb, ZfxOutline(uv) * _ZfxStyle.x);
-    color = ZfxGrade(color);
-    if (_ZfxStyle.z > 1.0)
-    {
-        float luma = max(ZfxLuma(color), 1e-3);
-        float level = sqrt(luma) * _ZfxStyle.z;
-        float stepped = max(floor(level) + smoothstep(0.42, 0.58, frac(level)), 0.45) / _ZfxStyle.z;
-        color *= stepped * stepped / luma;
-    }
-    float vignette = smoothstep(0.85, 0.85 - _ZfxLens.z, length(fromCenter * float2(1.15, 1.0)) * 1.1);
-    color *= lerp(1.0, vignette, _ZfxLens.y);
-    float noise = ZfxHash(input.positionCS.xy + _ZfxFrame.w) - 0.5;
-    float brightness = ZfxLuma(color);
-    color += noise * _ZfxLens.w * 0.16 * sqrt(saturate(brightness)) * (1.0 - brightness * 0.6);
-    float3 encoded = LinearToSRGB(saturate(color)) + noise * _ZfxFinish.z / 255.0;
-    return float4(SRGBToLinear(saturate(encoded)), 1.0);
+    return ZfxDevelop(light, uv, input.positionCS.xy);
 }
 
 float ZfxEdgeLuma(float2 uv) { return sqrt(ZfxLuma(ZFX_LINEAR(_ZfxSource, uv).rgb)); }

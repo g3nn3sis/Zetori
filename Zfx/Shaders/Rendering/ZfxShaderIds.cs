@@ -83,6 +83,10 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal static readonly int Lens = Shader.PropertyToID("_ZfxLens");
         internal static readonly int FocusPull = Shader.PropertyToID("_ZfxFocusPull");
         internal static readonly int Focus = Shader.PropertyToID("_ZfxFocus");
+        internal static readonly int Filter = Shader.PropertyToID("_ZfxFilter");
+        internal static readonly int Gain = Shader.PropertyToID("_ZfxGain");
+        internal static readonly int Veil = Shader.PropertyToID("_ZfxVeil");
+        internal static readonly int Fuse = Shader.PropertyToID("_ZfxFuse");
         internal static readonly int Finish = Shader.PropertyToID("_ZfxFinish");
         internal static readonly int Style = Shader.PropertyToID("_ZfxStyle");
         internal static readonly int StyleColor = Shader.PropertyToID("_ZfxStyleColor");

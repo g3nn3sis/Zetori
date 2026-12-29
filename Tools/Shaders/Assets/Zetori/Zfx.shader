@@ -105,5 +105,13 @@ Shader "Hidden/Zetori/ZFX"
             #pragma fragment ZfxBakedFragment
             #include "ZfxLighting.hlsl"
             ENDHLSL }
+        Pass { Name "Shade" HLSLPROGRAM
+            #pragma fragment ZfxShadeFragment
+            #include "ZfxHeadset.hlsl"
+            ENDHLSL }
+        Pass { Name "Fuse" HLSLPROGRAM
+            #pragma fragment ZfxFuseFragment
+            #include "ZfxHeadset.hlsl"
+            ENDHLSL }
     }
 }

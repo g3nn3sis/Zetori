@@ -27,6 +27,8 @@ namespace Zetori.Zfx.Shaders.Rendering
         ShaftsResolve,
         Meter,
         Steady,
-        Baked
+        Baked,
+        Shade,
+        Fuse
     }
 }
