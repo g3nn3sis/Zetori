@@ -35,6 +35,10 @@ namespace Zetori.Zfx.Effects.Engine
         {
         }
 
+        internal virtual void OnStop()
+        {
+        }
+
         internal abstract void Step(EffectScene scene, float deltaTime);
 
         protected static bool TryCue(EffectScene scene, EffectGroup group, Vector3 at, Vector3 normal, float reach, float scale, Color color, out EffectCue cue)

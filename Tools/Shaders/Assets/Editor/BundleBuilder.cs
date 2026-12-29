@@ -16,13 +16,21 @@ namespace Zetori.Tools.Shaders.Assets.Editor
     {
         private const string BundleName = "zetori.shaders";
 
-        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader" };
+        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
 
         private static readonly (string Path, TextureImporterFormat Format)[] Pictures =
         {
-            ("Assets/Zetori/Effects/flame.png", TextureImporterFormat.BC4),
+            ("Assets/Zetori/Effects/plume.png", TextureImporterFormat.BC7),
+            ("Assets/Zetori/Effects/impact.png", TextureImporterFormat.BC7),
+            ("Assets/Zetori/Effects/burst.png", TextureImporterFormat.BC7),
             ("Assets/Zetori/Effects/smoke.png", TextureImporterFormat.BC7),
             ("Assets/Zetori/Effects/splash.png", TextureImporterFormat.BC7)
+        };
+
+        private static readonly (string Path, int Width, int Height, int Depth, int Columns, bool Squeezed)[] Volumes =
+        {
+            ("Assets/Zetori/Effects/fire.png", 384, 384, 96, 12, true),
+            ("Assets/Zetori/Effects/detail.png", 32, 32, 32, 8, false)
         };
 
         public static void Build()
@@ -43,7 +51,8 @@ namespace Zetori.Tools.Shaders.Assets.Editor
                 if (ShaderUtil.ShaderHasError(shader)) throw new BuildFailedException($"{path} does not compile.");
             }
             foreach ((string path, TextureImporterFormat format) in Pictures) Import(path, format);
-            string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).ToArray();
+            string[] volumes = Volumes.Select(volume => MakeVolume(volume.Path, volume.Width, volume.Height, volume.Depth, volume.Columns, volume.Squeezed)).ToArray();
+            string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).Concat(volumes).ToArray();
             var build = new AssetBundleBuild { assetBundleName = BundleName, assetNames = assets, addressableNames = assets.Select(Path.GetFileNameWithoutExtension).ToArray() };
             AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(output, new[] { build }, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows64);
             if (manifest == null) throw new BuildFailedException("The shader bundle was not built.");
@@ -53,6 +62,45 @@ namespace Zetori.Tools.Shaders.Assets.Editor
         public static void ImportPictures()
         {
             foreach ((string path, TextureImporterFormat format) in Pictures) Import(path, format);
+            foreach ((string path, int width, int height, int depth, int columns, bool squeezed) in Volumes) MakeVolume(path, width, height, depth, columns, squeezed);
+        }
+
+        private static string MakeVolume(string path, int width, int height, int depth, int columns, bool squeezed)
+        {
+            var sheet = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            sheet.LoadImage(File.ReadAllBytes(path), false);
+            int rows = (depth + columns - 1) / columns;
+            if (sheet.width != width * columns || sheet.height != height * rows) throw new BuildFailedException($"{path} is {sheet.width} by {sheet.height}, not {width * columns} by {height * rows}.");
+            TextureFormat format = squeezed ? TextureFormat.BC4 : TextureFormat.RGBA32;
+            var volume = new Texture3D(width, height, depth, format, false) { wrapMode = squeezed ? TextureWrapMode.Clamp : TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            byte[] all = Enumerable.Range(0, depth).SelectMany(slice => Slice(sheet, slice % columns * width, slice / columns * height, width, height, format)).ToArray();
+            volume.SetPixelData(all, 0);
+            volume.Apply(false, true);
+            string asset = "Assets/Generated/" + Path.GetFileNameWithoutExtension(path) + "Volume.asset";
+            AssetDatabase.DeleteAsset(asset);
+            AssetDatabase.CreateAsset(volume, asset);
+            Object.DestroyImmediate(sheet);
+            return asset;
+        }
+
+        private static byte[] Slice(Texture2D sheet, int left, int top, int width, int height, TextureFormat format)
+        {
+            var slice = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
+            var pixels = new Color32[width * height];
+            Color32[] source = sheet.GetPixels32();
+            for (int y = 0; y < height; y++)
+                System.Array.Copy(source, (sheet.height - 1 - top - y) * sheet.width + left, pixels, y * width, width);
+            slice.SetPixels32(pixels);
+            slice.Apply();
+            byte[] bytes;
+            if (format == TextureFormat.BC4)
+            {
+                EditorUtility.CompressTexture(slice, format, TextureCompressionQuality.Best);
+                bytes = slice.GetRawTextureData();
+            }
+            else bytes = pixels.SelectMany(pixel => new[] { pixel.r, pixel.g, pixel.b, pixel.a }).ToArray();
+            Object.DestroyImmediate(slice);
+            return bytes;
         }
 
         private static void Import(string path, TextureImporterFormat format)

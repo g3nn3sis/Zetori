@@ -225,6 +225,9 @@
 		<Compile Include="..\..\Zfx\Effects\Engine\Drawing\EffectLook.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\Drawing\EffectLooks.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\Drawing\EffectShape.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Drawing\EffectSheet.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Fire\FireLife.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Fire\FireStage.cs" />
 		<Compile Include="..\..\Zfx\Shaders\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Shaders\FocusRule.cs" />
 		<Compile Include="..\..\GameCamera\CameraMode.cs" />

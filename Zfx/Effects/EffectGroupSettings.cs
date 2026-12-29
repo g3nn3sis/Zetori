@@ -59,14 +59,14 @@ namespace Zetori.Zfx.Effects
 
         private static string RealisticHelp(EffectGroup group) => group switch
         {
-            EffectGroup.Fire => "Rolling flames, embers, smoke and heat shimmer in place of the game's fire.",
-            EffectGroup.TaggedPlayers => "Molten lava, stone chips, ice and snow in place of the game's squares.",
-            EffectGroup.Tags => "Sparks and a flash of light. Tag effects a player bought keep their own look.",
+            EffectGroup.Fire => "One full fire that catches, burns, dies down and smoulders, with embers, smoke and heat shimmer.",
+            EffectGroup.TaggedPlayers => "Flames and dripping lava around the body, and stone chips, ice and snow, in place of the game's squares.",
+            EffectGroup.Tags => "A flash, a shock wave and flying sparks. Tag effects a player bought keep their own look.",
             EffectGroup.HandTaps => "Soft dust and grit in the colour of what was hit.",
-            EffectGroup.Throwables => "Packed snowballs that burst into powder, and water and lava that splash. Food and gifts keep their own look.",
-            EffectGroup.Water => "Splash crowns, droplets and ripples that bend what is behind them.",
+            EffectGroup.Throwables => "Snowballs that burst into powder, and water and lava that splash, each leaving a patch behind. Effects with a picture keep it.",
+            EffectGroup.Water => "A splash that rises into a crown, falls and throws up a jet, bending what is behind it.",
             EffectGroup.Weather => "Fine rain and soft snowflakes. Leaves and blossom keep their own look.",
-            _ => "Volcano, chimney and engine smoke, embers, sparks and fireworks. Hearts, stars and other shapes keep their own look."
+            _ => "Volcano, chimney and engine smoke, embers, drips, sparks and fireworks. Effects with a picture keep it."
         };
 
         private static string AmountHelp(EffectGroup group) => group == EffectGroup.Fire

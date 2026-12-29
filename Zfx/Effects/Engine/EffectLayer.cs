@@ -15,10 +15,13 @@ namespace Zetori.Zfx.Effects.Engine
         private const float TurbulenceSize = 1.3f;
         private const float FurthestStreak = 0.5f;
 
+        internal const float Aim = 0.0001f;
+
         private static readonly List<ParticleSystemVertexStream> Streams = new List<ParticleSystemVertexStream>
         {
             ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Normal, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
-            ParticleSystemVertexStream.AgePercent, ParticleSystemVertexStream.StableRandomX, ParticleSystemVertexStream.Center, ParticleSystemVertexStream.SizeX
+            ParticleSystemVertexStream.AgePercent, ParticleSystemVertexStream.StableRandomX, ParticleSystemVertexStream.Center, ParticleSystemVertexStream.SizeX,
+            ParticleSystemVertexStream.Velocity
         };
 
         private readonly LayerSpec spec;
@@ -185,6 +188,8 @@ namespace Zetori.Zfx.Effects.Engine
             material.SetFloat(EffectMaterials.Strength, spec.Strength);
             material.SetFloat(EffectMaterials.Glow, spec.Glow);
             material.SetFloat(EffectMaterials.Lift, spec.Lift);
+            material.SetFloat(EffectMaterials.Pace, spec.Pace);
+            material.SetFloat(EffectMaterials.Anchor, spec.Anchor);
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;

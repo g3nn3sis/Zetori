@@ -49,5 +49,11 @@ namespace Zetori.Zfx.Effects.Engine
         internal float Strength { get; set; } = 1f;
 
         internal float Lift { get; set; }
+
+        internal float Pace { get; set; } = 1f;
+
+        internal float Anchor { get; set; }
+
+        internal EffectSheet Sheet { get; set; }
     }
 }

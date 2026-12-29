@@ -13,6 +13,8 @@ Shader "Hidden/Zetori/ZFX Effect Bend"
         _EffectSoftness ("Softness", Float) = 0.05
         _EffectStrength ("Strength", Float) = 1
         _EffectLift ("Lift", Float) = 0
+        _EffectPace ("Pace", Float) = 1
+        _EffectAnchor ("Anchor", Float) = 0
     }
 
     SubShader
@@ -33,7 +35,7 @@ Shader "Hidden/Zetori/ZFX Effect Bend"
             #pragma vertex EffectVertex
             #pragma fragment BendFragment
             #pragma multi_compile _ ZFX_EFFECT_STEREO
-            #pragma multi_compile_local EFFECT_CROWN EFFECT_DROPLET EFFECT_RIPPLE EFFECT_HAZE
+            #pragma multi_compile_local EFFECT_CROWN EFFECT_DROPLET EFFECT_RIPPLE EFFECT_HAZE EFFECT_SHOCK
             #include "ZfxEffect.hlsl"
 
             TEXTURE2D_X(_ZfxEffectScene);
@@ -137,6 +139,18 @@ Shader "Hidden/Zetori/ZFX Effect Bend"
                 return float4(behind * alpha, alpha);
             }
 
+            float4 BendShock(EffectVaryings input, float fade)
+            {
+                float2 at = input.uv * 2.0 - 1.0;
+                float away = length(at);
+                float front = lerp(0.1, 0.9, 1.0 - pow(1.0 - input.ageSeed.x, 2.4));
+                float ring = exp(-pow((away - front) * 9.0, 2.0)) * saturate((1.0 - away) * 6.0) * (1.0 - input.ageSeed.x) * input.color.a * fade;
+                float2 push = at / max(away, 1e-3) * float2(_ScreenSize.y * _ScreenSize.z, 1.0);
+                float3 behind = BendScene(input.positionCS, -push * ring * 0.05 * _EffectStrength / max(input.positionCS.w, 0.6));
+                float alpha = saturate(ring * 8.0);
+                return float4(behind * alpha, alpha);
+            }
+
             float4 BendFragment(EffectVaryings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -148,6 +162,8 @@ Shader "Hidden/Zetori/ZFX Effect Bend"
                 return BendDroplet(input, fade);
                 #elif defined(EFFECT_RIPPLE)
                 return BendRipple(input, fade);
+                #elif defined(EFFECT_SHOCK)
+                return BendShock(input, fade);
                 #else
                 return BendHaze(input, fade);
                 #endif

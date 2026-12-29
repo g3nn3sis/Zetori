@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.Zfx.Effects.Engine.Recipes;
+using Zetori.Zfx.Effects.Engine.Fire;
 
 namespace Zetori.Zfx.Effects.Engine
 {
@@ -13,13 +13,13 @@ namespace Zetori.Zfx.Effects.Engine
         private const float LeastHeight = 0.35f;
         private const float MostHeight = 1.6f;
         private const float RestShare = 0.12f;
-        private const float HeightShare = 1.25f;
+        private const float HeightShare = 1.7f;
         private const float TwinShare = 0.6f;
 
         private static readonly List<CampfireFollower> Seated = new List<CampfireFollower>();
 
         private readonly Campfire fire;
-        private readonly FireRecipe recipe = new FireRecipe(true);
+        private readonly FireSeat burning = new FireSeat(true);
         private Vector3 seat;
         private float height;
         private CampfireFollower? elder;
@@ -28,11 +28,17 @@ namespace Zetori.Zfx.Effects.Engine
 
         internal override void OnWake() => Measure();
 
+        internal override void OnStop() => burning.Dispose();
+
         internal override void Step(EffectScene scene, float deltaTime)
         {
-            if (!fire.wasActive || height <= 0f || elder is { IsActive: true }) return;
-            Transform place = fire.transform;
-            if (TryCue(scene, Group, Seat, Vector3.up, Reach, height * place.lossyScale.y, Color.white, out EffectCue cue)) recipe.Run(scene, cue, deltaTime);
+            if (height <= 0f || elder is { IsActive: true, Followed: true })
+            {
+                burning.Hide();
+                return;
+            }
+            if (TryCue(scene, Group, Seat, Vector3.up, Reach, height * fire.transform.lossyScale.y, Color.white, out EffectCue cue)) burning.Burn(scene, cue, fire.wasActive, deltaTime);
+            else burning.Hide();
         }
 
         private Vector3 Seat => fire.transform.TransformPoint(seat);
@@ -56,12 +62,15 @@ namespace Zetori.Zfx.Effects.Engine
             FindElder(tall);
         }
 
+        private void Share(Vector3 twin) => seat = fire.transform.InverseTransformPoint((Seat + twin) * 0.5f);
+
         private void FindElder(float tall)
         {
-            Seated.RemoveAll(other => !other.IsThere);
+            Seated.RemoveAll(other => !other.IsThere || !other.Followed || other.fire == fire);
             Vector3 own = Seat;
             elder = Seated.Find(other => Vector3.Distance(other.Seat, own) < height * tall * TwinShare);
             if (elder == null) Seated.Add(this);
+            else elder.Share(own);
         }
     }
 }

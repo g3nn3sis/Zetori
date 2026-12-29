@@ -5,6 +5,7 @@
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Zfx.Effects.Engine.Drawing;
+using Zetori.Zfx.Effects.Engine.Fire;
 
 namespace Zetori.Zfx.Effects.Engine
 {
@@ -18,6 +19,8 @@ namespace Zetori.Zfx.Effects.Engine
         private readonly List<Follower> followers = new List<Follower>();
         private readonly List<Follower> awake = new List<Follower>();
         private readonly bool[] failed = new bool[LayerSpecs.Count];
+        private readonly List<FireBody> fires = new List<FireBody>();
+        private bool bodyShown;
         private int next;
         private bool hidden;
 
@@ -48,7 +51,7 @@ namespace Zetori.Zfx.Effects.Engine
             int index = (int)id;
             if (layers[index] is { } made) return made;
             if (failed[index]) return null;
-            Material? material = EffectMaterials.Create(LayerSpecs.Of(id).Look);
+            Material? material = EffectMaterials.Create(LayerSpecs.Of(id).Look, true, LayerSpecs.Of(id).Sheet);
             if (material == null)
             {
                 failed[index] = true;
@@ -74,7 +77,27 @@ namespace Zetori.Zfx.Effects.Engine
             Wake(follower);
         }
 
-        internal void Release(Follower follower) => follower.Followed = false;
+        internal void Release(Follower follower)
+        {
+            if (follower.Followed) follower.OnStop();
+            follower.Followed = false;
+        }
+
+        internal FireBody AddFire(FireMaterials materials, float width, bool large)
+        {
+            var fire = new FireBody(root, materials, width, large);
+            fire.SetHidden(hidden);
+            fires.Add(fire);
+            return fire;
+        }
+
+        internal void Remove(FireBody fire)
+        {
+            fires.Remove(fire);
+            fire.Dispose();
+        }
+
+        internal void ReportBody() => bodyShown = true;
 
         internal void Wake(Follower follower)
         {
@@ -94,6 +117,7 @@ namespace Zetori.Zfx.Effects.Engine
         {
             hidden = wanted;
             foreach (EffectLayer? layer in layers) layer?.SetHidden(wanted);
+            foreach (FireBody fire in fires) fire.SetHidden(wanted);
         }
 
         internal void Step(float deltaTime, Vector3 viewer, float detail, bool castsLight, bool flashes)
@@ -103,8 +127,9 @@ namespace Zetori.Zfx.Effects.Engine
             CastsLight = castsLight;
             Flashes = flashes;
             LookForActive();
+            bodyShown = false;
             for (int i = awake.Count - 1; i >= 0; i--) Step(awake[i], i, deltaTime);
-            IsAlive = false;
+            IsAlive = bodyShown;
             Bends = false;
             for (int i = 0; i < layers.Length; i++)
             {
@@ -129,6 +154,7 @@ namespace Zetori.Zfx.Effects.Engine
             }
             followers.Clear();
             awake.Clear();
+            foreach (FireBody fire in fires.ToArray()) Remove(fire);
         }
 
         private void LookForActive()
@@ -159,6 +185,7 @@ namespace Zetori.Zfx.Effects.Engine
                 catch (Exception e) { Log.ExceptionOnce($"effect-{follower.Part}", e, $"Drawing the {follower.Part} effect failed"); }
                 return;
             }
+            if (follower.Followed) follower.OnStop();
             follower.Awake = false;
             awake[index] = awake[awake.Count - 1];
             awake.RemoveAt(awake.Count - 1);

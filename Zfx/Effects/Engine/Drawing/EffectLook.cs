@@ -6,8 +6,10 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
 {
     internal enum EffectLook
     {
-        Flame,
         Puff,
+        Burst,
+        Splatter,
+        Flash,
         Spark,
         Flake,
         Streak,
@@ -16,10 +18,15 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
         Droplet,
         Ripple,
         Haze,
+        Shock,
         Snow,
         Stone,
         Ice,
         Molten,
+        Arc,
+        SnowPatch,
+        WetPatch,
+        LavaPatch,
         Glow
     }
 }

@@ -18,13 +18,15 @@ namespace Zetori.Zfx.Effects.Engine
         private readonly ParticleSystemRenderer renderer;
         private readonly StandIn part;
         private readonly int id;
+        private readonly float width;
         private ParticleSystemVertexStream[]? gameStreams;
         private Material? gameMaterial;
         private bool gameInstancing;
         private bool shines;
 
-        internal ParticleSkin(ParticleSystemRenderer renderer, StandIn part)
+        internal ParticleSkin(ParticleSystemRenderer renderer, StandIn part, float width)
         {
+            this.width = width;
             this.renderer = renderer;
             this.part = part;
             id = renderer.GetInstanceID();
@@ -34,7 +36,7 @@ namespace Zetori.Zfx.Effects.Engine
 
         internal float Growth => part switch
         {
-            StandIn.Smoke => 2.6f,
+            StandIn.Smoke => Mathf.Lerp(2.6f, 1.35f, Mathf.InverseLerp(0.1f, 0.4f, width)),
             StandIn.Ember => 2f,
             StandIn.Spark => 2.2f,
             StandIn.Flake => 0.6f,
@@ -95,6 +97,9 @@ namespace Zetori.Zfx.Effects.Engine
                 StandIn.Flake => (EffectLook.Flake, 0.05f, 1f, Color.white),
                 StandIn.Rain => (EffectLook.Streak, 0.1f, 1f, new Color(1f, 1f, 1f, 0.7f)),
                 StandIn.Drop => (EffectLook.Bead, 0.01f, 1f, Color.white),
+                StandIn.Clump => (EffectLook.Snow, 0f, 22f, Color.white),
+                StandIn.Arc => (EffectLook.Arc, 0f, 1f, Color.white),
+                StandIn.Crumb => (EffectLook.Stone, 0f, 24f, Color.white),
                 _ => (EffectLook.Molten, 0f, 26f, new Color(1f, 0.5f, 0.14f))
             };
             Material? material = EffectMaterials.Create(look);

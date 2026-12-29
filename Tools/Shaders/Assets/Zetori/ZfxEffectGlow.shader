@@ -57,10 +57,8 @@ Shader "Hidden/Zetori/ZFX Effect Glow"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 if (_ZfxEffectReadsDepth < 0.5) discard;
-                float3 eye = GetCameraPositionWS();
-                float3 ray = input.world - eye;
-                float forward = dot(ray, -UNITY_MATRIX_V[2].xyz);
-                float3 seen = eye + ray * (EffectSceneDistance(input.positionCS) / max(forward, 1e-3));
+                float3 ray = input.world - GetCameraPositionWS();
+                float3 seen = EffectSeen(input.positionCS, input.world);
                 float3 away = input.centerSize.xyz - seen;
                 float share = saturate(1.0 - dot(away, away) / (input.centerSize.w * input.centerSize.w));
                 clip(share - 0.001);

@@ -8,7 +8,7 @@ namespace Zetori.Zfx.Effects.Engine.Recipes
 {
     internal static class PlayerBody
     {
-        private const float Radius = 0.24f;
+        private const float Radius = 0.27f;
         private const float Low = -0.3f;
         private const float High = 0.28f;
 

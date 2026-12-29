@@ -24,13 +24,19 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
         private static Mesh? shard;
         private static Mesh? box;
         private static Mesh? snowball;
+        private static Mesh? tub;
+        private static Mesh? pane;
+
+        internal static Mesh Tub => Ready(ref tub, () => Box("Zetori Tub", 0f));
+
+        internal static Mesh Pane => Ready(ref pane, MakePane);
 
         internal static Mesh Snowball => Ready(ref snowball, () => Lump("Zetori Snowball", 3, SnowballRadius, 2.6f, SnowballDents));
 
         internal static Mesh Of(EffectShape shape) => shape switch
         {
             EffectShape.Shard => Ready(ref shard, Shard),
-            EffectShape.Box => Ready(ref box, Box),
+            EffectShape.Box => Ready(ref box, () => Box("Zetori Box", 0.5f)),
             _ => Ready(ref chunk, () => Lump("Zetori Chunk", 1, 0.5f, 1.9f, ChunkDents))
         };
 
@@ -107,10 +113,19 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             return mesh;
         }
 
-        private static Mesh Box()
+        private static Mesh MakePane()
         {
-            var mesh = new Mesh { name = "Zetori Box", hideFlags = HideFlags.HideAndDontSave };
-            mesh.SetVertices(Enumerable.Range(0, 8).Select(corner => new Vector3((corner & 1) - 0.5f, (corner >> 1 & 1) - 0.5f, (corner >> 2 & 1) - 0.5f)).ToList());
+            var mesh = new Mesh { name = "Zetori Pane", hideFlags = HideFlags.HideAndDontSave };
+            mesh.SetVertices(new List<Vector3> { new Vector3(-0.5f, 0f, 0f), new Vector3(0.5f, 0f, 0f), new Vector3(-0.5f, 1f, 0f), new Vector3(0.5f, 1f, 0f) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+            mesh.bounds = new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(2f, 1f, 2f));
+            return mesh;
+        }
+
+        private static Mesh Box(string name, float sunk)
+        {
+            var mesh = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave };
+            mesh.SetVertices(Enumerable.Range(0, 8).Select(corner => new Vector3((corner & 1) - 0.5f, (corner >> 1 & 1) - sunk, (corner >> 2 & 1) - 0.5f)).ToList());
             mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5 }, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

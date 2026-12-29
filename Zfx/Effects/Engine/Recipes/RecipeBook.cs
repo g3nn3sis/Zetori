@@ -8,7 +8,6 @@ namespace Zetori.Zfx.Effects.Engine.Recipes
     {
         internal static IRecipe For(StandIn part) => part switch
         {
-            StandIn.Flames => new FireRecipe(false),
             StandIn.LavaPlayer => new LavaPlayerRecipe(),
             StandIn.StonePlayer => new StonePlayerRecipe(),
             StandIn.IcePlayer => new IcePlayerRecipe(),

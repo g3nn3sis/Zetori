@@ -78,7 +78,7 @@ Shader "Hidden/Zetori/ZFX Effect Solid"
 
             HLSLPROGRAM
             #pragma fragment SolidFragment
-            #pragma multi_compile_local EFFECT_SNOW EFFECT_STONE EFFECT_ICE EFFECT_MOLTEN
+            #pragma multi_compile_local EFFECT_SNOW EFFECT_STONE EFFECT_ICE EFFECT_MOLTEN EFFECT_ARC
             #pragma multi_compile_local _ EFFECT_LOOSE
 
             float3 SolidBumps(float3 own, float3 normal, float scale, float depth)
@@ -96,7 +96,11 @@ Shader "Hidden/Zetori/ZFX Effect Solid"
                 float3 view = normalize(GetCameraPositionWS() - input.world);
                 float3 sun = _ZfxEffectSun.xyz;
                 float3 tint = input.color.rgb * _EffectTint.rgb;
-                #if defined(EFFECT_SNOW)
+                #if defined(EFFECT_ARC)
+                float buzz = 0.75 + 0.5 * EffectNoise(float3(input.ageSeed.x * 40.0, input.ageSeed.y * 20.0, _Time.y * 30.0));
+                float core = pow(saturate(dot(smooth_, view)), 1.5);
+                float3 color = (tint * 0.6 + lerp(tint, 1.0, 0.8) * core) * buzz * (1.0 - input.ageSeed.x * 0.4) * input.color.a;
+                #elif defined(EFFECT_SNOW)
                 float3 normal = SolidBumps(input.own, smooth_, _EffectStrength * 0.25, 0.55);
                 float wrap = saturate((dot(normal, sun) + 0.35) / 1.35);
                 float hollow = 0.92 + 0.35 * EffectNoise(input.own * _EffectStrength * 0.22);
@@ -123,7 +127,7 @@ Shader "Hidden/Zetori/ZFX Effect Solid"
                 float heat = saturate((1.05 - cool - crust) * 2.4 + 0.25 * (1.0 - input.ageSeed.x)) * input.color.a;
                 float3 normal = SolidBumps(input.own, smooth_, _EffectStrength * 0.15, 0.6);
                 float3 rock = float3(0.05, 0.035, 0.03) * (EffectAmbient(normal) + _ZfxEffectSunColor.rgb * saturate(dot(normal, sun)));
-                float3 color = rock + EffectHot(heat * 0.78, tint);
+                float3 color = rock + EffectLava(heat * 0.95, tint);
                 #endif
                 return float4(color * _EffectGlow, 1.0);
             }

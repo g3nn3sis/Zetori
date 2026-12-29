@@ -75,7 +75,7 @@ namespace Zetori.Zfx.Effects.Tuning
         private bool Wear(in EffectTuning tuning)
         {
             if (renderer == null) return false;
-            skin ??= new ParticleSkin(renderer, part);
+            skin ??= new ParticleSkin(renderer, part, system.main.startSize.constantMax * system.transform.lossyScale.x);
             return skin.Wear(tuning.Brightness);
         }
 

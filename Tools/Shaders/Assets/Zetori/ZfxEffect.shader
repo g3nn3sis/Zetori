@@ -12,6 +12,8 @@ Shader "Hidden/Zetori/ZFX Effect"
         _EffectGlow ("Glow", Float) = 1
         _EffectSoftness ("Softness", Float) = 0.1
         _EffectStrength ("Strength", Float) = 1
+        _EffectPace ("Pace", Float) = 1
+        _EffectAnchor ("Anchor", Float) = 0
         [HideInInspector] _ZfxUnseen ("Unseen", Float) = 1
     }
 
@@ -33,26 +35,11 @@ Shader "Hidden/Zetori/ZFX Effect"
             #pragma vertex EffectVertex
             #pragma fragment EffectFragment
             #pragma multi_compile _ ZFX_EFFECT_STEREO
-            #pragma multi_compile_local EFFECT_FLAME EFFECT_PUFF EFFECT_SPARK EFFECT_FLAKE EFFECT_STREAK EFFECT_BEAD
+            #pragma multi_compile_local EFFECT_PUFF EFFECT_BURST EFFECT_SPLATTER EFFECT_FLASH EFFECT_SPARK EFFECT_FLAKE EFFECT_STREAK EFFECT_BEAD
             #include "ZfxEffect.hlsl"
 
-            float4 EffectFlame(EffectVaryings input, float fade)
+            float4 EffectCloud(EffectVaryings input, float4 cloud, bool mirrored, float fade, float lift)
             {
-                float progress = frac(input.ageSeed.y + input.ageSeed.x * _EffectStrength);
-                float2 uv = input.uv;
-                uv.x = frac(input.ageSeed.y * 7.0) > 0.5 ? 1.0 - uv.x : uv.x;
-                float heat = EffectSheet(uv, progress).r;
-                heat = heat * heat * 1.9 * input.color.a * fade;
-                float3 shade = EffectHot(heat, input.color.rgb) * _EffectGlow;
-                return float4(shade, saturate(heat * 0.55));
-            }
-
-            float4 EffectPuff(EffectVaryings input, float fade)
-            {
-                float2 uv = input.uv;
-                bool mirrored = frac(input.ageSeed.y * 7.0) > 0.5;
-                uv.x = mirrored ? 1.0 - uv.x : uv.x;
-                float4 cloud = EffectSheet(uv, lerp(input.ageSeed.y * 0.25, 1.0, input.ageSeed.x));
                 float2 slope = (cloud.rg * 2.0 - 1.0) * float2(mirrored ? -1.0 : 1.0, 1.0);
                 float3 right, up;
                 EffectAxes(input.world, input.uv, right, up);
@@ -61,7 +48,57 @@ Shader "Hidden/Zetori/ZFX Effect"
                 float sun = saturate(cloud.b * 0.8 + dot(lean, _ZfxEffectSun.xyz) * 0.55 + saturate(dot(-view, _ZfxEffectSun.xyz)) * (1.0 - cloud.a) * 0.6);
                 float3 light = EffectAmbient(lean) * (0.7 + 0.8 * cloud.b) + _ZfxEffectSunColor.rgb * sun * 1.25;
                 float alpha = saturate(cloud.a * input.color.a) * fade;
-                return float4(input.color.rgb * light * _EffectGlow * alpha, alpha);
+                return float4(input.color.rgb * light * lift * _EffectGlow * alpha, alpha);
+            }
+
+            float4 EffectBurst(EffectVaryings input, float fade)
+            {
+                float2 uv = input.uv;
+                bool mirrored = input.ageSeed.y > 0.5;
+                uv.x = mirrored ? 1.0 - uv.x : uv.x;
+                return EffectCloud(input, EffectSheet(uv, input.ageSeed.x), mirrored, fade, _EffectStrength);
+            }
+
+            float4 EffectSplatter(EffectVaryings input, float fade)
+            {
+                float2 uv = input.uv;
+                uv.x = input.ageSeed.y > 0.5 ? 1.0 - uv.x : uv.x;
+                float4 sheet = EffectSheet(uv, input.ageSeed.x);
+                float alpha = smoothstep(0.4, 0.8, sheet.a) * input.color.a * fade;
+                float facing = sqrt(saturate(1.0 - dot(sheet.rg * 2.0 - 1.0, sheet.rg * 2.0 - 1.0)));
+                float crust = EffectNoise(float3(uv * 34.0, input.ageSeed.y * 9.0));
+                float heat = saturate(1.2 - input.ageSeed.x * 1.15 - crust * (0.35 + input.ageSeed.x * 0.9) + sheet.b * 0.3) * lerp(0.16, 1.0, facing * facing * facing);
+                float shine = pow(facing, 24.0) * 0.12;
+                float3 shade = float3(0.05, 0.035, 0.03) * EffectAmbient(float3(0, facing, 0)) + EffectLava(heat, input.color.rgb) + shine * _ZfxEffectSkyColor.rgb;
+                return float4(shade * _EffectGlow * alpha, alpha);
+            }
+
+            float4 EffectFlash(EffectVaryings input, float fade)
+            {
+                float2 at = input.uv * 2.0 - 1.0;
+                float away = length(at);
+                float age = input.ageSeed.x;
+                float turn = atan2(at.y, at.x) + input.ageSeed.y * 6.28318;
+                float rays = EffectNoise(float3(cos(turn) * 15.0 + 20.0, sin(turn) * 15.0 + 20.0, input.ageSeed.y * 30.0));
+                rays = pow(saturate(rays * 1.2), 6.0);
+                float open = 1.0 - pow(1.0 - saturate(age * 3.2), 3.0);
+                float gone = saturate(1.0 - age * 1.9);
+                float core = exp(-away * away * lerp(260.0, 26.0, open)) * gone * gone * 3.2;
+                float spikes = exp(-away * lerp(16.0, 4.6, open) / (0.22 + rays * 1.7)) * gone * gone * 1.1;
+                float front = lerp(0.05, 0.92, 1.0 - pow(1.0 - age, 2.6));
+                float ring = exp(-pow((away - front) * lerp(26.0, 13.0, age), 2.0)) * (0.08 + 0.5 * rays) * saturate(1.0 - age * 1.6) * 0.6;
+                float edge = saturate((1.0 - away) * 5.0);
+                float heat = (core + spikes + ring) * edge * input.color.a * fade;
+                return float4(EffectHot(heat, input.color.rgb) * _EffectGlow, saturate(heat * 0.12));
+            }
+
+            float4 EffectPuff(EffectVaryings input, float fade)
+            {
+                float2 uv = input.uv;
+                bool mirrored = frac(input.ageSeed.y * 7.0) > 0.5;
+                uv.x = mirrored ? 1.0 - uv.x : uv.x;
+                float4 cloud = EffectSheet(uv, lerp(input.ageSeed.y * 0.25, 1.0, input.ageSeed.x));
+                return EffectCloud(input, cloud, mirrored, fade, 1.0);
             }
 
             float4 EffectSpark(EffectVaryings input, float fade)
@@ -128,8 +165,12 @@ Shader "Hidden/Zetori/ZFX Effect"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float fade = EffectFade(input.positionCS);
                 input.color *= _EffectTint;
-                #if defined(EFFECT_FLAME)
-                return EffectFlame(input, fade);
+                #if defined(EFFECT_BURST)
+                return EffectBurst(input, fade);
+                #elif defined(EFFECT_SPLATTER)
+                return EffectSplatter(input, fade);
+                #elif defined(EFFECT_FLASH)
+                return EffectFlash(input, fade);
                 #elif defined(EFFECT_PUFF)
                 return EffectPuff(input, fade);
                 #elif defined(EFFECT_SPARK)

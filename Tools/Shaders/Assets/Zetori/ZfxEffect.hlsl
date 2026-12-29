@@ -24,6 +24,8 @@ float _EffectGlow;
 float _EffectSoftness;
 float _EffectStrength;
 float _EffectLift;
+float _EffectPace;
+float _EffectAnchor;
 
 float4 _ZfxEffectSun;
 float4 _ZfxEffectSunColor;
@@ -38,6 +40,7 @@ struct EffectAttributes
     float4 color : COLOR;
     float4 uvAgeSeed : TEXCOORD0;
     float4 centerSize : TEXCOORD1;
+    float3 velocity : TEXCOORD2;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -51,12 +54,30 @@ struct EffectVaryings
     UNITY_VERTEX_OUTPUT_STEREO
 };
 
+float3 EffectAnchored(float3 center, float size, float3 axis, float2 uv)
+{
+    float3 toward = normalize(GetCameraPositionWS() - center);
+    float3 up = normalize(axis + float3(0, 1e-5, 0));
+    float3 screenUp = normalize(UNITY_MATRIX_V[1].xyz - toward * dot(UNITY_MATRIX_V[1].xyz, toward));
+    float steep = smoothstep(0.55, 0.98, abs(dot(up, toward)));
+    float3 across = up - toward * dot(up, toward);
+    float3 flat_ = dot(across, across) > 1e-4 ? normalize(across) : screenUp;
+    up = normalize(lerp(up, flat_, 0.25 + 0.75 * steep));
+    float3 right = normalize(cross(up, toward));
+    return center + right * ((uv.x - 0.5) * size) + up * ((uv.y - _EffectAnchor) * size);
+}
+
 EffectVaryings EffectVertex(EffectAttributes input)
 {
     EffectVaryings output;
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
     output.world = TransformObjectToWorld(input.positionOS.xyz);
+    if (_EffectAnchor > 0.0)
+    {
+        float size = length(TransformObjectToWorldDir(float3(input.centerSize.w, 0, 0), false));
+        output.world = EffectAnchored(TransformObjectToWorld(input.centerSize.xyz), size, TransformObjectToWorldDir(input.velocity, false), input.uvAgeSeed.xy);
+    }
     output.positionCS = TransformWorldToHClip(output.world);
     if (_EffectLift > 0.0)
     {
@@ -86,19 +107,30 @@ float EffectFade(float4 positionCS)
     return near * smoothstep(0.0, 1.0, saturate((EffectSceneDistance(positionCS) - own) / _EffectSoftness));
 }
 
-float4 EffectSheet(float2 uv, float progress)
+float3 EffectSeen(float4 positionCS, float3 world)
+{
+    float3 eye = GetCameraPositionWS();
+    float3 ray = world - eye;
+    float forward = dot(ray, -UNITY_MATRIX_V[2].xyz);
+    return eye + ray * (EffectSceneDistance(positionCS) / max(forward, 1e-3));
+}
+
+float4 EffectCell(float2 uv, float index)
 {
     float2 cells = _EffectFrames.xy;
-    float count = cells.x * cells.y;
-    float at = progress * _EffectFrames.z;
-    uv = clamp(uv, 0.004, 0.996);
-    float first = fmod(floor(at), count);
-    float second = _EffectFrames.w > 0.5 ? fmod(first + 1.0, count) : min(first + 1.0, count - 1.0);
     float2 dx = ddx(uv) / cells;
     float2 dy = ddy(uv) / cells;
-    float2 a = (float2(fmod(first, cells.x), cells.y - 1.0 - floor(first / cells.x)) + uv) / cells;
-    float2 b = (float2(fmod(second, cells.x), cells.y - 1.0 - floor(second / cells.x)) + uv) / cells;
-    return lerp(SAMPLE_TEXTURE2D_GRAD(_EffectSheet, sampler_EffectSheet, a, dx, dy), SAMPLE_TEXTURE2D_GRAD(_EffectSheet, sampler_EffectSheet, b, dx, dy), frac(at));
+    uv = clamp(uv, 0.004, 0.996);
+    float2 at = (float2(fmod(index, cells.x), cells.y - 1.0 - floor(index / cells.x)) + uv) / cells;
+    return SAMPLE_TEXTURE2D_GRAD(_EffectSheet, sampler_EffectSheet, at, dx, dy);
+}
+
+float4 EffectSheet(float2 uv, float progress)
+{
+    float count = _EffectFrames.x * _EffectFrames.y;
+    float at = pow(max(progress, 1e-4), _EffectPace > 0.0 ? _EffectPace : 1.0) * _EffectFrames.z;
+    float first = min(floor(at), count - 1.0);
+    return lerp(EffectCell(uv, first), EffectCell(uv, min(first + 1.0, count - 1.0)), frac(at));
 }
 
 void EffectAxes(float3 world, float2 uv, out float3 right, out float3 up)
@@ -132,6 +164,12 @@ float EffectNoise(float3 position)
     float4 depth = lerp(low, high, f.z);
     float2 height = lerp(depth.xy, depth.zw, f.y);
     return lerp(height.x, height.y, f.x);
+}
+
+float3 EffectLava(float heat, float3 tint)
+{
+    float3 glow = tint * heat * 3.0 + heat * heat * heat * float3(0.5, 0.32, 0.05);
+    return 1.0 - exp(-glow);
 }
 
 float3 EffectHot(float heat, float3 tint)

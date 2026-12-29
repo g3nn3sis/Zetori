@@ -10,16 +10,19 @@ looks as modern in motion as ZFX Shaders makes the map look. It must not make th
 - Cosmetics are no longer part of ZFX Effects. What players wear and hold is left as the game has it.
 - Each of the eight remaining groups has a style, **Game** or **Realistic**. Realistic is the default.
   Amount, Size, Speed, Brightness and Own Color work on both, and the group's switch still hides it.
-- **Fire:** rolling flames, embers, smoke and heat shimmer on campfires, fireplaces and torches, and
-  light on what stands near a campfire.
-- **Throwables:** a packed snowball, a powder trail, and clumps and mist where it hits. Water balloons
-  burst into water, lava rocks into molten pieces. Food, gifts and other throwables keep their own.
-- **Water:** splash crowns, droplets, mist, foam and ripples that bend light, and drips.
-- **Tagged players:** molten lava, stone chips, ice with frost, and snow.
-- **Tags and high fives:** sparks and a short flash of light. **Hand taps:** dust in the game's colour.
+- **Fire:** one full fire on campfires, fireplaces and torches, never a pile of small flames. It goes
+  through stages: kindling, catching, burning, dying down and smouldering, with glowing cracks in the
+  logs, embers, a smoke column, heat shimmer, and light on what stands near it.
+- **Throwables:** a packed snowball and a powder trail. A hit is one burst that spreads and settles and
+  leaves a patch behind: powder for snow, water for balloons, molten pieces that cool for lava rocks.
+- **Water:** one splash that rises into a crown, falls and throws up a jet, with ripples that bend
+  light, and drips.
+- **Tagged players:** flames around the body with dripping lava, stone chips, ice with frost, and snow.
+- **Tags and high fives:** a flash, a shock wave and flying sparks. **Hand taps:** dust in the game's colour.
 - **Weather:** rain streaks and soft snowflakes. Leaves and blossom keep the game's pictures.
-- **Map:** volcano smoke and lava, chimney and engine smoke, embers, sparks and fireworks. Effects
-  that are a shape or a sign, such as hearts, stars, confetti and arrows, keep the game's look.
+- **Map:** volcano smoke and lava, chimney and engine smoke, embers, drips, sparks and fireworks.
+- None of the game's plain particle squares stay visible while Realistic is on. Particles with a
+  picture, and models such as confetti and arrows, keep the game's look.
 
 ## Rules
 
@@ -37,7 +40,7 @@ looks as modern in motion as ZFX Shaders makes the map look. It must not make th
 
 | Approach | Trade-off |
 | --- | --- |
-| One engine: shared layers per material, plus the game's own particles redrawn with those materials (chosen) | A handful of draws however many effects play, and new game effects are covered by name. |
+| One engine: shared layers per material, plus the game's own particles redrawn with those materials (chosen) | A handful of draws however many effects play, and new game effects are covered without being listed. |
 | A handmade replacement for each of the game's 5,800 effects | Best fit for each, but endless and broken by every game update. |
 | Only swap materials on the game's particles | Cheapest, but fire and splashes keep the game's few square particles and never look real. |
 
@@ -45,8 +48,13 @@ The user picked the engine, kept cosmetics out of it, and left the rest to the b
 
 ## How it is made
 
-Flame, smoke and splash pictures are rendered from fluid simulations in Blender and packed into the
-shader bundle. The scripts that make them live in `Tools/Effects`.
+Fire is a simulated 3D volume that the shader marches through, so it is whole from every side. Smoke,
+snow and water are animated pictures drawn from simulations, each played once by one particle. They are
+packed into the shader bundle, which makes the plugin about 8 MB larger. The scripts that make them live
+in `Tools/Effects`.
+
+The first version stacked several flame pictures and knew the game's plain squares by material name.
+That looked like many small fires and left squares showing, so both were replaced.
 
 ## Verification
 

@@ -116,7 +116,8 @@ Zfx/Shaders/Surfaces/  Each surface's own colour, normal and glow, drawn for the
 Zfx/Shaders/Rendering/ The passes, their frame history, jitter and shader values
 Zfx/Effects/           ZFX Effects, realistic effects in place of the game's own: groups, settings and the controller
 Zfx/Effects/Engine/    The effects engine: the scene, its particle layers, what stands in for each game effect, followers and the detail budget
-Zfx/Effects/Engine/Recipes/ What one effect emits: fire, splashes, snow and lava hits, tagged players, tags and hand taps
+Zfx/Effects/Engine/Fire/ One fire drawn as a volume: its stages, flame, coals and smoke column, and the seat that lights it
+Zfx/Effects/Engine/Recipes/ What one effect emits: splashes, snow, water and lava hits, tagged players, tags and hand taps
 Zfx/Effects/Engine/Drawing/ Effect materials, meshes, light, and the depth and bending passes
 Zfx/Effects/Tuning/    What changes one effect: particles, trails, campfire flames, ripples, colour and brightness
 Zfx/Effects/Tracking/  Finding the game's effects, sorting them into groups, and the patches that catch new and changed ones
@@ -190,7 +191,7 @@ External/              Vendored third-party source (DiscordRPC, built as its own
 Tests/                 Zetori.Tests: xunit project for the pure-logic code (anything that runs without a Unity scene); its folders mirror the code under test; run with `dotnet test Tests/Zetori.Tests -c Release`
 Resources/             Embedded icons, loading banner, fonts and models
 docs/                  The UI and integration guides, and showcase media
-Tools/Effects/         The Blender simulation and the script that draw the flame, smoke and splash pictures
+Tools/Effects/         The Blender simulation and the scripts that draw the fire volume and the smoke, snow and water pictures
 Tools/DiscordRPC/      Project: the vendored client plus PresenceClient, built as the embedded DiscordRPC.dll
 ```
 
@@ -377,9 +378,13 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Desktop controls already play interaction cues through `DesktopHost`; elsewhere call `InteractionSounds.Play`, which
   honours the setting.
 - ZFX Effects draws in one `EffectScene`: a layer per `LayerId`, shared by every effect of that kind, so a new effect is a recipe
-  that emits into layers, not a new object. `StandIns.Choose` decides by name what stands in for a game effect: a skin on the
-  game's own particles, or a hidden original with a `Follower` that runs a recipe. Effects with a picture or a sign keep the game's look.
-- Effect shaders, `ZfxSurface.shader` and the pictures in `Tools/Shaders/Assets/Zetori/Effects` ship in `Resources/Shaders/zetori.shaders`.
+  that emits into layers, not a new object. One effect is one large animated picture with a few extras, never many small copies.
+- `StandIns.Choose` decides what stands in for a game effect: a skin on the game's own particles, or a hidden original with a
+  `Follower` that runs a recipe. `EffectPictures.IsPictured` reads the material's textures, never its name. Every particle square
+  without a picture is dressed, whatever it is called. Only pictured effects and unknown models keep the game's look.
+- A fire is one `FireBody`, a box that marches through a simulated volume, and `FireLife` holds its stages. `FireSeat` runs both for
+  campfires and torches, and burning players use the same body. Anything that owns a fire removes it in `OnStop` or `Dispose`.
+- Effect shaders, `ZfxSurface.shader`, and the pictures and volumes in `Tools/Shaders/Assets/Zetori/Effects` ship in `Resources/Shaders/zetori.shaders`.
   Run `python Tools/build-shaders.py` after changing any of them. Water and heat haze use the `ZfxBend` pass, which reads a copy of the picture.
 - Anything that emits effects uses `EffectDice`, never `UnityEngine.Random`, which the game shares.
 - `BaseLoader` drives the loading screen itself. Components can already be running behind it, so anything that draws or

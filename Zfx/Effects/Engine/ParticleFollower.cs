@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Zfx.Effects.Engine.Fire;
 using Zetori.Zfx.Effects.Engine.Recipes;
 
 namespace Zetori.Zfx.Effects.Engine
@@ -16,14 +17,16 @@ namespace Zetori.Zfx.Effects.Engine
         private const float MostFlame = 0.9f;
 
         private readonly ParticleSystem system;
-        private readonly IRecipe recipe;
+        private readonly IRecipe? recipe;
+        private readonly FireSeat? fire;
         private float lastTime = float.MaxValue;
         private bool played;
 
         internal ParticleFollower(ParticleSystem system, StandIn part, EffectGroup group) : base(system, part, group)
         {
             this.system = system;
-            recipe = RecipeBook.For(part);
+            if (part == StandIn.Flames) fire = new FireSeat(false);
+            else recipe = RecipeBook.For(part);
         }
 
         internal override void OnWake()
@@ -32,24 +35,37 @@ namespace Zetori.Zfx.Effects.Engine
             played = false;
         }
 
+        internal override void OnStop()
+        {
+            fire?.Dispose();
+            (recipe as IDisposable)?.Dispose();
+        }
+
         internal override void Step(EffectScene scene, float deltaTime)
         {
-            if (StandIns.IsSteady(Part)) Keep(scene, deltaTime);
+            if (fire != null) Burn(scene, fire, deltaTime);
+            else if (StandIns.IsSteady(Part)) Keep(scene, deltaTime);
             else Watch(scene);
         }
 
         private void Keep(EffectScene scene, float deltaTime)
         {
-            if (!system.isEmitting) return;
-            Transform place = system.transform;
-            float scale = place.lossyScale.x;
-            float reach = NearReach;
-            if (Part == StandIn.Flames)
+            if (!system.isEmitting)
             {
-                scale = Mathf.Clamp(system.main.startSize.constantMax * FlameHeightShare, LeastFlame, MostFlame) * scale;
-                reach = FireReach;
+                (recipe as IDisposable)?.Dispose();
+                return;
             }
-            if (TryCue(scene, Group, place.position, Vector3.up, reach, scale, Color.white, out EffectCue cue)) recipe.Run(scene, cue, deltaTime);
+            Transform place = system.transform;
+            if (TryCue(scene, Group, place.position, Vector3.up, NearReach, place.lossyScale.x, Color.white, out EffectCue cue)) recipe!.Run(scene, cue, deltaTime);
+            else (recipe as IDisposable)?.Dispose();
+        }
+
+        private void Burn(EffectScene scene, FireSeat burning, float deltaTime)
+        {
+            Transform place = system.transform;
+            float height = Mathf.Clamp(system.main.startSize.constantMax * FlameHeightShare, LeastFlame, MostFlame) * place.lossyScale.x;
+            if (TryCue(scene, Group, place.position, Vector3.up, FireReach, height, Color.white, out EffectCue cue)) burning.Burn(scene, cue, system.isEmitting, deltaTime);
+            else burning.Hide();
         }
 
         private void Watch(EffectScene scene)
@@ -65,7 +81,7 @@ namespace Zetori.Zfx.Effects.Engine
             if (played && !restarted) return;
             played = true;
             Transform place = system.transform;
-            if (TryCue(scene, Group, place.position, place.up, NearReach, place.lossyScale.x, ColorOf(), out EffectCue cue)) recipe.Run(scene, cue, 0f);
+            if (TryCue(scene, Group, place.position, place.up, NearReach, place.lossyScale.x, ColorOf(), out EffectCue cue)) recipe!.Run(scene, cue, 0f);
         }
 
         private Color ColorOf()

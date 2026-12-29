@@ -48,7 +48,8 @@ namespace Zetori.Zfx.Effects.Tracking
         internal static StandIn PartOf(ParticleSystem system, EffectGroup group)
         {
             if (!system.TryGetComponent(out ParticleSystemRenderer renderer) || renderer.sharedMaterial == null) return StandIn.None;
-            return StandIns.Choose(group, Path(system), renderer.sharedMaterial.name, renderer.renderMode == ParticleSystemRenderMode.Mesh);
+            float width = system.main.startSize.constantMax * system.transform.lossyScale.x;
+            return StandIns.Choose(group, Path(system), EffectPictures.IsPictured(renderer.sharedMaterial), renderer.renderMode == ParticleSystemRenderMode.Mesh, width);
         }
 
         internal static bool IsAsleep(Component effect)

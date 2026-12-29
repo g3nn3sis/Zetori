@@ -6,7 +6,7 @@ using UnityEngine;
 using Zetori.Zfx.Effects;
 using Zetori.Zfx.Effects.Engine;
 using Zetori.Zfx.Effects.Engine.Drawing;
-using Zetori.Zfx.Effects.Engine.Recipes;
+using Zetori.Zfx.Effects.Engine.Fire;
 using Zetori.Zfx.Effects.Tuning;
 
 namespace Zetori.Previews.Effects
@@ -53,7 +53,7 @@ namespace Zetori.Previews.Effects
         }
 
         private readonly Tongue[] tongues;
-        private readonly FireRecipe recipe = new FireRecipe(true);
+        private readonly FireSeat burning = new FireSeat(true);
         private EffectTuning tuned = EffectTuning.Plain;
         private bool replaced;
         private float speed = 1f;
@@ -81,6 +81,7 @@ namespace Zetori.Previews.Effects
             if (replaced)
             {
                 if (tuned.Shown) Burn(scene, deltaTime);
+                else burning.Hide();
                 return;
             }
             foreach (Tongue tongue in tongues) tongue.Step(deltaTime, speed);
@@ -100,7 +101,7 @@ namespace Zetori.Previews.Effects
             if (!any) return;
             float height = Mathf.Max(bounds.size.x, bounds.size.y) / Mathf.Max(1e-4f, scene.WorldScale);
             Vector3 seat = scene.ToLocal(new Vector3(bounds.center.x, bounds.min.y, bounds.center.z));
-            recipe.Run(scene, new EffectCue(seat, Vector3.up, height, tuned.Amount, Color.white), deltaTime);
+            burning.Burn(scene, new EffectCue(seat, Vector3.up, height, tuned.Amount, Color.white), true, deltaTime);
         }
     }
 }
