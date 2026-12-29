@@ -59,12 +59,12 @@ namespace Zetori.Previews.Effects
             mount.transform.SetParent(stand, false);
             GameObject copy = EffectController.CloneUntouched(source, mount.transform);
             content = copy.transform;
-            if (copy.TryGetComponent(out Campfire fire)) flames = new CloneFlames(fire);
-            CosmeticStripper.Strip(copy);
-            copy.SetActive(true);
             content.localPosition = Vector3.zero;
             content.localRotation = source.transform.rotation;
             content.localScale = source.transform.lossyScale;
+            if (copy.TryGetComponent(out Campfire fire)) flames = new CloneFlames(fire);
+            CosmeticStripper.Strip(copy);
+            copy.SetActive(true);
             copy.GetComponentsInChildren(true, systems);
             copy.GetComponentsInChildren(true, trails);
             copy.GetComponentsInChildren(true, renderers);
