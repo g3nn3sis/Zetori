@@ -382,6 +382,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `StandIns.Choose` decides what stands in for a game effect: a skin on the game's own particles, or a hidden original with a
   `Follower` that runs a recipe. `EffectPictures.IsPictured` reads the material's textures, never its name. Every particle square
   without a picture is dressed, whatever it is called. Only pictured effects and unknown models keep the game's look.
+- While the game runs, `ObjectHierarchyFlattener` moves effects such as torch flames and campfire sparks to the scene root. Read an
+  effect's names and owners through `EffectHome`, never `transform.parent`, or it loses its group and cosmetics get changed.
+- One campfire has two crossed `Campfire` components whose flames swing. `CampfireShape` measures from the pivots, which stay still,
+  and `CampfireFollower` draws only one fire for flames that stand together.
 - A fire is one `FireBody`, a box that marches through a simulated volume, and `FireLife` holds its stages. `FireSeat` runs both for
   campfires and torches, and burning players use the same body. Anything that owns a fire removes it in `OnStop` or `Dispose`.
 - Effect shaders, `ZfxSurface.shader`, and the pictures and volumes in `Tools/Shaders/Assets/Zetori/Effects` ship in `Resources/Shaders/zetori.shaders`.

@@ -6,7 +6,7 @@ Run: python Tools/Effects/fire.py <folder simulate.py wrote the fire to>
 import sys
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, zoom
+from scipy.ndimage import gaussian_filter, grey_closing, zoom
 
 from sheets import noise, picture
 
@@ -14,6 +14,7 @@ LEAD, COUNT, OVERLAP = 24, 64, 8
 SLICE, TALL, TILES, COLUMNS = 48, 96, 8, 12
 HEIGHT_KEPT, WIDTH_KEPT, GROUND = 0.86, 0.74, 4
 DETAIL = 32
+LOG_REACH, LOG_TOP, LOG_FADE, FILLED_FROM = 15, 30, 8, 16
 
 
 def load(folder):
@@ -42,6 +43,18 @@ def looped(frames):
     return loop
 
 
+def without_logs(frames):
+    """Fills the hollow the simulated logs leave in the middle of the fire with the flames burning above it."""
+    above = np.concatenate([frames[..., FILLED_FROM:], np.repeat(frames[..., -1:], FILLED_FROM, 3)], 3)
+    reach = np.clip((LOG_TOP - np.arange(TALL)) / LOG_FADE, 0, 1)
+    filled = []
+    for frame, flames in zip(frames, above):
+        soft = gaussian_filter(frame, 1.5)
+        hollow = np.clip((grey_closing(soft, size=(LOG_REACH, LOG_REACH, 1)) - soft) * 4, 0, 1)
+        filled.append(np.maximum(frame, flames * hollow * reach))
+    return np.stack(filled)
+
+
 def faded(frames):
     side = np.clip(np.minimum(np.arange(SLICE), SLICE - 1 - np.arange(SLICE)) / 3, 0, 1)
     top = np.clip((TALL - 1 - np.arange(TALL)) / 10, 0, 1)
@@ -65,7 +78,7 @@ def grid(levels, columns):
 
 def main():
     flame, scale = load(sys.argv[1])
-    picture(np.sqrt(pack(faded(looped(sheets_of_flame(flame, scale))))), "fire.png")
+    picture(np.sqrt(pack(faded(without_logs(looped(sheets_of_flame(flame, scale)))))), "fire.png")
     waves = [noise(3, DETAIL, 1, 6, 1.5), noise(4, DETAIL, 1, 6, 1.5), noise(5, DETAIL, 4, 15, 1.1)]
     picture(grid(np.clip(0.5 + 0.2 * np.stack(waves, -1), 0, 1), 8), "detail.png")
 

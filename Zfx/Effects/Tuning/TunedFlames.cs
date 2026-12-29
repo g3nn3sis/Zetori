@@ -56,9 +56,10 @@ namespace Zetori.Zfx.Effects.Tuning
             bool realistic = tuning.Realistic && EffectMaterials.Available;
             if (realistic) scene.Follow(follower);
             else scene.Release(follower);
-            foreach (Tongue tongue in tongues) tongue.Adjust(tuning, realistic);
+            EffectTuning own = realistic ? EffectTuning.Plain : tuning;
+            foreach (Tongue tongue in tongues) tongue.Adjust(own, realistic);
             var current = new Vector3(fire.baseMultiplier, fire.middleMultiplier, fire.topMultiplier);
-            Vector3 pace = flicker.Original(current) * tuning.Speed;
+            Vector3 pace = flicker.Original(current) * own.Speed;
             if (!flicker.NeedsWrite(current, pace)) return;
             fire.baseMultiplier = pace.x;
             fire.middleMultiplier = pace.y;

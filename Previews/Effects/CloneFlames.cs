@@ -36,11 +36,9 @@ namespace Zetori.Previews.Effects
                 surface = new EffectSurface(drawn);
             }
 
-            internal Bounds? Reach => renderer != null ? renderer.bounds : (Bounds?)null;
-
             internal void Use(in EffectTuning tuning, bool replaced)
             {
-                flame.localScale = size * tuning.Size;
+                flame.localScale = replaced ? size : size * tuning.Size;
                 if (renderer != null) renderer.enabled = tuning.Shown && !replaced;
                 surface?.Adjust(tuning, EffectColors.Of(tuning), true);
             }
@@ -53,6 +51,7 @@ namespace Zetori.Previews.Effects
         }
 
         private readonly Tongue[] tongues;
+        private readonly CampfireShape shape;
         private readonly FireSeat burning = new FireSeat(true);
         private EffectTuning tuned = EffectTuning.Plain;
         private bool replaced;
@@ -60,6 +59,7 @@ namespace Zetori.Previews.Effects
 
         internal CloneFlames(Campfire fire)
         {
+            shape = new CampfireShape(fire);
             tongues = new[]
             {
                 (Flame: fire.baseFire, Range: fire.bottomRange, Pace: fire.baseMultiplier),
@@ -89,19 +89,9 @@ namespace Zetori.Previews.Effects
 
         private void Burn(EffectScene scene, float deltaTime)
         {
-            var bounds = new Bounds();
-            bool any = false;
-            foreach (Tongue tongue in tongues)
-            {
-                if (tongue.Reach is not { } reach) continue;
-                if (any) bounds.Encapsulate(reach);
-                else bounds = reach;
-                any = true;
-            }
-            if (!any) return;
-            float height = Mathf.Max(bounds.size.x, bounds.size.y) / Mathf.Max(1e-4f, scene.WorldScale);
-            Vector3 seat = scene.ToLocal(new Vector3(bounds.center.x, bounds.min.y, bounds.center.z));
-            burning.Burn(scene, new EffectCue(seat, Vector3.up, height, tuned.Amount, Color.white), true, deltaTime);
+            if (!shape.IsDrawn) return;
+            float height = shape.Height * tuned.Size / Mathf.Max(1e-4f, scene.WorldScale);
+            burning.Burn(scene, new EffectCue(scene.ToLocal(shape.Seat), Vector3.up, height, tuned.Amount, Color.white), true, deltaTime);
         }
     }
 }

@@ -37,45 +37,39 @@ namespace Zetori.Zfx.Effects.Tracking
 
         internal static EffectGroup? Sort(Component effect)
         {
-            VRRig? wearer = effect.GetComponentInParent<VRRig>(true);
-            if (wearer != null) return IsTagParticle(wearer, effect) || EffectNames.Sort(Path(effect)) == EffectGroup.TaggedPlayers ? EffectGroup.TaggedPlayers : null;
-            if (IsWornInReplay(effect.transform)) return null;
+            var home = new EffectHome(effect);
+            if (home.Find(typeof(VRRig)) is VRRig wearer) return IsTagParticle(wearer, effect) || EffectNames.Sort(home.Path) == EffectGroup.TaggedPlayers ? EffectGroup.TaggedPlayers : null;
+            if (IsWornInReplay(home)) return null;
             foreach ((Type owner, EffectGroup? group) in Owners)
-                if (effect.GetComponentInParent(owner, true) != null) return group;
-            return EffectNames.Sort(Path(effect));
+                if (home.Has(owner)) return group;
+            return EffectNames.Sort(home.Path);
         }
 
         internal static StandIn PartOf(ParticleSystem system, EffectGroup group)
         {
             if (!system.TryGetComponent(out ParticleSystemRenderer renderer) || renderer.sharedMaterial == null) return StandIn.None;
             float width = system.main.startSize.constantMax * system.transform.lossyScale.x;
-            return StandIns.Choose(group, Path(system), EffectPictures.IsPictured(renderer.sharedMaterial), renderer.renderMode == ParticleSystemRenderMode.Mesh, width);
+            return StandIns.Choose(group, new EffectHome(system).Path, EffectPictures.IsPictured(renderer.sharedMaterial), renderer.renderMode == ParticleSystemRenderMode.Mesh, width);
         }
 
         internal static bool IsAsleep(Component effect)
         {
             if (effect.gameObject.activeInHierarchy) return false;
+            var home = new EffectHome(effect);
             foreach (Type owner in RememberStartingValues)
-                if (effect.GetComponentInParent(owner, true) != null) return true;
+                if (home.Has(owner)) return true;
             return false;
         }
 
         private static bool IsTagParticle(VRRig rig, Component effect) =>
             effect == rig.lavaParticleSystem || effect == rig.rockParticleSystem || effect == rig.iceParticleSystem || effect == rig.snowFlakeParticleSystem;
 
-        private static bool IsWornInReplay(Transform effect)
+        private static bool IsWornInReplay(EffectHome home)
         {
             if (ReplaySession.Player is not { } replay) return false;
             for (int i = 0; i < replay.Puppets.Count; i++)
-                if (replay.Puppets[i].Body is Transform body && body != null && effect.IsChildOf(body)) return true;
+                if (replay.Puppets[i].Body is Transform body && body != null && home.IsUnder(body)) return true;
             return false;
-        }
-
-        private static List<string> Path(Component effect)
-        {
-            var path = new List<string>();
-            for (Transform? step = effect.transform; step != null; step = step.parent) path.Add(step.name);
-            return path;
         }
     }
 }
