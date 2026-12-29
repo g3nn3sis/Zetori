@@ -17,7 +17,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         {
             SetRelit(false);
             bool glows = look.Uses(ZfxControl.Bloom);
-            material.SetVector(ZfxShaderIds.Fuse, new Vector4(Shades ? 1f : 0f, smooths ? 1f : 0f, 0f, 0f));
+            material.SetVector(ZfxShaderIds.Fuse, new Vector4(Shades ? 1f : 0f, smooths ? 1f : 0f, look[ZfxControl.OwnLight] * environment.Night, 0f));
             TextureHandle picture = Shades || glows || Meters ? RecordShrink(graph, color, format) : TextureHandle.nullHandle;
             Shading shading = Shades ? RecordShade(graph, depth, ref picture) : default;
             TextureHandle meter = Meters ? RecordMeter(graph, picture, depth) : TextureHandle.nullHandle;

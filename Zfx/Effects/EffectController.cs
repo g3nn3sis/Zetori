@@ -11,6 +11,7 @@ using Zetori.Base.Config;
 using Zetori.Previews.Effects;
 using Zetori.Replay;
 using Zetori.Zfx.Effects.Engine;
+using Zetori.Zfx.Effects.Engine.Glows;
 using Zetori.Zfx.Effects.Tracking;
 using Zetori.Zfx.Effects.Tuning;
 
@@ -71,6 +72,14 @@ namespace Zetori.Zfx.Effects
             VRRigCache.OnActiveRigsChanged += ScanSoon;
         }
 
+        internal static EffectGlows? Glows => instance is { adjusting: true } controller ? controller.engine.World.Glows : null;
+
+        internal static void Flash(EffectGroup group, in EffectGlow glow, float life)
+        {
+            EffectTuning tuning = TuningOf(group);
+            if (tuning.Shown && tuning.Realistic) Glows?.Flash(glow, life);
+        }
+
         internal static GameObject CloneUntouched(GameObject source, Transform parent)
         {
             if (instance is not { adjusting: true } controller) return Instantiate(source, parent, false);
@@ -114,7 +123,7 @@ namespace Zetori.Zfx.Effects
 
         private void LateUpdate()
         {
-            if (!adjusting && !engine.World.IsAlive) return;
+            if (!adjusting && !engine.IsDrawing) return;
             try { engine.Step(); }
             catch (Exception e) { Log.ExceptionOnce("effect-engine", e, "Drawing the effects failed"); }
         }

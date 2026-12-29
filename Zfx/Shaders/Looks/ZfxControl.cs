@@ -18,6 +18,7 @@ namespace Zetori.Zfx.Shaders.Looks
         CloudShadows,
         LeafGlow,
         SurfaceDetail,
+        SnowSparkle,
         Reflections,
         FloorGloss,
         WallGloss,

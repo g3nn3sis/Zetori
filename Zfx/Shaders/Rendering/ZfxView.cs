@@ -151,13 +151,13 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private bool CastsWorldShadows => look.Uses(ZfxControl.WorldShadows) && environment.SunCover != null && environment.SunVisibility > LeastSunVisibility;
 
-        private float Wetness => Mathf.Clamp01(Mathf.Max(look[ZfxControl.Puddles], environment.Rain * 0.8f));
+        private float Wetness => Mathf.Clamp01(Mathf.Max(look[ZfxControl.Puddles], environment.Soaked * 0.8f));
 
         private bool Reflects => look.Uses(ZfxControl.Reflections)
             && (look.Uses(ZfxControl.FloorGloss) || look.Uses(ZfxControl.WallGloss) || Wetness > 0.01f);
 
         private bool Lights => Traces || Reflects || look.Uses(ZfxControl.SkyLight) || look.Uses(ZfxControl.SunLight) || look.Uses(ZfxControl.Fog)
-            || look.Uses(ZfxControl.DistanceHaze) || look.Uses(ZfxControl.CloudShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SurfaceDetail);
+            || look.Uses(ZfxControl.DistanceHaze) || look.Uses(ZfxControl.CloudShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SurfaceDetail) || look.Uses(ZfxControl.SnowSparkle);
 
         private bool CastsRays => look.Uses(ZfxControl.SunRays) && environment.SunVisibility > LeastSunVisibility && (sunUv[0].z > 0f || (slices > 1 && sunUv[1].z > 0f));
 
@@ -351,6 +351,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             material.SetMatrix(ZfxShaderIds.FarSunMap, environment.FarSunMatrix);
             material.SetMatrix(ZfxShaderIds.FarSkyMap, environment.FarSkyMatrix);
             material.SetVector(ZfxShaderIds.FarCover, new Vector4(0.5f / CoverSpan.FarSun.HalfSize, CoverSpan.FarSun.DepthRange, environment.FarSunCover != null ? 1f : 0f, environment.FarSkyCover != null ? 1f : 0f));
+            material.SetVector(ZfxShaderIds.Rain, new Vector4(environment.Rain, environment.Soaked, environment.SkyCover != null ? 1f : 0f, look[ZfxControl.SnowSparkle]));
             if (environment.PlayerMoves != null) material.SetVectorArray(ZfxShaderIds.PlayerMoves, environment.PlayerMoves);
             if (environment.Lamps == null || environment.LampColors == null) return;
             material.SetVectorArray(ZfxShaderIds.Lamps, environment.Lamps);

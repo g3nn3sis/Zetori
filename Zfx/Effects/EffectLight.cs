@@ -8,9 +8,11 @@ namespace Zetori.Zfx.Effects
 {
     internal static class EffectLight
     {
-        internal static Vector3 OfFire(Vector3 light) => Adjusted(light, EffectController.TuningOf(EffectGroup.Fire));
+        internal static Vector3 OfFire(Vector3 light) => Of(EffectGroup.Fire, light);
 
-        internal static Vector3 OfTaggedPlayer(Vector3 light) => Adjusted(light, EffectController.TuningOf(EffectGroup.TaggedPlayers));
+        internal static Vector3 OfTaggedPlayer(Vector3 light) => Of(EffectGroup.TaggedPlayers, light);
+
+        internal static Vector3 Of(EffectGroup group, Vector3 light) => Adjusted(light, EffectController.TuningOf(group));
 
         private static Vector3 Adjusted(Vector3 light, in EffectTuning tuning)
         {

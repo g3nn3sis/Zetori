@@ -37,6 +37,8 @@ namespace Zetori.Replay.Playback
 
         internal ReplayActor Actor { get; }
         internal Transform Body => root.transform;
+
+        internal Renderer Skin => body;
         internal Pose Eyes { get; private set; }
         internal ActorFrame Current { get; private set; }
         internal bool Visible => root.activeSelf;

@@ -38,6 +38,8 @@ namespace Zetori.Zfx.Shaders
         private const float FindsOwnFocus = 0f;
         private const float NearestFocus = 0.4f;
         private const float RainRate = 0.35f;
+        private const float SoakRate = 1f / 22f;
+        private const float DryRate = 1f / 55f;
         private const float MistFloor = 2f;
         private const float DesktopTarget = 1f / 60f;
         private const float CloudSpeed = 1.6f;
@@ -71,6 +73,7 @@ namespace Zetori.Zfx.Shaders
         private Camera? shaken;
         private float nextGameSky;
         private float rain;
+        private float soaked;
         private Vector2 cloudOffset;
         private bool lookChanged = true;
         private bool headsetInUse;
@@ -84,6 +87,8 @@ namespace Zetori.Zfx.Shaders
         internal static bool HeadsetRests { get; private set; }
 
         internal static bool LampsLit { get; private set; }
+
+        internal static bool Relit { get; private set; }
 
         private static ZfxSettings Settings => CasterConfig.Zfx;
 
@@ -136,6 +141,7 @@ namespace Zetori.Zfx.Shaders
         private void LateUpdate()
         {
             LampsLit = false;
+            Relit = false;
             if (!Settings.Enabled.Value) return;
             try { Prepare(PictureClock.Step); }
             catch (Exception e) { Log.ExceptionOnce("zfx-prepare", e, "Preparing ZFX failed"); }
@@ -197,6 +203,7 @@ namespace Zetori.Zfx.Shaders
             SkyLighting sky = SkyController.Lighting ?? GameSky();
             bool raining = TimeManager.TryReadEnvironment(out _, out bool wet) && wet && Settings.RainReacts.Value;
             rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, RainRate * deltaTime);
+            soaked = Mathf.MoveTowards(soaked, raining ? 1f : 0f, (raining ? SoakRate : DryRate) * deltaTime);
             float blown = CloudSpeed * CasterConfig.Sky.CloudDrift.Value * deltaTime;
             cloudOffset = new Vector2(Mathf.Repeat(cloudOffset.x + blown, CloudCycle), Mathf.Repeat(cloudOffset.y + blown * 0.4f, CloudCycle));
             players.Find();
@@ -213,6 +220,7 @@ namespace Zetori.Zfx.Shaders
                 SunVisibility = Mathf.Clamp01(sky.SunLight * (1f - rain * 0.7f)),
                 FogColor = sky.Haze.linear,
                 Rain = rain,
+                Soaked = soaked,
                 FocusDistance = FocusDistance(),
                 Players = players.Places,
                 PlayerCount = players.Count,
@@ -234,9 +242,12 @@ namespace Zetori.Zfx.Shaders
         {
             if (AllRest) return;
             bool relights = WindowRelights || HeadsetRelights;
+            Relit = relights;
             bool shades = NeedsCover && environment.SunVisibility > ZfxView.LeastSunVisibility;
-            if ((!relights && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
-            DrawOneCover(centre, layers, ZfxBudget.For(quality).CoverResolution, shades, relights);
+            bool shelters = environment.Soaked > 0f;
+            bool looksUp = relights || shelters;
+            if ((!looksUp && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
+            DrawOneCover(centre, layers, ZfxBudget.For(quality).CoverResolution, shades, looksUp);
             if (shades)
             {
                 environment.SunCover = nearSun.Texture;
@@ -244,21 +255,21 @@ namespace Zetori.Zfx.Shaders
                 environment.FarSunCover = farSun.Texture;
                 environment.FarSunMatrix = farSun.WorldToMap;
             }
-            if (!relights) return;
+            if (!looksUp) return;
             environment.SkyCover = nearSky.Texture;
             environment.SkyCoverMatrix = nearSky.WorldToMap;
             environment.FarSkyCover = farSky.Texture;
             environment.FarSkyMatrix = farSky.WorldToMap;
         }
 
-        private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool relights)
+        private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool looksUp)
         {
             Vector3 toward = environment.LightDirection;
             float slack = headsetInUse ? HeadsetCoverSlack : 1f;
             if (shades && nearSun.Redraw(centre, toward, resolution, layers, coverSubjects, slack)) return;
-            if (relights && nearSky.Redraw(centre, Vector3.up, SkyCoverResolution, layers, coverSubjects, slack)) return;
+            if (looksUp && nearSky.Redraw(centre, Vector3.up, SkyCoverResolution, layers, coverSubjects, slack)) return;
             if (shades && farSun.Redraw(centre, toward, FarCoverResolution, layers, coverSubjects, slack)) return;
-            if (relights) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects, slack);
+            if (looksUp) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects, slack);
         }
 
         private void LightLamps()

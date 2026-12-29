@@ -219,6 +219,10 @@
 		<Compile Include="..\..\Zfx\Effects\Engine\StandIns.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\EffectBudget.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\EffectFlow.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\EffectGrowth.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Glows\GlowFade.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Ground\RainRate.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Ground\SnowGround.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\LayerId.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\LayerSpec.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\LayerSpecs.cs" />

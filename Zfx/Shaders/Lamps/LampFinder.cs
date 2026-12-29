@@ -7,6 +7,7 @@ using Zetori.Player.Rig;
 using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.Zfx.Effects;
+using Zetori.Zfx.Effects.Engine.Glows;
 
 namespace Zetori.Zfx.Shaders.Lamps
 {
@@ -16,6 +17,7 @@ namespace Zetori.Zfx.Shaders.Lamps
         private const float SettleSeconds = 2f;
         private const float FireRange = 9f;
         private const float FireSize = 0.6f;
+        private const float SameFire = 1.2f;
         private const float FireHeight = 0.5f;
         private const float LavaRange = 4.5f;
         private const float LavaSize = 0.55f;
@@ -44,6 +46,7 @@ namespace Zetori.Zfx.Shaders.Lamps
             foreach (Campfire fire in fires) OfferFire(fire, viewer);
             foreach (Light light in lights) OfferLight(light, viewer);
             OfferPlayers(viewer);
+            if (EffectController.Glows is { } effects) OfferEffects(effects, viewer);
             glows.Offer(board, viewer);
         }
 
@@ -55,10 +58,20 @@ namespace Zetori.Zfx.Shaders.Lamps
             glows.Begin();
         }
 
+        private void OfferEffects(EffectGlows effects, Vector3 viewer)
+        {
+            for (int i = 0; i < effects.Count; i++)
+            {
+                EffectGlow glow = effects[i];
+                board.Offer(new Lamp(glow.Place, glow.Range, glow.Color, glow.Size), viewer);
+            }
+        }
+
         private void OfferFire(Campfire fire, Vector3 viewer)
         {
             if (fire == null || !fire.isActiveAndEnabled || !fire.wasActive || fire.baseFire == null || !EffectController.TuningOf(EffectGroup.Fire).Shown) return;
             Vector3 place = fire.baseFire.position;
+            if (EffectController.Glows is { } effects && effects.ShinesNear(place, SameFire)) return;
             board.Offer(new Lamp(place + Vector3.up * FireHeight, FireRange, EffectLight.OfFire(FireColor) * Flicker(place), FireSize), viewer);
         }
 

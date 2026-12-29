@@ -10,9 +10,10 @@ namespace Zetori.Zfx.Effects.Tracking
     [HarmonyPatch(typeof(FireworksController), "DoExplosion")]
     internal static class FireworkBurstPatch
     {
-        static void Postfix(FireworksController __instance)
+        static void Postfix(FireworksController __instance, FireworksController.ExplosionEvent ev)
         {
             if (!EffectController.Adjusting) return;
+            FireworkEffects.Burst(ev.firework, ev.explosionIndex);
             foreach (Firework firework in __instance.fireworks)
             {
                 if (firework == null) continue;

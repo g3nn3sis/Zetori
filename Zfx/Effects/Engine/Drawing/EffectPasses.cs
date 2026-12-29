@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.XR;
 using Zetori.Base;
+using Zetori.Zfx.Effects.Engine.Skins;
 
 namespace Zetori.Zfx.Effects.Engine.Drawing
 {
@@ -18,11 +19,15 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
 
         private readonly EffectDepthPass depth = new EffectDepthPass();
         private readonly EffectBendPass bend = new EffectBendPass();
+        private readonly TaggedSkins skins;
+        private readonly TaggedSkinPass skinPass;
         private readonly EffectScene world;
 
-        internal EffectPasses(EffectScene world)
+        internal EffectPasses(EffectScene world, TaggedSkins skins)
         {
             this.world = world;
+            this.skins = skins;
+            skinPass = new TaggedSkinPass(skins);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
         }
 
@@ -47,6 +52,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             if (!shows) return;
             ScriptableRenderer renderer = camera.GetUniversalAdditionalCameraData().scriptableRenderer;
             renderer.EnqueuePass(depth);
+            if (skins.IsWorn) renderer.EnqueuePass(skinPass);
             if (world.Bends || EffectEngine.PreviewBends) renderer.EnqueuePass(bend);
         }
 

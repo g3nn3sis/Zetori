@@ -10,6 +10,8 @@ using Zetori.GameCamera.Vr;
 using Zetori.Previews.Effects;
 using Zetori.Shared;
 using Zetori.Zfx.Effects.Engine.Drawing;
+using Zetori.Zfx.Effects.Engine.Ground;
+using Zetori.Zfx.Effects.Engine.Skins;
 using Zetori.Zfx.Shaders;
 
 namespace Zetori.Zfx.Effects.Engine
@@ -25,6 +27,8 @@ namespace Zetori.Zfx.Effects.Engine
         private readonly GameObject holder;
         private readonly EffectBudget budget = new EffectBudget();
         private readonly EffectLighting lighting = new EffectLighting();
+        private readonly TaggedSkins skins = new TaggedSkins();
+        private readonly RainFall rainFall = new RainFall();
         private readonly EffectPasses passes;
 
         internal EffectEngine()
@@ -33,15 +37,17 @@ namespace Zetori.Zfx.Effects.Engine
             holder.AddComponent<EffectCloneMark>();
             UnityEngine.Object.DontDestroyOnLoad(holder);
             World = new EffectScene(holder.transform, EffectController.TuningOf);
-            passes = new EffectPasses(World);
+            passes = new EffectPasses(World, skins);
             current = this;
         }
 
         internal EffectScene World { get; }
 
+        internal bool IsDrawing => World.IsAlive || skins.IsWorn;
+
         internal static bool IsDrawnBy(Camera camera)
         {
-            if (current == null || camera.cameraType != CameraType.Game || !current.World.IsAlive && !ParticleSkin.AnyWorn && !PreviewBends) return false;
+            if (current == null || camera.cameraType != CameraType.Game || !current.World.IsAlive && !current.skins.IsWorn && !ParticleSkin.AnyWorn && !PreviewBends) return false;
             return camera.targetTexture == null || CameraManager.camera is { IsAlive: true } output && camera == output.Camera;
         }
 
@@ -54,7 +60,9 @@ namespace Zetori.Zfx.Effects.Engine
             if (PictureClock.Paced) budget.Reset();
             else budget.Observe(Time.unscaledDeltaTime, TargetFrame());
             lighting.Apply(PictureClock.Step);
-            World.Step(Time.deltaTime, Viewer(), budget.Detail, !ZfxController.LampsLit, true);
+            skins.Step(PictureClock.Step, World.TuningOf(EffectGroup.TaggedPlayers));
+            rainFall.Step(World, lighting.Rain, PictureClock.Step);
+            World.Step(Time.deltaTime, Viewer(), budget.Detail, !ZfxController.LampsLit, !ZfxController.LampsLit);
         }
 
         public void Dispose()
@@ -62,6 +70,7 @@ namespace Zetori.Zfx.Effects.Engine
             if (current == this) current = null;
             passes.Dispose();
             World.Dispose();
+            skins.Dispose();
             if (holder != null) UnityEngine.Object.Destroy(holder);
         }
 

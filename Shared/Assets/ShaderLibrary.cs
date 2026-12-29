@@ -18,6 +18,7 @@ namespace Zetori.Shared.Assets
         internal const string EffectSolid = "ZfxEffectSolid";
         internal const string EffectGlow = "ZfxEffectGlow";
         internal const string EffectPatch = "ZfxEffectPatch";
+        internal const string TaggedSkin = "ZfxTaggedSkin";
         internal const string Fire = "ZfxFire";
         internal const string Coals = "ZfxCoals";
         internal const string FirePlume = "ZfxPlume";

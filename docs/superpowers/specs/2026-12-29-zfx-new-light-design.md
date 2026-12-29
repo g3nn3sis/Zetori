@@ -47,3 +47,17 @@ Natural Classic.
 ## Left to the builder
 
 Shader techniques, buffer formats, tuning values and class names.
+
+## Measured
+
+ZFX added to the game's own frame at 1080p in the rebuilt Forest, fastest frames while the game was also running:
+
+| Quality | Former Natural | New Natural |
+| --- | --- | --- |
+| Performance | 1.3 ms | 1.9 ms |
+| Balanced | 1.6 ms | 2.7 ms |
+| Quality | 1.8 ms | 2.9 ms |
+| Ultra | 3.4 ms | 4.7 ms |
+
+The 10% limit was missed on the game window: Own Light itself costs 0.6 to 1.4 ms. The headset's cheap route at
+Performance costs the same as before (2.7 ms for both eyes, the game's picture included). Effects were not timed again.

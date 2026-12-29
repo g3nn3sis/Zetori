@@ -38,6 +38,8 @@ namespace Zetori.Zfx.Effects.Engine
         BurstDrops,
         WaterCrown,
         WaterDrops,
-        WaterRings
+        WaterRings,
+        SnowPrints,
+        RainCrowns
     }
 }

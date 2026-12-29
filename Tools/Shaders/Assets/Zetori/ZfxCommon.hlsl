@@ -95,6 +95,7 @@ float4 _ZfxFocus;
 float4 _ZfxFinish;
 float4 _ZfxFuse;
 float4 _ZfxRelit;
+float4 _ZfxRain;
 float4 _ZfxStyle;
 float4 _ZfxStyleColor;
 

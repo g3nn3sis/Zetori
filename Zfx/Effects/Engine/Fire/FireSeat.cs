@@ -18,8 +18,14 @@ namespace Zetori.Zfx.Effects.Engine.Fire
         private const float LargeWidth = 0.78f;
         private const float SmallWidth = 0.55f;
         private const float BreathShare = 0.14f;
+        private const float LampReach = 10.5f;
+        private const float LeastLampReach = 3.5f;
+        private const float MostLampReach = 12f;
+        private const float LampSize = 0.95f;
+        private const float LampHeight = 0.95f;
 
         private static readonly Color Ember = new Color(1f, 0.66f, 0.26f);
+        private static readonly Vector3 Lamp = new Vector3(5.4f, 2.6f, 0.85f);
         private static readonly Color Light = new Color(1f, 0.66f, 0.34f);
 
         private readonly bool large;
@@ -78,6 +84,8 @@ namespace Zetori.Zfx.Effects.Engine.Fire
         {
             float height = cue.Scale;
             float strength = Mathf.Max(life.Flame, life.Coals * 0.25f);
+            float flicker = 0.78f + 0.44f * Mathf.PerlinNoise(phase, clock * 3.4f);
+            scene.Shine(cue.Place + new Vector3(0f, height * LampHeight, 0f), Mathf.Clamp(height * LampReach, LeastLampReach, MostLampReach), EffectLight.OfFire(Lamp) * (strength * flicker * Mathf.Clamp(height, 0.2f, 1.3f)), height * LampSize);
             if (scene.CastsLight)
                 for (int i = glow.Take(GlowRate * deltaTime); i > 0; i--)
                     scene.Layer(LayerId.FireGlow)?.Emit(cue.Place + new Vector3(0f, height * 0.4f, 0f), Vector3.zero, height * 8f, GlowLife, Light * (strength * EffectDice.Between(0.72f, 1f)));

@@ -19,6 +19,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal Color FogColor;
         internal float FogBase;
         internal float Rain;
+        internal float Soaked;
         internal float FocusDistance;
         internal Texture? SunCover;
         internal Matrix4x4 SunCoverMatrix;

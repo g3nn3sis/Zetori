@@ -30,7 +30,7 @@ Shader "Hidden/Zetori/ZFX Effect Patch"
             #pragma vertex PatchVertex
             #pragma fragment PatchFragment
             #pragma multi_compile _ ZFX_EFFECT_STEREO
-            #pragma multi_compile_local EFFECT_SNOWPATCH EFFECT_WETPATCH EFFECT_LAVAPATCH
+            #pragma multi_compile_local EFFECT_SNOWPATCH EFFECT_WETPATCH EFFECT_LAVAPATCH EFFECT_SNOWPRINT
             #include "ZfxEffect.hlsl"
 
             struct PatchVaryings
@@ -81,7 +81,21 @@ Shader "Hidden/Zetori/ZFX Effect Patch"
                 float cover = saturate(max(body, specks));
                 float age = input.ageSeed.x;
                 float3 normal = normalize(cross(ddy(seen), ddx(seen)) + 1e-9);
-                #if defined(EFFECT_SNOWPATCH)
+                #if defined(EFFECT_SNOWPRINT)
+                float turn = input.ageSeed.y * 6.28318;
+                float2 palm = float2(at.x * cos(turn) - at.y * sin(turn), at.x * sin(turn) + at.y * cos(turn)) * float2(1.0, 1.35);
+                float ragged = length(palm) + (blots - 0.5) * 0.4;
+                float deep = pow(saturate(1.0 - input.ageSeed.x), 0.6) * saturate(input.ageSeed.x * 200.0) * input.color.a;
+                float slope = smoothstep(0.32, 0.5, ragged) * smoothstep(0.68, 0.5, ragged);
+                float outer = smoothstep(0.52, 0.64, ragged) * smoothstep(0.95, 0.68, ragged);
+                float hollow = smoothstep(0.62, 0.36, ragged);
+                float2 outward = at / max(reach, 1e-3);
+                float3 inward = -(side * outward.x + cross(input.axis, side) * outward.y);
+                float toward = dot(inward, _ZfxEffectSun.xyz);
+                float shade = saturate(hollow * 0.3 + slope * saturate(0.35 - toward) * 0.55) * deep;
+                float3 lift = _ZfxEffectSunColor.rgb * saturate(toward) * slope * 0.16 + (_ZfxEffectSkyColor.rgb + _ZfxEffectSunColor.rgb) * 0.018 * outer;
+                return float4(lift * deep * _EffectGlow, shade);
+                #elif defined(EFFECT_SNOWPATCH)
                 float left = smoothstep(age * 1.05, age * 1.05 + 0.16, blots * 0.55 + (1.0 - reach) * 0.6);
                 float alpha = cover * left * input.color.a;
                 float3 light = EffectAmbient(input.axis) * (0.95 + 0.3 * blots) + _ZfxEffectSunColor.rgb * saturate(dot(input.axis, _ZfxEffectSun.xyz) * 0.8 + 0.2);

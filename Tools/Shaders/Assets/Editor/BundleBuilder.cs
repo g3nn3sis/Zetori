@@ -16,7 +16,7 @@ namespace Zetori.Tools.Shaders.Assets.Editor
     {
         private const string BundleName = "zetori.shaders";
 
-        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
+        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxTaggedSkin.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
 
         private static readonly (string Path, TextureImporterFormat Format)[] Pictures =
         {

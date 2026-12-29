@@ -47,6 +47,8 @@ void ZfxShadeSurface(inout ZfxShaded shaded, float2 uv, float depth, float3 sour
     float3 tint = lerp(1.0, above / max(ZfxLuma(above), 0.02), 0.5) * lerp(0.45, 1.08, saturate(ZfxLuma(above) * 1.6));
     shaded.filter = occlusion * lerp(1.0, tint, _ZfxRelight.x);
     shaded.filter *= 1.0 - float3(0.77, 0.72, 0.62) * ((1.0 - shadow) * saturate(lit * 2.0) * _ZfxSunDirection.w);
+    float moody = saturate((source.b - max(source.r, source.g)) / max(source.b, 0.02) * 2.2) * _ZfxFuse.z;
+    shaded.filter *= lerp(1.0, float3(0.62, 0.56, 0.27), moody);
     shaded.gain = _ZfxSunColor.rgb * (lit * shadow * smoothstep(0.12, 0.5, peak) * _ZfxSunColor.a * 1.8 * lerp(occlusion, 1.0, 0.5));
     shaded.gain += light.rgb * fade;
 

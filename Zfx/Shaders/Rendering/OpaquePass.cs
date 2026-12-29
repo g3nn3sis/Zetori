@@ -21,7 +21,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
         {
             var resources = frameData.Get<UniversalResourceData>();
-            if (resources.isActiveTargetBackBuffer) return;
+            if (resources.isActiveTargetBackBuffer || !resources.activeColorTexture.IsValid()) return;
             TextureHandle source = resources.activeColorTexture;
             TextureDesc description = graph.GetTextureDesc(source);
             description.name = "_Zfx Opaque Picture";

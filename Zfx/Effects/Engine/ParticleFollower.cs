@@ -81,7 +81,7 @@ namespace Zetori.Zfx.Effects.Engine
             if (played && !restarted) return;
             played = true;
             Transform place = system.transform;
-            if (TryCue(scene, Group, place.position, place.up, NearReach, place.lossyScale.x, ColorOf(), out EffectCue cue)) recipe!.Run(scene, cue, 0f);
+            if (TryCue(scene, Group, place.position, place.up, NearReach, place.lossyScale.x, ColorOf(), out EffectCue cue)) recipe!.Run(scene, cue.Seen(Vector3.Distance(scene.Viewer, place.position)), 0f);
         }
 
         private Color ColorOf()

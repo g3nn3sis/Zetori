@@ -49,6 +49,8 @@ namespace Zetori.Zfx.Effects.Engine
 
         internal bool IsAlive => system.particleCount > 0;
 
+        internal float Fullness => (float)system.particleCount / spec.Most;
+
         internal static List<ParticleSystemVertexStream> VertexStreams => Streams;
 
         internal void Tune(in EffectTuning tuning)

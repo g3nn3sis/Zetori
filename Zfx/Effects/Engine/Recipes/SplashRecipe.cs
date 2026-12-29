@@ -19,11 +19,11 @@ namespace Zetori.Zfx.Effects.Engine.Recipes
 
         public void Run(EffectScene scene, in EffectCue cue, float deltaTime)
         {
-            float size = cue.Scale * (big ? 1.6f : 0.7f);
+            float size = cue.Scale * (big ? 2.2f : 0.95f) * cue.Growth;
             float reach = Mathf.Sqrt(size);
             Color water = Color.Lerp(Clear, cue.Color, SeaShare);
             scene.Layer(LayerId.WaterCrown)?.Emit(cue.Place, Vector3.up * EffectLayer.Aim, size, CrownLife * Mathf.Max(0.6f, reach), water);
-            for (int i = EffectDice.Count((big ? 14f : 4f) * cue.Amount); i > 0; i--)
+            for (int i = EffectDice.Count((big ? 26f : 7f) * cue.Amount); i > 0; i--)
             {
                 Vector3 outward = EffectDice.Ring();
                 Vector3 velocity = new Vector3(0f, EffectDice.Between(2f, 3.6f), 0f) + outward * EffectDice.Between(0.7f, 1.7f);

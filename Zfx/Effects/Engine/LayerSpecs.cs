@@ -58,6 +58,8 @@ namespace Zetori.Zfx.Effects.Engine
             specs[(int)LayerId.WaterCrown] = new LayerSpec(EffectGroup.Water, EffectLook.Crown, EffectShape.Facing, 24) { Softness = 0f, Lift = 0.5f, Pace = CrownPace, Anchor = CrownAnchor };
             specs[(int)LayerId.WaterDrops] = Drops(EffectGroup.Water, 200);
             specs[(int)LayerId.WaterRings] = new LayerSpec(EffectGroup.Water, EffectLook.Ripple, EffectShape.Flat, 48) { Softness = 0f };
+            specs[(int)LayerId.SnowPrints] = Patch(EffectGroup.HandTaps, EffectLook.SnowPrint, 260);
+            specs[(int)LayerId.RainCrowns] = new LayerSpec(EffectGroup.Weather, EffectLook.Crown, EffectShape.Facing, 90) { Softness = 0f, Lift = 0.5f, Pace = CrownPace, Anchor = CrownAnchor };
             return specs;
         }
 

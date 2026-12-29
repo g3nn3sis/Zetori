@@ -6,6 +6,7 @@ using UnityEngine;
 using Zetori.Base;
 using Zetori.Zfx.Effects.Engine.Drawing;
 using Zetori.Zfx.Effects.Engine.Fire;
+using Zetori.Zfx.Effects.Engine.Glows;
 
 namespace Zetori.Zfx.Effects.Engine
 {
@@ -42,6 +43,8 @@ namespace Zetori.Zfx.Effects.Engine
 
         internal bool Bends { get; private set; }
 
+        internal EffectGlows Glows { get; } = new EffectGlows();
+
         internal float WorldScale => root.lossyScale.x;
 
         internal EffectTuning TuningOf(EffectGroup group) => tunings(group);
@@ -65,6 +68,12 @@ namespace Zetori.Zfx.Effects.Engine
         }
 
         internal Vector3 ToLocal(Vector3 world) => root.InverseTransformPoint(world);
+
+        internal void Shine(Vector3 place, float range, Vector3 color, float size) => Glows.Shine(Lit(place, range, color, size));
+
+        internal void Flash(Vector3 place, float range, Vector3 color, float size, float life) => Glows.Flash(Lit(place, range, color, size), life);
+
+        private EffectGlow Lit(Vector3 place, float range, Vector3 color, float size) => new EffectGlow(root.TransformPoint(place), range * WorldScale, color, size * WorldScale);
 
         internal Vector3 ToLocalDirection(Vector3 world) => root.InverseTransformDirection(world);
 
@@ -126,6 +135,7 @@ namespace Zetori.Zfx.Effects.Engine
             Detail = detail;
             CastsLight = castsLight;
             Flashes = flashes;
+            Glows.Step(deltaTime);
             LookForActive();
             bodyShown = false;
             for (int i = awake.Count - 1; i >= 0; i--) Step(awake[i], i, deltaTime);

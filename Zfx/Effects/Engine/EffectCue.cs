@@ -13,14 +13,18 @@ namespace Zetori.Zfx.Effects.Engine
         internal readonly float Scale;
         internal readonly float Amount;
         internal readonly Color Color;
+        internal readonly float Growth;
 
-        internal EffectCue(Vector3 place, Vector3 normal, float scale, float amount, Color color)
+        internal EffectCue(Vector3 place, Vector3 normal, float scale, float amount, Color color, float growth = 1f)
         {
             Place = place;
             Normal = normal;
             Scale = scale;
             Amount = amount;
             Color = color;
+            Growth = growth;
         }
+
+        internal EffectCue Seen(float distance) => new EffectCue(Place, Normal, Scale, Amount, Color, EffectGrowth.At(distance));
     }
 }

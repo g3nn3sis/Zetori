@@ -67,6 +67,21 @@ float3 ZfxFirstEye(float2 uv)
 
 float ZfxClosedBy(float above) { return step(0.35, above) * lerp(1.0, 0.75, saturate(above / 25.0)); }
 
+float ZfxRainReach(float3 world, float turn)
+{
+    if (_ZfxRain.z < 0.5) return 1.0;
+    float3 near = ZfxCoverSpot(_ZfxSkyCoverMap, world);
+    float edge = ZfxCoverEdge(near.xy);
+    if (edge <= 0.0) return 1.0;
+    float open = 0.0;
+    for (int i = 0; i < 6; i++)
+    {
+        float stored = SAMPLE_TEXTURE2D_LOD(_ZfxSkyCover, sampler_PointClamp, near.xy + ZfxSpiral(i, 6, turn) * 1.4 * _ZfxWorldShadow.z, 0).r;
+        open += step(ZfxDepthAbove(stored, near.z, _ZfxWorldShadow.w), 0.4);
+    }
+    return lerp(1.0, smoothstep(0.1, 0.6, open / 6.0), edge);
+}
+
 float ZfxOpenSky(float3 world, float turn)
 {
     world.y += 0.25;

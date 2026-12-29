@@ -27,6 +27,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
         SnowPatch,
         WetPatch,
         LavaPatch,
+        SnowPrint,
         Glow
     }
 }

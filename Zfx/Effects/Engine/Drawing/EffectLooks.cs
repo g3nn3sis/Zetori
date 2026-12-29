@@ -10,6 +10,6 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
 
         internal static bool IsSolid(EffectLook look) => look is EffectLook.Snow or EffectLook.Stone or EffectLook.Ice or EffectLook.Molten or EffectLook.Arc;
 
-        internal static bool IsPatch(EffectLook look) => look is EffectLook.SnowPatch or EffectLook.WetPatch or EffectLook.LavaPatch;
+        internal static bool IsPatch(EffectLook look) => look is EffectLook.SnowPatch or EffectLook.WetPatch or EffectLook.LavaPatch or EffectLook.SnowPrint;
     }
 }

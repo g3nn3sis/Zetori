@@ -117,6 +117,9 @@ Zfx/Shaders/Rendering/ The passes, their frame history, jitter and shader values
 Zfx/Effects/           ZFX Effects, realistic effects in place of the game's own: groups, settings and the controller
 Zfx/Effects/Engine/    The effects engine: the scene, its particle layers, what stands in for each game effect, followers and the detail budget
 Zfx/Effects/Engine/Fire/ One fire drawn as a volume: its stages, flame, coals and smoke column, and the seat that lights it
+Zfx/Effects/Engine/Glows/ The light effects cast on the world: steady shine, flashes and how they fade
+Zfx/Effects/Engine/Ground/ Where rain lands, and prints left in snow
+Zfx/Effects/Engine/Skins/ The molten, stone or ice surface drawn over a tagged player's body
 Zfx/Effects/Engine/Recipes/ What one effect emits: splashes, snow, water and lava hits, tagged players, tags and hand taps
 Zfx/Effects/Engine/Drawing/ Effect materials, meshes, light, and the depth and bending passes
 Zfx/Effects/Tuning/    What changes one effect: particles, trails, campfire flames, ripples, colour and brightness
@@ -394,6 +397,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   campfires and torches, and burning players use the same body. Anything that owns a fire removes it in `OnStop` or `Dispose`.
 - Effect shaders, `ZfxSurface.shader`, and the pictures and volumes in `Tools/Shaders/Assets/Zetori/Effects` ship in `Resources/Shaders/zetori.shaders`.
   Run `python Tools/build-shaders.py` after changing any of them. Water and heat haze use the `ZfxBend` pass, which reads a copy of the picture.
+- An effect that should light the world calls `EffectScene.Shine` every step or `EffectScene.Flash` once. `LampFinder` hands both to ZFX Shaders.
+  The flat glow layers are only used while no lamps are lit.
+- One-off effects grow with distance (`EffectCue.Growth`) so they read in a wide shot. Patches on the ground keep their real size.
+- A `TaggedSkin` is drawn after the opaque copy, so Own Light treats it as something in front. It lights itself from `EffectLighting`.
 - Anything that emits effects uses `EffectDice`, never `UnityEngine.Random`, which the game shares.
 - `BaseLoader` drives the loading screen itself. Components can already be running behind it, so anything that draws or
   reads input checks `LoadingScreen.Showing`.
