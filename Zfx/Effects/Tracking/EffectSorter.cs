@@ -15,15 +15,15 @@ namespace Zetori.Zfx.Effects.Tracking
 {
     internal static class EffectSorter
     {
-        private static readonly (Type Owner, EffectGroup Group)[] Owners =
+        private static readonly (Type Owner, EffectGroup? Group)[] Owners =
         {
             (typeof(TagEffectsLibrary), EffectGroup.Tags),
             (typeof(WaterSplashEffect), EffectGroup.Water),
             (typeof(UnderwaterParticleEffects), EffectGroup.Water),
             (typeof(SlingshotProjectile), EffectGroup.Throwables),
             (typeof(SlingshotProjectileTrail), EffectGroup.Throwables),
-            (typeof(TransferrableObject), EffectGroup.Cosmetics),
-            (typeof(HeadModel), EffectGroup.Cosmetics),
+            (typeof(TransferrableObject), null),
+            (typeof(HeadModel), null),
             (typeof(AddCollidersToParticleSystemTriggers), EffectGroup.Weather),
             (typeof(FireInstance), EffectGroup.Fire)
         };
@@ -34,12 +34,12 @@ namespace Zetori.Zfx.Effects.Tracking
             typeof(DrillFX), typeof(ShakeReaction), typeof(BuilderScaleParticles), typeof(SlingshotProjectileTrail)
         };
 
-        internal static EffectGroup Sort(Component effect)
+        internal static EffectGroup? Sort(Component effect)
         {
             VRRig? wearer = effect.GetComponentInParent<VRRig>(true);
-            if (wearer != null) return IsTagParticle(wearer, effect) || EffectNames.Sort(Path(effect)) == EffectGroup.TaggedPlayers ? EffectGroup.TaggedPlayers : EffectGroup.Cosmetics;
-            if (IsWornInReplay(effect.transform)) return EffectGroup.Cosmetics;
-            foreach ((Type owner, EffectGroup group) in Owners)
+            if (wearer != null) return IsTagParticle(wearer, effect) || EffectNames.Sort(Path(effect)) == EffectGroup.TaggedPlayers ? EffectGroup.TaggedPlayers : null;
+            if (IsWornInReplay(effect.transform)) return null;
+            foreach ((Type owner, EffectGroup? group) in Owners)
                 if (effect.GetComponentInParent(owner, true) != null) return group;
             return EffectNames.Sort(Path(effect));
         }

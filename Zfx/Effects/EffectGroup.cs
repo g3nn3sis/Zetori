@@ -10,7 +10,6 @@ namespace Zetori.Zfx.Effects
         TaggedPlayers,
         Tags,
         HandTaps,
-        Cosmetics,
         Throwables,
         Water,
         Weather,

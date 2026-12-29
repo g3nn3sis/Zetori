@@ -14,17 +14,19 @@ namespace Zetori.Zfx.Effects
             Rule(EffectGroup.HandTaps, "hand tap"),
             Rule(EffectGroup.Water, "water pipe"),
             Rule(EffectGroup.Throwables, "impact fx", "impact small fx", "impact medium fx", "projectile", "slingshot", "paintball"),
-            Rule(EffectGroup.Cosmetics, "wardrobe", "cosmetic", "head model", "balloon pop", "friendship"),
             Rule(EffectGroup.Fire, "fire", "flame", "flames", "torch", "ember", "embers", "campfire", "fireplace"),
             Rule(EffectGroup.Weather, "rain", "weather", "snow falling", "snowfall", "leaf particles", "blossom"),
             Rule(EffectGroup.Water, "water", "underwater", "splash", "bubble", "bubbles", "drip", "ripple", "waterfall")
         };
 
-        internal static EffectGroup Sort(IReadOnlyList<string> pathFromEffectToRoot)
+        private static readonly string[][] Worn = Split("wardrobe", "cosmetic", "head model", "balloon pop", "friendship");
+
+        internal static EffectGroup? Sort(IReadOnlyList<string> pathFromEffectToRoot)
         {
-            foreach (string name in pathFromEffectToRoot)
+            List<List<string>> path = pathFromEffectToRoot.Select(Words).ToList();
+            if (path.Any(words => Worn.Any(phrase => Holds(words, phrase)))) return null;
+            foreach (List<string> words in path)
             {
-                List<string> words = Words(name);
                 foreach ((EffectGroup group, string[][] phrases) in Rules)
                     if (phrases.Any(phrase => Holds(words, phrase))) return group;
             }
@@ -32,7 +34,9 @@ namespace Zetori.Zfx.Effects
         }
 
         private static (EffectGroup Group, string[][] Phrases) Rule(EffectGroup group, params string[] phrases) =>
-            (group, Array.ConvertAll(phrases, phrase => phrase.Split(' ')));
+            (group, Split(phrases));
+
+        private static string[][] Split(params string[] phrases) => Array.ConvertAll(phrases, phrase => phrase.Split(' '));
 
         private static bool Holds(List<string> words, string[] phrase)
         {

@@ -39,11 +39,18 @@ namespace Zetori.Tests.Zfx.Effects
         [InlineData("TapFXRoot < FXRoot < VisualRoot < GuardianIdol", (int)EffectGroup.Map)]
         [InlineData("FX_IceTrail < FrozenEffect < FrozenCube_Pivot < body_pivot", (int)EffectGroup.TaggedPlayers)]
         [InlineData("FX_SnowflakeTrail < Gorilla Skin And Particles", (int)EffectGroup.TaggedPlayers)]
-        [InlineData("FlameWingsTinted_FX < FiizyColorTintedFlameWings_Wardrobe < HeadModel", (int)EffectGroup.Fire)]
-        [InlineData("VFXPreviewMode < PreviewMode < CosmeticItemPrefab", (int)EffectGroup.Cosmetics)]
         [InlineData("Particle System", (int)EffectGroup.Map)]
         [InlineData("", (int)EffectGroup.Map)]
         public void RealGameNamesAreSorted(string path, int group) =>
-            Assert.Equal((EffectGroup)group, EffectNames.Sort(path.Split(new[] { " < " }, StringSplitOptions.None)));
+            Assert.Equal((EffectGroup)group, Sort(path));
+
+        [Theory]
+        [InlineData("FlameWingsTinted_FX < FiizyColorTintedFlameWings_Wardrobe < HeadModel")]
+        [InlineData("VFXPreviewMode < PreviewMode < CosmeticItemPrefab")]
+        [InlineData("Flame_FX < Torch < Shelf < Wardrobe")]
+        [InlineData("BalloonPop_FX")]
+        public void WhatPlayersWearIsLeftAlone(string path) => Assert.Null(Sort(path));
+
+        private static EffectGroup? Sort(string path) => EffectNames.Sort(path.Split(new[] { " < " }, StringSplitOptions.None));
     }
 }

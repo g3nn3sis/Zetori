@@ -73,7 +73,10 @@ namespace Zetori.Previews.Effects
             if (source == null || names.Contains(NameOf(source)) || source.GetComponentInParent<EffectCloneMark>(true) != null) return;
             ParticleSystem? system = source.GetComponentInChildren<ParticleSystem>(true);
             if (system == null || !system.TryGetComponent(out ParticleSystemRenderer renderer) || !renderer.enabled || renderer.sharedMaterial == null) return;
-            try { Add(EffectSorter.Sort(system), source); }
+            try
+            {
+                if (EffectSorter.Sort(system) is EffectGroup group) Add(group, source);
+            }
             catch (Exception e) { Log.ExceptionOnce("effect-catalogue", e, "Listing the game's effects for previews failed"); }
         }
 

@@ -11,6 +11,7 @@ namespace Zetori.Zfx.Effects.Tracking
     {
         private readonly Dictionary<int, TunedEffect> known = new Dictionary<int, TunedEffect>();
         private readonly Dictionary<int, TunedEffect[]> pooled = new Dictionary<int, TunedEffect[]>();
+        private readonly HashSet<int> ignored = new HashSet<int>();
         private readonly List<TunedEffect> effects = new List<TunedEffect>();
         private readonly List<ParticleSystem> particles = new List<ParticleSystem>();
         private readonly List<TrailRenderer> trails = new List<TrailRenderer>();
@@ -24,8 +25,13 @@ namespace Zetori.Zfx.Effects.Tracking
         {
             int id = source.GetInstanceID();
             if (known.TryGetValue(id, out TunedEffect effect)) return effect;
+            if (ignored.Contains(id)) return null;
             TunedEffect? created = Create(source);
-            if (created == null) return null;
+            if (created == null)
+            {
+                ignored.Add(id);
+                return null;
+            }
             known.Add(id, created);
             effects.Add(created);
             return created;
@@ -56,6 +62,7 @@ namespace Zetori.Zfx.Effects.Tracking
         internal void Clear()
         {
             known.Clear();
+            ignored.Clear();
             pooled.Clear();
             effects.Clear();
         }
@@ -75,8 +82,8 @@ namespace Zetori.Zfx.Effects.Tracking
 
         private static TunedEffect? Create(Component source) => source switch
         {
-            ParticleSystem system => new TunedParticles(system, EffectSorter.Sort(system), EffectSorter.IsAsleep(system)),
-            TrailRenderer trail => new TunedTrail(trail, EffectSorter.Sort(trail), EffectSorter.IsAsleep(trail)),
+            ParticleSystem system when EffectSorter.Sort(system) is EffectGroup group => new TunedParticles(system, group, EffectSorter.IsAsleep(system)),
+            TrailRenderer trail when EffectSorter.Sort(trail) is EffectGroup group => new TunedTrail(trail, group, EffectSorter.IsAsleep(trail)),
             Campfire fire => new TunedFlames(fire),
             WaterRippleEffect ripple when ripple.TryGetComponent(out SpriteRenderer sprite) => new TunedRipple(sprite),
             _ => null
