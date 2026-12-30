@@ -198,7 +198,7 @@ float EffectFade(float4 positionCS)
     float own = positionCS.w;
     float near = saturate((own - _ProjectionParams.y) * 5.0 - 0.2);
     if (_ZfxEffectReadsDepth < 0.5) return near;
-    if (_EffectSoftness <= 0.0) return _ZfxEffectVeilScale > 1.0 ? near * step(own, EffectSceneDistance(positionCS)) : near;
+    if (_EffectSoftness <= 0.0) return _ZfxEffectVeilScale > 1.0 ? near * step(LinearEyeDepth(positionCS.z, _ZBufferParams), EffectSceneDistance(positionCS) + 0.01) : near;
     return near * smoothstep(0.0, 1.0, saturate((EffectSceneDistance(positionCS) - own) / _EffectSoftness));
 }
 

@@ -117,7 +117,7 @@ Shader "Hidden/Zetori/ZFX Effect"
         {
             float across = 1.0 - abs(input.uv.x * 2.0 - 1.0);
             float along = smoothstep(0.0, 0.35, input.uv.y) * smoothstep(1.0, 0.8, input.uv.y);
-            float width = max(fwidth(input.uv.x) * 2.0, 1e-4);
+            float width = max(fwidth(input.uv.x) * 2.0 / max(_ZfxEffectVeilScale, 1.0), 1e-4);
             float line_ = saturate(across / max(width, 0.55));
             float thin = saturate(0.55 / width);
             float3 view = normalize(GetCameraPositionWS() - input.world);

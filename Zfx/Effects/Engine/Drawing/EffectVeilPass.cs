@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RendererUtils;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using Zetori.Zfx.Shaders.Rendering;
 
 namespace Zetori.Zfx.Effects.Engine.Drawing
 {
@@ -17,8 +18,6 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
         private const int Shrink = 2;
 
         private static readonly ShaderTagId Tag = new ShaderTagId("ZfxVeil");
-        private static readonly int Veil = Shader.PropertyToID("_ZfxEffectVeil");
-        private static readonly int Veiled = Shader.PropertyToID("_ZfxEffectVeiled");
         private static readonly int Scale = Shader.PropertyToID("_ZfxEffectVeilScale");
 
         internal EffectVeilPass()
@@ -32,10 +31,9 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             internal RendererListHandle Renderers;
         }
 
-        internal static void Clear() => Shader.SetGlobalFloat(Veiled, 0f);
-
         public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
         {
+            if (!frameData.Contains<OpaquePicture>() || !frameData.Get<OpaquePicture>().Color.IsValid()) return;
             var resources = frameData.Get<UniversalResourceData>();
             if (resources.isActiveTargetBackBuffer || !resources.cameraDepthTexture.IsValid()) return;
             var camera = frameData.Get<UniversalCameraData>();
@@ -51,10 +49,10 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             builder.UseRendererList(data.Renderers);
             builder.UseTexture(resources.cameraDepthTexture);
             builder.SetRenderAttachment(veil, 0);
-            builder.SetGlobalTextureAfterPass(veil, Veil);
             builder.AllowPassCulling(false);
             builder.AllowGlobalStateModification(true);
             builder.SetRenderFunc<Data>(Execute);
+            frameData.GetOrCreate<VeilPicture>().Share = veil;
         }
 
         private static TextureDesc Describe(TextureDesc color)
@@ -77,7 +75,6 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             context.cmd.SetGlobalFloat(Scale, Shrink);
             context.cmd.DrawRendererList(pass.Renderers);
             context.cmd.SetGlobalFloat(Scale, 1f);
-            context.cmd.SetGlobalFloat(Veiled, 1f);
         }
     }
 }

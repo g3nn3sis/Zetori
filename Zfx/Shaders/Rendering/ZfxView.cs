@@ -197,8 +197,9 @@ namespace Zetori.Zfx.Shaders.Rendering
 
             TextureHandle halfDepth = TextureHandle.nullHandle;
             TextureHandle opaquePicture = Relights && frameData.Contains<OpaquePicture>() ? frameData.Get<OpaquePicture>().Color : TextureHandle.nullHandle;
+            TextureHandle uncovered = frameData.Contains<VeilPicture>() ? frameData.Get<VeilPicture>().Share : TextureHandle.nullHandle;
             SetRelit(opaquePicture.IsValid());
-            if (Shades) color = RecordLighting(graph, color, opaquePicture, depth, out halfDepth);
+            if (Shades) color = RecordLighting(graph, color, opaquePicture, uncovered, depth, out halfDepth);
             if (steadies) color = RecordSteady(graph, color, depth);
             TextureHandle meter = Meters ? RecordMeter(graph, color, depth) : TextureHandle.nullHandle;
             if (Focuses) color = RecordFocus(graph, color, depth, meter);
@@ -473,7 +474,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, previousDepth, history.Written, history.Previous);
         }
 
-        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle opaquePicture, TextureHandle depth, out TextureHandle halfDepth)
+        private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle opaquePicture, TextureHandle uncovered, TextureHandle depth, out TextureHandle halfDepth)
         {
             halfDepth = RecordGeometry(graph, depth, out TextureHandle normal);
             if (!Lights) return color;
@@ -484,6 +485,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             TextureHandle lit = Create(graph, fullSize, PictureFormat, "_Zfx Lit");
             Read(ZfxShaderIds.Source, color);
             Read(ZfxShaderIds.Opaque, opaquePicture);
+            Read(ZfxShaderIds.Uncovered, uncovered);
             Read(ZfxShaderIds.Depth, depth);
             Read(ZfxShaderIds.HalfDepth, halfDepth);
             Read(ZfxShaderIds.HalfNormal, normal);

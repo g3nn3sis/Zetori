@@ -97,6 +97,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal static readonly int Gain = Shader.PropertyToID("_ZfxGain");
         internal static readonly int Veil = Shader.PropertyToID("_ZfxVeil");
         internal static readonly int Opaque = Shader.PropertyToID("_ZfxOpaque");
+        internal static readonly int Uncovered = Shader.PropertyToID("_ZfxUncovered");
         internal static readonly int Rain = Shader.PropertyToID("_ZfxRain");
         internal static readonly int Soft = Shader.PropertyToID("_ZfxSoft");
         internal static readonly int Relit = Shader.PropertyToID("_ZfxRelit");

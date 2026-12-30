@@ -114,7 +114,7 @@ Shader "Hidden/Zetori/ZFX Tagged Skin"
                 float first = dot(along, along);
                 float mixed = dot(along, down);
                 float second = dot(down, down);
-                float spread = max(first * second - mixed * mixed, 1e-14);
+                float spread = max(first * second - mixed * mixed, first * second * 1e-4 + 1e-30);
                 float a = dot(inward, along);
                 float b = dot(inward, down);
                 float2 slide = (alongAt * (a * second - b * mixed) + downAt * (b * first - a * mixed)) / spread;
@@ -128,7 +128,7 @@ Shader "Hidden/Zetori/ZFX Tagged Skin"
                 float before = 0.0;
                 float beforeGroove = SkinGroove(SkinFold(at * scale + drift), lip, floor_);
                 float2 here = at.xy;
-                sunk = 0.0;
+                sunk = beforeGroove;
                 if (dot(slide, slide) < 1e-6 || beforeGroove <= 0.001) return at;
                 [loop]
                 for (int i = 1; i <= 7; i++)
@@ -168,6 +168,7 @@ Shader "Hidden/Zetori/ZFX Tagged Skin"
                 #if defined(SKIN_MOLTEN)
                 float3 drift = float3(0.0, -_Time.y * 0.035, _Time.y * 0.03);
                 at = SkinInto(at, slide, drift, 7.0, 0.034, 0.78, 0.985, sunk);
+                sunk *= near;
                 float broad = SkinFold(at * 7.0 + drift);
                 float fine = SkinFold(at * 19.0 + drift * 2.0);
                 float crack = saturate(broad * 0.72 + fine * 0.36);
@@ -182,6 +183,7 @@ Shader "Hidden/Zetori/ZFX Tagged Skin"
                 float3 color = rock + EffectLava(saturate(heat) * lerp(0.46, 0.62, near) + rim * 0.2, SkinTint(float3(1.0, 0.17, 0.02))) * 0.78;
                 #elif defined(SKIN_STONE)
                 at = SkinInto(at, slide, 0.0, 6.0, 0.022, 0.8, 0.97, sunk);
+                sunk *= near;
                 float broad = SkinFold(at * 6.0);
                 float grain = SkinNoise(at * 34.0) * 0.5 + SkinNoise(at * 80.0) * 0.5;
                 float crack = smoothstep(0.88, 0.985, broad);

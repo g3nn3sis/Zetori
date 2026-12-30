@@ -18,7 +18,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal static Texture For(int id, bool bothEyes)
         {
             if (id == ZfxShaderIds.Light) return bothEyes ? Eyes(ref unlitEyes, Unlit) : Single(ref unlit, Unlit);
-            bool white = id == ZfxShaderIds.Shadow;
+            bool white = id == ZfxShaderIds.Shadow || id == ZfxShaderIds.Uncovered;
             if (!bothEyes) return white ? Texture2D.whiteTexture : Texture2D.blackTexture;
             return white ? Eyes(ref whiteEyes, Color.white) : Eyes(ref blackEyes, Color.clear);
         }

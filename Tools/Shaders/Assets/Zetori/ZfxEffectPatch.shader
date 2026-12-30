@@ -128,7 +128,7 @@ Shader "Hidden/Zetori/ZFX Effect Patch"
                 if (height >= -down)
                 {
                     float share = saturate((beforeHeight + before) / min(beforeHeight + before - height - down, -1e-4));
-                    return lerp(here, next, saturate(abs(share)));
+                    return lerp(here, next, share);
                 }
                 before = down;
                 beforeHeight = height;
