@@ -26,14 +26,19 @@ namespace Zetori.UI.Desktop.Workspace
         internal readonly HashSet<int> SaturationFocus = new();
         internal readonly List<ButtonRow> Rows = new();
         internal readonly List<float> Highlights = new(), Slides = new();
+        internal readonly Dictionary<string, SlideMark> Marks = new();
+        internal readonly List<SlideMark> Thumbs = new();
+        internal readonly Dictionary<(string Section, string Name, int Repeat), RowSpot> Spots = new();
+        internal int PaintedAt = -2, SoughtFor;
         internal Vector2 Scroll, RippleOrigin;
         internal int? Menu, NextMenu;
         internal string? Numeric;
         internal string Draft = "";
-        internal string? Chip, Sought;
+        internal string? Chip, Sought, SoughtRow, FoundRow;
+        internal (string Label, float Value)? Held;
         internal bool FocusEdit;
         internal int RippleControl = -1;
-        internal float RippleAge, ContentHeight;
+        internal float RippleAge, ContentHeight, FoundAge, PaintedWidth;
 
         internal PanelState(string key = "") => Key = key;
     }

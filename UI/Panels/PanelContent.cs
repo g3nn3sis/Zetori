@@ -44,6 +44,16 @@ namespace Zetori.UI.Panels
 
         internal SkyPanel Sky => sky;
 
+        internal SetupPanels Setup => setup;
+
+        internal ObsPanel Obs => obs;
+
+        internal MixerPanel Mixer => mixer;
+
+        internal WebPanel Web => web;
+
+        internal AppPanel App => app;
+
         internal Action<IPanelSurface> For(PanelId id) => WithReset(id, Content(id));
 
         internal Action<IPanelSurface> Content(PanelId id) => id switch

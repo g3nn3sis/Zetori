@@ -11,8 +11,9 @@ namespace Zetori.UI.Desktop.Workspace
     internal sealed partial class PanelWindow
     {
         private const float ButtonTextRoom = 8;
-        private const float StepperWidth = 34;
+        private const float StepperWidth = 34, SymbolRoom = 6;
         private string? currentFold;
+        private bool revealing;
         private float indent;
         private int scrollDepth;
         private int buttonNumber;
@@ -93,7 +94,7 @@ namespace Zetori.UI.Desktop.Workspace
                     return Segments(strip, value ? 0 : 1, toggleCaptions) == 0;
                 }
                 if (rows) return ToggleRow(label, value);
-                Rect area = Reserve(Line);
+                Rect area = Labelled(Line, label);
                 RowSurface(area);
                 bool clicked = Press(area, ControlRole.Other);
                 PaintSwitch(area, label, value);
@@ -106,7 +107,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (rows) return SectionFold(title);
             currentFold = title;
-            Rect area = Reserve(Line);
+            Rect area = Labelled(Line, title);
             RowSurface(area);
             if (Press(area, ControlRole.Other)) current.Folds.Flip(title);
             PaintFold(area, title);
@@ -129,23 +130,35 @@ namespace Zetori.UI.Desktop.Workspace
             try
             {
                 if (rows) return DisclosureRow(label, value, out open);
-                Rect area = Reserve(Line);
+                Rect area = Labelled(Line, label);
                 Rect body = FoldBody(area);
                 var chevron = new Rect(area.x, area.y, FoldAreaWidth, area.height);
                 RowSurface(area);
-                if (Press(chevron, ControlRole.Other)) current.Folds.Flip(label);
+                Rect wide = Style.Gloss ? Rect.MinMaxRect(area.xMin, area.yMin, area.xMax - SwitchSize.Width - SwitchInset * 2, area.yMax) : chevron;
+                if (Press(wide, ControlRole.Other)) current.Folds.Flip(label);
                 open = current.Folds.IsShown(label);
                 PaintFold(area, label);
-                bool clicked = Press(body, ControlRole.Other);
+                bool clicked = Press(Style.Gloss ? Rect.MinMaxRect(wide.xMax, area.yMin, area.xMax, area.yMax) : body, ControlRole.Other);
                 PaintSwitch(body, label, value);
                 return clicked ? !value : value;
             }
             finally { GUI.enabled = previous; }
         }
 
+        internal void Reveal(string key, bool visible, Action draw)
+        {
+            if (Event.current.type == EventType.Layout) current.Folds.Aim(key, visible);
+            if (!current.Folds.IsShown(key)) return;
+            currentFold = key;
+            revealing = true;
+            Indented(draw);
+        }
+
         public void Indented(Action draw)
         {
-            float inset = rows ? currentFold != null ? 18 : 0 : 10;
+            EndFade();
+            float inset = revealing ? 0 : rows ? currentFold != null ? 18 : 0 : 10;
+            revealing = false;
             string? title = currentFold;
             currentFold = null;
             float amount = title == null ? 1 : Easing.SmoothStep(current.Folds.Revealed(title));
@@ -217,11 +230,15 @@ namespace Zetori.UI.Desktop.Workspace
         private Rect ButtonArea(string text)
         {
             if (row is not { } cells) return rows ? FlowButton(text) : Reserve(Line);
-            float? width = cells.Next(TextWidth(text, flat!) + ButtonTextRoom);
+            bool symbol = rows && IsSymbol(text);
+            float? width = symbol ? Line + SymbolRoom : cells.Next(TextWidth(text, flat!) + ButtonTextRoom);
+            if (symbol) cells.Take(Line + SymbolRoom);
             row = null;
             try { return Reserve(Line, width); }
             finally { row = cells; }
         }
+
+        private static bool IsSymbol(string text) => text.Length == 1 && (text[0] == 'x' || !char.IsLetterOrDigit(text[0]));
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
         {

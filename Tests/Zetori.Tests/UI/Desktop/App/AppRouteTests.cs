@@ -26,7 +26,7 @@ namespace Zetori.Tests.UI.Desktop.App
         [Fact]
         public void EveryViewIsOnOnePageAndHasATitle()
         {
-            var placed = AppMap.Pages.SelectMany(AppMap.Views).ToArray();
+            var placed = AppMap.Pages.Append(AppPageId.Search).SelectMany(AppMap.Views).ToArray();
             Assert.Equal((AppView[])Enum.GetValues(typeof(AppView)), placed.OrderBy(view => view));
             Assert.All(placed, view => Assert.NotEmpty(AppMap.Title(view)));
         }
@@ -35,12 +35,27 @@ namespace Zetori.Tests.UI.Desktop.App
         public void ViewsThatShowAPanelShowTheirOwn()
         {
             foreach (AppView view in (AppView[])Enum.GetValues(typeof(AppView)))
-                if (AppMap.PanelOf(view) is { } panel) Assert.Equal(view, AppMap.ViewOf(panel, view == AppView.FineTune));
+                if (AppMap.FormOf(view) is { } panel) Assert.Equal(AppMap.PageOf(view), AppMap.PageOf(AppMap.ViewOf(panel)));
         }
 
         [Fact]
-        public void AFoundShaderSettingOpensFineTuning() =>
-            Assert.Equal((AppView.Light, AppView.FineTune), (AppMap.ViewOf(PanelId.Zfx), AppMap.ViewOf(PanelId.Zfx, true)));
+        public void SearchIsNotAPlaceInTheSidebar() => Assert.DoesNotContain(AppPageId.Search, AppMap.Pages);
+
+        [Theory]
+        [InlineData((int)AppView.Camera, "Camera")]
+        [InlineData((int)AppView.Framing, "Camera, Framing")]
+        [InlineData((int)AppView.Live, "Match, Live")]
+        public void AResultSaysWhereItIsWithoutRepeatingItself(int view, string expected) => Assert.Equal(expected, AppMap.Where((AppView)view));
+
+        [Fact]
+        public void LeavingSearchGoesBackToThePageBefore()
+        {
+            route.Open(AppView.Keys);
+            route.Open(AppView.Search);
+            Assert.Equal("Keys", route.Format());
+            route.Leave();
+            Assert.Equal(AppView.Keys, route.View);
+        }
 
         [Fact]
         public void APageOpensOnTheTabYouLeft()
@@ -73,6 +88,7 @@ namespace Zetori.Tests.UI.Desktop.App
         [InlineData("", (int)AppView.Home)]
         [InlineData("Gone", (int)AppView.Home)]
         [InlineData("999", (int)AppView.Home)]
+        [InlineData("Search", (int)AppView.Home)]
         public void TheLastPageComesBack(string saved, int expected)
         {
             route.Restore(saved);

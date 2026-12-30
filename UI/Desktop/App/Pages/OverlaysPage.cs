@@ -4,7 +4,6 @@
 
 using BepInEx.Configuration;
 using UnityEngine;
-using Zetori.Base.Config;
 using Zetori.Hud;
 using Zetori.Hud.Editing;
 using Zetori.UI.Desktop.Workspace.Drawing;
@@ -14,32 +13,23 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class OverlaysPage : AppPage
     {
+        private const string RowMark = "overlays";
         private const float TallestStage = 350, RowHeight = 36;
-        internal static readonly PanelId[] All =
-        {
-            PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap
-        };
         private readonly HudBoxes boxes = new HudBoxes();
         private PanelId chosen = PanelId.Scoreboard;
+        private readonly AppTurn sideTurn = new AppTurn();
+        private readonly Action<int> drawSettings;
         private AppCanvas canvas = null!;
 
         internal OverlaysPage(AppContext context) : base(context)
         {
+            drawSettings = DrawSettings;
+            sideTurn.Start(Array.IndexOf(AppOverlays.All, chosen));
         }
 
-        internal static ConfigEntry<bool> Switch(PanelId id) => id switch
+        internal override void Seek(AppForm form)
         {
-            PanelId.Nametag => CasterConfig.NameTags,
-            PanelId.Leaderboard => CasterConfig.LeaderboardEnabled,
-            PanelId.Scoreboard => CasterConfig.ScoreboardEnabled,
-            PanelId.KillFeed => CasterConfig.KillFeedEnabled,
-            PanelId.ClosestLava => CasterConfig.ClosestLavaEnabled,
-            _ => CasterConfig.MiniMapEnabled
-        };
-
-        internal void Choose(PanelId id)
-        {
-            if (Array.IndexOf(All, id) >= 0) chosen = id;
+            if (form.Source is { } id && Array.IndexOf(AppOverlays.All, id) >= 0) chosen = id;
         }
 
         internal override bool HasSide(AppView view) => true;
@@ -64,7 +54,8 @@ namespace Zetori.UI.Desktop.App.Pages
             Arrange(stage);
             canvas.Note("Your screen, live. Drag an overlay to move it, scroll over it to resize it, right-click it to put it back.");
             canvas.Space(6);
-            foreach (PanelId id in All) DrawRow(id);
+            canvas.Mark(RowMark);
+            foreach (PanelId id in AppOverlays.All) DrawRow(id);
         }
 
         private void Arrange(Rect stage)
@@ -122,32 +113,41 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private static PanelId? Find(HudPlacement placement)
         {
-            foreach (PanelId id in All)
+            foreach (PanelId id in AppOverlays.All)
                 if (PanelCatalog.Title(id) == placement.Name) return id;
             return null;
         }
 
         private void DrawRow(PanelId id)
         {
-            ConfigEntry<bool> entry = Switch(id);
+            ConfigEntry<bool> entry = AppOverlays.Switch(id);
             Rect row = canvas.Take(RowHeight);
             var control = new Rect(row.xMax - 40, row.y, 42, row.height);
             entry.Value = canvas.Window.Switch(control, entry.Value);
             var area = new Rect(row.x - AppCanvas.Bleed, row.y, row.width - 40, row.height);
             if (canvas.Window.Pressed(area)) chosen = id;
             if (!canvas.Painting) return;
-            canvas.Window.Painter.DrawWash(new Rect(area.x, area.y, row.width + AppCanvas.Bleed * 2, area.height), chosen == id ? 0.12f : 0.07f * canvas.Window.Lit(area));
+            var plate = new Rect(area.x, area.y, row.width + AppCanvas.Bleed * 2, area.height);
+            if (chosen == id) canvas.Window.AimMark(RowMark, (int)id, plate);
+            canvas.Window.Painter.DrawWash(plate, 0.07f * canvas.Window.Lit(area));
             canvas.Icon(new Rect(row.x + 2, row.center.y - 7, 14, 14), IconLibrary.Graphic(PanelCatalog.Icon(id)), PanelSkin.WithAlpha(canvas.Theme.Text, 0.75f));
             canvas.Text(new Rect(row.x + 28, row.y, 240, row.height), PanelCatalog.Title(id));
         }
 
         internal override void DrawSide(AppCanvas canvas, AppView view)
         {
+            this.canvas = canvas;
+            canvas.Switch(sideTurn, Array.IndexOf(AppOverlays.All, chosen), drawSettings);
+        }
+
+        private void DrawSettings(int index)
+        {
+            PanelId id = AppOverlays.All[index];
             canvas.Space(4);
-            canvas.Title(PanelCatalog.Title(chosen));
-            canvas.Note(PanelCatalog.Description(chosen));
+            canvas.Title(PanelCatalog.Title(id));
+            canvas.Note(PanelCatalog.Description(id));
             canvas.Space(4);
-            canvas.Form(Context.Form(chosen), rows: false);
+            canvas.Form(Context.Form(id), rows: false);
         }
     }
 }

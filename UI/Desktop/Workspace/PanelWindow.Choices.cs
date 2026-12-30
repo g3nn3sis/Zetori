@@ -28,9 +28,20 @@ namespace Zetori.UI.Desktop.Workspace
         {
             int count = options.Count;
             float width = area.width / count;
-            float position = Ease(selected / (float)Math.Max(1, count - 1), SwitchSlideSeconds) * (count - 1);
             int result = selected;
-            bool paint = Event.current.type == EventType.Repaint;
+            bool paint = Event.current.type == EventType.Repaint, sliding = Style.Gloss;
+            Rect active = default;
+            float shown = 1, position;
+            if (!sliding)
+            {
+                position = Ease(selected / (float)Math.Max(1, count - 1), SwitchSlideSeconds) * (count - 1);
+                active = new Rect(area.x + position * width, area.y, width, area.height);
+            }
+            else
+            {
+                if (paint) active = Thumb(area, selected, count, out shown);
+                position = shown > 0 ? (active.center.x - area.x) / width - 0.5f : -count;
+            }
             int font = PanelMetrics.Font(Style.FontSize, Style.Compact);
             Color thumb = Accent((position + 0.5f) / count);
             bool darkInk = PanelSkin.NeedsDarkInk(Style.Text, thumb);
@@ -38,8 +49,11 @@ namespace Zetori.UI.Desktop.Workspace
             {
                 Color previous = Dim();
                 skin.DrawControl(area, true, 0);
-                var active = new Rect(area.x + position * width, area.y, width, area.height);
-                if (selected >= 0 || Shell == null) skin.DrawPill(Shrunk(active, 2), thumb);
+                if (shown > 0)
+                {
+                    GUI.color *= new Color(1, 1, 1, shown);
+                    skin.DrawPill(Shrunk(active, 2), thumb);
+                }
                 GUI.color = previous;
                 for (int i = 0; i < count; i++)
                     font = Math.Min(font, Fit(options[i], width - 2 - BadgeSpace(badges?[i]), flat!));
@@ -106,6 +120,7 @@ namespace Zetori.UI.Desktop.Workspace
                     title = Description(label, 0.7f);
                     trigger = Reserve(Line);
                 }
+                bool named = Style.Gloss && GUI.Button(Rect.MinMaxRect(title.xMin, title.yMin, trigger.xMin, title.yMax), GUIContent.none, GUIStyle.none);
                 bool open = current.Menu == slot;
                 Event input = Event.current;
                 if (open && (!GUI.enabled || input.rawType == EventType.MouseDown && !Over(state.Bounds)))
@@ -118,7 +133,7 @@ namespace Zetori.UI.Desktop.Workspace
                     input.Use();
                 }
                 string caption = selected >= 0 && selected < options.Count ? options[selected] : "—";
-                bool pressed = Combo(trigger, caption, state.Amount, out int step);
+                bool pressed = Combo(trigger, caption, state.Amount, out int step) | named;
                 if (GUI.enabled && Over(trigger) && AdjustWithWheel(input))
                 {
                     step = Math.Sign(input.delta.y);

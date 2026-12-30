@@ -12,6 +12,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float EdgeLight = 0.24f, EdgeShade = 0.55f;
         private const float HoverLight = 0.3f, PressedDepth = 0.1f;
         private const float SheenLight = 0.13f, SheenWidth = 0.95f, SheenHeight = 0.9f;
+        private const float SelectionInk = 0.25f, SelectionTop = 0.24f, SelectionFoot = 0.13f, SelectionEdge = 0.34f;
         private const float RailShade = 0.22f;
         private const float BeadRadius = 2.5f;
 
@@ -36,6 +37,15 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             DrawSlope(controlRing, area, controlCorner, tint * new Color(1, 1, 1, EdgeLight + theme.Shine * EdgeLight), tint * new Color(1, 1, 1, 0));
         }
 
+        internal void DrawSelection(Rect area)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
+            Color tint = GUI.color, ink = Color.Lerp(theme!.Accent, theme.Text, SelectionInk);
+            DrawSlope(highlight, area, controlCorner, tint * WithAlpha(ink, SelectionTop), tint * WithAlpha(ink, SelectionFoot));
+            DrawSlope(controlRing, area, controlCorner, tint * WithAlpha(ink, SelectionEdge), tint * WithAlpha(ink, SelectionEdge * EdgeShade));
+        }
+
         internal Texture2D ShadeTexture => shade != null ? shade : shade = Textures.Build(1, ShadeLength, ShadePixels());
 
         private static (byte, byte, byte, byte)[] ShadePixels()
@@ -56,14 +66,14 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             DrawSlope(frameHighlight, area, frameCorner, GUI.color * top, GUI.color * bottom);
         }
 
-        internal void DrawTile(Rect area, float level, bool chosen)
+        internal void DrawTile(Rect area, float level, float chosen)
         {
             if (Event.current.type != EventType.Repaint) return;
             using var scope = batch.Open();
             Color ink = theme!.Text;
-            float rest = chosen ? 0.15f : 0.04f;
+            float rest = Mathf.Lerp(0.04f, 0.15f, chosen);
             DrawSlope(frameHighlight, area, frameCorner, GUI.color * WithAlpha(ink, rest + 0.04f * level + 0.03f * theme.Shine), GUI.color * WithAlpha(ink, rest * 0.6f + 0.04f * level));
-            DrawNineSlice(ring, area, frameCorner, GUI.color * (chosen ? theme.Accent : theme.Edge));
+            DrawNineSlice(ring, area, frameCorner, GUI.color * Color.Lerp(theme.Edge, theme.Accent, chosen));
         }
 
         internal void DrawWash(Rect area, float alpha)
@@ -100,12 +110,12 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         internal Color Contrast(Color back) => NeedsDarkInk(Color.white, back) ? DarkInk : Color.white;
 
-        private void DrawGlossFrame(Rect area, Texture? pane)
+        private void DrawGlossFrame(Rect area, Texture? pane, float least)
         {
             using var scope = batch.Open();
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
             if (pane != null) DrawRounded(area, pane, Color.white, corner, corner);
-            Color tint = GUI.color, body = WithAlpha(theme!.Background, theme.Opacity);
+            Color tint = GUI.color, body = WithAlpha(theme!.Background, Mathf.Max(theme.Opacity, least));
             DrawSlope(frameHighlight, area, frameCorner, tint * Lighter(body, FrameLift), tint * body);
             var sheen = new Rect(area.x - area.width * SheenWidth * 0.3f, area.y - area.height * SheenHeight * 0.55f, area.width * SheenWidth, area.height * SheenHeight);
             DrawMasked(null, sheen, Whole, area, corner, WithAlpha(Color.Lerp(theme.Accent, Color.white, 0.55f), SheenLight * theme.Shine));

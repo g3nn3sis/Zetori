@@ -14,9 +14,13 @@ namespace Zetori.UI.Desktop.App
 
         internal virtual bool HasSide(AppView view) => false;
 
+        internal virtual void Seek(AppForm form)
+        {
+        }
+
         internal virtual void Actions(AppView view, List<AppAction> actions)
         {
-            if (AppMap.PanelOf(view) is { } panel) AddReset(actions, panel);
+            if (AppMap.ResetOf(view) is { } panel) AddReset(actions, panel);
         }
 
         protected void AddReset(List<AppAction> actions, PanelId panel)
@@ -26,7 +30,7 @@ namespace Zetori.UI.Desktop.App
 
         internal virtual void Draw(AppCanvas canvas, AppView view)
         {
-            if (AppMap.PanelOf(view) is { } panel) canvas.Form(Context.Form(panel));
+            if (AppMap.FormOf(view) is { } panel) canvas.Form(Context.Form(panel));
         }
 
         internal virtual void DrawSide(AppCanvas canvas, AppView view)

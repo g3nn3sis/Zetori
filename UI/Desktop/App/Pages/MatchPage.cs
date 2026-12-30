@@ -14,7 +14,8 @@ namespace Zetori.UI.Desktop.App.Pages
     {
         private const float BoardHeight = 124, ClockShare = 0.26f, PlayerRow = 32, Face = 20, RefreshSeconds = 0.5f;
         private readonly MatchSides sides = new MatchSides();
-        private readonly Action first, second;
+        private readonly Action first, second, help, board;
+        private readonly AppForm control;
         private AppCanvas canvas = null!;
         private float nextRead;
 
@@ -22,13 +23,19 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             first = () => DrawSide(sides.FirstTitle, sides.First);
             second = () => DrawSide(sides.SecondTitle, sides.Second);
+            help = () =>
+            {
+                DrawPitch();
+                DrawTags();
+            };
+            board = DrawScoreboard;
+            control = context.Make("Tag Control", context.Content.Content(PanelId.TagManager), AppView.Live, PanelId.TagManager);
         }
 
         internal override void Actions(AppView view, List<AppAction> actions)
         {
             if (view != AppView.Live) base.Actions(view, actions);
             if (AutoRefController.Enabled) actions.Add(new AppAction("Turn AutoRef Off", AutoRefController.Disable));
-            else actions.Add(new AppAction("Turn AutoRef On", AutoRefController.Enable, true, AutoRefController.CanEnable));
         }
 
         internal override void Draw(AppCanvas canvas, AppView view)
@@ -51,12 +58,29 @@ namespace Zetori.UI.Desktop.App.Pages
                 canvas.Heading("Referee");
                 canvas.Form(Context.Form(PanelId.AutoRefMatch));
             }
-            else
-            {
-                canvas.Heading("AutoRef");
-                canvas.Note("A referee that sets up the teams, checks positions, runs the clock and keeps the score by voice. It works in private rooms.");
-                if (!AutoRefController.CanEnable) canvas.Note("Join a private room to turn it on.");
-            }
+            else canvas.Split(0.5f, help, board);
+        }
+
+        private void DrawPitch()
+        {
+            canvas.Heading("AutoRef");
+            canvas.Note("A referee that sets up the teams, checks positions, runs the clock and keeps the score by voice. It works in private rooms.");
+            canvas.Space(4);
+            Rect line = canvas.Take(canvas.Line);
+            if (canvas.Button(new Rect(line.x, line.y, canvas.ButtonWidth("Turn AutoRef On"), line.height), "Turn AutoRef On", true, AutoRefController.CanEnable)) AutoRefController.Enable();
+            if (!AutoRefController.CanEnable) canvas.Note("Join a private room to turn it on.");
+        }
+
+        private void DrawScoreboard()
+        {
+            canvas.Heading("On Screen");
+            canvas.Form(Context.Form(PanelId.Scoreboard));
+        }
+
+        private void DrawTags()
+        {
+            canvas.Heading("Tag Control");
+            canvas.Form(control);
         }
 
         private void DrawBoard()
@@ -79,7 +103,7 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawTeam(Rect area, Scoreboard.Team team, string name, int score, Color tint)
         {
-            canvas.Window.Painter.DrawTile(area, 0, false);
+            canvas.Window.Painter.DrawTile(area, 0, 0);
             canvas.Window.Dot(new Rect(area.x + 16, area.y + 17, 14, 14), tint);
             canvas.Text(new Rect(area.x + 38, area.y + 12, area.width - 44, 24), name, bold: true, growth: 3);
             canvas.Text(new Rect(area.x + 16, area.y + 42, 120, 66), score.ToString(), bold: true, growth: 40);
@@ -96,7 +120,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 foreach (AppPlayer player in Context.Roster.All)
                 {
                     if (player.Rig != rig) continue;
-                    if (canvas.Item(PlayerRow, false, out Rect row)) Context.Roster.Watch(player);
+                    if (canvas.Item(PlayerRow, player.Name, out Rect row)) Context.Roster.Watch(player);
                     canvas.Window.Dot(new Rect(row.x, row.center.y - Face / 2, Face, Face), player.Color, player.Fur);
                     canvas.Text(new Rect(row.x + Face + 10, row.y, row.width - Face, row.height), player.Name);
                 }

@@ -29,13 +29,10 @@ namespace Zetori.UI.Panels
 
         internal void Draw(IPanelSurface panel)
         {
-            Action? action = pending;
-            pending = null;
-            action?.Invoke();
-            Snapshot();
+            Begin();
             Settings.Enabled.Value = panel.Toggle("Connect to OBS", Settings.Enabled.Value);
             panel.Hint(Settings.Enabled);
-            panel.Label(Describe());
+            panel.Label(Describe(state));
             if (error != null) panel.Label(error);
             if (ObsController.NeedsConfirmation) DrawConfirmation(panel);
             if (status is { } connected)
@@ -48,6 +45,33 @@ namespace Zetori.UI.Panels
             if (panel.Fold("Automation")) panel.Indented(() => ObsAutomationControls.Draw(panel, status));
         }
 
+        internal void DrawSetup(IPanelSurface panel)
+        {
+            Begin();
+            if (ObsController.NeedsConfirmation) DrawConfirmation(panel);
+            DrawConnection(panel);
+        }
+
+        internal void DrawAutomation(IPanelSurface panel)
+        {
+            Begin();
+            ObsAutomationControls.Draw(panel, status);
+        }
+
+        internal void DrawTransition(IPanelSurface panel)
+        {
+            Begin();
+            if (status is { } connected) DrawTransitions(panel, connected);
+        }
+
+        private void Begin()
+        {
+            Action? action = pending;
+            pending = null;
+            action?.Invoke();
+            Snapshot();
+        }
+
         private void Snapshot()
         {
             if (Time.frameCount == frame) return;
@@ -57,7 +81,7 @@ namespace Zetori.UI.Panels
             status = ObsController.Status;
         }
 
-        private string Describe() => state switch
+        internal static string Describe(ObsConnectionState state) => state switch
         {
             ObsConnectionState.Connected => "Connected to OBS",
             ObsConnectionState.Connecting => "Connecting to OBS...",
@@ -140,6 +164,11 @@ namespace Zetori.UI.Panels
                     ObsController.Perform(session => session.SetSceneAsync(scene));
                 }
             }
+            DrawTransitions(panel, connected);
+        }
+
+        private void DrawTransitions(IPanelSurface panel, ObsStatus connected)
+        {
             IReadOnlyList<string> transitions = connected.Transitions;
             if (transitions.Count == 0) return;
             int active = IndexOf(transitions, connected.CurrentTransition);

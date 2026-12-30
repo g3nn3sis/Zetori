@@ -83,7 +83,14 @@ field it is the prompt. So a panel with labels and hints needs no other work to 
 `AppWorkspace` replaces `PanelWorkspace` while the App is on. Its `DockUI` holds a single `PanelWindow` with an `IWindowShell`:
 the shell places the window and draws all of it, so keyboard navigation, menus, dialogs and help work as they do in Panels.
 `AppShell` is that shell, split into its frame, sidebar and bottom bar. `AppRegion` is a scrolling part of a page. `AppRoute` holds the
-open tab, `AppMap` the places and `AppFrame` the window's position and size. These three have no Unity types and are tested.
+open tab, `AppMap` the places, `AppFrame` the window's position and size, and `AppTurn` and `AppGlide` how pages and the window move.
+These have no Unity types and are tested.
+
+Search is a page of the App. The field in the title bar, or `/`, opens it; Up, Down and Enter pick a result, which opens its page and
+lights up the setting. `AppFinder` reads one form a frame while the App is idle, so typing never waits for it.
+
+The marker on the chosen place, tab, chip or tile is one `SlideMark` per group: `AimMark` says where it belongs and `PaintMark` draws it
+on the way there. **Animations** off in the App's settings, or reduced motion, makes every change immediate.
 
 `AppLooks` turns the App settings into the shared `Theme` with `Gloss` on, so search, tips, dialogs, notifications and the replay
 timeline match the window. `PanelSkin.Gloss.cs` and `PanelWindow.Gloss.cs` hold the shapes and controls that differ. The Panel Style,
@@ -113,8 +120,8 @@ The headset and HUD editor use the full gradient.
   notification placement, icons and text at 720p, 1080p and 4K.
 - Drag panels with snapping on and off, switch presets and restart. Check wide panels,
   bottom docking and both timeline positions during replay.
-- Set **Interface → Desktop UI** to **App**. Open every section, search for a setting in a closed fold, open the wardrobe and leave it, and
-  switch back to Panels. Move, resize and maximise the window, restart and check that it comes back where it was.
+- Set **Interface → Desktop UI** to **App**. Open every section, search for a setting in a closed fold and open it with Enter, open the wardrobe and leave it, and
+  switch back to Panels. Move, resize and maximise the window, change its **Size**, restart and check that it comes back where it was.
 - With the App on, start a replay with the timeline at the top and at the bottom. Check that the window stays clear of it, and
   that WASD, Freecam and clicks on the map ignore the mouse while it is over the window.
 - Try every **Palette** in the App over a bright and a dark part of the map, with **Glass** on and off.

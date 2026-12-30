@@ -6,6 +6,7 @@ namespace Zetori.UI.Search
 {
     internal sealed class SearchCatalog<T>
     {
+        private const int PanelLead = 5;
         private readonly List<SearchEntry<T>> rows = new();
 
         public void Add(T id, string title, string description, Action<IPanelSurface> draw)
@@ -19,20 +20,11 @@ namespace Zetori.UI.Search
         {
             if (limit < 1 || string.IsNullOrWhiteSpace(query)) return Array.Empty<SearchEntry<T>>();
             string trimmed = query.Trim();
-            var terms = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            string[] terms = SearchRank.Terms(trimmed);
             int Rank(SearchEntry<T> entry)
             {
-                const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
-                int score = entry.IsPanel ? 5 : 0;
-                foreach (var word in terms)
-                {
-                    int start = entry.Label.IndexOf(word, comparison);
-                    if (start >= 0) score += start == 0 || char.IsWhiteSpace(entry.Label[start - 1]) ? 30 : 20;
-                    else if (entry.Title.IndexOf(word, comparison) >= 0) score += 10;
-                    else if (entry.Help.IndexOf(word, comparison) >= 0) score += 4;
-                    else return 0;
-                }
-                return entry.Label.StartsWith(trimmed, comparison) ? score + 60 : score;
+                int score = SearchRank.Of(entry.Label, entry.Title, entry.Help, trimmed, terms);
+                return score > 0 && entry.IsPanel ? score + PanelLead : score;
             }
             return (from item in rows
                     let rank = Rank(item)

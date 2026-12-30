@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Shared.Dynamics;
 using Zetori.UI.Desktop.Styling;
 
 namespace Zetori.UI.Desktop.App
@@ -14,6 +15,9 @@ namespace Zetori.UI.Desktop.App
         private const int RowSpacing = 5;
         private const float RippleStrength = 0.35f;
         private const float GlowStrength = 0.45f;
+        private const float LeastBright = 0.72f;
+        private static readonly Color Steel = new Color32(84, 94, 116, 255);
+        private const float AccentRate = 16f;
         private const float GlassShare = 0.45f;
         private static readonly Color DarkText = new Color32(26, 30, 40, 255);
         private static readonly Color LightText = new Color32(236, 239, 245, 255);
@@ -24,11 +28,11 @@ namespace Zetori.UI.Desktop.App
 
         internal static void ApplyTo(Theme theme, AppSettings settings)
         {
-            theme.Gloss = true;
-            theme.Shine = settings.Gloss.Value;
             theme.Gradient = theme.Animated = false;
             theme.Ambient = AmbientEffect.None;
-            theme.Accent = theme.Secondary = AccentOf(settings.Accent.Value, settings);
+            theme.Accent = theme.Secondary = Towards(theme.Accent, Legible(settings), settings.Animations.Value && theme.Gloss);
+            theme.Gloss = true;
+            theme.Shine = settings.Gloss.Value;
             Paint(theme, settings.Palette.Value);
             theme.Glass = settings.Glass.Value;
             theme.GlassBlur = settings.GlassBlur.Value;
@@ -38,7 +42,7 @@ namespace Zetori.UI.Desktop.App
             theme.Glow = GlowStrength * settings.Gloss.Value;
             theme.Ripple = RippleStrength;
             theme.SceneDim = settings.Dim.Value;
-            theme.Opacity = settings.Opacity.Value;
+            theme.Opacity = theme.Bright ? Mathf.Lerp(LeastBright, 1f, Mathf.InverseLerp(AppSettings.LeastOpacity, 1f, settings.Opacity.Value)) : settings.Opacity.Value;
             theme.Border = 1;
             theme.CornerRadius = settings.Corners.Value;
             theme.ControlRadius = Mathf.RoundToInt(settings.Corners.Value * ControlRounding);
@@ -47,6 +51,17 @@ namespace Zetori.UI.Desktop.App
             theme.FontSize = settings.TextSize.Value;
             theme.Compact = settings.Compact.Value;
             theme.ReducedMotion = !settings.Animations.Value;
+        }
+
+        private static Color Legible(AppSettings settings) => settings.Accent.Value == AppAccent.Silver && settings.Palette.Value == AppPalette.Porcelain
+            ? Steel : AccentOf(settings.Accent.Value, settings);
+
+        private static Color Towards(Color now, Color wanted, bool smooth)
+        {
+            if (!smooth) return wanted;
+            Color next = Color.Lerp(now, wanted, Easing.Blend(AccentRate, Mathf.Min(Time.unscaledDeltaTime, 0.05f)));
+            float left = Mathf.Abs(next.r - wanted.r) + Mathf.Abs(next.g - wanted.g) + Mathf.Abs(next.b - wanted.b);
+            return left < 0.01f ? wanted : next;
         }
 
         internal static Color SurfaceOf(AppPalette palette)

@@ -112,7 +112,7 @@ namespace Zetori.UI.Panels
 
         private static void ApplyName() => LocalPlayerManager.ChangeName(CasterConfig.PlayerName.Value);
 
-        private static void DrawTeleports(IPanelSurface panel)
+        internal static void DrawTeleports(IPanelSurface panel)
         {
             if (VrCameraRig.HeadsetActive) return;
             bool allowed = RigTeleport.Allowed;
@@ -125,6 +125,12 @@ namespace Zetori.UI.Panels
         }
 
         internal static void DrawSettings(IPanelSurface panel)
+        {
+            DrawBehaviour(panel);
+            if (panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
+        }
+
+        internal static void DrawBehaviour(IPanelSurface panel)
         {
             CameraManager.audioListener = panel.Toggle("Audio Listener", CameraManager.audioListener);
             panel.Hint(CasterConfig.AudioListener);
@@ -139,10 +145,9 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.HideRoomCodes);
             CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
             panel.Hint(CasterConfig.DisableAfkKick);
-            if (panel.Fold("Performance")) panel.Indented(() => DrawPerformance(panel));
         }
 
-        private static void DrawPerformance(IPanelSurface panel)
+        internal static void DrawPerformance(IPanelSurface panel)
         {
             CasterConfig.DisableVSync.Value = panel.Toggle("Disable VSync", CasterConfig.DisableVSync.Value);
             panel.Hint(CasterConfig.DisableVSync);
@@ -152,38 +157,38 @@ namespace Zetori.UI.Panels
 
         internal void DrawUiControl(IPanelSurface panel)
         {
-            bool app = CasterConfig.App.Active && panel is not InGameSurface;
-            if (panel is not InGameSurface && !app) AppPanel.DrawSwitch(panel);
-            if (app) RangeSlider.Draw(panel, "UI Scale", CasterConfig.UiScale, "F2", "x");
-            else DrawUiScale(panel);
-            if (!app)
-            {
-                CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
-                panel.Hint(CasterConfig.SnapPanels);
-            }
-            if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);
+            bool desktop = panel is not InGameSurface;
+            if (desktop) AppPanel.DrawSwitch(panel);
+            DrawUiScale(panel);
+            CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
+            panel.Hint(CasterConfig.SnapPanels);
+            if (desktop) InteractionSoundControls.Draw(panel);
+            DrawGuidance(panel);
+            CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
+            panel.Hint(CasterConfig.CompactPanels);
+            CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
+            panel.Hint(CasterConfig.PanelOpacity);
+            DrawAutoHide(panel);
+            DrawUndo(panel);
+            if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
+            if (!desktop) return;
+            DesktopStyleControls.Draw(panel);
+            DesktopWindowControls.Draw(panel);
+        }
+
+        internal static void DrawGuidance(IPanelSurface panel)
+        {
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
             CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);
             panel.Hint(CasterConfig.FeatureHints);
-            if (!app)
-            {
-                CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
-                panel.Hint(CasterConfig.CompactPanels);
-                CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
-                panel.Hint(CasterConfig.PanelOpacity);
-            }
+        }
+
+        internal static void DrawAutoHide(IPanelSurface panel)
+        {
             CasterConfig.AutoHidePanels.Value = panel.FoldToggle("Auto Hide", CasterConfig.AutoHidePanels.Value, out bool autoHideOpen);
             panel.Hint(CasterConfig.AutoHidePanels);
             if (autoHideOpen) panel.Indented(() => DrawAutoHideDelay(panel));
-            DrawUndo(panel);
-            if (app) panel.Label("UI Scale is for search, tips, notifications and the replay timeline. The theme below colours the headset, camera webs and the HUD editor. Appearance has the settings for this window.");
-            if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
-            if (panel is not InGameSurface && !app)
-            {
-                DesktopStyleControls.Draw(panel);
-                DesktopWindowControls.Draw(panel);
-            }
         }
 
         private static void DrawAutoHideDelay(IPanelSurface panel)
@@ -214,15 +219,15 @@ namespace Zetori.UI.Panels
             panel.Hint($"Reapply the last undone change. Ctrl+Shift+{KeyNames.Of(CasterConfig.UndoKey.Value)} does the same.");
         }
 
-        private void DrawThemes(IPanelSurface panel)
+        internal void DrawThemes(IPanelSurface panel)
         {
             panel.Label($"Current: {ColorSpace.Current.Name}");
-            panel.Button(ColorSpace.CustomName, () => CasterConfig.Theme.Value = ColorSpace.CustomName, !ColorSpace.IsCustom);
+            OptionButton.Draw(panel, ColorSpace.CustomName, ColorSpace.IsCustom, () => CasterConfig.Theme.Value = ColorSpace.CustomName);
             panel.Hint("Pick your own colour with the colour wheel that appears.");
             if (ColorSpace.IsCustom) customColors.Draw(panel);
             if (CasterConfig.Style.Style.Value != DesktopStyle.Zetori)
             {
-                panel.Button(ColorSpace.StyleName, () => CasterConfig.Theme.Value = ColorSpace.StyleName, !ColorSpace.IsStyle);
+                OptionButton.Draw(panel, ColorSpace.StyleName, ColorSpace.IsStyle, () => CasterConfig.Theme.Value = ColorSpace.StyleName);
                 panel.Hint("Use the colours that come with the chosen style.");
             }
             gradient.Draw(panel);
@@ -231,7 +236,7 @@ namespace Zetori.UI.Panels
                 for (int i = 0; i < ColorSpace.Themes.Length; i++)
                 {
                     panel.Button(ColorSpace.Themes[i].Name, themeButtons[i]);
-                    panel.Hint("Use this colour theme for the panels.");
+                    panel.Hint("Use this colour theme.");
                 }
             });
         }
@@ -249,7 +254,7 @@ namespace Zetori.UI.Panels
             }
             panel.Button("Save Settings", CasterConfig.ForceSave);
             panel.Hint("Write the current settings to disk now.");
-            panel.Button("Restore Defaults", () => panel.Confirm("Restore Defaults", "Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and Undo in Interface brings your settings back.", RestoreDefaults));
+            panel.Button("Restore Defaults", () => panel.Confirm("Restore Defaults", $"Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and {UndoHelp.Where} brings your settings back.", RestoreDefaults));
             panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
 
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);

@@ -62,11 +62,12 @@ namespace Zetori.UI
                 for (int i = 0; i < PanelCount; i++) expanded[i] = panels[i].Expanded;
             if (PanelVisibility.IsShown(PanelId.Wardrobe)) CloseWardrobe();
             expanded[WardrobeIndex] = false;
+            search.Close();
             workspace.Dispose();
             foreach (Panel panel in panels) panel.Dispose();
             workspace = CreateWorkspace();
             workspace.Show(shownNow);
-            workspace.Open(CasterConfig.App.Active ? PanelId.App : PanelId.Theme, false);
+            workspace.Open(CasterConfig.App.Active ? PanelId.App : PanelId.Theme, Array.Empty<string>());
         }
 
         private static float WidthOf(PanelId id) => id == PanelId.Wardrobe ? WardrobePanel.Width
@@ -131,7 +132,7 @@ namespace Zetori.UI
         internal void OpenSearch()
         {
             CoreUI.Visible = true;
-            search.Show();
+            if (!workspace.Search()) search.Show();
         }
 
         internal void Reveal(PanelId id) => Reveal(id, Array.Empty<string>());
@@ -154,9 +155,7 @@ namespace Zetori.UI
             bool redirected = PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled;
             if (redirected) id = PanelId.AutoRef;
             PanelVisibility.Show(id);
-            workspace.Open(id, foldPath.Count > 0);
-            if (!redirected)
-                for (int i = 0; i < foldPath.Count; i++) panels[(int)id].OpenFold(foldPath[i]);
+            workspace.Open(id, redirected ? Array.Empty<string>() : foldPath);
             CoreUI.Visible = true;
         }
 

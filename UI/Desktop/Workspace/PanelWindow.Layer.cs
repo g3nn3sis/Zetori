@@ -16,7 +16,7 @@ namespace Zetori.UI.Desktop.Workspace
         private void Write(Rect area, string text, GUIStyle style, int? size = null, Color? ink = null)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0 || Shell != null && !QuadBatch.Sees(area)) return;
-            captions.Add(new PanelCaption(area, text, style, size ?? style.fontSize, ink));
+            captions.Add(new PanelCaption(area, text, style, size ?? style.fontSize, ink, Shell != null));
             if (!layered) Print();
         }
 

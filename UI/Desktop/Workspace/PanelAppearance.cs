@@ -12,7 +12,8 @@ namespace Zetori.UI.Desktop.Workspace
     {
         private const int MeasureCapacity = 4096;
         private int revision = -1;
-        private float scale;
+
+        internal float Scale { get; private set; }
 
         internal PanelSkin Skin { get; } = new();
 
@@ -41,7 +42,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal void Ensure(Theme theme, float uiScale)
         {
             Skin.Ensure(theme, uiScale);
-            if (revision == theme.SkinRevision && scale == uiScale) return;
+            if (revision == theme.SkinRevision && Scale == uiScale) return;
             GUISkin skin = theme.Skin;
             Sizes.Clear();
             Heights.Clear();
@@ -69,7 +70,7 @@ namespace Zetori.UI.Desktop.Workspace
             if (theme.Gloss) Entry.padding = new RectOffset(9, 9, 1, 1);
             Clear(Entry);
             revision = theme.SkinRevision;
-            scale = uiScale;
+            Scale = uiScale;
         }
 
         private static GUIStyle Text(GUIStyle basis, TextAnchor alignment, RectOffset padding) => new(basis)

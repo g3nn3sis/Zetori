@@ -7,7 +7,7 @@ using Zetori.AutoRef.Speech;
 using Zetori.Mic;
 using Zetori.Mic.Soundboard;
 using Zetori.Mic.TextToSpeech;
-using Zetori.UI.Desktop.Workspace.Popups;
+using Zetori.UI.Icons;
 using Zetori.UI.Panels;
 using Zetori.UI.Panels.Controls;
 
@@ -15,16 +15,21 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class SoundPage : AppPage
     {
-        private const float ComposerHeight = 42, PadHeight = 66, NarrowestPad = 150, Gap = 9;
-        private readonly AppForm voice, board;
+        private const float ComposerHeight = 42, PadHeight = 46, RemoveRoom = 30, NarrowestPad = 170, Gap = 9;
+        private readonly AppForm voice, board, ducking;
         private readonly Action left, right;
         private AppCanvas canvas = null!;
 
         internal SoundPage(AppContext context) : base(context)
         {
-            voice = context.Make("Voice", VoicePanel.DrawSettings);
-            board = context.Make("Soundboard", SoundboardPanel.DrawSettings);
-            left = () => DrawSettings("Soundboard Levels", board, context.Reset(PanelId.Soundboard)!);
+            voice = context.Make("Speaking Voice", VoicePanel.DrawSettings, AppView.Sound, PanelId.Voice);
+            board = context.Make("Soundboard", SoundboardPanel.DrawSettings, AppView.Sound, PanelId.Soundboard);
+            ducking = context.Make("Ducking", context.Content.Mixer.DrawDuckingControls, AppView.Sound);
+            left = () =>
+            {
+                DrawSettings("Soundboard Levels", board, context.Reset(PanelId.Soundboard)!);
+                DrawSettings("While You Speak", ducking, context.Reset(PanelId.Mixer)!);
+            };
             right = () => DrawSettings("Speaking Voice", voice, context.Reset(PanelId.Voice)!);
         }
 
@@ -87,24 +92,22 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawPad(string file, Rect area)
         {
             string name = SoundLibrary.NameOf(file);
-            Event e = Event.current;
             bool playing = SoundboardPlayer.IsBusy && (SoundboardPlayer.Playing == name || SoundboardPlayer.Playing == file);
-            if (e.type == EventType.MouseDown && e.button == 1 && canvas.Window.Over(area))
-            {
-                e.Use();
-                canvas.Window.OpenMenu(new List<MenuEntry> { new MenuEntry("Delete...", () => AskDelete(file, name)) });
-            }
-            if (canvas.Window.Pressed(area))
+            if (canvas.Window.Pressed(new Rect(area.x, area.y, area.width - RemoveRoom, area.height)))
             {
                 if (playing) SoundboardPlayer.Stop();
                 else if (!RefereeVoice.HasPriority) SoundboardPlayer.Play(file);
             }
-            if (!canvas.Painting) return;
-            if (playing) canvas.Window.Painter.DrawChosen(area, 1);
-            else canvas.Window.Painter.DrawControl(area, false, 0.16f * canvas.Window.Lit(area));
-            Color ink = playing ? canvas.Window.Painter.Contrast(canvas.Theme.Accent) : canvas.Theme.Text;
-            canvas.Window.Fitted(new Rect(area.x + 12, area.y + 8, area.width - 14, 22), name);
-            canvas.Text(new Rect(area.x + 12, area.yMax - 25, area.width - 14, 18), playing ? "Playing, click to stop" : "Right-click to delete", opacity: playing ? 0.9f : canvas.Window.Over(area) ? 0.6f : 0, growth: -2, ink: ink);
+            float amount = canvas.Window.Eased(playing);
+            if (canvas.Painting)
+            {
+                canvas.Window.Painter.DrawControl(area, false, 0.16f * canvas.Window.Lit(area));
+                canvas.Window.Painter.DrawChosen(area, amount);
+                Color ink = Color.Lerp(canvas.Theme.Text, canvas.Window.Painter.Contrast(canvas.Theme.Accent), amount);
+                canvas.Icon(new Rect(area.x + 13, area.center.y - 7, 14, 14), IconLibrary.Graphic(playing ? IconGlyph.Stop : IconGlyph.Play), ink);
+                canvas.Text(new Rect(area.x + 36, area.y, area.width - 36 - RemoveRoom, area.height), name, ink: ink);
+            }
+            if (canvas.Window.QuietButton(new Rect(area.xMax - RemoveRoom, area.y, RemoveRoom, area.height), "x")) AskDelete(file, name);
         }
 
         private void AskDelete(string file, string name) => canvas.Confirm("Delete Sound",

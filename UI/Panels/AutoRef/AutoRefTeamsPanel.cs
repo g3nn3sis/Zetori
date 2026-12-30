@@ -235,14 +235,14 @@ namespace Zetori.UI.Panels.AutoRef
                 PickButton(panel, player, TeamPin.A, AutoRefControls.SideTitle(TeamSide.A), pin, locked, PickHint);
                 PickButton(panel, player, TeamPin.B, AutoRefControls.SideTitle(TeamSide.B), pin, locked, PickHint);
                 PickButton(panel, player, TeamPin.Out, SitOut, pin, locked, SitOutHint);
-                panel.Button(Auto, () => AutoRefController.Pin(player.Key, null), !locked && pin != null);
+                OptionButton.Draw(panel, Auto, pin == null, () => AutoRefController.Pin(player.Key, null), !locked);
                 panel.Hint(AutoHint);
             }
         }
 
         private static void PickButton(IPanelSurface panel, Contestant player, TeamPin target, string label, TeamPin? pin, bool locked, string hint)
         {
-            panel.Button(label, () => AutoRefController.Pin(player.Key, target), !locked && pin != target);
+            OptionButton.Draw(panel, label, pin == target, () => AutoRefController.Pin(player.Key, target), !locked);
             panel.Hint(hint);
         }
 

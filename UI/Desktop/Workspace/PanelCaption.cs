@@ -16,7 +16,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal readonly Color? Ink;
         internal readonly bool Enabled;
 
-        internal PanelCaption(Rect area, string text, GUIStyle style, int size, Color? ink)
+        internal PanelCaption(Rect area, string text, GUIStyle style, int size, Color? ink, bool full)
         {
             Area = area;
             Text = text;
@@ -24,7 +24,7 @@ namespace Zetori.UI.Desktop.Workspace
             Size = size;
             Ink = ink;
             Tint = GUI.color;
-            Enabled = GUI.enabled;
+            Enabled = full || GUI.enabled;
         }
 
         internal void Draw(GUIContent content)

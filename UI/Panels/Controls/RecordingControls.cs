@@ -35,6 +35,12 @@ namespace Zetori.UI.Panels.Controls
             if (ReplaySession.IsRecording) InteractionSounds.Play(InteractionCue.Confirm);
         }
 
+        internal static void Toggle()
+        {
+            if (ReplaySession.IsRecording) ReplaySession.StopRecording();
+            else if (!ReplaySession.IsReplaying && !ReplaySession.IsLoading) StartRecording();
+        }
+
         internal static void DrawMarker(IPanelSurface panel)
         {
             panel.Button("Add Marker", ReplaySession.AddMarker);

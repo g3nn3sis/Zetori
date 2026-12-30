@@ -34,6 +34,20 @@ namespace Zetori.UI.Desktop.App
             return new AppFrame(Limit(X, room.X, room.X + room.Width - width), Limit(Y, room.Y, room.Y + room.Height - height), width, height);
         }
 
+        internal AppFrame Rescaled(float by)
+        {
+            float x = X + Width / 2, y = Y + Height / 2;
+            return new AppFrame(x * by - Width / 2, y * by - Height / 2, Width, Height);
+        }
+
+        internal static AppFrame Between(in AppFrame from, in AppFrame to, float share)
+        {
+            float Mix(float first, float second) => first + (second - first) * share;
+            return new AppFrame(Mix(from.X, to.X), Mix(from.Y, to.Y), Mix(from.Width, to.Width), Mix(from.Height, to.Height));
+        }
+
+        internal bool Matches(in AppFrame other) => X == other.X && Y == other.Y && Width == other.Width && Height == other.Height;
+
         internal AppFrame Moved(float across, float down) => new AppFrame(X + across, Y + down, Width, Height);
 
         internal AppFrame Resized(WindowEdge edges, float across, float down, in AppFrame room)

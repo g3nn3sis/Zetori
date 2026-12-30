@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using UnityEngine;
 
 namespace Zetori.UI.Desktop.App
 {
@@ -10,8 +11,9 @@ namespace Zetori.UI.Desktop.App
     {
         internal const float SmallestScale = 0.75f, LargestScale = 1.75f;
         internal const float NarrowestSidebar = 170f, WidestSidebar = 300f;
-        internal const float LeastOpacity = 0.4f, MostBlur = 40f, MostDim = 0.8f;
+        internal const float LeastOpacity = 0.15f, MostBlur = 40f, MostDim = 0.8f;
         internal const int SmallestText = 10, LargestText = 16, RoundestCorners = 20;
+        private const float FirstGloss = 0.6f, FirstOpacity = 0.94f;
         private const string Section = "App";
         private const string PlaceSection = "Layout";
 
@@ -19,14 +21,14 @@ namespace Zetori.UI.Desktop.App
         {
             Interface = config.Bind(Section, "Desktop UI", DesktopInterface.Panels, "Panels are separate windows in columns. App is one window with every section in a sidebar on the left.");
             Palette = config.Bind(Section, "Palette", AppPalette.Graphite, "The surface colours of the app window.");
-            Accent = config.Bind(Section, "Accent", AppAccent.Zetori, "The colour of the logo, the chosen page, switches and sliders. Custom brings up a colour wheel.");
+            Accent = config.Bind(Section, "Accent", AppAccent.Silver, "The colour of the logo, the chosen page, switches and sliders. Custom brings up a colour wheel.");
             AccentRed = Slider(config, "Accent Red", 1f, 0f, 1f, "Red part of the Custom accent.");
             AccentGreen = Slider(config, "Accent Green", 0.25f, 0f, 1f, "Green part of the Custom accent.");
             AccentBlue = Slider(config, "Accent Blue", 0.25f, 0f, 1f, "Blue part of the Custom accent.");
-            Gloss = Slider(config, "Gloss", 0.6f, 0f, 1f, "How strongly surfaces, buttons and edges catch the light. 0 is flat.");
+            Gloss = Slider(config, "Gloss", 1f, 0f, 1f, "How strongly surfaces, buttons and edges catch the light. 0 is flat.");
             Glass = config.Bind(Section, "Glass", true, "Blur the game behind the window and let it show through.");
             GlassBlur = Slider(config, "Glass Blur", 26f, 0f, MostBlur, "How strongly the game behind the window is blurred. 0 leaves it sharp.");
-            Opacity = Slider(config, "Opacity", 0.94f, LeastOpacity, 1f, "How solid the window is. Lower lets more of the game show through.");
+            Opacity = Slider(config, "Opacity", 0.4f, LeastOpacity, 1f, "How solid the window is. Lower lets more of the game show through.");
             Dim = Slider(config, "Dim Game", 0f, 0f, MostDim, "Darken the game around the window while it is open.");
             Corners = Number(config, "Corners", 12, 0, RoundestCorners, "How round the window, cards and buttons are.");
             Scale = Slider(config, "Size", 1f, SmallestScale, LargestScale, "Size of everything in the window, on top of automatic resolution scaling.");
@@ -89,6 +91,12 @@ namespace Zetori.UI.Desktop.App
             Palette, Accent, AccentRed, AccentGreen, AccentBlue, Gloss, Glass, GlassBlur, Opacity, Dim, Corners, Scale, TextSize, Compact,
             Animations, Sidebar, SidebarWidth
         };
+
+        internal void LeaveFirstLook()
+        {
+            if (Accent.Value != AppAccent.Zetori || !Mathf.Approximately(Gloss.Value, FirstGloss) || !Mathf.Approximately(Opacity.Value, FirstOpacity)) return;
+            foreach (ConfigEntryBase entry in new ConfigEntryBase[] { Accent, Gloss, Opacity }) entry.BoxedValue = entry.DefaultValue;
+        }
 
         private static ConfigEntry<float> Slider(ConfigFile config, string key, float value, float min, float max, string description) =>
             config.Bind(Section, key, value, new ConfigDescription(description, new AcceptableValueRange<float>(min, max)));

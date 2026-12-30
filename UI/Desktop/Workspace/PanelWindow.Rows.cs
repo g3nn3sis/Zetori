@@ -15,6 +15,8 @@ namespace Zetori.UI.Desktop.Workspace
         private const float FieldRoom = 340, GroupRoom = 480, NoteRoom = 620, PickerRoom = 220;
         private const float LeastButtonRoom = 92, ButtonRoom = 30, ButtonSpace = 8;
         private const float FlowMargin = 4;
+        private const string ChipMark = "chips";
+        private const int SoughtFrames = 60;
         private const float ChipSpace = 6, ChipRoom = 22, ChipFoot = 6;
         private const float HeadingRoom = 34, HeadingGrowth = 2, HeadingDrop = 8;
         private const float AboutAlpha = 0.6f, TitleAlpha = 0.95f, DisclosureRoom = 26;
@@ -61,7 +63,13 @@ namespace Zetori.UI.Desktop.Workspace
             catch (Exception error) when (error is not ExitGUIException && host.Error != null) { host.Error(title, error); }
             finally
             {
+                EndFade();
                 GUILayout.EndVertical();
+                if (Event.current.type == EventType.Repaint)
+                {
+                    (state.PaintedAt, state.PaintedWidth) = (Time.frameCount, Width);
+                    if (state.SoughtRow != null && ++state.SoughtFor > SoughtFrames) (state.SoughtRow, state.SoughtFor) = (null, 0);
+                }
                 if (Event.current.type == EventType.Repaint && folds == FormFolds.Chips) KeepChips(state);
                 (current, buttonNumber, sequence, switchNumber, rowNumber) = saved;
                 (rows, folding, section) = form;
@@ -90,6 +98,7 @@ namespace Zetori.UI.Desktop.Workspace
             float aboutHeight = string.IsNullOrEmpty(about) ? 0 : TextHeight(about!, text, style);
             area = Reserve(Mathf.Max(LeastRow, RowTitle + aboutHeight + RowPadding * 2));
             describing = key;
+            area = Glide(area, section, label);
             if (Event.current.type == EventType.Repaint)
             {
                 skin.DrawSolid(new Rect(area.x, area.yMax + Gap / 2, area.width, UnitsPerPixel), Style.Edge);
@@ -118,19 +127,18 @@ namespace Zetori.UI.Desktop.Workspace
         private bool DisclosureRow(string label, bool value, out bool open)
         {
             section = label;
-            Rect control = SettingRow(label, SwitchSize.Width + SwitchInset + DisclosureRoom, out _);
+            Rect control = SettingRow(label, SwitchSize.Width + SwitchInset + DisclosureRoom, out Rect area);
             var arrow = new Rect(control.x, control.y, DisclosureRoom, control.height);
-            var track = new Rect(arrow.xMax, control.y, control.width - DisclosureRoom, control.height);
-            if (Press(arrow, ControlRole.Other)) current.Folds.Flip(label);
+            var track = new Rect(arrow.xMax, area.y, area.xMax - arrow.xMax, area.height);
+            var body = new Rect(area.x, area.y, track.x - area.x, area.height);
+            RowSurface(area);
+            if (Press(body, ControlRole.Other)) current.Folds.Flip(label);
             open = current.Folds.IsShown(label);
             currentFold = label;
             if (Event.current.type == EventType.Repaint)
-            {
-                skin.DrawWash(arrow, WashAlpha * Highlight(arrow) / HoverAlpha);
                 PaintArrow(arrow.center, current.Folds.Revealed(label), true);
-            }
             bool clicked = Press(track, ControlRole.Other);
-            PaintSwitch(track, string.Empty, value);
+            PaintSwitch(new Rect(control.x - 1, control.y, control.width + 1, control.height), string.Empty, value);
             return clicked ? !value : value;
         }
 
@@ -155,12 +163,12 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal Rect SectionHeading(string title)
         {
-            Rect area = Reserve(HeadingRoom);
+            Rect area = Glide(Reserve(HeadingRoom), title, string.Empty);
             if (Event.current.type != EventType.Repaint) return area;
             if (current.Sought == title)
             {
                 current.Sought = null;
-                foundAt = GUIUtility.GUIToScreenPoint(area.position).y;
+                if (current.SoughtRow == null) foundAt = GUIUtility.GUIToScreenPoint(area.position).y;
             }
             Write(new Rect(area.x, area.y + HeadingDrop, area.width, area.height - HeadingDrop), title, titleStyle!, Style.FontSize + (int)HeadingGrowth);
             return area;
@@ -190,11 +198,14 @@ namespace Zetori.UI.Desktop.Workspace
             x = 0;
             float y = area.y;
             string chosen = current.Chip ?? current.Chips[0];
+            PaintMark(ChipMark, MarkStyle.Plate);
             foreach (string chip in current.Chips)
             {
                 float size = ChipWidth(chip);
                 if (x > 0 && x + size > width) (x, y) = (0, y + Line + ChipSpace);
-                if (ChipButton(new Rect(area.x + x, y, size, Line), chip, chip == chosen)) current.Chip = chip;
+                var place = new Rect(area.x + x, y, size, Line);
+                if (chip == chosen) AimMark(ChipMark, chip.GetHashCode(), place);
+                if (ChipButton(place, chip, chip == chosen)) current.Chip = chip;
                 x += size + ChipSpace;
             }
         }
@@ -207,11 +218,33 @@ namespace Zetori.UI.Desktop.Workspace
             if (Event.current.type != EventType.Repaint) return clicked;
             float level = Highlight(area) / HoverAlpha;
             Color previous = Dim();
-            if (chosen) skin.DrawControl(area, false, 0);
-            else skin.DrawWash(area, 0.045f + WashAlpha * level * 0.6f);
+            skin.DrawWash(area, chosen ? 0 : 0.045f + WashAlpha * level * 0.6f);
             GUI.color = previous;
             Caption(area, caption, flat!, chosen ? 1 : 0.7f);
             return clicked;
+        }
+
+        internal void OptionCell(string text, bool chosen, Action pick, bool available)
+        {
+            Rect area = ButtonArea(text);
+            bool enabled = GUI.enabled;
+            GUI.enabled &= available;
+            try
+            {
+                float amount = Eased(chosen);
+                if (Press(area, ControlRole.Option) && !chosen) pick();
+                if (Event.current.type != EventType.Repaint) return;
+                Color previous = Dim();
+                skin.DrawWash(area, (0.045f + WashAlpha * Highlight(area) / HoverAlpha) * (1 - amount));
+                if (amount > 0)
+                {
+                    GUI.color *= new Color(1, 1, 1, amount);
+                    skin.DrawSelection(area);
+                }
+                GUI.color = previous;
+                Caption(area, text, flat!, Mathf.Lerp(0.75f, 1, amount));
+            }
+            finally { GUI.enabled = enabled; }
         }
 
         private Rect FlowButton(string text)
@@ -226,7 +259,9 @@ namespace Zetori.UI.Desktop.Workspace
                 used = 0;
             }
             flowed = used + size + ButtonSpace;
-            return last = new Rect(flowLine.x + used, flowLine.y, size, flowLine.height);
+            last = new Rect(flowLine.x + used, flowLine.y, size, flowLine.height);
+            Seek(last, text);
+            return last;
         }
 
         private Rect Narrow(Rect area, float most)

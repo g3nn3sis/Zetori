@@ -127,6 +127,13 @@ namespace Zetori.UI.Desktop.Styling
         internal void Stripe(Theme theme, Rect area, float from, float to)
         {
             Resolve(theme);
+            if (theme.Gloss)
+            {
+                Color previous = PanelSkin.Tint(theme.Accent);
+                GUI.DrawTexture(area, Texture2D.whiteTexture);
+                GUI.color = previous;
+                return;
+            }
             bool cycle = theme.Cycles;
             if (band == null)
             {

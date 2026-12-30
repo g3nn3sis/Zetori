@@ -28,6 +28,8 @@ namespace Zetori.UI.Desktop.Workspace
             return value;
         }
 
+        private bool holdsTrack;
+
         private float? DragTrack(Rect row, out bool held)
         {
             int control = GUIUtility.GetControlID(FocusType.Passive, row);
@@ -35,12 +37,12 @@ namespace Zetori.UI.Desktop.Workspace
             EventType type = input.GetTypeForControl(control);
             bool started = GUI.enabled && type == EventType.MouseDown && input.button == 0 && Over(row);
             if (started) GUIUtility.hotControl = control;
-            held = GUIUtility.hotControl == control;
+            held = holdsTrack = GUIUtility.hotControl == control;
             if (!held) return null;
             if (!GUI.enabled || input.rawType == EventType.MouseUp || type == EventType.Ignore)
             {
                 GUIUtility.hotControl = 0;
-                held = false;
+                held = holdsTrack = false;
                 if (type == EventType.MouseUp) input.Use();
                 return null;
             }

@@ -4,6 +4,7 @@
 
 using Zetori.Base.Config.Keys;
 using UnityEngine;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Panels
 {
@@ -36,7 +37,7 @@ namespace Zetori.UI.Panels
                     panel.Hint(binds[i].Entry);
                 }
             });
-            panel.Button("Reset Keys", () => panel.Confirm("Reset Keys", "Every key goes back to its default. Undo in Interface brings your keys back.", KeyBinds.ResetAll));
+            panel.Button("Reset Keys", () => panel.Confirm("Reset Keys", $"Every key goes back to its default. {UndoHelp.Where} brings your keys back.", KeyBinds.ResetAll));
             panel.Hint("Put every key back to its default.");
         }
 

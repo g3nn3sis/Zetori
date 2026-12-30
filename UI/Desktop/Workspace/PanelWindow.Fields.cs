@@ -118,6 +118,7 @@ namespace Zetori.UI.Desktop.Workspace
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             var input = Event.current;
+            holdsTrack = false;
             string key = Token();
             string number = Number(key, value, format, unit);
             GUIStyle valueStyle = valueLabel!;
@@ -127,7 +128,7 @@ namespace Zetori.UI.Desktop.Workspace
             float height = TextHeight(label, labelWidth, GUI.skin.label);
             bool prior = GUI.enabled;
             GUI.enabled &= interactable && min < max;
-            Rect region = rows ? SettingRow(label, SliderRoom, out _) : Reserve(height + Gap + TrackHeight);
+            Rect region = rows ? SettingRow(label, SliderRoom, out _) : Labelled(height + Gap + TrackHeight, label);
             try
             {
                 bool over = Over(region);
@@ -194,6 +195,25 @@ namespace Zetori.UI.Desktop.Workspace
                 return GUI.enabled ? SliderValue(output, value, min, max, step) : value;
             }
             finally { GUI.enabled = prior; }
+        }
+
+        internal void DropHeld()
+        {
+            current.Held = null;
+            GUIUtility.hotControl = 0;
+        }
+
+        internal float LateSlider(string label, float value, float min, float max, string format, string unit, float step)
+        {
+            bool pending = current.Held is { } held && held.Label == label;
+            float chosen = Slider(label, pending ? current.Held!.Value.Value : value, min, max, format, unit, step);
+            if (holdsTrack)
+            {
+                current.Held = (label, chosen);
+                return value;
+            }
+            if (pending) current.Held = null;
+            return chosen;
         }
 
         private static float SliderValue(float output, float value, float min, float max, float step)

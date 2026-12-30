@@ -17,8 +17,9 @@ namespace Zetori.UI.Desktop.App
         private const float ButtonRoom = 30, LeastButton = 84;
         private const float HeadingHeight = 36, HeadingDrop = 10;
         private const float PhotoLight = 0.94f;
-        private const float HoverWash = 0.07f, ChosenWash = 0.12f;
-        private const float ColumnGap = 32;
+        private const float HoverWash = 0.07f;
+        private const float ColumnGap = 32, ChipRoom = 26;
+        private const string ItemGroup = "items";
 
         internal PanelWindow Window { get; private set; } = null!;
 
@@ -72,14 +73,17 @@ namespace Zetori.UI.Desktop.App
             return Button(area, caption, primary, enabled);
         }
 
-        internal bool Item(float height, bool chosen, out Rect inner, bool pressable = true)
+        internal void Mark(string group, MarkStyle style = MarkStyle.Plate, float radius = 0) => Window.PaintMark(group, style, radius);
+
+        internal bool Item(float height, string id, out Rect inner, bool chosen = false, string? group = null, float apart = 0)
         {
-            inner = Take(height);
+            inner = Window.Glide(Take(height), group ?? ItemGroup, id);
             var area = new Rect(inner.x - Bleed, inner.y, inner.width + Bleed * 2, inner.height);
-            bool clicked = pressable && Window.Pressed(area, ControlRole.Option);
+            bool clicked = Window.Pressed(new Rect(area.x, area.y, area.width - apart, area.height), ControlRole.Option);
             if (!Painting) return clicked;
-            float level = pressable ? Window.Lit(area) : 0;
-            Window.Painter.DrawWash(area, chosen ? ChosenWash : HoverWash * level);
+            if (chosen && group != null) Window.AimMark(group, id.GetHashCode(), area);
+            Window.Painter.DrawWash(area, HoverWash * Window.Lit(area));
+            if (chosen && group == null) Window.Painter.DrawSelection(area);
             return clicked;
         }
 
@@ -104,29 +108,63 @@ namespace Zetori.UI.Desktop.App
         internal void Photo(Rect area, Thumbnail thumbnail, bool lit = false, float? radius = null) =>
             Window.Photo(area, Painting && thumbnail(out Texture picture, out _, out _) ? picture : null, radius ?? Corner, lit ? 1.08f : PhotoLight);
 
-        internal bool PhotoTile(Rect area, Thumbnail thumbnail, string title, string about, bool chosen)
+        internal bool PhotoTile(Rect area, Thumbnail thumbnail, string title, string about, bool chosen, string group)
         {
             var picture = new Rect(area.x + 3, area.y + 3, area.width - 6, area.height - 6 - (about.Length > 0 ? 40 : 24));
             bool clicked = Window.Pressed(area, ControlRole.Option);
             if (!Painting) return clicked;
             Photo(picture, thumbnail, Window.Lit(area) > 0.2f);
-            if (chosen) Window.Ring(new Rect(picture.x - 3, picture.y - 3, picture.width + 6, picture.height + 6), Theme.Accent, 2, Corner + 3);
+            if (chosen) Window.AimMark(group, title.GetHashCode(), new Rect(picture.x - 3, picture.y - 3, picture.width + 6, picture.height + 6));
             Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), title);
             if (about.Length > 0) Text(new Rect(picture.x + 1, picture.yMax + 23, picture.width, 16), Window.Shortened(about, picture.width), opacity: 0.55f, growth: -2);
             return clicked;
         }
 
-        internal bool IconTile(Rect area, IconGraphic? icon, string title, bool chosen, string? about = null)
+        internal float TileRing => Corner + 3;
+
+        internal bool IconTile(Rect area, IconGraphic? icon, string title, bool on)
         {
             bool clicked = Window.Pressed(area, ControlRole.Option);
+            float amount = Window.Eased(on);
             if (!Painting) return clicked;
-            Window.Painter.DrawTile(area, Window.Lit(area), false);
-            if (chosen) Window.Painter.DrawTile(area, 0, false);
-            Icon(new Rect(area.x + 12, area.y + 11, PanelSkin.IconSize, PanelSkin.IconSize), icon, chosen ? Theme.Accent : PanelSkin.WithAlpha(Theme.Text, 0.6f));
-            Text(new Rect(area.x + 12, area.yMax - (about == null ? 27 : 42), area.width - 10, 18), title, opacity: chosen ? 1 : 0.7f);
-            if (about != null) Text(new Rect(area.x + 12, area.yMax - 25, area.width - 10, 16), about, opacity: 0.5f, growth: -2);
+            Window.Painter.DrawTile(area, Window.Lit(area), amount);
+            Icon(new Rect(area.x + 12, area.y + 11, PanelSkin.IconSize, PanelSkin.IconSize), icon, Color.Lerp(PanelSkin.WithAlpha(Theme.Text, 0.6f), Theme.Accent, amount));
+            Window.Fitted(new Rect(area.x + 12, area.yMax - 27, area.width - 16, 18), title, Mathf.Lerp(0.7f, 1, amount));
             return clicked;
         }
+
+        internal int Chips(string group, IReadOnlyList<string> names, int chosen)
+        {
+            Rect line = Take(Line + 6);
+            float x = line.x;
+            for (int i = 0; i < chosen; i++) x += Window.Measure(names[i]) + ChipRoom + 6;
+            if (chosen >= 0) Window.AimMark(group, chosen, new Rect(x, line.y, Window.Measure(names[chosen]) + ChipRoom, Line));
+            Mark(group);
+            x = line.x;
+            int picked = chosen;
+            for (int i = 0; i < names.Count; i++)
+            {
+                float width = Window.Measure(names[i]) + ChipRoom;
+                var area = new Rect(x, line.y, width, Line);
+                if (Window.ChipButton(area, names[i], i == chosen)) picked = i;
+                x += width + 6;
+            }
+            return picked;
+        }
+
+        internal void Switch(AppTurn turn, int wanted, Action<int> draw)
+        {
+            bool still = Theme.ReducedMotion;
+            if (Event.current.type == EventType.Layout) turn.Turn(wanted, still);
+            Color outer = GUI.color;
+            GUI.color = outer * new Color(1, 1, 1, turn.Alpha);
+            draw(turn.Shown);
+            Window.EndFade();
+            GUI.color = outer;
+            if (Painting) turn.Step(Time.unscaledDeltaTime, still);
+        }
+
+        internal void Reveal(string key, bool visible, Action draw) => Window.Reveal(key, visible, draw);
 
         internal void Grid(int count, int columns, float height, float gap, Action<int, Rect> draw)
         {

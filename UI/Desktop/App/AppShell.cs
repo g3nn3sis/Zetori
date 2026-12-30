@@ -3,13 +3,11 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.Base.Config;
-using Zetori.Base.Config.Keys;
+using Zetori.Shared.Dynamics;
 using Zetori.UI.Desktop.App.Pages;
 using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
-using Zetori.UI.Desktop.Workspace.Headers;
 using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.App
@@ -17,12 +15,13 @@ namespace Zetori.UI.Desktop.App
     internal sealed partial class AppShell : IWindowShell
     {
         private const float Margin = 10;
-        private const float HeaderHeight = 60, TabsHeight = 34, BarHeight = 58, SideWidth = 296, NarrowSide = 250;
+        private const float HeaderHeight = 60, TabsHeight = 34, TabsFoot = 6, BarHeight = 58, SideWidth = 296, NarrowSide = 250;
         private const float PagePadding = 24, SidePadding = 18, RightPadding = 18;
-        private const float WindowButton = 30, ActionGap = 8;
         private const float SettingsNav = 180, WidestForm = 860;
-        private const float SearchRoom = 230;
-        private const float FadeSeconds = 0.14f;
+        private const float DriftAcross = 22, DriftDown = 16;
+        private const float SideSeconds = 0.24f, LongestStep = 0.05f;
+        private const float TabReach = 10, TabGap = 26, TabRoom = 0.75f, TabSeconds = 0.3f;
+        private const string TabMark = "tabs", SectionMark = "sections";
         private readonly AppContext context;
         private readonly AppSettings settings;
         private readonly AppRoute route;
@@ -30,12 +29,12 @@ namespace Zetori.UI.Desktop.App
         private readonly AppPage[] pages;
         private readonly AppRegion body = new AppRegion("Page"), side = new AppRegion("Side"), list = new AppRegion("Sections");
         private readonly PanelState own = new PanelState();
-        private readonly List<AppAction> actions = new List<AppAction>();
+        private readonly AppTurn turn = new AppTurn();
         private readonly Action<IPanelSurface> drawBody, drawSide, drawSettingsNav;
         private readonly Action hide;
-        private AppView shown;
-        private bool beside;
-        private float fade, width;
+        private bool crossing = true;
+        private readonly float[] tabLevels = new float[Enum.GetValues(typeof(AppView)).Length];
+        private float beside, width;
 
         internal AppShell(AppContext context, Action hide)
         {
@@ -46,85 +45,103 @@ namespace Zetori.UI.Desktop.App
             pages = new AppPage[]
             {
                 new HomePage(context), new PlayersPage(context), new CameraPage(context), new LooksPage(context), new OverlaysPage(context),
-                new ReplaysPage(context), new MatchPage(context), new SoundPage(context), new WardrobePage(context), new SettingsPage(context)
+                new ReplaysPage(context), new MatchPage(context), new SoundPage(context), new WardrobePage(context), new SettingsPage(context), new SearchPage(context)
             };
             context.Ask = question => canvas.Window.Confirm(question);
+            context.Seek = form => pages[(int)route.Page].Seek(form);
             context.States.Add(own);
             context.States.Add(body.State);
             context.States.Add(side.State);
             context.States.Add(list.State);
-            drawBody = _ => Page.Draw(canvas, shown);
-            drawSide = _ => Page.DrawSide(canvas, shown);
+            drawBody = _ => Page.Draw(canvas, Shown);
+            drawSide = _ => Page.DrawSide(canvas, Shown);
             drawSettingsNav = _ => DrawSettingsNav();
+            StretchTabs(0, true);
             Restore();
         }
 
         public IReadOnlyList<PanelState> States => context.States;
 
-        public bool WantsPicture => Page.ShowsScreen(shown);
+        public bool WantsPicture => Page.ShowsScreen(Shown);
 
-        private AppPageId Section => AppMap.PageOf(shown);
+        private AppView Shown => (AppView)turn.Shown;
+
+        private AppPageId Section => AppMap.PageOf(Shown);
 
         private AppPage Page => pages[(int)Section];
 
         private bool Still => !settings.Animations.Value;
 
+        private float PageAlpha => crossing ? turn.Alpha : 1;
+
+        internal void Begin() => turn.Start((int)route.View);
+
         public void Draw(PanelWindow window, Vector2 size)
         {
             canvas.On(window);
             width = size.x;
-            if (Event.current.type == EventType.Layout) Prepare();
+            if (Event.current.type == EventType.Layout) Prepare(window);
             Resize(window, size);
-            float left = SidebarSpan, floor = size.y - BarHeight;
+            float left = Span, floor = size.y - BarHeight;
             DrawPlates(window, size, left, floor);
             DrawSidebar(window, new Rect(0, 0, left, floor));
             DrawBar(window, new Rect(0, floor, size.x, BarHeight));
             DrawHeader(window, new Rect(left, 0, size.x - left, HeaderHeight));
             float top = HeaderHeight;
-            bool settingsPage = Section == AppPageId.Settings;
-            if (!settingsPage && DrawTabs(window, new Rect(left + PagePadding, top, size.x - left - PagePadding * 2, TabsHeight))) top += TabsHeight + 6;
             Color outer = GUI.color;
-            GUI.color = outer * new Color(1, 1, 1, fade);
             Color plate = PanelSkin.WithAlpha(window.CurrentTheme.Background, window.CurrentTheme.Opacity);
+            bool settingsPage = Section == AppPageId.Settings;
+            GUI.color = outer * new Color(1, 1, 1, PageAlpha);
             if (settingsPage)
             {
-                list.Draw(window, new Rect(left, top, SettingsNav, floor - top), PagePadding - AppCanvas.Bleed, 6, Still, plate, drawSettingsNav);
+                Vector2 drift = crossing ? Drift : Vector2.zero;
+                list.Draw(window, new Rect(left, top, SettingsNav, floor - top), PagePadding - AppCanvas.Bleed, AppCanvas.Bleed + 2, drift, Still, plate, drawSettingsNav);
                 left += SettingsNav;
             }
-            float sideWidth = Narrow ? NarrowSide : SideWidth, right = beside ? size.x - sideWidth : size.x;
+            else if (DrawTabs(window, new Rect(left + PagePadding, top, size.x - left - PagePadding * 2, TabsHeight))) top += TabsHeight + TabsFoot;
+            GUI.color = outer * new Color(1, 1, 1, turn.Alpha);
+            float share = Easing.InOutCubic(beside), sideWidth = Narrow ? NarrowSide : SideWidth, right = size.x - sideWidth * share;
             float room = right - left - PagePadding - RightPadding;
             float spare = settingsPage ? Mathf.Max(0, room - WidestForm) : 0;
             canvas.ViewHeight = floor - top;
-            body.Draw(window, new Rect(left, top, right - left - 2, floor - top), PagePadding, RightPadding + spare, Still, plate, drawBody);
-            if (beside)
+            body.Draw(window, new Rect(left, top, right - left - 2, floor - top), PagePadding, RightPadding + spare, Drift, Still, plate, drawBody);
+            if (beside > 0)
             {
                 window.Painter.DrawSolid(new Rect(right, top, window.UnitsPerPixel, floor - top), window.CurrentTheme.Edge);
-                side.Draw(window, new Rect(right + 1, top, sideWidth - 3, floor - top), SidePadding, SidePadding - 2, Still, plate, drawSide);
+                side.Draw(window, new Rect(right + 1, top, sideWidth - 3, floor - top), SidePadding, SidePadding - 2, Drift, Still, plate, drawSide);
             }
             GUI.color = outer;
-            if (Event.current.type == EventType.Repaint) fade = Still ? 1 : Mathf.Min(1, fade + Mathf.Min(Time.unscaledDeltaTime, 0.05f) / FadeSeconds);
+            if (Event.current.type == EventType.Repaint) Advance();
             Move(window, size, new Rect(0, 0, size.x, HeaderHeight));
             Save();
         }
 
-        internal void Open(PanelId panel, bool detailed)
-        {
-            route.Open(AppMap.ViewOf(panel, detailed));
-            ((OverlaysPage)pages[(int)AppPageId.Overlays]).Choose(panel);
-        }
+        private Vector2 Drift => Still ? Vector2.zero : crossing || Section == AppPageId.Settings ? new Vector2(0, turn.Drift * DriftDown) : new Vector2(turn.Drift * DriftAcross, 0);
 
-        private void Prepare()
+        private void Prepare(PanelWindow window)
         {
             context.Roster.Refresh();
             context.Room.Refresh();
+            context.Finder.Tick();
+            FollowSearch(window);
             route.KeepWithin(AppContext.Available);
-            bool moved = shown != route.View;
-            shown = route.View;
-            beside = Page.HasSide(shown);
-            if (!moved) return;
+            if (route.View != Shown && turn.Level >= 1) crossing = route.Page != Section;
+            else if (route.Page != Section) crossing = true;
+            if (!turn.Turn((int)route.View, Still)) return;
             body.Reset();
             side.Reset();
-            fade = Still ? 1 : 0;
+            beside = Page.HasSide(Shown) ? 1 : 0;
+        }
+
+        private void Advance()
+        {
+            float elapsed = Mathf.Min(Time.unscaledDeltaTime, LongestStep);
+            turn.Step(elapsed, Still);
+            float wanted = Page.HasSide(Shown) ? 1 : 0;
+            beside = Still ? wanted : Easing.MoveTowards(beside, wanted, elapsed / SideSeconds);
+            StretchTabs(elapsed, Still);
+            StretchSidebar(elapsed);
+            StretchSearch(elapsed);
         }
 
         private static void DrawPlates(PanelWindow window, Vector2 size, float left, float floor)
@@ -147,84 +164,60 @@ namespace Zetori.UI.Desktop.App
             window.Painter.DrawSolid(new Rect(0, floor, size.x, hair), theme.Edge);
         }
 
-        private void DrawHeader(PanelWindow window, Rect area)
-        {
-            var line = new Rect(area.x + PagePadding, area.y + 15, area.width - PagePadding - Margin, WindowButton);
-            var close = new Rect(line.xMax - WindowButton, line.y, WindowButton, WindowButton);
-            var fill = new Rect(close.x - WindowButton, line.y, WindowButton, WindowButton);
-            if (window.GlyphButton(close, HeaderAction.Close, false, "Hide the window. The menu key brings it back.")) hide();
-            bool maximized = settings.Maximized.Value;
-            if (window.GlyphButton(fill, HeaderAction.Maximize, maximized, maximized ? "Restore the window" : "Fill the screen")) settings.Maximized.Value = !maximized;
-            var row = new Rect(line.x, line.y + (line.height - window.RowHeight) / 2, fill.x - line.x - ActionGap, window.RowHeight);
-            DrawSearch(window, ref row);
-            actions.Clear();
-            Page.Actions(shown, actions);
-            for (int i = actions.Count - 1; i >= 0; i--)
-                if (canvas.ButtonFromRight(ref row, actions[i].Caption, actions[i].Primary, actions[i].Enabled)) actions[i].Run();
-            window.Text(new Rect(line.x, line.y, row.width, line.height), AppMap.Title(Section), bold: true, growth: 9);
-        }
-
-        private void DrawSearch(PanelWindow window, ref Rect line)
-        {
-            bool roomy = Section == AppPageId.Home;
-            float width = roomy ? SearchRoom : line.height + 4;
-            var area = new Rect(line.xMax - width, line.y, width, line.height);
-            line.width -= width + ActionGap;
-            if (window.Pressed(area)) context.Owner.OpenSearch();
-            if (Event.current.type != EventType.Repaint) return;
-            float level = window.Lit(area);
-            Color ink = PanelSkin.WithAlpha(window.CurrentTheme.Text, Mathf.Lerp(0.65f, 1, level));
-            const float side = PanelSkin.IconSize;
-            if (window.Over(area)) window.Tip = "Find any setting, page or preset.";
-            if (!roomy)
-            {
-                window.Painter.DrawWash(area, 0.09f * level);
-                canvas.Icon(new Rect(area.center.x - side / 2, area.center.y - side / 2, side, side), AppIcons.Search, ink);
-                return;
-            }
-            window.Painter.DrawControl(area, true, 0.2f * level);
-            canvas.Icon(new Rect(area.x + 11, area.center.y - side / 2, side, side), AppIcons.Search, ink);
-            window.Text(new Rect(area.x + 34, area.y, area.width, area.height), "Search", opacity: 0.55f);
-            window.Text(new Rect(area.x, area.y, area.width - 10, area.height), KeyNames.Of(CasterConfig.SearchKey.Value), opacity: 0.45f, atRight: true);
-        }
-
-        private static int CountShown(IReadOnlyList<AppView> views)
-        {
-            int count = 0;
-            for (int i = 0; i < views.Count; i++)
-                if (AppContext.Available(views[i])) count++;
-            return count;
-        }
-
         private bool DrawTabs(PanelWindow window, Rect area)
         {
             IReadOnlyList<AppView> views = AppMap.Views(Section);
-            if (CountShown(views) < 2) return false;
+            if (!HasTabs(views)) return false;
             Theme theme = window.CurrentTheme;
             window.Painter.DrawSolid(new Rect(area.x, area.yMax, area.width, window.UnitsPerPixel), theme.Edge);
             float x = area.x;
+            Color outer = GUI.color;
             foreach (AppView view in views)
             {
-                if (!AppContext.Available(view)) continue;
+                float level = Easing.InOutCubic(tabLevels[(int)view]);
+                if (level <= 0) continue;
                 string title = AppMap.Title(view);
-                float width = window.Measure(title);
-                var tab = new Rect(x - 8, area.y, width + 16, area.height);
-                if (window.Pressed(tab, ControlRole.Option)) route.Open(view);
+                float wide = window.MeasureRow(title);
+                var tab = new Rect(x - TabReach, area.y, wide + TabReach * 2, area.height);
+                if (window.Pressed(tab, ControlRole.Option) && AppContext.Available(view)) route.Open(view);
                 bool chosen = view == route.View;
-                window.Text(new Rect(x, tab.y, width + 12, tab.height), title, opacity: chosen ? 1 : window.Over(tab) ? 0.85f : 0.6f);
-                if (chosen) window.Painter.DrawBead(new Rect(x, tab.yMax - 1.5f, width, 3), theme.Accent);
-                x += width + 24;
+                float amount = window.Eased(chosen);
+                GUI.color = outer * new Color(1, 1, 1, Mathf.InverseLerp(TabRoom, 1, level));
+                window.Text(new Rect(x, tab.y, wide + 12, tab.height), title, opacity: Mathf.Lerp(0.6f + 0.25f * window.Lit(tab), 1, amount));
+                GUI.color = outer;
+                if (chosen) window.AimMark(TabMark, (int)view, new Rect(x, tab.yMax - 1.5f, wide, 3));
+                x += (wide + TabGap) * level;
             }
+            window.PaintMark(TabMark, MarkStyle.Line);
             return true;
+        }
+
+        private bool HasTabs(IReadOnlyList<AppView> views)
+        {
+            int count = 0;
+            for (int i = 0; i < views.Count; i++)
+                if (tabLevels[(int)views[i]] > 0) count++;
+            return count > 1;
+        }
+
+        private void StretchTabs(float elapsed, bool still)
+        {
+            for (int i = 0; i < tabLevels.Length; i++)
+            {
+                float wanted = AppContext.Available((AppView)i) ? 1 : 0;
+                tabLevels[i] = still || AppMap.PageOf((AppView)i) != Section ? wanted : Easing.MoveTowards(tabLevels[i], wanted, elapsed / TabSeconds);
+            }
         }
 
         private void DrawSettingsNav()
         {
+            canvas.Mark(SectionMark);
             foreach (AppView view in AppMap.Views(AppPageId.Settings))
             {
                 if (!AppContext.Available(view)) continue;
-                if (canvas.Item(canvas.Line + 3, route.View == view, out Rect inner)) route.Open(view);
-                canvas.Text(new Rect(inner.x + 2, inner.y, inner.width, inner.height), AppMap.Title(view), opacity: route.View == view ? 1 : 0.75f);
+                bool chosen = route.View == view;
+                if (canvas.Item(NavRow, AppMap.Title(view), out Rect inner, chosen, SectionMark)) route.Open(view);
+                canvas.Text(new Rect(inner.x + 2, inner.y, inner.width, inner.height), AppMap.Title(view), opacity: Mathf.Lerp(0.75f, 1, canvas.Window.Eased(chosen)));
             }
         }
     }

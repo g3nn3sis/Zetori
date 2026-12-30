@@ -132,7 +132,7 @@ namespace Zetori.UI.Panels.Controls
             panel.Hint(LoadSavedHelp);
             Color[] colors = SavedGradients.Colors(index);
             for (int i = 0; i < colors.Length && i < SavedSwatchLimit; i++) panel.ColorSwatch(colors[i]);
-            panel.Button("x", () => panel.Confirm("Remove Saved Gradient", $"Saved {index + 1} is removed from your saved gradients. Undo in Interface brings it back.", () => SavedGradients.Delete(index)));
+            panel.Button("x", () => panel.Confirm("Remove Saved Gradient", $"Saved {index + 1} is removed from your saved gradients. {UndoHelp.Where} brings it back.", () => SavedGradients.Delete(index)));
             panel.Hint(RemoveSavedHelp);
         }
 

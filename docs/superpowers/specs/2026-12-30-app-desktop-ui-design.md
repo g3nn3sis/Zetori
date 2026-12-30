@@ -9,7 +9,7 @@ A first version put the existing panels as cards in one large window. It was rej
 
 ## Goals
 
-- Two desktop UIs, **Panels** and **App**, with a switch in Interface and in the App's Appearance settings.
+- Two desktop UIs, **Panels** and **App**, with a switch in Interface and in the App's General settings.
 - Pages laid out for their job, with no panels, cards of panels or collapsible title bars.
 - Every setting of the panels is still reachable, by page, tab or search.
 - Its own look with its own settings. Search, dialogs, tips, notifications and the timeline match the UI in use.
@@ -33,6 +33,11 @@ A first version put the existing panels as cards in one large window. It was rej
 - Overlays shows the live screen. Overlays are dragged, resized and reset on it.
 - The window moves by its title bar, resizes from its edges and maximises. Its place, size and last page are saved. A narrow window
   shows the sidebar as icons.
+- Changing place, tab or choice always moves: the marker stretches to the new choice and the page fades and slides.
+- Search is part of the window: the field in the title bar turns the page into results.
+- Recording and OBS are under Replays. Settings that do nothing in the App are left out of it. A page that would be nearly empty is
+  joined with another.
+- Out of the box: Graphite surface, Silver accent, gloss 100%, opacity 40%. Opacity goes down to 15%.
 - Settings: surface, accent, gloss, opacity, glass, sidebar, size, text size, corners, dimming, compact rows and animations.
 
 ## Needs testing in the game

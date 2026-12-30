@@ -40,7 +40,7 @@ namespace Zetori.UI.Desktop.Workspace
             }
             float width = Width - 2, room = width * SideBySideShare;
             if (!Style.Gloss || TextWidth(label, rowLabel!) > room || needed > width - room - SideBySideGap) return false;
-            Rect area = Reserve(Line);
+            Rect area = Labelled(Line, label);
             caption = new Rect(area.x, area.y, room, area.height);
             last = control = Rect.MinMaxRect(area.x + room + SideBySideGap, area.y, area.xMax, area.yMax);
             Color previous = Dim(RestingRow);

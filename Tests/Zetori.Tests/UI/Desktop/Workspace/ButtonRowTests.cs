@@ -34,6 +34,19 @@ namespace Zetori.Tests.UI.Desktop.Workspace
         }
 
         [Fact]
+        public void RoomTakenByFixedButtonsIsNotShared()
+        {
+            var row = new ButtonRow();
+            row.Begin();
+            row.Next(50);
+            row.Next(150);
+            row.Take(20);
+            row.End(120);
+            row.Begin();
+            Assert.Equal(new float?[] { 25, 75 }, new[] { row.Next(50), row.Next(150) });
+        }
+
+        [Fact]
         public void AnEmptyRowIsLeftAlone()
         {
             Assert.Empty(Drawn(100, false));

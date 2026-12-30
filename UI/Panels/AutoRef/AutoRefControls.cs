@@ -21,6 +21,20 @@ namespace Zetori.UI.Panels.AutoRef
 
         internal static void Choice<T>(IPanelSurface panel, string label, ConfigEntry<T> entry, IReadOnlyList<T> choices) where T : struct, Enum
         {
+            if (OptionButton.InApp(panel))
+            {
+                int current = -1;
+                var names = new string[choices.Count];
+                for (int i = 0; i < names.Length; i++)
+                {
+                    names[i] = EnumNames.Spaced(choices[i]);
+                    if (EqualityComparer<T>.Default.Equals(entry.Value, choices[i])) current = i;
+                }
+                int chosen = panel.Choice(label, current, names);
+                panel.Hint(entry);
+                if (chosen != current && chosen >= 0) entry.Value = choices[chosen];
+                return;
+            }
             panel.Label($"{label}: {EnumNames.Spaced(entry.Value)}");
             using (panel.Row())
             {

@@ -6,8 +6,13 @@ namespace Zetori.UI.Desktop.App
 {
     internal sealed class AppRoute
     {
-        private readonly AppView[] remembered = Array.ConvertAll(AppMap.Pages, page => AppMap.Views(page)[0]);
+        private readonly AppView[] remembered = new AppView[AppMap.PageCount];
         private AppView before;
+
+        internal AppRoute()
+        {
+            for (int i = 0; i < remembered.Length; i++) remembered[i] = AppMap.Views((AppPageId)i)[0];
+        }
 
         internal AppView View { get; private set; }
 
@@ -21,7 +26,7 @@ namespace Zetori.UI.Desktop.App
         {
             Changes++;
             if (view == View) return;
-            before = View;
+            if (View != AppView.Search) before = View;
             View = view;
             remembered[(int)Page] = view;
         }
@@ -35,9 +40,14 @@ namespace Zetori.UI.Desktop.App
             if (!available(View)) Open(Page);
         }
 
-        internal string Format() => View == AppView.Wardrobe ? AppView.Home.ToString() : View.ToString();
+        internal string Format() => (View switch
+        {
+            AppView.Wardrobe => AppView.Home,
+            AppView.Search => before,
+            _ => View
+        }).ToString();
 
         internal void Restore(string saved) =>
-            Open(Enum.TryParse(saved, out AppView view) && Enum.IsDefined(typeof(AppView), view) ? view : AppView.Home);
+            Open(Enum.TryParse(saved, out AppView view) && Enum.IsDefined(typeof(AppView), view) && view != AppView.Search ? view : AppView.Home);
     }
 }

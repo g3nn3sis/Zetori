@@ -24,6 +24,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const int ArrowLength = 32, ArrowDepth = 20;
         private static readonly Rect Whole = new(0, 0, 1, 1), Flipped = new(0, 1, 1, -1), Middle = new(0.5f, 0.5f, 0, 0);
 
+        private const float GlossFrameAlpha = 0.86f;
         private const int MostStamps = 1024;
         private readonly Dictionary<StampKey, BatchQuad[]> stamps = new();
         private readonly QuadBatch batch = new();
@@ -38,17 +39,24 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private SkinSprite check = null!, outline = null!, tick = null!, arrow = null!, sideArrow = null!;
         private SkinSprite shine = null!, brightness = null!;
         private SkinSprite[] icons = Array.Empty<SkinSprite>();
-        private int revision = -1;
+        private int revision = -1, tones = -1;
         private int frameCorner, shadowCorner, controlCorner, pillCorner, borderPixels, controlBorderPixels;
         private float scale = 1;
 
         internal void Ensure(Theme next, float uiScale)
         {
             if (atlas.Texture != null && ReferenceEquals(theme, next) && revision == next.SkinRevision && Mathf.Approximately(scale, uiScale) &&
-                icons.Length == PanelIcons.Count) return;
+                icons.Length == PanelIcons.Count)
+            {
+                if (tones == next.Revision) return;
+                tones = next.Revision;
+                stamps.Clear();
+                return;
+            }
             Release();
             theme = next;
             revision = next.SkinRevision;
+            tones = next.Revision;
             scale = uiScale;
             AddFrame(next);
             AddControls(next);
@@ -176,12 +184,12 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             DrawShadow(area, strength, ShadowOffset * strength);
         }
 
-        internal void DrawFrame(Rect area, float headerHeight, float lift, Texture? pane = null, Vector2? pointer = null)
+        internal void DrawFrame(Rect area, float headerHeight, float lift, Texture? pane = null, Vector2? pointer = null, float least = GlossFrameAlpha)
         {
             if (Event.current.type != EventType.Repaint) return;
             if (theme!.Gloss)
             {
-                DrawGlossFrame(area, pane);
+                DrawGlossFrame(area, pane, least);
                 return;
             }
             using var scope = batch.Open();

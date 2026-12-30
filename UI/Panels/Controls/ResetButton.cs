@@ -18,7 +18,7 @@ namespace Zetori.UI.Panels.Controls
         internal ResetButton(string panelTitle, ConfigEntryBase[] entries, Action? afterReset)
         {
             this.panelTitle = panelTitle;
-            message = $"Every setting in {panelTitle} goes back to its default. Undo in Interface brings your settings back.";
+            message = $"Every setting in {panelTitle} goes back to its default. {UndoHelp.Where} brings your settings back.";
             this.entries = entries;
             this.afterReset = afterReset;
         }

@@ -120,16 +120,16 @@ namespace Zetori.UI.Panels
             DrawSpeed(panel, replay);
             using (panel.Row())
             {
-                panel.Button("Spectate", () => replay.Camera = CameraMode.Spectator, replay.Camera != CameraMode.Spectator);
+                OptionButton.Draw(panel, "Spectate", replay.Camera == CameraMode.Spectator, () => replay.Camera = CameraMode.Spectator);
                 panel.Hint("Watch the replay from a player's view.");
                 if (!VrCameraRig.HeadsetActive)
                 {
-                    panel.Button("FreeCam", () => replay.Camera = CameraMode.Freecam, replay.Camera != CameraMode.Freecam);
+                    OptionButton.Draw(panel, "FreeCam", replay.Camera == CameraMode.Freecam, () => replay.Camera = CameraMode.Freecam);
                     panel.Hint("Fly freely around the replay.");
                 }
-                panel.Button("Web", () => replay.Camera = CameraMode.Web, replay.Camera != CameraMode.Web);
+                OptionButton.Draw(panel, "Web", replay.Camera == CameraMode.Web, () => replay.Camera = CameraMode.Web);
                 panel.Hint("Watch the replay from the camera web.");
-                panel.Button("Path", () => replay.Camera = CameraMode.Path, replay.Camera != CameraMode.Path && replay.Paths.HasPath);
+                OptionButton.Draw(panel, "Path", replay.Camera == CameraMode.Path, () => replay.Camera = CameraMode.Path, replay.Paths.HasPath);
                 panel.Hint("Fly the replay camera along the camera path.");
             }
             using (panel.Row())
@@ -149,7 +149,7 @@ namespace Zetori.UI.Panels
                 for (int i = 0; i < puppets.Count; i++)
                 {
                     int index = i;
-                    panel.Button(puppets[i].Actor.Name, () => replay.Spectate(index), puppets[i].Visible && !replay.IsSpectating(puppets[i]));
+                    OptionButton.Draw(panel, puppets[i].Actor.Name, replay.IsSpectating(puppets[i]), () => replay.Spectate(index), puppets[i].Visible);
                     panel.Hint("Spectate this player.");
                 }
             });
@@ -243,7 +243,7 @@ namespace Zetori.UI.Panels
             {
                 foreach (float speed in ReplayPlayer.Speeds)
                 {
-                    panel.Button(ReplayTimeline.FormatSpeed(speed), () => replay.Speed = speed, replay.Speed != speed);
+                    OptionButton.Draw(panel, ReplayTimeline.FormatSpeed(speed), replay.Speed == speed, () => replay.Speed = speed);
                     panel.Hint("Set the replay playback speed.");
                 }
             }

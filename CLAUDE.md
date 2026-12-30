@@ -359,6 +359,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   `AppLooks`, and its control drawing sits behind `Style.Gloss`. Anything outside that check also changes Panels.
 - An App page and whether it has a side pane are chosen in the Layout event (`AppShell.Prepare`), and what a page draws must not change
   until the next one, or IMGUI throws. Animate after drawing. Under `AppShell` avoid LINQ and enum `ToString`: they run for every event.
+- Nothing in the App appears or jumps at once. Mark what is chosen with `AimMark`/`PaintMark` (a plate, line or ring that stretches to the
+  next choice), change pages through `AppTurn`, and open parts of a page with `canvas.Reveal`. Rows glide by section and label (`RowSpot`).
+- A setting that changes the size of its own control uses `panel.LateSlider`, which applies on release. `Theme` keeps one set of textures per
+  UI scale; one shared set was rebuilt every frame while two scales were on screen, which made search lag.
+- Search in the App is a page (`SearchPage`, `AppFinder`), reading one form a frame. Panels keeps its own search panel.
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not
   `panel.TextField`) brackets itself with `KeyBinds.BeginTyping`/`EndTyping`, as `PanelSearch` does.

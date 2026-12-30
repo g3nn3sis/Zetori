@@ -42,6 +42,16 @@ namespace Zetori.UI.Panels
             ReplayPlayer? replay = ReplaySession.Player;
             if (replay == null) panel.Label(NoReplay);
             else DrawMix(panel, replay.Mixer);
+            DrawDuckingControls(panel);
+        }
+
+        internal static void DrawReplay(IPanelSurface panel)
+        {
+            if (ReplaySession.Player is { } replay) DrawMix(panel, replay.Mixer);
+        }
+
+        internal void DrawDuckingControls(IPanelSurface panel)
+        {
             Settings.Enabled.Value = panel.FoldToggle("Ducking", Settings.Enabled.Value, out bool open);
             panel.Hint(Settings.Enabled);
             if (open) panel.Indented(() => DrawDucking(panel));

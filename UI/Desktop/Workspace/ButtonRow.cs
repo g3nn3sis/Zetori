@@ -8,11 +8,13 @@ namespace Zetori.UI.Desktop.Workspace
     {
         private readonly List<float> wanted = new(), widths = new();
         private bool mixed;
+        private float taken;
 
         internal void Begin()
         {
             wanted.Clear();
             mixed = false;
+            taken = 0;
         }
 
         internal float? Next(float natural)
@@ -23,10 +25,13 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal void Mix() => mixed = true;
 
+        internal void Take(float width) => taken += width;
+
         internal void End(float available)
         {
             widths.Clear();
             if (mixed) return;
+            available -= taken;
             float total = 0, widest = 0;
             foreach (float width in wanted)
             {

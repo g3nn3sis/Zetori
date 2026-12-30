@@ -21,7 +21,7 @@ namespace Zetori.UI.Desktop.App
 
         internal void Reset() => glide.Snap(0);
 
-        internal void Draw(PanelWindow window, Rect view, float left, float right, bool still, Color fade, Action<IPanelSurface> content)
+        internal void Draw(PanelWindow window, Rect view, float left, float right, Vector2 drift, bool still, Color fade, Action<IPanelSurface> content)
         {
             Event e = Event.current;
             if (e.type == EventType.Repaint)
@@ -35,7 +35,7 @@ namespace Zetori.UI.Desktop.App
             try
             {
                 float top = GUIUtility.GUIToScreenPoint(Vector2.zero).y;
-                float height = window.Card(State, new Rect(left, 0, Mathf.Max(1, view.width - left - right), Tallest), AppCanvas.Bleed, content, title);
+                float height = window.Card(State, new Rect(left + drift.x, drift.y, Mathf.Max(1, view.width - left - right), Tallest), AppCanvas.Bleed, content, title);
                 if (height > 0) extent = height + right;
                 Vector2 follow = new Vector2(0, offset);
                 window.Navigation.FollowScroll(ref follow, first, view.height);

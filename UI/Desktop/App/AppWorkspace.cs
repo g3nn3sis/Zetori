@@ -42,6 +42,7 @@ namespace Zetori.UI.Desktop.App
             menu.Workspace.Windows.FloatingMenus = true;
             context.Route.Restore(settings.Page.Value);
             routeSeen = context.Route.Changes;
+            shell.Begin();
         }
 
         private static void Hide() => CoreUI.Visible = false;
@@ -50,7 +51,13 @@ namespace Zetori.UI.Desktop.App
 
         public void Veil(bool veiled) => menu.Workspace.Veiled = veiled;
 
-        public void Open(PanelId id, bool detailed) => shell.Open(id, detailed);
+        public void Open(PanelId id, IReadOnlyList<string> folds) => context.Open(id, folds);
+
+        public bool Search()
+        {
+            menu.FocusField();
+            return true;
+        }
 
         public void Restore()
         {
@@ -65,7 +72,7 @@ namespace Zetori.UI.Desktop.App
             float units = UiScale.Factor / Mathf.Max(0.01f, UiScale.FactorFor(settings.Scale.Value));
             shell.Top = upper * units;
             shell.Bottom = lower * units;
-            if (first.HasValue && !replaying) Open(first.Value, false);
+            if (first.HasValue && !replaying) Open(first.Value, Array.Empty<string>());
             replaying = first.HasValue;
             FollowWardrobe();
             if (routeSeen != context.Route.Changes)
@@ -76,7 +83,7 @@ namespace Zetori.UI.Desktop.App
             }
             bool looked = Time.unscaledTime - shownSince >= LookSeconds;
             for (int i = 0; i < panels.Length; i++)
-                panels[i].Expanded = i == (int)PanelId.Wardrobe ? wardrobeOpen : looked && Time.frameCount - context.Form((PanelId)i).DrawnAt < 3;
+                panels[i].Expanded = i == (int)PanelId.Wardrobe ? wardrobeOpen : looked && context.Drawn((PanelId)i, Time.frameCount);
         }
 
         private void FollowWardrobe()

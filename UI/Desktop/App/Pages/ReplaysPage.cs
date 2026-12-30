@@ -9,6 +9,7 @@ using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Library;
 using Zetori.UI.Desktop.Workspace.Popups;
+using Zetori.UI.Panels;
 using Zetori.UI.Panels.Controls;
 using Zetori.UI.Panels.Library;
 
@@ -18,11 +19,14 @@ namespace Zetori.UI.Desktop.App.Pages
     {
         private const float RowHeight = 54, HeadHeight = 28, ToolRoom = 220;
         private const float DateAt = 0.46f, LengthAt = 0.68f, PeopleAt = 0.79f, HighlightsAt = 0.89f;
+        private const string EntryMark = "entries";
         private const int Batch = 60, SearchLength = 64;
         private static string? wanted;
         private readonly LibraryView library = new LibraryView();
         private readonly LibraryDetails details;
-        private readonly AppForm more, files;
+        private readonly AppForm more, files, mix;
+        private readonly ObsView obs;
+        private readonly ReplayCard card;
         private AppCanvas canvas = null!;
         private int most = Batch;
 
@@ -30,7 +34,10 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             details = new LibraryDetails(library);
             more = context.Make("Replay", details.DrawMore);
-            files = context.Make("Replay Files", ReplayLibraryPanel.DrawStorage);
+            files = context.Make("Replay Files", ReplayLibraryPanel.DrawStorage, AppView.Library, PanelId.ReplayLibrary);
+            mix = context.Make("Mixer", MixerPanel.DrawReplay, AppView.Mixer, PanelId.Mixer);
+            obs = new ObsView(context);
+            card = new ReplayCard(library);
         }
 
         private ReplayEntry? Chosen
@@ -74,11 +81,25 @@ namespace Zetori.UI.Desktop.App.Pages
         internal override void Draw(AppCanvas canvas, AppView view)
         {
             this.canvas = canvas;
-            if (view != AppView.Library)
+            switch (view)
             {
-                base.Draw(canvas, view);
-                return;
+                case AppView.Library:
+                    DrawLibrary();
+                    break;
+                case AppView.Mixer:
+                    canvas.Form(mix);
+                    break;
+                case AppView.Obs:
+                    obs.Draw(canvas);
+                    break;
+                default:
+                    base.Draw(canvas, view);
+                    break;
             }
+        }
+
+        private void DrawLibrary()
+        {
             if (Event.current.type == EventType.Layout)
             {
                 ReplaySession.Importer.Poll();
@@ -156,6 +177,7 @@ namespace Zetori.UI.Desktop.App.Pages
             Column(head, PeopleAt, "Players", 0.55f);
             Column(head, HighlightsAt, "Highlights", 0.55f);
             canvas.Window.Painter.DrawSolid(new Rect(head.x, head.yMax, head.width, canvas.Window.UnitsPerPixel), canvas.Theme.Edge);
+            canvas.Mark(EntryMark);
             for (int i = 0; i < Mathf.Min(most, results.Count); i++) DrawEntry(results[i]);
             if (results.Count <= most) return;
             Rect line = canvas.Take(canvas.Line);
@@ -169,7 +191,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             string name = entry.Name;
             bool twice = Event.current.type == EventType.MouseDown && Event.current.clickCount == 2;
-            if (canvas.Item(RowHeight, library.Selection.Contains(name), out Rect row)) Pick(name);
+            if (canvas.Item(RowHeight, name, out Rect row, library.Selection.Contains(name), library.Selection.Count == 1 ? EntryMark : null)) Pick(name);
             if (twice && canvas.Window.Over(row) && ReplaySession.CanPlay) ReplayLibrary.Open(name);
             if (!canvas.Painting) return;
             if (canvas.Window.Over(row)) canvas.Window.Tip = "Double-click to play. Hold Ctrl or Shift to pick several.";
@@ -200,16 +222,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 canvas.Form(more, rows: false);
                 return;
             }
-            Rect picture = canvas.Take(Mathf.Floor(canvas.Width * 9 / 16) + 4);
-            canvas.Photo(new Rect(picture.x, picture.y + 2, picture.width, picture.height - 4), ReplayLibrary.Picture(entry.Name));
-            canvas.Title(entry.Name);
-            canvas.Note(LibraryText.Summary(entry));
-            Rect line = canvas.Take(canvas.Line + 2);
-            bool favourite = entry.Info.Notes.Favourite;
-            if (canvas.ButtonFromRight(ref line, favourite ? "Favourite" : "Add Favourite")) ReplayLibrary.SetFavourite(new[] { entry.Name }, !favourite);
-            if (canvas.Button(line, "Play", true, ReplaySession.CanPlay)) ReplayLibrary.Open(entry.Name);
-            canvas.Space(4);
-            canvas.Form(more, rows: false);
+            card.Draw(canvas, entry);
         }
     }
 }

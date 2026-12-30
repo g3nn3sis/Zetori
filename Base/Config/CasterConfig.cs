@@ -594,7 +594,7 @@ namespace Zetori.Base.Config
             PanelGradientDirection = config.Bind("Interface", "Gradient Direction", GradientDirection.Horizontal, "Which way the panel gradient runs across each panel.");
             PanelGradientAnimated = config.Bind("Interface", "Animate Gradient", false, "Move the panel gradient across each panel along its direction.");
             SavedGradients = config.Bind("Interface", "Saved Gradients", "", "Gradients saved from the Interface panel, separated by semicolons; each is its hex colours separated by commas.");
-            AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, save with the Presets panel's Save Settings button or by saving a preset.");
+            AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, use Save Settings or save a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");
             InGamePanelHaptics = config.Bind("In-Game Panel", "Haptics", true, "Feel taps on the panel and camera tablet, with a stronger pulse when you start recording or save a spot.");
@@ -617,6 +617,7 @@ namespace Zetori.Base.Config
             SeedOverlayFonts(stored);
             if (Zfx.Upgrade(stored, Sky.Scene) is { Sky: not null } former) Sky.Move(ZfxPresets.Find(former.Name)?.Sky);
             Style.Upgrade(stored);
+            App.LeaveFirstLook();
             BindPanelPositions(config);
             SettingsHistory.Track(config);
 

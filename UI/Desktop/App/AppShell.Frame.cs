@@ -16,7 +16,9 @@ namespace Zetori.UI.Desktop.App
         private Vector2 grabbedAt;
         private WindowEdge resizing;
         private int moveControl;
-        private bool saved = true;
+        private readonly AppGlide glide = new AppGlide();
+        private float unitsSeen;
+        private bool saved = true, holding;
 
         internal float Top { get; set; } = Margin;
 
@@ -37,9 +39,22 @@ namespace Zetori.UI.Desktop.App
         {
             float bottom = Mathf.Min(Bottom, screenHeight - Margin);
             Room = new AppFrame(Margin, Top, screenWidth - Margin * 2, Mathf.Max(AppFrame.LeastHeight, bottom - Top));
+            Rescale(screenHeight);
             if (frame.Width <= 0) frame = AppFrame.Centred(Room);
-            AppFrame shown = settings.Maximized.Value ? Room : frame.Within(Room);
+            AppFrame wanted = settings.Maximized.Value ? Room : frame.Within(Room);
+            AppFrame shown = glide.Step(wanted, Mathf.Min(Time.unscaledDeltaTime, LongestStep), Still || holding);
             return new Rect(shown.X, shown.Y, shown.Width, shown.Height);
+        }
+
+        private void Rescale(float screenHeight)
+        {
+            float units = Screen.height / Mathf.Max(1, screenHeight), before = unitsSeen;
+            unitsSeen = units;
+            if (before <= 0 || Mathf.Approximately(before, units) || frame.Width <= 0) return;
+            frame = frame.Rescaled(before / units).Within(Room);
+            glide.Forget();
+            Begin();
+            saved = false;
         }
 
         private static Vector2 ScreenPoint => PanelWindow.ScreenArea(new Rect(Event.current.mousePosition, Vector2.zero)).position;
@@ -120,20 +135,23 @@ namespace Zetori.UI.Desktop.App
         private void Grab(int control, Event e)
         {
             GUIUtility.hotControl = control;
+            holding = true;
             grabbedAt = ScreenPoint;
             grabbedFrame = frame.Within(Room);
             e.Use();
         }
 
-        private static void Release(Event e)
+        private void Release(Event e)
         {
+            holding = false;
             GUIUtility.hotControl = 0;
             if (e.type == EventType.MouseUp) e.Use();
         }
 
         private void Save()
         {
-            if (saved || GUIUtility.hotControl != 0 || Event.current.type != EventType.Repaint) return;
+            if (GUIUtility.hotControl == 0) holding = false;
+            if (saved || holding || Event.current.type != EventType.Repaint) return;
             saved = true;
             settings.Frame.Value = frame.Format();
         }

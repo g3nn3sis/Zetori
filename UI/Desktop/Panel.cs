@@ -177,6 +177,17 @@ namespace Zetori.UI.Desktop
             return reset;
         }
 
+        internal float LateSlider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f)
+        {
+            if (Surface is not PanelWindow window) return Surface.Slider(label, value, min, max, format, unit, step);
+            Event input = Event.current;
+            bool doubleClick = input.type == EventType.MouseDown && input.button == 0 && input.clickCount == 2 && GUI.enabled && !host.Typing;
+            float result = window.LateSlider(label, value, min, max, format, unit, step);
+            resetSlider = doubleClick && input.type == EventType.Used;
+            if (resetSlider) window.DropHeld();
+            return result;
+        }
+
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {
             Event input = Event.current;
@@ -205,6 +216,12 @@ namespace Zetori.UI.Desktop
 
         public void Button(string text, Action? onClick, Action onRightClick, bool interactable = true) =>
             Surface.Button(text, onClick, onRightClick, interactable);
+
+        internal void Option(string text, bool chosen, Action pick, bool available)
+        {
+            if (Surface is PanelWindow window) window.OptionCell(text, chosen, pick, available);
+            else Surface.Button(text, pick, available && !chosen);
+        }
 
         public bool Toggle(string label, bool value, string on = "On", string off = "Off", bool interactable = true) =>
             Surface.Toggle(label, value, on, off, interactable);

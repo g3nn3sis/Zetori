@@ -12,6 +12,7 @@ namespace Zetori.UI.Desktop.Styling
     {
         private const float DesktopOpacity = 0.63f;
         private const float GlassPanelAlpha = 0.68f;
+        private const float GlossPanelAlpha = 0.9f;
         private const float CycleSpeed = 0.18f;
         private const float TurnTolerance = 0.0001f;
         private static readonly Color DesktopButton = new Color32(20, 5, 8, 190);
@@ -19,7 +20,8 @@ namespace Zetori.UI.Desktop.Styling
         private static readonly Color DesktopField = new Color32(20, 20, 20, 230);
         private static readonly Color DefaultSecondary = new Color32(56, 197, 248, 255);
         private readonly ThemeSkin skin = new();
-        private readonly PanelAppearance appearance = new();
+        private const int MostLooks = 4;
+        private readonly List<PanelAppearance> looks = new();
         private Color accent = Color.red, secondary = DefaultSecondary;
         private Color button = DesktopButton, background = DesktopBackground, fieldColor = DesktopField, text = Color.white;
         private bool compact, animated, gradient, glass, reducedMotion;
@@ -32,13 +34,13 @@ namespace Zetori.UI.Desktop.Styling
         internal Color Accent
         {
             get => accent;
-            set => Set(ref accent, value);
+            set => Tone(ref accent, value);
         }
 
         internal Color Secondary
         {
             get => secondary;
-            set => Set(ref secondary, value);
+            set => Tone(ref secondary, value);
         }
 
         internal Color Button
@@ -146,12 +148,12 @@ namespace Zetori.UI.Desktop.Styling
         internal float Opacity
         {
             get => opacity;
-            set => Set(ref opacity, Mathf.Clamp(value, 0.1f, 1));
+            set => Tone(ref opacity, Mathf.Clamp(value, 0.1f, 1));
         }
 
         internal GUISkin Skin => skin.Resolve(this);
 
-        internal Color PanelColor => PanelSkin.WithAlpha(Background, Background.a * Opacity * (Glass ? GlassPanelAlpha : 1));
+        internal Color PanelColor => Gloss ? PanelSkin.WithAlpha(Background, GlossPanelAlpha) : PanelSkin.WithAlpha(Background, Background.a * Opacity * (Glass ? GlassPanelAlpha : 1));
 
         internal bool Cycles => Animated && !ReducedMotion;
 
@@ -174,8 +176,20 @@ namespace Zetori.UI.Desktop.Styling
 
         internal PanelAppearance Look(float scale)
         {
-            appearance.Ensure(this, scale);
-            return appearance;
+            PanelAppearance look = FindLook(scale);
+            look.Ensure(this, scale);
+            return look;
+        }
+
+        private PanelAppearance FindLook(float scale)
+        {
+            int at = looks.FindIndex(look => look.Scale == scale);
+            if (at < 0 && looks.Count == MostLooks) at = 0;
+            PanelAppearance found = at < 0 ? new PanelAppearance() : looks[at];
+            if (at >= 0 && at == looks.Count - 1) return found;
+            if (at >= 0) looks.RemoveAt(at);
+            looks.Add(found);
+            return found;
         }
 
         internal void DrawGradient(Rect area, float from = 0, float to = 1)
@@ -230,6 +244,12 @@ namespace Zetori.UI.Desktop.Styling
             Opacity = opacity;
         }
 
+        private void Tone<T>(ref T slot, T next)
+        {
+            if (Gloss) SetEffect(ref slot, next);
+            else Set(ref slot, next);
+        }
+
         private void Set<T>(ref T slot, T next)
         {
             if (EqualityComparer<T>.Default.Equals(slot, next)) return;
@@ -240,7 +260,8 @@ namespace Zetori.UI.Desktop.Styling
         public void Dispose()
         {
             skin.Dispose();
-            appearance.Dispose();
+            foreach (PanelAppearance look in looks) look.Dispose();
+            looks.Clear();
         }
     }
 }

@@ -15,11 +15,6 @@ namespace Zetori.UI.Desktop.App.Pages
         internal override void Draw(AppCanvas canvas, AppView view)
         {
             canvas.Space(4);
-            if (view != AppView.Wardrobe)
-            {
-                base.Draw(canvas, view);
-                return;
-            }
             Context.Owner.Wardrobe.Room = canvas.ViewHeight - Foot;
             canvas.Form(Context.Form(PanelId.Wardrobe), rows: false);
         }

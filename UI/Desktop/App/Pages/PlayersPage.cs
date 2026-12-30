@@ -16,6 +16,7 @@ namespace Zetori.UI.Desktop.App.Pages
     {
         private const float RowHeight = 40, HeadHeight = 28, Face = 24, BigFace = 88;
         private const float PlatformAt = 0.36f, FpsAt = 0.5f, StateAt = 0.6f, VolumeAt = 0.74f;
+        private const string PlayerMark = "players";
         private const float WornHeight = 96;
         private static readonly GorillaPlayerLineButton.ButtonType[] Reasons =
         {
@@ -44,6 +45,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 return;
             }
             DrawHead(canvas.Take(HeadHeight));
+            canvas.Mark(PlayerMark);
             foreach (AppPlayer player in players) DrawPlayer(player);
         }
 
@@ -62,7 +64,8 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawPlayer(AppPlayer player)
         {
-            bool click = canvas.Item(RowHeight, player.Is(Context.Roster.Chosen), out Rect row);
+            float apart = player.Rig is { isOfflineVRRig: false } ? canvas.Width * (1 - VolumeAt) + AppCanvas.Bleed : 0;
+            bool click = canvas.Item(RowHeight, player.Name, out Rect row, player.Is(Context.Roster.Chosen), PlayerMark, apart);
             canvas.Window.Dot(new Rect(row.x, row.center.y - Face / 2, Face, Face), player.Color, player.Fur);
             string name = player.Pinned ? "\u2605 " + player.Name : player.Name;
             canvas.Text(new Rect(row.x + Face + 10, row.y, row.width * PlatformAt - Face - 5, row.height), name);
@@ -119,7 +122,7 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private bool Action(string title)
         {
-            bool click = canvas.Item(canvas.Line + 2, false, out Rect row);
+            bool click = canvas.Item(canvas.Line + 2, title, out Rect row);
             canvas.Text(new Rect(row.x, row.y, row.width, row.height), title, opacity: 0.9f);
             return click;
         }

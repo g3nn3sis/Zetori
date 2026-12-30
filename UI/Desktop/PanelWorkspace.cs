@@ -148,7 +148,13 @@ namespace Zetori.UI.Desktop
             Restore();
         }
 
-        public void Open(PanelId id, bool detailed) => Open(id);
+        public void Open(PanelId id, IReadOnlyList<string> folds)
+        {
+            Open(id);
+            for (int i = 0; i < folds.Count; i++) panels[(int)id].OpenFold(folds[i]);
+        }
+
+        public bool Search() => false;
 
         private void Open(PanelId id)
         {

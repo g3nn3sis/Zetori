@@ -16,7 +16,7 @@ namespace Zetori.UI.Desktop.App.Pages
     internal sealed class HomePage : AppPage
     {
         private const float HeroHeight = 206, HeroPadding = 20;
-        private const float ReplayRow = 56, RoomRow = 32, OverlayTile = 62, MapTile = 34;
+        private const float ReplayRow = 56, RoomRow = 32, OverlayTile = 62, MapTile = 34, RemoveRoom = 30;
         private const int ReplaysShown = 4, OverlayColumns = 3, MapColumns = 6;
         private readonly LibraryView replays = new LibraryView();
         private readonly WorldPanels world;
@@ -82,7 +82,7 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawReplay(ReplayEntry entry)
         {
-            if (canvas.Item(ReplayRow, false, out Rect inner)) ReplaysPage.Show(Context, entry.Name);
+            if (canvas.Item(ReplayRow, entry.Name, out Rect inner)) ReplaysPage.Show(Context, entry.Name);
             var picture = new Rect(inner.x, inner.center.y - 22, 78, 44);
             canvas.Photo(picture, ReplayLibrary.Picture(entry.Name), radius: 6);
             canvas.Pair(new Rect(picture.xMax + 12, inner.y, inner.width - 210, inner.height), entry.Name, LibraryText.Summary(entry));
@@ -92,14 +92,14 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawRight()
         {
             if (canvas.Heading("On Screen", "Arrange")) Context.Route.Open(AppView.Overlays);
-            canvas.Grid(OverlaysPage.All.Length, OverlayColumns, OverlayTile, 8, DrawOverlay);
+            canvas.Grid(AppOverlays.All.Length, OverlayColumns, OverlayTile, 8, DrawOverlay);
             DrawJoin();
         }
 
         private void DrawOverlay(int index, Rect area)
         {
-            PanelId id = OverlaysPage.All[index];
-            var entry = OverlaysPage.Switch(id);
+            PanelId id = AppOverlays.All[index];
+            var entry = AppOverlays.Switch(id);
             if (canvas.IconTile(area, IconLibrary.Graphic(PanelCatalog.Icon(id)), PanelCatalog.Title(id), entry.Value)) entry.Value = !entry.Value;
         }
 
@@ -119,10 +119,10 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawSaved(string room, int index)
         {
             string shown = StreamerMode.HidesRoomCodes ? $"Saved Room {index + 1}" : room;
-            bool open = canvas.Item(RoomRow, false, out Rect inner);
-            var remove = new Rect(inner.xMax - 64, inner.y + 3, 68, inner.height - 6);
-            canvas.Text(new Rect(inner.x, inner.y, inner.width - 70, inner.height), shown);
-            if (canvas.Window.Over(new Rect(inner.x, inner.y, inner.width + 8, inner.height)) && canvas.Window.QuietButton(remove, "Remove"))
+            bool open = canvas.Item(RoomRow, room, out Rect inner, apart: RemoveRoom);
+            var remove = new Rect(inner.xMax - RemoveRoom + AppCanvas.Bleed, inner.y, RemoveRoom, inner.height);
+            canvas.Text(new Rect(inner.x, inner.y, inner.width - RemoveRoom, inner.height), shown);
+            if (canvas.Window.QuietButton(remove, "x"))
                 canvas.Confirm("Remove Saved Room", $"{shown} is removed from your saved rooms. You need its code to save it again.", () => RoomBook.Remove(room));
             else if (open) Join(room);
         }

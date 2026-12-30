@@ -30,6 +30,12 @@ namespace Zetori.Shared.Dynamics
             return 1f - inverse * inverse * inverse;
         }
 
+        public static float InOutCubic(float progress)
+        {
+            float t = Clamp01(progress), rest = 1f - t;
+            return t < 0.5f ? 4f * t * t * t : 1f - 4f * rest * rest * rest;
+        }
+
         public static float OutBack(float progress, float overshoot = DefaultOvershoot)
         {
             float shifted = Clamp01(progress) - 1f;

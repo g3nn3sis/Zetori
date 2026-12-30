@@ -46,7 +46,7 @@ namespace Zetori.UI.Panels.Controls
             panel.ColorSwatch(SavedColors.ColorAt(index));
             panel.Button(SavedColors.Label(index), apply[index]);
             panel.Hint(UseHelp);
-            panel.Button("x", () => panel.Confirm("Remove Saved Color", $"{SavedColors.Label(index)} is removed from your saved colours. Undo in Interface brings it back.", () => SavedColors.Delete(index)));
+            panel.Button("x", () => panel.Confirm("Remove Saved Color", $"{SavedColors.Label(index)} is removed from your saved colours. {UndoHelp.Where} brings it back.", () => SavedColors.Delete(index)));
             panel.Hint(RemoveHelp);
         }
     }

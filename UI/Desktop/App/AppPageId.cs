@@ -15,6 +15,7 @@ namespace Zetori.UI.Desktop.App
         Match,
         Sound,
         Wardrobe,
-        Settings
+        Settings,
+        Search
     }
 }

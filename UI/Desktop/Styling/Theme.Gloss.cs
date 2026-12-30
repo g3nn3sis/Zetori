@@ -23,7 +23,7 @@ namespace Zetori.UI.Desktop.Styling
         internal float Shine
         {
             get => shine;
-            set => Set(ref shine, Mathf.Clamp01(value));
+            set => Tone(ref shine, Mathf.Clamp01(value));
         }
 
         internal Color Card

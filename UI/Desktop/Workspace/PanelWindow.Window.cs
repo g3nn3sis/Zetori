@@ -170,6 +170,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal Rect Reserve(float height, float? width = null)
         {
+            EndFade();
             row?.Mix();
             flowed = 0;
             describing = null;

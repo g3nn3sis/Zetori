@@ -15,11 +15,18 @@ namespace Zetori.UI.Desktop.Workspace
         }
 
         private readonly Dictionary<string, Gate> gates = new();
+        private bool settling;
 
         private Gate State(string name)
         {
             if (!gates.TryGetValue(name, out var gate)) gates.Add(name, gate = new Gate());
             return gate;
+        }
+
+        internal void Aim(string name, bool open)
+        {
+            if (gates.TryGetValue(name, out Gate gate)) gate.Target = open;
+            else gates.Add(name, new Gate { Target = open, Amount = open ? 1 : 0 });
         }
 
         internal bool IsOpen(string name) => State(name).Target;
@@ -36,13 +43,19 @@ namespace Zetori.UI.Desktop.Workspace
             gate.Target ^= true;
         }
 
+        internal bool Moving { get; private set; }
+
         internal void Advance(float elapsed)
         {
+            bool moved = false;
             foreach (var gate in gates.Values)
             {
-                float step = elapsed / SlideSeconds;
+                float step = elapsed / SlideSeconds, before = gate.Amount;
                 gate.Amount = gate.Target ? Math.Min(1, gate.Amount + step) : Math.Max(0, gate.Amount - step);
+                moved |= gate.Amount != before;
             }
+            Moving = moved || settling;
+            settling = moved;
         }
     }
 }

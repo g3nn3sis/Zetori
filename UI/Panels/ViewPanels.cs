@@ -50,10 +50,20 @@ namespace Zetori.UI.Panels
             DrawCameraSettings(panel);
         }
 
-        internal static void DrawCameraSettings(IPanelSurface panel)
+        private static void DrawCameraSettings(IPanelSurface panel)
+        {
+            DrawView(panel);
+            DrawSpectator(panel);
+        }
+
+        internal static void DrawView(IPanelSurface panel)
         {
             DrawLens(panel);
             TransitionControls.Draw(panel);
+        }
+
+        internal static void DrawSpectator(IPanelSurface panel)
+        {
             if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
             if (panel.Fold("Orbit")) panel.Indented(() => DrawOrbit(panel));
             if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
@@ -103,7 +113,7 @@ namespace Zetori.UI.Panels
             {
                 foreach ((OrbitPart part, string label) in OrbitParts)
                 {
-                    panel.Button(label, () => CasterConfig.OrbitFollows.Value = part, CasterConfig.OrbitFollows.Value != part);
+                    OptionButton.Draw(panel, label, CasterConfig.OrbitFollows.Value == part, () => CasterConfig.OrbitFollows.Value = part);
                     panel.Hint(CasterConfig.OrbitFollows);
                 }
             }
@@ -124,6 +134,19 @@ namespace Zetori.UI.Panels
 
         internal static void DrawWasd(IPanelSurface panel)
         {
+            DrawFlight(panel);
+            DrawVrTabletButton(panel);
+            if (panel.Fold("VR Preview")) panel.Indented(() => DrawVrPreview(panel));
+        }
+
+        internal static void DrawPreview(IPanelSurface panel)
+        {
+            DrawVrPreview(panel);
+            DrawVrTabletButton(panel);
+        }
+
+        internal static void DrawFlight(IPanelSurface panel)
+        {
             if (CameraManager.mode == CameraMode.Freecam) panel.Label("WASD is off in Freecam mode");
             else if (CameraManager.mode == CameraMode.Web && WebCamera.Editing) panel.Label("WASD is off while editing a camera web");
             else
@@ -134,11 +157,15 @@ namespace Zetori.UI.Panels
             GorillaController.mouseClick = panel.Toggle("Mouse Click", GorillaController.mouseClick);
             panel.Hint(CasterConfig.MouseClick);
             DrawFlightSpeeds(panel);
-            DrawVrTabletButton(panel);
-            if (panel.Fold("VR Preview")) panel.Indented(() => DrawVrPreview(panel));
         }
 
         internal static void DrawFreecam(IPanelSurface panel)
+        {
+            DrawFreecamFlight(panel);
+            savedPositions.Draw(panel);
+        }
+
+        internal static void DrawFreecamFlight(IPanelSurface panel)
         {
             if (CameraManager.ActiveMode != CameraMode.Freecam) panel.Label("Camera is not in Freecam mode");
             CasterConfig.FreecamMovementSpeed.Value = panel.Slider("Movement Speed", CasterConfig.FreecamMovementSpeed.Value, 1f, 50f, "F1", " m/s");
@@ -147,7 +174,6 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.FreecamRotationSensitivity);
             panel.Button("Teleport Here", TeleportToFreecam, CanTeleportToFreecam);
             panel.Hint("Move your own player to where the freecam is.");
-            savedPositions.Draw(panel);
         }
 
         private static bool CanTeleportToFreecam => CameraManager.ActiveMode == CameraMode.Freecam && FreecamCamera.Active && RigTeleport.Allowed;
