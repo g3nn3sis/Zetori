@@ -1,60 +1,79 @@
-# AGENTS.md
+# Working in Zetori
 
-Entry point for AI agents and contributors working on **Zetori**, a BepInEx spectator/
-casting plugin for Gorilla Tag (net48, builds to a single `Zetori-<version>.dll`).
+Zetori is a BepInEx plugin for Gorilla Tag (Unity) for spectating, casting, replays and graphics, on desktop and in VR.
+It targets `net48` and builds to one `Zetori-<version>.dll`. Code style, component lifecycle, verification and release steps are in
+[CONTRIBUTING.md](CONTRIBUTING.md); read it before editing.
 
-Before editing, read this file, `CLAUDE.md` and `CONTRIBUTING.md`, then any `AGENTS.md`
-inside the directories you will change. Read linked feature documentation when relevant.
-These are shared repository rules for every agent, regardless of the model or editor.
+## Workflow
 
-Start here, then follow the right door:
+- The game cannot be launched from here. Preserve behaviour you cannot verify, and say what still needs testing in game.
+- Build after every change: `dotnet build Zetori.csproj -c Release`. Warnings are errors. It copies the DLL into the game folder set by
+  `GamePath` in `Directory.Build.props`.
+- Run `python Tools/verify.py` before calling code work done and before committing. Report checks you could not run. Never bypass hooks or weaken checks.
+- Add a regression test for each bug that can be reproduced without a Unity scene.
+- Preserve uncommitted work you did not make. Commit directly on `master`, with no feature branches.
+- Never add `Co-Authored-By` or other AI attribution to a commit message.
+- Do not modify `External/`.
 
-| You want to… | Read |
+## Layout
+
+A feature lives in its own folder with its components, data and Harmony patches. Namespaces mirror folders: `Zetori.<Folder>.<Sub>`.
+Name a folder after what it holds, never after a type inside it or a .NET or Unity namespace.
+
+| Folder | Holds |
 | --- | --- |
-| **Work in this repo** (build, conventions, the safety net) | **[CLAUDE.md](CLAUDE.md)** |
-| Contribution policy, code style, release steps | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| What the mod does, install, controls | [README.md](README.md) |
+| `Base/` | Plugin start-up, component host, logging, `Config/` (settings, presets, key binds) |
+| `Shared/` | Helpers no single feature owns; look here before writing one |
+| `Functions/` | Which features desktop and headset each get |
+| `Player/`, `History/`, `Cheats/`, `TagManager/`, `NameTags/` | Players, rooms, cheat alerts, tagging, nametags |
+| `GameCamera/` | Camera modes, webs, framing, transitions, VR tablet, `Vr/Preview/` (headset menus on desktop) |
+| `Replay/` | Recording, playback, camera paths, library, export |
+| `AutoRef/` | Automatic referee; `Rules/` has no Unity types |
+| `Hud/` | Canvas overlays, their styles and the layout editor |
+| `Mic/`, `Obs/`, `DiscordRichPresence/` | Soundboard and speech, OBS, Discord |
+| `Zfx/Shaders/`, `Zfx/Effects/`, `Sky/`, `World/`, `SavedLooks/`, `Previews/` | Lighting, effects, skies, time and weather, saved looks, preview photos |
+| `UI/Panels/` | What every panel draws; no panel code goes in feature folders |
+| `UI/Desktop/` | Desktop UI: `App/` (default), the separate Panels windows, and `Workspace/`, the IMGUI framework under both |
+| `UI/InGame/` | Headset panel and its side panels |
+| `Updates/`, `Integrations/` | Updater and What's New, public API for other plugins |
+| `Tests/Zetori.Tests/` | xUnit tests; folders mirror the code |
+| `Tools/` | Verification, shader project, asset scripts, the DiscordRPC build |
 
-## The short version
+## Saved data
 
-- **Keep `README.md` concise:** cover the purpose, installation, main features, essential controls,
-  troubleshooting and build entry point. Use in-game help or linked docs for detailed settings;
-  do not turn the README into a panel-by-panel manual or changelog.
-- **Build:** `dotnet build Zetori.csproj -c Release` — a successful build copies the DLL
-  into the game's `BepInEx\plugins\Zetori\`.
-- **The game can't be launched from here.** Build with warnings as errors after each change.
-  Run `dotnet test Tests/Zetori.Tests -c Release` and the [code checks](CONTRIBUTING.md#verification)
-  before committing. Document anything that still needs testing in Unity.
-- **Code standard: professional, production-grade, and comment-free.** Code documents itself
-  through naming and structure — keep the required license header and omit explanatory comments. Whitespace is
-  consistent: four-space indent, one blank line between members, no trailing whitespace, single
-  trailing newline. The vendored `External/` tree is exempt (left as upstream). See
-  [CLAUDE.md](CLAUDE.md#code-standard).
-- **Every feature has its own folder** (`Cheats/`, `Hud/Overlays/`, `Replay/Highlights/`, …) holding all
-  of its code, Harmony patches included; the namespace mirrors the folder. Code several features of
-  one area share goes at the area's root, helpers no single feature owns go in `Shared/`, and panel
-  draw code stays in `UI/Panels/`. Reuse a shared helper instead of copying it. See
-  [CLAUDE.md](CLAUDE.md#where-code-goes).
-- A feature is just a class that subclasses `ObjectComponent` — it is auto-discovered by
-  reflection and attached to the persistent `_Zetori` object. No registry; creation order is
-  pinned in `Base/ComponentOrder`. Use `WatchSetting` for subscriptions and `OnShutdown`
-  for cleanup that must run once. See [feature ownership](CONTRIBUTING.md#feature-ownership).
-- Settings live in `CasterConfig`; never rename an existing section/key. Don't edit
-  `External/` (vendored). Keep per-frame code allocation-free.
-- **Git:** commit directly on `master` — no per-feature local branches merged back in. Never
-  add a `Co-Authored-By: Claude …` trailer or other AI attribution to a commit message. See
-  [CLAUDE.md](CLAUDE.md#git).
+- Never rename a config section or key, a `PanelId` member or a `HintCatalog` id. Users have them saved.
+- User settings are bound in `CasterConfig.Bind`. Removing a binding deletes its saved value from the config and every preset.
+- Undo and Restore Defaults skip the sections in `SettingsHistory` and the font name.
+- When a ZFX preset's values change, add the old ones to `FormerPresets` and check `ZfxSettings.Upgrade`. A new `ZfxControl` also needs a
+  value in `ClassicLook`.
+- New recording data must be handled by both the replay format and `RecordingJournal`.
 
-**Working instructions are in [CLAUDE.md](CLAUDE.md). Read it before changing code.**
+## Adding things
 
-## Required workflow
+- **Component:** subclass `ObjectComponent`. It is found by reflection and runs without registration, even unfinished.
+- **Panel:** `PanelId`, its entries in `PanelCatalog`, `PanelContent`, `PanelSettings` and `AppMap`, an SVG in `Resources/Icons/Panels/`, and
+  `InGameHomeTabs` unless it is desktop-only.
+- **Control:** a new `IPanelSurface` member needs `Panel`, `InGameSurface` and `SearchSurface`. Follow each setting with `panel.Hint(entry)`.
+  Ask with `panel.Confirm` before deleting or replacing saved data.
+- **Key bind:** `KeyBinds.All`, with its `KeyScope`.
+- **Toast topic:** `ToastTopic`, a setting, a case in `Toast.Setting` and a control in Notifications.
+- **HUD style:** `HudStyle`, `HudStyles` and each overlay's `Create`, which otherwise falls back to Broadcast.
+- **Shader:** add it to the load list in `ShaderLibrary` and run `python Tools/build-shaders.py`; run that after any shader change.
+- **ZFX or sky preset:** a photo in `Resources/Previews/`.
+- **Asset:** an `<EmbeddedResource>` in `Zetori.csproj`.
+- **Tested file:** list it, and any new dependency, in `Tests/Zetori.Tests/Zetori.Tests.csproj`.
 
-- Preserve existing uncommitted work. Inspect `git status` and the affected code before editing.
-- Include the applicable rules and required checks in any delegated task; review its diff yourself.
-- Run `python Tools/verify.py` before declaring coding work complete. Fix failures caused by your
-  changes; report unrelated failures and unavailable checks accurately. Never report an unrun check as passed.
-- Install the local commit gate once per clone with `python Tools/install-hooks.py`. Do not disable
-  hooks, weaken checks or edit the rules to make a failing change pass.
-- Report what changed, which checks passed and what still needs testing in Unity.
+## Pitfalls
 
-See [agent rule enforcement](docs/agent-rules.md) for supported entry points, setup and limitations.
+- IMGUI: what a window draws must not change between a Layout event and the next one. Queue changes with `DockUI.Later`, and call
+  `PanelWindow.Settle` before a clip area, scroll view or texture.
+- Search draws every panel with nothing showing, so draw methods must be safe to run at any time and have no side effects.
+- App styling sits behind `Theme.Gloss` and `Style.Gloss`. Anything outside that check also changes Panels.
+- `SelectedPlayer` and `LocalRig` can be null, and `ActiveRigs` starts empty. Check Unity objects before use.
+- Look up internal game types with `GameTypes.Find`; `AccessTools.TypeByName` froze start-up.
+- Create audio clips with `AudioClipSamples.Create`. A PCM reader callback leaks its sound into the game's voice buffers.
+- Anything that moves in the picture steps with `PictureClock.Step`, or it runs at the wrong speed in exported video.
+- Effects use `EffectDice`, never `UnityEngine.Random`, and find an effect's owner with `EffectHome`, never `transform.parent`.
+- The headset has its own ZFX route. Repeat changes to `ZfxLighting.hlsl` or `ZfxFinish.hlsl` in `ZfxHeadset.hlsl`.
+- Find camera shots with `ShotScout`, never from positions stored per map; maps change every season.
+- Drawing and input code checks `LoadingScreen.Showing`, because components already run behind it.

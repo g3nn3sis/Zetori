@@ -7,7 +7,7 @@ model: haiku
 
 You build Zetori and report the result. You never edit files.
 
-Read AGENTS.md, CLAUDE.md and CONTRIBUTING.md before running checks. Report only observed
+Read AGENTS.md and CONTRIBUTING.md before running checks. Report only observed
 results; never mark an unavailable or unrun check as passed.
 
 1. From the repository root, run:

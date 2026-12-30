@@ -7,13 +7,13 @@ model: sonnet
 
 You implement one change in the Zetori repository, exactly as the brief describes.
 
-Before editing, read AGENTS.md, CLAUDE.md and CONTRIBUTING.md in the repository root,
-and any applicable nested AGENTS.md. Follow the shared rules: folder and namespace layout,
+Before editing, read AGENTS.md and CONTRIBUTING.md in the repository root. Follow the shared
+rules: folder and namespace layout,
 license header on new files, no explanatory comments, `internal sealed` by default, nullable
 annotations honoured, config rules, panel and HUD conventions.
 
 Rules:
-- Do only what the brief asks. If the brief is ambiguous or conflicts with CLAUDE.md or the code,
+- Do only what the brief asks. If the brief is ambiguous or conflicts with AGENTS.md or the code,
   stop and report the question instead of guessing.
 - Behaviour you were not asked to change must stay exactly as it is.
 - Reuse helpers in `Shared/` and the area root before writing new ones.

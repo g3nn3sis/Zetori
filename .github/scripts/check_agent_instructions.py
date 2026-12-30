@@ -3,16 +3,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED_CONTENT = {
-    "AGENTS.md": ("CLAUDE.md", "CONTRIBUTING.md", "python Tools/verify.py"),
-    "CLAUDE.md": ("@AGENTS.md", "@CONTRIBUTING.md", "python Tools/verify.py"),
-    "GEMINI.md": ("@./AGENTS.md", "@./CLAUDE.md", "@./CONTRIBUTING.md"),
-    ".github/copilot-instructions.md": (
-        "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "python Tools/verify.py"
-    ),
-    ".cursor/rules/zetori.mdc": (
-        "alwaysApply: true", "@AGENTS.md", "@CLAUDE.md", "@CONTRIBUTING.md",
-        "python Tools/verify.py"
-    ),
+    "AGENTS.md": ("CONTRIBUTING.md", "python Tools/verify.py"),
+    "CLAUDE.md": ("@AGENTS.md", "@CONTRIBUTING.md"),
 }
 
 

@@ -18,7 +18,7 @@ The [license](LICENSE) does not allow running your own builds, so maintainers do
 
 - Put a feature and its Harmony patches in its feature folder. Put helpers shared by related
   features at the area root. Check `Shared/` before introducing a cross-feature helper.
-  The [repository map](CLAUDE.md#layout) lists the existing owners.
+  The [repository map](AGENTS.md#layout) lists the existing owners.
 - Inherit `ObjectComponent` for persistent Unity features. `ComponentHost` discovers concrete
   components and owns the persistent object. `ComponentOrder` pins creation order. Add a type
   there when startup order matters. Remaining types follow in ordinal order by full name.
@@ -76,7 +76,7 @@ python Tools/verify.py
 ```
 
 The commit gate checks an isolated copy of the staged files, so unstaged fixes cannot hide
-errors in the commit. See [agent rule enforcement](docs/agent-rules.md) for setup and limitations.
+errors in the commit.
 
 Run these from the repository root. The source checker needs Python 3 and the .NET 10 SDK
 for its Roslyn parser. The plugin still targets .NET Framework 4.8 and needs the game assemblies.
@@ -94,7 +94,7 @@ git diff --cached --check
 
 The build copies the plugin into the configured game folder. The source checker includes tracked
 and nonignored untracked C# files, and skips deleted files.
-The [UI framework](docs/UI.md) builds directly into Zetori. CI runs xUnit and checks C# files
+CI runs xUnit and checks C# files
 for license headers, whitespace, namespaces, type names and counts, comments, empty catches,
 missing base calls in `Awake` and `OnDestroy` overrides, inline row callbacks, direct `CasterConfig` entry subscriptions
 and matching plugin versions.
@@ -106,7 +106,7 @@ features that maintainers need to test in game and any checks you could not run.
 ## Documentation
 
 Keep `README.md` concise: explain what Zetori does and how to install and start using it.
-Summarise features and essential controls; use in-game help or linked docs for detailed settings
+Summarise features and essential controls; use in-game help for detailed settings
 and workflows. Keep release notes in releases rather than appending them to the README.
 
 ## Releases

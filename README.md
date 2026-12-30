@@ -107,11 +107,9 @@ Set `GamePath` in `Directory.Build.props` if your game is outside the default St
 dotnet build .\Zetori.csproj -c Release --nologo
 ```
 
-See the [UI guide](docs/UI.md) for UI development.
-
 The build copies the versioned DLL into the game's `BepInEx\plugins\Zetori\` folder.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release steps, and
-[CLAUDE.md](CLAUDE.md) for development guidance.
+[AGENTS.md](AGENTS.md) for development guidance.
 
 ## License
 
