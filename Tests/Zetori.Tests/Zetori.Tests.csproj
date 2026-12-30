@@ -239,6 +239,7 @@
 		<Compile Include="..\..\Zfx\Shaders\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Shaders\FocusRule.cs" />
 		<Compile Include="..\..\Zfx\Shaders\MapLightVote.cs" />
+		<Compile Include="..\..\Zfx\Shaders\Surfaces\Materials\*.cs" Exclude="..\..\Zfx\Shaders\Surfaces\Materials\AtlasReader.cs" />
 		<Compile Include="..\..\GameCamera\CameraMode.cs" />
 		<Compile Include="..\..\GameCamera\Modes\HeadAim.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraMode.cs" />
