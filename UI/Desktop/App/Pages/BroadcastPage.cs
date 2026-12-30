@@ -10,32 +10,35 @@ using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
-    internal sealed class ObsView
+    internal sealed class BroadcastPage : AppPage
     {
-        private const float StatusHeight = 44, TileHeight = 118, SceneHeight = 38, SceneRoom = 170, Lamp = 12;
+        private const float StatusHeight = 44, TileHeight = 118, SceneHeight = 38, SceneRoom = 150, Lamp = 12, PictureShare = 0.46f;
         private const string SceneMark = "scenes";
         private static readonly Color Ready = new Color32(56, 190, 120, 255), Waiting = new Color32(240, 180, 41, 255), Live = new Color32(235, 48, 54, 255);
         private readonly AppForm setup, automation, transition;
-        private readonly Action left, right, drawScenes;
+        private readonly Action left, right, drawPicture, drawScenes;
         private readonly Action<int, Rect> drawTile, drawScene;
         private AppCanvas canvas = null!;
         private ObsStatus? status;
         private IReadOnlyList<string> scenes = Array.Empty<string>();
 
-        internal ObsView(AppContext context)
+        internal BroadcastPage(AppContext context) : base(context)
         {
             ObsPanel panel = context.Content.Obs;
-            setup = context.Make("OBS Connection", panel.DrawSetup, AppView.Obs, PanelId.Obs);
-            automation = context.Make("OBS Automation", panel.DrawAutomation, AppView.Obs, PanelId.Obs);
+            setup = context.Make("OBS Connection", panel.DrawSetup, AppView.Broadcast, PanelId.Obs);
+            automation = context.Make("OBS Automation", panel.DrawAutomation, AppView.Broadcast, PanelId.Obs);
             transition = context.Make("OBS Transition", panel.DrawTransition);
             left = () => DrawForm("Connection", setup);
             right = () => DrawForm("Automation", automation);
+            drawPicture = DrawPicture;
             drawScenes = DrawScenes;
             drawTile = DrawTile;
             drawScene = DrawScene;
         }
 
-        internal void Draw(AppCanvas shared)
+        internal override bool ShowsScreen(AppView view) => true;
+
+        internal override void Draw(AppCanvas shared, AppView view)
         {
             canvas = shared;
             if (Event.current.type == EventType.Layout)
@@ -45,7 +48,7 @@ namespace Zetori.UI.Desktop.App.Pages
             }
             DrawStatus();
             canvas.Grid(3, 3, TileHeight, 10, drawTile);
-            canvas.Reveal("scenes", status is { Scenes: { Count: > 0 } }, drawScenes);
+            canvas.Split(PictureShare, drawPicture, drawScenes);
             canvas.Split(0.46f, left, right);
         }
 
@@ -123,9 +126,20 @@ namespace Zetori.UI.Desktop.App.Pages
             return new Rect(area.x + 14, area.yMax - canvas.Line - 12, area.width - 26, canvas.Line);
         }
 
+        private void DrawPicture()
+        {
+            canvas.Heading("Your Picture");
+            canvas.Window.Photo(canvas.Take(Mathf.Floor(canvas.Width * Screen.height / Mathf.Max(1, Screen.width))), canvas.Window.ScreenPicture, canvas.Corner);
+        }
+
         private void DrawScenes()
         {
             canvas.Heading("Scenes");
+            if (status is not { Scenes: { Count: > 0 } })
+            {
+                canvas.Note(status == null ? "Your OBS scenes show up here as buttons once you are connected." : "This OBS collection has no scenes yet.");
+                return;
+            }
             canvas.Mark(SceneMark);
             canvas.Grid(scenes.Count, Mathf.Max(2, Mathf.FloorToInt(canvas.Width / SceneRoom)), SceneHeight, 8, drawScene);
             canvas.Form(transition);

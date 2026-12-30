@@ -8,6 +8,9 @@ using UnityEngine.InputSystem;
 using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Library;
+using Zetori.UI.Desktop.Workspace;
+using Zetori.UI.Desktop.Workspace.Drawing;
+using Zetori.UI.Desktop.Workspace.Navigation;
 using Zetori.UI.Desktop.Workspace.Popups;
 using Zetori.UI.Panels;
 using Zetori.UI.Panels.Controls;
@@ -17,15 +20,14 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class ReplaysPage : AppPage
     {
-        private const float RowHeight = 54, HeadHeight = 28, ToolRoom = 220;
-        private const float DateAt = 0.46f, LengthAt = 0.68f, PeopleAt = 0.79f, HighlightsAt = 0.89f;
+        private const float PosterWidth = 196, PosterFoot = 44, Gap = 12, SearchRoom = 190, ChipGap = 6, ChipRoom = 26, HighlightRoom = 22;
         private const string EntryMark = "entries";
         private const int Batch = 60, SearchLength = 64;
         private static string? wanted;
         private readonly LibraryView library = new LibraryView();
         private readonly LibraryDetails details;
         private readonly AppForm more, files, mix;
-        private readonly ObsView obs;
+        private readonly Action<int, Rect> drawPoster;
         private readonly ReplayCard card;
         private AppCanvas canvas = null!;
         private int most = Batch;
@@ -36,7 +38,7 @@ namespace Zetori.UI.Desktop.App.Pages
             more = context.Make("Replay", details.DrawMore);
             files = context.Make("Replay Files", ReplayLibraryPanel.DrawStorage, AppView.Library, PanelId.ReplayLibrary);
             mix = context.Make("Mixer", MixerPanel.DrawReplay, AppView.Mixer, PanelId.Mixer);
-            obs = new ObsView(context);
+            drawPoster = (index, area) => DrawPoster(library.Results[index], area);
             card = new ReplayCard(library);
         }
 
@@ -63,7 +65,7 @@ namespace Zetori.UI.Desktop.App.Pages
             return days == 0 ? $"Today {time}" : days == 1 ? $"Yesterday {time}" : moment.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
         }
 
-        internal override bool HasSide(AppView view) => view == AppView.Library && library.Selection.Count > 0;
+        internal override bool HasSide(AppView view) => view == AppView.Library && library.Selection.Count > 1;
 
         internal override void Actions(AppView view, List<AppAction> actions)
         {
@@ -89,9 +91,6 @@ namespace Zetori.UI.Desktop.App.Pages
                 case AppView.Mixer:
                     canvas.Form(mix);
                     break;
-                case AppView.Obs:
-                    obs.Draw(canvas);
-                    break;
                 default:
                     base.Draw(canvas, view);
                     break;
@@ -105,6 +104,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 ReplaySession.Importer.Poll();
                 Refresh();
             }
+            if (Chosen is { } entry) card.Draw(canvas, entry);
             DrawTools();
             if (ReplaySession.Importer.Status is { } importing) canvas.Note(importing);
             if (ReplayLibrary.Status is { } status) canvas.Note(status);
@@ -116,7 +116,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 canvas.Title(!ReplayLibrary.Catalog.Loaded ? "Reading Your Replays..." : ReplayLibrary.Catalog.Entries.Count == 0 ? "No Replays Yet" : "Nothing Matches");
                 if (ReplayLibrary.Catalog.Loaded) canvas.Note(ReplayLibrary.Catalog.Entries.Count == 0 ? "Press Record to keep a match. You can film it again from any angle, find the highlights and export a video." : "Try another word, or clear the filter.");
             }
-            else DrawTable(results);
+            else DrawPosters(results);
             canvas.Space(8);
             canvas.Form(files);
         }
@@ -136,11 +136,33 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawTools()
         {
+            canvas.Heading("Library");
             Rect line = canvas.Take(canvas.Line + 4);
             line.height = canvas.Line;
-            library.Search = canvas.Window.Field(new Rect(line.x, line.y, Mathf.Min(ToolRoom, line.width * 0.4f), line.height), library.Search, SearchLength, "Search replays", out _);
-            if (canvas.ButtonFromRight(ref line, library.Filter == default && library.Tag == null ? "Filter" : "Filtered")) canvas.Window.OpenMenu(Filters());
             if (canvas.ButtonFromRight(ref line, "Sort")) canvas.Window.OpenMenu(Sorts());
+            if (canvas.ButtonFromRight(ref line, "Filter")) canvas.Window.OpenMenu(Filters());
+            library.Search = canvas.Window.Field(new Rect(line.x, line.y, SearchRoom, line.height), library.Search, SearchLength, "Search replays", out _);
+            line.xMin += SearchRoom + Gap;
+            if (Chip(ref line, "All", library.Filter == default && library.Tag == null)) (library.Filter, library.Tag) = (default, null);
+            DrawFilter(ref line, "Favourites", ReplayFilter.Favourites);
+            DrawFilter(ref line, "With Voice", ReplayFilter.WithVoice);
+            DrawFilter(ref line, "Highlights", ReplayFilter.WithHighlights);
+            if (library.Tag is { } tag && Chip(ref line, tag, true)) library.Tag = null;
+        }
+
+        private void DrawFilter(ref Rect line, string title, ReplayFilter flag)
+        {
+            if (Chip(ref line, title, (library.Filter & flag) != 0)) library.Filter ^= flag;
+        }
+
+        private bool Chip(ref Rect line, string title, bool chosen)
+        {
+            float width = canvas.Window.Measure(title) + ChipRoom;
+            if (width > line.width) return false;
+            var area = new Rect(line.x, line.y, width, line.height);
+            line.xMin += width + ChipGap;
+            if (chosen) canvas.Window.Painter.DrawSelection(area);
+            return canvas.Window.ChipButton(area, title, chosen);
         }
 
         private List<MenuEntry> Filters()
@@ -168,43 +190,45 @@ namespace Zetori.UI.Desktop.App.Pages
             return entries;
         }
 
-        private void DrawTable(IReadOnlyList<ReplayEntry> results)
+        private void DrawPosters(IReadOnlyList<ReplayEntry> results)
         {
-            Rect head = canvas.Take(HeadHeight);
-            Column(head, 0, "Name", 0.55f);
-            Column(head, DateAt, "Recorded", 0.55f);
-            Column(head, LengthAt, "Length", 0.55f);
-            Column(head, PeopleAt, "Players", 0.55f);
-            Column(head, HighlightsAt, "Highlights", 0.55f);
-            canvas.Window.Painter.DrawSolid(new Rect(head.x, head.yMax, head.width, canvas.Window.UnitsPerPixel), canvas.Theme.Edge);
-            canvas.Mark(EntryMark);
-            for (int i = 0; i < Mathf.Min(most, results.Count); i++) DrawEntry(results[i]);
+            int columns = Mathf.Max(2, Mathf.FloorToInt((canvas.Width + Gap) / (PosterWidth + Gap)));
+            float height = Mathf.Floor((canvas.Width - Gap * (columns - 1)) / columns * 9 / 16) + PosterFoot;
+            canvas.Mark(EntryMark, MarkStyle.Ring, canvas.TileRing);
+            canvas.Grid(Mathf.Min(most, results.Count), columns, height, Gap, drawPoster);
             if (results.Count <= most) return;
             Rect line = canvas.Take(canvas.Line);
             if (canvas.Button(new Rect(line.x, line.y, canvas.ButtonWidth("Show More"), line.height), "Show More")) most += Batch;
         }
 
-        private void Column(Rect row, float at, string text, float opacity = 1) =>
-            canvas.Text(new Rect(row.x + row.width * at, row.y, row.width * 0.2f, row.height), text, opacity: opacity);
-
-        private void DrawEntry(ReplayEntry entry)
+        private void DrawPoster(ReplayEntry entry, Rect area)
         {
             string name = entry.Name;
             bool twice = Event.current.type == EventType.MouseDown && Event.current.clickCount == 2;
-            if (canvas.Item(RowHeight, name, out Rect row, library.Selection.Contains(name), library.Selection.Count == 1 ? EntryMark : null)) Pick(name);
-            if (twice && canvas.Window.Over(row) && ReplaySession.CanPlay) ReplayLibrary.Open(name);
-            if (!canvas.Painting) return;
-            if (canvas.Window.Over(row)) canvas.Window.Tip = "Double-click to play. Hold Ctrl or Shift to pick several.";
+            if (canvas.Window.Pressed(area, ControlRole.Option)) Pick(name);
+            if (twice && canvas.Window.Over(area) && ReplaySession.CanPlay) ReplayLibrary.Open(name);
+            if (!canvas.Painting || !QuadBatch.Sees(area)) return;
+            if (canvas.Window.Over(area)) canvas.Window.Tip = "Double-click to play. Hold Ctrl or Shift to pick several.";
             ReplayFacts facts = entry.Info.Facts;
-            var picture = new Rect(row.x, row.center.y - 21, 74, 42);
-            canvas.Photo(picture, ReplayLibrary.Picture(name), radius: 5);
-            var title = new Rect(picture.xMax + 12, row.y, row.width * DateAt - 92, row.height);
-            if (facts.Map.Length > 0) canvas.Pair(title, name, facts.Map);
-            else canvas.Window.Fitted(title, name);
-            Column(row, DateAt, When(entry.Date), 0.65f);
-            Column(row, LengthAt, facts.Duration > 0 ? DisplayFormat.Clock(facts.Duration) : "-");
-            Column(row, PeopleAt, facts.PlayerCount > 0 ? facts.PlayerCount.ToString() : "-");
-            Column(row, HighlightsAt, facts.HighlightCount > 0 ? facts.HighlightCount.ToString() : "-");
+            var picture = new Rect(area.x, area.y, area.width, area.height - PosterFoot);
+            canvas.Photo(picture, ReplayLibrary.Picture(name), canvas.Window.Lit(area) > 0.2f);
+            if (library.Selection.Contains(name))
+            {
+                if (library.Selection.Count == 1) canvas.Window.AimMark(EntryMark, name.GetHashCode(), canvas.Window.Around(picture, 3));
+                else canvas.Window.Ring(canvas.Window.Around(picture, 3), canvas.Theme.Accent, 2, canvas.TileRing);
+            }
+            if (facts.Duration > 0) DrawLength(picture, DisplayFormat.Clock(facts.Duration));
+            canvas.Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), canvas.Window.Shortened(entry.Info.Notes.Favourite ? "\u2605 " + name : name, picture.width));
+            string about = facts.PlayerCount > 0 ? $"{When(entry.Date)}, {facts.PlayerCount} players" : When(entry.Date);
+            canvas.Text(new Rect(picture.x + 1, picture.yMax + 23, picture.width, 16), canvas.Window.Shortened(about, picture.width), opacity: 0.55f, growth: -2);
+        }
+
+        private void DrawLength(Rect picture, string length)
+        {
+            float wide = canvas.Window.Measure(length) + 12;
+            var area = new Rect(picture.xMax - wide - 6, picture.yMax - HighlightRoom - 5, wide, HighlightRoom);
+            canvas.Plate(area);
+            canvas.Centred(area, length, growth: -2);
         }
 
         private void Pick(string name)
@@ -217,12 +241,7 @@ namespace Zetori.UI.Desktop.App.Pages
         internal override void DrawSide(AppCanvas canvas, AppView view)
         {
             this.canvas = canvas;
-            if (Chosen is not { } entry)
-            {
-                canvas.Form(more, rows: false);
-                return;
-            }
-            card.Draw(canvas, entry);
+            canvas.Form(more, rows: false);
         }
     }
 }

@@ -41,10 +41,14 @@ namespace Zetori.Tests.UI.Desktop.App
         [Fact]
         public void SearchIsNotAPlaceInTheSidebar() => Assert.DoesNotContain(AppPageId.Search, AppMap.Pages);
 
+        [Fact]
+        public void TheSidebarGroupsItsPages() =>
+            Assert.Equal(new[] { AppPageId.Live, AppPageId.Looks, AppPageId.Replays }, AppMap.Pages.Where(AppMap.StartsGroup));
+
         [Theory]
-        [InlineData((int)AppView.Camera, "Camera")]
-        [InlineData((int)AppView.Framing, "Camera, Framing")]
-        [InlineData((int)AppView.Live, "Match, Live")]
+        [InlineData((int)AppView.Broadcast, "Broadcast")]
+        [InlineData((int)AppView.Framing, "Live, Framing")]
+        [InlineData((int)AppView.Score, "Match, Score")]
         public void AResultSaysWhereItIsWithoutRepeatingItself(int view, string expected) => Assert.Equal(expected, AppMap.Where((AppView)view));
 
         [Fact]
@@ -60,10 +64,10 @@ namespace Zetori.Tests.UI.Desktop.App
         [Fact]
         public void APageOpensOnTheTabYouLeft()
         {
-            route.Open(AppView.Sky);
+            route.Open(AppView.Effects);
             route.Open(AppPageId.Home);
             route.Open(AppPageId.Looks);
-            Assert.Equal(AppView.Sky, route.View);
+            Assert.Equal(AppView.Effects, route.View);
         }
 
         [Fact]
@@ -80,7 +84,7 @@ namespace Zetori.Tests.UI.Desktop.App
         {
             route.Open(AppView.Rules);
             route.KeepWithin(view => view is not (AppView.Teams or AppView.Rules or AppView.Flags));
-            Assert.Equal(AppView.Live, route.View);
+            Assert.Equal(AppView.Score, route.View);
         }
 
         [Theory]

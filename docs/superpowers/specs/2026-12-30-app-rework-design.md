@@ -35,7 +35,7 @@ Panels stays pixel-identical. Settings and Wardrobe keep their content. No setti
 - **Home:** the map film, shortcuts to the last replay, look and overlays, joining, teleports and maps.
 - **Match:** team tiles in their colours, tagged against running, sides, with AutoRef and tag control beside them.
 - **Sound:** adds a fader for each player. **Broadcast:** OBS, moved out of Replays.
-- **Looks:** Scene puts look, sky and time of day under one live picture with Hold To Compare, then Fine Tune and Effects.
+- **Looks:** Scene puts look and sky under one live picture with Hold To Compare and the time of day beside it, then Fine Tune and Effects.
 - **Overlays:** the one-click HUD looks and a tile for each overlay under the live screen.
 - **Replays:** the chosen replay large with its highlights marked, above a grid. Highlight times are saved in the replay's info file
   from now on; older ones get theirs the next time they are played.

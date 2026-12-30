@@ -7,14 +7,14 @@ namespace Zetori.UI.Desktop.App
     internal enum AppPageId
     {
         Home,
-        Players,
-        Camera,
-        Looks,
-        Overlays,
-        Replays,
+        Live,
         Match,
         Sound,
+        Broadcast,
+        Looks,
+        Overlays,
         Wardrobe,
+        Replays,
         Settings,
         Search
     }

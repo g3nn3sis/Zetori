@@ -14,14 +14,14 @@ namespace Zetori.UI.Desktop.App
         private static readonly AppView[][] views =
         {
             new[] { AppView.Home },
-            new[] { AppView.Players },
-            new[] { AppView.Camera, AppView.Framing, AppView.Movement },
-            new[] { AppView.Light, AppView.FineTune, AppView.Sky, AppView.Time, AppView.Effects },
-            new[] { AppView.Overlays },
-            new[] { AppView.Library, AppView.Studio, AppView.Paths, AppView.Mixer, AppView.Export, AppView.Obs },
-            new[] { AppView.Live, AppView.Teams, AppView.Rules, AppView.Flags },
+            new[] { AppView.Stage, AppView.Players, AppView.Camera, AppView.Framing, AppView.Movement },
+            new[] { AppView.Score, AppView.Teams, AppView.Rules, AppView.Flags },
             new[] { AppView.Sound },
+            new[] { AppView.Broadcast },
+            new[] { AppView.Scene, AppView.FineTune, AppView.Effects },
+            new[] { AppView.Overlays },
             new[] { AppView.Wardrobe },
+            new[] { AppView.Library, AppView.Studio, AppView.Paths, AppView.Mixer, AppView.Export },
             new[]
             {
                 AppView.General, AppView.Appearance, AppView.Notifications, AppView.Keys, AppView.Performance, AppView.CheatAlerts
@@ -49,15 +49,15 @@ namespace Zetori.UI.Desktop.App
             return Title(page) == Title(view) ? Title(page) : $"{Title(page)}, {Title(view)}";
         }
 
+        internal static bool StartsGroup(AppPageId page) => page is AppPageId.Live or AppPageId.Looks or AppPageId.Replays;
+
         internal static AppView ViewOf(PanelId panel) => panel switch
         {
             PanelId.Main or PanelId.MapLoader => AppView.Home,
             PanelId.Camera or PanelId.FreecamCamera or PanelId.Web => AppView.Camera,
             PanelId.Framing => AppView.Framing,
             PanelId.Wasd => AppView.Movement,
-            PanelId.Zfx or PanelId.LookPresets => AppView.Light,
-            PanelId.Sky => AppView.Sky,
-            PanelId.Time => AppView.Time,
+            PanelId.Zfx or PanelId.LookPresets or PanelId.Sky or PanelId.Time => AppView.Scene,
             PanelId.ZfxEffects => AppView.Effects,
             PanelId.Nametag or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap => AppView.Overlays,
             PanelId.ReplayLibrary => AppView.Library,
@@ -65,8 +65,8 @@ namespace Zetori.UI.Desktop.App
             PanelId.CameraPath => AppView.Paths,
             PanelId.Mixer => AppView.Mixer,
             PanelId.Export => AppView.Export,
-            PanelId.Obs => AppView.Obs,
-            PanelId.AutoRef or PanelId.AutoRefMatch or PanelId.TagManager => AppView.Live,
+            PanelId.Obs => AppView.Broadcast,
+            PanelId.AutoRef or PanelId.AutoRefMatch or PanelId.TagManager => AppView.Score,
             PanelId.AutoRefTeams => AppView.Teams,
             PanelId.AutoRefRules => AppView.Rules,
             PanelId.AutoRefFlags => AppView.Flags,
@@ -102,11 +102,9 @@ namespace Zetori.UI.Desktop.App
         {
             AppView.Camera => PanelId.Camera,
             AppView.Movement => PanelId.Wasd,
-            AppView.Light or AppView.FineTune => PanelId.Zfx,
-            AppView.Sky => PanelId.Sky,
-            AppView.Time => PanelId.Time,
+            AppView.FineTune => PanelId.Zfx,
             AppView.Mixer => PanelId.Mixer,
-            AppView.Obs => PanelId.Obs,
+            AppView.Broadcast => PanelId.Obs,
             AppView.General => PanelId.PlayerSettings,
             AppView.Appearance => PanelId.App,
             AppView.Performance => PanelId.Performance,
@@ -119,7 +117,6 @@ namespace Zetori.UI.Desktop.App
         {
             AppView.FineTune => "Fine Tune",
             AppView.Paths => "Camera Paths",
-            AppView.Obs => "OBS",
             AppView.CheatAlerts => "Cheat Alerts",
             _ => view.ToString()
         };

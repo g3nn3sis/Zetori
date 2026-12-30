@@ -16,9 +16,10 @@ namespace Zetori.Replay.Library
         internal bool HasVoice { get; }
         internal int HighlightCount { get; }
         internal bool Complete { get; }
+        internal IReadOnlyList<float> HighlightTimes { get; }
 
         internal ReplayFacts(long length, long writeTicks, float duration, int version, int playerCount,
-            IReadOnlyList<string> playerNames, string map, bool hasVoice, int highlightCount, bool complete)
+            IReadOnlyList<string> playerNames, string map, bool hasVoice, int highlightCount, bool complete, IReadOnlyList<float>? highlightTimes = null)
         {
             Length = length;
             WriteTicks = writeTicks;
@@ -30,6 +31,7 @@ namespace Zetori.Replay.Library
             HasVoice = hasVoice;
             HighlightCount = highlightCount;
             Complete = complete;
+            HighlightTimes = highlightTimes ?? Array.Empty<float>();
         }
 
         internal bool Matches(long length, long writeTicks) => Length == length && WriteTicks == writeTicks;

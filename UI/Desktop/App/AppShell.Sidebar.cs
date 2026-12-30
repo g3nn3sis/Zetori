@@ -5,6 +5,7 @@
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.Previews;
 using Zetori.Shared.Dynamics;
 using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Desktop.Workspace;
@@ -17,7 +18,7 @@ namespace Zetori.UI.Desktop.App
     {
         private const string PageMark = "pages";
         private const float RailWidth = 58, LogoSize = 26;
-        private const float NavInset = 10, NavRow = 34, NavGap = 2, NavFoot = 8, NarrowWindow = 1000;
+        private const float NavInset = 10, NavRow = 34, NavGap = 2, NavFoot = 8, GroupGap = 12, NarrowWindow = 1000, BadgeWidth = 74;
         private const float ProfileHeight = 58, Face = 28;
         private const float StretchSeconds = 0.26f;
         private float? stretch;
@@ -43,9 +44,9 @@ namespace Zetori.UI.Desktop.App
             GUI.BeginClip(area);
             area.position = Vector2.zero;
             DrawBrand(window, theme, area);
-            float y = HeaderHeight + 4, foot = area.height - ProfileHeight;
-            float row = Mathf.Min(NavRow, (foot - NavFoot - y) / AppMap.Pages.Length - NavGap);
-            Rect Place(AppPageId page) => new Rect(NavInset, page == AppPageId.Settings ? foot - row - NavFoot : y + (row + NavGap) * (int)page, area.width - NavInset * 2, row);
+            float y = HeaderHeight + 4, foot = Mathf.Max(opening ? openFloor : area.height, AppFrame.LeastHeight - DeckLayout.Height) - ProfileHeight;
+            float row = Mathf.Min(NavRow, (foot - NavFoot - y - GroupGap * Groups) / AppMap.Pages.Length - NavGap);
+            Rect Place(AppPageId page) => new Rect(NavInset, page == AppPageId.Settings ? foot - row - NavFoot : y + (row + NavGap) * (int)page + GroupGap * GroupsBefore(page), area.width - NavInset * 2, row);
             if (route.Page != AppPageId.Search) window.AimMark(PageMark, (int)route.Page, Place(route.Page));
             window.PaintMark(PageMark, MarkStyle.Plate);
             foreach (AppPageId page in AppMap.Pages) DrawNav(window, page, Place(page));
@@ -53,6 +54,16 @@ namespace Zetori.UI.Desktop.App
             DrawProfile(window, new Rect(0, foot, area.width, ProfileHeight));
             window.Settle();
             GUI.EndClip();
+        }
+
+        private static readonly int Groups = GroupsBefore(AppPageId.Settings);
+
+        private static int GroupsBefore(AppPageId page)
+        {
+            int groups = 0;
+            foreach (AppPageId other in AppMap.Pages)
+                if (other <= page && AppMap.StartsGroup(other)) groups++;
+            return groups;
         }
 
         private void DrawBrand(PanelWindow window, Theme theme, Rect area)
@@ -67,13 +78,23 @@ namespace Zetori.UI.Desktop.App
         {
             int? icon = AppIcons.Of(page) is { } graphic ? PanelIcons.Register(graphic) : null;
             if (window.SidebarRow(area, icon, AppMap.Title(page), route.Page == page, Named)) route.Open(page);
+            if (Named > 0 && Event.current.type == EventType.Repaint) DrawBadge(window, page, area);
+        }
+
+        private void DrawBadge(PanelWindow window, AppPageId page, Rect area)
+        {
+            Color outer = GUI.color;
+            GUI.color = outer * new Color(1, 1, 1, Named);
+            const float lamp = 8, wide = 30, tall = 18;
+            if (page == AppPageId.Looks) canvas.Photo(new Rect(area.xMax - wide - 8, area.center.y - tall / 2, wide, tall), ForestPhotos.CurrentLook.Whole, radius: 4);
+            else if (page == AppPageId.Broadcast && badges.OnAir) window.Dot(new Rect(area.xMax - lamp - 12, area.center.y - lamp / 2, lamp, lamp), RecordInk);
+            else if (badges.Of(page) is { Length: > 0 } text) window.Text(new Rect(area.xMax - BadgeWidth - 5, area.y, BadgeWidth, area.height), text, opacity: 0.6f, growth: -1, atRight: true);
+            GUI.color = outer;
         }
 
         private void DrawProfile(PanelWindow window, Rect area)
         {
-            AppPlayer? you = null;
-            foreach (AppPlayer player in context.Roster.All)
-                if (player.You) you = player;
+            AppPlayer? you = context.Roster.You;
             var face = new Rect(Mathf.Lerp(area.center.x - Face / 2, NavInset + 7, Named), area.center.y - Face / 2, Face, Face);
             var whole = new Rect(NavInset, area.y + 5, area.width - NavInset * 2, area.height - 10);
             if (window.Pressed(whole)) route.Open(AppView.Wardrobe);

@@ -31,6 +31,16 @@ namespace Zetori.Tests.UI.Desktop.App
         }
 
         [Fact]
+        public void FoldsDownToTheFootOfTheScreenAndCannotBeDraggedOffIt()
+        {
+            AppFrame folded = AppFrame.AtFoot(Room, 1120, 84);
+            Assert.Equal((400f, 986f, 1120f, 84f), Of(folded));
+            Assert.Equal((10f, 10f, 1120f, 84f), Of(folded.Moved(-5000, -5000).Held(Room)));
+            Assert.Equal((790f, 986f, 1120f, 84f), Of(folded.Moved(5000, 5000).Held(Room)));
+            Assert.Equal((0f, 716f, 800f, 84f), Of(AppFrame.AtFoot(new AppFrame(0, 0, 800, 800), 1120, 84)));
+        }
+
+        [Fact]
         public void ResizingMovesOnlyTheHeldEdges()
         {
             var frame = new AppFrame(300, 200, 1000, 600);

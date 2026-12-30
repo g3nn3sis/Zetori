@@ -28,6 +28,15 @@ namespace Zetori.UI.Desktop.App
             return new AppFrame(room.X + (room.Width - width) / 2, room.Y + (room.Height - height) / 2, width, height);
         }
 
+        internal static AppFrame AtFoot(in AppFrame room, float width, float height)
+        {
+            float fitting = Math.Min(width, room.Width);
+            return new AppFrame(room.X + (room.Width - fitting) / 2, room.Y + room.Height - height, fitting, height);
+        }
+
+        internal AppFrame Held(in AppFrame room) =>
+            new AppFrame(Limit(X, room.X, room.X + room.Width - Width), Limit(Y, room.Y, room.Y + room.Height - Height), Width, Height);
+
         internal AppFrame Within(in AppFrame room)
         {
             float width = Math.Min(room.Width, Math.Max(LeastWidth, Width)), height = Math.Min(room.Height, Math.Max(LeastHeight, Height));

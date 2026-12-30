@@ -9,7 +9,9 @@ namespace Zetori.Replay.Library
     internal static class ReplayInfoFile
     {
         internal const uint Magic = 0x4F464E49;
-        internal const int FormatVersion = 1;
+        internal const int FormatVersion = 2;
+        private const int FirstWithHighlightTimes = 2;
+        private const int MaxHighlightTimes = 4096;
         private const int MaxPlayerNames = 1024;
         private const int MaxNameLength = 64;
         private const int MaxMapLength = 64;
@@ -17,13 +19,13 @@ namespace Zetori.Replay.Library
         internal static SidecarState Read(string path, out ReplayInfo? info)
         {
             ReplayInfo? loaded = null;
-            SidecarState state = SidecarFile.Read(path, Magic, FormatVersion, (reader, _) => loaded = Decode(reader));
+            SidecarState state = SidecarFile.Read(path, Magic, FormatVersion, (reader, version) => loaded = Decode(reader, version));
             info = loaded;
             return state;
         }
 
         internal static bool Write(string path, ReplayInfo info) =>
-            SidecarFile.Write(path, Magic, FormatVersion, writer => Encode(writer, info), (reader, _) => Decode(reader));
+            SidecarFile.Write(path, Magic, FormatVersion, writer => Encode(writer, info), (reader, version) => Decode(reader, version));
 
         private static void Encode(BinaryWriter writer, ReplayInfo info)
         {
@@ -47,25 +49,39 @@ namespace Zetori.Replay.Library
             writer.Write(notes.Tags.Count);
             foreach (string tag in notes.Tags) writer.Write(tag);
             writer.Write(notes.LastOpenedTicks);
+
+            int times = Math.Min(facts.HighlightTimes.Count, MaxHighlightTimes);
+            writer.Write(times);
+            for (int i = 0; i < times; i++) writer.Write(facts.HighlightTimes[i]);
         }
 
-        private static ReplayInfo Decode(BinaryReader reader)
+        private static ReplayInfo Decode(BinaryReader reader, int format)
         {
             long length = reader.ReadInt64();
             long writeTicks = reader.ReadInt64();
             float duration = reader.ReadSingle();
-            int version = reader.ReadInt32();
+            int recorded = reader.ReadInt32();
             int playerCount = ReadCount(reader, int.MaxValue);
             var names = new string[ReadCount(reader, MaxPlayerNames)];
             for (int i = 0; i < names.Length; i++) names[i] = ReadText(reader, MaxNameLength);
-            var facts = new ReplayFacts(length, writeTicks, duration, version, playerCount, names,
-                ReadText(reader, MaxMapLength), reader.ReadBoolean(), ReadCount(reader, int.MaxValue), reader.ReadBoolean());
+            string map = ReadText(reader, MaxMapLength);
+            bool voice = reader.ReadBoolean();
+            int highlights = ReadCount(reader, int.MaxValue);
+            bool complete = reader.ReadBoolean();
 
             var notes = new ReplayNotes { Favourite = reader.ReadBoolean(), Description = ReadText(reader, ReplayNotes.MaxDescriptionLength) };
             int tags = ReadCount(reader, ReplayNotes.MaxTags);
             for (int i = 0; i < tags; i++) notes.AddTag(ReadText(reader, ReplayNotes.MaxTagLength));
             notes.LastOpenedTicks = reader.ReadInt64();
-            return new ReplayInfo(facts, notes);
+            float[] times = format >= FirstWithHighlightTimes ? ReadTimes(reader) : Array.Empty<float>();
+            return new ReplayInfo(new ReplayFacts(length, writeTicks, duration, recorded, playerCount, names, map, voice, highlights, complete, times), notes);
+        }
+
+        private static float[] ReadTimes(BinaryReader reader)
+        {
+            var times = new float[ReadCount(reader, MaxHighlightTimes)];
+            for (int i = 0; i < times.Length; i++) times[i] = reader.ReadSingle();
+            return times;
         }
 
         private static int ReadCount(BinaryReader reader, int max)

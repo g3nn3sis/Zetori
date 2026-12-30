@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.App
 
         internal AppSettings(ConfigFile config)
         {
-            Interface = config.Bind(Section, "Desktop UI", DesktopInterface.Panels, "Panels are separate windows in columns. App is one window with every section in a sidebar on the left.");
+            Interface = config.Bind(Section, "Desktop UI", DesktopInterface.App, "App is one window with every section in a sidebar on the left. Panels are separate windows in columns.");
             Palette = config.Bind(Section, "Palette", AppPalette.Graphite, "The surface colours of the app window.");
             Accent = config.Bind(Section, "Accent", AppAccent.Silver, "The colour of the logo, the chosen page, switches and sliders. Custom brings up a colour wheel.");
             AccentRed = Slider(config, "Accent Red", 1f, 0f, 1f, "Red part of the Custom accent.");
@@ -40,6 +40,8 @@ namespace Zetori.UI.Desktop.App
             MapCamera = config.Bind(Section, "Map Camera", true, "Film the map you are in from its best angles at the top of Home. Off shows your own view there.");
             Frame = config.Bind(PlaceSection, "App Window", string.Empty, "Saved position and size of the app window. Empty puts it in the middle of the screen.");
             Maximized = config.Bind(PlaceSection, "App Maximized", false, "Whether the app window fills the screen.");
+            Folded = config.Bind(PlaceSection, "App Folded", false, "Whether the app is folded down to the bar with your players, camera and recording.");
+            Deck = config.Bind(PlaceSection, "App Folded Place", string.Empty, "Saved position of the folded app. Empty puts it at the bottom of the screen.");
             Page = config.Bind(PlaceSection, "App Page", string.Empty, "The page the app window was last on.");
         }
 
@@ -84,6 +86,10 @@ namespace Zetori.UI.Desktop.App
         internal ConfigEntry<string> Frame { get; }
 
         internal ConfigEntry<bool> Maximized { get; }
+
+        internal ConfigEntry<bool> Folded { get; }
+
+        internal ConfigEntry<string> Deck { get; }
 
         internal ConfigEntry<string> Page { get; }
 

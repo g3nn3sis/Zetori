@@ -116,7 +116,7 @@ namespace Zetori.UI.Desktop.App
         {
             AppForm form = entry.Panel;
             AppView view = form.View!.Value;
-            string where = view is AppView.Overlays or AppView.Camera or AppView.Effects ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
+            string where = view is AppView.Overlays or AppView.Camera or AppView.Scene or AppView.Effects ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
             return new AppFind(entry.Label, entry.Help, where, AppIcons.Of(AppMap.PageOf(view)), () => context.Go(form, entry.FoldPath, entry.Label));
         }
 
@@ -169,10 +169,10 @@ namespace Zetori.UI.Desktop.App
         private void FindLooks(string wanted, string[] terms)
         {
             foreach (ZfxPreset preset in ZfxPresets.All)
-                Offer(wanted, terms, preset.Name, preset.Description, "Looks, Light", IconGlyph.Sparkles, () =>
+                Offer(wanted, terms, preset.Name, preset.Description, "Looks, Scene", IconGlyph.Sparkles, () =>
                 {
                     PresetPicker.Use(preset);
-                    context.Route.Open(AppView.Light);
+                    context.Route.Open(AppView.Scene);
                 });
         }
 
@@ -180,7 +180,7 @@ namespace Zetori.UI.Desktop.App
         {
             context.Roster.Watch(player);
             AppShell.Film(CameraMode.Spectator);
-            context.Route.Open(AppView.Players);
+            context.Route.Open(AppView.Stage);
         }
 
         private void Offer(string wanted, string[] terms, string title, string about, string where, IconGlyph icon, Action run) =>

@@ -15,7 +15,8 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class SoundPage : AppPage
     {
-        private const float ComposerHeight = 42, PadHeight = 46, RemoveRoom = 30, NarrowestPad = 170, Gap = 9;
+        private const float ComposerHeight = 36, PadHeight = 58, RemoveRoom = 30, NarrowestPad = 138, Gap = 9;
+        private readonly RoomMix mix = new RoomMix();
         private readonly AppForm voice, board, ducking;
         private readonly MicStrip mic = new MicStrip();
         private readonly Action left, right;
@@ -28,10 +29,19 @@ namespace Zetori.UI.Desktop.App.Pages
             ducking = context.Make("Ducking", context.Content.Mixer.DrawDuckingControls, AppView.Sound);
             left = () =>
             {
+                canvas.Heading("Your Mic");
+                mic.Draw(canvas);
+                DrawComposer();
+                if (MicOutput.Notice.Length > 0) canvas.Note(MicOutput.Notice);
+                DrawPads();
+            };
+            right = () =>
+            {
+                mix.Draw(canvas, context.Roster.All);
                 DrawSettings("Soundboard Levels", board, context.Reset(PanelId.Soundboard)!);
                 DrawSettings("While You Speak", ducking, context.Reset(PanelId.Mixer)!);
+                DrawSettings("Speaking Voice", voice, context.Reset(PanelId.Voice)!);
             };
-            right = () => DrawSettings("Speaking Voice", voice, context.Reset(PanelId.Voice)!);
         }
 
         internal override void Actions(AppView view, List<AppAction> actions)
@@ -43,12 +53,6 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             this.canvas = canvas;
             if (Event.current.type == EventType.Layout && SoundLibrary.Importer.Poll()) SoundLibrary.Refresh();
-            canvas.Heading("Your Mic");
-            mic.Draw(canvas);
-            DrawComposer();
-            if (MicOutput.Notice.Length > 0) canvas.Note(MicOutput.Notice);
-            DrawPads();
-            canvas.Space(6);
             canvas.Split(0.5f, left, right);
         }
 
@@ -66,7 +70,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 if (canvas.ButtonFromRight(ref area, "Stop")) TypedSpeech.Stop();
             }
             else if (canvas.ButtonFromRight(ref area, "Dictate", enabled: line.CanListen)) TypedSpeech.Talk();
-            line.Draft = canvas.Window.Field(area, line.Draft, Dictation.MaxDraftLength, "Type here and press Enter to speak through your mic", out bool entered);
+            line.Draft = canvas.Window.Field(area, line.Draft, Dictation.MaxDraftLength, "Type here and press Enter", out bool entered);
             if (ready && (speak || entered))
             {
                 canvas.Window.FinishTyping();

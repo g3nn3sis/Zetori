@@ -295,6 +295,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             Discard(ref aurora);
             Discard(ref gloss);
             Discard(ref shade);
+            Discard(ref towardsRight);
+            Discard(ref towardsLeft);
             auroraTime = particleTime = float.NegativeInfinity;
         }
 

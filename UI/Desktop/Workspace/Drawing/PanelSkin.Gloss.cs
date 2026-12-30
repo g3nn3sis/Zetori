@@ -17,7 +17,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float BeadRadius = 2.5f;
 
         private const int ShadeLength = 64;
-        private Texture2D? shade;
+        private Texture2D? shade, towardsRight, towardsLeft;
         private SkinSprite bead = null!;
         private int beadCorner;
 
@@ -66,6 +66,23 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             {
                 float up = i / (float)(ShadeLength - 1);
                 pixels[i] = (8, 9, 13, (byte)Math.Round(245 * Math.Pow(1 - up, 1.6)));
+            }
+            return pixels;
+        }
+
+        internal Texture2D FadeTexture(bool leftwards)
+        {
+            if (leftwards) return towardsLeft != null ? towardsLeft : towardsLeft = Textures.Build(ShadeLength, 1, FadePixels(true));
+            return towardsRight != null ? towardsRight : towardsRight = Textures.Build(ShadeLength, 1, FadePixels(false));
+        }
+
+        private static (byte, byte, byte, byte)[] FadePixels(bool leftwards)
+        {
+            var pixels = new (byte, byte, byte, byte)[ShadeLength];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float along = i / (float)(ShadeLength - 1);
+                pixels[i] = (255, 255, 255, (byte)Math.Round(255 * Math.Pow(leftwards ? along : 1 - along, 1.3)));
             }
             return pixels;
         }

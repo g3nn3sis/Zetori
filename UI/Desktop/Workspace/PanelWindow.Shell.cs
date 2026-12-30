@@ -20,6 +20,8 @@ namespace Zetori.UI.Desktop.Workspace
         private const float EaseSeconds = 0.18f;
         private const float WashAlpha = 0.09f;
         private readonly MeasureCache<(string Text, float Width), string> shortened = new(512);
+        private readonly MeasureCache<(string Text, int Size), float> boldWidths = new(256);
+        private Font? boldFont;
         private float? columnWidth;
         private bool outsideView;
         private float barHeld;
@@ -112,10 +114,16 @@ namespace Zetori.UI.Desktop.Workspace
         internal float MeasureBold(string text, int growth)
         {
             GUIStyle strong = appearance.Strong!;
+            if (boldFont != strong.font) boldWidths.Clear();
+            boldFont = strong.font;
+            var key = (text, Style.FontSize + growth);
+            if (boldWidths.TryGet(key, out float known)) return known;
             int size = strong.fontSize;
-            strong.fontSize = Style.FontSize + growth;
-            float width = TextWidth(text, strong) - strong.padding.horizontal;
+            strong.fontSize = key.Item2;
+            measure.text = text;
+            float width = Mathf.Ceil(strong.CalcSize(measure).x) - strong.padding.horizontal;
             strong.fontSize = size;
+            boldWidths.Add(key, width);
             return width;
         }
 

@@ -22,6 +22,8 @@ namespace Zetori.UI.Desktop.App
 
         internal int Fps { get; set; }
 
+        internal string FpsText { get; set; } = string.Empty;
+
         internal bool Tagged { get; set; }
 
         internal bool You { get; set; }

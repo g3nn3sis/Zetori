@@ -28,6 +28,7 @@ namespace Zetori.UI.Desktop.Workspace
         private const float TabIconGap = 1;
         private const float PagerWidth = 26;
         private const float PagerGap = 6;
+        private const float PhotoRing = 4, PhotoCaption = 22;
         private static readonly MeasureCache<string, string> tileNames = new(1024);
         private readonly Dictionary<SwipeStrip, StripView> stripViews = new();
         private StripView? drawnStrip;
@@ -76,6 +77,34 @@ namespace Zetori.UI.Desktop.Workspace
             }
             finally { GUI.enabled = before; }
             if (chosen) select();
+        }
+
+        internal void BeginPhotographs(SwipeStrip shown)
+        {
+            BeginStrip(shown);
+            drawnStrip!.Wheeled = false;
+        }
+
+        internal bool Photograph(string name, bool selected, Thumbnail thumbnail, string group)
+        {
+            StripView view = drawnStrip!;
+            int slot = view.Strip.Take();
+            float scale = view.Strip.ScaleOf(slot);
+            Rect area = view.Place(slot, scale);
+            if (scale > LeastCellScale && Event.current.type == EventType.Repaint) PaintPhotograph(view, slot, area, scale, name, selected, thumbnail, group);
+            return Touched(view, slot, area);
+        }
+
+        private void PaintPhotograph(StripView view, int slot, Rect area, float scale, string name, bool selected, Thumbnail thumbnail, string group)
+        {
+            ElementFeedback state = React(view, slot, ref area, name.GetHashCode(), selected);
+            Color previous = Dim(scale);
+            float ring = PhotoRing * scale, corner = Mathf.Min(Style.CornerRadius, 10) * scale;
+            var picture = new Rect(area.x, area.y + ring, area.width, area.height - ring * 2 - PhotoCaption * scale);
+            Photo(picture, thumbnail(out Texture image, out _, out _) ? image : null, corner, Mathf.Lerp(0.94f, 1.08f, state.Hover));
+            if (selected) AimMark(group, name.GetHashCode(), Around(picture, 3));
+            Fitted(new Rect(picture.x + 1, picture.yMax + 3 * scale, picture.width, PhotoCaption * scale), name, Mathf.Lerp(0.8f, 1, Mathf.Max(state.Hover, state.Active)));
+            GUI.color = previous;
         }
 
         public void StripScroller(SwipeStrip scrolled)

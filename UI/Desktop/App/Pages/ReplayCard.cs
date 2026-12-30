@@ -14,18 +14,24 @@ namespace Zetori.UI.Desktop.App.Pages
     internal sealed class ReplayCard
     {
         private const int NameLength = 32;
-        private const float TagGap = 6, TagRoom = 34;
+        private const float TagGap = 6, TagRoom = 34, PictureShare = 0.56f, StatHeight = 52, MarkHeight = 14, MarkWidth = 4, PlayWidth = 104, PlayHeight = 36, Foot = 16;
+        private const int Stats = 3;
         private readonly LibraryView library;
-        private readonly Action drawRename, drawDescribe;
+        private readonly Action drawRename, drawDescribe, left, right;
+        private readonly Action<int, Rect> drawStat;
+        private readonly AppStat[] stats = { new AppStat(), new AppStat(), new AppStat() };
         private AppCanvas canvas = null!;
         private ReplayEntry? shown;
         private string name = string.Empty, description = string.Empty, saved = string.Empty, tag = string.Empty;
-        private string summary = string.Empty, stored = string.Empty, contents = string.Empty, players = string.Empty;
+        private string when = string.Empty, stored = string.Empty, contents = string.Empty, players = string.Empty;
 
         internal ReplayCard(LibraryView library)
         {
             this.library = library;
             drawRename = () => DrawSave("Rename", Rename);
+            left = DrawPicture;
+            right = DrawDetails;
+            drawStat = (index, area) => canvas.Stat(area, stats[index]);
             drawDescribe = () => DrawSave("Save Description", Describe);
         }
 
@@ -33,28 +39,55 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             canvas = shared;
             if (entry != shown) Load(entry);
-            Rect picture = canvas.Take(Mathf.Floor(canvas.Width * 9 / 16) + 4);
-            canvas.Photo(new Rect(picture.x, picture.y + 2, picture.width, picture.height - 4), ReplayLibrary.Picture(entry.Name));
-            canvas.Title(entry.Name);
-            canvas.Note(summary);
-            DrawPlay(entry);
-            DrawFiles(entry);
             canvas.Space(4);
-            canvas.Note(stored);
-            canvas.Note(contents);
-            if (players.Length > 0) canvas.Note(players);
-            canvas.Heading("Name");
+            canvas.Split(PictureShare, left, right);
+        }
+
+        private void DrawPicture()
+        {
+            ReplayEntry entry = shown!;
+            Rect picture = canvas.Take(Mathf.Floor(canvas.Width * 9 / 16));
+            canvas.Photo(picture, ReplayLibrary.Picture(entry.Name));
+            canvas.Window.Shade(picture, canvas.Corner);
+            float foot = DrawHighlights(entry, picture);
+            var play = new Rect(picture.x + Foot, foot - PlayHeight - 8, PlayWidth, PlayHeight);
+            if (canvas.Button(play, "Play", true, ReplaySession.CanPlay)) ReplayLibrary.Open(entry.Name);
+        }
+
+        private float DrawHighlights(ReplayEntry entry, Rect picture)
+        {
+            ReplayFacts facts = entry.Info.Facts;
+            if (facts.HighlightTimes.Count == 0 || facts.Duration <= 0) return picture.yMax - Foot + 8;
+            var line = new Rect(picture.x + Foot, picture.yMax - Foot - MarkHeight, picture.width - Foot * 2, MarkHeight);
+            if (!canvas.Painting) return line.y;
+            canvas.Window.Painter.DrawBead(new Rect(line.x, line.center.y - 2, line.width, 4), new Color(1, 1, 1, 0.3f));
+            foreach (float time in facts.HighlightTimes)
+                canvas.Window.Painter.DrawBead(new Rect(line.x + (line.width - MarkWidth) * Mathf.Clamp01(time / facts.Duration), line.y, MarkWidth, line.height), AppCanvas.WarningInk);
+            if (canvas.Window.Over(line)) canvas.Window.Tip = "Where the highlights are. Play it and use the timeline to jump to them.";
+            return line.y;
+        }
+
+        private void DrawDetails()
+        {
+            ReplayEntry entry = shown!;
+            canvas.Title(entry.Name, 6);
+            canvas.Note(when);
+            canvas.Space(4);
+            canvas.Grid(Stats, Stats, StatHeight, 6, drawStat);
+            DrawFiles(entry);
+            canvas.Space(2);
             name = Presets.Sanitize(Field(name, NameLength, "Name this replay", out bool named));
             if (named) Rename();
             canvas.Reveal("rename", CanRename, drawRename);
-            canvas.Heading("Description");
             description = Field(description, ReplayNotes.MaxDescriptionLength, "A note you can search for", out bool described);
             if (described) Describe();
             canvas.Reveal("describe", description != saved, drawDescribe);
-            canvas.Heading("Tags");
-            DrawTags(entry);
             tag = Field(tag, ReplayNotes.MaxTagLength, "Type a tag and press Enter", out bool tagged);
             if (tagged) AddTag();
+            DrawTags(entry);
+            canvas.Note(stored);
+            canvas.Note(contents);
+            if (players.Length > 0) canvas.Note(players);
         }
 
         private bool CanRename => shown != null && name.Trim().Length > 0 && name.Trim() != shown.Name;
@@ -65,7 +98,11 @@ namespace Zetori.UI.Desktop.App.Pages
             if (shown?.Name != entry.Name) (name, description, tag) = (entry.Name, noted, string.Empty);
             else if (noted != saved) description = noted;
             (saved, shown) = (noted, entry);
-            summary = LibraryText.Summary(entry);
+            ReplayFacts facts = entry.Info.Facts;
+            when = facts.Map.Length > 0 ? $"{facts.Map}, {ReplaysPage.When(entry.Date)}" : ReplaysPage.When(entry.Date);
+            stats[0].Set(facts.Duration > 0 ? DisplayFormat.Clock(facts.Duration) : "-", "Length");
+            stats[1].Set(facts.PlayerCount > 0 ? facts.PlayerCount.ToString() : "-", "Players");
+            stats[2].Set(facts.Complete ? facts.HighlightCount.ToString() : "-", "Highlights");
             stored = LibraryText.Stored(entry);
             contents = LibraryText.Contents(entry);
             players = LibraryText.Players(entry);
@@ -80,26 +117,19 @@ namespace Zetori.UI.Desktop.App.Pages
             if (canvas.Button(line, caption, true)) save();
         }
 
-        private void DrawPlay(ReplayEntry entry)
-        {
-            Rect line = canvas.Take(canvas.Line + 2);
-            bool favourite = entry.Info.Notes.Favourite;
-            if (canvas.ButtonFromRight(ref line, favourite ? "Favourite \u2605" : "Favourite")) ReplayLibrary.SetFavourite(new[] { entry.Name }, !favourite);
-            if (canvas.Button(line, "Play", true, ReplaySession.CanPlay)) ReplayLibrary.Open(entry.Name);
-        }
-
         private void DrawFiles(ReplayEntry entry)
         {
             Rect line = canvas.Take(canvas.Line);
             float width = (line.width - 16) / 3;
-            if (canvas.Button(new Rect(line.x, line.y, width, line.height), "Duplicate")) ReplayLibrary.Duplicate(entry.Name);
+            bool favourite = entry.Info.Notes.Favourite;
+            if (canvas.Button(new Rect(line.x, line.y, width, line.height), favourite ? "Favourite \u2605" : "Favourite")) ReplayLibrary.SetFavourite(new[] { entry.Name }, !favourite);
             if (canvas.Button(new Rect(line.x + width + 8, line.y, width, line.height), "Export")) ReplayLibrary.Export(new[] { entry.Name });
             if (canvas.Button(new Rect(line.xMax - width, line.y, width, line.height), "More...")) canvas.Window.OpenMenu(More(entry.Name));
         }
 
         private List<MenuEntry> More(string replay)
         {
-            var entries = new List<MenuEntry>();
+            var entries = new List<MenuEntry> { new MenuEntry("Duplicate", () => ReplayLibrary.Duplicate(replay)) };
             if (ReplayLibrary.CanPhotograph(replay)) entries.Add(new MenuEntry("Use This View As Thumbnail", () => ReplayLibrary.TakeThumbnail(replay)));
             entries.Add(new MenuEntry("Take A New Thumbnail", () => ReplayLibrary.ResetThumbnail(replay)));
             entries.Add(MenuEntry.Separator());

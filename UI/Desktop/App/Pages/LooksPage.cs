@@ -10,19 +10,24 @@ using Zetori.Sky;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Popups;
 using Zetori.UI.Panels;
+using Zetori.UI.Panels.Controls;
 using Zetori.World;
+using Zetori.Zfx.Shaders;
 using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class LooksPage : AppPage
     {
-        private const float NarrowestTile = 190, PhotoRatio = 9f / 16f, Gap = 12, AboutRoom = 46, TitleRoom = 30;
-        private const int NameLength = 24;
-        private const float NameRoom = 240, LookTile = 34;
-        private const string LookMark = "looks", SkyMark = "skies", TimeMark = "times";
+        private const float PhotoRatio = 9f / 16f, Gap = 10, TitleRoom = 30, LeastPicture = 170, TallestPicture = 460;
+        private const int NameLength = 24, OwnSkies = 2;
+        private const float PictureFoot = 12, PageFoot = 44, HoldWidth = 136, StepGap = 6;
+        private const string SavedMark = "saved looks", TimeMark = "times";
         private static readonly SkyMoment[] Moments = { SkyMoment.Morning, SkyMoment.Day, SkyMoment.Evening, SkyMoment.Night };
         private static readonly Thumbnail Unpictured = SkyPanel.NoPicture;
+        private readonly LivePicture picture = new LivePicture();
+        private readonly PhotoStrip looks, skies;
+        private readonly Action<int, Rect> drawMoment;
         private readonly AppForm light, sky, time;
         private readonly EffectsView effects;
         private AppCanvas canvas = null!;
@@ -30,13 +35,16 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal LooksPage(AppContext context) : base(context)
         {
-            light = context.Make("Light", ZfxShadersPanel.DrawBeside, AppView.Light, PanelId.Zfx);
-            sky = context.Make("Sky", context.Content.Sky.DrawBeside, AppView.Sky, PanelId.Sky);
+            light = context.Make("Light", ZfxShadersPanel.DrawBeside, AppView.Scene, PanelId.Zfx);
+            sky = context.Make("Sky", context.Content.Sky.DrawBeside, AppView.Scene, PanelId.Sky);
             effects = new EffectsView(context);
-            time = context.Make("Time", context.Content.World.DrawTimeSettings, AppView.Time, PanelId.Time);
+            looks = new PhotoStrip("Look", DrawPreset);
+            skies = new PhotoStrip("Sky", DrawSky);
+            drawMoment = DrawMoment;
+            time = context.Make("Time", context.Content.World.DrawTimeSettings, AppView.Scene, PanelId.Time);
         }
 
-        internal override bool HasSide(AppView view) => view is AppView.Light or AppView.Sky;
+        internal override bool HasSide(AppView view) => view == AppView.Scene;
 
         internal override void Seek(AppForm form) => effects.Seek(form);
 
@@ -54,22 +62,10 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Space(4);
             switch (view)
             {
-                case AppView.Light:
-                    DrawSaved();
-                    canvas.Heading("Presets");
-                    canvas.Mark(LookMark, MarkStyle.Ring, canvas.TileRing);
-                    Gallery(ZfxPresets.All.Count, AboutRoom, DrawPreset);
-                    break;
-                case AppView.Sky:
-                    canvas.Mark(SkyMark, MarkStyle.Ring, canvas.TileRing);
-                    Gallery(SkyLibrary.All.Count + 2, TitleRoom, DrawSky);
-                    break;
-                case AppView.Time:
-                    canvas.Note(TimeManager.Describe());
-                    canvas.Mark(TimeMark, MarkStyle.Ring, canvas.TileRing);
-                    canvas.Grid(Moments.Length, Moments.Length, TileHeight(Moments.Length, TitleRoom), Gap, DrawMoment);
-                    DrawTimeSteps();
-                    canvas.Form(time);
+                case AppView.Scene:
+                    DrawPicture();
+                    looks.Draw(canvas, ZfxPresets.All.Count, ChosenLook());
+                    skies.Draw(canvas, SkyLibrary.All.Count + OwnSkies, ChosenSky());
                     break;
                 case AppView.Effects:
                     effects.Draw(canvas);
@@ -80,6 +76,40 @@ namespace Zetori.UI.Desktop.App.Pages
             }
         }
 
+        private void DrawPicture()
+        {
+            float strips = (PhotoStrip.TitleHeight + PhotoStrip.Height + canvas.Window.ItemGap * 2) * 2 + PageFoot;
+            Rect line = canvas.Take(Mathf.Clamp(canvas.ViewHeight - strips, LeastPicture, TallestPicture));
+            picture.Draw(canvas, line, canvas.Corner);
+            string look = CasterConfig.Zfx.Enabled.Value ? ZfxShadersPanel.Summary() : "ZFX Is Off", sky = SkyPanel.Summary();
+            Rect caption = canvas.LowerThird(line, look, sky);
+            canvas.DrawLowerThird(caption, look, sky, canvas.Theme.Accent, picture.Caption(0, caption));
+            var hold = new Rect(line.xMax - HoldWidth - PictureFoot, line.yMax - canvas.Line - PictureFoot, HoldWidth, canvas.Line);
+            bool enabled = GUI.enabled;
+            GUI.enabled &= CasterConfig.Zfx.Enabled.Value;
+            canvas.Plate(hold);
+            if (canvas.Window.HoldButton(hold, "Hold To Compare")) ZfxController.Compare();
+            if (canvas.Window.Over(hold)) canvas.Window.Tip = "Shows the game without ZFX while you hold it.";
+            GUI.enabled = enabled;
+        }
+
+        private static int ChosenLook()
+        {
+            if (!CasterConfig.Zfx.Enabled.Value) return -1;
+            for (int i = 0; i < ZfxPresets.All.Count; i++)
+                if (ZfxPresets.All[i].Name == CasterConfig.Zfx.Preset.Value) return i;
+            return -1;
+        }
+
+        private static int ChosenSky()
+        {
+            if (CasterConfig.Sky.Mode.Value == SkyMode.DayAndNight) return 0;
+            if (CasterConfig.Sky.Mode.Value == SkyMode.Game) return 1;
+            for (int i = 0; i < SkyLibrary.All.Count; i++)
+                if (SkyPanel.IsChosen(SkyLibrary.All[i])) return i + OwnSkies;
+            return -1;
+        }
+
         private void DrawSaved()
         {
             string[] saved = LookPresets.Names;
@@ -87,10 +117,9 @@ namespace Zetori.UI.Desktop.App.Pages
             Rect line = canvas.Take(canvas.Line);
             string name = lookName.Trim();
             bool known = saved.Contains(name, StringComparer.OrdinalIgnoreCase), allowed = LookPresets.IsAllowed(name);
-            var field = new Rect(line.x, line.y, Mathf.Min(NameRoom, line.width * 0.5f), line.height);
-            string caption = known ? "Update" : "Save This Look";
-            bool save = canvas.Button(new Rect(field.xMax + 8, line.y, canvas.ButtonWidth(caption), line.height), caption, enabled: allowed);
-            lookName = Presets.Sanitize(canvas.Window.Field(field, lookName, NameLength, "Name this look", out bool entered));
+            string caption = known ? "Update" : "Save";
+            bool save = canvas.ButtonFromRight(ref line, caption, enabled: allowed);
+            lookName = Presets.Sanitize(canvas.Window.Field(line, lookName, NameLength, "Name this look", out bool entered));
             if (allowed && (save || entered)) Save(name, known);
             if (saved.Length == 0)
             {
@@ -98,7 +127,16 @@ namespace Zetori.UI.Desktop.App.Pages
                 return;
             }
             canvas.Space(4);
-            canvas.Grid(saved.Length, Mathf.Max(2, Mathf.FloorToInt(canvas.Width / 170)), LookTile, 8, (index, area) => DrawLook(saved[index], area));
+            bool menu = Event.current.type == EventType.MouseDown && Event.current.button == 1;
+            int picked = canvas.Chips(SavedMark, saved, -1, out int pointed);
+            if (pointed < 0) return;
+            canvas.Window.Tip = "Click to use this look. Right-click for more.";
+            if (menu)
+            {
+                Event.current.Use();
+                OpenLookMenu(saved[pointed]);
+            }
+            else if (picked >= 0 && LookPresets.Load(saved[picked])) lookName = saved[picked];
         }
 
         private void Save(string name, bool known)
@@ -106,21 +144,6 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Window.FinishTyping();
             if (!known) LookPresets.Save(name);
             else canvas.Confirm("Update Look", $"The saved look \"{name}\" is replaced with your current ZFX and sky settings. This can't be undone.", () => LookPresets.Save(name));
-        }
-
-        private void DrawLook(string look, Rect area)
-        {
-            Event e = Event.current;
-            if (e.type == EventType.MouseDown && e.button == 1 && canvas.Window.Over(area))
-            {
-                e.Use();
-                OpenLookMenu(look);
-            }
-            const float more = 28;
-            if (canvas.Window.Pressed(new Rect(area.x, area.y, area.width - more, area.height)) && LookPresets.Load(look)) lookName = look;
-            canvas.Window.Painter.DrawWash(area, 0.045f + 0.06f * canvas.Window.Lit(area));
-            canvas.Window.Fitted(new Rect(area.x + 12, area.y, area.width - more - 14, area.height), look, 0.9f);
-            if (canvas.Window.QuietButton(new Rect(area.xMax - more, area.y, more, area.height), "...")) OpenLookMenu(look);
         }
 
         private void OpenLookMenu(string look)
@@ -137,44 +160,30 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Window.OpenMenu(entries);
         }
 
-        private void Gallery(int count, float captions, Action<int, Rect> draw)
-        {
-            int columns = Mathf.Max(2, Mathf.FloorToInt((canvas.Width + Gap) / (NarrowestTile + Gap)));
-            canvas.Grid(count, columns, TileHeight(columns, captions), Gap, draw);
-        }
-
         private float TileHeight(int columns, float captions) => Mathf.Floor((canvas.Width - Gap * (columns - 1)) / columns * PhotoRatio) + captions;
 
-        private void DrawPreset(int index, Rect area)
+        private void DrawPreset(int index)
         {
             ZfxPreset preset = ZfxPresets.All[index];
             bool chosen = CasterConfig.Zfx.Enabled.Value && CasterConfig.Zfx.Preset.Value == preset.Name;
-            if (canvas.PhotoTile(area, ForestPhotos.Of(preset).Whole, preset.Name, FirstLine(preset.Description), chosen, LookMark)) PresetPicker.Use(preset);
-            if (canvas.Window.Over(area)) canvas.Window.Tip = preset.Description;
+            if (looks.Cell(preset.Name, preset.Description, chosen, ForestPhotos.Of(preset).Whole)) PresetPicker.Use(preset);
         }
 
-        private static string FirstLine(string text)
-        {
-            int end = text.IndexOfAny(new[] { ':', '.', ',' });
-            return end > 0 ? text.Substring(0, end) : text;
-        }
-
-        private void DrawSky(int index, Rect area)
+        private void DrawSky(int index)
         {
             SkySettings settings = CasterConfig.Sky;
             if (index == 0)
             {
-                if (canvas.PhotoTile(area, ForestPhotos.OfLive(SkyMoment.Day).Whole, "Day & Night", string.Empty, settings.Mode.Value == SkyMode.DayAndNight, SkyMark)) settings.Mode.Value = SkyMode.DayAndNight;
+                if (skies.Cell("Day & Night", "A real sun that crosses the sky with the game's clock, then stars and a moon.", settings.Mode.Value == SkyMode.DayAndNight, ForestPhotos.OfLive(SkyMoment.Day).Whole)) settings.Mode.Value = SkyMode.DayAndNight;
                 return;
             }
             if (index == 1)
             {
-                if (canvas.PhotoTile(area, ForestPhotos.Of(SkyMoment.Day).Whole, "The Game's Sky", string.Empty, settings.Mode.Value == SkyMode.Game, SkyMark)) settings.Mode.Value = SkyMode.Game;
+                if (skies.Cell("The Game's Sky", "Gorilla Tag's own sky.", settings.Mode.Value == SkyMode.Game, ForestPhotos.Of(SkyMoment.Day).Whole)) settings.Mode.Value = SkyMode.Game;
                 return;
             }
-            SkyEntry entry = SkyLibrary.All[index - 2];
-            if (canvas.PhotoTile(area, ForestPhotos.Of(entry)?.Whole ?? Unpictured, entry.Name, string.Empty, SkyPanel.IsChosen(entry), SkyMark)) SkyController.Choose(entry);
-            if (canvas.Window.Over(area)) canvas.Window.Tip = entry.Description;
+            SkyEntry entry = SkyLibrary.All[index - OwnSkies];
+            if (skies.Cell(entry.Name, entry.Description, SkyPanel.IsChosen(entry), ForestPhotos.Of(entry)?.Whole ?? Unpictured)) SkyController.Choose(entry);
         }
 
         private void DrawMoment(int index, Rect area)
@@ -185,32 +194,38 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawTimeSteps()
         {
-            Rect line = canvas.Take(canvas.Line + 8);
-            line.height = canvas.Line;
             bool raining = TimeManager.TryReadEnvironment(out _, out bool wet) && wet;
-            if (Next(ref line, "Earlier")) TimeManager.StepBack();
-            if (Next(ref line, "Later")) TimeManager.StepForward();
-            if (!Next(ref line, raining ? "Stop Rain" : "Start Rain")) return;
+            Rect line = canvas.Take(canvas.Line + 4);
+            float width = (line.width - StepGap * 2) / 3;
+            if (Step(line, 0, width, "Earlier")) TimeManager.StepBack();
+            if (Step(line, 1, width, "Later")) TimeManager.StepForward();
+            if (!Step(line, 2, width, raining ? "Stop Rain" : "Start Rain")) return;
             if (raining) TimeManager.StopRain();
             else TimeManager.StartRain();
         }
 
-        private bool Next(ref Rect line, string caption)
-        {
-            float width = canvas.ButtonWidth(caption);
-            bool click = canvas.Button(new Rect(line.x, line.y, width, line.height), caption);
-            line.xMin += width + 8;
-            return click;
-        }
+        private bool Step(Rect line, int index, float width, string caption) =>
+            canvas.Button(new Rect(line.x + index * (width + StepGap), line.y, width, canvas.Line), caption);
 
         internal override void DrawSide(AppCanvas canvas, AppView view)
         {
             this.canvas = canvas;
-            Rect picture = canvas.Take(Mathf.Floor(canvas.Width * PhotoRatio) + 4);
-            canvas.Window.Photo(new Rect(picture.x, picture.y + 2, picture.width, picture.height - 4), canvas.Window.ScreenPicture, canvas.Corner);
-            canvas.Title(view == AppView.Sky ? SkyPanel.Summary() : CasterConfig.Zfx.Enabled.Value ? ZfxShadersPanel.Summary() : "ZFX Is Off");
-            canvas.Note("Your game, live behind this window.");
-            canvas.Form(view == AppView.Sky ? sky : light, rows: false);
+            canvas.Heading("Time Of Day");
+            canvas.Mark(TimeMark, MarkStyle.Ring, canvas.TileRing);
+            canvas.Grid(Moments.Length, Moments.Length / 2, TileHeight(Moments.Length / 2, TitleRoom), Gap, drawMoment);
+            DrawTimeSteps();
+            canvas.Form(time, rows: false);
+            DrawSaved();
+            DrawSettings("Adjust The Look", light, PanelId.Zfx);
+            if (canvas.Button(canvas.Take(canvas.Line), "All Look Settings")) Context.Route.Open(AppView.FineTune);
+            DrawSettings("Adjust The Sky", sky, PanelId.Sky);
+        }
+
+        private void DrawSettings(string title, AppForm form, PanelId panel)
+        {
+            ResetButton reset = Context.Reset(panel)!;
+            if (canvas.Heading(title, reset.Changed ? "Reset" : null)) Context.Ask(reset.Question);
+            canvas.Form(form, rows: false);
         }
     }
 }

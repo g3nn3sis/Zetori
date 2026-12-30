@@ -23,8 +23,7 @@ namespace Zetori.Replay.Library
             try
             {
                 var file = new FileInfo(files.PathOf(name));
-                int highlights = HighlightFinder.Find(recording).Count;
-                store.Record(name, RecordingFacts.Of(recording, ReplayFormat.CurrentVersion, highlights, file.Length, file.LastWriteTimeUtc.Ticks));
+                store.Record(name, RecordingFacts.Of(recording, ReplayFormat.CurrentVersion, HighlightFinder.Find(recording), file.Length, file.LastWriteTimeUtc.Ticks));
             }
             catch (Exception e) { Log.Exception(e, $"Saving the details of replay '{name}' failed"); }
         }
@@ -37,7 +36,7 @@ namespace Zetori.Replay.Library
                 ReplayFacts? known = store.Read(loaded.Name)?.Facts;
                 if (loaded.Recording.Map.Length == 0) loaded.Recording.Map = known?.Map ?? string.Empty;
                 int version = known != null && known.Version > 0 ? known.Version : ReplayFormat.CurrentVersion;
-                ReplayFacts facts = RecordingFacts.Of(loaded.Recording, version, loaded.Highlights.Count, file.Length, file.LastWriteTimeUtc.Ticks);
+                ReplayFacts facts = RecordingFacts.Of(loaded.Recording, version, loaded.Highlights, file.Length, file.LastWriteTimeUtc.Ticks);
                 ReplayInfo info = store.Record(loaded.Name, facts, notes => notes.LastOpenedTicks = DateTime.UtcNow.Ticks);
                 edits++;
                 catalog.Update(loaded.Name, info);

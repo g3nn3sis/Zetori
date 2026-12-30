@@ -95,7 +95,7 @@ namespace Zetori.UI.Discovery
                 300f),
             new FeatureHint<PanelId>(
                 "ZfxPresets",
-                () => "ZFX Shaders comes with ten presets, from First Light to Milky Way. Most bring their own hour and sky. Pick one in the ZFX Shaders panel.",
+                () => "ZFX Shaders comes with ten presets, from First Light to Milky Way. Most bring their own hour and sky.",
                 PanelId.Zfx,
                 () => CasterConfig.Zfx.Enabled.Value && InRoom,
                 () => CasterConfig.Zfx.Preset.Value != ZfxPresets.DefaultName || ExploredPanels.IsExplored(PanelId.Zfx),

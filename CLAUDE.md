@@ -158,8 +158,8 @@ Replay/Timeline/       Replay timeline bar
 Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat, and the swipe strips and element feedback the desktop and headset share
 UI/Desktop/            Desktop panels, layout, controls and styling
-UI/Desktop/App/        The App desktop UI: one window with a sidebar, pages and a bottom bar, its frame, looks and settings
-UI/Desktop/App/Pages/  What each page of the App shows: home, players, camera, looks, overlays, replays, match, sound, wardrobe and settings
+UI/Desktop/App/        The App desktop UI: one window with a sidebar, pages and the deck along the bottom, its frame, looks and settings
+UI/Desktop/App/Pages/  What each page of the App shows: home, live, match, sound, broadcast, looks, overlays, wardrobe, replays and settings
 UI/Desktop/Styling/    Desktop panel styles, the theme they set and the IMGUI skin it generates
 UI/Desktop/Workspace/  DockUI, the desktop window framework: PanelWindow and its controls, dialogs, tooltips, the panel list
 UI/Desktop/Workspace/Docking/     Columns, snapping, resizing and dragging windows
@@ -354,17 +354,21 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Desktop panel styles (`Panel Style`) and window features (`Panel Windows`) apply to desktop panels only; the VR panel
   ignores them. Window features are off by default. What `DockUI` remembers for them (tabs, sizes, pins, closed panels) is
   saved in `Window State` in the `Layout` section. See [docs/UI.md](docs/UI.md).
-- The desktop has two UIs, chosen by `CasterConfig.App.Interface`: Panels (`PanelWorkspace`, the default) and App (`AppWorkspace`), both an
+- The desktop has two UIs, chosen by `CasterConfig.App.Interface`: App (`AppWorkspace`, the default) and Panels (`PanelWorkspace`), both an
   `IPanelWorkspace` that `PanelOrchestrator` swaps in `Tick`. App pages are laid out for their job and draw panel content only as forms
   of detailed settings, never as panels or cards in a bigger window. A new panel needs a view in `AppMap`. The App's look is `Theme.Gloss`, set by
   `AppLooks`, and its control drawing sits behind `Style.Gloss`. Anything outside that check also changes Panels.
 - An App page and whether it has a side pane are chosen in the Layout event (`AppShell.Prepare`), and what a page draws must not change
   until the next one, or IMGUI throws. Animate after drawing. Under `AppShell` avoid LINQ and enum `ToString`: they run for every event.
+- The deck (`AppShell.Deck.cs`) is on every App page and is all that shows while the App is folded. Players, camera modes and recording are
+  switched there, so no page repeats them. Add to it through `DeckLayout`, which says what fits.
+- A page that shows the game draws it with `LivePicture`. Put text on it with `canvas.DrawLowerThird` and the level from `Caption`, so it never
+  hides the overlays the player is casting with. Colour from a player or team goes under a tile with `PanelWindow.Tint`.
 - Nothing in the App appears or jumps at once. Mark what is chosen with `AimMark`/`PaintMark` (a plate, line or ring that stretches to the
   next choice), change pages through `AppTurn`, and open parts of a page with `canvas.Reveal`. Rows glide by section and label (`RowSpot`).
 - A setting that changes the size of its own control uses `panel.LateSlider`, which applies on release. `Theme` keeps one set of textures per
   UI scale; one shared set was rebuilt every frame while two scales were on screen, which made search lag.
-- An App page that keeps something running, such as the live player on Players (`PlayerStage`, which has its own camera), does it in `Tick` and
+- An App page that keeps something running, such as the live player on Live (`PlayerStage`, which has its own camera), does it in `Tick` and
   stops it in `Rest`, called while the window is hidden, and `Dispose`.
 - `ShotScout` finds camera angles in any loaded map with raycasts, walking only through open space from the players so it never ends up
   outside the map. `MapScout` runs it in the background as soon as a map loads, whatever page is open, so Home has a shot ready. `ShotRating` scores what a spot sees, and a shot whose picture comes out flat is skipped. Never store positions per

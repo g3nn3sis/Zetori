@@ -6,42 +6,43 @@ using UnityEngine;
 using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.Hud.Overlays;
+using Zetori.Shared.Dynamics;
+using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.InGame.Companions.Views;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class MatchPage : AppPage
     {
-        private const float BoardHeight = 124, ClockShare = 0.26f, PlayerRow = 32, Face = 20, RefreshSeconds = 0.5f;
+        private const float BoardHeight = 176, ClockShare = 0.26f, TintAlpha = 0.6f, BarHeight = 26, PlayerRow = 32, Face = 20, RefreshSeconds = 0.5f, ShareRate = 8f;
+        private static readonly Color DarkInk = new Color(0.11f, 0.05f, 0.01f);
         private readonly MatchSides sides = new MatchSides();
-        private readonly Action first, second, help, board;
+        private readonly Action first, second;
         private readonly AppForm control;
         private AppCanvas canvas = null!;
-        private float nextRead;
+        private readonly int[] scores = new int[2];
+        private readonly string?[] points = new string?[2];
+        private float nextRead, share;
+        private int taggedSeen = -1, playersSeen = -1;
+        private string taggedText = string.Empty, runningText = string.Empty;
 
         internal MatchPage(AppContext context) : base(context)
         {
             first = () => DrawSide(sides.FirstTitle, sides.First);
             second = () => DrawSide(sides.SecondTitle, sides.Second);
-            help = () =>
-            {
-                DrawPitch();
-                DrawTags();
-            };
-            board = DrawScoreboard;
-            control = context.Make("Tag Control", context.Content.Content(PanelId.TagManager), AppView.Live, PanelId.TagManager);
+            control = context.Make("Tag Control", context.Content.Content(PanelId.TagManager), AppView.Score, PanelId.TagManager);
         }
 
         internal override void Actions(AppView view, List<AppAction> actions)
         {
-            if (view != AppView.Live) base.Actions(view, actions);
+            if (view != AppView.Score) base.Actions(view, actions);
             if (AutoRefController.Enabled) actions.Add(new AppAction("Turn AutoRef Off", AutoRefController.Disable));
         }
 
         internal override void Draw(AppCanvas canvas, AppView view)
         {
             this.canvas = canvas;
-            if (view != AppView.Live)
+            if (view != AppView.Score)
             {
                 base.Draw(canvas, view);
                 return;
@@ -52,13 +53,44 @@ namespace Zetori.UI.Desktop.App.Pages
                 sides.Read();
             }
             DrawBoard();
+            DrawTagged();
             if (sides.First.Count + sides.Second.Count > 0) canvas.Split(0.5f, first, second);
-            if (AutoRefController.Enabled)
+            if (!AutoRefController.Enabled) return;
+            canvas.Heading("Referee");
+            canvas.Form(Context.Form(PanelId.AutoRefMatch));
+        }
+
+        internal override bool HasSide(AppView view) => view == AppView.Score;
+
+        internal override void DrawSide(AppCanvas canvas, AppView view)
+        {
+            this.canvas = canvas;
+            if (!AutoRefController.Enabled) DrawPitch();
+            DrawTags();
+            DrawScoreboard();
+        }
+
+        private void DrawTagged()
+        {
+            int players = Context.Roster.All.Count, tagged = 0;
+            if (players == 0) return;
+            foreach (AppPlayer player in Context.Roster.All)
+                if (player.Tagged) tagged++;
+            canvas.Heading("Tagged Against Running");
+            Rect bar = canvas.Take(BarHeight);
+            if (canvas.Painting) share = canvas.Theme.ReducedMotion ? tagged / (float)players : Easing.Approach(share, tagged / (float)players, ShareRate, Time.unscaledDeltaTime);
+            float split = Mathf.Round(bar.width * share);
+            canvas.Window.Painter.DrawWash(bar, 0.12f);
+            if (split > 1 && canvas.Painting) canvas.Window.Ring(new Rect(bar.x, bar.y, split, bar.height), AppCanvas.WarningInk, bar.height, canvas.Theme.ControlRadius);
+            if (tagged != taggedSeen || players != playersSeen)
             {
-                canvas.Heading("Referee");
-                canvas.Form(Context.Form(PanelId.AutoRefMatch));
+                (taggedSeen, playersSeen) = (tagged, players);
+                (taggedText, runningText) = ($"{tagged} tagged", $"{players - tagged} running");
             }
-            else canvas.Split(0.5f, help, board);
+            float room = canvas.Window.MeasureRow(taggedText) + 24;
+            if (split >= room) canvas.Text(new Rect(bar.x + 12, bar.y, split - 12, bar.height), taggedText, ink: DarkInk);
+            else canvas.Text(new Rect(bar.x + split + 12, bar.y, room, bar.height), taggedText, ink: tagged > 0 ? AppCanvas.WarningInk : null);
+            canvas.Text(new Rect(bar.x, bar.y, bar.width - 12, bar.height), runningText, opacity: 0.8f, right: true);
         }
 
         private void DrawPitch()
@@ -74,13 +106,13 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawScoreboard()
         {
             canvas.Heading("On Screen");
-            canvas.Form(Context.Form(PanelId.Scoreboard));
+            canvas.Form(Context.Form(PanelId.Scoreboard), rows: false);
         }
 
         private void DrawTags()
         {
             canvas.Heading("Tag Control");
-            canvas.Form(control);
+            canvas.Form(control, rows: false);
         }
 
         private void DrawBoard()
@@ -88,11 +120,11 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Space(4);
             Rect area = canvas.Take(BoardHeight);
             float clock = area.width * ClockShare, side = (area.width - clock) / 2;
-            DrawTeam(new Rect(area.x, area.y, side, area.height), Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName.Value, CasterConfig.ScoreboardTeamAScore.Value, sides.FirstTint);
-            DrawTeam(new Rect(area.xMax - side, area.y, side, area.height), Scoreboard.Team.B, CasterConfig.ScoreboardTeamBName.Value, CasterConfig.ScoreboardTeamBScore.Value, sides.SecondTint);
+            DrawTeam(new Rect(area.x, area.y, side, area.height), Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName.Value, CasterConfig.ScoreboardTeamAScore.Value, sides.FirstTint, false);
+            DrawTeam(new Rect(area.xMax - side, area.y, side, area.height), Scoreboard.Team.B, CasterConfig.ScoreboardTeamBName.Value, CasterConfig.ScoreboardTeamBScore.Value, sides.SecondTint, true);
             var middle = new Rect(area.x + side, area.y, clock, area.height);
-            canvas.Centred(new Rect(middle.x, middle.y + 8, middle.width, 18), Scoreboard.HalfName, growth: -1, opacity: 0.6f);
-            canvas.Centred(new Rect(middle.x, middle.y + 24, middle.width, 48), Scoreboard.TimeString, bold: true, growth: 26);
+            canvas.Centred(new Rect(middle.x, middle.y + 22, middle.width, 18), Scoreboard.HalfName, growth: -1, opacity: 0.6f);
+            canvas.Centred(new Rect(middle.x, middle.y + 40, middle.width, 60), Scoreboard.TimeString, bold: true, growth: 34);
             bool manual = !Scoreboard.Driven;
             float width = Mathf.Min(112, (middle.width - 28) / 2), y = middle.yMax - canvas.Line - 12;
             if (canvas.Button(new Rect(middle.center.x - width - 4, y, width, canvas.Line), Scoreboard.Running ? "Pause" : "Start", !Scoreboard.Running, manual)) Scoreboard.ToggleRun();
@@ -101,16 +133,27 @@ namespace Zetori.UI.Desktop.App.Pages
             else if (Scoreboard.Seconds > 0 && canvas.Window.QuietButton(new Rect(middle.xMax - 58, middle.y + 6, 54, 22), "Reset")) Scoreboard.ResetTimer();
         }
 
-        private void DrawTeam(Rect area, Scoreboard.Team team, string name, int score, Color tint)
+        private string Points(Scoreboard.Team team, int score)
         {
+            int slot = (int)team;
+            if (points[slot] == null || scores[slot] != score) (scores[slot], points[slot]) = (score, score.ToString());
+            return points[slot]!;
+        }
+
+        private void DrawTeam(Rect area, Scoreboard.Team team, string name, int score, Color tint, bool mirrored)
+        {
+            const float step = 34, padding = 18;
+            canvas.Window.Tint(area, PanelSkin.WithAlpha(tint, TintAlpha), canvas.Theme.CornerRadius, mirrored);
             canvas.Window.Painter.DrawTile(area, 0, 0);
-            canvas.Window.Dot(new Rect(area.x + 16, area.y + 17, 14, 14), tint);
-            canvas.Text(new Rect(area.x + 38, area.y + 12, area.width - 44, 24), name, bold: true, growth: 3);
-            canvas.Text(new Rect(area.x + 16, area.y + 42, 120, 66), score.ToString(), bold: true, growth: 40);
+            var inner = new Rect(area.x + padding, area.y, area.width - padding * 2, area.height);
+            canvas.Text(new Rect(inner.x, area.y + 14, inner.width, 24), canvas.Window.Shortened(name, inner.width), bold: true, growth: 4, right: mirrored);
+            string total = Points(team, score);
+            float wide = canvas.Window.MeasureBold(total, 56);
+            canvas.Text(new Rect(mirrored ? inner.xMax - wide : inner.x, area.y + 44, wide + 8, 84), total, bold: true, growth: 56);
             bool manual = !Scoreboard.Driven;
-            const float step = 34;
-            if (canvas.Button(new Rect(area.xMax - step * 2 - 20, area.yMax - step - 14, step, step), "-", enabled: manual && score > 0)) Scoreboard.AddScore(team, -1);
-            if (canvas.Button(new Rect(area.xMax - step - 14, area.yMax - step - 14, step, step), "+", enabled: manual)) Scoreboard.AddScore(team, 1);
+            float x = mirrored ? inner.xMax - step * 2 - 6 : inner.x, y = area.yMax - step - 12;
+            if (canvas.Button(new Rect(x, y, step, step - 4), "-", enabled: manual && score > 0)) Scoreboard.AddScore(team, -1);
+            if (canvas.Button(new Rect(x + step + 6, y, step, step - 4), "+", enabled: manual)) Scoreboard.AddScore(team, 1);
         }
 
         private void DrawSide(string title, IReadOnlyList<VRRig> rigs)

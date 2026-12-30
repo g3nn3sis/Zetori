@@ -6,6 +6,8 @@ using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.Hud;
 using Zetori.Hud.Editing;
+using Zetori.Hud.Looks;
+using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Icons;
 
@@ -13,17 +15,20 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class OverlaysPage : AppPage
     {
-        private const string RowMark = "overlays";
-        private const float TallestStage = 350, RowHeight = 36;
+        private const string TileMark = "overlays", SetupMark = "setups";
+        private static readonly string[] Setups = HudLooks.All.Select(look => look.Name).ToArray();
+        private const float SettingsRoom = 210, LeastStage = 180, TileHeight = 64, NarrowestTile = 104, Gap = 8;
         private readonly HudBoxes boxes = new HudBoxes();
         private PanelId chosen = PanelId.Scoreboard;
         private readonly AppTurn sideTurn = new AppTurn();
         private readonly Action<int> drawSettings;
+        private readonly Action<int, Rect> drawTile;
         private AppCanvas canvas = null!;
 
         internal OverlaysPage(AppContext context) : base(context)
         {
             drawSettings = DrawSettings;
+            drawTile = DrawTile;
             sideTurn.Start(Array.IndexOf(AppOverlays.All, chosen));
         }
 
@@ -46,16 +51,21 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             this.canvas = canvas;
             float shape = Screen.width / (float)Mathf.Max(1, Screen.height);
-            float height = Mathf.Min(TallestStage, Mathf.Floor(canvas.Width / shape));
+            float height = Mathf.Floor(Mathf.Min(canvas.Width / shape, Mathf.Max(LeastStage, canvas.ViewHeight - SettingsRoom)));
             Rect line = canvas.Take(height + 8);
             float width = height * shape;
             var stage = new Rect(line.x + (line.width - width) / 2, line.y + 2, width, height);
             canvas.Window.Photo(stage, canvas.Window.ScreenPicture, 8);
             Arrange(stage);
             canvas.Note("Your screen, live. Drag an overlay to move it, scroll over it to resize it, right-click it to put it back.");
-            canvas.Space(6);
-            canvas.Mark(RowMark);
-            foreach (PanelId id in AppOverlays.All) DrawRow(id);
+            canvas.Heading("One-Click Setups");
+            int setup = canvas.Chips(SetupMark, Setups, -1, out int pointed);
+            if (setup >= 0) HudLookApplier.Apply(HudLooks.All[setup]);
+            if (pointed >= 0) canvas.Window.Tip = HudLooks.All[pointed].Description;
+            canvas.Heading("Overlays");
+            canvas.Mark(TileMark, MarkStyle.Ring, canvas.Theme.CornerRadius);
+            int count = AppOverlays.All.Length, fits = Mathf.FloorToInt((canvas.Width + Gap) / (NarrowestTile + Gap));
+            canvas.Grid(count, fits >= count ? count : count / 2, TileHeight, Gap, drawTile);
         }
 
         private void Arrange(Rect stage)
@@ -118,20 +128,17 @@ namespace Zetori.UI.Desktop.App.Pages
             return null;
         }
 
-        private void DrawRow(PanelId id)
+        private void DrawTile(int index, Rect area)
         {
+            PanelId id = AppOverlays.All[index];
             ConfigEntry<bool> entry = AppOverlays.Switch(id);
-            Rect row = canvas.Take(RowHeight);
-            var control = new Rect(row.xMax - 40, row.y, 42, row.height);
-            entry.Value = canvas.Window.Switch(control, entry.Value);
-            var area = new Rect(row.x - AppCanvas.Bleed, row.y, row.width - 40, row.height);
+            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area), 0);
+            entry.Value = canvas.Window.Switch(new Rect(area.xMax - 44, area.y + 6, 38, 24), entry.Value);
             if (canvas.Window.Pressed(area)) chosen = id;
             if (!canvas.Painting) return;
-            var plate = new Rect(area.x, area.y, row.width + AppCanvas.Bleed * 2, area.height);
-            if (chosen == id) canvas.Window.AimMark(RowMark, (int)id, plate);
-            canvas.Window.Painter.DrawWash(plate, 0.07f * canvas.Window.Lit(area));
-            canvas.Icon(new Rect(row.x + 2, row.center.y - 7, 14, 14), IconLibrary.Graphic(PanelCatalog.Icon(id)), PanelSkin.WithAlpha(canvas.Theme.Text, 0.75f));
-            canvas.Text(new Rect(row.x + 28, row.y, 240, row.height), PanelCatalog.Title(id));
+            if (chosen == id) canvas.Window.AimMark(TileMark, (int)id, area);
+            canvas.Icon(new Rect(area.x + 12, area.y + 11, 14, 14), IconLibrary.Graphic(PanelCatalog.Icon(id)), PanelSkin.WithAlpha(canvas.Theme.Text, 0.8f));
+            canvas.Window.Fitted(new Rect(area.x + 12, area.yMax - 27, area.width - 16, 18), PanelCatalog.Title(id), 0.95f);
         }
 
         internal override void DrawSide(AppCanvas canvas, AppView view)

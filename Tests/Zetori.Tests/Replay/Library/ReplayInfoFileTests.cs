@@ -116,6 +116,40 @@ namespace Zetori.Tests.Replay.Library
         }
 
         [Fact]
+        public void HighlightTimesComeBackAndAreMissingFromOlderFiles()
+        {
+            var facts = new ReplayFacts(1, 2, 60f, 11, 0, Array.Empty<string>(), "Forest", false, 2, true, new[] { 12.5f, 40f });
+            Assert.True(ReplayInfoFile.Write(path, new ReplayInfo(facts, new ReplayNotes { Favourite = true })));
+            Assert.Equal(SidecarState.Loaded, ReplayInfoFile.Read(path, out ReplayInfo? read));
+            Assert.Equal(new[] { 12.5f, 40f }, read!.Facts.HighlightTimes);
+
+            File.Delete(path);
+            Assert.True(SidecarFile.Write(path, ReplayInfoFile.Magic, 1, WriteFirstFormat));
+            Assert.Equal(SidecarState.Loaded, ReplayInfoFile.Read(path, out read));
+            Assert.Equal(3, read!.Facts.HighlightCount);
+            Assert.Empty(read.Facts.HighlightTimes);
+            Assert.True(read.Notes.Favourite);
+        }
+
+        private static void WriteFirstFormat(BinaryWriter writer)
+        {
+            writer.Write(1L);
+            writer.Write(2L);
+            writer.Write(60f);
+            writer.Write(11);
+            writer.Write(0);
+            writer.Write(0);
+            writer.Write("Forest");
+            writer.Write(false);
+            writer.Write(3);
+            writer.Write(true);
+            writer.Write(true);
+            writer.Write(string.Empty);
+            writer.Write(0);
+            writer.Write(0L);
+        }
+
+        [Fact]
         public void ATruncatedFileIsDamaged()
         {
             Assert.True(ReplayInfoFile.Write(path, new ReplayInfo(Facts(), new ReplayNotes())));

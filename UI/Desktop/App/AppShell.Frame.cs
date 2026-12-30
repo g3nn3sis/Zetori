@@ -11,7 +11,7 @@ namespace Zetori.UI.Desktop.App
     internal sealed partial class AppShell
     {
         private const float EdgeReach = 5, CornerReach = 14;
-        private AppFrame frame;
+        private AppFrame frame, deckPlace;
         private AppFrame grabbedFrame;
         private Vector2 grabbedAt;
         private WindowEdge resizing;
@@ -26,13 +26,35 @@ namespace Zetori.UI.Desktop.App
 
         private AppFrame Room { get; set; }
 
-        internal void Restore() => frame = AppFrame.TryParse(settings.Frame.Value, out AppFrame stored) ? stored : default;
+        internal bool Unfolded => unfolded && !Folded;
+
+        private bool Folded => settings.Folded.Value;
+
+        private AppFrame DeckFrame
+        {
+            get
+            {
+                AppFrame foot = AppFrame.AtFoot(Room, DeckLayout.FoldedWidth, DeckLayout.Height);
+                return deckPlace.Width <= 0 ? foot : new AppFrame(deckPlace.X, deckPlace.Y, foot.Width, foot.Height).Held(Room);
+            }
+        }
+
+        private float OpenHeight => settings.Maximized.Value ? Room.Height : frame.Within(Room).Height;
+
+        internal void Unfold() => settings.Folded.Value = false;
+
+        internal void Restore()
+        {
+            frame = AppFrame.TryParse(settings.Frame.Value, out AppFrame stored) ? stored : default;
+            deckPlace = AppFrame.TryParse(settings.Deck.Value, out AppFrame place) ? place : default;
+        }
 
         internal void Reset()
         {
             settings.Frame.Value = string.Empty;
-            settings.Maximized.Value = false;
-            frame = default;
+            settings.Deck.Value = string.Empty;
+            settings.Maximized.Value = settings.Folded.Value = false;
+            frame = deckPlace = default;
         }
 
         public Rect Place(float screenWidth, float screenHeight)
@@ -41,7 +63,7 @@ namespace Zetori.UI.Desktop.App
             Room = new AppFrame(Margin, Top, screenWidth - Margin * 2, Mathf.Max(AppFrame.LeastHeight, bottom - Top));
             Rescale(screenHeight);
             if (frame.Width <= 0) frame = AppFrame.Centred(Room);
-            AppFrame wanted = settings.Maximized.Value ? Room : frame.Within(Room);
+            AppFrame wanted = Folded ? DeckFrame : settings.Maximized.Value ? Room : frame.Within(Room);
             AppFrame shown = glide.Step(wanted, Mathf.Min(Time.unscaledDeltaTime, LongestStep), Still || holding);
             return new Rect(shown.X, shown.Y, shown.Width, shown.Height);
         }
@@ -52,6 +74,7 @@ namespace Zetori.UI.Desktop.App
             unitsSeen = units;
             if (before <= 0 || Mathf.Approximately(before, units) || frame.Width <= 0) return;
             frame = frame.Rescaled(before / units).Within(Room);
+            if (deckPlace.Width > 0) deckPlace = deckPlace.Rescaled(before / units);
             glide.Forget();
             Begin();
             saved = false;
@@ -76,7 +99,7 @@ namespace Zetori.UI.Desktop.App
                 else if (type == EventType.MouseUp || e.rawType == EventType.MouseUp || !GUI.enabled) Release(e);
                 return;
             }
-            if (settings.Maximized.Value || !GUI.enabled) return;
+            if (settings.Maximized.Value || Folded || !GUI.enabled) return;
             Vector2 point = e.mousePosition;
             WindowEdge edge = EdgeZones.Hit((point.x, point.y), (size.x, size.y), EdgeReach, CornerReach);
             if (edge == WindowEdge.None) return;
@@ -105,9 +128,10 @@ namespace Zetori.UI.Desktop.App
             {
                 if (type == EventType.MouseDrag)
                 {
-                    if (settings.Maximized.Value) Detach(size);
+                    if (settings.Maximized.Value && !Folded) Detach(size);
                     Vector2 by = ScreenPoint - grabbedAt;
-                    frame = grabbedFrame.Moved(by.x, by.y).Within(Room);
+                    if (Folded) deckPlace = grabbedFrame.Moved(by.x, by.y).Held(Room);
+                    else frame = grabbedFrame.Moved(by.x, by.y).Within(Room);
                     saved = false;
                     e.Use();
                 }
@@ -117,7 +141,8 @@ namespace Zetori.UI.Desktop.App
             if (!GUI.enabled || type != EventType.MouseDown || e.button != 0 || !window.Over(handle)) return;
             if (e.clickCount == 2)
             {
-                settings.Maximized.Value = !settings.Maximized.Value;
+                if (Folded) Unfold();
+                else settings.Maximized.Value = !settings.Maximized.Value;
                 e.Use();
                 return;
             }
@@ -137,7 +162,7 @@ namespace Zetori.UI.Desktop.App
             GUIUtility.hotControl = control;
             holding = true;
             grabbedAt = ScreenPoint;
-            grabbedFrame = frame.Within(Room);
+            grabbedFrame = Folded ? DeckFrame : frame.Within(Room);
             e.Use();
         }
 
@@ -154,6 +179,7 @@ namespace Zetori.UI.Desktop.App
             if (saved || holding || Event.current.type != EventType.Repaint) return;
             saved = true;
             settings.Frame.Value = frame.Format();
+            settings.Deck.Value = deckPlace.Width > 0 ? deckPlace.Format() : string.Empty;
         }
     }
 }

@@ -24,6 +24,10 @@ namespace Zetori.UI.Desktop.App
         private const float ColumnGap = 32, ChipRoom = 26, ChipGap = 6;
         private readonly List<Rect> chips = new List<Rect>();
         private const string ItemGroup = "items";
+        internal const float PlateCorner = 8;
+        private const float ThirdHeight = 64, ThirdInset = 12, ThirdPadding = 15, ThirdTint = 0.5f;
+        private const int ThirdGrowth = 11;
+        private static readonly Color PlateShade = new Color(0.03f, 0.032f, 0.047f, 0.74f);
 
         internal PanelWindow Window { get; private set; } = null!;
 
@@ -182,6 +186,52 @@ namespace Zetori.UI.Desktop.App
 
         private void DrawVoice(Rect ring, float loud) => Window.Ring(ring, PanelSkin.WithAlpha(Theme.Accent, loud), Window.WholePixels(2), ring.width / 2);
 
+        internal Rect LowerThird(Rect picture, string title, string about)
+        {
+            float wide = Mathf.Max(Window.MeasureBold(title, ThirdGrowth), Window.MeasureRow(about)) + ThirdPadding * 2 + 6;
+            return new Rect(picture.x + ThirdInset, picture.yMax - ThirdInset - ThirdHeight, Mathf.Min(wide, picture.width - ThirdInset * 2), ThirdHeight);
+        }
+
+        internal void DrawLowerThird(Rect area, string title, string about, Color tint, float level, Color? ink = null)
+        {
+            if (!Painting || level <= 0) return;
+            Color outer = GUI.color;
+            GUI.color = outer * new Color(1, 1, 1, level);
+            Plate(area);
+            Window.Tint(area, PanelSkin.WithAlpha(tint, ThirdTint), PlateCorner);
+            float room = area.width - ThirdPadding * 2 + 6;
+            Text(new Rect(area.x + ThirdPadding, area.y + 8, room, 30), title, bold: true, growth: ThirdGrowth, ink: Color.white);
+            Text(new Rect(area.x + ThirdPadding, area.y + 37, room, 18), about, opacity: 0.85f, ink: ink ?? Color.white);
+            GUI.color = outer;
+        }
+
+        internal void Plate(Rect area)
+        {
+            if (Painting) Window.Ring(area, PlateShade, area.height, PlateCorner);
+        }
+
+        internal bool PictureCard(Rect area, Texture? picture, string about, string title)
+        {
+            bool clicked = Window.Pressed(area);
+            if (!Painting) return clicked;
+            Window.Photo(area, picture, Corner, Mathf.Lerp(PhotoLight, 1.08f, Window.Lit(area)));
+            Window.Shade(area, Corner);
+            Text(new Rect(area.x + 14, area.yMax - 48, area.width - 22, 16), about, opacity: 0.75f, growth: -1, ink: Color.white);
+            Text(new Rect(area.x + 14, area.yMax - 31, area.width - 22, 20), Window.Shortened(title, area.width - 34), bold: true, growth: 2, ink: Color.white);
+            return clicked;
+        }
+
+        internal bool IconButton(Rect area, IconGraphic icon, string tip)
+        {
+            bool clicked = Window.Pressed(area);
+            if (!Painting) return clicked;
+            float level = Window.Lit(area);
+            Window.Painter.DrawWash(area, 0.09f * level);
+            Icon(new Rect(area.center.x - 7, area.center.y - 7, 14, 14), icon, PanelSkin.WithAlpha(Theme.Text, Mathf.Lerp(0.7f, 1, level)));
+            if (Window.Over(area)) Window.Tip = tip;
+            return clicked;
+        }
+
         internal bool PhotoTile(Rect area, Thumbnail thumbnail, string title, string about, bool chosen, string group)
         {
             var picture = new Rect(area.x + 3, area.y + 3, area.width - 6, area.height - 6 - (about.Length > 0 ? 40 : 24));
@@ -196,19 +246,11 @@ namespace Zetori.UI.Desktop.App
 
         internal float TileRing => Corner + 3;
 
-        internal bool IconTile(Rect area, IconGraphic? icon, string title, bool on)
-        {
-            bool clicked = Window.Pressed(area, ControlRole.Option);
-            float amount = Window.Eased(on);
-            if (!Painting) return clicked;
-            Window.Painter.DrawTile(area, Window.Lit(area), amount);
-            Icon(new Rect(area.x + 12, area.y + 11, PanelSkin.IconSize, PanelSkin.IconSize), icon, Color.Lerp(PanelSkin.WithAlpha(Theme.Text, 0.6f), Theme.Accent, amount));
-            Window.Fitted(new Rect(area.x + 12, area.yMax - 27, area.width - 16, 18), title, Mathf.Lerp(0.7f, 1, amount));
-            return clicked;
-        }
+        internal int Chips(string group, IReadOnlyList<string> names, int chosen) => Chips(group, names, chosen, out _);
 
-        internal int Chips(string group, IReadOnlyList<string> names, int chosen)
+        internal int Chips(string group, IReadOnlyList<string> names, int chosen, out int pointed)
         {
+            pointed = -1;
             float room = Width, x = 0;
             int rows = 1;
             chips.Clear();
@@ -228,7 +270,10 @@ namespace Zetori.UI.Desktop.App
             Mark(group);
             int picked = chosen;
             for (int i = 0; i < names.Count; i++)
+            {
+                if (Window.Over(On(block, chips[i]))) pointed = i;
                 if (Window.ChipButton(On(block, chips[i]), names[i], i == chosen)) picked = i;
+            }
             return picked;
         }
 

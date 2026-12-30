@@ -71,29 +71,41 @@ IMGUI rules the framework relies on:
 
 ## The App UI
 
-**Interface → Desktop UI** switches between **Panels**, the separate windows in columns, and **App**, one window with a sidebar of
-ten places, a page for each and a bar along the bottom for the watched player, camera mode, recording and microphone.
+**Interface → Desktop UI** switches between **App**, the default, and **Panels**, the separate windows in columns. The App is one
+window with a sidebar of ten places, a page for each, and the deck along the bottom: the live picture, the watched player, a face for
+everyone with their number key, the camera modes, recording and the microphone.
+
+`DeckLayout` decides what fits on the deck and drops the rest in a fixed order: people, ping, frame rate, the microphone's words, the
+picture, the word beside the record button, the name. The button beside maximize folds the App down to the deck. `AppShell.Unfolded`
+says when a page is on screen again, and `OpenHeight` keeps pages laid out for their full height on the way there.
 
 `AppMap` lists the places, their tabs (`AppView`) and the tab that shows each `PanelId`. A new panel needs an entry there.
-Pages in `UI/Desktop/App/Pages/` are laid out for the App with `AppCanvas`: player tables, photo tiles, the live screen, the score.
+Pages in `UI/Desktop/App/Pages/` are laid out for the App with `AppCanvas`: player cards, photo strips, the live screen, the score.
 Their detailed settings are a form, `canvas.Form(Context.Form(id))`, which draws the panel's own content as settings rows. In a row
 the `Hint` that follows a control is its description, a fold is a heading, a row to open or a chip (`FormFolds`), and in an empty text
 field it is the prompt. So a panel with labels and hints needs no other work to look right in the App.
 
 `AppWorkspace` replaces `PanelWorkspace` while the App is on. Its `DockUI` holds a single `PanelWindow` with an `IWindowShell`:
 the shell places the window and draws all of it, so keyboard navigation, menus, dialogs and help work as they do in Panels.
-`AppShell` is that shell, split into its frame, sidebar and bottom bar. `AppRegion` is a scrolling part of a page. `AppRoute` holds the
+`AppShell` is that shell, split into its frame, sidebar, header and deck. `AppBadges` reads what the sidebar says beside a place. `AppRegion` is a scrolling part of a page. `AppRoute` holds the
 open tab, `AppMap` the places, `AppFrame` the window's position and size, and `AppTurn` and `AppGlide` how pages and the window move.
 These have no Unity types and are tested.
 
-Players shows the chosen player live: `PlayerStage` films them with `InGameMirror`, as the wardrobe and the headset do, only while the
+Live has the Stage, the players, the camera, framing and movement. `LivePicture` draws the player's screen inside a page and knows where
+the HUD overlays are on it, so text over the picture steps aside for them and for the pointer. Stage and Players show the chosen
+player beside them: `PlayerStage` films them with `InGameMirror`, as the wardrobe and the headset do, only while the
 page is on screen. `AppPlayerFacts` reads the numbers, the cheat and mod signals and the recorded players of a replay. `AppPlaces`
-holds the teleports shown on Home, on your own player and under Camera, Movement.
+holds the teleports shown on Home, on your own player and under Live, Movement.
 
 The picture at the top of Home is `MapCinema`, a second camera that films the loaded map from angles `MapScout` finds as soon as the map loads. One shot fades into the next, and your own view is
 never used in its place. It draws at most
 40 small pictures a second, only while Home is on screen, and never with a headset on. **Map Camera** under Appearance turns it off.
 Effects shows each group's effects live through `EffectStudio`, a small stage high above the map that no other camera draws.
+
+Looks opens on Scene: look and sky as a `PhotoStrip` each under the live picture, with the time of day, saved looks and adjustments
+beside them. Hold To Compare calls `ZfxController.Compare` every frame, which leaves ZFX out of the game window. Sound has `RoomMix`, a
+fader for each player. Replays shows the chosen replay large with its highlights marked. Their times are in the replay's info file
+since format 2, so a replay recorded before that gets its marks the next time it is played.
 
 Search is a page of the App. The field in the title bar, or `/`, opens it; Up, Down and Enter pick a result, which opens its page and
 lights up the setting. `AppFinder` reads one form a frame while the App is idle, so typing never waits for it.
@@ -129,11 +141,16 @@ The headset and HUD editor use the full gradient.
   notification placement, icons and text at 720p, 1080p and 4K.
 - Drag panels with snapping on and off, switch presets and restart. Check wide panels,
   bottom docking and both timeline positions during replay.
-- Set **Interface → Desktop UI** to **App**. Open every section, search for a setting in a closed fold and open it with Enter, open the wardrobe and leave it, and
+- In the App, open every section, search for a setting in a closed fold and open it with Enter, open the wardrobe and leave it, and
   switch back to Panels. Move, resize and maximise the window, change its **Size**, restart and check that it comes back where it was.
 - With the App on, start a replay with the timeline at the top and at the bottom. Check that the window stays clear of it, and
   that WASD, Freecam and clicks on the map ignore the mouse while it is over the window.
-- In a room with the App on, pick each player on **Players**. Check that they move, that dragging turns them, and the numbers, voice
+- Fold the App down to the deck, drag it, switch players and cameras from it, press `/` to search and double-click it to open the App
+  again. Restart while it is folded. Do the same during a replay with the timeline at the bottom.
+- On **Live**, turn on the scoreboard, leaderboard and kill feed and check that the text over the picture steps aside for them.
+- On **Looks**, hold **Hold To Compare** with ZFX on, by day and at night, and check that the picture settles when you let go.
+- On **Sound**, move each player's fader and check how loud they get.
+- In a room with the App on, pick each player on **Live, Players**. Check that they move, that dragging turns them, and the numbers, voice
   ring, mute, teleports and signals. Do the same during a replay.
 - Open Home in several maps, by day, at night and with ZFX on. Check the angles, the fades between them and the frame rate, and that
   changing map starts over. Open Looks, Effects and check each group's live preview while moving its sliders.

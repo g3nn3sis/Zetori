@@ -15,13 +15,15 @@ namespace Zetori.UI.Desktop.App
     internal sealed partial class AppShell : IWindowShell, IDisposable
     {
         private const float Margin = 10;
-        private const float HeaderHeight = 60, TabsHeight = 34, TabsFoot = 6, BarHeight = 58, NarrowSide = 250;
+        private const float HeaderHeight = 60, TabsHeight = 34, TabsFoot = 6, NarrowSide = 250;
         private const float PagePadding = 24, SidePadding = 18, RightPadding = 18;
         private const float SettingsNav = 180, WidestForm = 860;
         private const float DriftAcross = 22, DriftDown = 16;
         private const float SideSeconds = 0.24f, LongestStep = 0.05f;
         private const float TabReach = 10, TabGap = 26, TabRoom = 0.75f, TabSeconds = 0.3f;
+        private const float FoldStart = 120, FoldEnd = 340;
         private const string TabMark = "tabs", SectionMark = "sections";
+        private static readonly Color DeckShade = new Color(1, 1, 1, 0.045f);
         private readonly AppContext context;
         private readonly AppSettings settings;
         private readonly AppRoute route;
@@ -30,9 +32,11 @@ namespace Zetori.UI.Desktop.App
         private readonly AppRegion body = new AppRegion("Page"), side = new AppRegion("Side"), list = new AppRegion("Sections");
         private readonly PanelState own = new PanelState();
         private readonly AppTurn turn = new AppTurn();
+        private readonly AppBadges badges = new AppBadges();
         private readonly Action<IPanelSurface> drawBody, drawSide, drawSettingsNav;
         private readonly Action hide;
-        private bool crossing = true;
+        private bool crossing = true, unfolded = true, opening;
+        private float presence = 1, openFloor;
         private readonly float[] tabLevels = new float[Enum.GetValues(typeof(AppView)).Length];
         private float beside, width;
 
@@ -44,8 +48,8 @@ namespace Zetori.UI.Desktop.App
             route = context.Route;
             pages = new AppPage[]
             {
-                new HomePage(context), new PlayersPage(context), new CameraPage(context), new LooksPage(context), new OverlaysPage(context),
-                new ReplaysPage(context), new MatchPage(context), new SoundPage(context), new WardrobePage(context), new SettingsPage(context), new SearchPage(context)
+                new HomePage(context), new LivePage(context), new MatchPage(context), new SoundPage(context), new BroadcastPage(context), new LooksPage(context),
+                new OverlaysPage(context), new WardrobePage(context), new ReplaysPage(context), new SettingsPage(context), new SearchPage(context)
             };
             context.Ask = question => canvas.Window.Confirm(question);
             context.Seek = form => pages[(int)route.Page].Seek(form);
@@ -62,7 +66,7 @@ namespace Zetori.UI.Desktop.App
 
         public IReadOnlyList<PanelState> States => context.States;
 
-        public bool WantsPicture => Page.ShowsScreen(Shown);
+        public bool WantsPicture => unfolded && (monitor > 0 || Page.ShowsScreen(Shown));
 
         private AppView Shown => (AppView)turn.Shown;
 
@@ -95,12 +99,28 @@ namespace Zetori.UI.Desktop.App
         {
             canvas.On(window);
             width = size.x;
-            if (Event.current.type == EventType.Layout) Prepare(window);
+            if (Event.current.type == EventType.Layout) Prepare(window, size);
             Resize(window, size);
-            float left = Span, floor = size.y - BarHeight;
+            float floor = size.y - DeckLayout.Height;
+            Color whole = GUI.color;
+            if (unfolded)
+            {
+                GUI.color = whole * new Color(1, 1, 1, presence);
+                DrawPage(window, size, floor);
+                GUI.color = whole;
+            }
+            else window.Painter.DrawPlate(new Rect(Vector2.zero, size), DeckShade, DeckShade);
+            DrawDeck(window, new Rect(0, floor, size.x, DeckLayout.Height));
+            if (Event.current.type == EventType.Repaint) Advance();
+            Move(window, size, Folded ? new Rect(Vector2.zero, size) : new Rect(0, 0, size.x, HeaderHeight));
+            Save();
+        }
+
+        private void DrawPage(PanelWindow window, Vector2 size, float floor)
+        {
+            float left = Span;
             DrawPlates(window, size, left, floor);
             DrawSidebar(window, new Rect(0, 0, left, floor));
-            DrawBar(window, new Rect(0, floor, size.x, BarHeight));
             DrawHeader(window, new Rect(left, 0, size.x - left, HeaderHeight));
             float top = HeaderHeight;
             Color outer = GUI.color;
@@ -118,7 +138,7 @@ namespace Zetori.UI.Desktop.App
             float share = Easing.InOutCubic(beside), sideWidth = Narrow ? NarrowSide : Page.SideWidth(Shown), right = size.x - sideWidth * share;
             float room = right - left - PagePadding - RightPadding;
             float spare = settingsPage ? Mathf.Max(0, room - WidestForm) : 0;
-            canvas.ViewHeight = floor - top;
+            canvas.ViewHeight = Mathf.Max(opening ? openFloor : floor, AppFrame.LeastHeight - DeckLayout.Height) - top;
             body.Draw(window, new Rect(left, top, right - left - 2, floor - top), PagePadding, RightPadding + spare, Drift, Still, plate, drawBody);
             if (beside > 0)
             {
@@ -126,17 +146,20 @@ namespace Zetori.UI.Desktop.App
                 side.Draw(window, new Rect(right + 1, top, sideWidth - 3, floor - top), SidePadding, SidePadding - 2, Drift, Still, plate, drawSide);
             }
             GUI.color = outer;
-            if (Event.current.type == EventType.Repaint) Advance();
-            Move(window, size, new Rect(0, 0, size.x, HeaderHeight));
-            Save();
         }
 
         private Vector2 Drift => Still ? Vector2.zero : crossing || Section == AppPageId.Settings ? new Vector2(0, turn.Drift * DriftDown) : new Vector2(turn.Drift * DriftAcross, 0);
 
-        private void Prepare(PanelWindow window)
+        private void Prepare(PanelWindow window, Vector2 size)
         {
             context.Roster.Refresh();
             context.Room.Refresh();
+            badges.Refresh(context.Roster.All.Count);
+            presence = Mathf.InverseLerp(DeckLayout.Height + FoldStart, DeckLayout.Height + FoldEnd, size.y);
+            unfolded = presence > 0;
+            openFloor = OpenHeight - DeckLayout.Height;
+            opening = Folded || opening && size.y < OpenHeight - 1;
+            deck = DeckLayout.Fit(size.x, context.Roster.All.Count, Modes.Length, Folded, !Folded || monitor > 0);
             context.Finder.Tick();
             FollowSearch(window);
             route.KeepWithin(AppContext.Available);
@@ -157,6 +180,7 @@ namespace Zetori.UI.Desktop.App
             StretchTabs(elapsed, Still);
             StretchSidebar(elapsed);
             StretchSearch(elapsed);
+            StepDeck(elapsed);
         }
 
         private static void DrawPlates(PanelWindow window, Vector2 size, float left, float floor)
@@ -170,8 +194,8 @@ namespace Zetori.UI.Desktop.App
             window.Painter.DrawPlate(whole, shade, shade);
             window.Settle();
             GUI.EndClip();
-            GUI.BeginClip(new Rect(0, floor, size.x, BarHeight), new Vector2(0, -floor), Vector2.zero, false);
-            window.Painter.DrawPlate(whole, new Color(1, 1, 1, 0.045f), new Color(1, 1, 1, theme.Bright ? 0.3f : 0.045f));
+            GUI.BeginClip(new Rect(0, floor, size.x, DeckLayout.Height), new Vector2(0, -floor), Vector2.zero, false);
+            window.Painter.DrawPlate(whole, DeckShade, theme.Bright ? new Color(1, 1, 1, 0.3f) : DeckShade);
             window.Settle();
             GUI.EndClip();
             float hair = window.UnitsPerPixel;

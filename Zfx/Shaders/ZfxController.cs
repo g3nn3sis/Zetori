@@ -59,6 +59,7 @@ namespace Zetori.Zfx.Shaders
         private const float HeadsetCoverSlack = 2f;
         private const float HighestAboveGround = 12f;
         private const float GroundSearch = 120f;
+        private const int ComparedFrames = 3;
 
         private readonly Dictionary<Camera, ZfxView> views = new Dictionary<Camera, ZfxView>();
         private readonly ZfxLook chosen = new ZfxLook();
@@ -109,7 +110,13 @@ namespace Zetori.Zfx.Shaders
 
         private static bool cutPending;
 
+        private static int comparedAt = -ComparedFrames;
+
         internal static void Cut() => cutPending = true;
+
+        internal static void Compare() => comparedAt = Time.frameCount;
+
+        private static bool Comparing => Time.frameCount - comparedAt < ComparedFrames;
 
         private static bool TakeCut()
         {
@@ -465,7 +472,7 @@ namespace Zetori.Zfx.Shaders
             bool headset = IsHeadset(camera);
             bool cinema = !headset && MapCinema.Films(camera);
             if (!headset && !cinema && !IsWindow(camera)) return;
-            if (headset ? !Settings.InHeadset.Value : !Settings.OnScreen.Value) return;
+            if (headset ? !Settings.InHeadset.Value : !Settings.OnScreen.Value || Comparing) return;
             ZfxView? view = ViewFor(camera);
             if (view == null) return;
             if (cinema ? MapCinema.TakeCut() : !headset && TakeCut()) view.Forget();

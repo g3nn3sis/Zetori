@@ -22,7 +22,7 @@ namespace Zetori.UI.Desktop.App
         private readonly AppShell shell;
         private readonly Action closeWardrobe;
         private bool replaying;
-        private bool wardrobeOpen;
+        private bool wardrobeOpen, seeking;
         private int routeSeen;
         private float shownSince;
 
@@ -55,11 +55,16 @@ namespace Zetori.UI.Desktop.App
 
         public void Veil(bool veiled) => menu.Workspace.Veiled = veiled;
 
-        public void Open(PanelId id, IReadOnlyList<string> folds) => context.Open(id, folds);
+        public void Open(PanelId id, IReadOnlyList<string> folds)
+        {
+            shell.Unfold();
+            context.Open(id, folds);
+        }
 
         public bool Search()
         {
-            menu.FocusField();
+            shell.Unfold();
+            seeking = true;
             return true;
         }
 
@@ -76,8 +81,13 @@ namespace Zetori.UI.Desktop.App
             float units = UiScale.Factor / Mathf.Max(0.01f, UiScale.FactorFor(settings.Scale.Value));
             shell.Top = upper * units;
             shell.Bottom = lower * units;
-            if (first.HasValue && !replaying) Open(first.Value, Array.Empty<string>());
+            if (first.HasValue && !replaying) context.Open(first.Value, Array.Empty<string>());
             replaying = first.HasValue;
+            if (seeking && shell.Unfolded)
+            {
+                seeking = false;
+                menu.FocusField();
+            }
             FollowWardrobe();
             shell.Tick();
             if (routeSeen != context.Route.Changes)

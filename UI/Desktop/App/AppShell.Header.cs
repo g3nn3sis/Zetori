@@ -26,9 +26,11 @@ namespace Zetori.UI.Desktop.App
             var close = new Rect(line.xMax - WindowButton, line.y, WindowButton, WindowButton);
             var fill = new Rect(close.x - WindowButton, line.y, WindowButton, WindowButton);
             if (window.GlyphButton(close, HeaderAction.Close, false, "Hide the window. The menu key brings it back.")) hide();
+            var fold = new Rect(fill.x - WindowButton, line.y, WindowButton, WindowButton);
+            if (canvas.IconButton(fold, AppIcons.Fold, "Fold down to the bar with your players, camera and recording, so you can see the game")) settings.Folded.Value = true;
             bool maximized = settings.Maximized.Value;
             if (window.GlyphButton(fill, HeaderAction.Maximize, maximized, maximized ? "Restore the window" : "Fill the screen")) settings.Maximized.Value = !maximized;
-            var row = new Rect(line.x, line.y + (line.height - window.RowHeight) / 2, fill.x - line.x - ActionGap, window.RowHeight);
+            var row = new Rect(line.x, line.y + (line.height - window.RowHeight) / 2, fold.x - line.x - ActionGap, window.RowHeight);
             DrawSearch(window, ref row);
             Color outer = GUI.color;
             GUI.color = outer * new Color(1, 1, 1, turn.Alpha);

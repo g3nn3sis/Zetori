@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Cheats.Signals;
+using Zetori.GameCamera;
 using Zetori.History.Social;
 using Zetori.Player;
 using Zetori.Player.Rig;
@@ -22,7 +23,11 @@ namespace Zetori.UI.Desktop.App
 
         internal IReadOnlyList<AppPlayer> All => players;
 
+        internal AppPlayer? You { get; private set; }
+
         internal AppPlayer? Watched { get; private set; }
+
+        internal AppPlayer? Filmed => CameraManager.ActiveMode == CameraMode.Default ? You ?? Watched : Watched;
 
         internal AppPlayer? Chosen { get; private set; }
 
@@ -32,6 +37,7 @@ namespace Zetori.UI.Desktop.App
             nextRead = Time.unscaledTime + RefreshSeconds;
             players.Clear();
             Read(players);
+            You = players.Find(player => player.You);
             Watched = players.Find(IsWatched);
             Chosen = players.Find(player => player.Is(Chosen)) ?? Watched ?? (players.Count > 0 ? players[0] : null);
         }
@@ -69,14 +75,16 @@ namespace Zetori.UI.Desktop.App
                 .ThenBy(PlayerNames.Of, StringComparer.OrdinalIgnoreCase)) found.Add(Live(rig, found.Count));
         }
 
+        private static string Describe(int fps) => fps > 0 ? $"{fps} FPS" : "No FPS yet";
+
         private static AppPlayer Live(VRRig rig, int slot)
         {
             RigSkin skin = RigSkin.Of(rig);
-            int platform = RigPlatform.Resolve(rig);
+            int platform = RigPlatform.Resolve(rig), fps = RigFrameRate.Read(rig);
             return new AppPlayer
             {
                 Name = PlayerNames.Of(rig), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(platform), Logo = PlatformBadge.Of(platform),
-                Fps = RigFrameRate.Read(rig), Tagged = TagManagerControl.IsTagged(rig), You = rig.isOfflineVRRig,
+                Fps = fps, FpsText = Describe(fps), Tagged = TagManagerControl.IsTagged(rig), You = rig.isOfflineVRRig,
                 Pinned = SessionPins.Contains(rig.Creator?.UserId), Host = rig.Creator is { IsMasterClient: true },
                 Signals = CheatSignals.For(rig)?.Count ?? 0, Rig = rig, Slot = slot
             };
@@ -88,7 +96,7 @@ namespace Zetori.UI.Desktop.App
             return new AppPlayer
             {
                 Name = PlayerNames.Show(puppet.Actor.Name), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(puppet.Actor.Platform), Logo = PlatformBadge.Of(puppet.Actor.Platform),
-                Fps = puppet.Current.Fps, Tagged = puppet.Current.Tag != ReplayTagState.None, You = puppet.Actor.IsLocal, Puppet = puppet, Slot = slot
+                Fps = puppet.Current.Fps, FpsText = Describe(puppet.Current.Fps), Tagged = puppet.Current.Tag != ReplayTagState.None, You = puppet.Actor.IsLocal, Puppet = puppet, Slot = slot
             };
         }
     }

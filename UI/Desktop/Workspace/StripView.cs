@@ -30,6 +30,8 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal Rect Area { get; private set; }
 
+        internal bool Wheeled { get; set; } = true;
+
         internal bool Held => GUIUtility.hotControl == control;
 
         internal bool Swiping => Held && swiped;
@@ -67,7 +69,7 @@ namespace Zetori.UI.Desktop.Workspace
                 Release();
                 input.Use();
             }
-            else if (type == EventType.ScrollWheel && over && Strip.Scrollable) Turn(input);
+            else if (type == EventType.ScrollWheel && over && Wheeled && Strip.Scrollable) Turn(input);
             else if (type == EventType.Repaint) Step(deltaTime);
         }
 

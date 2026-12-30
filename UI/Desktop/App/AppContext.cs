@@ -79,7 +79,7 @@ namespace Zetori.UI.Desktop.App
         internal void Open(PanelId id, IReadOnlyList<string> folds)
         {
             AppForm? found = forms.Find(form => form.Source == id && form.View != null);
-            if (found == null)
+            if (found == null || folds.Count == 0 && found.View != AppMap.ViewOf(id))
             {
                 Route.Open(AppMap.ViewOf(id));
                 return;
