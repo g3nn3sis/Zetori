@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base;
+using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.SavedLooks;
 using Zetori.UI.Icons;
@@ -103,6 +104,7 @@ namespace Zetori.UI.Desktop.App
             FindActions(wanted, terms);
             FindMaps(wanted, terms);
             FindLooks(wanted, terms);
+            FindPresets(wanted, terms);
             foreach (AppPlayer player in context.Roster.All)
                 Offer(wanted, terms, player.Name, "Watch this player", "Players", IconGlyph.Person, () => Watch(player));
             results.AddRange(places.OrderByDescending(place => place.Rank).ThenBy(place => place.Find.Title.Length).Take(MostPlaces).Select(place => place.Find));
@@ -173,6 +175,15 @@ namespace Zetori.UI.Desktop.App
                 {
                     PresetPicker.Use(preset);
                     context.Route.Open(AppView.Scene);
+                });
+        }
+
+        private void FindPresets(string wanted, string[] terms)
+        {
+            foreach (string preset in Presets.Names())
+                Offer(wanted, terms, preset, "Load this preset", "Presets", IconGlyph.Sliders, () =>
+                {
+                    if (Presets.Load(preset)) context.Owner.ReapplyFromConfig();
                 });
         }
 

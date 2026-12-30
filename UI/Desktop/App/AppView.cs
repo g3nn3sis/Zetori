@@ -9,6 +9,7 @@ namespace Zetori.UI.Desktop.App
         Home,
         Stage,
         Players,
+        CheatAlerts,
         Camera,
         Framing,
         Movement,
@@ -28,12 +29,12 @@ namespace Zetori.UI.Desktop.App
         Paths,
         Mixer,
         Export,
+        Presets,
         General,
         Appearance,
         Notifications,
         Keys,
         Performance,
-        CheatAlerts,
         Search
     }
 }

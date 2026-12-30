@@ -72,7 +72,7 @@ IMGUI rules the framework relies on:
 ## The App UI
 
 **Interface → Desktop UI** switches between **App**, the default, and **Panels**, the separate windows in columns. The App is one
-window with a sidebar of ten places, a page for each, and the deck along the bottom: the live picture, the watched player, a face for
+window with a sidebar of eleven places, a page for each, and the deck along the bottom: the live picture, the watched player, a face for
 everyone with their number key, the camera modes, recording and the microphone.
 
 `DeckLayout` decides what fits on the deck and drops the rest in a fixed order: people, ping, frame rate, the microphone's words, the
@@ -106,6 +106,10 @@ Looks opens on Scene: look and sky as a `PhotoStrip` each under the live picture
 beside them. Hold To Compare calls `ZfxController.Compare` every frame, which leaves ZFX out of the game window. Sound has `RoomMix`, a
 fader for each player. Replays shows the chosen replay large with its highlights marked. Their times are in the replay's info file
 since format 2, so a replay recorded before that gets its marks the next time it is played.
+
+Settings holds only how Zetori itself looks and behaves. Presets have their own page, with `PresetCard` for the chosen one: loading,
+starting by itself, its key, its name. Features sit where they are used: cheat alerts, the audio listener, the player list and the AFK
+kick on Live, room codes and Discord on Broadcast.
 
 Search is a page of the App. The field in the title bar, or `/`, opens it; Up, Down and Enter pick a result, which opens its page and
 lights up the setting. `AppFinder` reads one form a frame while the App is idle, so typing never waits for it.
@@ -149,6 +153,7 @@ The headset and HUD editor use the full gradient.
   again. Restart while it is folded. Do the same during a replay with the timeline at the bottom.
 - On **Live**, turn on the scoreboard, leaderboard and kill feed and check that the text over the picture steps aside for them.
 - On **Looks**, hold **Hold To Compare** with ZFX on, by day and at night, and check that the picture settles when you let go.
+- On **Presets**, save, load, update, rename and delete one, make it load by itself, give it a key and restart.
 - On **Sound**, move each player's fader and check how loud they get.
 - In a room with the App on, pick each player on **Live, Players**. Check that they move, that dragging turns them, and the numbers, voice
   ring, mute, teleports and signals. Do the same during a replay.

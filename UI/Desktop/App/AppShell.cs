@@ -49,7 +49,7 @@ namespace Zetori.UI.Desktop.App
             pages = new AppPage[]
             {
                 new HomePage(context), new LivePage(context), new MatchPage(context), new SoundPage(context), new BroadcastPage(context), new LooksPage(context),
-                new OverlaysPage(context), new WardrobePage(context), new ReplaysPage(context), new SettingsPage(context), new SearchPage(context)
+                new OverlaysPage(context), new WardrobePage(context), new ReplaysPage(context), new PresetsPage(context), new SettingsPage(context), new SearchPage(context)
             };
             context.Ask = question => canvas.Window.Confirm(question);
             context.Seek = form => pages[(int)route.Page].Seek(form);

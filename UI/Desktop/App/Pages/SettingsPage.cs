@@ -24,8 +24,8 @@ namespace Zetori.UI.Desktop.App.Pages
         private static readonly string[] InterfaceNames = { "Panels", "App" };
         private const string SurfaceMark = "surfaces", AccentMark = "accents";
         private const float SwatchRing = 4, BarsHeight = 120, StatHeight = 74;
-        private readonly AppForm look, mode, conflicts, behaviour, sounds, guidance, colors, speed;
-        private readonly Action left, right, wheel;
+        private readonly AppForm look, mode, conflicts, saving, sounds, guidance, colors, speed;
+        private readonly Action wheel;
         private readonly Action<int, Rect> drawStat, drawBar;
         private AppCanvas canvas = null!;
         private Rect bars;
@@ -35,13 +35,11 @@ namespace Zetori.UI.Desktop.App.Pages
             look = context.Make("Appearance", context.Content.App.DrawLook, AppView.Appearance, PanelId.App);
             colors = context.Make("Headset Colors", DrawColors, AppView.Appearance, PanelId.Theme, FormFolds.Closed);
             mode = context.Make("Mode", MainPanel.DrawMode, AppView.General);
-            behaviour = context.Make("General", SetupPanels.DrawBehaviour, AppView.General, PanelId.PlayerSettings);
+            saving = context.Make("Saving", context.Content.Setup.DrawSaving, AppView.General, PanelId.Presets);
             sounds = context.Make("Sounds", InteractionSoundControls.Draw, AppView.General);
             guidance = context.Make("Help", DrawGuidance, AppView.General);
             speed = context.Make("Frame Rate", SetupPanels.DrawPerformance, AppView.Performance, PanelId.Performance);
             conflicts = context.Make("Keys", KeybindPanel.DrawConflicts);
-            left = DrawEveryday;
-            right = DrawHelp;
             AppSettings settings = context.Settings;
             AppForm custom = context.Make("Custom Accent", panel => ColorControls.Draw(panel, settings.AccentRed, settings.AccentGreen, settings.AccentBlue, "The accent colour. Drag on the wheel for the shade and along the bar for brightness."));
             wheel = () => canvas.Form(custom);
@@ -68,10 +66,9 @@ namespace Zetori.UI.Desktop.App.Pages
                 case AppView.General:
                     DrawInterface();
                     canvas.Form(mode);
-                    canvas.Heading("Presets");
-                    canvas.Form(Context.Form(PanelId.Presets));
-                    left();
-                    right();
+                    canvas.Heading("Saving Your Settings");
+                    canvas.Form(saving);
+                    DrawHelp();
                     break;
                 case AppView.Appearance:
                     DrawPalette();
@@ -91,12 +88,6 @@ namespace Zetori.UI.Desktop.App.Pages
                     base.Draw(canvas, view);
                     break;
             }
-        }
-
-        private void DrawEveryday()
-        {
-            canvas.Heading("Playing And Casting");
-            canvas.Form(behaviour);
         }
 
         private void DrawHelp()

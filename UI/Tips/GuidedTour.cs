@@ -44,7 +44,7 @@ namespace Zetori.UI.Tips
                     () => InApp ? "Give the game a new look: pick a look and a sky under the picture." : "Give the game a new look: pick a preset in the ZFX Shaders panel, and a sky in Skies.",
                     PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
                 new TourStep<PanelId>(
-                    () => $"Save your setup as a preset {(InApp ? "under Presets" : "in the Presets panel")}, then pick it as the default so it loads every time.",
+                    () => $"Save your setup as a preset {(InApp ? "on the Presets page" : "in the Presets panel")}, then pick it as the default so it loads every time.",
                     PanelId.Presets, BeginPresetStep, PresetSaved),
                 new TourStep<PanelId>(
                     () => $"That's it. Press {KeyNames.Of(CasterConfig.SearchKey.Value)} to search for any setting, and rest the mouse on a setting to see what it does.",

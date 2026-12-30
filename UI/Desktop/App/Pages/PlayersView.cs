@@ -7,6 +7,7 @@ using Zetori.Player.Voice;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Icons;
+using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -16,6 +17,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private const float CardWidth = 214, CardHeight = 124, Gap = 12, Padding = 14, Face = 30, TintAlpha = 0.4f;
         private readonly AppContext context;
         private readonly Action<int, Rect> drawCard;
+        private readonly AppForm roster;
         private AppCanvas canvas = null!;
         private int others;
 
@@ -23,6 +25,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             this.context = context;
             drawCard = DrawCard;
+            roster = context.Make("Player List", SetupPanels.DrawNewRigs, AppView.Players, PanelId.PlayerSettings);
         }
 
         internal void Draw(AppCanvas canvas)
@@ -43,6 +46,7 @@ namespace Zetori.UI.Desktop.App.Pages
             others = 0;
             canvas.Mark(CardMark, MarkStyle.Ring, canvas.Theme.CornerRadius);
             canvas.Grid(players.Count, Mathf.Max(1, Mathf.FloorToInt((canvas.Width + Gap) / (CardWidth + Gap))), CardHeight, Gap, drawCard);
+            canvas.Form(roster);
         }
 
         private void DrawCard(int index, Rect area)

@@ -27,6 +27,7 @@ namespace Zetori.UI.Desktop.App
             AppPageId.Looks => IconLibrary.Graphic(IconGlyph.Sparkles),
             AppPageId.Overlays => IconLibrary.Graphic(IconGlyph.Layers),
             AppPageId.Replays => IconLibrary.Graphic(IconGlyph.Replay),
+            AppPageId.Presets => IconLibrary.Graphic(IconGlyph.Sliders),
             AppPageId.Match => IconLibrary.Graphic(IconGlyph.Whistle),
             AppPageId.Sound => IconLibrary.Graphic(IconGlyph.Speaker),
             AppPageId.Wardrobe => IconLibrary.Graphic(IconGlyph.Shirt),

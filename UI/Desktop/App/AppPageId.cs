@@ -15,6 +15,7 @@ namespace Zetori.UI.Desktop.App
         Overlays,
         Wardrobe,
         Replays,
+        Presets,
         Settings,
         Search
     }

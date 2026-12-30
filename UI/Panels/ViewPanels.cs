@@ -91,6 +91,7 @@ namespace Zetori.UI.Panels
             }
             CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, 10f, 130f, "F0", "°");
             panel.Hint(CasterConfig.FieldOfView);
+            SetupPanels.DrawListener(panel);
         }
 
         private static void DrawLens(IPanelSurface panel)

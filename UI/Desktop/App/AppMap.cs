@@ -14,7 +14,7 @@ namespace Zetori.UI.Desktop.App
         private static readonly AppView[][] views =
         {
             new[] { AppView.Home },
-            new[] { AppView.Stage, AppView.Players, AppView.Camera, AppView.Framing, AppView.Movement },
+            new[] { AppView.Stage, AppView.Players, AppView.CheatAlerts, AppView.Camera, AppView.Framing, AppView.Movement },
             new[] { AppView.Score, AppView.Teams, AppView.Rules, AppView.Flags },
             new[] { AppView.Sound },
             new[] { AppView.Broadcast },
@@ -22,9 +22,10 @@ namespace Zetori.UI.Desktop.App
             new[] { AppView.Overlays },
             new[] { AppView.Wardrobe },
             new[] { AppView.Library, AppView.Studio, AppView.Paths, AppView.Mixer, AppView.Export },
+            new[] { AppView.Presets },
             new[]
             {
-                AppView.General, AppView.Appearance, AppView.Notifications, AppView.Keys, AppView.Performance, AppView.CheatAlerts
+                AppView.General, AppView.Appearance, AppView.Notifications, AppView.Keys, AppView.Performance
             },
             new[] { AppView.Search }
         };
@@ -72,7 +73,8 @@ namespace Zetori.UI.Desktop.App
             PanelId.AutoRefFlags => AppView.Flags,
             PanelId.Voice or PanelId.Soundboard => AppView.Sound,
             PanelId.Wardrobe or PanelId.Player => AppView.Wardrobe,
-            PanelId.PlayerSettings or PanelId.Presets => AppView.General,
+            PanelId.PlayerSettings => AppView.General,
+            PanelId.Presets => AppView.Presets,
             PanelId.App or PanelId.Theme => AppView.Appearance,
             PanelId.Notifications => AppView.Notifications,
             PanelId.Keybinds => AppView.Keys,

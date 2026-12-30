@@ -132,17 +132,35 @@ namespace Zetori.UI.Panels
 
         internal static void DrawBehaviour(IPanelSurface panel)
         {
+            DrawListener(panel);
+            DrawNewRigs(panel);
+            DrawPrivacy(panel);
+            DrawAfkKick(panel);
+        }
+
+        internal static void DrawListener(IPanelSurface panel)
+        {
             CameraManager.audioListener = panel.Toggle("Audio Listener", CameraManager.audioListener);
             panel.Hint(CasterConfig.AudioListener);
-            if (CasterConfig.AdvancedMode.Value)
-            {
-                NetworkedPlayerManager.RegisterNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.RegisterNewRigs);
-                panel.Hint(CasterConfig.RegisterNewRigs);
-            }
+        }
+
+        internal static void DrawNewRigs(IPanelSurface panel)
+        {
+            if (!CasterConfig.AdvancedMode.Value) return;
+            NetworkedPlayerManager.RegisterNewRigs = panel.Toggle("Register New Rigs", NetworkedPlayerManager.RegisterNewRigs);
+            panel.Hint(CasterConfig.RegisterNewRigs);
+        }
+
+        internal static void DrawPrivacy(IPanelSurface panel)
+        {
             CasterConfig.DiscordPresence.Value = panel.Toggle("Discord Presence", CasterConfig.DiscordPresence.Value);
             panel.Hint(CasterConfig.DiscordPresence);
             CasterConfig.HideRoomCodes.Value = panel.Toggle("Hide Room Codes", CasterConfig.HideRoomCodes.Value);
             panel.Hint(CasterConfig.HideRoomCodes);
+        }
+
+        internal static void DrawAfkKick(IPanelSurface panel)
+        {
             CasterConfig.DisableAfkKick.Value = panel.Toggle("Disable AFK Kick", CasterConfig.DisableAfkKick.Value);
             panel.Hint(CasterConfig.DisableAfkKick);
         }
@@ -244,7 +262,12 @@ namespace Zetori.UI.Panels
         internal void DrawPresets(IPanelSurface panel)
         {
             if (presetsDirty || presetFolder.Changed()) RefreshPresets();
+            DrawSaving(panel);
+            DrawSavedPresets(panel);
+        }
 
+        internal void DrawSaving(IPanelSurface panel)
+        {
             bool autoSave = panel.Toggle("Autosave", CasterConfig.AutoSave.Value);
             panel.Hint(CasterConfig.AutoSave);
             if (autoSave != CasterConfig.AutoSave.Value)
@@ -256,7 +279,10 @@ namespace Zetori.UI.Panels
             panel.Hint("Write the current settings to disk now.");
             panel.Button("Restore Defaults", () => panel.Confirm("Restore Defaults", $"Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and {UndoHelp.Where} brings your settings back.", RestoreDefaults));
             panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
+        }
 
+        private void DrawSavedPresets(IPanelSurface panel)
+        {
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the preset to save.");
             panel.Button("Save Preset", () => ConfirmSavePreset(panel), PresetCatalog.IsPreset(presetName.Trim()));
@@ -313,7 +339,7 @@ namespace Zetori.UI.Panels
             }
         }
 
-        private static string PresetKeyId(int slot) => $"preset-key-{slot}";
+        internal static string PresetKeyId(int slot) => $"preset-key-{slot}";
 
         private void StepPresetKey(int slot, int step) =>
             PresetKeys.SetPreset(slot, PresetCatalog.Step(presetNames, PresetKeys.PresetOf(slot), step));

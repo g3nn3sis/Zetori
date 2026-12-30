@@ -115,14 +115,14 @@ namespace Zetori.UI.Desktop.App
             AppView view = AppMap.ViewOf(id);
             if (id == PanelId.Zfx) return AppView.FineTune;
             if (id == PanelId.ZfxEffects) return null;
-            return id is PanelId.AutoRefMatch or PanelId.Presets ? view : AppMap.FormOf(view) == id ? view : (AppView?)null;
+            return id == PanelId.AutoRefMatch ? view : AppMap.FormOf(view) == id ? view : (AppView?)null;
         }
 
-        private static ConfigEntryBase[] GeneralEntries() => PanelSettings.For(PanelId.PlayerSettings).Concat(new ConfigEntryBase[]
+        private static ConfigEntryBase[] GeneralEntries() => new ConfigEntryBase[]
         {
             CasterConfig.InteractionSoundsEnabled, CasterConfig.InteractionVolume, CasterConfig.HoverHelp, CasterConfig.FeatureHints,
             CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds
-        }).ToArray();
+        };
 
         private static FormFolds FoldsOf(PanelId id) => id switch
         {

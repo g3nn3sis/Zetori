@@ -15,7 +15,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private const float StatusHeight = 44, TileHeight = 118, SceneHeight = 38, SceneRoom = 150, Lamp = 12, PictureShare = 0.46f;
         private const string SceneMark = "scenes";
         private static readonly Color Ready = new Color32(56, 190, 120, 255), Waiting = new Color32(240, 180, 41, 255), Live = new Color32(235, 48, 54, 255);
-        private readonly AppForm setup, automation, transition;
+        private readonly AppForm setup, automation, transition, privacy;
         private readonly Action left, right, drawPicture, drawScenes;
         private readonly Action<int, Rect> drawTile, drawScene;
         private AppCanvas canvas = null!;
@@ -28,10 +28,15 @@ namespace Zetori.UI.Desktop.App.Pages
             setup = context.Make("OBS Connection", panel.DrawSetup, AppView.Broadcast, PanelId.Obs);
             automation = context.Make("OBS Automation", panel.DrawAutomation, AppView.Broadcast, PanelId.Obs);
             transition = context.Make("OBS Transition", panel.DrawTransition);
+            privacy = context.Make("What Others See", SetupPanels.DrawPrivacy, AppView.Broadcast, PanelId.PlayerSettings);
             left = () => DrawForm("Connection", setup);
             right = () => DrawForm("Automation", automation);
             drawPicture = DrawPicture;
-            drawScenes = DrawScenes;
+            drawScenes = () =>
+            {
+                DrawScenes();
+                DrawForm("What Others See", privacy);
+            };
             drawTile = DrawTile;
             drawScene = DrawScene;
         }

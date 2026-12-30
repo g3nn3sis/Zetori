@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private static readonly PanelId[] PartPanels = { PanelId.Camera, PanelId.Camera, PanelId.FreecamCamera, PanelId.Web };
         private readonly SpotList spots;
         private readonly AppForm[] parts;
-        private readonly AppForm flight, preview;
+        private readonly AppForm flight, idle, preview;
         private readonly AppTurn turn = new AppTurn();
         private readonly Action<int> drawPart;
         private readonly Action<int, Rect> drawPlace;
@@ -33,17 +33,24 @@ namespace Zetori.UI.Desktop.App.Pages
             this.spots = spots;
             parts = new[]
             {
-                context.Make("View", ViewPanels.DrawView, AppView.Camera, PanelId.Camera),
+                context.Make("View", DrawView, AppView.Camera, PanelId.Camera),
                 context.Make("Spectator", ViewPanels.DrawSpectator, AppView.Camera, PanelId.Camera),
                 context.Make("Freecam", ViewPanels.DrawFreecamFlight, AppView.Camera, PanelId.FreecamCamera),
                 context.Make("Web", context.Content.Web.Draw, AppView.Camera, PanelId.Web)
             };
             flight = context.Make("Fly Your Player", ViewPanels.DrawFlight, AppView.Movement, PanelId.Wasd);
+            idle = context.Make("While You Spectate", SetupPanels.DrawAfkKick, AppView.Movement, PanelId.PlayerSettings);
             preview = context.Make("VR Preview", ViewPanels.DrawPreview, AppView.Movement, PanelId.Wasd);
             drawPart = index => canvas.Form(parts[index]);
             drawPlace = (place, area) => canvas.PlaceTile(area, place);
             left = DrawFlight;
             right = DrawPlaces;
+        }
+
+        private static void DrawView(IPanelSurface panel)
+        {
+            ViewPanels.DrawView(panel);
+            SetupPanels.DrawListener(panel);
         }
 
         internal PanelId Panel => PartPanels[part];
@@ -134,6 +141,8 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             canvas.Heading("Fly Your Player");
             canvas.Form(flight);
+            canvas.Heading("While You Spectate");
+            canvas.Form(idle);
         }
 
         private void DrawPlaces()

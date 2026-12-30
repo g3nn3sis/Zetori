@@ -29,6 +29,16 @@ namespace Zetori.Base.Config
             }
         }
 
+        internal static DateTime SavedAt(string name)
+        {
+            try { return File.GetLastWriteTime(Store.PathOf(name)); }
+            catch (Exception e)
+            {
+                Log.ExceptionOnce("preset-date", e, "Reading when a preset was saved failed");
+                return default;
+            }
+        }
+
         internal static bool Save(string rawName)
         {
             string name = Sanitize(rawName);

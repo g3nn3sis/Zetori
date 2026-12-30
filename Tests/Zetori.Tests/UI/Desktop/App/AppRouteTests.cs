@@ -45,6 +45,13 @@ namespace Zetori.Tests.UI.Desktop.App
         public void TheSidebarGroupsItsPages() =>
             Assert.Equal(new[] { AppPageId.Live, AppPageId.Looks, AppPageId.Replays }, AppMap.Pages.Where(AppMap.StartsGroup));
 
+        [Fact]
+        public void SettingsHoldsNoFeatures()
+        {
+            Assert.Equal(AppPageId.Presets, AppMap.PageOf(AppMap.ViewOf(PanelId.Presets)));
+            Assert.Equal(AppPageId.Live, AppMap.PageOf(AppMap.ViewOf(PanelId.CheatAlerts)));
+        }
+
         [Theory]
         [InlineData((int)AppView.Broadcast, "Broadcast")]
         [InlineData((int)AppView.Framing, "Live, Framing")]

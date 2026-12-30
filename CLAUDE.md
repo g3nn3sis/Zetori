@@ -159,7 +159,7 @@ Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat, and the swipe strips and element feedback the desktop and headset share
 UI/Desktop/            Desktop panels, layout, controls and styling
 UI/Desktop/App/        The App desktop UI: one window with a sidebar, pages and the deck along the bottom, its frame, looks and settings
-UI/Desktop/App/Pages/  What each page of the App shows: home, live, match, sound, broadcast, looks, overlays, wardrobe, replays and settings
+UI/Desktop/App/Pages/  What each page of the App shows: home, live, match, sound, broadcast, looks, overlays, wardrobe, replays, presets and settings
 UI/Desktop/Styling/    Desktop panel styles, the theme they set and the IMGUI skin it generates
 UI/Desktop/Workspace/  DockUI, the desktop window framework: PanelWindow and its controls, dialogs, tooltips, the panel list
 UI/Desktop/Workspace/Docking/     Columns, snapping, resizing and dragging windows
@@ -364,6 +364,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   switched there, so no page repeats them. Add to it through `DeckLayout`, which says what fits.
 - A page that shows the game draws it with `LivePicture`. Put text on it with `canvas.DrawLowerThird` and the level from `Caption`, so it never
   hides the overlays the player is casting with. Colour from a player or team goes under a tile with `PanelWindow.Tint`.
+- Settings in the App is only for how Zetori itself looks and behaves. Anything a player uses while playing or casting, presets included, is a
+  feature and goes on the page where it is used.
 - Nothing in the App appears or jumps at once. Mark what is chosen with `AimMark`/`PaintMark` (a plate, line or ring that stretches to the
   next choice), change pages through `AppTurn`, and open parts of a page with `canvas.Reveal`. Rows glide by section and label (`RowSpot`).
 - A setting that changes the size of its own control uses `panel.LateSlider`, which applies on release. `Theme` keeps one set of textures per
