@@ -96,7 +96,11 @@ namespace Zetori.Zfx.Shaders
 
         internal static bool HeadsetRests { get; private set; }
 
-        internal static bool LampsLit { get; private set; }
+        internal static LampBoard? LitLamps { get; private set; }
+
+        internal static bool LampsLit => LitLamps != null;
+
+        internal static SunShade Shade { get; private set; }
 
         internal static bool Relit { get; private set; }
 
@@ -182,7 +186,8 @@ namespace Zetori.Zfx.Shaders
 
         private void LateUpdate()
         {
-            LampsLit = false;
+            LitLamps = null;
+            Shade = default;
             Relit = false;
             if (!Settings.Enabled.Value) return;
             try { Prepare(PictureClock.Step); }
@@ -315,6 +320,7 @@ namespace Zetori.Zfx.Shaders
             {
                 environment.SunCover = nearSun.Texture;
                 environment.SunCoverMatrix = nearSun.WorldToMap;
+                Shade = new SunShade(nearSun.Texture, nearSun.WorldToMap);
                 environment.FarSunCover = farSun.Texture;
                 environment.FarSunMatrix = farSun.WorldToMap;
             }
@@ -368,7 +374,7 @@ namespace Zetori.Zfx.Shaders
             environment.Lamps = lamps.Board.Places;
             environment.LampColors = lamps.Board.Colors;
             environment.LampCount = lamps.Board.Count;
-            LampsLit = true;
+            LitLamps = lamps.Board;
         }
 
         private bool TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)

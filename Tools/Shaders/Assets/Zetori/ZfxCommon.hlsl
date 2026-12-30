@@ -36,6 +36,7 @@ TEXTURE2D_X(_ZfxFilter);
 TEXTURE2D_X(_ZfxGain);
 TEXTURE2D_X(_ZfxVeil);
 TEXTURE2D_X(_ZfxOpaque);
+TEXTURE2D_X(_ZfxEffectVeil);
 TEXTURE2D_X(_ZfxSoft);
 TEXTURE2D_X(_ZfxAlbedo);
 TEXTURE2D_X(_ZfxSurfaceNormal);
@@ -76,6 +77,7 @@ float4 _ZfxOwnFloor;
 float4 _ZfxLamps[24];
 float4 _ZfxLampColors[24];
 float4 _ZfxLampSettings;
+float _ZfxEffectVeiled;
 
 float4 _ZfxSize;
 float4 _ZfxHalfSize;

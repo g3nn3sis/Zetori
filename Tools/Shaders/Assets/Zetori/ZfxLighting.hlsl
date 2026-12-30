@@ -766,6 +766,7 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
     float3 source = _ZfxRelit.x > 0.5 ? ZFX_POINT(_ZfxOpaque, input.uv).rgb : seen;
     float3 passed = saturate((seen + 0.004) / (source + 0.004));
     float through = ZfxMax(source) < 0.002 && ZfxMax(seen) > 0.004 ? 0.0 : min(passed.r, min(passed.g, passed.b));
+    if (_ZfxEffectVeiled > 0.5) through = min(through, ZFX_LINEAR(_ZfxEffectVeil, input.uv).r);
     float3 front = max(seen - source * through, 0.0);
 
     bool sky = ZfxIsSky(depth);

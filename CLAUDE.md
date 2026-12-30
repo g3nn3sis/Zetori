@@ -419,6 +419,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - An effect that should light the world calls `EffectScene.Shine` every step or `EffectScene.Flash` once. `LampFinder` hands both to ZFX Shaders.
   The flat glow layers are only used while no lamps are lit.
 - One-off effects grow with distance (`EffectCue.Growth`) so they read in a wide shot. Patches on the ground keep their real size.
+- Every effect vertex reads eight lamps (`EffectLamps`) and the sun cover map (`EffectShade`), so smoke takes fire light and loses the sun in shade.
+  Lamps come from ZFX Shaders when it lights them, else from the effects' own glows.
+- Own Light cannot tell from the picture how much of the ground an effect hides, and guessing tints white smoke and snow. `EffectVeilPass` draws every
+  effect once more at half size to measure it, so an effect shader needs a `ZfxVeil` pass that returns the same alpha.
+- `ZfxTaggedSkin` finds its depth by tracing through the pattern in texture space (`SkinSlide`, `SkinInto`), and drops it once a pixel covers more than 4 to 11 mm of the body.
 - A `TaggedSkin` is drawn after the opaque copy, so Own Light treats it as something in front. It lights itself from `EffectLighting`.
   Which surface a player wears comes from the game's tag material (`SkinOfMaterial`), since the local player's own tag particles never play.
 - Handprints come from `VRRig.SetHandEffectData` and the surface's "snowstep" tap sound; snow has no tap effect of its own. Replays call the same code from `PuppetHandTaps`.

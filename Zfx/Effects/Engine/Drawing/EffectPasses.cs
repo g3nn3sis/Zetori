@@ -8,6 +8,7 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Zfx.Effects.Engine.Skins;
+using Zetori.Zfx.Shaders;
 
 namespace Zetori.Zfx.Effects.Engine.Drawing
 {
@@ -19,6 +20,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
 
         private readonly EffectDepthPass depth = new EffectDepthPass();
         private readonly EffectBendPass bend = new EffectBendPass();
+        private readonly EffectVeilPass veil = new EffectVeilPass();
         private readonly TaggedSkins skins;
         private readonly TaggedSkinPass skinBlank;
         private readonly TaggedSkinPass skinSurface;
@@ -37,6 +39,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
             Shader.DisableKeyword(StereoKeyword);
+            EffectVeilPass.Clear();
         }
 
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
@@ -51,6 +54,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             else Shader.DisableKeyword(StereoKeyword);
             bool shows = EffectEngine.IsDrawnBy(camera);
             Shader.SetGlobalFloat(ReadsDepth, shows ? 1f : 0f);
+            EffectVeilPass.Clear();
             if (!shows) return;
             ScriptableRenderer renderer = camera.GetUniversalAdditionalCameraData().scriptableRenderer;
             renderer.EnqueuePass(depth);
@@ -59,6 +63,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
                 renderer.EnqueuePass(skinBlank);
                 renderer.EnqueuePass(skinSurface);
             }
+            if ((world.IsAlive || ParticleSkin.AnyWorn) && ZfxController.Relit) renderer.EnqueuePass(veil);
             if (world.Bends || EffectEngine.PreviewBends) renderer.EnqueuePass(bend);
         }
 

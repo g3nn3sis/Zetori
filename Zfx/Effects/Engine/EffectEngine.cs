@@ -27,6 +27,7 @@ namespace Zetori.Zfx.Effects.Engine
         private readonly GameObject holder;
         private readonly EffectBudget budget = new EffectBudget();
         private readonly EffectLighting lighting = new EffectLighting();
+        private readonly EffectLamps lamps = new EffectLamps();
         private readonly TaggedSkins skins = new TaggedSkins();
         private readonly RainFall rainFall = new RainFall();
         private readonly EffectPasses passes;
@@ -63,6 +64,8 @@ namespace Zetori.Zfx.Effects.Engine
             skins.Step(PictureClock.Step, World.TuningOf(EffectGroup.TaggedPlayers));
             rainFall.Step(World, lighting.Rain, PictureClock.Step);
             World.Step(Time.deltaTime, Viewer(), budget.Detail, !ZfxController.LampsLit, !ZfxController.LampsLit);
+            lamps.Apply(World.Glows, ZfxController.LitLamps, World.Viewer);
+            EffectShade.Apply(ZfxController.Shade);
         }
 
         public void Dispose()

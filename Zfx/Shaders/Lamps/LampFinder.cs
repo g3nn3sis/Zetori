@@ -13,6 +13,7 @@ namespace Zetori.Zfx.Shaders.Lamps
 {
     internal sealed class LampFinder
     {
+        private const int MostLamps = 24;
         private const float SceneInterval = 60f;
         private const float SettleSeconds = 2f;
         private const float FireRange = 9f;
@@ -28,7 +29,7 @@ namespace Zetori.Zfx.Shaders.Lamps
         private static readonly Vector3 FireColor = new Vector3(3.4f, 1.5f, 0.42f);
         private static readonly Vector3 LavaColor = new Vector3(1.15f, 0.34f, 0.06f);
 
-        private readonly LampBoard board = new LampBoard();
+        private readonly LampBoard board = new LampBoard(MostLamps);
         private readonly GlowScanner glows = new GlowScanner();
         private Campfire[] fires = Array.Empty<Campfire>();
         private Light[] lights = Array.Empty<Light>();

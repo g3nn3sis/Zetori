@@ -32,6 +32,15 @@ float4 _ZfxEffectSunColor;
 float4 _ZfxEffectSkyColor;
 float4 _ZfxEffectGroundColor;
 float _ZfxEffectReadsDepth;
+float _ZfxEffectVeilScale;
+
+float4 _ZfxEffectLamps[8];
+float4 _ZfxEffectLampColors[8];
+float _ZfxEffectLampCount;
+
+TEXTURE2D(_ZfxEffectCover);
+float4x4 _ZfxEffectCoverMap;
+float _ZfxEffectCoverRange;
 
 struct EffectAttributes
 {
@@ -51,8 +60,81 @@ struct EffectVaryings
     float2 uv : TEXCOORD0;
     nointerpolation float2 ageSeed : TEXCOORD1;
     float3 world : TEXCOORD2;
+    float4 lampSun : TEXCOORD3;
+    float3 lampFrom : TEXCOORD4;
     UNITY_VERTEX_OUTPUT_STEREO
 };
+
+static const float EffectCoverBias = 0.16;
+static const float EffectCoverSpread = 0.14;
+static const float EffectLampShare = 0.75;
+
+float EffectSunAt(float3 world)
+{
+    float4 clip_ = mul(_ZfxEffectCoverMap, float4(world, 1.0));
+    float2 uv = clip_.xy * 0.5 + 0.5;
+    #if UNITY_UV_STARTS_AT_TOP
+    uv.y = 1.0 - uv.y;
+    #endif
+    float2 edge = abs(uv * 2.0 - 1.0);
+    float known = saturate((1.0 - max(edge.x, edge.y)) * 10.0);
+    float stored = SAMPLE_TEXTURE2D_LOD(_ZfxEffectCover, sampler_PointClamp, uv, 0).r;
+    #if UNITY_REVERSED_Z
+    float above = (stored - saturate(clip_.z)) * _ZfxEffectCoverRange;
+    #else
+    float above = (saturate(clip_.z) - stored) * _ZfxEffectCoverRange;
+    #endif
+    return lerp(1.0, step(above, EffectCoverBias), known);
+}
+
+float EffectSunReach(float3 world)
+{
+    if (_ZfxEffectCoverRange <= 0.0) return 1.0;
+    float3 side = normalize(cross(_ZfxEffectSun.xyz, float3(0.31, 0.2, 0.93))) * EffectCoverSpread;
+    float3 other = cross(_ZfxEffectSun.xyz, side);
+    return (EffectSunAt(world + side) + EffectSunAt(world - side) + EffectSunAt(world + other) + EffectSunAt(world - other)) * 0.25;
+}
+
+float3 EffectOneLamp(int index, float3 world, out float3 toward)
+{
+    float3 offset = _ZfxEffectLamps[index].xyz - world;
+    float distance = length(offset);
+    toward = offset / max(distance, 1e-3);
+    float edge = saturate(1.0 - pow(distance / max(_ZfxEffectLamps[index].w, 1e-3), 4.0));
+    return _ZfxEffectLampColors[index].rgb * (EffectLampShare * edge * edge / (distance * distance + 0.6));
+}
+
+float3 EffectCalm(float3 light) { return light / (1.0 + 0.6 * max(light.r, max(light.g, light.b))); }
+
+float3 EffectLamps(float3 world, out float3 from)
+{
+    float3 light = 0.0;
+    from = 0.0;
+    float total = 1e-4;
+    for (int i = 0; i < (int)_ZfxEffectLampCount; i++)
+    {
+        float3 toward;
+        float3 own = EffectOneLamp(i, world, toward);
+        float weight = own.r + own.g + own.b;
+        light += own;
+        from += toward * weight;
+        total += weight;
+    }
+    from /= total;
+    return EffectCalm(light);
+}
+
+float3 EffectLampsOn(float3 world, float3 normal)
+{
+    float3 light = 0.0;
+    for (int i = 0; i < (int)_ZfxEffectLampCount; i++)
+    {
+        float3 toward;
+        float3 own = EffectOneLamp(i, world, toward);
+        light += own * saturate(dot(normal, toward) * 0.85 + 0.15);
+    }
+    return EffectCalm(light);
+}
 
 float3 EffectAnchored(float3 center, float size, float3 axis, float2 uv)
 {
@@ -72,12 +154,20 @@ EffectVaryings EffectVertex(EffectAttributes input)
     EffectVaryings output;
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+    #if defined(EFFECT_FLASH) || defined(EFFECT_SPARK) || defined(EFFECT_HAZE) || defined(EFFECT_SHOCK)
+    if (_ZfxEffectVeilScale > 1.0)
+    {
+        output = (EffectVaryings)0;
+        return output;
+    }
+    #endif
     output.world = TransformObjectToWorld(input.positionOS.xyz);
     if (_EffectAnchor > 0.0)
     {
         float size = length(TransformObjectToWorldDir(float3(input.centerSize.w, 0, 0), false));
         output.world = EffectAnchored(TransformObjectToWorld(input.centerSize.xyz), size, TransformObjectToWorldDir(input.velocity, false), input.uvAgeSeed.xy);
     }
+    output.lampSun = float4(EffectLamps(output.world, output.lampFrom), EffectSunReach(output.world));
     output.positionCS = TransformWorldToHClip(output.world);
     if (_EffectLift > 0.0)
     {
@@ -91,11 +181,15 @@ EffectVaryings EffectVertex(EffectAttributes input)
     return output;
 }
 
+float3 EffectSunlight(EffectVaryings input) { return _ZfxEffectSunColor.rgb * input.lampSun.w; }
+
+float3 EffectLamplight(EffectVaryings input, float3 normal) { return input.lampSun.rgb * (0.3 + 0.9 * saturate(dot(normal, input.lampFrom) * 0.75 + 0.25)); }
+
 float2 EffectScreenUv(float4 positionCS) { return positionCS.xy * _ScreenSize.zw; }
 
 float EffectSceneDistance(float4 positionCS)
 {
-    float raw = LOAD_TEXTURE2D_X_LOD(_CameraDepthTexture, uint2(positionCS.xy), 0).r;
+    float raw = LOAD_TEXTURE2D_X_LOD(_CameraDepthTexture, uint2(positionCS.xy * max(_ZfxEffectVeilScale, 1.0)), 0).r;
     return LinearEyeDepth(raw, _ZBufferParams);
 }
 
@@ -103,7 +197,8 @@ float EffectFade(float4 positionCS)
 {
     float own = positionCS.w;
     float near = saturate((own - _ProjectionParams.y) * 5.0 - 0.2);
-    if (_ZfxEffectReadsDepth < 0.5 || _EffectSoftness <= 0.0) return near;
+    if (_ZfxEffectReadsDepth < 0.5) return near;
+    if (_EffectSoftness <= 0.0) return _ZfxEffectVeilScale > 1.0 ? near * step(own, EffectSceneDistance(positionCS)) : near;
     return near * smoothstep(0.0, 1.0, saturate((EffectSceneDistance(positionCS) - own) / _EffectSoftness));
 }
 

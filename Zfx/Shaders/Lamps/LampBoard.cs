@@ -8,14 +8,20 @@ namespace Zetori.Zfx.Shaders.Lamps
 {
     internal sealed class LampBoard
     {
-        private const int Most = 24;
         private const float Dimmest = 0.01f;
 
-        private readonly float[] scores = new float[Most];
+        private readonly float[] scores;
 
-        internal Vector4[] Places { get; } = new Vector4[Most];
+        internal LampBoard(int most)
+        {
+            scores = new float[most];
+            Places = new Vector4[most];
+            Colors = new Vector4[most];
+        }
 
-        internal Vector4[] Colors { get; } = new Vector4[Most];
+        internal Vector4[] Places { get; }
+
+        internal Vector4[] Colors { get; }
 
         internal int Count { get; private set; }
 
@@ -27,7 +33,7 @@ namespace Zetori.Zfx.Shaders.Lamps
             if (power < Dimmest || lamp.Range <= 0f) return;
             float away = Mathf.Max(0f, Vector3.Distance(viewer, lamp.Position) - lamp.Range);
             float score = power * lamp.Range / (1f + away * away);
-            int slot = Count < Most ? Count++ : Weakest(score);
+            int slot = Count < scores.Length ? Count++ : Weakest(score);
             if (slot < 0) return;
             scores[slot] = score;
             Places[slot] = new Vector4(lamp.Position.x, lamp.Position.y, lamp.Position.z, lamp.Range);
@@ -37,7 +43,7 @@ namespace Zetori.Zfx.Shaders.Lamps
         private int Weakest(float score)
         {
             int weakest = 0;
-            for (int i = 1; i < Most; i++)
+            for (int i = 1; i < scores.Length; i++)
                 if (scores[i] < scores[weakest]) weakest = i;
             return scores[weakest] < score ? weakest : -1;
         }
