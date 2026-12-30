@@ -6,7 +6,7 @@ namespace Zetori.GameCamera.Cinema
 {
     internal static class PictureRating
     {
-        private const float LeastContrast = 0.02f;
+        private const float LeastContrast = 0.012f;
 
         internal static bool IsFlat(IReadOnlyList<float> light)
         {

@@ -83,7 +83,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         internal float AlignX(float x) => (Mathf.Round((x + origin.x) * Scale.x + shift.x) - shift.x) / Scale.x - origin.x;
 
-        private float AlignY(float y) => (Mathf.Round((y + origin.y) * Scale.y + shift.y) - shift.y) / Scale.y - origin.y;
+        internal float AlignY(float y) => (Mathf.Round((y + origin.y) * Scale.y + shift.y) - shift.y) / Scale.y - origin.y;
 
         internal void Add(SkinAtlas atlas, SkinSprite sprite, Rect target, Rect source, Color from, Color to, float floor = float.PositiveInfinity, bool down = false)
         {

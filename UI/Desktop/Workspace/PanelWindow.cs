@@ -262,6 +262,12 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal float WholePixels(float length) => Mathf.Max(1, Mathf.Round(length * host.Scale)) / Mathf.Max(0.01f, host.Scale);
 
+        internal float Matched(float size, float beside)
+        {
+            int own = Mathf.RoundToInt(size * host.Scale), other = Mathf.RoundToInt(beside * host.Scale);
+            return (own + ((own ^ other) & 1)) / Mathf.Max(0.01f, host.Scale);
+        }
+
         internal Rect Around(Rect area, float margin)
         {
             Rect place = PixelAligned(area);

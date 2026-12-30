@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -20,39 +19,39 @@ namespace Zetori.GameCamera.Cinema
         private const int DepthBits = 24;
         private const float PicturesPerSecond = 40f;
         private const float ShotSeconds = 11f;
-        private const float FadeSeconds = 0.9f;
-        private const float MapCheckSeconds = 0.5f;
-        private const float SettleSeconds = 1f;
-        private const float OutOfRange = 70f;
+        private const float FadeSeconds = 1.1f;
+        private const float HeldFadeSeconds = 0.6f;
         private const float DrawnFirst = -90f;
-        private const int PicturesToDevelop = 6;
+        private const int PicturesToDevelop = 4;
         private const int LightStep = 24;
 
         private static MapCinema? current;
 
-        private readonly ShotScout scout = new ShotScout();
         private readonly Cadence cadence = new Cadence(PicturesPerSecond);
         private readonly List<float> light = new List<float>(Width / LightStep * (Height / LightStep + 1));
+        private readonly List<Vector3> shown = new List<Vector3>();
+        private readonly List<Vector3> refused = new List<Vector3>();
         private GameObject? holder;
         private Camera? camera;
         private RenderTexture? texture;
+        private RenderTexture? held;
         private AsyncGPUReadbackRequest? proof;
-        private Vector3 scoutedFrom;
-        private int map;
-        private float nextMapCheck;
-        private float settledAt;
+        private CinemaShot shot;
+        private int version = -1;
         private float played;
-        private int next;
         private int pictures;
-        private int refused;
         private bool showing;
+        private bool developed;
+        private bool mapLeft;
         private bool cut;
 
         internal Texture? Picture => texture;
 
-        internal bool Running { get; private set; }
+        internal Texture? Held => held;
 
         internal float Level { get; private set; }
+
+        internal float HeldLevel { get; private set; }
 
         internal static bool Films(Camera filming) => current is { } cinema && cinema.camera != null && cinema.camera == filming;
 
@@ -65,25 +64,21 @@ namespace Zetori.GameCamera.Cinema
 
         internal void Tick(bool still)
         {
-            if (VrCameraRig.HeadsetActive || PictureClock.Paced || CameraManager.camera is not { IsAlive: true } output || GTPlayer.Instance is not { } player || player.mainCamera == null)
+            if (VrCameraRig.HeadsetActive || PictureClock.Paced || CameraManager.camera is not { IsAlive: true } output)
             {
                 Rest();
                 return;
             }
             current = this;
-            float now = Time.unscaledTime;
-            FollowMap(player.mainCamera.transform.position, now);
-            if (now < settledAt) return;
-            if (!scout.Finished)
+            if (version != MapScout.Version) FollowMap();
+            if (mapLeft) HeldLevel = Mathf.MoveTowards(HeldLevel, 0f, Time.unscaledDeltaTime / HeldFadeSeconds);
+            if (!showing && !TryBegin(output.Camera))
             {
-                scout.Step();
+                Rest();
                 return;
             }
-            if (scout.Shots.Count == 0) return;
-            if (camera == null) Create();
-            if (!showing) Begin(output.Camera);
             Play(still);
-            camera!.enabled = cadence.Due(now);
+            camera!.enabled = showing && cadence.Due(Time.unscaledTime);
             if (camera.enabled) pictures++;
         }
 
@@ -92,85 +87,90 @@ namespace Zetori.GameCamera.Cinema
             if (camera != null && camera.enabled) camera.enabled = false;
         }
 
-        private void FollowMap(Vector3 viewer, float now)
+        private void FollowMap()
         {
-            if (now < nextMapCheck) return;
-            nextMapCheck = now + MapCheckSeconds;
-            ZoneManagement? zones = ZoneManagement.instance;
-            bool loading = zones != null && zones.AnyActiveLoadOps();
-            int loaded = MapOf(zones);
-            int layers = GTPlayer.LocomotionEnabledLayers;
-            if (layers == 0 || !loading && loaded == map && (viewer - scoutedFrom).sqrMagnitude < OutOfRange * OutOfRange) return;
-            map = loaded;
-            scoutedFrom = viewer;
-            settledAt = now + SettleSeconds;
-            Stop();
-            scout.Begin(viewer, layers);
+            version = MapScout.Version;
+            shown.Clear();
+            refused.Clear();
+            if (!showing || MapScout.Stands(shot)) return;
+            Hold();
+            mapLeft = true;
         }
 
-        private static int MapOf(ZoneManagement? zones)
+        private bool TryBegin(Camera output)
         {
-            int mark = 17;
-            if (zones == null) return mark;
-            foreach (GTZone zone in zones.activeZones) mark = mark * 31 + (int)zone;
-            return mark;
-        }
-
-        private void Stop()
-        {
-            Rest();
-            Running = showing = false;
-            Level = 0f;
-            next = refused = 0;
-            proof = null;
-        }
-
-        private void Begin(Camera output)
-        {
+            if (!TryPick(MapScout.Shots, out shot)) return false;
+            if (camera == null) Create();
             camera!.cullingMask = output.cullingMask;
             camera.farClipPlane = output.farClipPlane;
             camera.clearFlags = output.clearFlags;
             camera.backgroundColor = output.backgroundColor;
+            shown.Add(shot.From.position);
             showing = cut = true;
+            developed = false;
             played = 0f;
             pictures = 0;
             proof = null;
             Level = 0f;
+            return true;
+        }
+
+        private bool TryPick(IReadOnlyList<CinemaShot> shots, out CinemaShot picked)
+        {
+            picked = default;
+            if (shots.Count == 0) return false;
+            if (refused.Count >= shots.Count) refused.Clear();
+            for (int round = 0; round < 2; round++)
+            {
+                foreach (CinemaShot offered in shots)
+                {
+                    if (shown.Contains(offered.From.position) || refused.Contains(offered.From.position)) continue;
+                    picked = offered;
+                    return true;
+                }
+                shown.Clear();
+            }
+            picked = shots[0];
+            return true;
         }
 
         private void Play(bool still)
         {
-            CinemaShot shot = scout.Shots[next % scout.Shots.Count];
-            Pose pose = shot.At(still ? 0f : played / ShotSeconds);
+            bool alone = still || MapScout.Finished && MapScout.Shots.Count < 2;
+            float share = still ? 0f : played / ShotSeconds;
+            Pose pose = shot.At(alone ? Easing.SmoothStep(Mathf.PingPong(share, 1f)) : share);
             camera!.transform.SetPositionAndRotation(pose.position, pose.rotation);
-            if (!IsDeveloped()) return;
-            Running = true;
+            if (!developed && !Develop()) return;
+            mapLeft = false;
             played += Time.unscaledDeltaTime;
-            bool single = scout.Shots.Count == 1 || still;
-            float ending = single ? 1f : (ShotSeconds - played) / FadeSeconds;
-            Level = Easing.SmoothStep(Mathf.Clamp01(Mathf.Min(played / FadeSeconds, ending)));
-            if (played < ShotSeconds) return;
-            if (single) played = ShotSeconds;
-            else Next();
+            Level = Easing.SmoothStep(Mathf.Clamp01(played / FadeSeconds));
+            if (Level >= 1f) HeldLevel = 0f;
+            if (played >= ShotSeconds && !alone) Hold();
         }
 
-        private void Next()
+        private void Hold()
         {
-            next++;
+            if (Level > 0f && texture != null)
+            {
+                Graphics.Blit(texture, held);
+                HeldLevel = 1f;
+            }
             showing = false;
+            Level = 0f;
         }
 
-        private bool IsDeveloped()
+        private bool Develop()
         {
-            if (played > 0f || refused >= scout.Shots.Count) return true;
             if (pictures < PicturesToDevelop) return false;
-            if (!SystemInfo.supportsAsyncGPUReadback) return true;
+            developed = true;
+            if (refused.Count + 1 >= MapScout.Shots.Count || !SystemInfo.supportsAsyncGPUReadback) return true;
             proof ??= AsyncGPUReadback.Request(texture, 0, TextureFormat.RGBA32);
             AsyncGPUReadbackRequest request = proof.Value;
-            if (!request.done) return false;
+            developed = request.done;
+            if (!developed) return false;
             if (request.hasError || !IsFlat(request)) return true;
-            refused++;
-            Next();
+            refused.Add(shot.From.position);
+            showing = false;
             return false;
         }
 
@@ -190,6 +190,7 @@ namespace Zetori.GameCamera.Cinema
         private void Create()
         {
             texture = new RenderTexture(Width, Height, DepthBits) { name = ObjectName };
+            held = new RenderTexture(Width, Height, 0) { name = ObjectName };
             holder = new GameObject(ObjectName);
             UnityEngine.Object.DontDestroyOnLoad(holder);
             camera = holder.AddComponent<Camera>();
@@ -205,18 +206,22 @@ namespace Zetori.GameCamera.Cinema
         public void Dispose()
         {
             if (current == this) current = null;
-            scout.Forget();
-            Running = showing = false;
+            showing = false;
+            Level = HeldLevel = 0f;
             if (camera != null) camera.targetTexture = null;
             if (holder != null) UnityEngine.Object.Destroy(holder);
-            if (texture != null)
-            {
-                texture.Release();
-                UnityEngine.Object.Destroy(texture);
-            }
+            Discard(texture);
+            Discard(held);
             holder = null;
             camera = null;
-            texture = null;
+            texture = held = null;
+        }
+
+        private static void Discard(RenderTexture? picture)
+        {
+            if (picture == null) return;
+            picture.Release();
+            UnityEngine.Object.Destroy(picture);
         }
     }
 }

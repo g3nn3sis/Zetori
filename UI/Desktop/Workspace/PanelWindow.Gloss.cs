@@ -54,16 +54,16 @@ namespace Zetori.UI.Desktop.Workspace
             Color previous = Dim();
             using (skin.Together())
             {
-                var track = new Rect(row.x, row.center.y - GlossTrack / 2, row.width, GlossTrack);
+                Rect track = skin.Snapped(new Rect(row.x, row.center.y - GlossTrack / 2, row.width, GlossTrack));
                 if (brightness is { } bright) skin.DrawBrightness(track, bright);
                 else skin.DrawTrack(track, (x - row.x) / Mathf.Max(1, row.width), Accent(share));
                 bool hover = GUI.enabled && Over(row);
                 float growth = Ease(held ? 1 : hover ? 0.6f : 0, 1 / KnobGrowthSpeed) * GlossKnobGrowth;
-                float side = Mathf.Min(GlossKnob + growth, row.height);
-                var knob = new Rect(x - side / 2, row.center.y - side / 2, side, side);
-                skin.DrawDisc(new Rect(knob.x - 0.5f, knob.y + 0.5f, side + 1, side + 1), KnobShade);
+                float side = Matched(Mathf.Min(GlossKnob + growth, row.height), track.height), core = Matched(side * 0.4f, side), pixel = UnitsPerPixel;
+                Rect knob = skin.Snapped(new Rect(x - side / 2, track.y - (side - track.height) / 2, side, side));
+                skin.DrawDisc(new Rect(knob.x - pixel, knob.y, side + pixel * 2, side + pixel * 2), KnobShade);
                 skin.DrawDisc(knob, Color.white);
-                skin.DrawDisc(Shrunk(knob, side * 0.3f), brightness is { } lit ? PanelSkin.WithAlpha(lit * share, 1) : Accent(share));
+                skin.DrawDisc(new Rect(knob.x + (side - core) / 2, knob.y + (side - core) / 2, core, core), brightness is { } lit ? PanelSkin.WithAlpha(lit * share, 1) : Accent(share));
             }
             GUI.color = previous;
         }

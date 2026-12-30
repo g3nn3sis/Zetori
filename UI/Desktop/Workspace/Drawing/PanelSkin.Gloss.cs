@@ -31,6 +31,13 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         internal float Covering => Mathf.Lerp(LeastCovering, 1, theme!.Opacity);
 
+        internal Rect Snapped(Rect area)
+        {
+            using var scope = batch.Open();
+            Vector2 units = batch.Scale;
+            return new Rect(batch.AlignX(area.x), batch.AlignY(area.y), Mathf.Round(area.width * units.x) / units.x, Mathf.Round(area.height * units.y) / units.y);
+        }
+
         internal void DrawChosen(Rect area, float amount)
         {
             if (Event.current.type != EventType.Repaint || amount <= 0) return;

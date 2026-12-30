@@ -90,7 +90,8 @@ Players shows the chosen player live: `PlayerStage` films them with `InGameMirro
 page is on screen. `AppPlayerFacts` reads the numbers, the cheat and mod signals and the recorded players of a replay. `AppPlaces`
 holds the teleports shown on Home, on your own player and under Camera, Movement.
 
-The picture at the top of Home is `MapCinema`, a second camera that films the loaded map from angles `ShotScout` finds. It draws at most
+The picture at the top of Home is `MapCinema`, a second camera that films the loaded map from angles `MapScout` finds as soon as the map loads. One shot fades into the next, and your own view is
+never used in its place. It draws at most
 40 small pictures a second, only while Home is on screen, and never with a headset on. **Map Camera** under Appearance turns it off.
 Effects shows each group's effects live through `EffectStudio`, a small stage high above the map that no other camera draws.
 

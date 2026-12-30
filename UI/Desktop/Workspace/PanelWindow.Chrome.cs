@@ -169,15 +169,21 @@ namespace Zetori.UI.Desktop.Workspace
             if (Event.current.type != EventType.Repaint) return;
             var (width, height) = SwitchSize;
             var track = new Rect(area.xMax - SwitchInset - width, area.center.y - height * 0.5f, width, height);
-            float knob = height - SwitchKnobInset * 2;
-            float x = Mathf.Lerp(track.x + SwitchKnobInset, track.xMax - SwitchKnobInset - knob, slide);
+            float inset = SwitchKnobInset;
+            if (Style.Gloss)
+            {
+                track = skin.Snapped(track);
+                inset = WholePixels(SwitchKnobInset);
+            }
+            float knob = track.height - inset * 2;
+            float x = Mathf.Lerp(track.x + inset, track.xMax - inset - knob, slide);
             Caption(new Rect(area.x, area.y, track.x - SwitchGap - area.x, area.height), label, rowLabel!);
             Color previous = Dim();
             Color on = Accent(1);
             using var scope = skin.Together();
             skin.DrawControlGlow(Shrunk(track, 1), slide * 0.8f, on);
             skin.DrawPill(track, Color.Lerp(SwitchOff, on, slide));
-            skin.DrawDisc(new Rect(x, track.center.y - knob * 0.5f, knob, knob),
+            skin.DrawDisc(new Rect(x, track.y + inset, knob, knob),
                 PanelSkin.NeedsDarkInk(Color.white, on) ? Color.Lerp(Color.white, PanelSkin.DarkInk, slide) : Color.white);
             GUI.color = previous;
         }

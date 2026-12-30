@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.App.Pages
     internal sealed class HomePage : AppPage
     {
         private const int FramesUnseen = 3;
-        private static readonly Color Between = new Color(0.02f, 0.021f, 0.026f, 1);
+        private static readonly Color Unlit = new Color(0.02f, 0.021f, 0.026f, 1);
         private const float HeroHeight = 236, HeroPadding = 20;
         private const float ReplayRow = 56, RoomRow = 32, OverlayTile = 62, RemoveRoom = 30;
         private const int ReplaysShown = 4, OverlayColumns = 3, MapColumns = 6;
@@ -30,7 +30,6 @@ namespace Zetori.UI.Desktop.App.Pages
         private readonly Action<int, Rect> drawPerson, drawPlace;
         private readonly MapCinema cinema = new MapCinema();
         private AppCanvas canvas = null!;
-        private bool firstShot = true;
         private int drawnAt = -FramesUnseen;
         private string code = string.Empty;
 
@@ -43,7 +42,7 @@ namespace Zetori.UI.Desktop.App.Pages
             drawPlace = (place, area) => canvas.PlaceTile(area, place);
         }
 
-        internal override bool ShowsScreen(AppView view) => !cinema.Running || firstShot;
+        internal override bool ShowsScreen(AppView view) => !Context.Settings.MapCamera.Value;
 
         internal override void Tick()
         {
@@ -92,16 +91,23 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawView(Rect area)
         {
             drawnAt = Time.frameCount;
-            bool films = Context.Settings.MapCamera.Value && cinema.Running;
-            if (!films) firstShot = true;
-            if (firstShot) canvas.Window.Photo(area, canvas.Window.ScreenPicture, canvas.Corner);
-            else canvas.Window.Ring(area, PanelSkin.WithAlpha(Between, canvas.Theme.Presence), area.height, canvas.Corner);
-            if (!films) return;
+            if (!Context.Settings.MapCamera.Value)
+            {
+                canvas.Window.Photo(area, canvas.Window.ScreenPicture, canvas.Corner);
+                return;
+            }
+            canvas.Window.Ring(area, PanelSkin.WithAlpha(Unlit, canvas.Theme.Presence), area.height, canvas.Corner);
+            DrawPicture(area, cinema.Held, cinema.HeldLevel);
+            DrawPicture(area, cinema.Picture, cinema.Level);
+        }
+
+        private void DrawPicture(Rect area, Texture? picture, float level)
+        {
+            if (level <= 0 || picture == null) return;
             Color outer = GUI.color;
-            GUI.color = outer * new Color(1, 1, 1, cinema.Level);
-            canvas.Window.Photo(area, cinema.Picture, canvas.Corner);
+            GUI.color = outer * new Color(1, 1, 1, level);
+            canvas.Window.Photo(area, picture, canvas.Corner);
             GUI.color = outer;
-            if (cinema.Level >= 1) firstShot = false;
         }
 
         private void DrawPeople()

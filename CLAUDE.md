@@ -366,8 +366,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   UI scale; one shared set was rebuilt every frame while two scales were on screen, which made search lag.
 - An App page that keeps something running, such as the live player on Players (`PlayerStage`, which has its own camera), does it in `Tick` and
   stops it in `Rest`, called while the window is hidden, and `Dispose`.
-- `ShotScout` finds camera angles in any loaded map with raycasts, walking only through open space from the player so it never ends up
-  outside the map. `ShotRating` scores what a spot sees, and a shot whose picture comes out flat is skipped. Never store positions per
+- `ShotScout` finds camera angles in any loaded map with raycasts, walking only through open space from the players so it never ends up
+  outside the map. `MapScout` runs it in the background as soon as a map loads, whatever page is open, so Home has a shot ready. `ShotRating` scores what a spot sees, and a shot whose picture comes out flat is skipped. Never store positions per
   map: maps change with every season. ZFX and its effects draw on this camera too (`MapCinema.Films`).
 - Everything the App draws follows its Opacity: controls through `Theme.Presence`, accent fills through `Theme.AccentPresence`, floating frames
   through `PanelSkin.Floating` and `Covering`. Only pictures, colours and text stay solid. Put a ring round something with

@@ -18,10 +18,13 @@ namespace Zetori.GameCamera.Cinema
         private const float CloseBy = 7f;
         private const float MostCloseBy = 4f;
         private const float MostCrowding = 0.7f;
-        private const float DepthWeight = 0.3f;
-        private const float VarietyWeight = 0.25f;
-        private const float SkyWeight = 0.25f;
-        private const float FloorWeight = 0.2f;
+        private const float DepthWeight = 0.2f;
+        private const float VarietyWeight = 0.15f;
+        private const float SkyWeight = 0.15f;
+        private const float FloorWeight = 0.15f;
+        private const float DetailWeight = 0.35f;
+        private const float EdgeRatio = 1.45f;
+        private const float RichDetail = 0.5f;
         private const float SteepFloor = 0.5f;
 
         private static readonly float[] solid = new float[Columns * Rows];
@@ -49,7 +52,36 @@ namespace Zetori.GameCamera.Cinema
             float variety = Share(solid[(int)(count * 0.85f)] / solid[(int)(count * 0.15f)], WidestVariety);
             float air = Math.Max(0f, 1f - Math.Abs(sky - BestSky) / BestSky);
             float crowding = Math.Min(MostCrowding, near / MostCloseBy);
-            return (depth * DepthWeight + variety * VarietyWeight + air * SkyWeight + Floor(depths) * FloorWeight) * (1f - crowding);
+            return (depth * DepthWeight + variety * VarietyWeight + air * SkyWeight + Floor(depths) * FloorWeight + Detail(depths) * DetailWeight) * (1f - crowding);
+        }
+
+        private static float Detail(IReadOnlyList<float> depths)
+        {
+            int edges = 0, pairs = 0;
+            for (int row = 0; row < Rows; row++)
+                for (int column = 0; column < Columns - 1; column++)
+                {
+                    float first = Math.Min(depths[row * Columns + column], DeepView * 2f), second = Math.Min(depths[row * Columns + column + 1], DeepView * 2f);
+                    pairs++;
+                    if (Math.Max(first, second) > Math.Min(first, second) * EdgeRatio) edges++;
+                }
+            return Math.Min(1f, edges / (pairs * RichDetail));
+        }
+
+        internal static float Loosely(IReadOnlyList<float> depths, out float middle)
+        {
+            middle = 0f;
+            float sum = 0f;
+            int count = 0;
+            for (int i = 0; i < depths.Count; i++)
+            {
+                if (float.IsPositiveInfinity(depths[i])) continue;
+                sum += Math.Min(depths[i], DeepView);
+                count++;
+            }
+            if (count == 0) return 0f;
+            middle = sum / count;
+            return Share(middle, DeepView) * Math.Min(1f, count / (depths.Count * (1f - MostSky)));
         }
 
         private static float Floor(IReadOnlyList<float> depths)

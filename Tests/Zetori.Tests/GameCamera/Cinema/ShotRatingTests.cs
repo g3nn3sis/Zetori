@@ -34,6 +34,18 @@ namespace Zetori.Tests.GameCamera.Cinema
             Assert.True(Rate((row, column) => column < 2 ? 3 : 30) < Rate((row, column) => column < 2 ? 9 : 30));
 
         [Fact]
+        public void ThingsAtDifferentDistancesBeatAPlainWall() =>
+            Assert.True(Rate((row, column) => column % 2 == 0 ? 10 : 25) > Rate((row, column) => 10 + column * 2.5f));
+
+        [Fact]
+        public void EvenAPoorViewIsRatedLooselySoThereIsAlwaysSomethingToShow()
+        {
+            float[] poor = Depths((row, column) => column == 3 ? 1 : 5);
+            Assert.Equal(0, ShotRating.Of(poor, out _));
+            Assert.True(ShotRating.Loosely(poor, out float middle) > 0 && middle > 1);
+        }
+
+        [Fact]
         public void TheMiddleDistanceIsReported()
         {
             ShotRating.Of(Depths((row, column) => 12), out float middle);
