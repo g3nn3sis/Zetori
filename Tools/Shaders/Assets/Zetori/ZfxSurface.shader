@@ -79,6 +79,7 @@ Shader "Hidden/Zetori/ZFX Surface"
                 float3 facing : TEXCOORD4;
                 nointerpolation int row : TEXCOORD5;
                 float4 color : COLOR;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -108,6 +109,7 @@ Shader "Hidden/Zetori/ZFX Surface"
             {
                 SurfaceVaryings output;
                 UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 output.world = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.world);
@@ -178,6 +180,7 @@ Shader "Hidden/Zetori/ZFX Surface"
                 place.ownX = ddx(input.own);
                 place.ownY = ddy(input.own);
                 place.facing = facing;
+                place.scale = SurfaceScale();
                 place.uv = uv;
                 place.uvX = ddx(uv);
                 place.uvY = ddy(uv);
@@ -197,6 +200,7 @@ Shader "Hidden/Zetori/ZFX Surface"
 
             SurfaceTargets SurfaceFragment(SurfaceVaryings input, bool front : SV_IsFrontFace)
             {
+                UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 if (_ZfxUnseen > 0.5 || SurfaceIsHidden(front) || SurfaceIsUnseen(input.positionCS)) discard;
                 SurfaceTargets output;

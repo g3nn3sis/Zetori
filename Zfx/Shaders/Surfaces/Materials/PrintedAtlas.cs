@@ -4,59 +4,33 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
-using Zetori.Base;
 
 namespace Zetori.Zfx.Shaders.Surfaces.Materials
 {
     internal sealed class PrintedAtlas
     {
-        private readonly Texture2DArray texture;
-        private AsyncGPUReadbackRequest request;
-        private byte[]? pixels;
-        private int matched;
-
-        internal PrintedAtlas(Texture2DArray texture, AsyncGPUReadbackRequest request)
+        internal PrintedAtlas(Texture2DArray texture)
         {
-            this.texture = texture;
-            this.request = request;
+            Id = texture.GetInstanceID();
             Name = texture.name;
-            Shape = new AtlasShape(texture.width, texture.depth);
-            Slices = new SurfaceEntry?[texture.depth];
+            Shape = ShapeOf(texture);
+            Matcher = new SliceMatcher(texture.depth);
         }
+
+        internal int Id { get; }
 
         internal string Name { get; }
 
         internal AtlasShape Shape { get; }
 
-        internal SurfaceEntry?[] Slices { get; }
+        internal SliceMatcher Matcher { get; }
 
-        internal bool IsAlive => texture != null;
+        internal static AtlasShape ShapeOf(Texture2DArray texture) => new AtlasShape(texture.width, texture.depth);
 
-        internal bool IsFinished => matched == Slices.Length;
-
-        internal bool Is(Texture2DArray other) => ReferenceEquals(texture, other);
-
-        internal int Match(SurfaceCatalogue catalogue, int most)
+        internal void Receive(AsyncGPUReadbackRequest request)
         {
-            if (pixels == null && !TryRead()) return 0;
-            int last = Math.Min(Slices.Length, matched + most);
-            int read = last - matched;
-            for (; matched < last; matched++) Slices[matched] = catalogue.Match(new SlicePrint(pixels!, matched * SlicePrint.Bytes));
-            if (IsFinished) pixels = Array.Empty<byte>();
-            return read;
-        }
-
-        private bool TryRead()
-        {
-            if (!request.done) return false;
-            if (request.hasError)
-            {
-                matched = Slices.Length;
-                Log.WarningOnce("zfx-surfaces", $"The surfaces in {Name} could not be read, so ZFX leaves them as they are.");
-                return false;
-            }
-            pixels = request.GetData<byte>().ToArray();
-            return true;
+            if (request.hasError) Matcher.Fail();
+            else Matcher.Receive(request.GetData<byte>().ToArray());
         }
     }
 }

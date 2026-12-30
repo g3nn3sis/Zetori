@@ -42,6 +42,7 @@ struct ZfxPlace
     float3 ownX;
     float3 ownY;
     float3 facing;
+    float3 scale;
     float2 uv;
     float2 uvX;
     float2 uvY;
@@ -123,7 +124,7 @@ float4 ZfxAround(ZfxPlace place, int kind, float far, out float3 slope)
         slope.xy += side.xy * 2.0 - weight.z;
         sum += side;
     }
-    slope = TransformObjectToWorldDir(slope, false);
+    slope = TransformObjectToWorldDir(slope / max(place.scale, 1e-5), false);
     return sum / max(weight.x + weight.y + weight.z, 0.01);
 }
 

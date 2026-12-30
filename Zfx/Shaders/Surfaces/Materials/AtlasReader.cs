@@ -5,6 +5,7 @@
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
+using Zetori.Base;
 
 namespace Zetori.Zfx.Shaders.Surfaces.Materials
 {
@@ -14,6 +15,7 @@ namespace Zetori.Zfx.Shaders.Surfaces.Materials
         private const int SmallestSide = 32;
         private const int TallestTarget = 16384;
         private const int SlicesPerFrame = 60;
+        private const int MostAttempts = 3;
 
         private static readonly int Source = Shader.PropertyToID("_ZfxPrintSource");
         private static readonly int Level = Shader.PropertyToID("_ZfxPrintLevel");
@@ -27,6 +29,7 @@ namespace Zetori.Zfx.Shaders.Surfaces.Materials
         private Texture2D? kinds;
         private Texture2D? masks;
         private bool stale = true;
+        private int attempts;
 
         internal AtlasReader(Shader print, SurfaceCatalogue catalogue)
         {
@@ -42,77 +45,79 @@ namespace Zetori.Zfx.Shaders.Surfaces.Materials
 
         internal int Count => kinds != null ? table.Shapes.Count : 0;
 
-        internal void Refresh() => stale = true;
+        internal void Refresh()
+        {
+            stale = true;
+            attempts = 0;
+        }
 
         internal void Tick()
         {
-            if (stale)
-            {
-                stale = false;
-                DropUnloaded();
-                FindLoaded();
-                BlockShared();
-            }
+            if (stale) FindAtlases();
             int left = SlicesPerFrame;
             foreach (PrintedAtlas atlas in atlases)
             {
-                if (atlas.IsFinished) continue;
-                left -= Advance(atlas, left);
-                if (left <= 0) return;
+                if (atlas.Matcher.HasFailed) RetryLater(atlas);
+                else if (!atlas.Matcher.IsFinished) left -= Advance(atlas, left);
             }
+        }
+
+        private void RetryLater(PrintedAtlas atlas)
+        {
+            if (attempts < MostAttempts) stale = true;
+            else Log.WarningOnce($"zfx-surfaces-{atlas.Name}", $"The surfaces in {atlas.Name} could not be read, so ZFX leaves them as they are.");
         }
 
         private int Advance(PrintedAtlas atlas, int most)
         {
-            int read = atlas.Match(catalogue, most);
-            if (!atlas.IsFinished || shared.Contains(atlas.Shape)) return read;
-            table.Set(atlas.Shape, atlas.Slices);
+            int read = atlas.Matcher.Match(catalogue, most);
+            if (!atlas.Matcher.IsFinished || shared.Contains(atlas.Shape)) return read;
+            table.Set(atlas.Shape, atlas.Matcher.Slices);
             Upload();
             return read;
         }
 
-        private void DropUnloaded()
+        private void FindAtlases()
         {
+            stale = false;
+            attempts++;
+            Texture2DArray[] loaded = Resources.FindObjectsOfTypeAll<Texture2DArray>();
+            DropGone(loaded);
+            foreach (Texture2DArray texture in loaded)
+                if (CanPrint(texture) && !atlases.Exists(atlas => atlas.Id == texture.GetInstanceID())) atlases.Add(Print(texture));
+            BlockShared(loaded);
+        }
+
+        private void DropGone(Texture2DArray[] loaded)
+        {
+            var present = new HashSet<int>(loaded.Select(texture => texture.GetInstanceID()));
             for (int i = atlases.Count - 1; i >= 0; i--)
             {
-                if (atlases[i].IsAlive) continue;
+                if (present.Contains(atlases[i].Id) && !atlases[i].Matcher.HasFailed) continue;
                 table.Remove(atlases[i].Shape);
                 atlases.RemoveAt(i);
             }
-        }
-
-        private void FindLoaded()
-        {
-            foreach (Texture2DArray texture in Resources.FindObjectsOfTypeAll<Texture2DArray>())
-                if (CanPrint(texture) && !IsKnown(texture)) atlases.Add(Print(texture));
         }
 
         private static bool CanPrint(Texture2DArray texture) =>
             texture.name.StartsWith(Prefix, StringComparison.Ordinal) && texture.width == texture.height && texture.width >= SmallestSide
                 && texture.mipmapCount > 1 && texture.depth * SlicePrint.Side <= TallestTarget;
 
-        private bool IsKnown(Texture2DArray texture)
-        {
-            foreach (PrintedAtlas atlas in atlases)
-                if (atlas.Is(texture)) return true;
-            return false;
-        }
-
-        private void BlockShared()
+        private void BlockShared(Texture2DArray[] loaded)
         {
             foreach (AtlasShape shape in shared) table.Remove(shape);
             shared.Clear();
-            for (int i = 0; i < atlases.Count; i++)
-                for (int j = i + 1; j < atlases.Count; j++)
-                    if (atlases[i].Shape.Equals(atlases[j].Shape) && atlases[i].Name != atlases[j].Name) shared.Add(atlases[i].Shape);
+            foreach (PrintedAtlas atlas in atlases)
+                if (Array.Exists(loaded, texture => texture.name != atlas.Name && PrintedAtlas.ShapeOf(texture).Equals(atlas.Shape))) shared.Add(atlas.Shape);
             foreach (AtlasShape shape in shared) table.Block(shape);
             foreach (PrintedAtlas atlas in atlases)
-                if (atlas.IsFinished && !shared.Contains(atlas.Shape)) table.Set(atlas.Shape, atlas.Slices);
+                if (atlas.Matcher.IsFinished && !shared.Contains(atlas.Shape)) table.Set(atlas.Shape, atlas.Matcher.Slices);
             Upload();
         }
 
         private PrintedAtlas Print(Texture2DArray texture)
         {
+            var atlas = new PrintedAtlas(texture);
             RenderTexture target = RenderTexture.GetTemporary(new RenderTextureDescriptor(SlicePrint.Side, texture.depth * SlicePrint.Side, GraphicsFormat.R8G8B8A8_SRGB, 0));
             using var commands = new CommandBuffer { name = "ZFX Print" };
             material.SetTexture(Source, texture);
@@ -120,9 +125,10 @@ namespace Zetori.Zfx.Shaders.Surfaces.Materials
             commands.SetRenderTarget(target);
             commands.DrawProcedural(Matrix4x4.identity, material, 0, MeshTopology.Triangles, 3);
             Graphics.ExecuteCommandBuffer(commands);
-            AsyncGPUReadbackRequest request = AsyncGPUReadback.Request(target, 0, GraphicsFormat.R8G8B8A8_SRGB);
+            AsyncGPUReadback.Request(target, 0, GraphicsFormat.R8G8B8A8_SRGB, atlas.Receive);
             RenderTexture.ReleaseTemporary(target);
-            return new PrintedAtlas(texture, request);
+            material.SetTexture(Source, null);
+            return atlas;
         }
 
         private void Upload()

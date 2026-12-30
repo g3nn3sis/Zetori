@@ -388,4 +388,7 @@
 		<Compile Include="..\..\Replay\Export\Pipeline\EncoderProcess.cs" />
 		<Compile Include="..\..\Replay\Export\Pipeline\FramePump.cs" />
 	</ItemGroup>
+	<ItemGroup>
+		<None Include="..\..\Resources\Zfx\surfaces.txt" Link="surfaces.txt" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 </Project>
