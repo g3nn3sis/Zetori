@@ -173,7 +173,7 @@ namespace Zetori.UI.Desktop.App.Pages
                     AppShell.Film(CameraMode.Spectator);
                 }
                 canvas.Face(new Rect(row.x, row.center.y - Face / 2, Face, Face), player);
-                canvas.Text(new Rect(row.x + Face + 10, row.y, row.width - 60, row.height), player.Name);
+                canvas.Name(new Rect(row.x + Face + 10, row.y, row.width - 70, row.height), player, player.Name);
                 if (number <= 9) canvas.Window.KeyCap(new Rect(row.xMax - 26, row.center.y - 11, 26, 22), key);
             }
             DrawSpots();

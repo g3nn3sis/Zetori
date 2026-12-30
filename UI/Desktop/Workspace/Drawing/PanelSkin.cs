@@ -24,7 +24,6 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const int ArrowLength = 32, ArrowDepth = 20;
         private static readonly Rect Whole = new(0, 0, 1, 1), Flipped = new(0, 1, 1, -1), Middle = new(0.5f, 0.5f, 0, 0);
 
-        private const float GlossFrameAlpha = 0.86f;
         private const int MostStamps = 1024;
         private readonly Dictionary<StampKey, BatchQuad[]> stamps = new();
         private readonly QuadBatch batch = new();
@@ -184,12 +183,12 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             DrawShadow(area, strength, ShadowOffset * strength);
         }
 
-        internal void DrawFrame(Rect area, float headerHeight, float lift, Texture? pane = null, Vector2? pointer = null, float least = GlossFrameAlpha)
+        internal void DrawFrame(Rect area, float headerHeight, float lift, Texture? pane = null, Vector2? pointer = null, float? least = null)
         {
             if (Event.current.type != EventType.Repaint) return;
             if (theme!.Gloss)
             {
-                DrawGlossFrame(area, pane, least);
+                DrawGlossFrame(area, pane, pane != null ? 0 : least ?? Floating);
                 return;
             }
             using var scope = batch.Open();
@@ -227,6 +226,11 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         {
             if (Event.current.type != EventType.Repaint) return;
             using var scope = batch.Open();
+            if (theme!.Gloss)
+            {
+                DrawGlossFrame(area, pane, pane != null ? 0 : Covering);
+                return;
+            }
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
             if (pane != null) DrawRounded(area, pane, Color.white, corner, corner);
             else DrawNineSlice(frameHighlight, area, frameCorner, GUI.color * WithAlpha(theme!.PanelColor, 1));

@@ -369,6 +369,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - `ShotScout` finds camera angles in any loaded map with raycasts, walking only through open space from the player so it never ends up
   outside the map. `ShotRating` scores what a spot sees, and a shot whose picture comes out flat is skipped. Never store positions per
   map: maps change with every season. ZFX and its effects draw on this camera too (`MapCinema.Films`).
+- Everything the App draws follows its Opacity: controls through `Theme.Presence`, accent fills through `Theme.AccentPresence`, floating frames
+  through `PanelSkin.Floating` and `Covering`. Only pictures, colours and text stay solid. Put a ring round something with
+  `PanelWindow.Around` or `Inside`, which keep whole pixels on every side; adding a margin by hand leaves it off centre.
 - Search in the App is a page (`SearchPage`, `AppFinder`), reading one form a frame. Panels keeps its own search panel.
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not

@@ -56,7 +56,7 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Space(6);
             stage.Draw(canvas, player);
             Rect name = canvas.Take(48);
-            canvas.Centred(new Rect(name.x, name.y + 4, name.width, 24), player.Name, bold: true, growth: 5);
+            canvas.BigName(new Rect(name.x, name.y + 4, name.width, 24), player, 5);
             canvas.Centred(new Rect(name.x, name.y + 28, name.width, 18), canvas.Window.Shortened(facts.Summary, name.width), growth: -1, opacity: 0.6f);
             DrawButtons(player);
             canvas.Space(4);

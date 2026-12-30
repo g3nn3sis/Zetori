@@ -24,6 +24,7 @@ namespace Zetori.Shared.Assets
         internal const string Fire = "ZfxFire";
         internal const string Coals = "ZfxCoals";
         internal const string FirePlume = "ZfxPlume";
+        internal const string Cutout = "ZfxCutout";
         internal const string Smoke = "smoke";
         internal const string Splash = "splash";
         internal const string Impact = "impact";
@@ -85,7 +86,7 @@ namespace Zetori.Shared.Assets
             }
             try
             {
-                foreach (string name in new[] { Zfx, Surface, Print, Blocks, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Zfx, Surface, Print, Blocks, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume, Cutout }) Keep(name, bundle.LoadAsset<Shader>(name));
                 foreach (string name in new[] { Smoke, Splash, Impact, Burst, Plume }) Keep(name, bundle.LoadAsset<Texture2D>(name), pictures);
                 foreach (string name in new[] { FireVolume, DetailVolume }) Keep(name, bundle.LoadAsset<Texture3D>(name), volumes);
                 Keep(Materials, bundle.LoadAsset<Texture2DArray>(Materials), layers);

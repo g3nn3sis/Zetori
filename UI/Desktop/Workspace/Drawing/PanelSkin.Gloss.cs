@@ -13,7 +13,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float HoverLight = 0.3f, PressedDepth = 0.1f;
         private const float SheenLight = 0.13f, SheenWidth = 0.95f, SheenHeight = 0.9f;
         private const float SelectionInk = 0.25f, SelectionTop = 0.24f, SelectionFoot = 0.13f, SelectionEdge = 0.34f;
-        private const float RailShade = 0.22f;
+        private const float RailShade = 0.22f, LeastFloating = 0.55f, LeastCovering = 0.8f;
         private const float BeadRadius = 2.5f;
 
         private const int ShadeLength = 64;
@@ -27,12 +27,16 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             bead = Rounded(beadCorner * 2 + 2, Color.white, Color.white, 0, beadCorner);
         }
 
+        internal float Floating => Mathf.Lerp(LeastFloating, 1, theme!.Opacity);
+
+        internal float Covering => Mathf.Lerp(LeastCovering, 1, theme!.Opacity);
+
         internal void DrawChosen(Rect area, float amount)
         {
             if (Event.current.type != EventType.Repaint || amount <= 0) return;
             using var scope = batch.Open();
-            Color tint = GUI.color * new Color(1, 1, 1, amount);
-            DrawControlGlow(area, amount, theme!.Accent);
+            Color tint = GUI.color * new Color(1, 1, 1, amount * theme!.AccentPresence);
+            DrawControlGlow(area, amount, theme.Accent);
             DrawSlope(highlight, area, controlCorner, tint * Lighter(theme.Accent, PillLift), tint * theme.Accent);
             DrawSlope(controlRing, area, controlCorner, tint * new Color(1, 1, 1, EdgeLight + theme.Shine * EdgeLight), tint * new Color(1, 1, 1, 0));
         }
@@ -87,7 +91,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         {
             if (Event.current.type != EventType.Repaint) return;
             using var scope = batch.Open();
-            Color trough = theme!.Bright ? new Color(0, 0, 0, RailShade) : WithAlpha(theme.Field, 1);
+            Color trough = theme!.Bright ? new Color(0, 0, 0, RailShade) : WithAlpha(theme.Field, theme.Presence);
             DrawNineSlice(bead, area, beadCorner, GUI.color * trough);
             var filled = new Rect(area.x, area.y, area.width * Mathf.Clamp01(share), area.height);
             if (filled.width >= area.height) DrawSlope(bead, filled, beadCorner, GUI.color * Lighter(color, PillLift), GUI.color * color);
@@ -125,14 +129,19 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private void DrawGlossControl(Rect area, bool isField, float level, Color tint)
         {
             Color body = isField ? theme!.Field : theme!.Button;
-            if (level > 0) body = Color.Lerp(body, theme.Bright ? Color.black : Color.white, level * HoverLight);
+            body.a *= theme.Presence;
+            if (level > 0) body = Color.Lerp(body, WithAlpha(theme.Bright ? Color.black : Color.white, body.a), level * HoverLight);
             Color top = isField ? body : Lighter(body, ButtonLift);
             DrawSlope(highlight, area, controlCorner, tint * top, tint * (isField ? body : Darker(body, PressedDepth)));
             if (isField) DrawNineSlice(controlRing, area, controlCorner, tint * theme.Edge);
             else DrawGlossEdge(controlRing, area, controlCorner, tint);
         }
 
-        private void DrawGlossPill(Rect area, Color tint) => DrawSlope(pill, area, pillCorner, Lighter(tint, PillLift), tint);
+        private void DrawGlossPill(Rect area, Color tint)
+        {
+            tint.a *= theme!.AccentPresence;
+            DrawSlope(pill, area, pillCorner, Lighter(tint, PillLift), tint);
+        }
 
         private void DrawGlossEdge(SkinSprite sprite, Rect area, int corner, Color tint)
         {

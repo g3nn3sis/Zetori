@@ -11,7 +11,7 @@ namespace Zetori.Replay.Timeline
 {
     internal sealed class TimelineLook : IDisposable
     {
-        private const float PanelsOpacity = 0.75f, AppOpacity = 0.86f;
+        private const float PanelsOpacity = 0.75f, LeastAppOpacity = 0.45f;
         private const float HoverLight = 0.16f, PressedLight = 0.32f;
         private const float AppRail = 4f, AppKnob = 14f, KnobInset = 4f;
         private const int FontSize = 12;
@@ -52,7 +52,7 @@ namespace Zetori.Replay.Timeline
         {
             Theme.Match(theme);
             Theme.Glass = false;
-            Theme.Opacity = Mathf.Max(theme.Opacity, AppOpacity);
+            Theme.Opacity = Mathf.Lerp(LeastAppOpacity, 1f, theme.Opacity);
             Theme.Glow = 0f;
         }
 
@@ -90,13 +90,13 @@ namespace Zetori.Replay.Timeline
 
         internal void Bar(Rect area)
         {
-            if (Theme.Gloss) Painter.DrawFrame(area, 0f, 0f);
+            if (Theme.Gloss) Painter.DrawFrame(area, 0f, 0f, least: 0f);
             else DesktopDecoration.Background(area, Theme.Skin.window);
         }
 
         internal void Bubble(Rect area)
         {
-            if (Theme.Gloss) Painter.DrawFrame(area, 0f, 0f);
+            if (Theme.Gloss) Painter.DrawFrame(area, 0f, 0f, least: 0f);
             else DesktopDecoration.Background(area, Theme.Skin.box);
         }
 

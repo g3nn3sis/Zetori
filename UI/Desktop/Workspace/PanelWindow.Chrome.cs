@@ -193,7 +193,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint) return;
             float length = Mathf.Min(PanelSkin.FadeLength, view.height * 0.5f);
-            Color color = columnWidth.HasValue && !popup ? Style.Card : Style.PanelColor;
+            Color color = Style.Gloss ? PanelSkin.WithAlpha(Style.Background, Style.Opacity) : columnWidth.HasValue && !popup ? Style.Card : Style.PanelColor;
             if (offset > 0.5f) skin.DrawFade(new Rect(view.x, view.y, view.width, length), true, color);
             if (offset < extent - view.height - 0.5f) skin.DrawFade(new Rect(view.x, view.yMax - length, view.width, length), false, color);
         }

@@ -83,7 +83,7 @@ namespace Zetori.UI.Desktop.App.Pages
             float height = Mathf.Floor(canvas.Width / EffectStudio.Aspect);
             Rect picture = canvas.Take(height);
             bool shows = studio.Name.Length > 0;
-            canvas.Window.Photo(picture, studio.Picture, canvas.Corner);
+            canvas.Window.Stage(picture, shows ? studio.Picture : null);
             if (!shows) canvas.Centred(picture, studio.Listing ? "Looking for it on this map..." : "None of these on this map", opacity: 0.7f);
             Rect line = canvas.Take(canvas.Line + 4);
             float step = canvas.Line + 6;

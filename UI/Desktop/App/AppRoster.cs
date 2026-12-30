@@ -72,9 +72,10 @@ namespace Zetori.UI.Desktop.App
         private static AppPlayer Live(VRRig rig, int slot)
         {
             RigSkin skin = RigSkin.Of(rig);
+            int platform = RigPlatform.Resolve(rig);
             return new AppPlayer
             {
-                Name = PlayerNames.Of(rig), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(RigPlatform.Resolve(rig)),
+                Name = PlayerNames.Of(rig), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(platform), Logo = PlatformBadge.Of(platform),
                 Fps = RigFrameRate.Read(rig), Tagged = TagManagerControl.IsTagged(rig), You = rig.isOfflineVRRig,
                 Pinned = SessionPins.Contains(rig.Creator?.UserId), Host = rig.Creator is { IsMasterClient: true },
                 Signals = CheatSignals.For(rig)?.Count ?? 0, Rig = rig, Slot = slot
@@ -86,7 +87,7 @@ namespace Zetori.UI.Desktop.App
             RigSkin skin = RigSkin.Of(NetworkedPlayerManager.LocalRig?.materialsToChangeTo, puppet.Current.Material, puppet.Actor.Color);
             return new AppPlayer
             {
-                Name = PlayerNames.Show(puppet.Actor.Name), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(puppet.Actor.Platform),
+                Name = PlayerNames.Show(puppet.Actor.Name), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(puppet.Actor.Platform), Logo = PlatformBadge.Of(puppet.Actor.Platform),
                 Fps = puppet.Current.Fps, Tagged = puppet.Current.Tag != ReplayTagState.None, You = puppet.Actor.IsLocal, Puppet = puppet, Slot = slot
             };
         }

@@ -9,6 +9,7 @@ using Zetori.Player.Local;
 using Zetori.Player.Lobbies;
 using Zetori.Replay;
 using Zetori.Replay.Library;
+using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
 using Zetori.UI.Panels.Library;
@@ -24,8 +25,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private const int ReplaysShown = 4, OverlayColumns = 3, MapColumns = 6;
         private readonly LibraryView replays = new LibraryView();
         private readonly WorldPanels world;
-        private const float PersonWidth = 130, PersonHeight = 40, PersonFace = 22;
-        private const int PeopleColumns = 7, CrowdColumns = 5;
+        private const float PersonWidth = 158, PersonHeight = 40, PersonFace = 22;
         private readonly Action left, right;
         private readonly Action<int, Rect> drawPerson, drawPlace;
         private readonly MapCinema cinema = new MapCinema();
@@ -95,7 +95,7 @@ namespace Zetori.UI.Desktop.App.Pages
             bool films = Context.Settings.MapCamera.Value && cinema.Running;
             if (!films) firstShot = true;
             if (firstShot) canvas.Window.Photo(area, canvas.Window.ScreenPicture, canvas.Corner);
-            else canvas.Window.Ring(area, Between, area.height, canvas.Corner);
+            else canvas.Window.Ring(area, PanelSkin.WithAlpha(Between, canvas.Theme.Presence), area.height, canvas.Corner);
             if (!films) return;
             Color outer = GUI.color;
             GUI.color = outer * new Color(1, 1, 1, cinema.Level);
@@ -109,7 +109,13 @@ namespace Zetori.UI.Desktop.App.Pages
             IReadOnlyList<AppPlayer> players = Context.Roster.All;
             if (players.Count == 0) return;
             if (canvas.Heading(ReplaySession.IsReplaying ? "In This Replay" : "In The Room", "See All")) Context.Route.Open(AppView.Players);
-            canvas.Grid(players.Count, Mathf.Clamp(Mathf.FloorToInt(canvas.Width / PersonWidth), 2, players.Count > PeopleColumns ? CrowdColumns : PeopleColumns), PersonHeight, 8, drawPerson);
+            canvas.Grid(players.Count, PeopleColumns(players.Count), PersonHeight, 8, drawPerson);
+        }
+
+        private int PeopleColumns(int people)
+        {
+            int fits = Mathf.Max(2, Mathf.FloorToInt(canvas.Width / PersonWidth));
+            return people > fits ? Mathf.Clamp(Mathf.CeilToInt(people / 2f), 2, fits) : fits;
         }
 
         private void DrawPerson(int index, Rect area)
@@ -122,7 +128,7 @@ namespace Zetori.UI.Desktop.App.Pages
             }
             canvas.Window.Painter.DrawWash(area, 0.045f + 0.06f * canvas.Window.Lit(area));
             canvas.Face(new Rect(area.x + 9, area.center.y - PersonFace / 2, PersonFace, PersonFace), player);
-            canvas.Window.Fitted(new Rect(area.x + PersonFace + 17, area.y, area.width - PersonFace - 20, area.height), player.Name, player.Is(Context.Roster.Watched) ? 1 : 0.8f);
+            canvas.Name(new Rect(area.x + PersonFace + 18, area.y, area.width - PersonFace - 26, area.height), player, player.Name, player.Is(Context.Roster.Watched) ? 1 : 0.8f);
             if (canvas.Window.Over(area)) canvas.Window.Tip = "See this player live, with everything about them.";
         }
 

@@ -10,6 +10,7 @@ namespace Zetori.UI.Desktop.Styling
     {
         private const int DefaultFontSize = 11, DefaultCornerRadius = 12, DefaultControlRadius = 5;
         private const int DefaultPadding = 8, DefaultSpacing = 2, DefaultBorder = 2;
+        private const float LeastPresence = 0.2f, LeastAccentPresence = 0.55f;
         private bool gloss;
         private float shine;
         private Color card, edge;
@@ -39,6 +40,10 @@ namespace Zetori.UI.Desktop.Styling
         }
 
         internal Color Outline => Gloss ? Edge : Accent;
+
+        internal float Presence => Mathf.Lerp(LeastPresence, 1, Opacity);
+
+        internal float AccentPresence => Mathf.Lerp(LeastAccentPresence, 1, Opacity);
 
         internal bool Bright => Text.grayscale < 0.5f;
 

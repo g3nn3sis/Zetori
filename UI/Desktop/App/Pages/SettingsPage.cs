@@ -210,7 +210,7 @@ namespace Zetori.UI.Desktop.App.Pages
             if (!canvas.Painting) return click;
             canvas.Window.Ring(area, color, Mathf.Max(area.width, area.height), radius);
             canvas.Window.Ring(area, new Color(1, 1, 1, 0.2f), canvas.Window.UnitsPerPixel, radius);
-            if (chosen) canvas.Window.AimMark(group, key, new Rect(area.x - SwatchRing, area.y - SwatchRing, area.width + SwatchRing * 2, area.height + SwatchRing * 2));
+            if (chosen) canvas.Window.AimMark(group, key, canvas.Window.Around(area, SwatchRing));
             if (canvas.Window.Over(area)) canvas.Window.Tip = name;
             return click;
         }

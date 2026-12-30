@@ -56,9 +56,9 @@ namespace Zetori.UI.Desktop.App.Pages
             bool click = canvas.Item(RowHeight, player.Name, out Rect row, player.Is(Context.Roster.Chosen), PlayerMark, apart);
             canvas.Face(new Rect(row.x, row.center.y - Face / 2, Face, Face), player);
             string name = player.Pinned ? "\u2605 " + player.Name : player.Name;
-            canvas.Text(new Rect(row.x + Face + 10, row.y, row.width * PlatformAt - Face - 5, row.height), name);
+            float end = canvas.Name(new Rect(row.x + Face + 10, row.y, row.width * PlatformAt - Face - 14, row.height), player, name);
             string mark = player.Signals > 0 ? player.Signals == 1 ? "1 signal" : $"{player.Signals} signals" : player.You ? "You" : player.Host ? "Host" : string.Empty;
-            if (mark.Length > 0) canvas.Text(new Rect(row.x + Face + 18 + canvas.Window.Measure(name), row.y, 70, row.height), mark, opacity: player.Signals > 0 ? 1 : 0.5f, growth: -1, ink: player.Signals > 0 ? AppCanvas.WarningInk : null);
+            if (mark.Length > 0) canvas.Text(new Rect(end + 10, row.y, 70, row.height), mark, opacity: player.Signals > 0 ? 1 : 0.5f, growth: -1, ink: player.Signals > 0 ? AppCanvas.WarningInk : null);
             Column(row, PlatformAt, player.Platform, 0.65f);
             Column(row, FpsAt, player.Fps > 0 ? player.Fps.ToString() : "-");
             Column(row, StateAt, player.Tagged ? "Tagged" : "Running", player.Tagged ? 1 : 0.6f, player.Tagged ? AppCanvas.WarningInk : null);

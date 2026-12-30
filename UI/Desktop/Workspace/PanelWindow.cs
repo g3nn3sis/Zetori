@@ -260,10 +260,27 @@ namespace Zetori.UI.Desktop.Workspace
 
         private static float RevealAlpha(float reveal) => Easing.SmoothStep(reveal * RevealFadeSpeed);
 
+        internal float WholePixels(float length) => Mathf.Max(1, Mathf.Round(length * host.Scale)) / Mathf.Max(0.01f, host.Scale);
+
+        internal Rect Around(Rect area, float margin)
+        {
+            Rect place = PixelAligned(area);
+            float by = WholePixels(margin);
+            return new Rect(place.x - by, place.y - by, place.width + by * 2, place.height + by * 2);
+        }
+
+        internal Rect Inside(Rect area, float size)
+        {
+            Rect place = PixelAligned(area);
+            float inset = WholePixels((place.width - size) / 2);
+            return new Rect(place.x + inset, place.y + inset, place.width - inset * 2, place.height - inset * 2);
+        }
+
         private Rect PixelAligned(Rect area)
         {
             float units = Mathf.Max(0.01f, host.Scale);
-            float Snap(float value) => Mathf.Round(value * units) / units;
+            bool halvesUp = Style.Gloss;
+            float Snap(float value) => (halvesUp ? Mathf.Floor(value * units + 0.5f) : Mathf.Round(value * units)) / units;
             return Rect.MinMaxRect(Snap(area.xMin), Snap(area.yMin), Snap(area.xMax), Snap(area.yMax));
         }
 

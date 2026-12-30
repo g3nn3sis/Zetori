@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace.Drawing;
 
 namespace Zetori.UI.Desktop.Workspace
 {
@@ -21,7 +22,11 @@ namespace Zetori.UI.Desktop.Workspace
         internal Tooltip(WindowHost host)
         {
             context = host;
-            paint = _ => GUI.Label(new Rect(6, 4, width - 12, height - 8), caption, style);
+            paint = _ =>
+            {
+                if (context.Theme.Gloss) DrawGloss(new Rect(0, 0, width, height));
+                GUI.Label(new Rect(6, 4, width - 12, height - 8), caption, style);
+            };
         }
 
         internal void Report(string text, bool atFocus)
@@ -34,7 +39,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal void Draw()
         {
             if (Event.current.type != EventType.Layout && Event.current.type != EventType.Repaint || Time.frameCount - frame > 1) return;
-            GUI.Window(id, Place(), paint, GUIContent.none, context.Theme.Skin.box);
+            GUI.Window(id, Place(), paint, GUIContent.none, context.Theme.Gloss ? GUIStyle.none : context.Theme.Skin.box);
             GUI.BringWindowToFront(id);
         }
 
@@ -42,8 +47,15 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint || frame != Time.frameCount) return;
             Rect box = Place();
-            GUI.Box(box, GUIContent.none, context.Theme.Skin.box);
+            if (context.Theme.Gloss) DrawGloss(box);
+            else GUI.Box(box, GUIContent.none, context.Theme.Skin.box);
             GUI.Label(new Rect(box.x + 6, box.y + 4, box.width - 12, box.height - 8), caption, style);
+        }
+
+        private void DrawGloss(Rect box)
+        {
+            PanelSkin skin = context.Theme.Look(context.Scale).Skin;
+            skin.DrawFrame(box, 0, 0, least: skin.Covering);
         }
 
         private Rect Place()

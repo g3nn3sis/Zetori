@@ -74,7 +74,7 @@ namespace Zetori.Replay.CameraPaths.Window
             if (hovered) HandleKeys(replay);
             if (e.type != EventType.Repaint) return;
             if (replay.Playing) view.Reveal(replay.Cursor);
-            DesktopDecoration.Background(area, theme.Skin.window);
+            DesktopDecoration.Panel(area, theme, UiScale.Factor, theme.Skin.window);
             Paint(replay, ruler, lane, theme, text);
             menu.Draw(theme.Skin.box, button);
         }

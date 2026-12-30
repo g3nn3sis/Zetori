@@ -16,7 +16,7 @@ namespace Zetori.UI.Desktop.App
         internal const float Bleed = 8;
         internal const float LinkHeight = 34;
         internal static readonly Color WarningInk = new Color(1f, 0.56f, 0.26f);
-        private const float VoiceRing = 3;
+        private const float VoiceRing = 3, LogoSize = 15, LogoGap = 7, WidestLogo = 1.5f;
         private const float ButtonRoom = 30, LeastButton = 84;
         private const float HeadingHeight = 36, HeadingDrop = 10;
         private const float PhotoLight = 0.94f;
@@ -116,7 +116,38 @@ namespace Zetori.UI.Desktop.App
         {
             Window.Dot(area, player.Color, player.Fur);
             float loud = player.Loudness;
-            if (loud > 0.04f && Painting) Window.Ring(Grown(area, VoiceRing), PanelSkin.WithAlpha(Theme.Accent, loud), 2, area.width / 2 + VoiceRing);
+            if (loud > 0.04f && Painting) DrawVoice(Window.Around(area, VoiceRing), loud);
+        }
+
+        internal float Name(Rect area, AppPlayer player, string name, float opacity = 1)
+        {
+            float logo = LogoWidth(player.Logo, LogoSize), room = logo > 0 ? area.width - logo - LogoGap : area.width, wide = Window.MeasureRow(name);
+            if (wide > room)
+            {
+                name = Window.Shortened(name, room);
+                wide = Mathf.Min(Window.MeasureRow(name), room);
+            }
+            Text(new Rect(area.x, area.y, wide + 4, area.height), name, opacity: opacity);
+            float end = area.x + wide;
+            if (player.Logo == null) return end;
+            Logo(new Rect(end + LogoGap, area.center.y - LogoSize / 2, logo, LogoSize), player.Logo);
+            return end + LogoGap + logo;
+        }
+
+        internal void BigName(Rect area, AppPlayer player, int growth)
+        {
+            Centred(area, player.Name, bold: true, growth: growth);
+            if (player.Logo == null) return;
+            const float size = LogoSize + 4;
+            float half = Window.MeasureBold(player.Name, growth) / 2, wide = LogoWidth(player.Logo, size);
+            Logo(new Rect(Mathf.Min(area.center.x + half + LogoGap + 1, area.xMax - wide), area.center.y - size / 2, wide, size), player.Logo);
+        }
+
+        private static float LogoWidth(Texture? logo, float size) => logo == null ? 0 : Mathf.Min(size * WidestLogo, size * logo.width / Mathf.Max(1, logo.height));
+
+        private void Logo(Rect area, Texture logo)
+        {
+            if (Painting) Window.Cutout(area, logo, new Rect(0, 0, 1, 1), logo.width / (float)Mathf.Max(1, logo.height));
         }
 
         internal void Stat(Rect area, AppStat stat, int growth = 3)
@@ -149,7 +180,7 @@ namespace Zetori.UI.Desktop.App
             if (LinkTile(area, AppPlaces.Icon(place), AppPlaces.Title(place), AppPlaces.About(place), available: AppPlaces.Ready(place))) AppPlaces.Go(place);
         }
 
-        private static Rect Grown(Rect area, float by) => new Rect(area.x - by, area.y - by, area.width + by * 2, area.height + by * 2);
+        private void DrawVoice(Rect ring, float loud) => Window.Ring(ring, PanelSkin.WithAlpha(Theme.Accent, loud), Window.WholePixels(2), ring.width / 2);
 
         internal bool PhotoTile(Rect area, Thumbnail thumbnail, string title, string about, bool chosen, string group)
         {
@@ -157,7 +188,7 @@ namespace Zetori.UI.Desktop.App
             bool clicked = Window.Pressed(area, ControlRole.Option);
             if (!Painting) return clicked;
             Photo(picture, thumbnail, Window.Lit(area) > 0.2f);
-            if (chosen) Window.AimMark(group, title.GetHashCode(), new Rect(picture.x - 3, picture.y - 3, picture.width + 6, picture.height + 6));
+            if (chosen) Window.AimMark(group, title.GetHashCode(), Window.Around(picture, 3));
             Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), title);
             if (about.Length > 0) Text(new Rect(picture.x + 1, picture.yMax + 23, picture.width, 16), Window.Shortened(about, picture.width), opacity: 0.55f, growth: -2);
             return clicked;

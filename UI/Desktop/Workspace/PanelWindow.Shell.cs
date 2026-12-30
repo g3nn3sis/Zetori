@@ -109,6 +109,16 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal float MeasureRow(string text) => TextWidth(text, rowLabel!) - rowLabel!.padding.horizontal;
 
+        internal float MeasureBold(string text, int growth)
+        {
+            GUIStyle strong = appearance.Strong!;
+            int size = strong.fontSize;
+            strong.fontSize = Style.FontSize + growth;
+            float width = TextWidth(text, strong) - strong.padding.horizontal;
+            strong.fontSize = size;
+            return width;
+        }
+
         internal float Eased(bool on) => Easing.SmoothStep(Ease(on ? 1 : 0, EaseSeconds));
 
         internal void Middle(Rect area, string text, bool bold, int growth, float opacity)
@@ -204,7 +214,7 @@ namespace Zetori.UI.Desktop.Workspace
             return result;
         }
 
-        internal void Dot(Rect area, Color color, Texture? fur = null)
+        internal void Dot(Rect area, Color color, Texture? fur = null, float presence = 1)
         {
             if (Event.current.type != EventType.Repaint || !QuadBatch.Sees(area)) return;
             Settle();
@@ -212,7 +222,7 @@ namespace Zetori.UI.Desktop.Workspace
             Rect place = PixelAligned(area);
             place.width = place.height = Mathf.Min(place.width, place.height);
             float radius = place.width / 2;
-            GUI.DrawTexture(place, fur != null ? fur : Texture2D.whiteTexture, ScaleMode.ScaleAndCrop, true, 0, GUI.color * PanelSkin.WithAlpha(color, 1), 0, radius);
+            GUI.DrawTexture(place, fur != null ? fur : Texture2D.whiteTexture, ScaleMode.ScaleAndCrop, true, 0, GUI.color * PanelSkin.WithAlpha(color, presence), 0, radius);
             GUI.DrawTexture(place, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, GUI.color * new Color(1, 1, 1, 0.28f), Mathf.Max(1, area.width * 0.035f), radius);
             GUI.color = previous;
         }

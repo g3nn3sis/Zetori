@@ -43,6 +43,23 @@ namespace Zetori.UI.Desktop.Workspace
             return touch;
         }
 
+        internal void Stage(Rect area, Texture? image)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color previous = Dim();
+            using (skin.Together())
+            {
+                skin.DrawControl(area, true, 0);
+                skin.DrawStage(Shrunk(area, 1), StageFloor, StageRest);
+            }
+            if (image != null)
+            {
+                Settle();
+                GUI.DrawTexture(Shrunk(area, 1), image, ScaleMode.ScaleAndCrop, true, 0, GUI.color, Vector4.zero, Vector4.one * Mathf.Max(0, Style.ControlRadius - 1));
+            }
+            GUI.color = previous;
+        }
+
         private void PaintNotice(Rect stage, string notice)
         {
             var area = new Rect(stage.x + StageCaptionInset, stage.yMax - Line - StageCaptionInset, stage.width - StageCaptionInset * 2, Line);

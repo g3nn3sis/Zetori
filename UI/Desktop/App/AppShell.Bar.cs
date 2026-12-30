@@ -84,9 +84,9 @@ namespace Zetori.UI.Desktop.App
             if (Event.current.type == EventType.Repaint)
             {
                 float level = window.Lit(button), core = recording ? 13 : 15 + level;
-                window.Dot(button, Color.Lerp(theme.Background, theme.Text, 0.17f + 0.06f * level));
-                var middle = new Rect(button.center.x - core / 2, button.center.y - core / 2, core, core);
-                if (recording) window.Ring(middle, RecordInk, core, 3);
+                window.Dot(button, Color.Lerp(theme.Background, theme.Text, 0.17f + 0.06f * level), presence: theme.Presence);
+                Rect middle = window.Inside(button, core);
+                if (recording) window.Ring(middle, RecordInk, middle.width, 3);
                 else window.Dot(middle, RecordInk);
                 if (window.Over(button)) window.Tip = recording ? "Stop and save the replay" : "Record the match into a replay";
             }

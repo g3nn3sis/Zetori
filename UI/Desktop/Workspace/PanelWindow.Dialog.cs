@@ -106,7 +106,7 @@ namespace Zetori.UI.Desktop.Workspace
                 if (interactive) DialogKeys(shown, e);
                 Navigation.Begin(true);
                 var area = new Rect(Vector2.zero, drawnSize);
-                skin.DrawFrame(area, HeaderHeight, 1, pane);
+                skin.DrawFrame(area, HeaderHeight, 1, pane, least: skin.Covering);
                 float x = Style.Padding + TitleIndent;
                 GUI.Label(new Rect(x, 0, area.width - 2 * x, HeaderHeight), shown.Title, titleStyle);
                 DrawUnderline(area.width, HeaderHeight, 1);

@@ -120,7 +120,7 @@ namespace Zetori.UI.Toasts
                 current.Use();
             }
             DesktopDecoration.Shadow(area, currentTheme, alpha);
-            DesktopDecoration.Background(area, currentTheme.Skin.window);
+            DesktopDecoration.Panel(area, currentTheme, host.Scale * Mathf.Clamp(Scale, 0.1f, 10f), currentTheme.Skin.window);
             DesktopDecoration.Dot(area.x + DiscInset, area.center.y, DiscDiameter, KindColor(entry.Kind, info));
             GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), label, style);
             float progress = Mathf.Clamp01(entry.Remaining / entry.Duration);

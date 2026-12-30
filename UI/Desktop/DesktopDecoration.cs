@@ -15,6 +15,12 @@ namespace Zetori.UI.Desktop
                 style.Draw(area, GUIContent.none, false, false, false, false);
         }
 
+        internal static void Panel(Rect area, Theme theme, float scale, GUIStyle style)
+        {
+            if (theme.Gloss) theme.Look(scale).Skin.DrawFrame(area, 0f, 0f);
+            else Background(area, style);
+        }
+
         internal static void Shadow(Rect area, Theme theme, float strength = 1f)
         {
             if (Event.current.type != EventType.Repaint || theme.Shadow <= 0f) return;

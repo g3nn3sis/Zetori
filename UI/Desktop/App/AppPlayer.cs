@@ -18,6 +18,8 @@ namespace Zetori.UI.Desktop.App
 
         internal string Platform { get; set; } = string.Empty;
 
+        internal Texture? Logo { get; set; }
+
         internal int Fps { get; set; }
 
         internal bool Tagged { get; set; }

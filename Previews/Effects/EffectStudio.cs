@@ -5,6 +5,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Zetori.Shared.Assets;
 using Zetori.Shared.Dynamics;
 using Zetori.Zfx.Effects;
 
@@ -28,19 +29,20 @@ namespace Zetori.Previews.Effects
         private const float LookDown = 6f;
         private const float DrawnFirst = -95f;
 
-        private static readonly Color Backdrop = new Color(0.05f, 0.054f, 0.064f, 1f);
         private static EffectStudio? current;
 
         private readonly List<Renderer> renderers = new List<Renderer>();
         private GameObject? holder;
         private Camera? camera;
         private RenderTexture? texture;
+        private RenderTexture? picture;
+        private Material? cutout;
         private EffectStage? stage;
         private float frame = FirstFrame;
         private float middle = FirstMiddle;
         private float nextScan;
 
-        internal Texture? Picture => texture;
+        internal Texture? Picture => picture;
 
         internal string Name => stage?.Name ?? string.Empty;
 
@@ -57,9 +59,16 @@ namespace Zetori.Previews.Effects
             if (camera == null) Create();
             current = this;
             stage!.Show(group, tuning, Pose.identity, 1f, deltaTime);
+            if (camera!.enabled) Develop();
             Follow(deltaTime);
             Aim();
             camera!.enabled = true;
+        }
+
+        private void Develop()
+        {
+            if (cutout != null) Graphics.Blit(texture, picture, cutout);
+            else Graphics.Blit(texture, picture);
         }
 
         private void Follow(float deltaTime)
@@ -107,6 +116,9 @@ namespace Zetori.Previews.Effects
             holder.transform.position = Vector3.up * Altitude;
             stage = new EffectStage(holder.transform);
             texture = new RenderTexture(Mathf.RoundToInt(Height * Aspect), Height, DepthBits) { name = ObjectName };
+            picture = new RenderTexture(texture.width, Height, 0) { name = ObjectName };
+            Shader? shader = ShaderLibrary.Find(ShaderLibrary.Cutout);
+            if (shader != null) cutout = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             var eye = new GameObject("eye");
             eye.transform.SetParent(holder.transform, false);
             camera = eye.AddComponent<Camera>();
@@ -115,7 +127,8 @@ namespace Zetori.Previews.Effects
             camera.targetTexture = texture;
             camera.depth = DrawnFirst;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Backdrop;
+            camera.backgroundColor = Color.clear;
+            camera.allowHDR = false;
             camera.fieldOfView = FieldOfView;
             camera.nearClipPlane = 0.02f;
             camera.farClipPlane = 24f;
@@ -133,6 +146,13 @@ namespace Zetori.Previews.Effects
             stage?.Dispose();
             if (camera != null) camera.targetTexture = null;
             if (holder != null) UnityEngine.Object.Destroy(holder);
+            if (cutout != null) UnityEngine.Object.Destroy(cutout);
+            Discard(texture);
+            Discard(picture);
+        }
+
+        private static void Discard(RenderTexture? texture)
+        {
             if (texture == null) return;
             texture.Release();
             UnityEngine.Object.Destroy(texture);
