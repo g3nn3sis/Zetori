@@ -409,7 +409,7 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - One campfire has two crossed `Campfire` components whose flames swing. `CampfireShape` measures from the pivots, which stay still,
   and `CampfireFollower` draws only one fire for flames that stand together.
 - A fire is one `FireBody`, a box that marches through a simulated volume, and `FireLife` holds its stages. `FireSeat` runs both for
-  campfires and torches, and burning players use the same body. Anything that owns a fire removes it in `OnStop` or `Dispose`.
+  campfires and torches. Lava players have no flames, only embers, drips and heat. Anything that owns a fire removes it in `OnStop` or `Dispose`.
 - Effect shaders, `ZfxSurface.shader`, and the pictures and volumes in `Tools/Shaders/Assets/Zetori/Effects` ship in `Resources/Shaders/zetori.shaders`.
   Run `python Tools/build-shaders.py` after changing any of them. Water and heat haze use the `ZfxBend` pass, which reads a copy of the picture.
 - An effect that should light the world calls `EffectScene.Shine` every step or `EffectScene.Flash` once. `LampFinder` hands both to ZFX Shaders.

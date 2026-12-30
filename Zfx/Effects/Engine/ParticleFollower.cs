@@ -38,7 +38,6 @@ namespace Zetori.Zfx.Effects.Engine
         internal override void OnStop()
         {
             fire?.Dispose();
-            (recipe as IDisposable)?.Dispose();
         }
 
         internal override void Step(EffectScene scene, float deltaTime)
@@ -50,14 +49,9 @@ namespace Zetori.Zfx.Effects.Engine
 
         private void Keep(EffectScene scene, float deltaTime)
         {
-            if (!system.isEmitting)
-            {
-                (recipe as IDisposable)?.Dispose();
-                return;
-            }
+            if (!system.isEmitting) return;
             Transform place = system.transform;
             if (TryCue(scene, Group, place.position, Vector3.up, NearReach, place.lossyScale.x, Color.white, out EffectCue cue)) recipe!.Run(scene, cue, deltaTime);
-            else (recipe as IDisposable)?.Dispose();
         }
 
         private void Burn(EffectScene scene, FireSeat burning, float deltaTime)

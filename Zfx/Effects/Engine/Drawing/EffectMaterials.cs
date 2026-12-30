@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using UnityEngine.Rendering;
 using Zetori.Shared.Assets;
 
 namespace Zetori.Zfx.Effects.Engine.Drawing
@@ -10,6 +11,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
     internal static class EffectMaterials
     {
         private const string Loose = "EFFECT_LOOSE";
+        private const int AfterOpaqueCopy = (int)RenderQueue.Transparent - 482;
 
         internal static readonly int Tint = Shader.PropertyToID("_EffectTint");
         internal static readonly int Glow = Shader.PropertyToID("_EffectGlow");
@@ -41,6 +43,7 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             var material = new Material(shader) { name = $"Zetori {look}", hideFlags = HideFlags.HideAndDontSave };
             if (look != EffectLook.Glow) material.EnableKeyword(Keywords[(int)look]);
             if (loose && EffectLooks.IsSolid(look)) material.EnableKeyword(Loose);
+            if (look == EffectLook.Molten) material.renderQueue = AfterOpaqueCopy;
             if (SheetOf(look, sheet) is not (string picture, Vector4 frames)) return material;
             material.SetTexture(Sheet, ShaderLibrary.Picture(picture));
             material.SetVector(Frames, frames);

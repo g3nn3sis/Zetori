@@ -15,7 +15,7 @@ namespace Zetori.Zfx.Shaders.Looks
             Amount(ZfxControl.MapLight, ZfxGroup.Light, "Map Light", 1f, 2f, "Sun and sky light that bounces around the whole map, so shade picks up colour from sunlit cliffs and snow and daylight reaches indoors. Works with Own Light. Never used in the headset."),
             new ZfxControlInfo(ZfxControl.Radius, ZfxGroup.Light, "Ray Length", 10f, 0.5f, 12f, "F1", " m", "How far the light rays travel. Longer reaches across a room, shorter keeps shadows tight."),
             Amount(ZfxControl.OwnLight, ZfxGroup.Light, "Own Light", 1f, 1f, "Replaces the light painted into the map with real sun, moon and sky light. Under roofs the map keeps its own, and so do maps whose light never changes, like City and Caves."),
-            Amount(ZfxControl.LampLight, ZfxGroup.Light, "Lamp Light", 1f, 2f, "Light cast by fires, lamps, glowing things and players on fire, with their own shadows."),
+            Amount(ZfxControl.LampLight, ZfxGroup.Light, "Lamp Light", 1f, 2f, "Light cast by fires, lamps, glowing things and lava players, with their own shadows."),
             Amount(ZfxControl.SkyLight, ZfxGroup.Light, "Sky Light", 0.3f, 1f, "How strongly the sky's colour lights the world, so the map matches the sky above it."),
             Amount(ZfxControl.SunLight, ZfxGroup.Light, "Sun Light", 0.75f, 2f, "Extra light on surfaces that face the sun or moon."),
             Amount(ZfxControl.SunShadows, ZfxGroup.Light, "Sun Shadows", 0.6f, 1f, "Ray-traced shadows that players and props cast away from the sun or moon."),

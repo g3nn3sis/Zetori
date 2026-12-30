@@ -60,7 +60,7 @@ namespace Zetori.Zfx.Effects
         private static string RealisticHelp(EffectGroup group) => group switch
         {
             EffectGroup.Fire => "One full fire that catches, burns, dies down and smoulders, with embers, smoke and heat shimmer.",
-            EffectGroup.TaggedPlayers => "Flames and dripping lava around the body, and stone chips, ice and snow, in place of the game's squares.",
+            EffectGroup.TaggedPlayers => "Glowing embers and dripping lava off the body, and stone chips, ice and snow, in place of the game's squares.",
             EffectGroup.Tags => "A flash, a shock wave and flying sparks. Tag effects a player bought keep their own look.",
             EffectGroup.HandTaps => "Soft dust and grit in the colour of what was hit.",
             EffectGroup.Throwables => "Snowballs that burst into powder, and water and lava that splash, each leaving a patch behind. Effects with a picture keep it.",

@@ -13,7 +13,6 @@ Shader "Hidden/Zetori/ZFX Fire"
         _FireState ("State", Vector) = (1, 0, 1, 1)
         _FireTint ("Tint", Color) = (1, 1, 1, 0)
         _FireSteps ("Steps", Float) = 36
-        _FireLean ("Lean", Vector) = (0, 0, 0, 0)
         [Enum(UnityEngine.Rendering.CullMode)] _FireCull ("Cull", Float) = 2
         [Enum(UnityEngine.Rendering.CompareFunction)] _FireTest ("Test", Float) = 4
         [HideInInspector] _ZfxUnseen ("Unseen", Float) = 1
@@ -46,7 +45,6 @@ Shader "Hidden/Zetori/ZFX Fire"
             float4 _FireTint;
             float _FireRise;
             float _FireSteps;
-            float4 _FireLean;
 
             static const float FireReach = 0.43;
             static const float FireSway = 0.08;
@@ -126,7 +124,7 @@ Shader "Hidden/Zetori/ZFX Fire"
                 float3 leave = max(low, high);
                 float start = max(max(enter.x, enter.y), max(enter.z, 0.0));
                 float stop = min(leave.x, min(leave.y, leave.z));
-                float2 round = FireRound(origin.xz, ray.xz, FireReach * wide + FireSway + length(_FireLean.xz));
+                float2 round = FireRound(origin.xz, ray.xz, FireReach * wide + FireSway);
                 start = max(start, round.x);
                 stop = min(stop, round.y);
                 if (_ZfxEffectReadsDepth > 0.5)
@@ -151,7 +149,7 @@ Shader "Hidden/Zetori/ZFX Fire"
                     float3 place = origin + ray * at;
                     float up = place.y / tall;
                     at += stride * FireLeap;
-                    place.xz -= (float2(sway, 0.0) + _FireLean.xz) * up * up;
+                    place.xz -= float2(sway, 0.0) * up * up;
                     if (dot(place.xz, place.xz) > 0.25 * wide * wide) continue;
                     float3 grain = float3(place.x, place.y * 0.8, place.z) * 3.2 - float3(0.0, _Time.y * _FireState.w * 1.35, _FireState.y * 7.0);
                     float3 rough = SAMPLE_TEXTURE3D_LOD(_FireDetail, sampler_LinearRepeat, grain, 0).rgb;

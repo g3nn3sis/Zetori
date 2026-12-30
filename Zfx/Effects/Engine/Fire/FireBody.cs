@@ -24,7 +24,6 @@ namespace Zetori.Zfx.Effects.Engine.Fire
 
         private static readonly int State = Shader.PropertyToID("_FireState");
         private static readonly int Tint = Shader.PropertyToID("_FireTint");
-        private static readonly int LeanBy = Shader.PropertyToID("_FireLean");
         private static readonly int Steps = Shader.PropertyToID("_FireSteps");
 
         private static MaterialPropertyBlock? block;
@@ -49,8 +48,6 @@ namespace Zetori.Zfx.Effects.Engine.Fire
             coals = Part("coals", EffectShapes.Of(EffectShape.Box), materials.Coals);
             plume = Part("smoke", EffectShapes.Pane, materials.Plume);
         }
-
-        internal Vector3 Lean { get; set; }
 
         internal void SetHidden(bool wanted)
         {
@@ -109,7 +106,6 @@ namespace Zetori.Zfx.Effects.Engine.Fire
             block!.Clear();
             block.SetVector(State, state);
             block.SetVector(Tint, dye);
-            block.SetVector(LeanBy, Lean);
             if (steps > 0f) block.SetFloat(Steps, Mathf.Max(LeastSteps, steps));
             part.SetPropertyBlock(block);
         }

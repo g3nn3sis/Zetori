@@ -32,7 +32,7 @@ namespace Zetori.Zfx.Effects.Engine
             specs[(int)LayerId.TaggedSmoke] = Cloud(EffectGroup.TaggedPlayers, 160, 0.55f, 1.8f, -0.03f, 0.6f);
             specs[(int)LayerId.TaggedHaze] = Haze(EffectGroup.TaggedPlayers);
             specs[(int)LayerId.LavaDrops] = Lava(EffectGroup.TaggedPlayers, 120);
-            specs[(int)LayerId.LavaEmbers] = Embers(EffectGroup.TaggedPlayers, 220);
+            specs[(int)LayerId.LavaEmbers] = Embers(EffectGroup.TaggedPlayers, 420);
             specs[(int)LayerId.StoneChips] = Solid(EffectGroup.TaggedPlayers, EffectLook.Stone, EffectShape.Chunk, 120);
             specs[(int)LayerId.IceShards] = Solid(EffectGroup.TaggedPlayers, EffectLook.Ice, EffectShape.Shard, 140);
             specs[(int)LayerId.TaggedFlakes] = Flakes(EffectGroup.TaggedPlayers, 260);
