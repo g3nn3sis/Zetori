@@ -15,15 +15,28 @@ namespace Zetori.Player.Voice
         private const float WatchSeconds = 15f;
         private const float SampleSeconds = 1f;
 
+        private static VoiceJoinLog? instance;
+
         private readonly AudibleSources audible = new AudibleSources();
         private object? room;
-        private bool watching;
+        private readonly SpeakerBuffers speakers = new SpeakerBuffers();
+        private volatile bool watching;
         private float joinedAt;
         private float sampledAt;
         private float longestFrame;
         private int frames;
         private int received;
         private int lost;
+
+        internal static bool Watching => instance is { watching: true };
+
+        protected override void Awake()
+        {
+            base.Awake();
+            instance = this;
+        }
+
+        protected override void OnShutdown() => instance = null;
 
         internal void Update()
         {
@@ -66,7 +79,7 @@ namespace Zetori.Player.Voice
             float elapsed = Time.unscaledTime - sampledAt;
             Log.Info($"Voice {Time.unscaledTime - joinedAt:0} s after joining: {(client?.FramesReceived ?? received) - received} frames received, "
                 + $"{(client?.FramesLost ?? lost) - lost} lost, {frames / elapsed:0} FPS, longest frame {longestFrame * 1000f:0} ms"
-                + $"{(ReplaySession.IsRecording ? ", recording a replay" : string.Empty)}. Heard: {audible.Describe()}.");
+                + $"{(ReplaySession.IsRecording ? ", recording a replay" : string.Empty)}. Heard: {audible.Describe()}. Voices: {speakers.Describe()}.");
         }
 
         private static VoiceClient? Client()
