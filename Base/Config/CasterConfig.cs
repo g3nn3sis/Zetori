@@ -771,7 +771,6 @@ namespace Zetori.Base.Config
                 config.Reload();
                 HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(text);
                 ResetUnstored(config, stored);
-                Zfx.FillMissing(stored);
                 Style.Upgrade(stored);
             }
             FontChoices.Resolve();
