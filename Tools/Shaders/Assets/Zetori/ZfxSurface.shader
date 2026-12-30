@@ -26,6 +26,8 @@ Shader "Hidden/Zetori/ZFX Surface"
             #define STEREO_INSTANCING_ON 1
             #endif
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
+            #include "ZfxMaterials.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -73,6 +75,9 @@ Shader "Hidden/Zetori/ZFX Surface"
                 float4 uv : TEXCOORD0;
                 float3 normal : TEXCOORD1;
                 float3 world : TEXCOORD2;
+                float3 own : TEXCOORD3;
+                float3 facing : TEXCOORD4;
+                nointerpolation int row : TEXCOORD5;
                 float4 color : COLOR;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -82,7 +87,22 @@ Shader "Hidden/Zetori/ZFX Surface"
                 float4 albedo : SV_Target0;
                 float4 normal : SV_Target1;
                 float4 emission : SV_Target2;
+                float4 relief : SV_Target3;
             };
+
+            float3 SurfaceScale()
+            {
+                float4x4 place = GetObjectToWorldMatrix();
+                return float3(length(place._m00_m10_m20), length(place._m01_m11_m21), length(place._m02_m12_m22));
+            }
+
+            int SurfaceRow()
+            {
+                if (_ZfxMaterial.x < 0.5 || _USE_TEX_ARRAY_ATLAS < 0.5 || _ColorSource != 1 || _EmissionToggle > 0.5) return -1;
+                float width, height, slices, levels;
+                _BaseMap_Atlas.GetDimensions(0, width, height, slices, levels);
+                return ZfxKindRow(width, slices);
+            }
 
             SurfaceVaryings SurfaceVertex(SurfaceAttributes input)
             {
@@ -93,6 +113,9 @@ Shader "Hidden/Zetori/ZFX Surface"
                 output.positionCS = TransformWorldToHClip(output.world);
                 output.normal = TransformObjectToWorldNormal(input.normalOS, false);
                 output.uv = input.uv;
+                output.own = input.positionOS.xyz * SurfaceScale();
+                output.facing = input.normalOS;
+                output.row = SurfaceRow();
                 output.color = input.color;
                 return output;
             }
@@ -134,6 +157,44 @@ Shader "Hidden/Zetori/ZFX Surface"
                 return glow * _EmissionColor.rgb * (_EmissionMaskByBaseMapAlpha > 0.5 ? alpha : 1.0);
             }
 
+            float SurfaceHeight(float2 uv, float slice)
+            {
+                return sqrt(dot(SAMPLE_TEXTURE2D_ARRAY(_BaseMap_Atlas, sampler_BaseMap_Atlas, uv, slice).rgb, float3(0.2126, 0.7152, 0.0722)));
+            }
+
+            ZfxDetail SurfaceDetail(SurfaceVaryings input, float3 normal, float3 facing, bool player)
+            {
+                ZfxDetail detail;
+                detail.normal = normal;
+                detail.shade = 1.0;
+                detail.smooth = 0.0;
+                float2 uv = input.uv.xy * _BaseMap_ST.xy + _BaseMap_ST.zw;
+                float slice = _BaseMap_AtlasSliceSource > 0.5 ? input.uv.z : _BaseMap_AtlasSlice;
+                ZfxPlace place;
+                place.world = input.world;
+                place.worldX = ddx(input.world);
+                place.worldY = ddy(input.world);
+                place.own = input.own;
+                place.ownX = ddx(input.own);
+                place.ownY = ddy(input.own);
+                place.facing = facing;
+                place.uv = uv;
+                place.uvX = ddx(uv);
+                place.uvY = ddy(uv);
+                place.depth = input.positionCS.w;
+                float2 rise = 0.0;
+                if (_ZfxMaterial.x > 1.5)
+                {
+                    float height = SurfaceHeight(uv, slice);
+                    rise = float2(SurfaceHeight(uv + place.uvX, slice), SurfaceHeight(uv + place.uvY, slice)) - height;
+                }
+                if (input.row < 0 || player) return detail;
+                ZfxKind kind = ZfxFindKind(input.row, slice, uv);
+                [branch]
+                if (kind.kind > 0 && kind.kind <= ZFX_STONE) detail = ZfxDetailed(place, kind, normal, rise);
+                return detail;
+            }
+
             SurfaceTargets SurfaceFragment(SurfaceVaryings input, bool front : SV_IsFrontFace)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -148,8 +209,12 @@ Shader "Hidden/Zetori/ZFX Surface"
                 bool known = _BaseColor.a > 0.0 || any(_BaseColor.rgb > 0.0);
                 bool player = (asuint(unity_RenderingLayer.x) & (1u << 30)) != 0;
                 float gloss = max(_ReflectToggle * saturate(_ReflectOpacity), _UseSpecular) * _Smoothness;
+                normal = normalize(normal);
+                float3 facing = dot(input.facing, input.facing) > 0.01 ? normalize(input.facing) : normalize(TransformWorldToObjectDir(normal, false));
+                ZfxDetail detail = SurfaceDetail(input, normal, facing, player);
+                output.relief = float4(detail.shade * 0.5, detail.smooth, PackNormalOctQuadEncode(normal) * 0.5 + 0.5);
                 output.albedo = float4(saturate(base.rgb), saturate(gloss));
-                output.normal = float4(normalize(normal) * 0.5 + 0.5, player ? 1.0 : known ? 0.667 : 0.333);
+                output.normal = float4(detail.normal * 0.5 + 0.5, player ? 1.0 : known ? 0.667 : 0.333);
                 output.emission = float4(SurfaceEmission(input.uv.xy, base.a), 1.0);
                 return output;
             }

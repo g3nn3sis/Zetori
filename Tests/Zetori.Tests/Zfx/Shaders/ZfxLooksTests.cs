@@ -43,6 +43,7 @@ namespace Zetori.Tests.Zfx.Shaders
 
         [Theory]
         [InlineData((int)ZfxControl.OwnLight, 0f, 0f)]
+        [InlineData((int)ZfxControl.Materials, 0f, 0f)]
         [InlineData((int)ZfxControl.LampLight, 0f, 0f)]
         [InlineData((int)ZfxControl.SunLight, 0.75f, 0f)]
         [InlineData((int)ZfxControl.Reflections, 0.38f, 0f)]
@@ -105,6 +106,7 @@ namespace Zetori.Tests.Zfx.Shaders
         [InlineData((int)ZfxControl.Occlusion)]
         [InlineData((int)ZfxControl.Bounce)]
         [InlineData((int)ZfxControl.OwnLight)]
+        [InlineData((int)ZfxControl.Materials)]
         [InlineData((int)ZfxControl.LampLight)]
         [InlineData((int)ZfxControl.LeafGlow)]
         [InlineData((int)ZfxControl.Contrast)]
@@ -123,6 +125,7 @@ namespace Zetori.Tests.Zfx.Shaders
         [InlineData((int)ZfxControl.CloudShadows)]
         [InlineData((int)ZfxControl.LeafGlow)]
         [InlineData((int)ZfxControl.SurfaceDetail)]
+        [InlineData((int)ZfxControl.Materials)]
         [InlineData((int)ZfxControl.DistanceHaze)]
         [InlineData((int)ZfxControl.SunDust)]
         [InlineData((int)ZfxControl.EyeAdjustment)]
@@ -172,6 +175,17 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.False(ZfxBudget.Relights(ZfxQuality.Performance, true));
             Assert.True(ZfxBudget.Relights(ZfxQuality.Balanced, true));
             Assert.All((ZfxQuality[])Enum.GetValues(typeof(ZfxQuality)), quality => Assert.True(ZfxBudget.Relights(quality, false)));
+        }
+
+        [Theory]
+        [InlineData((int)ZfxQuality.Performance, 0)]
+        [InlineData((int)ZfxQuality.Balanced, 1)]
+        [InlineData((int)ZfxQuality.Quality, 2)]
+        [InlineData((int)ZfxQuality.Ultra, 2)]
+        public void MaterialsAreLeftOutInTheHeadsetAndAtPerformance(int quality, int detail)
+        {
+            Assert.Equal(detail, ZfxBudget.MaterialDetail((ZfxQuality)quality, false));
+            Assert.Equal(0, ZfxBudget.MaterialDetail((ZfxQuality)quality, true));
         }
 
         [Theory]

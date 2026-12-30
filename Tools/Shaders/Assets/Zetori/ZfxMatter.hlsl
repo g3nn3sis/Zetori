@@ -11,6 +11,9 @@ struct ZfxMatter
 {
     float3 albedo;
     float3 normal;
+    float3 flat;
+    float shade;
+    float smooth;
     float3 emission;
     float gloss;
     float known;
@@ -35,6 +38,9 @@ ZfxMatter ZfxReadMatter(float2 uv, float depth)
     ZfxMatter matter;
     matter.albedo = 0.0;
     matter.normal = float3(0.0, 1.0, 0.0);
+    matter.flat = matter.normal;
+    matter.shade = 1.0;
+    matter.smooth = 0.0;
     matter.emission = 0.0;
     matter.gloss = 0.0;
     matter.known = 0.0;
@@ -47,6 +53,10 @@ ZfxMatter ZfxReadMatter(float2 uv, float depth)
     if (normal.a < 0.1) return matter;
     float4 albedo = ZFX_POINT(_ZfxAlbedo, uv);
     matter.normal = normalize(normal.xyz * 2.0 - 1.0);
+    float4 relief = ZFX_POINT(_ZfxRelief, uv);
+    matter.smooth = relief.g;
+    matter.shade = relief.g > 0.0 ? relief.r * 2.0 : 1.0;
+    matter.flat = relief.g > 0.0 ? UnpackNormalOctQuadEncode(relief.ba * 2.0 - 1.0) : matter.normal;
     matter.exact = 1.0;
     matter.player = normal.a > 0.9 ? 1.0 : 0.0;
     matter.known = normal.a > 0.5 ? 1.0 : 0.0;

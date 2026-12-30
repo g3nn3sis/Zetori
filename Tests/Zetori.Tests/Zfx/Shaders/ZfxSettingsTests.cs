@@ -64,6 +64,18 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.ClearView)!.Look));
         }
 
+        [Theory]
+        [InlineData(ZfxPresets.DefaultName, 1f)]
+        [InlineData(ZfxPresets.Classic, 0f)]
+        [InlineData(ZfxPresets.ClearView, 0f)]
+        public void AStoredLookGetsItsPresetsMaterials(string preset, float expected)
+        {
+            settings.Use(ZfxPresets.Find(preset)!);
+            settings.Of(ZfxControl.Bloom).Value = 0.9f;
+            settings.Upgrade(Stored(control => control != ZfxControl.Materials));
+            Assert.Equal(expected, settings.Of(ZfxControl.Materials).Value);
+        }
+
         [Fact]
         public void ARemovedPresetKeepsItsSlidersUnderNatural()
         {

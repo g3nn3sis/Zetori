@@ -25,7 +25,7 @@ namespace Zetori.Zfx.Shaders.Surfaces.Materials
 
         internal void Set(AtlasShape shape, SurfaceEntry?[] slices)
         {
-            if (blocked.Contains(shape)) return;
+            if (blocked.Contains(shape) || Array.TrueForAll(slices, slice => slice == null)) return;
             if (!known.ContainsKey(shape))
             {
                 if (shapes.Count == Rows) return;
@@ -71,7 +71,8 @@ namespace Zetori.Zfx.Shaders.Surfaces.Materials
         {
             if (entry.Mask != null && masks == Masks) return;
             Pixels[at] = (byte)entry.Kind;
-            Pixels[at + 1] = (byte)Math.Min(byte.MaxValue, Math.Max(1, (int)Math.Round(entry.Repeat * RepeatScale)));
+            Pixels[at + 1] = (byte)Math.Min(byte.MaxValue, Math.Max(1, (int)Math.Round(Math.Abs(entry.Repeat) * RepeatScale)));
+            Pixels[at + 3] = entry.Repeat < 0f ? byte.MaxValue : (byte)0;
             if (entry.Mask == null) return;
             entry.Mask.CopyTo(MaskPixels, masks * MaskBytes);
             masks++;

@@ -22,6 +22,7 @@ namespace Zetori.Zfx.Shaders.Looks
             Amount(ZfxControl.CloudShadows, ZfxGroup.Light, "Cloud Shadows", 0.15f, 1f, "Shade from passing clouds that drifts across the map by day."),
             Amount(ZfxControl.LeafGlow, ZfxGroup.Light, "Leaf Glow", 1f, 2f, "Leaves and grass that light up when the sun shines through them. Never used on players."),
             Amount(ZfxControl.SurfaceDetail, ZfxGroup.Light, "Surface Detail", 0.5f, 1f, "Fine grain in bark, rock and ground that catches the light up close. Never used on players."),
+            Amount(ZfxControl.Materials, ZfxGroup.Light, "Real Materials", 1f, 1.5f, "Real bumps, shine and fine detail on snow, rock, bark, planks and stone. Needs Real Surfaces. Never used on players or in the headset."),
             Amount(ZfxControl.SnowSparkle, ZfxGroup.Light, "Snow Sparkle", 0.8f, 1.5f, "Clean, bright snow with ice crystals that glitter in the sun or moon. Never used on players."),
             Amount(ZfxControl.Reflections, ZfxGroup.Reflections, "Reflections", 0.5f, 1.5f, "Strength of ray-traced reflections on glossy and wet surfaces."),
             Amount(ZfxControl.FloorGloss, ZfxGroup.Reflections, "Floor Gloss", 0.12f, 1f, "How polished the ground and platforms are."),

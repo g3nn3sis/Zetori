@@ -57,6 +57,12 @@ namespace Zetori.Zfx.Shaders.Looks
 
         internal static bool Relights(ZfxQuality quality, bool eased) => !eased || quality > ZfxQuality.Performance;
 
+        internal static int MaterialDetail(ZfxQuality quality, bool eased)
+        {
+            if (eased || quality == ZfxQuality.Performance) return 0;
+            return quality == ZfxQuality.Balanced ? 1 : 2;
+        }
+
         internal static bool ReadsSurfaces(bool eased, bool lightNeedsThem) => lightNeedsThem || !eased;
     }
 }

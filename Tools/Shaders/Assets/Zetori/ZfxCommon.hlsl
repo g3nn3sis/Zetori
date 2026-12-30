@@ -12,6 +12,7 @@
 
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 TEXTURE2D_X(_ZfxSource);
@@ -39,6 +40,7 @@ TEXTURE2D_X(_ZfxSoft);
 TEXTURE2D_X(_ZfxAlbedo);
 TEXTURE2D_X(_ZfxSurfaceNormal);
 TEXTURE2D_X(_ZfxEmission);
+TEXTURE2D_X(_ZfxRelief);
 TEXTURE2D_X_FLOAT(_ZfxSurfaceDepth);
 TEXTURE2D(_ZfxSkyCover);
 TEXTURE2D(_ZfxFarSunCover);

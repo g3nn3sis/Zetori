@@ -36,6 +36,11 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal Vector4[]? Lamps;
         internal Vector4[]? LampColors;
         internal int LampCount;
+        internal Texture? Kinds;
+        internal Texture? KindMasks;
+        internal Vector4[]? KindShapes;
+        internal int KindCount;
+        internal Texture? MaterialLayers;
         internal Vector2 CloudOffset;
         internal float CloudShare;
     }

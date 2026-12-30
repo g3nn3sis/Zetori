@@ -9,7 +9,7 @@ namespace Zetori.Zfx.Shaders.Rendering
 {
     internal sealed class ZfxDraw
     {
-        private const int MaximumInputs = 14;
+        private const int MaximumInputs = 16;
 
         private static readonly MaterialPropertyBlock Properties = new MaterialPropertyBlock();
 

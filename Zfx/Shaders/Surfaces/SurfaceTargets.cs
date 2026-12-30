@@ -11,6 +11,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
         internal TextureHandle Albedo;
         internal TextureHandle Normal;
         internal TextureHandle Emission;
+        internal TextureHandle Relief;
         internal TextureHandle Depth;
     }
 }

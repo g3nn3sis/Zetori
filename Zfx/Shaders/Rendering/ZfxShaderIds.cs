@@ -40,6 +40,12 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal static readonly int FarCover = Shader.PropertyToID("_ZfxFarCover");
         internal static readonly int SkyCover = Shader.PropertyToID("_ZfxSkyCover");
         internal static readonly int SkyCoverMap = Shader.PropertyToID("_ZfxSkyCoverMap");
+        internal static readonly int Relief = Shader.PropertyToID("_ZfxRelief");
+        internal static readonly int Kinds = Shader.PropertyToID("_ZfxKinds");
+        internal static readonly int KindMasks = Shader.PropertyToID("_ZfxKindMasks");
+        internal static readonly int KindShapes = Shader.PropertyToID("_ZfxKindShapes");
+        internal static readonly int Layers = Shader.PropertyToID("_ZfxLayers");
+        internal static readonly int Material = Shader.PropertyToID("_ZfxMaterial");
         internal static readonly int Own = Shader.PropertyToID("_ZfxOwn");
         internal static readonly int OwnFloor = Shader.PropertyToID("_ZfxOwnFloor");
         internal static readonly int Lamps = Shader.PropertyToID("_ZfxLamps");

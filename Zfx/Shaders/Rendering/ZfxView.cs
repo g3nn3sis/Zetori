@@ -86,6 +86,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         private Matrix4x4 steadyBefore;
         private bool steadies;
         private bool readsSurfaces;
+        private int materialDetail;
         private SurfaceTargets surfaces;
         private int slices;
         private int frame;
@@ -105,6 +106,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         {
             look = source;
             budget = ZfxBudget.For(quality);
+            materialDetail = ZfxBudget.MaterialDetail(quality, isEased);
             smoothEdges = antiAliasing;
             readsSurfaces = realSurfaces && recorder != null;
             headset = inHeadset;
@@ -142,6 +144,8 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private bool Relights => readsSurfaces && look.Uses(ZfxControl.OwnLight) && environment.SkyCover != null;
 
+        private SurfaceDetail Detail => look.Uses(ZfxControl.Materials) ? SurfaceDetail.From(environment, materialDetail, look[ZfxControl.Materials]) : default;
+
         private bool Lamps => look.Uses(ZfxControl.LampLight) && environment.LampCount > 0;
 
         private bool Meters => look.Uses(ZfxControl.EyeAdjustment) || Focuses;
@@ -160,7 +164,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             && (look.Uses(ZfxControl.FloorGloss) || look.Uses(ZfxControl.WallGloss) || Wetness > 0.01f);
 
         private bool Lights => Traces || Reflects || look.Uses(ZfxControl.SkyLight) || look.Uses(ZfxControl.SunLight) || look.Uses(ZfxControl.Fog)
-            || look.Uses(ZfxControl.DistanceHaze) || look.Uses(ZfxControl.CloudShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SurfaceDetail) || look.Uses(ZfxControl.SnowSparkle);
+            || look.Uses(ZfxControl.DistanceHaze) || look.Uses(ZfxControl.CloudShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SurfaceDetail) || look.Uses(ZfxControl.Materials) || look.Uses(ZfxControl.SnowSparkle);
 
         private bool CastsRays => look.Uses(ZfxControl.SunRays) && environment.SunVisibility > LeastSunVisibility && (sunUv[0].z > 0f || (slices > 1 && sunUv[1].z > 0f));
 
@@ -181,7 +185,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             if (steadies || Meters || Relights) screenHistory.Advance((int)fullSize.x, (int)fullSize.y, slices, PictureFormat, steadies);
             SetSurfaces();
             if (Surveys) SurfaceRecorder.UseBothEyes(slices > 1);
-            surfaces = Surveys ? recorder!.Record(graph, frameData, resources.cameraDepthTexture, SurfaceSize(fullSize.x), SurfaceSize(fullSize.y), slices) : default;
+            surfaces = Surveys ? recorder!.Record(graph, frameData, resources.cameraDepthTexture, SurfaceSize(fullSize.x), SurfaceSize(fullSize.y), slices, Detail) : default;
             TextureHandle source = resources.activeColorTexture;
             TextureHandle depth = resources.cameraDepthTexture;
             TextureHandle color = source;
@@ -370,6 +374,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             Read(ZfxShaderIds.SurfaceNormal, surfaces.Normal);
             Read(ZfxShaderIds.Emission, surfaces.Emission);
             Read(ZfxShaderIds.SurfaceDepth, surfaces.Depth);
+            Read(ZfxShaderIds.Relief, surfaces.Relief);
         }
 
         private TextureHandle RecordBaked(RenderGraph graph, TextureHandle color, TextureHandle depth)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Text;
 using BepInEx.Configuration;
 using GorillaLocomotion;
 using UnityEngine;
@@ -27,6 +28,7 @@ using Zetori.Zfx.Shaders.Grading;
 using Zetori.Zfx.Shaders.Lamps;
 using Zetori.Zfx.Shaders.Looks;
 using Zetori.Zfx.Shaders.Rendering;
+using Zetori.Zfx.Shaders.Surfaces.Materials;
 
 namespace Zetori.Zfx.Shaders
 {
@@ -44,6 +46,7 @@ namespace Zetori.Zfx.Shaders
         private const float DesktopTarget = 1f / 60f;
         private const float CloudSpeed = 1.6f;
         private const float CloudCycle = 4096f;
+        private const string CatalogueResource = "Zetori.Zfx.surfaces.txt";
         private const int SkyCoverResolution = 1024;
         private const int FarCoverResolution = 2048;
         private const float NearMove = 6f;
@@ -68,6 +71,7 @@ namespace Zetori.Zfx.Shaders
         private readonly LampFinder lamps = new LampFinder();
         private readonly MapLight mapLight = new MapLight();
         private GradeTexture? grade;
+        private AtlasReader? atlases;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
         private Camera? gameWindow;
@@ -102,6 +106,7 @@ namespace Zetori.Zfx.Shaders
         {
             base.Awake();
             grade = new GradeTexture();
+            atlases = CreateAtlasReader();
             foreach (ConfigEntry<float> control in Settings.Controls) WatchSetting(control, OnLookChanged);
             WatchSetting(Settings.Strength, OnLookChanged);
             WatchSetting(Settings.ScreenQuality, governor.Reset);
@@ -116,6 +121,13 @@ namespace Zetori.Zfx.Shaders
             ZoneManagement.OnZoneChange += OnZoneChange;
         }
 
+        private static AtlasReader? CreateAtlasReader()
+        {
+            Shader? print = ShaderLibrary.Find(ShaderLibrary.Print);
+            byte[]? catalogue = EmbeddedResources.Read(CatalogueResource);
+            return print != null && catalogue != null ? new AtlasReader(print, SurfaceCatalogue.Parse(Encoding.ASCII.GetString(catalogue))) : null;
+        }
+
         private void ForgetCover()
         {
             nearSun.Forget();
@@ -125,13 +137,19 @@ namespace Zetori.Zfx.Shaders
             lamps.Forget();
         }
 
+        private void ForgetMap()
+        {
+            ForgetCover();
+            atlases?.Refresh();
+        }
+
         private void OnLookChanged() => lookChanged = true;
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ForgetCover();
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ForgetMap();
 
-        private void OnSceneUnloaded(Scene scene) => ForgetCover();
+        private void OnSceneUnloaded(Scene scene) => ForgetMap();
 
-        private void OnZoneChange(ZoneData[] zones) => ForgetCover();
+        private void OnZoneChange(ZoneData[] zones) => ForgetMap();
 
         private void ForgetHistory()
         {
@@ -164,6 +182,7 @@ namespace Zetori.Zfx.Shaders
             environment = Surroundings(deltaTime);
             CoverWorld();
             LightLamps();
+            ReadMaterials();
             Prune();
         }
 
@@ -282,6 +301,17 @@ namespace Zetori.Zfx.Shaders
             if (!airy) return;
             environment.FarSkyCover = farSky.Texture;
             environment.FarSkyMatrix = farSky.WorldToMap;
+        }
+
+        private void ReadMaterials()
+        {
+            if (atlases == null || EasesWindow || !Settings.OnScreen.Value || !Settings.RealSurfaces.Value || !look.Uses(ZfxControl.Materials)) return;
+            atlases.Tick();
+            environment.Kinds = atlases.Table;
+            environment.KindMasks = atlases.Masks;
+            environment.KindShapes = atlases.Shapes;
+            environment.KindCount = atlases.Count;
+            environment.MaterialLayers = ShaderLibrary.Layers(ShaderLibrary.Materials);
         }
 
         private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool looksUp, bool airy)
@@ -452,6 +482,7 @@ namespace Zetori.Zfx.Shaders
             farSun.Dispose();
             farSky.Dispose();
             gameSky.Dispose();
+            atlases?.Dispose();
             grade?.Dispose();
             grade = null;
             WindowReducedTo = null;

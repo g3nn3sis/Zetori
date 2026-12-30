@@ -33,6 +33,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
             internal RendererListHandle Renderers;
             internal TextureHandle SceneDepth;
             internal Vector4 Size;
+            internal SurfaceDetail Detail;
         }
 
         internal static void UseBothEyes(bool bothEyes)
@@ -41,7 +42,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
             else Shader.DisableKeyword(StereoKeyword);
         }
 
-        internal SurfaceTargets Record(RenderGraph graph, ContextContainer frame, TextureHandle sceneDepth, int width, int height, int slices)
+        internal SurfaceTargets Record(RenderGraph graph, ContextContainer frame, TextureHandle sceneDepth, int width, int height, int slices, in SurfaceDetail detail)
         {
             UniversalRenderingData rendering = frame.Get<UniversalRenderingData>();
             UniversalCameraData camera = frame.Get<UniversalCameraData>();
@@ -52,6 +53,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
                 Emission = Create(graph, width, height, slices, GraphicsFormat.B10G11R11_UFloatPack32, "_Zfx Emission"),
                 Depth = CreateDepth(graph, width, height, slices)
             };
+            if (detail.Level > 0) targets.Relief = Create(graph, width, height, slices, GraphicsFormat.R8G8B8A8_UNorm, "_Zfx Relief");
             var description = new RendererListDesc(Tags, rendering.cullResults, camera.camera)
             {
                 renderQueueRange = RenderQueueRange.opaque,
@@ -62,6 +64,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
             using IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Data>(PassName, out Data data);
             data.Renderers = graph.CreateRendererList(description);
             data.SceneDepth = sceneDepth;
+            data.Detail = detail;
             data.Size = new Vector4(width, height, 1f / width, 1f / height);
             builder.UseRendererList(data.Renderers);
             builder.UseTexture(sceneDepth);
@@ -69,6 +72,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
             builder.SetRenderAttachment(targets.Albedo, 0);
             builder.SetRenderAttachment(targets.Normal, 1);
             builder.SetRenderAttachment(targets.Emission, 2);
+            if (targets.Relief.IsValid()) builder.SetRenderAttachment(targets.Relief, 3);
             builder.SetRenderAttachmentDepth(targets.Depth);
             builder.AllowPassCulling(false);
             builder.SetRenderFunc<Data>(Execute);
@@ -79,6 +83,7 @@ namespace Zetori.Zfx.Shaders.Surfaces
         {
             context.cmd.SetGlobalTexture(ZfxShaderIds.SceneDepth, pass.SceneDepth);
             context.cmd.SetGlobalVector(ZfxShaderIds.SurfaceSize, pass.Size);
+            pass.Detail.Apply(context.cmd);
             context.cmd.DrawRendererList(pass.Renderers);
         }
 

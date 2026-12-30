@@ -11,6 +11,7 @@ namespace Zetori.Shared.Assets
     {
         internal const string Zfx = "Zfx";
         internal const string Surface = "ZfxSurface";
+        internal const string Print = "ZfxPrint";
         internal const string Sky = "ZetoriSky";
         internal const string SkyMap = "ZetoriSkyMap";
         internal const string Effect = "ZfxEffect";
@@ -29,12 +30,14 @@ namespace Zetori.Shared.Assets
         internal const string Plume = "plume";
         internal const string FireVolume = "fireVolume";
         internal const string DetailVolume = "detailVolume";
+        internal const string Materials = "materials";
 
         private const string Resource = "Zetori.Shaders.zetori.shaders";
 
         private static readonly Dictionary<string, Shader> shaders = new Dictionary<string, Shader>();
         private static readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Texture3D> volumes = new Dictionary<string, Texture3D>();
+        private static readonly Dictionary<string, Texture2DArray> layers = new Dictionary<string, Texture2DArray>();
         private static bool loaded;
 
         internal static Shader? Find(string name)
@@ -55,6 +58,12 @@ namespace Zetori.Shared.Assets
             return volumes.TryGetValue(name, out Texture3D? volume) && volume != null ? volume : null;
         }
 
+        internal static Texture2DArray? Layers(string name)
+        {
+            if (!loaded) Load();
+            return layers.TryGetValue(name, out Texture2DArray? found) && found != null ? found : null;
+        }
+
         private static void Load()
         {
             loaded = true;
@@ -67,9 +76,10 @@ namespace Zetori.Shared.Assets
             }
             try
             {
-                foreach (string name in new[] { Zfx, Surface, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Zfx, Surface, Print, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
                 foreach (string name in new[] { Smoke, Splash, Impact, Burst, Plume }) Keep(name, bundle.LoadAsset<Texture2D>(name), pictures);
                 foreach (string name in new[] { FireVolume, DetailVolume }) Keep(name, bundle.LoadAsset<Texture3D>(name), volumes);
+                Keep(Materials, bundle.LoadAsset<Texture2DArray>(Materials), layers);
             }
             finally { bundle.Unload(false); }
         }

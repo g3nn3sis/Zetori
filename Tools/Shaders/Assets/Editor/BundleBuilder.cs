@@ -16,7 +16,7 @@ namespace Zetori.Tools.Shaders.Assets.Editor
     {
         private const string BundleName = "zetori.shaders";
 
-        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxTaggedSkin.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
+        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxPrint.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxTaggedSkin.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
 
         private static readonly (string Path, TextureImporterFormat Format)[] Pictures =
         {
@@ -32,6 +32,8 @@ namespace Zetori.Tools.Shaders.Assets.Editor
             ("Assets/Zetori/Effects/fire.png", 384, 384, 96, 12, true),
             ("Assets/Zetori/Effects/detail.png", 32, 32, 32, 8, false)
         };
+
+        private static readonly string[] Layers = { "Assets/Zetori/Materials/snow.png", "Assets/Zetori/Materials/rock.png", "Assets/Zetori/Materials/bark.png", "Assets/Zetori/Materials/planks.png" };
 
         public static void Build()
         {
@@ -52,7 +54,7 @@ namespace Zetori.Tools.Shaders.Assets.Editor
             }
             foreach ((string path, TextureImporterFormat format) in Pictures) Import(path, format);
             string[] volumes = Volumes.Select(volume => MakeVolume(volume.Path, volume.Width, volume.Height, volume.Depth, volume.Columns, volume.Squeezed)).ToArray();
-            string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).Concat(volumes).ToArray();
+            string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).Concat(volumes).Append(MakeLayers()).ToArray();
             var build = new AssetBundleBuild { assetBundleName = BundleName, assetNames = assets, addressableNames = assets.Select(Path.GetFileNameWithoutExtension).ToArray() };
             AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(output, new[] { build }, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows64);
             if (manifest == null) throw new BuildFailedException("The shader bundle was not built.");
@@ -80,6 +82,25 @@ namespace Zetori.Tools.Shaders.Assets.Editor
             AssetDatabase.DeleteAsset(asset);
             AssetDatabase.CreateAsset(volume, asset);
             Object.DestroyImmediate(sheet);
+            return asset;
+        }
+
+        public static string MakeLayers()
+        {
+            const string asset = "Assets/Generated/materials.asset";
+            Texture2DArray layers = null;
+            for (int layer = 0; layer < Layers.Length; layer++)
+            {
+                var picture = new Texture2D(2, 2, TextureFormat.RGBA32, true, true);
+                picture.LoadImage(File.ReadAllBytes(Layers[layer]), false);
+                EditorUtility.CompressTexture(picture, TextureFormat.BC7, TextureCompressionQuality.Normal);
+                layers ??= new Texture2DArray(picture.width, picture.height, Layers.Length, TextureFormat.BC7, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+                for (int level = 0; level < picture.mipmapCount; level++) layers.SetPixelData(picture.GetPixelData<byte>(level), level, layer);
+                Object.DestroyImmediate(picture);
+            }
+            layers.Apply(false, true);
+            AssetDatabase.DeleteAsset(asset);
+            AssetDatabase.CreateAsset(layers, asset);
             return asset;
         }
 

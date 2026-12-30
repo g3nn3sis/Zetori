@@ -21,6 +21,13 @@ namespace Zetori.Tests.Zfx.Shaders.Surfaces.Materials
         }
 
         [Fact]
+        public void UprightGrainIsMarked()
+        {
+            table.Set(Shape, new[] { Entry(SurfaceKind.Planks, -1f) });
+            Assert.Equal(new byte[] { (byte)SurfaceKind.Planks, 16, 0, 255 }, Pixel(0, 0));
+        }
+
+        [Fact]
         public void UnknownSlicesAreEmpty()
         {
             table.Set(Shape, new[] { null, Entry(SurfaceKind.Bark, 2f), null });
@@ -60,9 +67,17 @@ namespace Zetori.Tests.Zfx.Shaders.Surfaces.Materials
         }
 
         [Fact]
+        public void AnArrayWithNothingKnownTakesNoRow()
+        {
+            table.Set(Shape, new SurfaceEntry?[3]);
+            Assert.Empty(table.Shapes);
+        }
+
+        [Fact]
         public void TooManyArraysAreIgnored()
         {
-            for (int i = 0; i <= KindTable.Rows; i++) table.Set(new AtlasShape(256, i + 1), new SurfaceEntry?[KindTable.Columns + 5]);
+            SurfaceEntry?[] slices = Enumerable.Repeat<SurfaceEntry?>(Entry(SurfaceKind.Bark, 1f), KindTable.Columns + 5).ToArray();
+            for (int i = 0; i <= KindTable.Rows; i++) table.Set(new AtlasShape(256, i + 1), slices);
             Assert.Equal(KindTable.Rows, table.Shapes.Count);
         }
 
