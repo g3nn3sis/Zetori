@@ -113,6 +113,7 @@ Zfx/Shaders/Lamps/     Finding the map's fires, lights and glowing surfaces
 Zfx/Shaders/Cover/     The cover map: what stands under a roof or a tree
 Zfx/Shaders/Grading/   The colour grading table
 Zfx/Shaders/Surfaces/  Each surface's own colour, normal and glow, drawn for the passes to read
+Zfx/Shaders/Surfaces/Materials/ Recognising the game's snow, rock, bark, planks and stone by their pictures, for Real Materials
 Zfx/Shaders/Rendering/ The passes, their frame history, jitter and shader values
 Zfx/Effects/           ZFX Effects, realistic effects in place of the game's own: groups, settings and the controller
 Zfx/Effects/Engine/    The effects engine: the scene, its particle layers, what stands in for each game effect, followers and the detail budget
@@ -195,6 +196,7 @@ Tests/                 Zetori.Tests: xunit project for the pure-logic code (anyt
 Resources/             Embedded icons, loading banner, fonts and models
 docs/                  The UI and integration guides, and showcase media
 Tools/Effects/         The Blender simulation and the scripts that draw the fire volume and the smoke, snow and water pictures
+Tools/Materials/       The scripts that pack the detail textures and write the catalogue of the game's surfaces
 Tools/DiscordRPC/      Project: the vendored client plus PresenceClient, built as the embedded DiscordRPC.dll
 ```
 
@@ -381,6 +383,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Under a roof the sky gives no light: `ZfxOpenSky` answers for a surface, `ZfxOpenAir` for the air in front of it, which dims mist and haze.
 - Own Light replaces the painted light, so it works from `OpaquePicture`, a copy taken before see-through things are drawn, and puts
   flames, glass and nametags back on top. Bounce and reflections read last frame's finished light, so keep `FinishedBounce` low enough not to feed itself.
+- Real Materials knows a surface by a small print of its picture (`SlicePrint`), never by its slice number, which moves between game
+  updates. A changed picture turns into an unknown surface and looks as the game draws it. To add surfaces, edit `Tools/Materials/choices.json`
+  and run `catalogue.py write`. Two arrays of the same size and slice count are both left out, since the shader tells arrays apart by those.
+- `ZfxMatter.normal` has the detail in it. Passes that denoise or weigh neighbours use `ZfxMatter.flat`, or the detail turns into noise.
 - `ZfxControls` defaults are Natural. When they change, `ClassicLook` holds the former values for Natural Classic and Clear View, and a new
   control needs its value there.
 - A video export runs slower or faster than real time. Anything in the picture that moves by itself steps with `PictureClock.Step`,
