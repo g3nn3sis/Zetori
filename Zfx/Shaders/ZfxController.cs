@@ -66,12 +66,14 @@ namespace Zetori.Zfx.Shaders
         private readonly CoverSubjects coverSubjects = new CoverSubjects();
         private readonly ZfxPlayers players = new ZfxPlayers();
         private readonly LampFinder lamps = new LampFinder();
+        private readonly MapLight mapLight = new MapLight();
         private GradeTexture? grade;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
         private Camera? gameWindow;
         private Camera? shaken;
         private float nextGameSky;
+        private float changingLight = 1f;
         private float rain;
         private float soaked;
         private Vector2 cloudOffset;
@@ -153,16 +155,32 @@ namespace Zetori.Zfx.Shaders
             {
                 lookChanged = false;
                 Settings.Read(chosen);
-                look.Blend(ZfxLook.Plain, chosen, Settings.Strength.Value);
-                restingLook.RestFrom(look);
+                BlendLook();
                 grade!.Invalidate();
             }
+            FollowMapLight(deltaTime);
             grade!.Tick(look);
             Govern(deltaTime);
             environment = Surroundings(deltaTime);
             CoverWorld();
             LightLamps();
             Prune();
+        }
+
+        private void FollowMapLight(float deltaTime)
+        {
+            if (TryCoverCentre(out Vector3 viewer, out _, out _)) mapLight.Follow(viewer, environment.Night > 0.5f, deltaTime);
+            float changing = chosen.Uses(ZfxControl.OwnLight) ? mapLight.Changing : 1f;
+            if (changing == changingLight) return;
+            changingLight = changing;
+            BlendLook();
+        }
+
+        private void BlendLook()
+        {
+            look.Blend(ZfxLook.Plain, chosen, Settings.Strength.Value);
+            look.KeepPaintedLight(changingLight);
+            restingLook.RestFrom(look);
         }
 
         private void Govern(float deltaTime)
@@ -217,7 +235,7 @@ namespace Zetori.Zfx.Shaders
                 SunDirection = sky.SunDirection,
                 LightDirection = sky.LightDirection,
                 SunColor = sky.SunColor.linear,
-                SunVisibility = Mathf.Clamp01(sky.SunLight * (1f - rain * 0.7f)),
+                SunVisibility = Mathf.Clamp01(sky.SunLight * (1f - rain * 0.7f)) * changingLight,
                 FogColor = sky.Haze.linear,
                 Rain = rain,
                 Soaked = soaked,
@@ -246,8 +264,9 @@ namespace Zetori.Zfx.Shaders
             bool shades = NeedsCover && environment.SunVisibility > ZfxView.LeastSunVisibility;
             bool shelters = environment.Soaked > 0f;
             bool looksUp = relights || shelters;
-            if ((!looksUp && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
-            DrawOneCover(centre, layers, ZfxBudget.For(quality).CoverResolution, shades, looksUp);
+            bool airy = looksUp || look.Uses(ZfxControl.OwnLight);
+            if ((!airy && !shades) || !TryCoverCentre(out Vector3 centre, out ZfxQuality quality, out int layers)) return;
+            DrawOneCover(centre, layers, ZfxBudget.For(quality).CoverResolution, shades, looksUp, airy);
             if (shades)
             {
                 environment.SunCover = nearSun.Texture;
@@ -255,21 +274,24 @@ namespace Zetori.Zfx.Shaders
                 environment.FarSunCover = farSun.Texture;
                 environment.FarSunMatrix = farSun.WorldToMap;
             }
-            if (!looksUp) return;
-            environment.SkyCover = nearSky.Texture;
-            environment.SkyCoverMatrix = nearSky.WorldToMap;
+            if (looksUp)
+            {
+                environment.SkyCover = nearSky.Texture;
+                environment.SkyCoverMatrix = nearSky.WorldToMap;
+            }
+            if (!airy) return;
             environment.FarSkyCover = farSky.Texture;
             environment.FarSkyMatrix = farSky.WorldToMap;
         }
 
-        private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool looksUp)
+        private void DrawOneCover(Vector3 centre, int layers, int resolution, bool shades, bool looksUp, bool airy)
         {
             Vector3 toward = environment.LightDirection;
             float slack = headsetInUse ? HeadsetCoverSlack : 1f;
             if (shades && nearSun.Redraw(centre, toward, resolution, layers, coverSubjects, slack)) return;
             if (looksUp && nearSky.Redraw(centre, Vector3.up, SkyCoverResolution, layers, coverSubjects, slack)) return;
             if (shades && farSun.Redraw(centre, toward, FarCoverResolution, layers, coverSubjects, slack)) return;
-            if (looksUp) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects, slack);
+            if (airy) farSky.Redraw(centre, Vector3.up, FarCoverResolution, layers, coverSubjects, slack);
         }
 
         private void LightLamps()

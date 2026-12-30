@@ -152,6 +152,7 @@ namespace Zetori.Replay.Playback
             {
                 puppet.Pose(Cursor, step, RigLerp, true);
                 puppet.UpdateVoice(Cursor, false, NormalSpeed);
+                puppet.PlayHandTaps(Cursor - step, Cursor, true, false);
             }
             ApplyEnvironment();
         }

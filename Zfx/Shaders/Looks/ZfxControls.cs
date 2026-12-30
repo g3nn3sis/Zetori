@@ -13,7 +13,7 @@ namespace Zetori.Zfx.Shaders.Looks
             Amount(ZfxControl.Occlusion, ZfxGroup.Light, "Ambient Shadows", 1f, 1f, "Ray-traced soft shadows where surfaces meet, under branches and around players."),
             Amount(ZfxControl.Bounce, ZfxGroup.Light, "Bounce Light", 0.55f, 2f, "Ray-traced light that picks up the colour of nearby surfaces and spills it onto others."),
             new ZfxControlInfo(ZfxControl.Radius, ZfxGroup.Light, "Ray Length", 10f, 0.5f, 12f, "F1", " m", "How far the light rays travel. Longer reaches across a room, shorter keeps shadows tight."),
-            Amount(ZfxControl.OwnLight, ZfxGroup.Light, "Own Light", 1f, 1f, "Replaces the light painted into the map with real sun, moon and sky light. Under roofs the map keeps its own."),
+            Amount(ZfxControl.OwnLight, ZfxGroup.Light, "Own Light", 1f, 1f, "Replaces the light painted into the map with real sun, moon and sky light. Under roofs the map keeps its own, and so do maps whose light never changes, like City and Caves."),
             Amount(ZfxControl.LampLight, ZfxGroup.Light, "Lamp Light", 1f, 2f, "Light cast by fires, lamps, glowing things and players on fire, with their own shadows."),
             Amount(ZfxControl.SkyLight, ZfxGroup.Light, "Sky Light", 0.3f, 1f, "How strongly the sky's colour lights the world, so the map matches the sky above it."),
             Amount(ZfxControl.SunLight, ZfxGroup.Light, "Sun Light", 0.75f, 2f, "Extra light on surfaces that face the sun or moon."),

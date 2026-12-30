@@ -39,6 +39,14 @@ namespace Zetori.Zfx.Shaders.Looks
                 this[(ZfxControl)i] = from.values[i] + (to.values[i] - from.values[i]) * amount;
         }
 
+        internal void KeepPaintedLight(float changing)
+        {
+            this[ZfxControl.OwnLight] *= changing;
+            this[ZfxControl.SkyLight] *= changing;
+            this[ZfxControl.Fog] *= changing;
+            this[ZfxControl.DistanceHaze] *= changing;
+        }
+
         private static ZfxLook CreatePlain()
         {
             var plain = new ZfxLook();

@@ -221,8 +221,11 @@
 		<Compile Include="..\..\Zfx\Effects\Engine\EffectFlow.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\EffectGrowth.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\Glows\GlowFade.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Ground\PrintMark.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\Ground\RainRate.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\Ground\SnowGround.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Skins\SkinOfMaterial.cs" />
+		<Compile Include="..\..\Zfx\Effects\Engine\Skins\TaggedSkin.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\LayerId.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\LayerSpec.cs" />
 		<Compile Include="..\..\Zfx\Effects\Engine\LayerSpecs.cs" />
@@ -235,6 +238,7 @@
 		<Compile Include="..\..\Zfx\Effects\Engine\Fire\FireStage.cs" />
 		<Compile Include="..\..\Zfx\Shaders\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Shaders\FocusRule.cs" />
+		<Compile Include="..\..\Zfx\Shaders\MapLightVote.cs" />
 		<Compile Include="..\..\GameCamera\CameraMode.cs" />
 		<Compile Include="..\..\GameCamera\Modes\HeadAim.cs" />
 		<Compile Include="..\..\GameCamera\Vr\VrCameraMode.cs" />

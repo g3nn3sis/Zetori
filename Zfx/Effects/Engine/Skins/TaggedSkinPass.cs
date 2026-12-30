@@ -13,18 +13,24 @@ namespace Zetori.Zfx.Effects.Engine.Skins
     {
         private const string PassName = "ZFX Tagged Skins";
 
-        private readonly TaggedSkins skins;
+        private const int SurfacePass = 0;
+        private const int BlankPass = 1;
 
-        internal TaggedSkinPass(TaggedSkins skins)
+        private readonly TaggedSkins skins;
+        private readonly bool blanks;
+
+        internal TaggedSkinPass(TaggedSkins skins, bool blanks)
         {
             this.skins = skins;
-            renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
+            this.blanks = blanks;
+            renderPassEvent = blanks ? RenderPassEvent.AfterRenderingOpaques : RenderPassEvent.BeforeRenderingTransparents;
         }
 
         private sealed class Data
         {
             internal TaggedSkins Skins = null!;
             internal Camera Camera = null!;
+            internal int Pass;
         }
 
         public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
@@ -33,6 +39,7 @@ namespace Zetori.Zfx.Effects.Engine.Skins
             if (!resources.activeColorTexture.IsValid() || !resources.activeDepthTexture.IsValid()) return;
             using IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Data>(PassName, out Data data);
             data.Skins = skins;
+            data.Pass = blanks ? BlankPass : SurfacePass;
             data.Camera = frameData.Get<UniversalCameraData>().camera;
             builder.SetRenderAttachment(resources.activeColorTexture, 0);
             builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
@@ -46,7 +53,7 @@ namespace Zetori.Zfx.Effects.Engine.Skins
             for (int i = 0; i < worn.Count; i++)
             {
                 DressedBody body = worn[i];
-                if (body.IsShownTo(pass.Camera)) context.cmd.DrawRenderer(body.Body, body.Material, 0, 0);
+                if (body.IsShownTo(pass.Camera)) context.cmd.DrawRenderer(body.Body, body.Material, 0, pass.Pass);
             }
         }
     }

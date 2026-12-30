@@ -376,6 +376,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Look up an internal game type with `GameTypes.Find`. `AccessTools.TypeByName` searches every loaded assembly and froze start-up.
 - With a headset on, ZFX takes a cheaper route: `ZfxView.Headset.cs` and `ZfxHeadset.hlsl` shade a small picture and apply it in one
   full-size pass. A change to how `ZfxLighting.hlsl` or `ZfxFinish.hlsl` looks has to be made there too. Own Light uses the full route, so the headset leaves it out at Performance (`ZfxBudget.Relights`).
+- Only maps whose painted light follows the time of day are relit. `MapLight` asks the game (`PerSceneRenderData.singleLightmap`) which map surrounds
+  the camera; City, Caves and the like keep their own light, and so does Metropolis at night. `ZfxLook.KeepPaintedLight` fades the controls that follow the sky.
+- Under a roof the sky gives no light: `ZfxOpenSky` answers for a surface, `ZfxOpenAir` for the air in front of it, which dims mist and haze.
 - Own Light replaces the painted light, so it works from `OpaquePicture`, a copy taken before see-through things are drawn, and puts
   flames, glass and nametags back on top. Bounce and reflections read last frame's finished light, so keep `FinishedBounce` low enough not to feed itself.
 - `ZfxControls` defaults are Natural. When they change, `ClassicLook` holds the former values for Natural Classic and Clear View, and a new
@@ -401,6 +404,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   The flat glow layers are only used while no lamps are lit.
 - One-off effects grow with distance (`EffectCue.Growth`) so they read in a wide shot. Patches on the ground keep their real size.
 - A `TaggedSkin` is drawn after the opaque copy, so Own Light treats it as something in front. It lights itself from `EffectLighting`.
+  Which surface a player wears comes from the game's tag material (`SkinOfMaterial`), since the local player's own tag particles never play.
+- Handprints come from `VRRig.SetHandEffectData` and the surface's "snowstep" tap sound; snow has no tap effect of its own. Replays call the same code from `PuppetHandTaps`.
+- A new effect shader must also be in `ShaderLibrary`'s load list, or it is silently missing in the game.
+- Depth of field is skipped when its widest blur is too small to see (`FocusRule.Blurs`). It costs more than any other finishing step.
 - Anything that emits effects uses `EffectDice`, never `UnityEngine.Random`, which the game shares.
 - `BaseLoader` drives the loading screen itself. Components can already be running behind it, so anything that draws or
   reads input checks `LoadingScreen.Showing`.

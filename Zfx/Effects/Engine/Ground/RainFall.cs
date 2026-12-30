@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using GorillaLocomotion;
 using UnityEngine;
 
 namespace Zetori.Zfx.Effects.Engine.Ground
@@ -28,7 +29,9 @@ namespace Zetori.Zfx.Effects.Engine.Ground
         private static void Land(EffectScene scene, float size)
         {
             Vector3 from = scene.Viewer + EffectDice.Ring() * (Reach * Mathf.Sqrt(EffectDice.Between(0f, 1f))) + Vector3.up * Above;
-            if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, Depth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.normal.y < LeastLevel) return;
+            GTPlayer? player = GTPlayer.Instance;
+            int layers = player != null ? player.locomotionEnabledLayers.value : Physics.DefaultRaycastLayers;
+            if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, Depth, layers, QueryTriggerInteraction.Ignore) || hit.normal.y < LeastLevel) return;
             scene.Layer(LayerId.RainCrowns)?.Emit(scene.ToLocal(hit.point), Vector3.up * EffectLayer.Aim, EffectDice.Between(0.07f, 0.15f) * size / scene.WorldScale, Life, Water);
         }
     }

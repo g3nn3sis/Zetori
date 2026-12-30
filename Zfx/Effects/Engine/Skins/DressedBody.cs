@@ -9,7 +9,7 @@ namespace Zetori.Zfx.Effects.Engine.Skins
     internal sealed class DressedBody : IDisposable
     {
         private const float SpreadSeconds = 0.7f;
-        private const float DefaultSpan = 1.6f;
+        private const float PatternPerBody = 4.4f;
 
         private static readonly int Spread = Shader.PropertyToID("_SkinSpread");
         private static readonly int Span = Shader.PropertyToID("_SkinSpan");
@@ -25,7 +25,7 @@ namespace Zetori.Zfx.Effects.Engine.Skins
         {
             Body = body;
             Material = new Material(shader) { name = "Zetori Tagged Skin", hideFlags = HideFlags.HideAndDontSave };
-            Material.SetFloat(Span, DefaultSpan);
+            Material.SetFloat(Span, PatternPerBody);
             Material.SetFloat(Seed, EffectDice.Between(0f, 20f));
         }
 

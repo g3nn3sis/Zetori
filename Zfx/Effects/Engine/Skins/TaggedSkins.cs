@@ -42,7 +42,7 @@ namespace Zetori.Zfx.Effects.Engine.Skins
             if (ReplaySession.Player is { } replay)
             {
                 for (int i = 0; i < replay.Puppets.Count; i++)
-                    if (replay.Puppets[i].Visible) Dress(replay.Puppets[i].Skin, Of(replay.Puppets[i].Current.Tag));
+                    if (replay.Puppets[i].Visible) Dress(replay.Puppets[i].Skin, SkinOfMaterial.At(replay.Puppets[i].Current.Material));
                 return;
             }
             VRRig? local = NetworkedPlayerManager.LocalRig;
@@ -54,7 +54,7 @@ namespace Zetori.Zfx.Effects.Engine.Skins
 
         private void Dress(VRRig rig)
         {
-            TaggedSkin skin = Of(rig);
+            TaggedSkin skin = SkinOfMaterial.At(rig.setMatIndex);
             if (skin != TaggedSkin.None) Dress(RigAppearance.ActiveBody(rig), skin);
         }
 
@@ -77,21 +77,5 @@ namespace Zetori.Zfx.Effects.Engine.Skins
             bodies.Remove(body.Body);
             body.Dispose();
         }
-
-        private static TaggedSkin Of(ReplayTagState tag) => tag switch
-        {
-            ReplayTagState.Lava => TaggedSkin.Molten,
-            ReplayTagState.Rock => TaggedSkin.Stone,
-            _ => TaggedSkin.None
-        };
-
-        private static TaggedSkin Of(VRRig rig)
-        {
-            if (Plays(rig.lavaParticleSystem)) return TaggedSkin.Molten;
-            if (Plays(rig.rockParticleSystem)) return TaggedSkin.Stone;
-            return Plays(rig.iceParticleSystem) ? TaggedSkin.Ice : TaggedSkin.None;
-        }
-
-        private static bool Plays(ParticleSystem? system) => system != null && system.gameObject.activeInHierarchy && system.isEmitting;
     }
 }

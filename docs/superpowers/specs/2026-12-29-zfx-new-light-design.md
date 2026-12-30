@@ -50,14 +50,22 @@ Shader techniques, buffer formats, tuning values and class names.
 
 ## Measured
 
-ZFX added to the game's own frame at 1080p in the rebuilt Forest, fastest frames while the game was also running:
+ZFX added to the game's own frame at 1080p in the rebuilt Forest, by the fastest frames while the game was also running.
+Both versions were timed the same way on the game window's route:
 
 | Quality | Former Natural | New Natural |
 | --- | --- | --- |
-| Performance | 1.3 ms | 1.9 ms |
-| Balanced | 1.6 ms | 2.7 ms |
-| Quality | 1.8 ms | 2.9 ms |
-| Ultra | 3.4 ms | 4.7 ms |
+| Performance | 3.0 ms | 2.0 ms |
+| Balanced | 3.8 ms | 2.9 ms |
+| Quality | 4.1 ms | 3.2 ms |
+| Ultra | 5.8 ms | 4.5 ms |
 
-The 10% limit was missed on the game window: Own Light itself costs 0.6 to 1.4 ms. The headset's cheap route at
-Performance costs the same as before (2.7 ms for both eyes, the game's picture included). Effects were not timed again.
+The new light costs more, but Natural's depth of field blurred less than a fifth of a pixel and cost over 1 ms, so it is
+now skipped when it cannot be seen. A look with strong depth of field costs about 0.5 ms more than before.
+In the headset both eyes cost the same as before to within 0.1 ms. A busy scene of effects costs 0.5 ms.
+
+## Other maps
+
+Forest, Canyon, Mountain, Beach, Metropolis, Bayou and Sky Jungle are relit. City, Caves and every other map with a single
+painted light keep it, without sun, sky light or mist, because their light does not follow the time of day. Metropolis is
+painted the same by day and night, so it is relit only by day.

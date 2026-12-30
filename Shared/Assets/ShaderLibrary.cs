@@ -67,7 +67,7 @@ namespace Zetori.Shared.Assets
             }
             try
             {
-                foreach (string name in new[] { Zfx, Surface, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Zfx, Surface, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
                 foreach (string name in new[] { Smoke, Splash, Impact, Burst, Plume }) Keep(name, bundle.LoadAsset<Texture2D>(name), pictures);
                 foreach (string name in new[] { FireVolume, DetailVolume }) Keep(name, bundle.LoadAsset<Texture3D>(name), volumes);
             }

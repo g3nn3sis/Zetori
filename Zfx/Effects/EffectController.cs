@@ -10,8 +10,10 @@ using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.Previews.Effects;
 using Zetori.Replay;
+using Zetori.Replay.Playback;
 using Zetori.Zfx.Effects.Engine;
 using Zetori.Zfx.Effects.Engine.Glows;
+using Zetori.Zfx.Effects.Engine.Ground;
 using Zetori.Zfx.Effects.Tracking;
 using Zetori.Zfx.Effects.Tuning;
 
@@ -78,6 +80,12 @@ namespace Zetori.Zfx.Effects
         {
             EffectTuning tuning = TuningOf(group);
             if (tuning.Shown && tuning.Realistic) Glows?.Flash(glow, life);
+        }
+
+        internal static void Tapped(Transform? hand, bool isLeftHand, int surface, Vector3 toward, float scale)
+        {
+            if (instance is not { adjusting: true } controller || hand == null || !SnowGround.Is(HandTapSounds.Surface(surface)?.name)) return;
+            HandPrints.Press(controller.engine.World, hand, !isLeftHand, toward, scale);
         }
 
         internal static GameObject CloneUntouched(GameObject source, Transform parent)

@@ -46,6 +46,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         private const float DaySkyColor = 1.15f;
         private const float NightSkyColor = 0.75f;
         private const float LowSunGain = 1.5f;
+        private const float MapCast = 0.6f;
         private const float GuessedBounce = 2.6f;
         private const float FinishedBounce = 1f;
         private const GraphicsFormat PictureFormat = GraphicsFormat.R16G16B16A16_SFloat;
@@ -145,7 +146,9 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private bool Meters => look.Uses(ZfxControl.EyeAdjustment) || Focuses;
 
-        private bool Focuses => look.Uses(ZfxControl.FocusBlur) && !eased;
+        private bool Focuses => !eased && FocusRule.Blurs(look[ZfxControl.FocusBlur], LensRadius);
+
+        private float LensRadius => MaximumFocusRadius * fullSize.y / ReferenceHeight;
 
         private bool Traces => look.Uses(ZfxControl.Occlusion) || look.Uses(ZfxControl.Bounce) || look.Uses(ZfxControl.SunShadows) || CastsWorldShadows || Lamps || Relights;
 
@@ -281,7 +284,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             SetShafts();
             SetNature();
             material.SetVector(ZfxShaderIds.Frame, new Vector4(frame, Time.time, steady ? 1f : 0f, frame % GrainCycle * GrainStep));
-            material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, 0f));
+            material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, MapCast * SunHeight * (1f - environment.Night)));
             material.SetVector(ZfxShaderIds.Trace, new Vector4(look[ZfxControl.Radius], budget.RaySteps, budget.Rays, RayThickness));
             material.SetVector(ZfxShaderIds.Lighting, new Vector4(look[ZfxControl.Occlusion], look[ZfxControl.Bounce], OcclusionPower, LightingRange));
             Vector3 sun = environment.LightDirection;
@@ -298,7 +301,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             material.SetVector(ZfxShaderIds.BloomTint, Vector4.one);
             material.SetVector(ZfxShaderIds.RaySettings, new Vector4(CastsRays ? look[ZfxControl.SunRays] : 0f, 0.85f, 0.965f, budget.SunRaySamples));
             material.SetVector(ZfxShaderIds.Lens, new Vector4(headset ? 0f : look[ZfxControl.ColorFringe], headset ? 0f : look[ZfxControl.Vignette], 0.55f, look[ZfxControl.Grain]));
-            material.SetVector(ZfxShaderIds.Focus, new Vector4(environment.FocusDistance, look[ZfxControl.FocusBlur], MaximumFocusRadius * lensScale, look[ZfxControl.MotionBlur]));
+            material.SetVector(ZfxShaderIds.Focus, new Vector4(environment.FocusDistance, look[ZfxControl.FocusBlur], LensRadius, look[ZfxControl.MotionBlur]));
             material.SetVector(ZfxShaderIds.Finish, new Vector4(look[ZfxControl.Sharpen], 0f, 1f, Grading.GradeLut.Size));
             material.SetVector(ZfxShaderIds.Style, new Vector4(look[ZfxControl.Outline], Mathf.Max(1f, lensScale * 1.4f), look[ZfxControl.Posterize], 0f));
             material.SetVector(ZfxShaderIds.StyleColor, new Vector4(0.012f, 0.012f, 0.02f, 1f));
@@ -311,7 +314,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             material.SetVector(ZfxShaderIds.CloudShade, new Vector4(look[ZfxControl.CloudShadows] * environment.CloudShare, environment.CloudOffset.x, environment.CloudOffset.y, look[ZfxControl.SunShadows]));
             material.SetVector(ZfxShaderIds.Air, new Vector4(look[ZfxControl.DistanceHaze] * HazeDensity, Dusts ? look[ZfxControl.SunDust] * environment.SunVisibility : 0f, DustCells, 0f));
             material.SetVector(ZfxShaderIds.Eye, new Vector4(look[ZfxControl.EyeAdjustment], adapted, EyeDarkest, EyeBrightest));
-            material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * PictureClock.Step), 0f, 0f, 0f));
+            material.SetVector(ZfxShaderIds.FocusPull, new Vector4(1f - Mathf.Exp(-FocusRate * PictureClock.Step), FocusRule.WidestBlur(look[ZfxControl.FocusBlur], LensRadius), 0f, 0f));
             material.SetMatrix(ZfxShaderIds.SteadyNow, steadyNow);
             material.SetMatrix(ZfxShaderIds.SteadyBefore, steadyBefore);
             if (environment.Players != null) material.SetVectorArray(ZfxShaderIds.Players, environment.Players);
@@ -350,7 +353,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             material.SetTexture(ZfxShaderIds.FarSkyCover, environment.FarSkyCover != null ? environment.FarSkyCover : Texture2D.blackTexture);
             material.SetMatrix(ZfxShaderIds.FarSunMap, environment.FarSunMatrix);
             material.SetMatrix(ZfxShaderIds.FarSkyMap, environment.FarSkyMatrix);
-            material.SetVector(ZfxShaderIds.FarCover, new Vector4(0.5f / CoverSpan.FarSun.HalfSize, CoverSpan.FarSun.DepthRange, environment.FarSunCover != null ? 1f : 0f, environment.FarSkyCover != null ? 1f : 0f));
+            material.SetVector(ZfxShaderIds.FarCover, new Vector4(0.5f / CoverSpan.FarSun.HalfSize, CoverSpan.FarSun.DepthRange, environment.FarSunCover != null ? 1f : 0f, environment.FarSkyCover != null && look.Uses(ZfxControl.OwnLight) ? 1f : 0f));
             material.SetVector(ZfxShaderIds.Rain, new Vector4(environment.Rain, environment.Soaked, environment.SkyCover != null ? 1f : 0f, look[ZfxControl.SnowSparkle]));
             if (environment.PlayerMoves != null) material.SetVectorArray(ZfxShaderIds.PlayerMoves, environment.PlayerMoves);
             if (environment.Lamps == null || environment.LampColors == null) return;
@@ -403,8 +406,13 @@ namespace Zetori.Zfx.Shaders.Rendering
 
         private TextureHandle RecordFocus(RenderGraph graph, TextureHandle color, TextureHandle depth, TextureHandle meter)
         {
+            TextureHandle soft = Create(graph, fullSize, GraphicsFormat.B10G11R11_UFloatPack32, "_Zfx Soft");
+            Read(ZfxShaderIds.Source, color);
+            Draw(graph, ZfxStep.Copy, soft, TextureHandle.nullHandle, fullSize, fullSize);
+
             TextureHandle target = Create(graph, fullSize, PictureFormat, "_Zfx Focused");
             Read(ZfxShaderIds.Source, color);
+            Read(ZfxShaderIds.Soft, soft);
             Read(ZfxShaderIds.Depth, depth);
             Read(ZfxShaderIds.Meter, meter);
             Draw(graph, ZfxStep.Focus, target, TextureHandle.nullHandle, fullSize, fullSize);
@@ -483,7 +491,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             ZfxHistory.Buffers written, ZfxHistory.Buffers previous, out TextureHandle light, out TextureHandle shadow)
         {
             light = Create(graph, halfSize, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Traced Light");
-            shadow = Create(graph, halfSize, GraphicsFormat.R8G8_UNorm, "_Zfx Traced Shadow");
+            shadow = Create(graph, halfSize, GraphicsFormat.R8G8B8A8_UNorm, "_Zfx Traced Shadow");
             Read(ZfxShaderIds.Source, color);
             Read(ZfxShaderIds.HalfDepth, halfDepth);
             Read(ZfxShaderIds.HalfNormal, normal);
@@ -505,7 +513,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             for (int pass = 0; pass < budget.DenoisePasses; pass++)
             {
                 TextureHandle smoothLight = Create(graph, halfSize, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Smooth Light");
-                TextureHandle smoothShadow = Create(graph, halfSize, GraphicsFormat.R8G8_UNorm, "_Zfx Smooth Shadow");
+                TextureHandle smoothShadow = Create(graph, halfSize, GraphicsFormat.R8G8B8A8_UNorm, "_Zfx Smooth Shadow");
                 Read(ZfxShaderIds.HalfDepth, halfDepth);
                 Read(ZfxShaderIds.HalfNormal, normal);
                 Read(ZfxShaderIds.Light, light);

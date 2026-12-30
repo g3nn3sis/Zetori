@@ -20,14 +20,16 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
         private readonly EffectDepthPass depth = new EffectDepthPass();
         private readonly EffectBendPass bend = new EffectBendPass();
         private readonly TaggedSkins skins;
-        private readonly TaggedSkinPass skinPass;
+        private readonly TaggedSkinPass skinBlank;
+        private readonly TaggedSkinPass skinSurface;
         private readonly EffectScene world;
 
         internal EffectPasses(EffectScene world, TaggedSkins skins)
         {
             this.world = world;
             this.skins = skins;
-            skinPass = new TaggedSkinPass(skins);
+            skinBlank = new TaggedSkinPass(skins, true);
+            skinSurface = new TaggedSkinPass(skins, false);
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
         }
 
@@ -52,7 +54,11 @@ namespace Zetori.Zfx.Effects.Engine.Drawing
             if (!shows) return;
             ScriptableRenderer renderer = camera.GetUniversalAdditionalCameraData().scriptableRenderer;
             renderer.EnqueuePass(depth);
-            if (skins.IsWorn) renderer.EnqueuePass(skinPass);
+            if (skins.IsWorn)
+            {
+                renderer.EnqueuePass(skinBlank);
+                renderer.EnqueuePass(skinSurface);
+            }
             if (world.Bends || EffectEngine.PreviewBends) renderer.EnqueuePass(bend);
         }
 

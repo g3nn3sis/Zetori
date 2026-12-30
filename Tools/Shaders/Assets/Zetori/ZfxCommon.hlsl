@@ -35,6 +35,7 @@ TEXTURE2D_X(_ZfxFilter);
 TEXTURE2D_X(_ZfxGain);
 TEXTURE2D_X(_ZfxVeil);
 TEXTURE2D_X(_ZfxOpaque);
+TEXTURE2D_X(_ZfxSoft);
 TEXTURE2D_X(_ZfxAlbedo);
 TEXTURE2D_X(_ZfxSurfaceNormal);
 TEXTURE2D_X(_ZfxEmission);

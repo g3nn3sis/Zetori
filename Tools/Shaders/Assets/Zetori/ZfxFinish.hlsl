@@ -119,10 +119,10 @@ float4 ZfxFocusFragment(ZfxVaryings input) : SV_Target
     float total = 1.0;
     float angle = ZfxNoise(input.positionCS.xy, 0.0) * TWO_PI;
     float radius = 0.7;
-    for (int i = 0; i < 44 && radius < _ZfxFocus.z; i++)
+    for (int i = 0; i < 44 && radius < _ZfxFocusPull.y + 0.5; i++)
     {
         float2 uv = input.uv + float2(cos(angle), sin(angle)) * _ZfxSize.zw * radius;
-        float3 value = ZfxExpand(ZFX_LINEAR(_ZfxSource, uv).rgb);
+        float3 value = ZfxExpand(ZFX_LINEAR(_ZfxSoft, uv).rgb);
         float depth = ZfxLinearDepth(uv);
         float size = ZfxBlurSize(depth, focus);
         if (depth > centerDepth) size = clamp(size, 0.0, centerSize * 2.0);

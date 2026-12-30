@@ -27,6 +27,21 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
+        [InlineData(0f, false)]
+        [InlineData(0.03f, false)]
+        [InlineData(0.1f, true)]
+        [InlineData(1f, true)]
+        public void BlurTooSmallToSeeIsLeftOut(float amount, bool blurs) => Assert.Equal(blurs, FocusRule.Blurs(amount, 18f));
+
+        [Fact]
+        public void TheWidestBlurGrowsWithTheAmountUpToTheLens()
+        {
+            Assert.Equal(0f, FocusRule.WidestBlur(0f, 18f));
+            Assert.InRange(FocusRule.WidestBlur(0.3f, 18f), 7f, 8f);
+            Assert.Equal(18f, FocusRule.WidestBlur(1f, 18f));
+        }
+
+        [Theory]
         [InlineData((int)VrCameraMode.ThirdPerson, true)]
         [InlineData((int)VrCameraMode.Follower, true)]
         [InlineData((int)VrCameraMode.Handheld, false)]

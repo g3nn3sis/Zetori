@@ -87,7 +87,7 @@ float ZfxOpenSky(float3 world, float turn)
     world.y += 0.25;
     float3 near = ZfxCoverSpot(_ZfxSkyCoverMap, world);
     float3 far = ZfxCoverSpot(_ZfxFarSkyMap, world);
-    float nearEdge = ZfxCoverEdge(near.xy);
+    float nearEdge = _ZfxRain.z > 0.5 ? ZfxCoverEdge(near.xy) : 0.0;
     float farEdge = _ZfxFarCover.w > 0.5 ? ZfxCoverEdge(far.xy) : 0.0;
     float closed = 0.0;
     float total = 0.0;
@@ -111,6 +111,26 @@ float ZfxOpenSky(float3 world, float turn)
         total += weight;
     }
     return saturate(1.0 - closed / total);
+}
+
+float ZfxOpenAt(float3 world)
+{
+    float3 near = ZfxCoverSpot(_ZfxSkyCoverMap, world);
+    float3 far = ZfxCoverSpot(_ZfxFarSkyMap, world);
+    float nearEdge = _ZfxRain.z > 0.5 ? ZfxCoverEdge(near.xy) : 0.0;
+    float farEdge = _ZfxFarCover.w > 0.5 ? ZfxCoverEdge(far.xy) : 0.0;
+    float closed = farEdge > 0.0 ? farEdge * step(0.35, ZfxDepthAbove(SAMPLE_TEXTURE2D_LOD(_ZfxFarSkyCover, sampler_PointClamp, far.xy, 0).r, far.z, _ZfxWorldShadow.w)) : 0.0;
+    if (nearEdge > 0.0) closed = lerp(closed, step(0.35, ZfxDepthAbove(SAMPLE_TEXTURE2D_LOD(_ZfxSkyCover, sampler_PointClamp, near.xy, 0).r, near.z, _ZfxWorldShadow.w)), nearEdge);
+    return 1.0 - closed;
+}
+
+float ZfxOpenAir(float3 eye, float3 world, float jitter)
+{
+    float3 ray = world - eye;
+    ray *= min(1.0, 45.0 / max(length(ray), 0.01));
+    float open = 0.0;
+    for (int i = 0; i < 4; i++) open += ZfxOpenAt(eye + ray * ((i + jitter) * 0.25));
+    return open * 0.25;
 }
 
 #endif

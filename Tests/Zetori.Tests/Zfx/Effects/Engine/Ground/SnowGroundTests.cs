@@ -10,13 +10,12 @@ namespace Zetori.Tests.Zfx.Effects.Engine.Ground
     public sealed class SnowGroundTests
     {
         [Theory]
-        [InlineData(1f, 1f, 1f, true)]
-        [InlineData(0.86f, 0.92f, 1f, true)]
-        [InlineData(0.44f, 0.33f, 0.21f, false)]
-        [InlineData(0.6f, 0.6f, 0.6f, false)]
-        [InlineData(1f, 0.95f, 0.8f, false)]
-        [InlineData(0.6f, 0.8f, 1f, false)]
-        public void OnlySnowKeepsPrints(float red, float green, float blue, bool snow) => Assert.Equal(snow, SnowGround.Is(red, green, blue));
+        [InlineData("snowstep", true)]
+        [InlineData("snowglobehit", false)]
+        [InlineData("crystalhandtap", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void OnlySurfacesThatSoundLikeSnowKeepPrints(string? sound, bool snow) => Assert.Equal(snow, SnowGround.Is(sound));
 
         [Fact]
         public void PrintsFillBackInSoonerWhenThereAreMany()

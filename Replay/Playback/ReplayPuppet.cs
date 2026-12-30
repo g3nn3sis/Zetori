@@ -9,6 +9,7 @@ using Zetori.Replay.Storage;
 using Zetori.Replay.Voice;
 using Zetori.Shared;
 using UnityEngine;
+using Zetori.Zfx.Effects;
 
 namespace Zetori.Replay.Playback
 {
@@ -67,7 +68,7 @@ namespace Zetori.Replay.Playback
                 voice = new TrackPlayer(BuildVoice(skeleton, appearance, root.transform), $"Replay {actor.Name}");
                 cosmetics = new PuppetCosmetics(actor, root.transform, joints, skeleton.Layer, library);
                 skins = new PuppetSkins(actor, library);
-                handTaps = new PuppetHandTaps(actor.HandTaps, BuildHandSound("Left Hand Sound", appearance, root.transform), BuildHandSound("Right Hand Sound", appearance, root.transform));
+                handTaps = new PuppetHandTaps(actor.HandTaps, BuildHandSound("Left Hand Sound", appearance, root.transform), BuildHandSound("Right Hand Sound", appearance, root.transform), Press);
                 root.SetActive(false);
             }
             catch
@@ -189,10 +190,15 @@ namespace Zetori.Replay.Playback
             catch (Exception e) { Log.ExceptionOnce($"replay-cosmetic-sounds-{Actor.Id}", e, "Playing a replay player's cosmetic sounds failed"); }
         }
 
-        internal void PlayHandTaps(float from, float to, bool playing)
+        internal void PlayHandTaps(float from, float to, bool playing, bool audible = true)
         {
-            try { handTaps.Advance(from, to, playing && root.activeSelf); }
+            try { handTaps.Advance(from, to, playing && root.activeSelf, audible); }
             catch (Exception e) { Log.ExceptionOnce($"replay-hand-taps-{Actor.Id}", e, "Playing a replay player's hand taps failed"); }
+        }
+
+        private void Press(HandTap tap)
+        {
+            if (tap.IsDownTap) EffectController.Tapped(Joint(tap.IsLeftHand ? RigSkeleton.IkLeftHand : RigSkeleton.IkRightHand), tap.IsLeftHand, tap.Surface, Vector3.down, root.transform.localScale.x);
         }
 
         private static bool IsTeleport(float step, bool appeared) => appeared || step < 0f || step > SnapStep;

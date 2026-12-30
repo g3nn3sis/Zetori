@@ -31,7 +31,8 @@ void ZfxPutBehind(inout ZfxShaded shaded, float4 veil)
 void ZfxShadeSurface(inout ZfxShaded shaded, float2 uv, float depth, float3 source)
 {
     float4 light = ZFX_POINT(_ZfxLight, uv);
-    float shadow = ZFX_POINT(_ZfxShadow, uv).r;
+    float3 shade = ZFX_POINT(_ZfxShadow, uv).rgb;
+    float shadow = shade.r;
     float3 normal = normalize(ZFX_POINT(_ZfxHalfNormal, uv).xyz * 2.0 - 1.0 + float3(0.0, 1e-5, 0.0));
     float4 reflection = ZFX_POINT(_ZfxReflection, uv);
     float3 world = ZfxToWorldPosition(ZfxViewPosition(uv, depth));
@@ -45,7 +46,7 @@ void ZfxShadeSurface(inout ZfxShaded shaded, float2 uv, float depth, float3 sour
 
     float3 above = ZfxSkyLight(normalize(normal + float3(0.0, 0.35, 0.0)), 6.0);
     float3 tint = lerp(1.0, above / max(ZfxLuma(above), 0.02), 0.5) * lerp(0.45, 1.08, saturate(ZfxLuma(above) * 1.6));
-    shaded.filter = occlusion * lerp(1.0, tint, _ZfxRelight.x);
+    shaded.filter = occlusion * lerp(1.0, tint, _ZfxRelight.x * shade.g);
     shaded.filter *= 1.0 - float3(0.77, 0.72, 0.62) * ((1.0 - shadow) * saturate(lit * 2.0) * _ZfxSunDirection.w);
     float moody = saturate((source.b - max(source.r, source.g)) / max(source.b, 0.02) * 2.2) * _ZfxFuse.z;
     shaded.filter *= lerp(1.0, float3(0.62, 0.56, 0.27), moody);
@@ -96,8 +97,9 @@ ZfxShaded ZfxShadeFragment(ZfxVaryings input)
     float3 source = ZFX_POINT(_ZfxSource, uv).rgb;
     bool sky = ZfxIsSky(depth);
     if (!sky) ZfxShadeSurface(shaded, uv, depth, source);
-    if (_ZfxAir.x > 0.0 && !sky) ZfxPutBehind(shaded, ZfxHaze(uv, depth));
-    if (_ZfxFog.x > 0.0) ZfxPutBehind(shaded, ZfxMist(uv, depth));
+    float air = sky ? 1.0 : ZFX_POINT(_ZfxShadow, uv).b;
+    if (_ZfxAir.x > 0.0 && !sky) ZfxPutBehind(shaded, ZfxHaze(uv, depth, air));
+    if (_ZfxFog.x > 0.0) ZfxPutBehind(shaded, ZfxMist(uv, depth, air));
     shaded.picture = ZfxCompress(ZfxShine(source, shaded.filter, shaded.gain, shaded.veil));
     shaded.veil += ZfxBrighten(uv);
     return shaded;

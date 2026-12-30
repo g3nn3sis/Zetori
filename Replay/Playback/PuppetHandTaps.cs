@@ -13,13 +13,15 @@ namespace Zetori.Replay.Playback
         private readonly IReadOnlyList<HandTap> taps;
         private readonly AudioSource left;
         private readonly AudioSource right;
+        private readonly Action<HandTap> pressed;
         private int next;
 
-        internal PuppetHandTaps(IReadOnlyList<HandTap> taps, AudioSource left, AudioSource right)
+        internal PuppetHandTaps(IReadOnlyList<HandTap> taps, AudioSource left, AudioSource right, Action<HandTap> pressed)
         {
             this.taps = taps;
             this.left = left;
             this.right = right;
+            this.pressed = pressed;
         }
 
         internal IEnumerable<AudioSource> Sources => new[] { left, right };
@@ -30,9 +32,9 @@ namespace Zetori.Replay.Playback
             right.transform.localPosition = rightHand;
         }
 
-        internal void Advance(float from, float to, bool audible)
+        internal void Advance(float from, float to, bool plays, bool audible)
         {
-            if (!audible || to < from || to - from > MaxCatchUp)
+            if (!plays || to < from || to - from > MaxCatchUp)
             {
                 next = FirstAfter(to);
                 return;
@@ -40,7 +42,9 @@ namespace Zetori.Replay.Playback
             while (next < taps.Count && taps[next].Time <= to)
             {
                 HandTap tap = taps[next++];
-                if (tap.Time > from) Play(tap);
+                if (tap.Time <= from) continue;
+                pressed(tap);
+                if (audible) Play(tap);
             }
         }
 

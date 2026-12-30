@@ -51,8 +51,8 @@ namespace Zetori.Zfx.Shaders.Looks
         {
             ZfxQuality.Performance => new ZfxBudget(1f / 3f, 1, 6, 6, 10, 2, 4, 12, 10, 1024, 6, 0),
             ZfxQuality.Balanced => new ZfxBudget(0.5f, 1, 9, 10, 18, 3, 5, 18, 16, 1024, 8, 10),
-            ZfxQuality.Quality => new ZfxBudget(0.5f, 1, 15, 14, 28, 3, 6, 26, 24, 2048, 12, 16),
-            _ => new ZfxBudget(2f / 3f, 2, 18, 20, 44, 3, 6, 36, 36, 3072, 20, 24)
+            ZfxQuality.Quality => new ZfxBudget(0.5f, 2, 12, 14, 28, 3, 6, 26, 24, 2048, 12, 16),
+            _ => new ZfxBudget(2f / 3f, 3, 16, 20, 44, 3, 6, 36, 36, 3072, 20, 24)
         };
 
         internal static bool Relights(ZfxQuality quality, bool eased) => !eased || quality > ZfxQuality.Performance;
