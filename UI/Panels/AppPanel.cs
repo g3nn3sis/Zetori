@@ -11,8 +11,6 @@ namespace Zetori.UI.Panels
 {
     internal sealed class AppPanel
     {
-        private const string AutomaticColumns = "Auto";
-        private static readonly string[] ColumnNames = { AutomaticColumns, "1", "2", "3", "4" };
         private readonly PanelOrchestrator owner;
 
         internal AppPanel(PanelOrchestrator owner) => this.owner = owner;
@@ -33,23 +31,26 @@ namespace Zetori.UI.Panels
             EnumChoice.Draw(panel, "Accent", settings.Accent);
             if (settings.Accent.Value == AppAccent.Custom)
                 ColorControls.Draw(panel, settings.AccentRed, settings.AccentGreen, settings.AccentBlue, "The accent colour. Drag on the wheel for the shade and along the bar for brightness.");
+            DrawLook(panel);
+        }
+
+        internal void DrawLook(IPanelSurface panel)
+        {
+            AppSettings settings = CasterConfig.App;
             Slider(panel, "Gloss", settings.Gloss, 0f, 1f, "P0");
             Slider(panel, "Opacity", settings.Opacity, AppSettings.LeastOpacity, 1f, "P0");
             settings.Glass.Value = panel.FoldToggle("Glass", settings.Glass.Value, out bool glassOpen);
             panel.Hint(settings.Glass);
             if (glassOpen) panel.Indented(() => Slider(panel, "Blur", settings.GlassBlur, 0f, AppSettings.MostBlur, "F0"));
-            if (panel.Fold("Page And Sidebar")) panel.Indented(() => DrawPage(panel, settings));
             if (panel.Fold("Size And Shape")) panel.Indented(() => DrawShape(panel, settings));
+            if (panel.Fold("Sidebar")) panel.Indented(() => DrawSidebar(panel, settings));
             panel.Button("Reset Window", owner.ResetLayout);
             panel.Hint("Put the window back in the middle of the screen at its usual size.");
         }
 
-        private static void DrawPage(IPanelSurface panel, AppSettings settings)
+        private static void DrawSidebar(IPanelSurface panel, AppSettings settings)
         {
-            EnumChoice.Draw(panel, "Page View", settings.View);
-            settings.Columns.Value = panel.Choice("Columns", settings.Columns.Value, ColumnNames);
-            panel.Hint(settings.Columns);
-            EnumChoice.Draw(panel, "Sidebar", settings.Sidebar);
+            EnumChoice.Draw(panel, "Show", settings.Sidebar);
             if (settings.Sidebar.Value == AppSidebarStyle.Full)
                 Slider(panel, "Sidebar Width", settings.SidebarWidth, AppSettings.NarrowestSidebar, AppSettings.WidestSidebar, "F0");
         }

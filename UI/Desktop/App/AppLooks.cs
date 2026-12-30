@@ -20,13 +20,15 @@ namespace Zetori.UI.Desktop.App
         private static readonly Color LightEdge = new Color(1f, 1f, 1f, 0.11f);
         private static readonly Color DarkEdge = new Color(0.1f, 0.13f, 0.22f, 0.16f);
 
+        private static Theme? samples;
+
         internal static void ApplyTo(Theme theme, AppSettings settings)
         {
             theme.Gloss = true;
             theme.Shine = settings.Gloss.Value;
             theme.Gradient = theme.Animated = false;
             theme.Ambient = AmbientEffect.None;
-            theme.Accent = theme.Secondary = AccentOf(settings);
+            theme.Accent = theme.Secondary = AccentOf(settings.Accent.Value, settings);
             Paint(theme, settings.Palette.Value);
             theme.Glass = settings.Glass.Value;
             theme.GlassBlur = settings.GlassBlur.Value;
@@ -47,7 +49,14 @@ namespace Zetori.UI.Desktop.App
             theme.ReducedMotion = !settings.Animations.Value;
         }
 
-        private static Color AccentOf(AppSettings settings) => settings.Accent.Value switch
+        internal static Color SurfaceOf(AppPalette palette)
+        {
+            samples ??= new Theme();
+            Paint(samples, palette);
+            return samples.Background;
+        }
+
+        internal static Color AccentOf(AppAccent accent, AppSettings settings) => accent switch
         {
             AppAccent.Ember => new Color32(255, 122, 48, 255),
             AppAccent.Gold => new Color32(240, 180, 41, 255),

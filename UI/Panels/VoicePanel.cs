@@ -41,6 +41,18 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.SpeechLoop);
             if (status.Length > 0) panel.Label(status);
             if (notice.Length > 0) panel.Label(notice);
+            DrawVoice(panel);
+        }
+
+        internal static void DrawSettings(IPanelSurface panel)
+        {
+            CasterConfig.SpeechLoop.Value = panel.Toggle("Loop", CasterConfig.SpeechLoop.Value);
+            panel.Hint(CasterConfig.SpeechLoop);
+            DrawVoice(panel);
+        }
+
+        private static void DrawVoice(IPanelSurface panel)
+        {
             VoiceControls.Draw(panel, CasterConfig.SpeechVoice, CasterConfig.SpeechRate, CasterConfig.SpeechPitch, CasterConfig.SpeechEffect, CasterConfig.SpeechVolume);
             CasterConfig.SpeechHearMyself.Value = panel.Toggle("Hear Myself", CasterConfig.SpeechHearMyself.Value);
             panel.Hint(CasterConfig.SpeechHearMyself);

@@ -4,9 +4,17 @@
 
 namespace Zetori.UI.Desktop.App
 {
-    internal enum AppPageView
+    internal enum AppPageId
     {
-        WholeSection,
-        OnePanel
+        Home,
+        Players,
+        Camera,
+        Looks,
+        Overlays,
+        Replays,
+        Match,
+        Sound,
+        Wardrobe,
+        Settings
     }
 }

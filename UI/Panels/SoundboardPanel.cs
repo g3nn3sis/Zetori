@@ -38,6 +38,15 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.SoundboardHearMyself);
         }
 
+        internal static void DrawSettings(IPanelSurface panel)
+        {
+            CasterConfig.SoundboardLoop.Value = panel.Toggle("Loop", CasterConfig.SoundboardLoop.Value);
+            panel.Hint(CasterConfig.SoundboardLoop);
+            RangeSlider.Draw(panel, "Volume", CasterConfig.SoundboardVolume, "P0", string.Empty);
+            CasterConfig.SoundboardHearMyself.Value = panel.Toggle("Hear Myself", CasterConfig.SoundboardHearMyself.Value);
+            panel.Hint(CasterConfig.SoundboardHearMyself);
+        }
+
         private void DrawSounds(IPanelSurface panel)
         {
             string[] files = SoundLibrary.Files;

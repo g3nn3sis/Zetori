@@ -54,6 +54,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             public void Dispose() => batch.Close();
         }
 
+        internal static bool Sees(Rect area) => VisibleArea == null || VisibleArea().Overlaps(area);
+
         internal Scope Open()
         {
             if (depth++ == 0 || stale) ReadSpace();

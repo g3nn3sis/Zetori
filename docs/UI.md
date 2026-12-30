@@ -71,13 +71,19 @@ IMGUI rules the framework relies on:
 
 ## The App UI
 
-**Interface → Desktop UI** switches between **Panels**, the separate windows in columns, and **App**, one window with the
-logo and every section in a sidebar. Both draw the same content from `PanelContent`, so a panel needs no work to appear in either.
+**Interface → Desktop UI** switches between **Panels**, the separate windows in columns, and **App**, one window with a sidebar of
+ten places, a page for each and a bar along the bottom for the watched player, camera mode, recording and microphone.
+
+`AppMap` lists the places, their tabs (`AppView`) and the tab that shows each `PanelId`. A new panel needs an entry there.
+Pages in `UI/Desktop/App/Pages/` are laid out for the App with `AppCanvas`: player tables, photo tiles, the live screen, the score.
+Their detailed settings are a form, `canvas.Form(Context.Form(id))`, which draws the panel's own content as settings rows. In a row
+the `Hint` that follows a control is its description, a fold is a heading, a row to open or a chip (`FormFolds`), and in an empty text
+field it is the prompt. So a panel with labels and hints needs no other work to look right in the App.
 
 `AppWorkspace` replaces `PanelWorkspace` while the App is on. Its `DockUI` holds a single `PanelWindow` with an `IWindowShell`:
 the shell places the window and draws all of it, so keyboard navigation, menus, dialogs and help work as they do in Panels.
-`AppShell` is that shell. `AppRoute` holds the chosen section and panel, `CardFlow` places the cards in columns and `AppFrame`
-holds the window's position and size. These three have no Unity types and are tested.
+`AppShell` is that shell, split into its frame, sidebar and bottom bar. `AppRegion` is a scrolling part of a page. `AppRoute` holds the
+open tab, `AppMap` the places and `AppFrame` the window's position and size. These three have no Unity types and are tested.
 
 `AppLooks` turns the App settings into the shared `Theme` with `Gloss` on, so search, tips, dialogs, notifications and the replay
 timeline match the window. `PanelSkin.Gloss.cs` and `PanelWindow.Gloss.cs` hold the shapes and controls that differ. The Panel Style,

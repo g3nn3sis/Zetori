@@ -53,7 +53,7 @@ namespace Zetori.UI
                 panels[i] = DesktopHost.Create(WidthOf(id), PanelCatalog.Title(id), PanelCatalog.Icon(id));
                 panels[i].Expanded = !inApp && expanded[i];
             }
-            return inApp ? new AppWorkspace(panels, content, OpenSearch, CloseWardrobe) : new PanelWorkspace(panels, content);
+            return inApp ? new AppWorkspace(panels, content, this, CloseWardrobe) : new PanelWorkspace(panels, content);
         }
 
         private void SwitchWorkspace()
@@ -66,7 +66,7 @@ namespace Zetori.UI
             foreach (Panel panel in panels) panel.Dispose();
             workspace = CreateWorkspace();
             workspace.Show(shownNow);
-            workspace.Open(CasterConfig.App.Active ? PanelId.App : PanelId.Theme);
+            workspace.Open(CasterConfig.App.Active ? PanelId.App : PanelId.Theme, false);
         }
 
         private static float WidthOf(PanelId id) => id == PanelId.Wardrobe ? WardrobePanel.Width
@@ -154,7 +154,7 @@ namespace Zetori.UI
             bool redirected = PanelCatalog.IsAutoRefPart(id) && !AutoRefController.Enabled;
             if (redirected) id = PanelId.AutoRef;
             PanelVisibility.Show(id);
-            workspace.Open(id);
+            workspace.Open(id, foldPath.Count > 0);
             if (!redirected)
                 for (int i = 0; i < foldPath.Count; i++) panels[(int)id].OpenFold(foldPath[i]);
             CoreUI.Visible = true;

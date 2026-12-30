@@ -11,7 +11,7 @@ namespace Zetori.UI.Desktop.App
         internal const float SmallestScale = 0.75f, LargestScale = 1.75f;
         internal const float NarrowestSidebar = 170f, WidestSidebar = 300f;
         internal const float LeastOpacity = 0.4f, MostBlur = 40f, MostDim = 0.8f;
-        internal const int SmallestText = 10, LargestText = 16, RoundestCorners = 20, MostColumns = 4;
+        internal const int SmallestText = 10, LargestText = 16, RoundestCorners = 20;
         private const string Section = "App";
         private const string PlaceSection = "Layout";
 
@@ -26,17 +26,15 @@ namespace Zetori.UI.Desktop.App
             Gloss = Slider(config, "Gloss", 0.6f, 0f, 1f, "How strongly surfaces, buttons and edges catch the light. 0 is flat.");
             Glass = config.Bind(Section, "Glass", true, "Blur the game behind the window and let it show through.");
             GlassBlur = Slider(config, "Glass Blur", 26f, 0f, MostBlur, "How strongly the game behind the window is blurred. 0 leaves it sharp.");
-            Opacity = Slider(config, "Opacity", 0.9f, LeastOpacity, 1f, "How solid the window is. Lower lets more of the game show through.");
+            Opacity = Slider(config, "Opacity", 0.94f, LeastOpacity, 1f, "How solid the window is. Lower lets more of the game show through.");
             Dim = Slider(config, "Dim Game", 0f, 0f, MostDim, "Darken the game around the window while it is open.");
-            Corners = Number(config, "Corners", 14, 0, RoundestCorners, "How round the window, cards and buttons are.");
+            Corners = Number(config, "Corners", 12, 0, RoundestCorners, "How round the window, cards and buttons are.");
             Scale = Slider(config, "Size", 1f, SmallestScale, LargestScale, "Size of everything in the window, on top of automatic resolution scaling.");
-            TextSize = Number(config, "Text Size", 12, SmallestText, LargestText, "Size of the text. Rows grow with it.");
+            TextSize = Number(config, "Text Size", 13, SmallestText, LargestText, "Size of the text. Rows grow with it.");
             Compact = config.Bind(Section, "Compact", false, "Shorter rows and tighter spacing, so more fits.");
             Animations = config.Bind(Section, "Animations", true, "Slide, fade and scroll smoothly. Off changes everything at once.");
-            View = config.Bind(Section, "Page View", AppPageView.WholeSection, "Show every panel of a section side by side, or only the panel you pick in the sidebar.");
-            Columns = Number(config, "Columns", 0, 0, MostColumns, "How many columns a section uses. 0 fits as many as the window has room for.");
-            Sidebar = config.Bind(Section, "Sidebar", AppSidebarStyle.Full, "Show names in the sidebar, or only icons to leave more room for the page.");
-            SidebarWidth = Slider(config, "Sidebar Width", 210f, NarrowestSidebar, WidestSidebar, "How wide the sidebar is when it shows names.");
+            Sidebar = config.Bind(Section, "Sidebar", AppSidebarStyle.Full, "Show names in the sidebar, or only icons.");
+            SidebarWidth = Slider(config, "Sidebar Width", 200f, NarrowestSidebar, WidestSidebar, "How wide the sidebar is when it shows names.");
             Frame = config.Bind(PlaceSection, "App Window", string.Empty, "Saved position and size of the app window. Empty puts it in the middle of the screen.");
             Maximized = config.Bind(PlaceSection, "App Maximized", false, "Whether the app window fills the screen.");
             Page = config.Bind(PlaceSection, "App Page", string.Empty, "The page the app window was last on.");
@@ -74,10 +72,6 @@ namespace Zetori.UI.Desktop.App
 
         internal ConfigEntry<bool> Animations { get; }
 
-        internal ConfigEntry<AppPageView> View { get; }
-
-        internal ConfigEntry<int> Columns { get; }
-
         internal ConfigEntry<AppSidebarStyle> Sidebar { get; }
 
         internal ConfigEntry<float> SidebarWidth { get; }
@@ -93,7 +87,7 @@ namespace Zetori.UI.Desktop.App
         internal ConfigEntryBase[] Look => new ConfigEntryBase[]
         {
             Palette, Accent, AccentRed, AccentGreen, AccentBlue, Gloss, Glass, GlassBlur, Opacity, Dim, Corners, Scale, TextSize, Compact,
-            Animations, View, Columns, Sidebar, SidebarWidth
+            Animations, Sidebar, SidebarWidth
         };
 
         private static ConfigEntry<float> Slider(ConfigFile config, string key, float value, float min, float max, string description) =>

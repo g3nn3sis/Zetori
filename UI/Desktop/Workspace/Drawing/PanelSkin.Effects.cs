@@ -294,6 +294,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             Discard(ref scanlines);
             Discard(ref aurora);
             Discard(ref gloss);
+            Discard(ref shade);
             auroraTime = particleTime = float.NegativeInfinity;
         }
 

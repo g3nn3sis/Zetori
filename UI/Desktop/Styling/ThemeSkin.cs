@@ -69,7 +69,7 @@ namespace Zetori.UI.Desktop.Styling
             SetSurface(instance.window, Math.Max(theme.Border, theme.CornerRadius), frame, frame, frame, frame);
             instance.window.padding = new RectOffset(theme.Padding, theme.Padding, (int)PanelMetrics.Header(theme.FontSize), theme.Padding);
             instance.label.alignment = TextAnchor.MiddleLeft;
-            instance.label.padding = theme.Gloss ? new RectOffset(5, 2, 0, 0) : new RectOffset(2, 2, 0, 0);
+            instance.label.padding = theme.Gloss ? new RectOffset(0, 2, 0, 0) : new RectOffset(2, 2, 0, 0);
             instance.label.wordWrap = true;
             SetSurface(instance.box, edge, box, box, box, box);
             SetSurface(instance.button, edge, normal, hover, active, active);

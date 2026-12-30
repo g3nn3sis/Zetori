@@ -40,7 +40,7 @@ namespace Zetori.UI.Panels
             panel.Hint("Put every key back to its default.");
         }
 
-        private static void DrawConflicts(IPanelSurface panel)
+        internal static void DrawConflicts(IPanelSurface panel)
         {
             IReadOnlyList<string> conflicts = KeyConflicts.Current;
             if (conflicts.Count == 0) return;

@@ -31,6 +31,13 @@ namespace Zetori.UI.Panels
             DrawAdjustments(panel);
         }
 
+        internal void DrawBeside(IPanelSurface panel)
+        {
+            panel.Label(Status());
+            DrawAdjustments(panel);
+            ImportControls.Draw(panel, SkyLibrary.Importer, "Add Your Own Sky", ImportHint);
+        }
+
         internal static string Summary() => Settings.Mode.Value switch
         {
             SkyMode.Game => "Game sky",
@@ -129,9 +136,9 @@ namespace Zetori.UI.Panels
             RangeSlider.Draw(panel, "Cloud Drift", Settings.CloudDrift, "F2", "x");
         }
 
-        private static bool IsChosen(SkyEntry entry) => Settings.Mode.Value == SkyMode.Chosen && Settings.Name.Value == entry.Name;
+        internal static bool IsChosen(SkyEntry entry) => Settings.Mode.Value == SkyMode.Chosen && Settings.Name.Value == entry.Name;
 
-        private static bool NoPicture(out Texture texture, out Rect uv, out float aspect)
+        internal static bool NoPicture(out Texture texture, out Rect uv, out float aspect)
         {
             texture = Texture2D.blackTexture;
             uv = default;

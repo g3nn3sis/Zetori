@@ -51,6 +51,11 @@ namespace Zetori.UI.Panels
             panel.Label(TimeManager.Describe());
             if (panel is InGameSurface surface) DrawTimePictures(surface);
             else DrawTimeButtons(panel);
+            DrawTimeSettings(panel);
+        }
+
+        internal void DrawTimeSettings(IPanelSurface panel)
+        {
             bool stickTime = panel.Toggle("Stick Time", CasterConfig.StickTime.Value);
             panel.Hint(CasterConfig.StickTime);
             if (stickTime != CasterConfig.StickTime.Value) CasterConfig.StickTime.Value = stickTime;
@@ -82,7 +87,7 @@ namespace Zetori.UI.Panels
             }
         }
 
-        private static bool IsNow(SkyMoment moment) => TimeManager.TryReadEnvironment(out int slot, out _) && SkyMoments.At(slot) == moment;
+        internal static bool IsNow(SkyMoment moment) => TimeManager.TryReadEnvironment(out int slot, out _) && SkyMoments.At(slot) == moment;
 
         private static void DrawTimeButtons(IPanelSurface panel)
         {
@@ -149,6 +154,14 @@ namespace Zetori.UI.Panels
         private static void ConfirmSaveTimePreset(IPanelSurface panel, string name) => panel.ConfirmIf(
             TimePresets.Saved.Any(preset => preset.IsNamed(name)), "Replace Time Preset",
             $"The time preset \"{name}\" already exists and is replaced with the current time and rain. This can't be undone.", () => TimePresets.Save(name));
+
+        internal IReadOnlyList<string> MapNames => zoneNames;
+
+        internal IconGlyph MapIcon(int index) => zoneIcons[index];
+
+        internal bool InMap(int index) => ZoneManagement.instance != null && ZoneManagement.IsInZone(shownZones[index]);
+
+        internal void LoadMap(int index) => LoadZone(shownZones[index]);
 
         internal void DrawMapLoader(IPanelSurface panel)
         {

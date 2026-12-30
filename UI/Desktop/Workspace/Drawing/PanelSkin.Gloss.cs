@@ -8,14 +8,15 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 {
     internal sealed partial class PanelSkin
     {
-        private const float FrameLift = 0.075f, CardLift = 0.05f, ButtonLift = 0.2f, PillLift = 0.3f;
+        private const float FrameLift = 0.075f, ButtonLift = 0.2f, PillLift = 0.3f;
         private const float EdgeLight = 0.24f, EdgeShade = 0.55f;
         private const float HoverLight = 0.3f, PressedDepth = 0.1f;
         private const float SheenLight = 0.13f, SheenWidth = 0.95f, SheenHeight = 0.9f;
-        private const float RailShade = 0.22f, BrightRailShade = 0.05f;
+        private const float RailShade = 0.22f;
         private const float BeadRadius = 2.5f;
-        private const float CardAlpha = 0.86f, CardShadow = 0.55f;
 
+        private const int ShadeLength = 64;
+        private Texture2D? shade;
         private SkinSprite bead = null!;
         private int beadCorner;
 
@@ -23,30 +24,6 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         {
             beadCorner = SkinMath.Px(BeadRadius, scale);
             bead = Rounded(beadCorner * 2 + 2, Color.white, Color.white, 0, beadCorner);
-        }
-
-        internal void DrawCard(Rect area, float lift)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            using var scope = batch.Open();
-            Color outer = Tint(new Color(1, 1, 1, CardShadow));
-            DrawShadow(area, 1);
-            GUI.color = outer;
-            var key = new StampKey(StampShape.Card, area.size, outer, lift);
-            if (Stamped(key, area.position)) return;
-            Color card = WithAlpha(theme!.Card, theme.Glass ? CardAlpha : 1);
-            DrawSlope(frameHighlight, area, frameCorner, outer * Lighter(card, CardLift * (1 + lift)), outer * card);
-            DrawGlossEdge(ring, area, frameCorner, outer);
-            Keep(key);
-        }
-
-        internal void DrawRail(Rect area)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            using var scope = batch.Open();
-            float shade = theme!.Bright ? BrightRailShade : RailShade;
-            DrawNineSlice(frameHighlight, area, frameCorner, GUI.color * new Color(0, 0, 0, shade));
-            DrawNineSlice(ring, area, frameCorner, GUI.color * WithAlpha(theme.Edge, theme.Edge.a * EdgeShade));
         }
 
         internal void DrawChosen(Rect area, float amount)
@@ -57,6 +34,36 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             DrawControlGlow(area, amount, theme!.Accent);
             DrawSlope(highlight, area, controlCorner, tint * Lighter(theme.Accent, PillLift), tint * theme.Accent);
             DrawSlope(controlRing, area, controlCorner, tint * new Color(1, 1, 1, EdgeLight + theme.Shine * EdgeLight), tint * new Color(1, 1, 1, 0));
+        }
+
+        internal Texture2D ShadeTexture => shade != null ? shade : shade = Textures.Build(1, ShadeLength, ShadePixels());
+
+        private static (byte, byte, byte, byte)[] ShadePixels()
+        {
+            var pixels = new (byte, byte, byte, byte)[ShadeLength];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float up = i / (float)(ShadeLength - 1);
+                pixels[i] = (8, 9, 13, (byte)Math.Round(245 * Math.Pow(1 - up, 1.6)));
+            }
+            return pixels;
+        }
+
+        internal void DrawPlate(Rect area, Color top, Color bottom)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
+            DrawSlope(frameHighlight, area, frameCorner, GUI.color * top, GUI.color * bottom);
+        }
+
+        internal void DrawTile(Rect area, float level, bool chosen)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            using var scope = batch.Open();
+            Color ink = theme!.Text;
+            float rest = chosen ? 0.15f : 0.04f;
+            DrawSlope(frameHighlight, area, frameCorner, GUI.color * WithAlpha(ink, rest + 0.04f * level + 0.03f * theme.Shine), GUI.color * WithAlpha(ink, rest * 0.6f + 0.04f * level));
+            DrawNineSlice(ring, area, frameCorner, GUI.color * (chosen ? theme.Accent : theme.Edge));
         }
 
         internal void DrawWash(Rect area, float alpha)

@@ -115,7 +115,7 @@ namespace Zetori.UI
             PanelId.ReplayLibrary => "Browse, tag, rename, export and delete your saved replays.",
             PanelId.Export => "Render a replay to a video with the camera you choose.",
             PanelId.Obs => "Record, stream and switch scenes in OBS Studio.",
-            PanelId.App => "The app window: its colours, gloss, glass, text, columns and sidebar.",
+            PanelId.App => "The app window: its colours, gloss, glass, text and sidebar.",
             _ => string.Empty
         };
 

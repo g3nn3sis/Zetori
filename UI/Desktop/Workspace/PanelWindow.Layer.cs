@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace.Drawing;
 
 namespace Zetori.UI.Desktop.Workspace
 {
@@ -14,7 +15,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         private void Write(Rect area, string text, GUIStyle style, int? size = null, Color? ink = null)
         {
-            if (Event.current.type != EventType.Repaint || area.width <= 0) return;
+            if (Event.current.type != EventType.Repaint || area.width <= 0 || Shell != null && !QuadBatch.Sees(area)) return;
             captions.Add(new PanelCaption(area, text, style, size ?? style.fontSize, ink));
             if (!layered) Print();
         }

@@ -18,7 +18,7 @@ namespace Zetori.Tests.UI.Desktop.App
         [Fact]
         public void StartsInTheMiddleAndShrinksToASmallScreen()
         {
-            Assert.Equal((370f, 160f, 1180f, 760f), Of(AppFrame.Centred(Room)));
+            Assert.Equal((330f, 140f, 1260f, 800f), Of(AppFrame.Centred(Room)));
             Assert.Equal((0f, 0f, 800f, 500f), Of(AppFrame.Centred(new AppFrame(0, 0, 800, 500))));
         }
 

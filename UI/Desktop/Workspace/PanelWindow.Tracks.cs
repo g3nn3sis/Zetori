@@ -75,7 +75,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         public void ProgressBar(float fraction)
         {
-            Rect row = Reserve(TrackHeight);
+            Rect row = Narrow(Reserve(TrackHeight), FieldRoom);
             if (Event.current.type != EventType.Repaint) return;
             if (Style.Gloss)
             {

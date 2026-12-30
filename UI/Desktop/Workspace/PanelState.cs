@@ -16,6 +16,8 @@ namespace Zetori.UI.Desktop.Workspace
         }
 
         internal readonly string Key;
+        internal readonly Dictionary<(string Section, string Label), string> About = new();
+        internal readonly List<string> Chips = new();
         internal readonly List<string> Names = new();
         internal readonly PanelFolds Folds = new();
         internal readonly Dictionary<string, float> FoldHeights = new();
@@ -28,6 +30,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal int? Menu, NextMenu;
         internal string? Numeric;
         internal string Draft = "";
+        internal string? Chip, Sought;
         internal bool FocusEdit;
         internal int RippleControl = -1;
         internal float RippleAge, ContentHeight;

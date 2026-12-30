@@ -46,7 +46,7 @@ namespace Zetori.UI.Panels
             panel.Hint("Put every panel back in its default place.");
         }
 
-        private static void DrawMode(IPanelSurface panel)
+        internal static void DrawMode(IPanelSurface panel)
         {
             bool simple = panel.Toggle("Mode", !CasterConfig.AdvancedMode.Value, "Simple", "Advanced");
             panel.Hint(CasterConfig.AdvancedMode);

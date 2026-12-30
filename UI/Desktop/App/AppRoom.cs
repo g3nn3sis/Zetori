@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Photon.Pun;
+using UnityEngine;
+using Zetori.Player;
+using Zetori.Player.Performance;
+
+namespace Zetori.UI.Desktop.App
+{
+    internal sealed class AppRoom
+    {
+        private const float RefreshSeconds = 0.5f;
+        private float nextRead;
+
+        internal bool Joined { get; private set; }
+
+        internal string Code { get; private set; } = string.Empty;
+
+        internal string Kind { get; private set; } = string.Empty;
+
+        internal string People { get; private set; } = string.Empty;
+
+        internal string Count { get; private set; } = string.Empty;
+
+        internal string Fps { get; private set; } = string.Empty;
+
+        internal string Role { get; private set; } = string.Empty;
+
+        internal void Refresh()
+        {
+            if (Time.unscaledTime < nextRead) return;
+            nextRead = Time.unscaledTime + RefreshSeconds;
+            if (FrameMonitor.History.Count > 0 && FrameMonitor.History.MeanMs(0) > 0) Fps = $"{Mathf.RoundToInt(1000f / FrameMonitor.History.MeanMs(0))} FPS";
+            Read();
+        }
+
+        private void Read()
+        {
+            var room = LiveRoom.Current;
+            Joined = room != null;
+            if (room == null)
+            {
+                (Code, Kind, People, Count, Role) = (string.Empty, string.Empty, string.Empty, "Offline", "Not in a room");
+                return;
+            }
+            bool host = PhotonNetwork.IsMasterClient;
+            Code = StreamerMode.RoomCode(room.Name);
+            Kind = room.IsVisible ? "Public room" : "Private room";
+            Count = $"{room.PlayerCount} of {room.MaxPlayers}";
+            People = host ? $"{Count} players, you are the host" : $"{Count} players";
+            Role = host ? $"{Code}, host" : Code;
+        }
+    }
+}

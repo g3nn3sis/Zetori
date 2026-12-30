@@ -11,12 +11,13 @@ namespace Zetori.UI.Panels.Controls
         private const string Title = "Reset Panel";
         private const string Help = "Put this panel's settings back to their defaults.";
 
-        private readonly string message;
+        private readonly string panelTitle, message;
         private readonly ConfigEntryBase[] entries;
         private readonly Action? afterReset;
 
         internal ResetButton(string panelTitle, ConfigEntryBase[] entries, Action? afterReset)
         {
+            this.panelTitle = panelTitle;
             message = $"Every setting in {panelTitle} goes back to its default. Undo in Interface brings your settings back.";
             this.entries = entries;
             this.afterReset = afterReset;
@@ -27,6 +28,10 @@ namespace Zetori.UI.Panels.Controls
             panel.Button(Title, () => panel.Confirm(Title, message, Reset), !AtDefaults());
             panel.Hint(Help);
         }
+
+        internal bool Changed => !AtDefaults();
+
+        internal Confirmation Question => new Confirmation($"Reset {panelTitle}", message, Reset);
 
         private bool AtDefaults()
         {

@@ -57,7 +57,7 @@ namespace Zetori.UI.Desktop.Workspace
                 hue = old.Hue;
                 if (brightness == 0) saturation = old.Saturation;
             }
-            var area = Reserve(Mathf.Clamp(Width - 2, 1, 120));
+            var area = Narrow(Reserve(Mathf.Clamp(Width - 2, 1, 120)), PickerRoom);
             float size = Mathf.Max(1, Mathf.Min(area.width, area.height));
             var disc = new Rect(area.center.x - size / 2, area.center.y - size / 2, size, size);
             var e = Event.current;
@@ -108,7 +108,7 @@ namespace Zetori.UI.Desktop.Workspace
                 }
                 finally { GUI.color = previous; }
             }
-            Rect lightness = Reserve(TrackHeight);
+            Rect lightness = Narrow(Reserve(TrackHeight), PickerRoom);
             float light = Slide(lightness, brightness, 0, 1, bright);
             Navigation.Take(lightness, host.Typing, out int lightStep, ControlRole.Other);
             if (lightStep != 0) light = Mathf.Clamp01(light + lightStep * PanelNavigation.StepFraction);
@@ -119,7 +119,7 @@ namespace Zetori.UI.Desktop.Workspace
                 color.a = alpha;
             }
             current.Hues[key] = (color, hue, saturation);
-            Rect swatch = Reserve(TrackHeight);
+            Rect swatch = Narrow(Reserve(TrackHeight), PickerRoom);
             Swatch(swatch, color);
             last = Rect.MinMaxRect(area.xMin, area.yMin, swatch.xMax, swatch.yMax);
             return color;

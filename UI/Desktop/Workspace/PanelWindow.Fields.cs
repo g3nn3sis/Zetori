@@ -79,8 +79,18 @@ namespace Zetori.UI.Desktop.Workspace
 
         public string TextField(string text, int maxLength, Func<string, string>? normalize = null)
         {
-            var result = Entry(Reserve(Line), Token(), text ?? "", maxLength, false);
+            Rect box = row == null ? Narrow(Reserve(Line), FieldRoom) : Reserve(Line);
+            string key = Token();
+            var result = Entry(box, key, text ?? "", maxLength, false);
+            blank = Shell != null && result.Length == 0 && GUI.GetNameOfFocusedControl() != key ? box : null;
             return normalize?.Invoke(result) ?? result;
+        }
+
+        internal void Prompt(string text)
+        {
+            if (blank is not { } field) return;
+            blank = null;
+            Fitted(new Rect(field.x + ComboInset, field.y, field.width - ComboInset * 2, field.height), Shortened(text, field.width - ComboInset * 2), 0.45f);
         }
 
         internal string SearchField(string text, int maxLength, string placeholder)
@@ -89,7 +99,7 @@ namespace Zetori.UI.Desktop.Workspace
             string key = Token();
             var box = new Rect(area.x, area.y, area.width - ClearWidth - Gap, area.height);
             string result = Entry(box, key, text, maxLength, false);
-            if (result.Length == 0 && GUI.GetNameOfFocusedControl() != key) Caption(box, placeholder, flat!, 0.5f);
+            if (result.Length == 0 && GUI.GetNameOfFocusedControl() != key) Caption(Style.Gloss ? new Rect(box.x + ComboInset, box.y, box.width - ComboInset, box.height) : box, placeholder, Style.Gloss ? rowLabel! : flat!, 0.5f);
             if (Activate(new Rect(area.xMax - ClearWidth, area.y, ClearWidth, area.height), "Clear", text.Length > 0))
             {
                 FinishTyping();
@@ -101,7 +111,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         public string MaskedField(string text, int maxLength, Func<string, string>? normalize = null)
         {
-            var result = Entry(Reserve(Line), Token(), text ?? "", maxLength, true);
+            var result = Entry(row == null ? Narrow(Reserve(Line), FieldRoom) : Reserve(Line), Token(), text ?? "", maxLength, true);
             return normalize?.Invoke(result) ?? result;
         }
 
@@ -115,9 +125,9 @@ namespace Zetori.UI.Desktop.Workspace
             float available = Width - 2;
             float labelWidth = available - PanelMetrics.ValueWidth(available, measured) - 6;
             float height = TextHeight(label, labelWidth, GUI.skin.label);
-            Rect region = Reserve(height + Gap + TrackHeight);
             bool prior = GUI.enabled;
             GUI.enabled &= interactable && min < max;
+            Rect region = rows ? SettingRow(label, SliderRoom, out _) : Reserve(height + Gap + TrackHeight);
             try
             {
                 bool over = Over(region);
@@ -164,15 +174,21 @@ namespace Zetori.UI.Desktop.Workspace
                 }
                 if (input.type == EventType.Repaint)
                 {
+                    if (rows) Text(new Rect(region.xMax - SliderValueRoom, region.y, SliderValueRoom, region.height), number, atRight: true);
                     float width = PanelMetrics.ValueWidth(region.width, measured);
                     var caption = new Rect(region.x, region.y, Mathf.Max(1, region.width - width - 6), height);
                     var amount = new Rect(region.xMax - width, region.y, width, height);
-                    Color previous = Dim(0.8f);
-                    Write(caption, label, GUI.skin.label);
-                    GUI.color = previous;
-                    Caption(amount, number, valueStyle);
+                    if (!rows)
+                    {
+                        Color previous = Dim(0.8f);
+                        Write(caption, label, GUI.skin.label);
+                        GUI.color = previous;
+                        Caption(amount, number, valueStyle);
+                    }
                 }
-                var track = new Rect(region.x, region.yMax - TrackHeight, region.width, TrackHeight);
+                var track = rows
+                    ? new Rect(region.x, region.center.y - TrackHeight / 2, region.width - SliderValueRoom, TrackHeight)
+                    : new Rect(region.x, region.yMax - TrackHeight, region.width, TrackHeight);
                 float output = Slide(track, value, min, max);
                 if (direction != 0) output = value + direction * (step > 0 ? step : (max - min) * PanelNavigation.StepFraction);
                 return GUI.enabled ? SliderValue(output, value, min, max, step) : value;

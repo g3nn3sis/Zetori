@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Zetori.UI.Icons;
+
+namespace Zetori.UI.Desktop.App
+{
+    internal static class AppIcons
+    {
+        private const string Frame = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>";
+        internal static readonly IconGraphic Home = Shape("<path d='M4 11L12 4L20 11V20H15V14H9V20H4Z'/>");
+        internal static readonly IconGraphic Search = Shape("<circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.5 15.5L21 21'/>");
+        internal static readonly IconGraphic Previous = Shape("<path d='M15 5L8 12L15 19'/>");
+        internal static readonly IconGraphic Next = Shape("<path d='M9 5L16 12L9 19'/>");
+        internal static readonly IconGraphic Microphone = Shape("<rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5 11V12C5 16 8 18.5 12 18.5C16 18.5 19 16 19 12V11M12 18.5V21.5'/>");
+        internal static IconGraphic? Of(AppPageId page) => page switch
+        {
+            AppPageId.Home => Home,
+            AppPageId.Players => IconLibrary.Graphic(IconGlyph.People),
+            AppPageId.Camera => IconLibrary.Graphic(IconGlyph.Camcorder),
+            AppPageId.Looks => IconLibrary.Graphic(IconGlyph.Sparkles),
+            AppPageId.Overlays => IconLibrary.Graphic(IconGlyph.Layers),
+            AppPageId.Replays => IconLibrary.Graphic(IconGlyph.Replay),
+            AppPageId.Match => IconLibrary.Graphic(IconGlyph.Whistle),
+            AppPageId.Sound => IconLibrary.Graphic(IconGlyph.Speaker),
+            AppPageId.Wardrobe => IconLibrary.Graphic(IconGlyph.Shirt),
+            _ => IconLibrary.Graphic(IconGlyph.Gear)
+        };
+
+        private static IconGraphic Shape(string body) => SvgReader.Read(Frame + body + "</svg>");
+    }
+}

@@ -154,7 +154,8 @@ namespace Zetori.UI.Panels
         {
             bool app = CasterConfig.App.Active && panel is not InGameSurface;
             if (panel is not InGameSurface && !app) AppPanel.DrawSwitch(panel);
-            DrawUiScale(panel);
+            if (app) RangeSlider.Draw(panel, "UI Scale", CasterConfig.UiScale, "F2", "x");
+            else DrawUiScale(panel);
             if (!app)
             {
                 CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
@@ -176,7 +177,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.AutoHidePanels);
             if (autoHideOpen) panel.Indented(() => DrawAutoHideDelay(panel));
             DrawUndo(panel);
-            if (app) panel.Label("The App panel colours this window. The theme below is for the headset, camera webs and the HUD editor.");
+            if (app) panel.Label("UI Scale is for search, tips, notifications and the replay timeline. The theme below colours the headset, camera webs and the HUD editor. Appearance has the settings for this window.");
             if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
             if (panel is not InGameSurface && !app)
             {

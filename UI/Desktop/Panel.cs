@@ -104,7 +104,11 @@ namespace Zetori.UI.Desktop
 
         internal void OpenFold(string title)
         {
-            if (page != null) page.Folds.Open(title);
+            if (page != null)
+            {
+                page.Folds.Open(title);
+                page.Sought = title;
+            }
             else menu?.Workspace.OpenPanel(Id, title);
         }
 
@@ -227,6 +231,12 @@ namespace Zetori.UI.Desktop
         public void Hint(string text)
         {
             resetSlider = false;
+            (Surface as PanelWindow)?.Prompt(text);
+            if (Surface is PanelWindow { Describes: true } window)
+            {
+                window.Describe(text);
+                return;
+            }
             if (!CasterConfig.HoverHelp.Value) return;
             if (menu?.Drawing == true) Surface.Hint(text);
             else if (Event.current.type == EventType.Repaint) CustomHint(Surface is PanelWindow { StripCell: { } cell } ? cell : GUILayoutUtility.GetLastRect(), text);

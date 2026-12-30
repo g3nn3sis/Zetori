@@ -2,15 +2,17 @@
 
 ## Intent
 
-A second desktop UI that works like a desktop app: the logo and "Zetori" at the top left, sections down the left, and the rest of
-the window filled with the chosen section. Glossy and professional, and still customisable. The existing UI stays as it is.
+A second desktop UI that works like a desktop app: the logo and "Zetori" at the top left, places down the left, and the rest of
+the window filled with a page made for that place. Glossy and professional, and still customisable. The existing UI stays as it is.
+
+A first version put the existing panels as cards in one large window. It was rejected: it has to feel like an app, not panels in a box.
 
 ## Goals
 
-- Two desktop UIs, **Panels** and **App**, with a switch in Interface, in the App panel and in the app's sidebar.
-- Every panel is available in the App without a second copy of its content.
-- Its own look, not the Panels styles, with its own settings panel.
-- Search, dialogs, tips, notifications and the timeline match the UI in use.
+- Two desktop UIs, **Panels** and **App**, with a switch in Interface and in the App's Appearance settings.
+- Pages laid out for their job, with no panels, cards of panels or collapsible title bars.
+- Every setting of the panels is still reachable, by page, tab or search.
+- Its own look with its own settings. Search, dialogs, tips, notifications and the timeline match the UI in use.
 
 ## Not doing
 
@@ -19,18 +21,20 @@ the window filled with the chosen section. Glossy and professional, and still cu
 
 ## Approaches
 
-1. A new set of controls for the App. Free to look like anything, but it copies every control, menu, dialog and the keyboard navigation.
-2. The existing window framework with a second drawing style and a window that draws several panels. Chosen: one set of content and
-   controls, and little new code.
-3. Panels docked as tabs of one large window. Least code, but it shows one narrow panel in a wide window.
+1. Panels as cards in one window. Built first and rejected.
+2. A separate set of controls and content for the App. It would copy every setting, menu, dialog and the keyboard navigation.
+3. Pages of its own on the existing window framework, with the panels' content drawn as settings rows where a page needs detailed
+   settings. Chosen, after a clickable mockup was approved.
 
 ## Behaviour
 
-- The sidebar lists every section and its panels. A section shows its panels as cards in as many columns as fit. A panel scrolls to its card.
-- The wardrobe fills the page. Leaving it goes back to the page before.
-- The window moves by its title bar, resizes from its edges and maximises. Its place, size and last page are saved.
-- Settings: palette, accent, gloss, opacity, glass, page view, columns, sidebar, size, text size, corners, dimming, compact rows and animations.
+- Places: Home, Players, Camera, Looks, Overlays, Replays, Match, Sound, Wardrobe and Settings. Tabs hold what a page does not show first.
+- A bar along the bottom always shows the watched player, camera mode, recording, microphone, players and frame rate.
+- Overlays shows the live screen. Overlays are dragged, resized and reset on it.
+- The window moves by its title bar, resizes from its edges and maximises. Its place, size and last page are saved. A narrow window
+  shows the sidebar as icons.
+- Settings: surface, accent, gloss, opacity, glass, sidebar, size, text size, corners, dimming, compact rows and animations.
 
 ## Needs testing in the game
 
-The replay timeline, a room with players, AutoRef in a private room, and the frame rate with Glass on.
+The replay timeline, a room with players, AutoRef in a private room, dragging overlays on the live screen, and the frame rate with Glass on.

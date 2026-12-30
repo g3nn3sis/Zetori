@@ -32,6 +32,10 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal GUIStyle? Centred { get; private set; }
 
+        internal GUIStyle? Strong { get; private set; }
+
+        internal GUIStyle? About { get; private set; }
+
         internal GUIStyle? Entry { get; private set; }
 
         internal void Ensure(Theme theme, float uiScale)
@@ -48,18 +52,21 @@ namespace Zetori.UI.Desktop.Workspace
             Flat = Text(skin.button, TextAnchor.MiddleCenter, new RectOffset(3, 3, 1, 1));
             Clear(Flat);
             if (theme.Gloss) Flat.fixedHeight = 0;
-            Row = Text(skin.label, TextAnchor.MiddleLeft, new RectOffset(5, 2, 0, 0));
+            Row = Text(skin.label, TextAnchor.MiddleLeft, new RectOffset(theme.Gloss ? 0 : 5, 2, 0, 0));
+            About = new GUIStyle(skin.label) { alignment = TextAnchor.UpperLeft, fontSize = skin.label.fontSize - 1, margin = new RectOffset() };
             Value = Text(skin.label, TextAnchor.MiddleRight, new RectOffset(2, 2, 0, 0));
             Value.fontStyle = FontStyle.Bold;
             Centred = Text(skin.label, TextAnchor.MiddleCenter, new RectOffset());
+            Strong = new GUIStyle(Centred) { fontStyle = FontStyle.Bold };
             Entry = new GUIStyle(skin.textField)
             {
                 clipping = TextClipping.Clip,
                 padding = new RectOffset(4, 4, 1, 1),
                 margin = new RectOffset(),
-                alignment = TextAnchor.MiddleCenter,
+                alignment = theme.Gloss ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
                 fixedHeight = 0
             };
+            if (theme.Gloss) Entry.padding = new RectOffset(9, 9, 1, 1);
             Clear(Entry);
             revision = theme.SkinRevision;
             scale = uiScale;

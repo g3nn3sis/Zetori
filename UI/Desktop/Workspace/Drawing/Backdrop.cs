@@ -39,6 +39,19 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             scene = null;
         }
 
+        internal RenderTexture? Picture()
+        {
+            RenderTexture? target = RenderTexture.active;
+            if (!Capture(target)) return null;
+            try { return Level(1); }
+            catch (Exception error)
+            {
+                Fail(error);
+                return null;
+            }
+            finally { RenderTexture.active = target; }
+        }
+
         internal RenderTexture? Blur(float pixels)
         {
             RenderTexture? target = RenderTexture.active;

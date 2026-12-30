@@ -39,6 +39,8 @@ namespace Zetori.Previews
 
         internal static ForestPhoto Of(SkyMoment moment) => times[(int)moment];
 
+        internal static ForestPhoto OfLive(SkyMoment moment) => liveSkies[(int)moment];
+
         internal static ForestPhoto Of(ZfxPreset preset)
         {
             if (!looks.TryGetValue(preset, out ForestPhoto? photo)) looks[preset] = photo = new ForestPhoto(PhotoNames.Of(preset), ForestPhoto.GroundFocus);

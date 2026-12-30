@@ -14,7 +14,7 @@ namespace Zetori.UI.Desktop
 
         void Draw();
 
-        void Open(PanelId id);
+        void Open(PanelId id, bool detailed);
 
         void Restore();
 

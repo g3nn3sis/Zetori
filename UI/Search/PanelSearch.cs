@@ -15,6 +15,7 @@ namespace Zetori.UI.Search
     {
         private const float Width = 260f;
         private const float Top = 48f;
+        private const float AppWidth = 420f;
         private const int QueryLength = 40;
         private const int MaximumResults = 8;
         private const string Title = "Search";
@@ -23,7 +24,7 @@ namespace Zetori.UI.Search
 
         private readonly Action<PanelId, IReadOnlyList<string>> reveal;
         private readonly PanelContent content;
-        private readonly Panel panel;
+        private Panel panel;
         private readonly Action<IPanelSurface> drawContent;
         private readonly Action close;
         private readonly Action[] choose = new Action[MaximumResults];
@@ -62,6 +63,8 @@ namespace Zetori.UI.Search
 
         internal void Show()
         {
+            Close();
+            Fit(CasterConfig.App.Active ? AppWidth : Width);
             Open = true;
             query = string.Empty;
             searched = string.Empty;
@@ -70,6 +73,13 @@ namespace Zetori.UI.Search
             panel.Expanded = true;
             panel.FocusField();
             KeyBinds.BeginTyping(panel);
+        }
+
+        private void Fit(float width)
+        {
+            if (panel.Width == width) return;
+            panel.Dispose();
+            panel = DesktopHost.Create(width, Title, IconGlyph.Zetori);
         }
 
         internal void Close()

@@ -141,8 +141,9 @@
 		<Compile Include="..\..\UI\Desktop\DesktopLayout.cs" />
 		<Compile Include="..\..\UI\Desktop\App\AppFrame.cs" />
 		<Compile Include="..\..\UI\Desktop\App\AppRoute.cs" />
-		<Compile Include="..\..\UI\Desktop\App\AppSections.cs" />
-		<Compile Include="..\..\UI\Desktop\App\CardFlow.cs" />
+		<Compile Include="..\..\UI\Desktop\App\AppMap.cs" />
+		<Compile Include="..\..\UI\Desktop\App\AppView.cs" />
+		<Compile Include="..\..\UI\Desktop\App\AppPageId.cs" />
 		<Compile Include="..\..\UI\Desktop\WindowState.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelLayout.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelKeyboard.cs" />

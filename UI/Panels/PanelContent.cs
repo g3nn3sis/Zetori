@@ -40,6 +40,10 @@ namespace Zetori.UI.Panels
             app = new AppPanel(owner);
         }
 
+        internal WorldPanels World => world;
+
+        internal SkyPanel Sky => sky;
+
         internal Action<IPanelSurface> For(PanelId id) => WithReset(id, Content(id));
 
         internal Action<IPanelSurface> Content(PanelId id) => id switch

@@ -148,7 +148,9 @@ namespace Zetori.UI.Desktop
             Restore();
         }
 
-        public void Open(PanelId id)
+        public void Open(PanelId id, bool detailed) => Open(id);
+
+        private void Open(PanelId id)
         {
             Panel panel = panels[(int)id];
             if (panel.Expanded) (id == PanelId.Wardrobe ? wardrobe : desktop).Open(panel);

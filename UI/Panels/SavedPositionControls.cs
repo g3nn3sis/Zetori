@@ -22,6 +22,7 @@ namespace Zetori.UI.Panels
             using (panel.Row())
             {
                 name = panel.TextField(name, BookmarkList.MaximumNameLength);
+                panel.Hint("Type a name for this view, or leave it empty.");
                 panel.Button("Save View", () =>
                 {
                     SavedPositions.Add(name);

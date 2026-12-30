@@ -157,7 +157,8 @@ Replay/Timeline/       Replay timeline bar
 Replay/Studio/         Replay editing: trim, loop and highlight reel
 UI/                    Zetori adapters, CoreUI, PanelOrchestrator, PanelLayout, PanelCatalog, PanelSettings, HoverHelp, theme, scaling, DisplayFormat, and the swipe strips and element feedback the desktop and headset share
 UI/Desktop/            Desktop panels, layout, controls and styling
-UI/Desktop/App/        The App desktop UI: one window with a sidebar of sections, its pages of cards, its frame, looks and settings
+UI/Desktop/App/        The App desktop UI: one window with a sidebar, pages and a bottom bar, its frame, looks and settings
+UI/Desktop/App/Pages/  What each page of the App shows: home, players, camera, looks, overlays, replays, match, sound, wardrobe and settings
 UI/Desktop/Styling/    Desktop panel styles, the theme they set and the IMGUI skin it generates
 UI/Desktop/Workspace/  DockUI, the desktop window framework: PanelWindow and its controls, dialogs, tooltips, the panel list
 UI/Desktop/Workspace/Docking/     Columns, snapping, resizing and dragging windows
@@ -353,10 +354,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   ignores them. Window features are off by default. What `DockUI` remembers for them (tabs, sizes, pins, closed panels) is
   saved in `Window State` in the `Layout` section. See [docs/UI.md](docs/UI.md).
 - The desktop has two UIs, chosen by `CasterConfig.App.Interface`: Panels (`PanelWorkspace`, the default) and App (`AppWorkspace`), both an
-  `IPanelWorkspace` that `PanelOrchestrator` swaps in `Tick`. They draw the same panel content. The App's look is `Theme.Gloss`, set by
+  `IPanelWorkspace` that `PanelOrchestrator` swaps in `Tick`. App pages are laid out for their job and draw panel content only as forms
+  of detailed settings, never as panels or cards in a bigger window. A new panel needs a view in `AppMap`. The App's look is `Theme.Gloss`, set by
   `AppLooks`, and its control drawing sits behind `Style.Gloss`. Anything outside that check also changes Panels.
-- A card in the App is one `PanelState` drawn with `PanelWindow.Card`. Decide which cards draw only in the Layout event, and animate
-  after drawing, or the areas of the later cards no longer match.
+- An App page and whether it has a side pane are chosen in the Layout event (`AppShell.Prepare`), and what a page draws must not change
+  until the next one, or IMGUI throws. Animate after drawing. Under `AppShell` avoid LINQ and enum `ToString`: they run for every event.
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not
   `panel.TextField`) brackets itself with `KeyBinds.BeginTyping`/`EndTyping`, as `PanelSearch` does.

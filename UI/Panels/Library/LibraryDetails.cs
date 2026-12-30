@@ -34,6 +34,26 @@ namespace Zetori.UI.Panels.Library
             else if (Single() is ReplayEntry entry) DrawSingle(panel, entry);
         }
 
+        internal void DrawMore(IPanelSurface panel)
+        {
+            if (view.Selection.Count > 1)
+            {
+                DrawBulk(panel);
+                return;
+            }
+            if (Single() is not ReplayEntry entry) return;
+            string name = entry.Name;
+            panel.Label(stored);
+            panel.Label(contents);
+            if (players.Length > 0) panel.Label(players);
+            DrawCopies(panel, name);
+            DrawName(panel, name);
+            DrawDescription(panel, name);
+            DrawTags(panel, entry);
+            DrawThumbnail(panel, name);
+            DrawDelete(panel, name);
+        }
+
         internal void DrawHeadset(IPanelSurface panel)
         {
             if (Single() is not ReplayEntry entry) return;

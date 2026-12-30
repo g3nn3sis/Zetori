@@ -10,6 +10,7 @@ namespace Zetori.UI.Desktop.Workspace
     internal sealed partial class PanelWindow
     {
         private const float GlossTrack = 5, GlossKnob = 14, GlossKnobGrowth = 1.5f;
+        private const float ComboInset = 9, RowBleed = 6, PlainInset = 5;
         private const float SideBySideShare = 0.46f, SideBySideGap = 8;
         private static readonly Color KnobShade = new(0, 0, 0, 0.35f);
 
@@ -24,13 +25,19 @@ namespace Zetori.UI.Desktop.Workspace
             }
             if (Event.current.type != EventType.Repaint) return;
             Color previous = Dim();
-            skin.DrawWash(area, WashAlpha * Highlight(area) / HoverAlpha);
+            float level = Highlight(area) / HoverAlpha;
+            skin.DrawWash(new Rect(area.x - RowBleed, area.y, area.width + RowBleed * 2, area.height), WashAlpha * level);
             GUI.color = previous;
         }
 
         private bool BesideLabel(string label, float needed, out Rect caption, out Rect control)
         {
             caption = control = default;
+            if (rows)
+            {
+                last = control = SettingRow(label, needed > 0 ? Mathf.Max(ChoiceRoom, needed + ButtonRoom) : ChoiceRoom, out caption);
+                return true;
+            }
             float width = Width - 2, room = width * SideBySideShare;
             if (!Style.Gloss || TextWidth(label, rowLabel!) > room || needed > width - room - SideBySideGap) return false;
             Rect area = Reserve(Line);

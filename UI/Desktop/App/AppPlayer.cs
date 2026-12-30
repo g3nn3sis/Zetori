@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using Zetori.Replay.Playback;
+
+namespace Zetori.UI.Desktop.App
+{
+    internal sealed class AppPlayer
+    {
+        internal string Name { get; set; } = string.Empty;
+
+        internal Color Color { get; set; } = Color.white;
+
+        internal Texture? Fur { get; set; }
+
+        internal string Platform { get; set; } = string.Empty;
+
+        internal int Fps { get; set; }
+
+        internal bool Tagged { get; set; }
+
+        internal bool You { get; set; }
+
+        internal bool Pinned { get; set; }
+
+        internal VRRig? Rig { get; set; }
+
+        internal ReplayPuppet? Puppet { get; set; }
+
+        internal int Slot { get; set; }
+
+        internal bool Is(AppPlayer? other) => other != null && (Rig != null ? Rig == other.Rig : Puppet != null ? Puppet == other.Puppet : Name == other.Name);
+    }
+}

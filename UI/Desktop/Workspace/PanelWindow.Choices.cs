@@ -39,7 +39,7 @@ namespace Zetori.UI.Desktop.Workspace
                 Color previous = Dim();
                 skin.DrawControl(area, true, 0);
                 var active = new Rect(area.x + position * width, area.y, width, area.height);
-                skin.DrawPill(Shrunk(active, 2), thumb);
+                if (selected >= 0 || Shell == null) skin.DrawPill(Shrunk(active, 2), thumb);
                 GUI.color = previous;
                 for (int i = 0; i < count; i++)
                     font = Math.Min(font, Fit(options[i], width - 2 - BadgeSpace(badges?[i]), flat!));
@@ -75,8 +75,7 @@ namespace Zetori.UI.Desktop.Workspace
             if (level > 0) skin.DrawPill(Shrunk(area, 2), PanelSkin.WithAlpha(accent, level));
             skin.DrawMark(new Rect(area.x + 6, area.center.y - 6, 12, 12), selected, accent);
             GUI.color = previous;
-            area.x += 18;
-            area.width -= 18;
+            area.xMin += Style.Gloss ? 18 + PlainInset : 18;
             Caption(area, text, rowLabel!, selected ? 1 : 0.8f);
             return clicked;
         }
@@ -89,6 +88,7 @@ namespace Zetori.UI.Desktop.Workspace
             float x = area.xMax - FoldInset - ArrowWidth / 2;
             PaintArrow(new Vector2(x, area.center.y), amount, false);
             area.width -= FoldAreaWidth;
+            if (Style.Gloss) area.xMin += ComboInset;
             Caption(area, caption, rowLabel!);
             return pressed;
         }

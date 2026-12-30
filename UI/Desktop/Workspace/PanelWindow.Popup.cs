@@ -219,8 +219,7 @@ namespace Zetori.UI.Desktop.Workspace
             if (level > 0) skin.DrawPill(Shrunk(area, 2), PanelSkin.WithAlpha(accent, level));
             if (marked) skin.DrawMark(new Rect(area.x + 6, area.center.y - 6, 12, 12), true, accent);
             GUI.color = previous;
-            area.x += gutter;
-            area.width -= gutter;
+            area.xMin += Style.Gloss ? gutter + PlainInset : gutter;
             Caption(area, text, rowLabel!);
             return clicked;
         }

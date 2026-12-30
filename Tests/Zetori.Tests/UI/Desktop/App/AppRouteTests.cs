@@ -10,75 +10,80 @@ namespace Zetori.Tests.UI.Desktop.App
 {
     public sealed class AppRouteTests
     {
-        private readonly AppRoute route = new AppRoute(PanelCatalog.Groups);
-
-        private static bool Everything(PanelId id) => true;
+        private readonly AppRoute route = new AppRoute();
 
         [Fact]
-        public void EveryPanelOpensInItsOwnSection()
+        public void EveryPanelHasAPage()
         {
             for (int i = 0; i < (int)PanelId.Count; i++)
             {
-                var id = (PanelId)i;
-                route.OpenPanel(id);
-                Assert.Contains(id, route.Current.Panels);
-                Assert.Contains(id, route.Shown(false, Everything));
-                Assert.Equal(new[] { id }, route.Shown(true, Everything));
+                AppView view = AppMap.ViewOf((PanelId)i);
+                Assert.Contains(view, AppMap.Views(AppMap.PageOf(view)));
+                Assert.True(view != AppView.Home || (PanelId)i is PanelId.Main or PanelId.MapLoader, $"{(PanelId)i} has no page of its own");
             }
         }
 
         [Fact]
-        public void EverySectionHasADescription() =>
-            Assert.All(PanelCatalog.Groups, group => Assert.NotEmpty(AppSections.Description(group.Title)));
-
-        [Fact]
-        public void TheWardrobeFillsThePageAndGoesBackToWhereYouWere()
+        public void EveryViewIsOnOnePageAndHasATitle()
         {
-            route.OpenPanel(PanelId.Sky);
-            route.OpenPanel(PanelId.Wardrobe);
-            Assert.Equal(new[] { PanelId.Wardrobe }, route.Shown(false, Everything));
-            route.Back();
-            Assert.Equal(PanelId.Sky, route.Panel);
-            route.OpenSection(0);
-            Assert.DoesNotContain(PanelId.Wardrobe, route.Shown(false, Everything));
+            var placed = AppMap.Pages.SelectMany(AppMap.Views).ToArray();
+            Assert.Equal((AppView[])Enum.GetValues(typeof(AppView)), placed.OrderBy(view => view));
+            Assert.All(placed, view => Assert.NotEmpty(AppMap.Title(view)));
         }
 
         [Fact]
-        public void HiddenPanelsAreLeftOut()
+        public void ViewsThatShowAPanelShowTheirOwn()
         {
-            route.OpenSection(4);
-            Assert.DoesNotContain(route.Shown(false, id => !PanelCatalog.IsAutoRefPart(id)), PanelCatalog.IsAutoRefPart);
-            Assert.Equal(new[] { PanelId.TagManager }, route.Shown(true, id => id != PanelId.AutoRef));
+            foreach (AppView view in (AppView[])Enum.GetValues(typeof(AppView)))
+                if (AppMap.PanelOf(view) is { } panel) Assert.Equal(view, AppMap.ViewOf(panel, view == AppView.FineTune));
         }
 
         [Fact]
-        public void TheLastPageComesBack()
+        public void AFoundShaderSettingOpensFineTuning() =>
+            Assert.Equal((AppView.Light, AppView.FineTune), (AppMap.ViewOf(PanelId.Zfx), AppMap.ViewOf(PanelId.Zfx, true)));
+
+        [Fact]
+        public void APageOpensOnTheTabYouLeft()
         {
-            route.OpenPanel(PanelId.Keybinds);
-            var next = new AppRoute(PanelCatalog.Groups);
-            next.Restore(route.Format());
-            Assert.Equal(PanelId.Keybinds, next.Panel);
-            route.OpenSection(3);
-            next.Restore(route.Format());
-            Assert.Equal((3, null), (next.Section, next.Panel));
+            route.Open(AppView.Sky);
+            route.Open(AppPageId.Home);
+            route.Open(AppPageId.Looks);
+            Assert.Equal(AppView.Sky, route.View);
+        }
+
+        [Fact]
+        public void LeavingTheWardrobeGoesBack()
+        {
+            route.Open(AppView.Keys);
+            route.Open(AppView.Wardrobe);
+            route.Leave();
+            Assert.Equal(AppView.Keys, route.View);
+        }
+
+        [Fact]
+        public void ATabThatGoesAwayFallsBackToItsPage()
+        {
+            route.Open(AppView.Rules);
+            route.KeepWithin(view => view is not (AppView.Teams or AppView.Rules or AppView.Flags));
+            Assert.Equal(AppView.Live, route.View);
         }
 
         [Theory]
-        [InlineData("")]
-        [InlineData("Gone")]
-        [InlineData("999")]
-        public void AnUnknownPageOpensTheFirstSection(string saved)
+        [InlineData("Keys", (int)AppView.Keys)]
+        [InlineData("", (int)AppView.Home)]
+        [InlineData("Gone", (int)AppView.Home)]
+        [InlineData("999", (int)AppView.Home)]
+        public void TheLastPageComesBack(string saved, int expected)
         {
-            route.OpenPanel(PanelId.Keybinds);
             route.Restore(saved);
-            Assert.Equal((0, null), (route.Section, route.Panel));
+            Assert.Equal((AppView)expected, route.View);
         }
 
         [Fact]
         public void TheWardrobeIsNotTheRememberedPage()
         {
-            route.OpenPanel(PanelId.Wardrobe);
-            Assert.Equal("Play", route.Format());
+            route.Open(AppView.Wardrobe);
+            Assert.Equal("Home", route.Format());
         }
     }
 }

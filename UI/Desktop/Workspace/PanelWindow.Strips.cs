@@ -155,7 +155,7 @@ namespace Zetori.UI.Desktop.Workspace
                 float side = PanelSkin.IconSize * scale;
                 var place = new Rect(area.x + TabIconInset * scale, area.center.y - side / 2, side, side);
                 skin.DrawIcon(IconSlot((IconGlyph)icon), place, ink, ink);
-                float start = place.xMax + TabIconGap * scale;
+                float start = place.xMax + (Style.Gloss ? TabIconGap + RowBleed : TabIconGap) * scale;
                 GUI.color = previous;
                 float room = view.Strip.ColumnWidth - PanelSkin.IconSize - TabIconInset - TabIconGap - TileInset;
                 Caption(new Rect(start, area.y, area.xMax - TileInset - start, area.height), title, rowLabel!, scale, Scaled(title, room, rowLabel!, scale), ink);

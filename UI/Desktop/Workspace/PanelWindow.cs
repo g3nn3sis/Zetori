@@ -200,6 +200,7 @@ namespace Zetori.UI.Desktop.Workspace
                     GUI.matrix = baseMatrix * Deformation(window.center, stretch, rise);
                 }
                 Frost(window);
+                if (Event.current.type == EventType.Repaint) ScreenPicture = Shell is { WantsPicture: true } ? host.Backdrop.Picture() : null;
                 GUI.color = outer * new Color(1, 1, 1, visibility);
                 using (skin.Together())
                 {

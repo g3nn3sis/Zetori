@@ -19,6 +19,7 @@ namespace Zetori.UI.Desktop.Workspace
         private int rowNumber;
         private ButtonRow? row;
         private Action? endRow;
+        private GUILayoutOption[]? groupWidth;
 
         private bool AdjustWithWheel(Event input) => input.type == EventType.ScrollWheel &&
             input.delta.y != 0 && (input.control || Shell == null && !scrollContent && scrollDepth == 0);
@@ -91,6 +92,7 @@ namespace Zetori.UI.Desktop.Workspace
                     last = Rect.MinMaxRect(caption.x, caption.y, strip.xMax, strip.yMax);
                     return Segments(strip, value ? 0 : 1, toggleCaptions) == 0;
                 }
+                if (rows) return ToggleRow(label, value);
                 Rect area = Reserve(Line);
                 RowSurface(area);
                 bool clicked = Press(area, ControlRole.Other);
@@ -102,6 +104,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         public bool Fold(string title)
         {
+            if (rows) return SectionFold(title);
             currentFold = title;
             Rect area = Reserve(Line);
             RowSurface(area);
@@ -125,6 +128,7 @@ namespace Zetori.UI.Desktop.Workspace
             GUI.enabled &= interactable;
             try
             {
+                if (rows) return DisclosureRow(label, value, out open);
                 Rect area = Reserve(Line);
                 Rect body = FoldBody(area);
                 var chevron = new Rect(area.x, area.y, FoldAreaWidth, area.height);
@@ -141,7 +145,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         public void Indented(Action draw)
         {
-            const float inset = 10;
+            float inset = rows ? currentFold != null ? 18 : 0 : 10;
             string? title = currentFold;
             currentFold = null;
             float amount = title == null ? 1 : Easing.SmoothStep(current.Folds.Revealed(title));
@@ -193,7 +197,9 @@ namespace Zetori.UI.Desktop.Workspace
 
         public PanelRow Row()
         {
-            GUILayout.BeginHorizontal();
+            if (rows) GUILayout.Space(FlowMargin);
+            if (rows) GUILayout.BeginHorizontal(groupWidth ??= new[] { GUILayout.MaxWidth(GroupRoom) });
+            else GUILayout.BeginHorizontal();
             if (rowNumber == current.Rows.Count) current.Rows.Add(new ButtonRow());
             row = current.Rows[rowNumber++];
             row.Begin();
@@ -203,13 +209,14 @@ namespace Zetori.UI.Desktop.Workspace
         private void EndRow()
         {
             GUILayout.EndHorizontal();
-            if (Event.current.type == EventType.Repaint) row?.End(Width);
+            if (Event.current.type == EventType.Repaint) row?.End(rows ? Mathf.Min(Width, GroupRoom) : Width);
+            describing = null;
             row = null;
         }
 
         private Rect ButtonArea(string text)
         {
-            if (row is not { } cells) return Reserve(Line);
+            if (row is not { } cells) return rows ? FlowButton(text) : Reserve(Line);
             float? width = cells.Next(TextWidth(text, flat!) + ButtonTextRoom);
             row = null;
             try { return Reserve(Line, width); }
@@ -218,6 +225,11 @@ namespace Zetori.UI.Desktop.Workspace
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)
         {
+            if (rows)
+            {
+                draw();
+                return scroll;
+            }
             float size = Mathf.Min(maximumHeight, buttonRows * (Line + Gap));
             Settle();
             var next = GUILayout.BeginScrollView(scroll, GUILayout.Height(size));

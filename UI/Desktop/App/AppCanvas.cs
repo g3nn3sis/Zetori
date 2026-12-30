@@ -1,0 +1,163 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using Zetori.UI.Desktop.Styling;
+using Zetori.UI.Desktop.Workspace;
+using Zetori.UI.Desktop.Workspace.Drawing;
+using Zetori.UI.Desktop.Workspace.Navigation;
+using Zetori.UI.Icons;
+
+namespace Zetori.UI.Desktop.App
+{
+    internal sealed class AppCanvas
+    {
+        internal const float Bleed = 8;
+        private const float ButtonRoom = 30, LeastButton = 84;
+        private const float HeadingHeight = 36, HeadingDrop = 10;
+        private const float PhotoLight = 0.94f;
+        private const float HoverWash = 0.07f, ChosenWash = 0.12f;
+        private const float ColumnGap = 32;
+
+        internal PanelWindow Window { get; private set; } = null!;
+
+        internal Theme Theme { get; private set; } = null!;
+
+        internal float ViewHeight { get; set; }
+
+        internal bool Painting => Event.current.type == EventType.Repaint;
+
+        internal float Width => Window.Room;
+
+        internal float Line => Window.RowHeight;
+
+        internal float Corner => Mathf.Min(Theme.CornerRadius, 10);
+
+        internal AppCanvas On(PanelWindow window)
+        {
+            Window = window;
+            Theme = window.CurrentTheme;
+            return this;
+        }
+
+        internal Rect Take(float height) => Window.Reserve(height);
+
+        internal void Space(float height) => GUILayout.Space(height);
+
+        internal void Title(string text, int growth = 4) => Window.Text(Take(26), text, bold: true, growth: growth);
+
+        internal void Note(string text, float opacity = 0.65f) => Window.About(text, opacity);
+
+        internal bool Heading(string text, string? action = null)
+        {
+            Rect area = Take(HeadingHeight);
+            var line = new Rect(area.x, area.y + HeadingDrop, area.width, area.height - HeadingDrop);
+            Window.Text(line, text, bold: true, growth: 1);
+            if (action == null) return false;
+            float width = Window.Measure(action) + 20;
+            return Window.QuietButton(new Rect(area.xMax - width + Bleed, line.y, width, line.height), action);
+        }
+
+        internal float ButtonWidth(string caption) => Mathf.Max(LeastButton, Window.Measure(caption) + ButtonRoom);
+
+        internal bool Button(Rect area, string caption, bool primary = false, bool enabled = true) =>
+            primary ? Window.PrimaryButton(area, caption, enabled) : Window.PlainButton(area, caption, enabled);
+
+        internal bool ButtonFromRight(ref Rect line, string caption, bool primary = false, bool enabled = true)
+        {
+            float width = ButtonWidth(caption);
+            var area = new Rect(line.xMax - width, line.y, width, line.height);
+            line.width -= width + 8;
+            return Button(area, caption, primary, enabled);
+        }
+
+        internal bool Item(float height, bool chosen, out Rect inner, bool pressable = true)
+        {
+            inner = Take(height);
+            var area = new Rect(inner.x - Bleed, inner.y, inner.width + Bleed * 2, inner.height);
+            bool clicked = pressable && Window.Pressed(area, ControlRole.Option);
+            if (!Painting) return clicked;
+            float level = pressable ? Window.Lit(area) : 0;
+            Window.Painter.DrawWash(area, chosen ? ChosenWash : HoverWash * level);
+            return clicked;
+        }
+
+        internal void Text(Rect area, string text, bool bold = false, float opacity = 1, int growth = 0, Color? ink = null, bool right = false) =>
+            Window.Text(area, text, bold, opacity, growth, ink, right);
+
+        internal void Pair(Rect area, string title, string about)
+        {
+            const float line = 17;
+            float top = area.center.y - line;
+            Text(new Rect(area.x, top, area.width, line), title);
+            Text(new Rect(area.x, top + line, area.width, line), Window.Shortened(about, area.width), opacity: 0.6f, growth: -1);
+        }
+
+        internal void Centred(Rect area, string text, bool bold = false, int growth = 0, float opacity = 1) => Window.Middle(area, text, bold, growth, opacity);
+
+        internal void Icon(Rect area, IconGraphic? icon, Color color)
+        {
+            if (icon != null && Painting) Window.Icon(PanelIcons.Register(icon), area, color);
+        }
+
+        internal void Photo(Rect area, Thumbnail thumbnail, bool lit = false, float? radius = null) =>
+            Window.Photo(area, Painting && thumbnail(out Texture picture, out _, out _) ? picture : null, radius ?? Corner, lit ? 1.08f : PhotoLight);
+
+        internal bool PhotoTile(Rect area, Thumbnail thumbnail, string title, string about, bool chosen)
+        {
+            var picture = new Rect(area.x + 3, area.y + 3, area.width - 6, area.height - 6 - (about.Length > 0 ? 40 : 24));
+            bool clicked = Window.Pressed(area, ControlRole.Option);
+            if (!Painting) return clicked;
+            Photo(picture, thumbnail, Window.Lit(area) > 0.2f);
+            if (chosen) Window.Ring(new Rect(picture.x - 3, picture.y - 3, picture.width + 6, picture.height + 6), Theme.Accent, 2, Corner + 3);
+            Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), title);
+            if (about.Length > 0) Text(new Rect(picture.x + 1, picture.yMax + 23, picture.width, 16), Window.Shortened(about, picture.width), opacity: 0.55f, growth: -2);
+            return clicked;
+        }
+
+        internal bool IconTile(Rect area, IconGraphic? icon, string title, bool chosen, string? about = null)
+        {
+            bool clicked = Window.Pressed(area, ControlRole.Option);
+            if (!Painting) return clicked;
+            Window.Painter.DrawTile(area, Window.Lit(area), false);
+            if (chosen) Window.Painter.DrawTile(area, 0, false);
+            Icon(new Rect(area.x + 12, area.y + 11, PanelSkin.IconSize, PanelSkin.IconSize), icon, chosen ? Theme.Accent : PanelSkin.WithAlpha(Theme.Text, 0.6f));
+            Text(new Rect(area.x + 12, area.yMax - (about == null ? 27 : 42), area.width - 10, 18), title, opacity: chosen ? 1 : 0.7f);
+            if (about != null) Text(new Rect(area.x + 12, area.yMax - 25, area.width - 10, 16), about, opacity: 0.5f, growth: -2);
+            return clicked;
+        }
+
+        internal void Grid(int count, int columns, float height, float gap, Action<int, Rect> draw)
+        {
+            for (int first = 0; first < count; first += columns)
+            {
+                Rect line = Take(height + gap - Window.ItemGap);
+                float width = (line.width - gap * (columns - 1)) / columns;
+                for (int i = first; i < Mathf.Min(count, first + columns); i++)
+                    draw(i, new Rect(line.x + (i - first) * (width + gap), line.y, width, height));
+            }
+        }
+
+        internal void Split(float share, Action left, Action right)
+        {
+            float room = Width - ColumnGap, first = Mathf.Floor(room * share);
+            GUILayout.BeginHorizontal();
+            try
+            {
+                Window.Column(first, left);
+                GUILayout.Space(ColumnGap);
+                Window.Column(room - first, right);
+            }
+            finally { GUILayout.EndHorizontal(); }
+        }
+
+        internal void Form(AppForm form, bool rows = true)
+        {
+            form.DrawnAt = Time.frameCount;
+            Window.Embed(form.State, rows, form.Folds, form.Panel.Title, form.Draw);
+        }
+
+        internal void Confirm(string title, string message, Action accept) => Window.Confirm(new Confirmation(title, message, accept));
+    }
+}

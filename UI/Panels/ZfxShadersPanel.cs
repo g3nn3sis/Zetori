@@ -38,6 +38,13 @@ namespace Zetori.UI.Panels
             else DrawDesktop(panel);
         }
 
+        internal static void DrawBeside(IPanelSurface panel)
+        {
+            DrawSwitch(panel, "ZFX Shaders", Settings.Enabled);
+            DrawStrength(panel);
+            foreach (ZfxControl control in QuickControls) DrawControl(panel, ZfxControls.Of(control));
+        }
+
         internal static string Summary() => Settings.Enabled.Value ? Settings.Preset.Value : "Off";
 
         private static void DrawDesktop(IPanelSurface panel)

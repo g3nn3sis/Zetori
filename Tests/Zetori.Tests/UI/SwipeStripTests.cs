@@ -140,5 +140,16 @@ namespace Zetori.Tests.UI
             Settle(strip);
             Assert.Equal(1f, strip.ScaleOf(0), 2);
         }
+
+        [Fact]
+        public void ATallerStripShowsMoreRows()
+        {
+            var strip = new SwipeStrip(2, 84f, 110f, 5f, 5f);
+            strip.Begin();
+            for (int i = 0; i < 12; i++) strip.Take();
+            Assert.Equal(6, strip.Columns);
+            strip.Fit(600f, 455f, SwipeStrip.RowsIn(455f, 110f, 5f));
+            Assert.Equal((3, 110f), (strip.Columns, strip.RowHeight));
+        }
     }
 }

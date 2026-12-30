@@ -20,6 +20,9 @@ namespace Zetori.UI.Panels
         internal const float Width = 846f;
         private const float MirrorWidth = 214f;
         private const float YouWidth = 160f;
+        private const float RoomyMirrorWidth = 330f;
+        private const float RoomyMirrorShare = 0.36f;
+        private const float RoomyYouWidth = 190f;
         private const float LeastHeight = 250f;
         private const float TabGrowth = 4f;
         private const float DesktopTileWidth = 84f;
@@ -126,6 +129,8 @@ namespace Zetori.UI.Panels
         }
 
         internal bool InHeadset { get; private set; }
+
+        internal float Room { get; set; }
 
         internal static bool MirrorsBesidePanel => CasterConfig.InGamePreviewPanel.Value;
 
@@ -251,15 +256,17 @@ namespace Zetori.UI.Panels
                 desktop.Sided = null;
                 current.Use();
             }
-            shelfWidth = Mathf.Max(DesktopTileWidth, panel.ContentWidth - MirrorWidth - YouWidth - Panel.Gutter * 2f);
+            bool roomy = Room > 0f;
+            float mirrorWidth = roomy ? Mathf.Min(RoomyMirrorWidth, panel.ContentWidth * RoomyMirrorShare) : MirrorWidth, youWidth = roomy ? RoomyYouWidth : YouWidth;
+            shelfWidth = Mathf.Max(DesktopTileWidth, panel.ContentWidth - mirrorWidth - youWidth - Panel.Gutter * 2f);
             using (Panel.Columns())
             {
-                panel.Column(MirrorWidth, drawMirror);
+                panel.Column(mirrorWidth, drawMirror);
                 Panel.NextColumn();
                 panel.Column(shelfWidth, drawShelf);
                 Panel.NextColumn();
-                float height = panel.Column(YouWidth, drawYou);
-                if (height > 0f) desktopHeight = Mathf.Max(LeastHeight, height);
+                float height = panel.Column(youWidth, drawYou);
+                if (height > 0f) desktopHeight = Mathf.Max(LeastHeight, height, Room);
             }
         }
 
@@ -298,7 +305,8 @@ namespace Zetori.UI.Panels
             panel.Hint(SearchHint);
             RefreshStaleGroups();
             desktop.Categories.Fit(shelfWidth, panel.LineStep + TabGrowth);
-            desktop.Items.Fit(shelfWidth, HeightLeft(panel, 3) - panel.ControlGap - TabGrowth);
+            float itemsHeight = HeightLeft(panel, 3) - panel.ControlGap - TabGrowth;
+            desktop.Items.Fit(shelfWidth, itemsHeight, Room > 0f ? SwipeStrip.RowsIn(itemsHeight, DesktopTileHeight, DesktopGap) : CarouselRows);
             DrawCarousel(panel, desktop);
         }
 

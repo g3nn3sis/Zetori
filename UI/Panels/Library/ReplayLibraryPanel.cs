@@ -20,8 +20,8 @@ namespace Zetori.UI.Panels.Library
         private readonly LibraryView view = new LibraryView();
         private readonly LibraryBrowser browser;
         private readonly LibraryDetails details;
-        private readonly Action openReplays = () => FolderOpener.Open(DataFolders.Replays);
-        private readonly Action openExports = () => FolderOpener.Open(DataFolders.ReplayExports);
+        private static readonly Action openReplays = () => FolderOpener.Open(DataFolders.Replays);
+        private static readonly Action openExports = () => FolderOpener.Open(DataFolders.ReplayExports);
         private string[] tags = { AllTags };
         private int taggedVersion = -1;
 
@@ -53,7 +53,7 @@ namespace Zetori.UI.Panels.Library
             browser.Draw(panel);
             details.Draw(panel);
             ImportControls.Draw(panel, ReplaySession.Importer, "Import Replay", "Pick a .gcreplay file, from Downloads by default, and move it into the Zetori Replays folder with its camera path.");
-            if (panel.Fold("Library Files")) panel.Indented(() => DrawFiles(panel));
+            if (panel.Fold("Library Files")) panel.Indented(() => DrawStorage(panel));
         }
 
         private void DrawHeadset(IPanelSurface panel, ReplayCatalog catalog)
@@ -119,7 +119,7 @@ namespace Zetori.UI.Panels.Library
             else panel.Label($"{view.Results.Count} of {catalog.Entries.Count} replays");
         }
 
-        private void DrawFiles(IPanelSurface panel)
+        internal static void DrawStorage(IPanelSurface panel)
         {
             panel.Label($"Storage used: {DisplayFormat.FileSize(ReplayLibrary.StorageBytes)}");
             panel.Button("Open Replays Folder", openReplays);

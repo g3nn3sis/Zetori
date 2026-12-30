@@ -171,6 +171,9 @@ namespace Zetori.UI.Desktop.Workspace
         internal Rect Reserve(float height, float? width = null)
         {
             row?.Mix();
+            flowed = 0;
+            describing = null;
+            blank = null;
             Rect region = GUILayoutUtility.GetRect(width ?? 0, width ?? 10000, height + Gap, height + Gap, LayoutOptions.ExpandAcross);
             region.x += 1;
             region.width = Mathf.Max(1, region.width - 2);
@@ -223,10 +226,28 @@ namespace Zetori.UI.Desktop.Workspace
             return area;
         }
 
-        public void Label(string text) => Description(text, 0.85f);
+        public void Label(string text)
+        {
+            if (!rows)
+            {
+                Description(text, 0.85f);
+                return;
+            }
+            describing = null;
+            float width = Mathf.Min(Width - 2, NoteRoom);
+            Rect area = Reserve(TextHeight(text, width, GUI.skin.label));
+            Color previous = Dim(AboutAlpha + 0.1f);
+            Write(new Rect(area.x, area.y, width, area.height), text, GUI.skin.label);
+            GUI.color = previous;
+        }
 
         public void Hint(string text)
         {
+            if (Describes)
+            {
+                Describe(text);
+                return;
+            }
             if (!GUI.enabled || Event.current.type != EventType.Repaint) return;
             bool over = Over(last);
             if (over || Navigation.Focused) host.Tooltip?.Invoke(text, !over);

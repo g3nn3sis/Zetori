@@ -10,6 +10,8 @@ namespace Zetori.UI.Desktop.Workspace
     {
         IReadOnlyList<PanelState> States { get; }
 
+        bool WantsPicture { get; }
+
         Rect Place(float screenWidth, float screenHeight);
 
         void Draw(PanelWindow window, Vector2 size);

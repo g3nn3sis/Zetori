@@ -19,7 +19,7 @@ namespace Zetori.UI
         private readonly float preferredWidth;
         private readonly float columnGap;
         private readonly float rowGap;
-        private readonly int rows;
+        private int rows;
         private float columnWidth;
         private float rowHeight;
         private int count;
@@ -56,6 +56,14 @@ namespace Zetori.UI
         private float VisibleColumns => (viewWidth + columnGap) / Pitch;
 
         private float Limit => viewWidth > 0f ? Math.Max(0f, Columns - VisibleColumns) : 0f;
+
+        public static int RowsIn(float height, float rowHeight, float gap) => Math.Max(1, (int)Math.Round((height + gap) / (rowHeight + gap)));
+
+        public void Fit(float width, float height, int shownRows)
+        {
+            rows = shownRows;
+            Fit(width, height);
+        }
 
         public void Fit(float width, float height)
         {

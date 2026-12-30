@@ -13,10 +13,11 @@ namespace Zetori.UI.Desktop.Workspace
     internal sealed partial class PanelWindow
     {
         private const float RestingIcon = 0.72f, RestingRow = 0.86f;
-        private const float RowInset = 9, RowIconGap = 9, RowDot = 6;
+        private const float RowInset = 9, RowIconGap = 9;
         private const float BarThickness = 5, BarRest = 0.22f, BarHeld = 0.5f;
         private const float GlyphShare = 0.42f;
         private const float WashAlpha = 0.09f;
+        private readonly MeasureCache<(string Text, float Width), string> shortened = new(512);
         private float? columnWidth;
         private bool outsideView;
         private float barHeld;
@@ -31,7 +32,13 @@ namespace Zetori.UI.Desktop.Workspace
             }
         }
 
+        internal Texture? ScreenPicture { get; private set; }
+
         internal float RowHeight => Line;
+
+        internal float ItemGap => Gap;
+
+        internal float Room => Width - 2;
 
         internal float UnitsPerPixel => 1 / Mathf.Max(0.01f, host.Scale);
 
@@ -70,6 +77,41 @@ namespace Zetori.UI.Desktop.Workspace
             GUI.color = previous;
         }
 
+        internal void About(string text, float opacity)
+        {
+            float width = Mathf.Min(Width - 2, NoteRoom);
+            Rect area = Reserve(TextHeight(text, width, appearance.About!));
+            Color previous = Dim(opacity);
+            Write(new Rect(area.x, area.y, width, area.height), text, appearance.About!);
+            GUI.color = previous;
+        }
+
+        internal string Shortened(string text, float width)
+        {
+            if (TextWidth(text, appearance.About!) <= width) return text;
+            var key = (text, width);
+            if (shortened.TryGet(key, out string? known)) return known!;
+            int length = text.Length;
+            while (length > 1 && TextWidth(text.Substring(0, length).TrimEnd() + "...", appearance.About!) > width) length--;
+            string result = text.Substring(0, length).TrimEnd() + "...";
+            shortened.Add(key, result);
+            return result;
+        }
+
+        internal void Fitted(Rect area, string text, float opacity = 1) => Caption(area, text, rowLabel!, opacity);
+
+        internal float Measure(string text) => TextWidth(text, flat!);
+
+        internal void Middle(Rect area, string text, bool bold, int growth, float opacity)
+        {
+            if (Event.current.type != EventType.Repaint || area.width <= 0) return;
+            Color previous = Dim(opacity);
+            Write(area, text, bold ? appearance.Strong! : centred!, Style.FontSize + growth);
+            GUI.color = previous;
+        }
+
+        private static Color Faded(Color color) => GUI.enabled ? color : PanelSkin.WithAlpha(color, color.a * DisabledAlpha);
+
         internal void Symbol(Rect area, IconGraphic icon, Color color)
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -77,21 +119,12 @@ namespace Zetori.UI.Desktop.Workspace
             Texture2D? texture = host.Glyphs.Texture(icon, pixels, host.Scale);
             if (texture == null) return;
             Settle();
-            Color previous = PanelSkin.Tint(color);
+            Color previous = PanelSkin.Tint(Faded(Faded(color)));
             GUI.DrawTexture(PixelAligned(new Rect(area.x, area.y, pixels / host.Scale, pixels / host.Scale)), texture);
             GUI.color = previous;
         }
 
-        internal void Chevron(Vector2 center, float openness, bool lit)
-        {
-            Color previous = Dim(lit ? 1 : 0.5f);
-            PaintArrow(center, openness, false);
-            GUI.color = previous;
-        }
-
         internal bool Pressed(Rect area, ControlRole role = ControlRole.Button) => Press(area, role);
-
-        internal bool ShellButton(Rect area, string caption) => Activate(area, caption);
 
         internal bool GlyphButton(Rect area, HeaderAction action, bool active, string tip)
         {
@@ -108,31 +141,156 @@ namespace Zetori.UI.Desktop.Workspace
             return clicked;
         }
 
-        internal bool SidebarRow(Rect area, int? icon, string title, bool chosen, bool marked, bool named)
+        internal float Lit(Rect area) => Highlight(area) / HoverAlpha;
+
+        internal bool PrimaryButton(Rect area, string caption, bool available = true)
+        {
+            if (!available || !GUI.enabled) return Activate(area, caption, false);
+            bool clicked = Press(area);
+            if (Event.current.type != EventType.Repaint) return clicked;
+            float level = Lit(area);
+            skin.DrawChosen(area, 1);
+            skin.DrawWash(area, WashAlpha * level);
+            Caption(area, caption, flat!, ink: skin.Contrast(Style.Accent));
+            return clicked;
+        }
+
+        internal bool PlainButton(Rect area, string caption, bool available = true) => Activate(area, caption, available);
+
+        internal bool QuietButton(Rect area, string caption, Color? ink = null)
+        {
+            bool clicked = Press(area);
+            if (Event.current.type != EventType.Repaint) return clicked;
+            float level = Lit(area);
+            skin.DrawWash(area, WashAlpha * level);
+            Caption(area, caption, flat!, Mathf.Lerp(RestingIcon, 1, level), ink: ink);
+            return clicked;
+        }
+
+        internal bool Switch(Rect area, bool value)
+        {
+            bool clicked = Press(area, ControlRole.Other);
+            PaintSwitch(area, string.Empty, value);
+            return clicked ? !value : value;
+        }
+
+        internal float Slider(Rect area, float value, float min, float max) => Slide(area, value, min, max);
+
+        internal int Segmented(Rect area, int selected, IReadOnlyList<string> options) => Segments(area, selected, options);
+
+        internal string Field(Rect area, string text, int limit, string placeholder, out bool submitted, bool masked = false, float inset = 0)
+        {
+            string key = Token();
+            bool focused = GUI.GetNameOfFocusedControl() == key;
+            Event e = Event.current;
+            submitted = focused && e.type == EventType.KeyDown && e.keyCode is KeyCode.Return or KeyCode.KeypadEnter;
+            RectOffset padding = flatField!.padding;
+            int left = padding.left;
+            padding.left = left + (int)inset;
+            string result;
+            try { result = Entry(area, key, text, limit, masked); }
+            finally { padding.left = left; }
+            if (result.Length == 0 && !focused) Text(new Rect(area.x + left + inset - rowLabel!.padding.left, area.y, area.width - inset - left, area.height), placeholder, opacity: 0.5f);
+            return result;
+        }
+
+        internal void Dot(Rect area, Color color, Texture? fur = null)
+        {
+            if (Event.current.type != EventType.Repaint || !QuadBatch.Sees(area)) return;
+            Settle();
+            Color previous = Dim();
+            Rect place = PixelAligned(area);
+            place.width = place.height = Mathf.Min(place.width, place.height);
+            float radius = place.width / 2;
+            GUI.DrawTexture(place, fur != null ? fur : Texture2D.whiteTexture, ScaleMode.ScaleAndCrop, true, 0, GUI.color * PanelSkin.WithAlpha(color, 1), 0, radius);
+            GUI.DrawTexture(place, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, GUI.color * new Color(1, 1, 1, 0.28f), Mathf.Max(1, area.width * 0.035f), radius);
+            GUI.color = previous;
+        }
+
+        internal void Photo(Rect area, Texture? picture, float radius, float brightness = 1)
+        {
+            if (Event.current.type != EventType.Repaint || !QuadBatch.Sees(area)) return;
+            Rect place = PixelAligned(area);
+            if (picture == null) skin.DrawControl(place, true, 0);
+            else
+            {
+                Settle();
+                Color tint = GUI.color * new Color(brightness, brightness, brightness, 1);
+                GUI.DrawTexture(place, picture, ScaleMode.ScaleAndCrop, true, 0, tint, 0, radius);
+            }
+            Color edge = PanelSkin.WithAlpha(Color.white, 0.12f);
+            Settle();
+            GUI.DrawTexture(place, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, GUI.color * edge, UnitsPerPixel, radius);
+        }
+
+        internal void Cutout(Rect frame, Texture picture, Rect source, float aspect)
+        {
+            if (!QuadBatch.Sees(frame)) return;
+            Settle();
+            float height = Mathf.Min(frame.width / Mathf.Max(0.01f, aspect), frame.height);
+            var size = new Vector2(height * aspect, height);
+            GUI.DrawTextureWithTexCoords(new Rect(frame.center - size / 2, size), picture, source);
+        }
+
+        internal void KeyCap(Rect area, string key)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            skin.DrawControl(area, false, 0);
+            Caption(area, key, flat!, 0.9f);
+        }
+
+        internal void Shade(Rect area, float radius)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Settle();
+            GUI.DrawTexture(PixelAligned(area), skin.ShadeTexture, ScaleMode.StretchToFill, true, 0, GUI.color, 0, radius);
+        }
+
+        internal void Ring(Rect area, Color color, float thickness, float radius)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Settle();
+            GUI.DrawTexture(PixelAligned(area), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, GUI.color * color, thickness, radius);
+        }
+
+        internal bool SidebarRow(Rect area, int? icon, string title, bool chosen, bool named)
         {
             bool clicked = Press(area, ControlRole.Option);
             float amount = Ease(chosen ? 1 : 0, SwitchSlideSeconds);
             if (Event.current.type != EventType.Repaint) return clicked;
             float level = Highlight(area) / HoverAlpha;
-            Color ink = Color.Lerp(PanelSkin.WithAlpha(Style.Text, Mathf.Lerp(RestingRow, 1, level)), skin.Contrast(Style.Accent), amount);
+            Color ink = PanelSkin.WithAlpha(Style.Text, Mathf.Lerp(RestingRow, 1, Mathf.Max(level, amount)));
             Color previous = Dim();
             using (skin.Together())
             {
                 skin.DrawWash(area, WashAlpha * level * (1 - amount));
-                skin.DrawChosen(area, amount);
+                if (amount > 0)
+                {
+                    Color outer = PanelSkin.Tint(new Color(1, 1, 1, amount));
+                    skin.DrawControl(area, false, 0);
+                    GUI.color = outer;
+                }
                 float x = named ? area.x + RowInset : area.center.x - IconSize / 2;
-                if (icon is { } symbol) skin.DrawIcon(symbol, new Rect(x, area.center.y - IconSize / 2, IconSize, IconSize), ink, ink);
-                if (marked) skin.DrawDisc(new Rect(area.xMax - RowDot * 1.7f, named ? area.center.y - RowDot / 2 : area.y + RowDot / 2, RowDot, RowDot), amount > 0.5f ? ink : Style.Accent);
+                if (icon is { } symbol) DrawRowIcon(symbol, new Rect(x, area.center.y - IconSize / 2, IconSize, IconSize), Color.Lerp(ink, Style.Accent, amount));
                 if (named)
                 {
                     float start = x + IconSize + RowIconGap - rowLabel!.padding.left;
-                    var caption = new Rect(start, area.y, area.xMax - start - (marked ? RowDot * 2 : 2), area.height);
+                    var caption = new Rect(start, area.y, area.xMax - start - 2, area.height);
                     Write(caption, title, rowLabel, Fit(title, caption.width, rowLabel), ink);
                 }
             }
             GUI.color = previous;
             if (!named && Over(area)) Tip = title;
             return clicked;
+        }
+
+        private void DrawRowIcon(int symbol, Rect area, Color color) => skin.DrawIcon(symbol, area, Faded(color), Faded(color));
+
+        internal void Icon(int symbol, Rect area, Color color)
+        {
+            Color previous = Dim();
+            DrawRowIcon(symbol, area, color);
+            GUI.color = previous;
         }
 
         internal float BeginView(Rect view, float offset)
@@ -194,17 +352,19 @@ namespace Zetori.UI.Desktop.Workspace
             float Along(float y) => Mathf.Clamp01((y - barHeld - track.y) / room) * most;
         }
 
-        internal float Card(PanelState state, Rect area, Action<IPanelSurface> draw, string title)
+        internal float Card(PanelState state, Rect area, float bleed, Action<IPanelSurface> draw, string title)
         {
             var saved = (current, columnWidth, buttonNumber, sequence, switchNumber, rowNumber, pointerInside, GUI.enabled, GUI.color);
             Settle();
-            pointerInside = Over(area);
+            pointerInside = Over(new Rect(area.x - bleed, area.y, area.width + bleed * 2, area.height));
             (current, columnWidth) = (state, area.width);
             buttonNumber = sequence = switchNumber = rowNumber = 0;
             row = null;
             currentFold = null;
             float height = 0;
-            GUILayout.BeginArea(area);
+            GUILayout.BeginArea(new Rect(area.x - bleed, area.y, area.width + bleed * 2, area.height));
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(bleed);
             try
             {
                 GUILayout.BeginVertical(LayoutOptions.FitContent);
@@ -215,6 +375,8 @@ namespace Zetori.UI.Desktop.Workspace
             }
             finally
             {
+                GUILayout.Space(bleed);
+                GUILayout.EndHorizontal();
                 Settle();
                 GUILayout.EndArea();
                 (current, columnWidth, buttonNumber, sequence, switchNumber, rowNumber, pointerInside, GUI.enabled, GUI.color) = saved;

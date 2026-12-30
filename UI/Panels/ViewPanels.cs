@@ -47,6 +47,11 @@ namespace Zetori.UI.Panels
                 panel.Button("Camera Tablet", () => CameraManager.mode = CameraMode.Camera, CameraManager.mode != CameraMode.Camera);
                 panel.Hint("Show the in-game VR camera tablet's view.");
             }
+            DrawCameraSettings(panel);
+        }
+
+        internal static void DrawCameraSettings(IPanelSurface panel)
+        {
             DrawLens(panel);
             TransitionControls.Draw(panel);
             if (panel.Fold("Follow")) panel.Indented(() => DrawFollow(panel));
