@@ -12,10 +12,10 @@ using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.App
 {
-    internal sealed partial class AppShell : IWindowShell
+    internal sealed partial class AppShell : IWindowShell, IDisposable
     {
         private const float Margin = 10;
-        private const float HeaderHeight = 60, TabsHeight = 34, TabsFoot = 6, BarHeight = 58, SideWidth = 296, NarrowSide = 250;
+        private const float HeaderHeight = 60, TabsHeight = 34, TabsFoot = 6, BarHeight = 58, NarrowSide = 250;
         private const float PagePadding = 24, SidePadding = 18, RightPadding = 18;
         private const float SettingsNav = 180, WidestForm = 860;
         private const float DriftAcross = 22, DriftDown = 16;
@@ -74,6 +74,21 @@ namespace Zetori.UI.Desktop.App
 
         private float PageAlpha => crossing ? turn.Alpha : 1;
 
+        internal void Tick()
+        {
+            foreach (AppPage page in pages) page.Tick();
+        }
+
+        internal void Rest()
+        {
+            foreach (AppPage page in pages) page.Rest();
+        }
+
+        public void Dispose()
+        {
+            foreach (AppPage page in pages) page.Dispose();
+        }
+
         internal void Begin() => turn.Start((int)route.View);
 
         public void Draw(PanelWindow window, Vector2 size)
@@ -100,7 +115,7 @@ namespace Zetori.UI.Desktop.App
             }
             else if (DrawTabs(window, new Rect(left + PagePadding, top, size.x - left - PagePadding * 2, TabsHeight))) top += TabsHeight + TabsFoot;
             GUI.color = outer * new Color(1, 1, 1, turn.Alpha);
-            float share = Easing.InOutCubic(beside), sideWidth = Narrow ? NarrowSide : SideWidth, right = size.x - sideWidth * share;
+            float share = Easing.InOutCubic(beside), sideWidth = Narrow ? NarrowSide : Page.SideWidth(Shown), right = size.x - sideWidth * share;
             float room = right - left - PagePadding - RightPadding;
             float spare = settingsPage ? Mathf.Max(0, room - WidestForm) : 0;
             canvas.ViewHeight = floor - top;

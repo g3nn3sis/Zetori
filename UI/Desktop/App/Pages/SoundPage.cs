@@ -17,6 +17,7 @@ namespace Zetori.UI.Desktop.App.Pages
     {
         private const float ComposerHeight = 42, PadHeight = 46, RemoveRoom = 30, NarrowestPad = 170, Gap = 9;
         private readonly AppForm voice, board, ducking;
+        private readonly MicStrip mic = new MicStrip();
         private readonly Action left, right;
         private AppCanvas canvas = null!;
 
@@ -35,7 +36,6 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal override void Actions(AppView view, List<AppAction> actions)
         {
-            if (SoundboardPlayer.IsBusy) actions.Add(new AppAction("Stop Sound", SoundboardPlayer.Stop));
             actions.Add(new AppAction("Add Sound", SoundLibrary.Importer.Pick, enabled: !SoundLibrary.Importer.IsRunning));
         }
 
@@ -43,6 +43,8 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             this.canvas = canvas;
             if (Event.current.type == EventType.Layout && SoundLibrary.Importer.Poll()) SoundLibrary.Refresh();
+            canvas.Heading("Your Mic");
+            mic.Draw(canvas);
             DrawComposer();
             if (MicOutput.Notice.Length > 0) canvas.Note(MicOutput.Notice);
             DrawPads();

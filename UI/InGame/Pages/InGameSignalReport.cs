@@ -18,7 +18,7 @@ namespace Zetori.UI.InGame.Pages
         private const string RaisedColor = "FF8C1A";
         private const string ClearColor = "8CE08C";
         private const string Caveat =
-            "Hints, not proof. Game reports are the game's own cheat checks, run on your headset. Lag, launchers, ropes and gliders can raise the tag signal, and bad connections can raise lag tricks. Quest tweaks are headset settings changed with developer tools; only Quest headsets report them.";
+            "Hints, not proof. Game reports are the game's own cheat checks, run on your side. Lag, launchers, ropes and gliders can raise the tag signal, and bad connections can raise lag tricks. Quest tweaks are headset settings changed with developer tools; only Quest headsets report them.";
 
         private static readonly (SystemProperties Flag, string Name)[] OverrideNames =
         {
@@ -39,36 +39,44 @@ namespace Zetori.UI.InGame.Pages
 
         internal static string CaveatText => Caveat;
 
-        internal static string Heading(SignalRecord? record)
+        internal static string Heading(SignalRecord? record) => $"Cheat and mod signals: {Status(record)}";
+
+        internal static string Status(SignalRecord? record)
         {
             string lobby = CheatSignals.ModdedLobby ? " Modded lobby: mods are allowed here." : string.Empty;
-            if (record == null) return $"Cheat and mod signals: watching...{lobby}";
+            if (record == null) return $"watching...{lobby}";
             string raised = record.Count == 1 ? "1 raised" : $"{record.Count} raised";
-            return $"Cheat and mod signals: {raised}, watched {DisplayFormat.Clock(record.Watched)}.{lobby}";
+            return $"{raised}, watched {DisplayFormat.Clock(record.Watched)}.{lobby}";
         }
 
         internal static string Describe(SignalRecord record, StringBuilder builder)
         {
             builder.Clear();
-            Line(builder, "Game reports", ReportText(record), record.Reported);
-            Line(builder, "Mod data", record.Modded ? ModText(record.ModKeys) : "None", record.Modded);
-            Line(builder, "Quest tweaks", record.Tweaked ? OverrideText(record.QuestOverrides) : "None reported", record.Tweaked);
-            Line(builder, "Tag reach", TagText(record), record.FarTagging);
-            Line(builder, "Network", NetworkText(record.Messages), record.Spamming);
-            Line(builder, "Master client", record.TookMaster ? "Made themselves master" : "No", record.TookMaster);
-            Line(builder, "Properties", CountText(record.Tampering, "while not master", "property change", "property changes"), record.Tampered);
-            Line(builder, "Timing", TimingText(record.Timing), record.LagTricks);
+            for (int i = 0; i < Lines; i++)
+            {
+                (string label, string value, bool raised) = Line(record, i);
+                InGameDetails.Append(builder, label, DisplayFormat.NoParse(value), raised ? RaisedColor : ClearColor);
+            }
             return builder.ToString();
         }
+
+        internal static (string Label, string Value, bool Raised) Line(SignalRecord record, int index) => index switch
+        {
+            0 => ("Game reports", ReportText(record), record.Reported),
+            1 => ("Mod data", record.Modded ? ModText(record.ModKeys) : "None", record.Modded),
+            2 => ("Quest tweaks", record.Tweaked ? OverrideText(record.QuestOverrides) : "None reported", record.Tweaked),
+            3 => ("Tag reach", TagText(record), record.FarTagging),
+            4 => ("Network", NetworkText(record.Messages), record.Spamming),
+            5 => ("Master client", record.TookMaster ? "Made themselves master" : "No", record.TookMaster),
+            6 => ("Properties", CountText(record.Tampering, "while not master", "property change", "property changes"), record.Tampered),
+            _ => ("Timing", TimingText(record.Timing), record.LagTricks)
+        };
 
         internal static string RowSuffix(SignalRecord? record)
         {
             if (record == null || record.Count == 0) return string.Empty;
             return record.Count == 1 ? "  [1 signal]" : $"  [{record.Count} signals]";
         }
-
-        private static void Line(StringBuilder builder, string label, string value, bool raised) =>
-            InGameDetails.Append(builder, label, DisplayFormat.NoParse(value), raised ? RaisedColor : ClearColor);
 
         private static string ModText(string[] keys)
         {

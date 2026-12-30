@@ -86,6 +86,10 @@ the shell places the window and draws all of it, so keyboard navigation, menus, 
 open tab, `AppMap` the places, `AppFrame` the window's position and size, and `AppTurn` and `AppGlide` how pages and the window move.
 These have no Unity types and are tested.
 
+Players shows the chosen player live: `PlayerStage` films them with `InGameMirror`, as the wardrobe and the headset do, only while the
+page is on screen. `AppPlayerFacts` reads the numbers, the cheat and mod signals and the recorded players of a replay. `AppPlaces`
+holds the teleports shown on Home, on your own player and under Camera, Movement.
+
 Search is a page of the App. The field in the title bar, or `/`, opens it; Up, Down and Enter pick a result, which opens its page and
 lights up the setting. `AppFinder` reads one form a frame while the App is idle, so typing never waits for it.
 
@@ -124,6 +128,8 @@ The headset and HUD editor use the full gradient.
   switch back to Panels. Move, resize and maximise the window, change its **Size**, restart and check that it comes back where it was.
 - With the App on, start a replay with the timeline at the top and at the bottom. Check that the window stays clear of it, and
   that WASD, Freecam and clicks on the map ignore the mouse while it is over the window.
+- In a room with the App on, pick each player on **Players**. Check that they move, that dragging turns them, and the numbers, voice
+  ring, mute, teleports and signals. Do the same during a replay.
 - Try every **Palette** in the App over a bright and a dark part of the map, with **Glass** on and off.
 - Resize the **Edit HUD Layout** prompt over an overlay. Check that clicks and scrolling
   inside the prompt leave the overlay alone and that **Done** restores the previous

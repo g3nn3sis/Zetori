@@ -47,7 +47,11 @@ namespace Zetori.UI.Desktop.App
 
         private static void Hide() => CoreUI.Visible = false;
 
-        public void Show(bool value) => menu.Show(value);
+        public void Show(bool value)
+        {
+            menu.Show(value);
+            if (!value) shell.Rest();
+        }
 
         public void Veil(bool veiled) => menu.Workspace.Veiled = veiled;
 
@@ -75,6 +79,7 @@ namespace Zetori.UI.Desktop.App
             if (first.HasValue && !replaying) Open(first.Value, Array.Empty<string>());
             replaying = first.HasValue;
             FollowWardrobe();
+            shell.Tick();
             if (routeSeen != context.Route.Changes)
             {
                 routeSeen = context.Route.Changes;
@@ -103,6 +108,7 @@ namespace Zetori.UI.Desktop.App
         public void Dispose()
         {
             owner.Wardrobe.Room = 0;
+            shell.Dispose();
             menu.Dispose();
             frame.Dispose();
             context.Dispose();

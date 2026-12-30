@@ -71,7 +71,7 @@ Shared/Vr/             VR controller input: VrHand, HandGrip (grab and carry), D
 Player/                LiveRoom, RigRoster, NetworkedPlayerManager, PlayerKey, PlayerNames (names as the game allows them to be shown), PlayerCache, RigPlatform, RigFrameRate, Zetori users
 Player/Local/          Local player manager, name and room code screening, local rig patches, head movement
 Player/Rig/            Rig skin and swatch textures, tag state, and RigDouble, the live miniature copy of a rig
-Player/Inspection/     Another player's colour, and the cosmetics they are wearing
+Player/Inspection/     Another player's colour, live readings (frame rate, ping, speed, distance) and the cosmetics they are wearing
 Player/Lobbies/        Public lobby hopping and joining the loaded map's lobby
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
 Player/Voice/          Microphone device, per-player volume
@@ -363,6 +363,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   next choice), change pages through `AppTurn`, and open parts of a page with `canvas.Reveal`. Rows glide by section and label (`RowSpot`).
 - A setting that changes the size of its own control uses `panel.LateSlider`, which applies on release. `Theme` keeps one set of textures per
   UI scale; one shared set was rebuilt every frame while two scales were on screen, which made search lag.
+- An App page that keeps something running, such as the live player on Players (`PlayerStage`, which has its own camera), does it in `Tick` and
+  stops it in `Rest`, called while the window is hidden, and `Dispose`.
 - Search in the App is a page (`SearchPage`, `AppFinder`), reading one form a frame. Panels keeps its own search panel.
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not

@@ -17,7 +17,7 @@ namespace Zetori.UI.Desktop.App
 {
     internal sealed partial class AppShell
     {
-        private const float WatchedRoom = 128, ModeRoom = 84, RecordSize = 36, RoomyBar = 980;
+        private const float WatchedRoom = 128, ModeRoom = 84, RecordSize = 36, RoomyBar = 980, PingBar = 1100;
         private static readonly CameraMode[] LiveModes = { CameraMode.Default, CameraMode.Spectator, CameraMode.Freecam, CameraMode.Web };
         private static readonly CameraMode[] HeadsetModes = { CameraMode.Default, CameraMode.Spectator, CameraMode.Camera, CameraMode.Web };
         private static readonly string[] LiveNames = { "Default", "Spectator", "Freecam", "Web" }, HeadsetNames = { "Default", "Spectator", "Tablet", "Web" };
@@ -99,15 +99,16 @@ namespace Zetori.UI.Desktop.App
             Color ink = PanelSkin.WithAlpha(window.CurrentTheme.Text, 0.65f);
             float x = area.xMax;
             if (context.Room.Fps.Length > 0) x = Fact(window, area, x, context.Room.Fps);
+            if (width >= PingBar && context.Room.Ping.Length > 0) x = Fact(window, area, x, context.Room.Ping);
             x = Fact(window, area, x, context.Room.Count);
             string microphone = LocalPlayerManager.microphoneStatus ? "All Chat" : "Push To Talk";
-            float width = window.Measure(microphone) + 40;
-            var button = new Rect(x - width, area.center.y - window.RowHeight / 2, width, window.RowHeight);
+            float wide = window.Measure(microphone) + 40;
+            var button = new Rect(x - wide, area.center.y - window.RowHeight / 2, wide, window.RowHeight);
             if (window.Pressed(button)) LocalPlayerManager.microphoneStatus = !LocalPlayerManager.microphoneStatus;
             if (Event.current.type != EventType.Repaint) return;
             window.Painter.DrawWash(button, 0.08f * window.Lit(button));
             canvas.Icon(new Rect(button.x + 8, button.center.y - 7, 14, 14), AppIcons.Microphone, ink);
-            window.Text(new Rect(button.x + 29, button.y, width - 29, button.height), microphone, opacity: 0.75f);
+            window.Text(new Rect(button.x + 29, button.y, wide - 29, button.height), microphone, opacity: 0.75f);
             if (window.Over(button)) window.Tip = "When the room hears you. Click to change.";
         }
 

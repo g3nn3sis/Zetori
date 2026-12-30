@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Cheats.Signals;
 using Zetori.History.Social;
 using Zetori.Player;
 using Zetori.Player.Rig;
@@ -75,7 +76,8 @@ namespace Zetori.UI.Desktop.App
             {
                 Name = PlayerNames.Of(rig), Color = skin.Tint, Fur = skin.Texture, Platform = InGameDetails.PlatformText(RigPlatform.Resolve(rig)),
                 Fps = RigFrameRate.Read(rig), Tagged = TagManagerControl.IsTagged(rig), You = rig.isOfflineVRRig,
-                Pinned = SessionPins.Contains(rig.Creator?.UserId), Rig = rig, Slot = slot
+                Pinned = SessionPins.Contains(rig.Creator?.UserId), Host = rig.Creator is { IsMasterClient: true },
+                Signals = CheatSignals.For(rig)?.Count ?? 0, Rig = rig, Slot = slot
             };
         }
 

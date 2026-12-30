@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 using Zetori.Player;
+using Zetori.Player.Inspection;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -37,6 +39,11 @@ namespace Zetori.UI.InGame.Pages
             string name = Platform.Name(platform);
             return name.Length > 0 ? name : Unknown;
         }
+
+        internal static string FrameRateText(PlayerReadings readings) =>
+            readings.RefreshRate < 0 ? $"{readings.FrameRate}+" : readings.FrameRate.ToString(CultureInfo.InvariantCulture);
+
+        internal static string FrameRateName(PlayerReadings readings) => readings.RefreshRate > 0 ? $"FPS of {readings.RefreshRate}" : "FPS";
 
         private static int CodeOf(float channel) => Mathf.RoundToInt(Mathf.Clamp01(channel) * ColorCodeSteps);
     }

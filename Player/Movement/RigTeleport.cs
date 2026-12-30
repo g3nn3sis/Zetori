@@ -52,10 +52,12 @@ namespace Zetori.Player.Movement
                 ? NetworkedPlayerManager.SelectedPlayer
                 : null;
 
+        internal static void ToPlayer(VRRig player) => ToEyes(HeadView.Eyes(player));
+
         internal static void ToView()
         {
             VRRig? player = SpectatedPlayer;
-            if (player != null) ToEyes(HeadView.Eyes(player));
+            if (player != null) ToPlayer(player);
             else if (CameraManager.camera is { IsAlive: true } camera) ToEyes(new Pose(camera.Transform.position, camera.Transform.rotation));
         }
 

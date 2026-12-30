@@ -6,6 +6,7 @@ using UnityEngine;
 using Zetori.History;
 using Zetori.Player.Local;
 using Zetori.Player.Lobbies;
+using Zetori.Replay;
 using Zetori.Replay.Library;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
@@ -16,11 +17,14 @@ namespace Zetori.UI.Desktop.App.Pages
     internal sealed class HomePage : AppPage
     {
         private const float HeroHeight = 206, HeroPadding = 20;
-        private const float ReplayRow = 56, RoomRow = 32, OverlayTile = 62, MapTile = 34, RemoveRoom = 30;
+        private const float ReplayRow = 56, RoomRow = 32, OverlayTile = 62, RemoveRoom = 30;
         private const int ReplaysShown = 4, OverlayColumns = 3, MapColumns = 6;
         private readonly LibraryView replays = new LibraryView();
         private readonly WorldPanels world;
+        private const float PersonWidth = 130, PersonHeight = 40, PersonFace = 22;
+        private const int PeopleColumns = 7, CrowdColumns = 5;
         private readonly Action left, right;
+        private readonly Action<int, Rect> drawPerson, drawPlace;
         private AppCanvas canvas = null!;
         private string code = string.Empty;
 
@@ -29,6 +33,8 @@ namespace Zetori.UI.Desktop.App.Pages
             world = context.Content.World;
             left = DrawReplays;
             right = DrawRight;
+            drawPerson = DrawPerson;
+            drawPlace = (place, area) => canvas.PlaceTile(area, place);
         }
 
         internal override bool ShowsScreen(AppView view) => true;
@@ -37,6 +43,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             this.canvas = canvas;
             DrawHero();
+            DrawPeople();
             canvas.Space(8);
             canvas.Split(0.54f, left, right);
             DrawMaps();
@@ -66,6 +73,35 @@ namespace Zetori.UI.Desktop.App.Pages
             if (PublicLobbies.CanHop && canvas.ButtonFromRight(ref line, "Lobby Hop")) PublicLobbies.Hop();
         }
 
+        private void DrawPeople()
+        {
+            IReadOnlyList<AppPlayer> players = Context.Roster.All;
+            if (players.Count == 0) return;
+            if (canvas.Heading(ReplaySession.IsReplaying ? "In This Replay" : "In The Room", "See All")) Context.Route.Open(AppView.Players);
+            canvas.Grid(players.Count, Mathf.Clamp(Mathf.FloorToInt(canvas.Width / PersonWidth), 2, players.Count > PeopleColumns ? CrowdColumns : PeopleColumns), PersonHeight, 8, drawPerson);
+        }
+
+        private void DrawPerson(int index, Rect area)
+        {
+            AppPlayer player = Context.Roster.All[index];
+            if (canvas.Window.Pressed(area))
+            {
+                Context.Roster.Choose(player);
+                Context.Route.Open(AppView.Players);
+            }
+            canvas.Window.Painter.DrawWash(area, 0.045f + 0.06f * canvas.Window.Lit(area));
+            canvas.Face(new Rect(area.x + 9, area.center.y - PersonFace / 2, PersonFace, PersonFace), player);
+            canvas.Window.Fitted(new Rect(area.x + PersonFace + 17, area.y, area.width - PersonFace - 20, area.height), player.Name, player.Is(Context.Roster.Watched) ? 1 : 0.8f);
+            if (canvas.Window.Over(area)) canvas.Window.Tip = "See this player live, with everything about them.";
+        }
+
+        private void DrawPlaces()
+        {
+            if (!AppPlaces.Offered) return;
+            canvas.Heading("Teleport To");
+            canvas.Grid(AppPlaces.Count, AppPlaces.Count, AppCanvas.LinkHeight, 8, drawPlace);
+        }
+
         private void DrawReplays()
         {
             if (canvas.Heading("Recent Replays", "See All")) Context.Route.Open(AppView.Library);
@@ -91,6 +127,7 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawRight()
         {
+            DrawPlaces();
             if (canvas.Heading("On Screen", "Arrange")) Context.Route.Open(AppView.Overlays);
             canvas.Grid(AppOverlays.All.Length, OverlayColumns, OverlayTile, 8, DrawOverlay);
             DrawJoin();
@@ -132,18 +169,13 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawMaps()
         {
             canvas.Heading("Maps");
-            canvas.Grid(world.MapNames.Count, MapColumns, MapTile, 8, DrawMap);
+            canvas.Grid(world.MapNames.Count, MapColumns, AppCanvas.LinkHeight, 8, DrawMap);
         }
 
         private void DrawMap(int index, Rect area)
         {
-            bool here = world.InMap(index);
-            if (canvas.Window.Pressed(area)) world.LoadMap(index);
-            if (!canvas.Painting) return;
-            canvas.Window.Painter.DrawWash(area, here ? 0.14f : 0.045f + 0.06f * canvas.Window.Lit(area));
-            canvas.Icon(new Rect(area.x + 10, area.center.y - 7, 14, 14), IconLibrary.Graphic(world.MapIcon(index)), here ? canvas.Theme.Accent : canvas.Theme.Text);
-            canvas.Window.Fitted(new Rect(area.x + 32, area.y, area.width - 36, area.height), world.MapNames[index], here ? 1 : 0.8f);
-            if (canvas.Window.Over(area)) canvas.Window.Tip = $"Load {world.MapNames[index]}.";
+            string map = world.MapNames[index];
+            if (canvas.LinkTile(area, IconLibrary.Graphic(world.MapIcon(index)), map, "Load this map.", world.InMap(index))) world.LoadMap(index);
         }
     }
 }

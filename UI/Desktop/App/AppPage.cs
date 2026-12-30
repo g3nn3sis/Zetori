@@ -4,7 +4,7 @@
 
 namespace Zetori.UI.Desktop.App
 {
-    internal abstract class AppPage
+    internal abstract class AppPage : IDisposable
     {
         protected AppPage(AppContext context) => Context = context;
 
@@ -13,6 +13,16 @@ namespace Zetori.UI.Desktop.App
         internal virtual bool ShowsScreen(AppView view) => false;
 
         internal virtual bool HasSide(AppView view) => false;
+
+        internal virtual float SideWidth(AppView view) => 296;
+
+        internal virtual void Tick()
+        {
+        }
+
+        internal virtual void Rest()
+        {
+        }
 
         internal virtual void Seek(AppForm form)
         {
@@ -34,6 +44,10 @@ namespace Zetori.UI.Desktop.App
         }
 
         internal virtual void DrawSide(AppCanvas canvas, AppView view)
+        {
+        }
+
+        public virtual void Dispose()
         {
         }
     }

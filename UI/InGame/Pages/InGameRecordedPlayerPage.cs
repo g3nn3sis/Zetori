@@ -109,7 +109,7 @@ namespace Zetori.UI.InGame.Pages
             return $"{InGameDetails.PlatformText(target.Actor.Platform)}   {InGameDetails.ColorCode(target.Actor.Color)}   {TagText(target.Current.Tag)}{recorder}";
         }
 
-        private static float SecondsIn(ReplayActor actor) => actor.Frames.Count == 0 ? 0f : actor.Frames[actor.Frames.Count - 1].Time - actor.Frames[0].Time;
+        internal static float SecondsIn(ReplayActor actor) => actor.Frames.Count == 0 ? 0f : actor.Frames[actor.Frames.Count - 1].Time - actor.Frames[0].Time;
 
         private static string TagText(ReplayTagState state) => state switch
         {
@@ -118,7 +118,7 @@ namespace Zetori.UI.InGame.Pages
             _ => "Not tagged"
         };
 
-        private static string DistanceText(ReplayPlayer source, ReplayPuppet target)
+        internal static string DistanceText(ReplayPlayer source, ReplayPuppet target)
         {
             if (target.Actor.IsLocal) return "Recorder";
             foreach (ReplayPuppet other in source.Puppets)

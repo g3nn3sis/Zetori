@@ -14,6 +14,9 @@ namespace Zetori.UI.Desktop.App
     internal sealed class AppCanvas
     {
         internal const float Bleed = 8;
+        internal const float LinkHeight = 34;
+        internal static readonly Color WarningInk = new Color(1f, 0.56f, 0.26f);
+        private const float VoiceRing = 3;
         private const float ButtonRoom = 30, LeastButton = 84;
         private const float HeadingHeight = 36, HeadingDrop = 10;
         private const float PhotoLight = 0.94f;
@@ -107,6 +110,45 @@ namespace Zetori.UI.Desktop.App
 
         internal void Photo(Rect area, Thumbnail thumbnail, bool lit = false, float? radius = null) =>
             Window.Photo(area, Painting && thumbnail(out Texture picture, out _, out _) ? picture : null, radius ?? Corner, lit ? 1.08f : PhotoLight);
+
+        internal void Face(Rect area, AppPlayer player)
+        {
+            Window.Dot(area, player.Color, player.Fur);
+            float loud = player.Loudness;
+            if (loud > 0.04f && Painting) Window.Ring(Grown(area, VoiceRing), PanelSkin.WithAlpha(Theme.Accent, loud), 2, area.width / 2 + VoiceRing);
+        }
+
+        internal void Stat(Rect area, AppStat stat, int growth = 3)
+        {
+            if (!Painting) return;
+            Window.Painter.DrawTile(area, 0, 0);
+            Text(new Rect(area.x + 10, area.y + 7, area.width - 12, 22), stat.Value, bold: true, growth: growth);
+            Text(new Rect(area.x + 10, area.y + 28, area.width - 12, 16), stat.Name, opacity: 0.55f, growth: -2);
+            if (stat.Share != null) Window.Painter.DrawTrack(new Rect(area.x + 10, area.yMax - 9, area.width - 20, 3), stat.Level, Theme.Accent);
+        }
+
+        internal bool LinkTile(Rect area, IconGraphic? icon, string title, string tip, bool here = false, bool available = true)
+        {
+            bool enabled = GUI.enabled;
+            GUI.enabled &= available;
+            bool clicked = Window.Pressed(area);
+            if (Painting)
+            {
+                Window.Painter.DrawWash(area, here ? 0.14f : 0.045f + 0.06f * Window.Lit(area));
+                Icon(new Rect(area.x + 10, area.center.y - 7, 14, 14), icon, here ? Theme.Accent : Theme.Text);
+                Window.Fitted(new Rect(area.x + 32, area.y, area.width - 36, area.height), title, here ? 1 : 0.8f);
+                if (Window.Over(area)) Window.Tip = tip;
+            }
+            GUI.enabled = enabled;
+            return clicked;
+        }
+
+        internal void PlaceTile(Rect area, int place)
+        {
+            if (LinkTile(area, AppPlaces.Icon(place), AppPlaces.Title(place), AppPlaces.About(place), available: AppPlaces.Ready(place))) AppPlaces.Go(place);
+        }
+
+        private static Rect Grown(Rect area, float by) => new Rect(area.x - by, area.y - by, area.width + by * 2, area.height + by * 2);
 
         internal bool PhotoTile(Rect area, Thumbnail thumbnail, string title, string about, bool chosen, string group)
         {

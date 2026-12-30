@@ -17,7 +17,7 @@ namespace Zetori.UI.Desktop.Workspace
         private Vector2 mirrorMoved;
         private float stageLight = StageRest;
 
-        internal MirrorTouch Mirror(Texture? image, float height, string notice)
+        internal MirrorTouch Mirror(Texture? image, float height, string notice, string missing = NoPicture)
         {
             Rect area = Reserve(height);
             MirrorTouch touch = Turned(area, image != null);
@@ -38,7 +38,7 @@ namespace Zetori.UI.Desktop.Workspace
                 GUI.DrawTexture(Shrunk(area, 1), image, ScaleMode.ScaleAndCrop, true, 0, GUI.color, Vector4.zero, Vector4.one * corner);
             }
             GUI.color = previous;
-            if (image == null) Caption(area, NoPicture, centred!, 0.7f);
+            if (image == null) Caption(area, missing, centred!, 0.7f);
             if (notice.Length > 0) PaintNotice(area, notice);
             return touch;
         }

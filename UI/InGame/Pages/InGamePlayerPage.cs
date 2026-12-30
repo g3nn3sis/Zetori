@@ -22,14 +22,8 @@ namespace Zetori.UI.InGame.Pages
     internal sealed class InGamePlayerPage
     {
         private const float DetailsInterval = 0.25f;
-        private const float FastestShown = 12f;
-        private const float FarthestShown = 60f;
-        private const float WorstPing = 250f;
-        private const float VoiceGain = 6f;
-        private const float DefaultRefreshRate = 72f;
         private const float WornWidth = 0.074f;
         private const float LineLookupInterval = 1f;
-        private const float TalkingLoudness = 0.05f;
         private const float Percent = 100f;
         private const int NoActor = -1;
         private const string DefaultTitle = "Player";
@@ -57,17 +51,11 @@ namespace Zetori.UI.InGame.Pages
         private readonly Action film;
         private readonly Action togglePin;
         private VRRig? rig;
-        private RigContainer? container;
+        private readonly PlayerReadings readings = new PlayerReadings();
         private GorillaPlayerScoreboardLine? line;
         private int actorNumber = NoActor;
         private string tags = string.Empty;
-        private int frameRate;
-        private int refreshRate;
-        private int ping;
-        private float speed;
-        private float distance;
         private string stayed = string.Empty;
-        private int platform;
         private string signalHeading = string.Empty;
         private string signals = string.Empty;
         private float nextDetails;
@@ -97,7 +85,6 @@ namespace Zetori.UI.InGame.Pages
         {
             rig = target;
             actorNumber = target.Creator != null ? target.Creator.ActorNumber : NoActor;
-            container = target.GetComponent<RigContainer>();
             line = null;
             preview.ResetOrbit();
             nextDetails = 0f;
@@ -127,7 +114,7 @@ namespace Zetori.UI.InGame.Pages
                 DescribeSignals(current);
             }
             preview.DrawUnlessBeside(current);
-            surface.Hero(Title, tags, (int)IconGlyph.Person, fur.Picture, fur.Tint, PlatformBadge.Of(platform));
+            surface.Hero(Title, tags, (int)IconGlyph.Person, fur.Picture, fur.Tint, PlatformBadge.Of(readings.Platform));
             DrawMeasurements(current);
             DrawWorn(current);
             DrawActions(current);
@@ -140,15 +127,15 @@ namespace Zetori.UI.InGame.Pages
         {
             using (surface.Row())
             {
-                surface.Stat(refreshRate < 0 ? $"{frameRate}+" : frameRate.ToString(CultureInfo.InvariantCulture), refreshRate > 0 ? $"FPS of {refreshRate}" : "FPS", (int)IconGlyph.Gauge, frameRate / (refreshRate > 0 ? refreshRate : DefaultRefreshRate));
-                surface.Stat(ping > 0 ? ping.ToString(CultureInfo.InvariantCulture) : "-", "Ping ms", (int)IconGlyph.Broadcast, ping > 0 ? 1f - ping / WorstPing : 0f);
-                surface.Stat(DisplayFormat.Decimal(speed), "Speed m/s", (int)IconGlyph.Move, speed / FastestShown);
+                surface.Stat(InGameDetails.FrameRateText(readings), InGameDetails.FrameRateName(readings), (int)IconGlyph.Gauge, readings.FrameRateShare);
+                surface.Stat(readings.Ping > 0 ? readings.Ping.ToString(CultureInfo.InvariantCulture) : "-", "Ping ms", (int)IconGlyph.Broadcast, readings.PingShare);
+                surface.Stat(DisplayFormat.Decimal(readings.Speed), "Speed m/s", (int)IconGlyph.Move, readings.SpeedShare);
             }
             using (surface.Row())
             {
                 bool muted = line != null && PlayerMute.IsMuted(line);
-                surface.Stat(muted ? "Muted" : target.SpeakingLoudness > TalkingLoudness ? "Talking" : "Quiet", "Voice", (int)IconGlyph.Speaker, muted ? 0f : target.SpeakingLoudness * VoiceGain, fur.Tint);
-                surface.Stat(target.isOfflineVRRig ? "You" : $"{DisplayFormat.Decimal(distance)} m", "Distance", (int)IconGlyph.Crosshair, 1f - distance / FarthestShown);
+                surface.Stat(muted ? "Muted" : PlayerReadings.Talking(target) ? "Talking" : "Quiet", "Voice", (int)IconGlyph.Speaker, muted ? 0f : PlayerReadings.Loudness(target), fur.Tint);
+                surface.Stat(target.isOfflineVRRig ? "You" : $"{DisplayFormat.Decimal(readings.Distance)} m", "Distance", (int)IconGlyph.Crosshair, readings.DistanceShare);
                 surface.Stat(stayed, "In room", (int)IconGlyph.Clock);
             }
         }
@@ -247,21 +234,14 @@ namespace Zetori.UI.InGame.Pages
 
         private void Measure(VRRig target)
         {
-            NetPlayer player = target.Creator;
-            platform = RigPlatform.Resolve(target);
-            frameRate = RigFrameRate.Read(target);
-            refreshRate = container != null ? container.PlayerStats.TargetFPS : 0;
-            ping = container != null ? container.PlayerStats.Ping : 0;
-            speed = target.LatestVelocity().magnitude;
-            VRRig? local = NetworkedPlayerManager.LocalRig;
-            distance = local != null ? Vector3.Distance(local.transform.position, target.transform.position) : 0f;
-            stayed = DurationText(Time.time - player.JoinedTime);
+            readings.Read(target);
+            stayed = DurationText(readings.SecondsHere);
             fur.Use(RigSkin.Of(target));
             chips.Clear();
-            chips.Append(InGameDetails.PlatformText(platform)).Append("   ").Append(InGameDetails.ColorCode(target.playerColor));
-            if (TagManagerControl.IsTagged(target)) chips.Append("   Tagged");
-            if (player.IsMasterClient) chips.Append("   Host");
-            if (ZetoriUsers.IsUser(target)) chips.Append("   Zetori");
+            chips.Append(InGameDetails.PlatformText(readings.Platform)).Append("   ").Append(InGameDetails.ColorCode(target.playerColor));
+            if (readings.Tagged) chips.Append("   Tagged");
+            if (readings.Host) chips.Append("   Host");
+            if (readings.UsesZetori) chips.Append("   Zetori");
             tags = chips.ToString();
         }
 

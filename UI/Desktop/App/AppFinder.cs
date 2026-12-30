@@ -139,6 +139,11 @@ namespace Zetori.UI.Desktop.App
             Offer(wanted, terms, "Record", "Start or stop recording a replay", "Replays", IconGlyph.Record, RecordingControls.Toggle);
             Offer(wanted, terms, "Keybinds", "Change any key", "Settings", IconGlyph.Keyboard, () => context.Route.Open(AppView.Keys));
             Offer(wanted, terms, "Use Panels", "Go back to separate windows", "Settings", IconGlyph.Panel, () => context.Settings.Interface.Value = DesktopInterface.Panels);
+            for (int i = 0; AppPlaces.Offered && i < AppPlaces.Count; i++)
+            {
+                int place = i;
+                if (AppPlaces.Ready(place)) Offer(wanted, terms, $"TP To {AppPlaces.Title(place)}", AppPlaces.About(place), "Home, Teleport", AppPlaces.Icon(place), () => AppPlaces.Go(place));
+            }
             foreach (PanelId id in AppOverlays.All)
             {
                 var entry = AppOverlays.Switch(id);

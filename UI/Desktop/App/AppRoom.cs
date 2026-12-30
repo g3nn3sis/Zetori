@@ -26,6 +26,8 @@ namespace Zetori.UI.Desktop.App
 
         internal string Fps { get; private set; } = string.Empty;
 
+        internal string Ping { get; private set; } = string.Empty;
+
         internal string Role { get; private set; } = string.Empty;
 
         internal void Refresh()
@@ -42,7 +44,7 @@ namespace Zetori.UI.Desktop.App
             Joined = room != null;
             if (room == null)
             {
-                (Code, Kind, People, Count, Role) = (string.Empty, string.Empty, string.Empty, "Offline", "Not in a room");
+                (Code, Kind, People, Count, Ping, Role) = (string.Empty, string.Empty, string.Empty, "Offline", string.Empty, "Not in a room");
                 return;
             }
             bool host = PhotonNetwork.IsMasterClient;
@@ -50,6 +52,7 @@ namespace Zetori.UI.Desktop.App
             Kind = room.IsVisible ? "Public room" : "Private room";
             Count = $"{room.PlayerCount} of {room.MaxPlayers}";
             People = host ? $"{Count} players, you are the host" : $"{Count} players";
+            Ping = $"{PhotonNetwork.GetPing()} ms";
             Role = host ? $"{Code}, host" : Code;
         }
     }

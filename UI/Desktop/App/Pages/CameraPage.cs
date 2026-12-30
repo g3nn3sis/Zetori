@@ -19,9 +19,10 @@ namespace Zetori.UI.Desktop.App.Pages
         private static readonly string[] PartNames = { "View", "Spectator", "Freecam", "Web" };
         private static readonly PanelId[] PartPanels = { PanelId.Camera, PanelId.Camera, PanelId.FreecamCamera, PanelId.Web };
         private readonly AppForm[] parts;
-        private readonly AppForm flight, places, preview;
+        private readonly AppForm flight, preview;
         private readonly AppTurn turn = new AppTurn();
         private readonly Action<int> drawPart;
+        private readonly Action<int, Rect> drawPlace;
         private readonly Action left, right;
         private AppCanvas canvas = null!;
         private CameraMode modeSeen = (CameraMode)(-1);
@@ -38,9 +39,9 @@ namespace Zetori.UI.Desktop.App.Pages
                 context.Make("Web", context.Content.Web.Draw, AppView.Camera, PanelId.Web)
             };
             flight = context.Make("Fly Your Player", ViewPanels.DrawFlight, AppView.Movement, PanelId.Wasd);
-            places = context.Make("Go Somewhere", SetupPanels.DrawTeleports, AppView.Movement);
             preview = context.Make("VR Preview", ViewPanels.DrawPreview, AppView.Movement, PanelId.Wasd);
             drawPart = index => canvas.Form(parts[index]);
+            drawPlace = (place, area) => canvas.PlaceTile(area, place);
             left = DrawFlight;
             right = DrawPlaces;
         }
@@ -147,10 +148,10 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawPlaces()
         {
-            canvas.Heading("Go Somewhere");
+            canvas.Heading("Teleport To");
             canvas.Note("Moves your own gorilla, not the camera.");
             canvas.Space(4);
-            canvas.Form(places);
+            canvas.Grid(AppPlaces.Offered ? AppPlaces.Count : 0, AppPlaces.Count, AppCanvas.LinkHeight, 8, drawPlace);
             canvas.Heading("Headset Menus");
             canvas.Form(preview);
         }
@@ -171,7 +172,7 @@ namespace Zetori.UI.Desktop.App.Pages
                     Context.Roster.Watch(player);
                     AppShell.Film(CameraMode.Spectator);
                 }
-                canvas.Window.Dot(new Rect(row.x, row.center.y - Face / 2, Face, Face), player.Color, player.Fur);
+                canvas.Face(new Rect(row.x, row.center.y - Face / 2, Face, Face), player);
                 canvas.Text(new Rect(row.x + Face + 10, row.y, row.width - 60, row.height), player.Name);
                 if (number <= 9) canvas.Window.KeyCap(new Rect(row.xMax - 26, row.center.y - 11, 26, 22), key);
             }

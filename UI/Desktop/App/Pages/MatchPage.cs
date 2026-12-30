@@ -121,7 +121,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 {
                     if (player.Rig != rig) continue;
                     if (canvas.Item(PlayerRow, player.Name, out Rect row)) Context.Roster.Watch(player);
-                    canvas.Window.Dot(new Rect(row.x, row.center.y - Face / 2, Face, Face), player.Color, player.Fur);
+                    canvas.Face(new Rect(row.x, row.center.y - Face / 2, Face, Face), player);
                     canvas.Text(new Rect(row.x + Face + 10, row.y, row.width - Face, row.height), player.Name);
                 }
         }

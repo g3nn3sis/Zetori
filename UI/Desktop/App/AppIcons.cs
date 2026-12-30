@@ -14,6 +14,8 @@ namespace Zetori.UI.Desktop.App
         internal static readonly IconGraphic Previous = Shape("<path d='M15 5L8 12L15 19'/>");
         internal static readonly IconGraphic Next = Shape("<path d='M9 5L16 12L9 19'/>");
         internal static readonly IconGraphic Microphone = Shape("<rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5 11V12C5 16 8 18.5 12 18.5C16 18.5 19 16 19 12V11M12 18.5V21.5'/>");
+        internal static readonly IconGraphic Table = Shape("<path d='M3 8H21M6 8V19M18 8V19M6 13H18'/>");
+
         internal static IconGraphic? Of(AppPageId page) => page switch
         {
             AppPageId.Home => Home,
