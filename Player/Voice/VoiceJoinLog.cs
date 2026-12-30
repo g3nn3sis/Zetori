@@ -13,14 +13,17 @@ namespace Zetori.Player.Voice
     internal sealed class VoiceJoinLog : ObjectComponent
     {
         private const float WatchSeconds = 15f;
+        private const float SampleSeconds = 1f;
 
+        private readonly AudibleSources audible = new AudibleSources();
         private object? room;
         private bool watching;
-        private float startedAt;
+        private float joinedAt;
+        private float sampledAt;
         private float longestFrame;
         private int frames;
-        private int receivedBefore;
-        private int lostBefore;
+        private int received;
+        private int lost;
 
         internal void Update()
         {
@@ -28,35 +31,42 @@ namespace Zetori.Player.Voice
             if (!ReferenceEquals(current, room))
             {
                 room = current;
-                Begin(current != null);
+                watching = current != null;
+                joinedAt = Time.unscaledTime;
+                StartSample();
                 return;
             }
             if (!watching) return;
             frames++;
             longestFrame = Mathf.Max(longestFrame, Time.unscaledDeltaTime);
-            float elapsed = Time.unscaledTime - startedAt;
-            if (elapsed < WatchSeconds) return;
-            watching = false;
-            Report(elapsed);
+            if (Time.unscaledTime - sampledAt < SampleSeconds) return;
+            try { Report(); }
+            catch (Exception e)
+            {
+                watching = false;
+                Log.ExceptionOnce("voice-join-log", e, "Listening to the sounds after joining failed");
+            }
+            StartSample();
+            watching &= Time.unscaledTime - joinedAt < WatchSeconds;
         }
 
-        private void Begin(bool joined)
+        private void StartSample()
         {
-            watching = joined;
-            startedAt = Time.unscaledTime;
+            sampledAt = Time.unscaledTime;
             longestFrame = 0f;
             frames = 0;
             VoiceClient? client = Client();
-            receivedBefore = client?.FramesReceived ?? 0;
-            lostBefore = client?.FramesLost ?? 0;
+            received = client?.FramesReceived ?? 0;
+            lost = client?.FramesLost ?? 0;
         }
 
-        private void Report(float elapsed)
+        private void Report()
         {
             VoiceClient? client = Client();
-            if (client == null) return;
-            Log.Info($"Voice after joining: {client.FramesReceived - receivedBefore} frames received, {client.FramesLost - lostBefore} lost, "
-                + $"{frames / elapsed:0} FPS, longest frame {longestFrame * 1000f:0} ms{(ReplaySession.IsRecording ? ", recording a replay" : string.Empty)}.");
+            float elapsed = Time.unscaledTime - sampledAt;
+            Log.Info($"Voice {Time.unscaledTime - joinedAt:0} s after joining: {(client?.FramesReceived ?? received) - received} frames received, "
+                + $"{(client?.FramesLost ?? lost) - lost} lost, {frames / elapsed:0} FPS, longest frame {longestFrame * 1000f:0} ms"
+                + $"{(ReplaySession.IsRecording ? ", recording a replay" : string.Empty)}. Heard: {audible.Describe()}.");
         }
 
         private static VoiceClient? Client()

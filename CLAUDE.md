@@ -74,7 +74,7 @@ Player/Rig/            Rig skin and swatch textures, tag state, and RigDouble, t
 Player/Inspection/     Another player's colour, and the cosmetics they are wearing
 Player/Lobbies/        Public lobby hopping and joining the loaded map's lobby
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
-Player/Voice/          Microphone device, per-player volume, and the voice figures logged after joining a room
+Player/Voice/          Microphone device, per-player volume, and the voice figures and sounds logged after joining a room
 Player/Performance/    Frame time history and monitor, and the average frame rate written to the log
 Player/Wardrobe/       Owned cosmetics: inventory, filter, thumbnails and model previews
 Player/Moderation/     Mute and report through the game's scoreboard
