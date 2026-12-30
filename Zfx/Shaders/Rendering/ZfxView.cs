@@ -362,7 +362,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         private void SetMapLight()
         {
             bool shines = bouncesAround && Relights && environment.MapProbes != null && environment.MapBlocks != null;
-            material.SetVector(ZfxShaderIds.MapLight, new Vector4(shines ? look[ZfxControl.MapLight] : 0f, 0f, 0f, 0f));
+            material.SetVector(ZfxShaderIds.MapLight, new Vector4(shines ? look.MapLight : 0f, 0f, 0f, 0f));
             if (!shines) return;
             material.SetVector(ZfxShaderIds.GridStart, environment.MapStart);
             material.SetTexture(ZfxShaderIds.MapBlocks, environment.MapBlocks);

@@ -20,12 +20,15 @@ namespace Zetori.Zfx.Shaders.MapLighting
         private float drawnAt;
         private bool moves;
         private bool fresh;
+        private bool stale;
 
         internal WholeMapLight(Shader blockShader, ComputeShader lightShader)
         {
             blocks = new MapBlocks(blockShader);
             probes = new MapProbes(lightShader);
         }
+
+        internal void Refresh() => stale = true;
 
         internal void Forget()
         {
@@ -38,7 +41,8 @@ namespace Zetori.Zfx.Shaders.MapLighting
         {
             if (blocks.Drawing) return true;
             bool moved = grid.Follow(viewer.x, viewer.y, viewer.z);
-            if (!moved && time - drawnAt < RedrawSeconds) return false;
+            if (!moved && !stale && time - drawnAt < RedrawSeconds) return false;
+            stale = false;
             drawnAt = time;
             moves = moved;
             blocks.Begin();
@@ -57,12 +61,12 @@ namespace Zetori.Zfx.Shaders.MapLighting
             probes.Choose(blocks.Colour!);
         }
 
-        internal void Light(ref ZfxEnvironment environment, int rays)
+        internal void Light(ref ZfxEnvironment environment, int rays, float glow)
         {
             if (blocks.Colour is not { } colour) return;
             int rounds = PictureClock.Paced && fresh ? FirstPictureRounds : 1;
             fresh = false;
-            for (int round = 0; round < rounds; round++) probes.Advance(colour, start, environment, rays);
+            for (int round = 0; round < rounds; round++) probes.Advance(colour, start, environment, rays, glow);
             environment.MapBlocks = colour;
             environment.MapProbes = probes.Light;
             environment.MapStart = start;

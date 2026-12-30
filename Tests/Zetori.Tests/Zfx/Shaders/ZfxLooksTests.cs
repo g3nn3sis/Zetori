@@ -190,6 +190,18 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.Equal(0, ZfxBudget.MaterialDetail((ZfxQuality)quality, true));
         }
 
+        [Theory]
+        [InlineData(1f, 1f, 1f, 1f)]
+        [InlineData(1f, 0.3f, 1f, 0.3f)]
+        [InlineData(1f, 1f, 0.25f, 0.25f)]
+        [InlineData(1f, 1f, 0f, 0f)]
+        public void MapLightFadesWithOwnLight(float mapLight, float ownLight, float changing, float expected)
+        {
+            var look = new ZfxLook { [ZfxControl.MapLight] = mapLight, [ZfxControl.OwnLight] = ownLight };
+            look.KeepPaintedLight(changing);
+            Assert.Equal(expected, look.MapLight, 3);
+        }
+
         [Fact]
         public void MapLightIsLeftOutInTheHeadsetAndAtPerformance()
         {

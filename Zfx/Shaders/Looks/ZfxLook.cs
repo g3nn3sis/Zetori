@@ -21,6 +21,8 @@ namespace Zetori.Zfx.Shaders.Looks
             set => values[(int)control] = ZfxControls.Of(control).Clamp(value);
         }
 
+        internal float MapLight => this[ZfxControl.MapLight] * this[ZfxControl.OwnLight];
+
         internal bool Uses(ZfxControl control) => values[(int)control] > 0.001f;
 
         internal void CopyFrom(ZfxLook other) => Array.Copy(other.values, values, values.Length);

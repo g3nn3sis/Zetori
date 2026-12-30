@@ -208,9 +208,13 @@ ZfxTraced ZfxTraceFragment(ZfxVaryings input)
     float3 around = 0.0;
     float open = 0.0;
     int3 probe = 0;
-    bool reached = false;
+    float reached = 0.0;
     [branch]
-    if (_ZfxMapLight.x > 0.0) reached = ZfxChooseProbe(spot, normal, input.positionCS.xy, probe);
+    if (_ZfxMapLight.x > 0.0)
+    {
+        reached = ZfxInsideGrid(spot);
+        if (reached > 0.0 && !ZfxChooseProbe(spot, normal, input.positionCS.xy, probe)) reached = 0.0;
+    }
     for (int i = 0; i < rays; i++)
     {
         float2 random = ZfxNoise2(input.positionCS.xy + i * 17.0, _ZfxFrame.x + i * 7.0);
@@ -220,15 +224,15 @@ ZfxTraced ZfxTraceFragment(ZfxVaryings input)
         {
             float3 bounced = ZfxSeenLight(hit.uv);
             if (_ZfxOwn.w > 0.5 && _ZfxRelit.y < 0.5) bounced += ZFX_POINT(_ZfxEmission, hit.uv).rgb * _ZfxLampSettings.y;
-            float near = reached ? saturate(1.5 - hit.travelled * reach * 0.5) : 1.0;
+            float near = lerp(1.0, saturate(1.5 - hit.travelled * reach * 0.5), reached);
             light += min(bounced, 6.0) * ((1.0 - hit.travelled * hit.travelled) * near);
-            if (reached) around += ZfxProbeLight(probe, direction) * (1.0 - near);
+            if (near < 1.0) around += ZfxProbeLight(probe, direction) * (1.0 - near);
             open += hit.travelled;
         }
         else
         {
             light += ZfxSkyLight(direction, 5.0) * _ZfxRelight.y * saturate(direction.y * 0.7 + 0.4) * output.shadow.y;
-            if (reached) around += ZfxProbeLight(probe, direction);
+            if (reached > 0.0) around += ZfxProbeLight(probe, direction) * reached;
             open += 1.0;
         }
     }
@@ -678,7 +682,7 @@ float3 ZfxRelitSurface(ZfxSpot spot, ZfxMatter matter, float3 painted, float3 vi
     float3 hue = max(lerp(ZfxLuma(spot.above), spot.above, 0.4), _ZfxOwnFloor.rgb) * cast;
     float3 sheltered = hue / max(ZfxLuma(hue), 1e-3) * (ZfxLuma(usual) * min(share, 1.4) * 0.55 * spot.occlusion);
     float3 bounced = spot.light.rgb * spot.fade;
-    float3 indoors = lerp(sheltered + bounced, max(sheltered, sheltered * 0.5 + bounced), saturate(_ZfxMapLight.x));
+    float3 indoors = lerp(sheltered + bounced, max(sheltered, sheltered * 0.5 + bounced), _ZfxMapLight.x > 0.0 ? saturate(_ZfxMapLight.x) * ZfxInsideGrid(spot.world) : 0.0);
     float3 relit = lerp(indoors, ZfxOwnLight(spot.normal, spot.above * cast, spot.shadow, spot.open, spot.occlusion, bounced), smoothstep(0.05, 0.5, spot.open));
     float3 glint = matter.smooth > 0.0 ? _ZfxSunColor.rgb * (ZfxSunGlint(matter.normal, view, matter.smooth) * spot.shadow * _ZfxOwn.y * spot.open) : 0.0;
     return (matter.albedo * (relit + lamps * 0.75) + glint) * 1.6 + ZfxExpand(matter.emission) * 1.2;

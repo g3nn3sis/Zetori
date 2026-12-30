@@ -18,6 +18,13 @@ float3 ZfxBlockPlace(float3 world) { return (world - _ZfxGridStart.xyz) / ZfxBlo
 
 int3 ZfxBlockAt(float3 world) { return int3(floor(ZfxBlockPlace(world))); }
 
+float ZfxInsideGrid(float3 world)
+{
+    float3 place = ZfxBlockPlace(world);
+    float3 room = min(place, ZFX_BLOCKS - place) * ZfxBlockSize;
+    return saturate((min(room.x, min(room.y, room.z)) - 1.5) / 6.0);
+}
+
 bool ZfxIsBlock(int3 block) { return all(block >= 0) && all(block < ZFX_BLOCKS); }
 
 #endif

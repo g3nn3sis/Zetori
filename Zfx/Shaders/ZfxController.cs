@@ -56,6 +56,8 @@ namespace Zetori.Zfx.Shaders
         private const float FarAge = 20f;
         private const float LowestHeadsetRate = 60f;
         private const float HeadsetCoverSlack = 2f;
+        private const float HighestAboveGround = 12f;
+        private const float GroundSearch = 120f;
 
         private readonly Dictionary<Camera, ZfxView> views = new Dictionary<Camera, ZfxView>();
         private readonly ZfxLook chosen = new ZfxLook();
@@ -135,9 +137,12 @@ namespace Zetori.Zfx.Shaders
         {
             Shader? blocks = ShaderLibrary.Find(ShaderLibrary.Blocks);
             ComputeShader? light = ShaderLibrary.Compute(ShaderLibrary.MapLight);
-            if (blocks != null && light != null && SystemInfo.supportsComputeShaders && SystemInfo.supports3DRenderTextures) return new WholeMapLight(blocks, light);
-            Log.WarningOnce("zfx-map-light", "This graphics card cannot run Map Light, so ZFX leaves it out.");
-            return null;
+            if (blocks == null || light == null || !SystemInfo.supportsComputeShaders || !SystemInfo.supports3DRenderTextures || !light.HasKernel("Gather") || !light.IsSupported(light.FindKernel("Gather")))
+            {
+                Log.WarningOnce("zfx-map-light", "This graphics card cannot run Map Light, so ZFX leaves it out.");
+                return null;
+            }
+            return new WholeMapLight(blocks, light);
         }
 
         private void ForgetCover()
@@ -153,14 +158,18 @@ namespace Zetori.Zfx.Shaders
         {
             ForgetCover();
             atlases?.Refresh();
-            wholeMap?.Forget();
+            wholeMap?.Refresh();
         }
 
         private void OnLookChanged() => lookChanged = true;
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ForgetMap();
 
-        private void OnSceneUnloaded(Scene scene) => ForgetMap();
+        private void OnSceneUnloaded(Scene scene)
+        {
+            ForgetMap();
+            wholeMap?.Forget();
+        }
 
         private void OnZoneChange(ZoneData[] zones) => ForgetMap();
 
@@ -287,7 +296,7 @@ namespace Zetori.Zfx.Shaders
 
         private bool AllRest => (WindowRests || !Settings.OnScreen.Value) && HeadsetRests;
 
-        private bool NeedsCover => look.Uses(ZfxControl.LiveRays) || look.Uses(ZfxControl.WorldShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SunDust);
+        private bool NeedsCover => look.Uses(ZfxControl.LiveRays) || look.Uses(ZfxControl.WorldShadows) || look.Uses(ZfxControl.LeafGlow) || look.Uses(ZfxControl.SunDust) || (look.Uses(ZfxControl.MapLight) && WindowRelights);
 
         private void CoverWorld()
         {
@@ -320,11 +329,11 @@ namespace Zetori.Zfx.Shaders
         private void BounceLight()
         {
             if (wholeMap == null || WindowRests || !WindowRelights || !look.Uses(ZfxControl.MapLight) || !ZfxBudget.BouncesAround(WindowQuality, EasesWindow)) return;
-            if (!TryCoverCentre(out Vector3 viewer, out _, out int layers)) return;
+            if (!TryWindowCentre(out Vector3 viewer, out int layers)) return;
             try
             {
-                if (wholeMap.Redraws(viewer, Time.unscaledTime)) wholeMap.Draw(layers, coverSubjects.Gather());
-                wholeMap.Light(ref environment, ZfxBudget.For(WindowQuality).MapRays);
+                if (wholeMap.Redraws(NearGround(viewer), Time.unscaledTime)) wholeMap.Draw(layers, coverSubjects.Gather());
+                wholeMap.Light(ref environment, ZfxBudget.For(WindowQuality).MapRays, Mathf.Min(1f, look[ZfxControl.LampLight]));
             }
             catch (Exception e) { Log.ExceptionOnce("zfx-map-light-draw", e, "Lighting the whole map failed"); }
         }
@@ -367,12 +376,25 @@ namespace Zetori.Zfx.Shaders
             quality = HeadsetQuality;
             if (headsetInUse && Settings.InHeadset.Value && !PictureClock.Paced && TryPlayerCentre(out centre, out layers)) return true;
             quality = WindowQuality;
-            if (!Settings.OnScreen.Value) return false;
+            return Settings.OnScreen.Value && TryWindowCentre(out centre, out layers);
+        }
+
+        private static bool TryWindowCentre(out Vector3 centre, out int layers)
+        {
             CameraWrapper? output = CameraManager.camera;
             if (output == null || !output.IsAlive) return TryPlayerCentre(out centre, out layers);
             centre = output.Transform.position;
             layers = output.Camera.cullingMask;
             return true;
+        }
+
+        private static Vector3 NearGround(Vector3 viewer)
+        {
+            GTPlayer? player = GTPlayer.Instance;
+            int layers = player != null ? player.locomotionEnabledLayers.value : Physics.DefaultRaycastLayers;
+            if (Physics.Raycast(viewer, Vector3.down, out RaycastHit ground, GroundSearch, layers, QueryTriggerInteraction.Ignore))
+                viewer.y = Mathf.Min(viewer.y, ground.point.y + HighestAboveGround);
+            return viewer;
         }
 
         private static bool TryPlayerCentre(out Vector3 centre, out int layers)

@@ -67,8 +67,10 @@ namespace Zetori.Zfx.Shaders.MapLighting
             commands.Clear();
             commands.SetBufferCounterValue(list, 0);
             commands.SetComputeTextureParam(shader, mark, ZfxShaderIds.MapBlocks, blocks);
+            commands.SetComputeTextureParam(shader, mark, MapLightIds.Written, work);
             commands.SetComputeBufferParam(shader, mark, MapLightIds.Found, list);
             commands.DispatchCompute(shader, mark, Probes / 8, 1, 1);
+            commands.CopyTexture(work, light);
             commands.CopyCounterValue(list, length, 0);
             commands.SetComputeBufferParam(shader, count, MapLightIds.Count, length);
             commands.SetComputeBufferParam(shader, count, MapLightIds.Groups, groups);
@@ -89,7 +91,7 @@ namespace Zetori.Zfx.Shaders.MapLighting
             return sudden;
         }
 
-        internal void Advance(Texture blocks, Vector4 start, in ZfxEnvironment environment, int rays)
+        internal void Advance(Texture blocks, Vector4 start, in ZfxEnvironment environment, int rays, float glow)
         {
             if (light == null || environment.SkyMap == null) return;
             if (ChangedSuddenly(environment)) schedule.Restart();
@@ -107,7 +109,7 @@ namespace Zetori.Zfx.Shaders.MapLighting
             {
                 seed = (seed + 1) % SeedCycle;
                 commands.SetComputeIntParam(shader, MapLightIds.Part, (schedule.First + step) % LightSchedule.ProbeParts);
-                commands.SetComputeVectorParam(shader, MapLightIds.Gather, new Vector4(rays, schedule.Settling ? SettlingBlend : SteadyBlendPerRay * rays, seed, 0f));
+                commands.SetComputeVectorParam(shader, MapLightIds.Gather, new Vector4(rays, schedule.Settling ? SettlingBlend : SteadyBlendPerRay * rays, seed, glow));
                 commands.DispatchCompute(shader, gather, groups, 0);
             }
             commands.CopyTexture(work, light);
