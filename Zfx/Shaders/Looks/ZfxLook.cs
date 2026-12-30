@@ -6,6 +6,8 @@ namespace Zetori.Zfx.Shaders.Looks
 {
     internal sealed class ZfxLook
     {
+        private const float SunPerStep = 0.8f;
+
         internal static readonly ZfxLook Plain = CreatePlain();
 
         private readonly float[] values = new float[ZfxControls.Count];
@@ -20,6 +22,10 @@ namespace Zetori.Zfx.Shaders.Looks
             get => values[(int)control];
             set => values[(int)control] = ZfxControls.Of(control).Clamp(value);
         }
+
+        internal float SunBoost => (this[ZfxControl.SunLight] - ZfxControls.Of(ZfxControl.SunLight).Default) * SunPerStep;
+
+        internal float SkyBoost => this[ZfxControl.SkyLight] - ZfxControls.Of(ZfxControl.SkyLight).Default;
 
         internal float MapLight => this[ZfxControl.MapLight] * this[ZfxControl.OwnLight];
 

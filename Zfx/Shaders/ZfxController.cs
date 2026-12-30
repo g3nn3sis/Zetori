@@ -278,6 +278,8 @@ namespace Zetori.Zfx.Shaders
                 LightDirection = sky.LightDirection,
                 SunColor = sky.SunColor.linear,
                 SunVisibility = Mathf.Clamp01(sky.SunLight * (1f - rain * 0.7f)) * changingLight,
+                SunBoost = look.SunBoost,
+                SkyBoost = look.SkyBoost,
                 FogColor = sky.Haze.linear,
                 Rain = rain,
                 Soaked = soaked,

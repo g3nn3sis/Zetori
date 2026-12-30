@@ -79,6 +79,11 @@ namespace Zetori.Sky
             OwnSky.Value = string.Empty;
         }
 
+        internal void Replace(SkyScene former, SkyScene wanted)
+        {
+            if (Read().Equals(former)) Write(wanted);
+        }
+
         private SkyScene Read() =>
             new SkyScene(Mode.Value, HoldTime.Value, Hour.Value, Moon.Value, Clouds.Value, CloudDrift.Value, Stars.Value, Galaxy.Value, Haze.Value, Brightness.Value, Saturation.Value);
 

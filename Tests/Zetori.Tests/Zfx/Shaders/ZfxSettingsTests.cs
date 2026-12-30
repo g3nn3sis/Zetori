@@ -116,6 +116,66 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.Classic)!.Look));
         }
 
+        [Theory]
+        [InlineData(ZfxPresets.DefaultName)]
+        [InlineData("First Light")]
+        [InlineData("Summer Noon")]
+        [InlineData("Morning Mist")]
+        [InlineData("After The Rain")]
+        [InlineData("Last Light")]
+        [InlineData("Afterglow")]
+        [InlineData("Full Moon")]
+        [InlineData("Milky Way")]
+        public void AnUntouchedPresetMovesToItsNewValues(string name)
+        {
+            foreach (ZfxPreset former in FormerPresets.Named(name))
+            {
+                settings.Use(former);
+                Assert.Same(former, settings.Upgrade(Stored(control => control != ZfxControl.LampColor)));
+                Assert.Equal(name, settings.Preset.Value);
+                Assert.True(Current().Matches(ZfxPresets.Find(name)!.Look));
+            }
+        }
+
+        [Fact]
+        public void AReleasedPresetWithoutTheNewestSlidersMovesToo()
+        {
+            settings.Use(FormerPresets.Named("Last Light").Last());
+            settings.Upgrade(Stored(control => control is not (ZfxControl.LampColor or ZfxControl.Materials or ZfxControl.MapLight or ZfxControl.SnowSparkle)));
+            Assert.True(Current().Matches(ZfxPresets.Find("Last Light")!.Look));
+        }
+
+        [Fact]
+        public void AChangedPresetKeepsItsSliders()
+        {
+            ZfxPreset former = FormerPresets.Named("Last Light").First();
+            settings.Use(former);
+            settings.Of(ZfxControl.Bloom).Value = 0.9f;
+            Assert.Null(settings.Upgrade(Stored(control => control != ZfxControl.LampColor)));
+            Assert.Equal(0.9f, settings.Of(ZfxControl.Bloom).Value);
+            Assert.Equal(former.Look[ZfxControl.Exposure], settings.Of(ZfxControl.Exposure).Value);
+            Assert.Equal(ZfxPresets.Find("Last Light")!.Look[ZfxControl.LampColor], settings.Of(ZfxControl.LampColor).Value);
+        }
+
+        [Fact]
+        public void AnUpdateRunsOnce()
+        {
+            ZfxPreset former = FormerPresets.Named("Last Light").First();
+            settings.Use(former);
+            Assert.Null(settings.Upgrade(Stored(_ => true)));
+            Assert.True(Current().Matches(former.Look));
+        }
+
+        [Theory]
+        [InlineData(ZfxPresets.Classic)]
+        [InlineData(ZfxPresets.ClearView)]
+        public void ClassicAndClearViewDoNotMove(string name)
+        {
+            settings.Use(ZfxPresets.Find(name)!);
+            Assert.Null(settings.Upgrade(Stored(control => control != ZfxControl.LampColor)));
+            Assert.True(Current().Matches(ZfxPresets.Find(name)!.Look));
+        }
+
         private void UseFormerNatural()
         {
             settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);

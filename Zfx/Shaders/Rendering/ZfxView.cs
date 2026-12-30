@@ -370,7 +370,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         }
 
         private void SetRelit(bool splitsPicture) =>
-            material.SetVector(ZfxShaderIds.Relit, new Vector4(splitsPicture ? 1f : 0f, SeesFinishedLight ? 1f : 0f, SeesFinishedLight ? FinishedBounce : GuessedBounce, Mathf.Lerp(DaySkyColor, NightSkyColor, environment.Night)));
+            material.SetVector(ZfxShaderIds.Relit, new Vector4(splitsPicture ? 1f : 0f, SeesFinishedLight ? 1f : 0f, SeesFinishedLight ? FinishedBounce : GuessedBounce, Mathf.Lerp(DaySkyColor, NightSkyColor, environment.Night) * (1f + environment.SkyBoost)));
 
         private void ReadSurfaces()
         {

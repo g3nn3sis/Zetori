@@ -16,6 +16,8 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal Vector3 LightDirection;
         internal Color SunColor;
         internal float SunVisibility;
+        internal float SunBoost;
+        internal float SkyBoost;
         internal Color FogColor;
         internal float FogBase;
         internal float Rain;

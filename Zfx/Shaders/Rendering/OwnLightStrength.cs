@@ -15,13 +15,14 @@ namespace Zetori.Zfx.Shaders.Rendering
         private const float LowSunGain = 1.5f;
         private const float LowSkyGain = 2.1f;
         private const float HighSun = 0.55f;
+        private const float SkyPerBoost = 0.6f;
 
         internal static float SunHeight(in ZfxEnvironment environment) => Mathf.InverseLerp(0f, HighSun, environment.SunDirection.y);
 
         internal static float Sun(in ZfxEnvironment environment) =>
-            Mathf.Lerp(DaySun * Mathf.Lerp(LowSunGain, 1f, SunHeight(environment)), NightMoon, environment.Night) * environment.SunVisibility;
+            Mathf.Lerp(DaySun * Mathf.Lerp(LowSunGain, 1f, SunHeight(environment)), NightMoon, environment.Night) * environment.SunVisibility * (1f + environment.SunBoost);
 
         internal static float Sky(in ZfxEnvironment environment) =>
-            Mathf.Lerp(DaySky * Mathf.Lerp(LowSkyGain, 1f, SunHeight(environment)), NightSky, environment.Night);
+            Mathf.Lerp(DaySky * Mathf.Lerp(LowSkyGain, 1f, SunHeight(environment)), NightSky, environment.Night) * (1f + environment.SkyBoost * SkyPerBoost);
     }
 }

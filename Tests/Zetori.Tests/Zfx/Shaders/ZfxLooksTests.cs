@@ -64,6 +64,27 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
+        public void ScenePresetsLeaveTheColourFiltersAlone()
+        {
+            var natural = new ZfxLook();
+            var filters = new[] { ZfxControl.Temperature, ZfxControl.Tint, ZfxControl.ShadowHue, ZfxControl.ShadowTint, ZfxControl.HighlightHue, ZfxControl.HighlightTint };
+            foreach (ZfxPreset scene in ZfxPresets.All.Where(preset => preset.Sky != null))
+                Assert.All(filters, filter => Assert.Equal(natural[filter], scene.Look[filter]));
+        }
+
+        [Fact]
+        public void NaturalLeavesOwnLightAtItsUsualStrength()
+        {
+            var look = new ZfxLook();
+            Assert.Equal(0f, look.SunBoost);
+            Assert.Equal(0f, look.SkyBoost);
+            look[ZfxControl.SunLight] = 0f;
+            look[ZfxControl.SkyLight] = 0f;
+            Assert.InRange(look.SunBoost, -0.99f, -0.1f);
+            Assert.InRange(look.SkyBoost, -0.99f, -0.1f);
+        }
+
+        [Fact]
         public void LooksClampToTheirRange()
         {
             var look = new ZfxLook { [ZfxControl.Bloom] = 99f, [ZfxControl.Contrast] = -9f };

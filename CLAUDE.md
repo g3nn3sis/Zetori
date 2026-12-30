@@ -395,6 +395,10 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Check anything that is spread over frames with real frames passing. Work done all at once in a test hides requests that expire.
 - `ZfxControls` defaults are Natural. When they change, `ClassicLook` holds the former values for Natural Classic and Clear View, and a new
   control needs its value there.
+- Scene presets are lit scenes: change the hour, sky, air, exposure, Sun Light and Sky Light, never Temperature, Tint or the tone hues.
+  With Own Light on, Sun Light and Sky Light set how strong the sun and sky are around Natural's values (`ZfxLook.SunBoost`, `SkyBoost`).
+- When a preset's values change, add its old ones to `FormerPresets` and gate `ZfxSettings.Upgrade` on a control that is new in that version,
+  so an untouched preset moves on and changed sliders stay.
 - A video export runs slower or faster than real time. Anything in the picture that moves by itself steps with `PictureClock.Step`,
   not `Time.unscaledDeltaTime`, or it runs at the wrong speed in the video.
 - Desktop controls already play interaction cues through `DesktopHost`; elsewhere call `InteractionSounds.Play`, which

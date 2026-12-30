@@ -27,6 +27,19 @@ namespace Zetori.Tests.Sky
         public void DamagedScenesAreRefused(string text) => Assert.False(SkyScene.TryParse(text, out _));
 
         [Fact]
+        public void AnUntouchedSceneMovesToItsNewSky()
+        {
+            SkyScene former = SkyScene.At(17f, 1f, haze: 1.2f);
+            SkyScene wanted = SkyScene.At(17.6f, 1f, haze: 1.2f);
+            settings.Use(former);
+            settings.Replace(former, wanted);
+            Assert.Equal(17.6f, settings.Hour.Value);
+            settings.Hour.Value = 12f;
+            settings.Replace(former, wanted);
+            Assert.Equal(12f, settings.Hour.Value);
+        }
+
+        [Fact]
         public void LeavingTheScenesBringsBackYourOwnSky()
         {
             settings.Saturation.Value = 1.5f;

@@ -36,6 +36,7 @@ using Zetori.Sky;
 using Zetori.UI.Desktop.Styling;
 using Zetori.Zfx.Effects;
 using Zetori.Zfx.Shaders;
+using Zetori.Zfx.Shaders.Looks;
 using Zetori.UI.Gradients;
 
 namespace Zetori.Base.Config
@@ -611,7 +612,7 @@ namespace Zetori.Base.Config
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 
             SeedOverlayFonts(stored);
-            Zfx.Upgrade(stored);
+            if (Zfx.Upgrade(stored) is { Sky: { } formerSky } && ZfxPresets.Find(Zfx.Preset.Value)?.Sky is { } sky) Sky.Replace(formerSky, sky);
             Style.Upgrade(stored);
             BindPanelPositions(config);
             SettingsHistory.Track(config);
@@ -770,6 +771,7 @@ namespace Zetori.Base.Config
                 config.Reload();
                 HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(text);
                 ResetUnstored(config, stored);
+                Zfx.FillMissing(stored);
                 Style.Upgrade(stored);
             }
             FontChoices.Resolve();

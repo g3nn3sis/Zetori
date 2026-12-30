@@ -78,12 +78,19 @@ namespace Zetori.Zfx.Shaders
             for (int i = 0; i < controls.Length; i++) look[(ZfxControl)i] = controls[i].Value;
         }
 
-        internal void Upgrade(HashSet<(string Section, string Key)> stored)
+        internal ZfxPreset? Upgrade(HashSet<(string Section, string Key)> stored)
         {
             bool natural = Preset.Value == ZfxPresets.DefaultName;
             bool first = !stored.Contains(KeyOf(ZfxControl.WorldShadows)) && Holds(FormerNatural.ValueOf, stored);
-            if (natural && (first || Holds(control => ClassicLook.Look[control], stored))) Use(ZfxPresets.Find(ZfxPresets.DefaultName)!);
+            if (natural && (first || Holds(control => ClassicLook.Look[control], stored)))
+            {
+                Use(ZfxPresets.Find(ZfxPresets.DefaultName)!);
+                return null;
+            }
+            ZfxPreset? former = stored.Contains(KeyOf(ZfxControl.LampColor)) ? null : FormerPresets.Named(Preset.Value).FirstOrDefault(preset => Holds(control => preset.Look[control], stored));
+            if (former != null && ZfxPresets.Find(former.Name) is { } renewed) Use(renewed);
             else FillMissing(stored);
+            return former;
         }
 
         private bool Holds(Func<ZfxControl, float> expected, HashSet<(string Section, string Key)> stored)
