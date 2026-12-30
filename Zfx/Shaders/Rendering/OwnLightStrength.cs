@@ -8,9 +8,9 @@ namespace Zetori.Zfx.Shaders.Rendering
 {
     internal static class OwnLightStrength
     {
-        private const float DaySun = 2.1f;
+        private const float DaySun = 2.9f;
         private const float NightMoon = 0.6f;
-        private const float DaySky = 0.4f;
+        private const float DaySky = 0.37f;
         private const float NightSky = 1.1f;
         private const float LowSunGain = 1.5f;
         private const float LowSkyGain = 2.1f;

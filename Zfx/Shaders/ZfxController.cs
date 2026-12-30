@@ -362,7 +362,7 @@ namespace Zetori.Zfx.Shaders
         private void LightLamps()
         {
             if (AllRest || !look.Uses(ZfxControl.LampLight) || !TryCoverCentre(out Vector3 viewer, out _, out _)) return;
-            lamps.Find(viewer);
+            lamps.Find(viewer, look[ZfxControl.LampColor]);
             environment.Lamps = lamps.Board.Places;
             environment.LampColors = lamps.Board.Colors;
             environment.LampCount = lamps.Board.Count;

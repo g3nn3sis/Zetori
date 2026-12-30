@@ -12,6 +12,7 @@ namespace Zetori.Zfx.Shaders.Looks
         Radius,
         OwnLight,
         LampLight,
+        LampColor,
         SkyLight,
         SunLight,
         SunShadows,

@@ -40,7 +40,7 @@ namespace Zetori.Zfx.Shaders.Lamps
             if (!Busy) waiting = Array.Empty<Renderer>();
         }
 
-        internal void Offer(LampBoard board, Vector3 viewer)
+        internal void Offer(LampBoard board, Vector3 viewer, float colorKept)
         {
             for (int i = 0; i < found.Count; i++)
             {
@@ -49,7 +49,7 @@ namespace Zetori.Zfx.Shaders.Lamps
                 Bounds bounds = renderer.bounds;
                 float size = bounds.extents.magnitude;
                 float range = Mathf.Clamp(size * RangePerMetre, LeastRange, MostRange);
-                board.Offer(new Lamp(bounds.center, range, color * (Strength * Mathf.Clamp(size, 0.15f, 1.5f)), size), viewer);
+                board.Offer(new Lamp(bounds.center, range, LampFinder.Softened(color, colorKept) * (Strength * Mathf.Clamp(size, 0.15f, 1.5f)), size), viewer);
             }
         }
 

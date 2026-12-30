@@ -672,12 +672,21 @@ float3 ZfxNightLamps(float3 baked)
     return lerp(float3(warm, min(warm.r, warm.g) * 0.35), baked, white) * smoothstep(0.03, 0.16, max(warm.r, warm.g));
 }
 
+float3 ZfxSoftLamps(float3 lamps)
+{
+    float warmest = max(lamps.r, lamps.g);
+    float peak = max(ZfxMax(lamps), 1e-4);
+    float split = max((warmest - min(lamps.r, lamps.g)) / max(warmest, peak * 0.05), (lamps.b - warmest) / peak);
+    float amount = (1.0 - _ZfxLampSettings.w) * smoothstep(0.5, 0.85, split);
+    return lerp(lamps, ZfxLuma(lamps) * float3(1.379, 0.938, 0.498), amount) / (1.0 + amount * peak * 0.35);
+}
+
 float3 ZfxRelitSurface(ZfxSpot spot, ZfxMatter matter, float3 painted, float3 view)
 {
     float3 baked = min(max(spot.source - matter.emission, 0.0) / max(painted, 0.03), 2.5);
     float3 usual = max(ZfxFirstEye(0.5), 0.02);
     float share = min(min(baked.r / usual.r, baked.g / usual.g), baked.b / usual.b);
-    float3 lamps = lerp(ZfxDayLamps(baked, usual, share), ZfxNightLamps(baked), _ZfxOwnFloor.a) * (1.0 - matter.player);
+    float3 lamps = ZfxSoftLamps(lerp(ZfxDayLamps(baked, usual, share), ZfxNightLamps(baked), _ZfxOwnFloor.a)) * (1.0 - matter.player);
     float3 cast = lerp(1.0, usual / max(ZfxLuma(usual), 0.02), _ZfxSky.w);
     float3 hue = max(lerp(ZfxLuma(spot.above), spot.above, 0.4), _ZfxOwnFloor.rgb) * cast;
     float3 sheltered = hue / max(ZfxLuma(hue), 1e-3) * (ZfxLuma(usual) * min(share, 1.4) * 0.55 * spot.occlusion);

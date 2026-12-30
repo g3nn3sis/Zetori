@@ -238,6 +238,7 @@
 		<Compile Include="..\..\Zfx\Effects\Engine\Fire\FireStage.cs" />
 		<Compile Include="..\..\Zfx\Shaders\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Shaders\FocusRule.cs" />
+		<Compile Include="..\..\Zfx\Shaders\Lamps\LampTint.cs" />
 		<Compile Include="..\..\Zfx\Shaders\MapLightVote.cs" />
 		<Compile Include="..\..\Zfx\Shaders\MapLighting\GridStep.cs" />
 		<Compile Include="..\..\Zfx\Shaders\MapLighting\MapGrid.cs" />

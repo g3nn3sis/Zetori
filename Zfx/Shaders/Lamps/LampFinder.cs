@@ -38,16 +38,22 @@ namespace Zetori.Zfx.Shaders.Lamps
 
         internal void Forget() => nextScan = Time.unscaledTime + SettleSeconds;
 
-        internal void Find(Vector3 viewer)
+        internal void Find(Vector3 viewer, float colorKept)
         {
             if (glows.Busy) glows.Continue();
             else if (Time.unscaledTime >= nextScan) Scan();
             board.Clear();
             foreach (Campfire fire in fires) OfferFire(fire, viewer);
-            foreach (Light light in lights) OfferLight(light, viewer);
+            foreach (Light light in lights) OfferLight(light, viewer, colorKept);
             OfferPlayers(viewer);
             if (EffectController.Glows is { } effects) OfferEffects(effects, viewer);
-            glows.Offer(board, viewer);
+            glows.Offer(board, viewer, colorKept);
+        }
+
+        internal static Vector3 Softened(Vector3 color, float kept)
+        {
+            (float red, float green, float blue) = LampTint.Soften((color.x, color.y, color.z), kept);
+            return new Vector3(red, green, blue);
         }
 
         private void Scan()
@@ -75,11 +81,11 @@ namespace Zetori.Zfx.Shaders.Lamps
             board.Offer(new Lamp(place + Vector3.up * FireHeight, FireRange, EffectLight.OfFire(FireColor) * Flicker(place), FireSize), viewer);
         }
 
-        private void OfferLight(Light light, Vector3 viewer)
+        private void OfferLight(Light light, Vector3 viewer, float colorKept)
         {
             if (light == null || !light.isActiveAndEnabled || light.type is not (LightType.Point or LightType.Spot) || light.intensity <= 0f || IsBaked(light)) return;
             Color color = light.color.linear * Mathf.Min(light.intensity * LightStrength, 4f);
-            board.Offer(new Lamp(light.transform.position, Mathf.Clamp(light.range, 1f, LongestRange), new Vector3(color.r, color.g, color.b), 0.1f), viewer);
+            board.Offer(new Lamp(light.transform.position, Mathf.Clamp(light.range, 1f, LongestRange), Softened(new Vector3(color.r, color.g, color.b), colorKept), 0.1f), viewer);
         }
 
         private void OfferPlayers(Vector3 viewer)

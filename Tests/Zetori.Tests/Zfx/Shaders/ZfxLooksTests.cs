@@ -46,6 +46,7 @@ namespace Zetori.Tests.Zfx.Shaders
         [InlineData((int)ZfxControl.Materials, 0f, 0f)]
         [InlineData((int)ZfxControl.MapLight, 0f, 0f)]
         [InlineData((int)ZfxControl.LampLight, 0f, 0f)]
+        [InlineData((int)ZfxControl.LampColor, 1f, 1f)]
         [InlineData((int)ZfxControl.SunLight, 0.75f, 0f)]
         [InlineData((int)ZfxControl.Reflections, 0.38f, 0f)]
         [InlineData((int)ZfxControl.Exposure, 0.04f, 0.18f)]
