@@ -27,6 +27,7 @@ using Zetori.Zfx.Shaders.Cover;
 using Zetori.Zfx.Shaders.Grading;
 using Zetori.Zfx.Shaders.Lamps;
 using Zetori.Zfx.Shaders.Looks;
+using Zetori.Zfx.Shaders.MapLighting;
 using Zetori.Zfx.Shaders.Rendering;
 using Zetori.Zfx.Shaders.Surfaces.Materials;
 
@@ -72,6 +73,7 @@ namespace Zetori.Zfx.Shaders
         private readonly MapLight mapLight = new MapLight();
         private GradeTexture? grade;
         private AtlasReader? atlases;
+        private WholeMapLight? wholeMap;
         private ZfxEnvironment environment;
         private Texture? gameSkyMap;
         private Camera? gameWindow;
@@ -107,6 +109,7 @@ namespace Zetori.Zfx.Shaders
             base.Awake();
             grade = new GradeTexture();
             atlases = CreateAtlasReader();
+            wholeMap = CreateWholeMapLight();
             foreach (ConfigEntry<float> control in Settings.Controls) WatchSetting(control, OnLookChanged);
             WatchSetting(Settings.Strength, OnLookChanged);
             WatchSetting(Settings.ScreenQuality, governor.Reset);
@@ -128,6 +131,15 @@ namespace Zetori.Zfx.Shaders
             return print != null && catalogue != null ? new AtlasReader(print, SurfaceCatalogue.Parse(Encoding.ASCII.GetString(catalogue))) : null;
         }
 
+        private static WholeMapLight? CreateWholeMapLight()
+        {
+            Shader? blocks = ShaderLibrary.Find(ShaderLibrary.Blocks);
+            ComputeShader? light = ShaderLibrary.Compute(ShaderLibrary.MapLight);
+            if (blocks != null && light != null && SystemInfo.supportsComputeShaders && SystemInfo.supports3DRenderTextures) return new WholeMapLight(blocks, light);
+            Log.WarningOnce("zfx-map-light", "This graphics card cannot run Map Light, so ZFX leaves it out.");
+            return null;
+        }
+
         private void ForgetCover()
         {
             nearSun.Forget();
@@ -141,6 +153,7 @@ namespace Zetori.Zfx.Shaders
         {
             ForgetCover();
             atlases?.Refresh();
+            wholeMap?.Forget();
         }
 
         private void OnLookChanged() => lookChanged = true;
@@ -181,6 +194,7 @@ namespace Zetori.Zfx.Shaders
             Govern(deltaTime);
             environment = Surroundings(deltaTime);
             CoverWorld();
+            BounceLight();
             LightLamps();
             ReadMaterials();
             Prune();
@@ -301,6 +315,18 @@ namespace Zetori.Zfx.Shaders
             if (!airy) return;
             environment.FarSkyCover = farSky.Texture;
             environment.FarSkyMatrix = farSky.WorldToMap;
+        }
+
+        private void BounceLight()
+        {
+            if (wholeMap == null || WindowRests || !WindowRelights || !look.Uses(ZfxControl.MapLight) || !ZfxBudget.BouncesAround(WindowQuality, EasesWindow)) return;
+            if (!TryCoverCentre(out Vector3 viewer, out _, out int layers)) return;
+            try
+            {
+                if (wholeMap.Redraws(viewer, Time.unscaledTime)) wholeMap.Draw(layers, coverSubjects.Gather());
+                wholeMap.Light(ref environment, ZfxBudget.For(WindowQuality).MapRays);
+            }
+            catch (Exception e) { Log.ExceptionOnce("zfx-map-light-draw", e, "Lighting the whole map failed"); }
         }
 
         private void ReadMaterials()
@@ -483,6 +509,7 @@ namespace Zetori.Zfx.Shaders
             farSky.Dispose();
             gameSky.Dispose();
             atlases?.Dispose();
+            wholeMap?.Dispose();
             grade?.Dispose();
             grade = null;
             WindowReducedTo = null;

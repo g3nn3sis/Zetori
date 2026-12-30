@@ -6,6 +6,7 @@
 #define ZFX_LIGHTING_INCLUDED
 
 #include "ZfxMatter.hlsl"
+#include "ZfxProbes.hlsl"
 
 static const float2 ZfxPaintedMoon = float2(0.24, 0.32);
 
@@ -164,6 +165,24 @@ float3 ZfxLampLight(float3 origin, float3 world, float3 normal, float2 pixel)
     return min(light, 8.0);
 }
 
+bool ZfxChooseProbe(float3 world, float3 normal, float2 pixel, out int3 probe)
+{
+    float3 from = world + normal * 0.6;
+    float3 place = ZfxProbePlace(from);
+    int3 corner = int3(floor(place));
+    float3 share = place - corner;
+    probe = corner;
+    for (int i = 0; i < 4; i++)
+    {
+        float2 pair = ZfxNoise2(pixel + i * 23.0, _ZfxFrame.x + i * 5.0);
+        float3 random = float3(pair, ZfxNoise(pixel + 131.0 + i * 41.0, _ZfxFrame.x + i * 3.0));
+        probe = corner + (random < share ? 1 : 0);
+        float3 stands = _ZfxGridStart.xyz + (probe + 0.5) * ZfxProbeSize;
+        if (ZfxProbeTrust(probe) > 0.0 && dot(stands - world, normal) > -0.3 && !ZfxBlocked(from, stands)) return true;
+    }
+    return false;
+}
+
 ZfxTraced ZfxTraceFragment(ZfxVaryings input)
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -186,7 +205,12 @@ ZfxTraced ZfxTraceFragment(ZfxVaryings input)
     int steps = (int)_ZfxTrace.y;
     float reach = _ZfxTrace.x;
     float3 light = 0.0;
+    float3 around = 0.0;
     float open = 0.0;
+    int3 probe = 0;
+    bool reached = false;
+    [branch]
+    if (_ZfxMapLight.x > 0.0) reached = ZfxChooseProbe(spot, normal, input.positionCS.xy, probe);
     for (int i = 0; i < rays; i++)
     {
         float2 random = ZfxNoise2(input.positionCS.xy + i * 17.0, _ZfxFrame.x + i * 7.0);
@@ -196,16 +220,19 @@ ZfxTraced ZfxTraceFragment(ZfxVaryings input)
         {
             float3 bounced = ZfxSeenLight(hit.uv);
             if (_ZfxOwn.w > 0.5 && _ZfxRelit.y < 0.5) bounced += ZFX_POINT(_ZfxEmission, hit.uv).rgb * _ZfxLampSettings.y;
-            light += min(bounced, 6.0) * (1.0 - hit.travelled * hit.travelled);
+            float near = reached ? saturate(1.5 - hit.travelled * reach * 0.5) : 1.0;
+            light += min(bounced, 6.0) * ((1.0 - hit.travelled * hit.travelled) * near);
+            if (reached) around += ZfxProbeLight(probe, direction) * (1.0 - near);
             open += hit.travelled;
         }
         else
         {
             light += ZfxSkyLight(direction, 5.0) * _ZfxRelight.y * saturate(direction.y * 0.7 + 0.4) * output.shadow.y;
+            if (reached) around += ZfxProbeLight(probe, direction);
             open += 1.0;
         }
     }
-    light = light / rays * (_ZfxLighting.y * _ZfxRelit.z);
+    light = light / rays * (_ZfxLighting.y * _ZfxRelit.z) + around / rays * (_ZfxMapLight.x * lerp(1.0, 0.55, output.shadow.y));
     if (_ZfxLampSettings.x > 0.5) light += ZfxLampLight(origin, ZfxToWorldPosition(position), normal, input.positionCS.xy);
     output.light = float4(light, open / rays);
 
@@ -651,7 +678,8 @@ float3 ZfxRelitSurface(ZfxSpot spot, ZfxMatter matter, float3 painted, float3 vi
     float3 hue = max(lerp(ZfxLuma(spot.above), spot.above, 0.4), _ZfxOwnFloor.rgb) * cast;
     float3 sheltered = hue / max(ZfxLuma(hue), 1e-3) * (ZfxLuma(usual) * min(share, 1.4) * 0.55 * spot.occlusion);
     float3 bounced = spot.light.rgb * spot.fade;
-    float3 relit = lerp(sheltered + bounced, ZfxOwnLight(spot.normal, spot.above * cast, spot.shadow, spot.open, spot.occlusion, bounced), smoothstep(0.05, 0.5, spot.open));
+    float3 indoors = lerp(sheltered + bounced, max(sheltered, sheltered * 0.5 + bounced), saturate(_ZfxMapLight.x));
+    float3 relit = lerp(indoors, ZfxOwnLight(spot.normal, spot.above * cast, spot.shadow, spot.open, spot.occlusion, bounced), smoothstep(0.05, 0.5, spot.open));
     float3 glint = matter.smooth > 0.0 ? _ZfxSunColor.rgb * (ZfxSunGlint(matter.normal, view, matter.smooth) * spot.shadow * _ZfxOwn.y * spot.open) : 0.0;
     return (matter.albedo * (relit + lamps * 0.75) + glint) * 1.6 + ZfxExpand(matter.emission) * 1.2;
 }

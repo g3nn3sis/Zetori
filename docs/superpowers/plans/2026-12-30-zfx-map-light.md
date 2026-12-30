@@ -53,10 +53,10 @@ stand every two metres by tracing rays through the blocks. The existing light tr
 - Produces: `sealed class MapGrid`: `BlockSize = 0.5f`, `BlocksWide = 160`, `BlocksHigh = 80`, `ProbeEvery = 4`, `ProbesWide = 40`, `ProbesHigh = 20`, `Slack = 12f`; `bool Follow(float x, float y, float z)` true when it moved; `GridStep Origin` in probes; `GridStep Shift` since the last move; `bool Jumped` when nothing overlaps; `void Forget()`.
 - Produces: `sealed class LightSchedule`: `LightSchedule(int blockParts, int probeParts)`; `void Advance()`; `int BlockPart`, `int ProbePart`; `bool Settling` for the first full round after `void Restart()`, when all parts run at four times the rate.
 
-- [ ] **Step 1: Write failing tests:** `ItStaysPutForSmallMoves` (11 m), `ItMovesInWholeProbes` (origin times 2 m, shift matches), `AFarMoveIsAJump` (100 m), `ForgettingMovesItAgain`, `EveryPartIsVisitedOncePerRound`, `ARestartSettlesFasterAndThenSlowsDown`.
-- [ ] **Step 2: Run** `dotnet test Tests/Zetori.Tests -c Release --filter "MapGridTests|LightScheduleTests"`. Expected: does not compile.
-- [ ] **Step 3: Implement. Step 4: Run again.** Expected: 6 passed.
-- [ ] **Step 5: Commit** "Place the ZFX map light grid".
+- [x] **Step 1: Write failing tests:** `ItStaysPutForSmallMoves` (11 m), `ItMovesInWholeProbes` (origin times 2 m, shift matches), `AFarMoveIsAJump` (100 m), `ForgettingMovesItAgain`, `EveryPartIsVisitedOncePerRound`, `ARestartSettlesFasterAndThenSlowsDown`.
+- [x] **Step 2: Run** `dotnet test Tests/Zetori.Tests -c Release --filter "MapGridTests|LightScheduleTests"`. Expected: does not compile.
+- [x] **Step 3: Implement. Step 4: Run again.** Expected: 6 passed.
+- [x] **Step 5: Commit** "Place the ZFX map light grid".
 
 ### Task 2: Draw the map into blocks
 
@@ -66,10 +66,10 @@ stand every two metres by tracing rays through the blocks. The existing light tr
 - Consumes: `MapGrid`, `CoverSubjects.Gather()`.
 - Produces: `sealed class MapBlocks : IDisposable { bool Advance(MapGrid grid, int layers, IReadOnlyList<Renderer> excluded); RenderTexture? Colour; RenderTexture? Glow; void Forget(); }`. `Colour` is `R8G8B8A8_UNorm` 160x80x160 with alpha 1 where something stands. `Glow` is `B10G11R11` at half that size. `Advance` returns true on the frame a new set is complete.
 
-- [ ] **Step 1: Write the pass.** An orthographic camera like `CoverMap`'s looks along one axis per frame, three frames in all. `ZfxBlocks.shader` reads base colour and glow as `ZfxSurface.shader` does, moving those reads to a shared `ZfxBase.hlsl`, and writes them from the fragment shader into the back set. The sets swap when all three axes are done, so half-drawn blocks are never used. Redraw when the grid moves, on map events and every 20 s.
-- [ ] **Step 2: Prove it in the probe** with real frames: a cut through the Forest at 1.5 m height beside a camera picture from above. Expected: walls, trunks and floor match, players are absent, and `Forget` during drawing leaves both textures null until the next full set.
-- [ ] **Step 3: Time it.** Expected: at most 1 ms on each of the three frames. Otherwise draw one axis over several frames by layers of the grid.
-- [ ] **Step 4: Build, verify, commit** "Draw the map into light blocks".
+- [x] **Step 1: Write the pass.** An orthographic camera like `CoverMap`'s looks along one axis per frame, three frames in all. `ZfxBlocks.shader` reads base colour and glow as `ZfxSurface.shader` does, moving those reads to a shared `ZfxBase.hlsl`, and writes them from the fragment shader into the back set. The sets swap when all three axes are done, so half-drawn blocks are never used. Redraw when the grid moves, on map events and every 20 s.
+- [x] **Step 2: Prove it in the probe** with real frames: a cut through the Forest at 1.5 m height beside a camera picture from above. Expected: walls, trunks and floor match, players are absent, and `Forget` during drawing leaves both textures null until the next full set.
+- [x] **Step 3: Time it.** Expected: at most 1 ms on each of the three frames. Otherwise draw one axis over several frames by layers of the grid.
+- [x] **Step 4: Build, verify, commit** "Draw the map into light blocks".
 
 ### Task 3: Light the blocks and probes
 
@@ -79,13 +79,13 @@ stand every two metres by tracing rays through the blocks. The existing light tr
 - Consumes: Tasks 1 and 2, and the sun, sky and cover fields of `ZfxEnvironment`.
 - Produces: `sealed class MapProbes : IDisposable { void Advance(MapBlocks blocks, MapGrid grid, in ZfxEnvironment environment, ZfxQuality quality); Texture? Light; Vector4 Origin; void Forget(); }`. `Light` is `R16G16B16A16_SFloat`, 40x20x240: six directions stacked in depth, alpha is how far the probe can be trusted.
 
-- [ ] **Step 1: Kernel `Light`,** one eighth of the blocks a frame: colour times (sun through the cover maps, sky where the cover map is open, plus the probes' last light), plus glow. Colour is capped at 0.8 so the bounce always dies out.
-- [ ] **Step 2: Kernel `Gather`,** one sixteenth of the probes a frame, 32 rays each at Quality and Ultra and 16 at Balanced, up to 40 m through the blocks. A ray that leaves the grid upward takes the sky. New light blends in at 0.2. A probe inside a block gets trust 0.
-- [ ] **Step 3: Kernel `Shift`** moves the probes when the grid moves; new ones start from their nearest neighbour and settle first.
-- [ ] **Step 4: Check in the probe with real frames** and log numbers:
+- [x] **Step 1: Kernel `Light`,** one eighth of the blocks a frame: colour times (sun through the cover maps, sky where the cover map is open, plus the probes' last light), plus glow. Colour is capped at 0.8 so the bounce always dies out.
+- [x] **Step 2: Kernel `Gather`,** one sixteenth of the probes a frame, 32 rays each at Quality and Ultra and 16 at Balanced, up to 40 m through the blocks. A ray that leaves the grid upward takes the sky. New light blends in at 0.2. A probe inside a block gets trust 0.
+- [x] **Step 3: Kernel `Shift`** moves the probes when the grid moves; new ones start from their nearest neighbour and settle first.
+- [x] **Step 4: Check in the probe with real frames** and log numbers:
       a white closed box stays below 0.01 inside; a box with one opening is brightest near it; a wall of one block lets less than 5% through;
       with the sun removed the light falls every round and is below 1% after 2 s; after a 100 m jump it is within 10% of settled in 1 s.
-- [ ] **Step 5: Build, verify, commit** "Bounce sun and sky light around the map".
+- [x] **Step 5: Build, verify, commit** "Bounce sun and sky light around the map".
 
 ### Task 4: Use it
 
@@ -95,18 +95,18 @@ stand every two metres by tracing rays through the blocks. The existing light tr
 - Produces: `ZfxControl.MapLight` after `Bounce`: `Amount(ZfxControl.MapLight, ZfxGroup.Light, "Map Light", 1f, 2f, "Sun and sky light that bounces around the whole map, so shade picks up colour from sunlit cliffs and snow and daylight reaches indoors. Works with Own Light. Never used in the headset.")`
 - Produces: `static bool ZfxBudget.BouncesAround(ZfxQuality quality, bool eased)`: false when eased or at Performance.
 
-- [ ] **Step 1: Write failing tests:** Classic and Clear View hold 0, scenes hold 1, a stored look gets its preset's value, and `MapLightIsLeftOutInTheHeadsetAndAtPerformance`. Run them, implement, run again.
-- [ ] **Step 2: Trace.** A ray that misses on screen takes the probes in its direction in place of the sky guess. A hit on screen stays as it is. Sampling starts half a block off the surface along `ZfxMatter.flat` and weighs the eight probes by trust and by facing.
-- [ ] **Step 3: Indoors.** In `ZfxRelitSurface`, half of the `sheltered` painted light gives way to the probes where they are trusted, so cabins follow the day and lamps keep their colour.
-- [ ] **Step 4: Compare at 0 with the version before this plan,** with Clear View and Natural Classic. Expected: pixel-identical.
-- [ ] **Step 5: Check that turning the camera does not change the light.** The same patch of shade with the sunlit cliff in view and out of view. Expected: within 3%. Log today's value beside it.
-- [ ] **Step 6: Pictures before and after:** the pavilion inside, cliffs in shade and tree shade at noon, dusk and night in Forest, then Canyon, Mountain and Beach. Look for blocks, blotches, leaks, washed-out shade and tinted players. Fix what shows.
-- [ ] **Step 7: Build, verify, commit** "Light shade and cabins from the whole map".
+- [x] **Step 1: Write failing tests:** Classic and Clear View hold 0, scenes hold 1, a stored look gets its preset's value, and `MapLightIsLeftOutInTheHeadsetAndAtPerformance`. Run them, implement, run again.
+- [x] **Step 2: Trace.** A ray that misses on screen takes the probes in its direction in place of the sky guess. A hit on screen stays as it is. Sampling starts half a block off the surface along `ZfxMatter.flat` and weighs the eight probes by trust and by facing.
+- [x] **Step 3: Indoors.** In `ZfxRelitSurface`, half of the `sheltered` painted light gives way to the probes where they are trusted, so cabins follow the day and lamps keep their colour.
+- [x] **Step 4: Compare at 0 with the version before this plan,** with Clear View and Natural Classic. Expected: pixel-identical.
+- [x] **Step 5: Check that turning the camera does not change the light.** The same patch of shade with the sunlit cliff in view and out of view. Expected: within 3%. Log today's value beside it.
+- [x] **Step 6: Pictures before and after:** the pavilion inside, cliffs in shade and tree shade at noon, dusk and night in Forest, then Canyon, Mountain and Beach. Look for blocks, blotches, leaks, washed-out shade and tinted players. Fix what shows.
+- [x] **Step 7: Build, verify, commit** "Light shade and cabins from the whole map".
 
 ### Task 5: Cost, video and docs
 
-- [ ] **Step 1: Time every quality** with the control at 0 and 1. Limits: Balanced at most 0.22 ms more, headset at most 0.1 ms more. Quality and Ultra are reported; above 0.6 ms more, halve the probe rate first.
-- [ ] **Step 2: Exports.** The schedule runs once per picture. While `PictureClock.Paced`, it uses the settling rate, so the first pictures of a video are already lit. Compare picture 1 and picture 60 of a still camera. Expected: within 3%.
-- [ ] **Step 3: Both eyes** match as before. **Step 4:** retake the preview photos.
-- [ ] **Step 5: Docs:** `CLAUDE.md` layout lines for `Zfx/Shaders/MapLighting/` and gotchas (players stay out of the blocks; light must lose energy each bounce), README phrase.
-- [ ] **Step 6: Full tests, `python Tools/verify.py`, commit, then one fresh reviewer,** told to look at behaviour over real frames.
+- [x] **Step 1: Time every quality** with the control at 0 and 1. Limits: Balanced at most 0.22 ms more, headset at most 0.1 ms more. Quality and Ultra are reported; above 0.6 ms more, halve the probe rate first.
+- [x] **Step 2: Exports.** The schedule runs once per picture. While `PictureClock.Paced`, it uses the settling rate, so the first pictures of a video are already lit. Compare picture 1 and picture 60 of a still camera. Expected: within 3%.
+- [x] **Step 3: Both eyes** match as before. **Step 4:** retake the preview photos.
+- [x] **Step 5: Docs:** `CLAUDE.md` layout lines for `Zfx/Shaders/MapLighting/` and gotchas (players stay out of the blocks; light must lose energy each bounce), README phrase.
+- [x] **Step 6: Full tests, `python Tools/verify.py`, commit, then one fresh reviewer,** told to look at behaviour over real frames.

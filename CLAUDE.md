@@ -114,6 +114,7 @@ Zfx/Shaders/Cover/     The cover map: what stands under a roof or a tree
 Zfx/Shaders/Grading/   The colour grading table
 Zfx/Shaders/Surfaces/  Each surface's own colour, normal and glow, drawn for the passes to read
 Zfx/Shaders/Surfaces/Materials/ Recognising the game's snow, rock, bark, planks and stone by their pictures, for Real Materials
+Zfx/Shaders/MapLighting/ Map Light: the map as half-metre blocks, and the light probes that bounce sun and sky light through them
 Zfx/Shaders/Rendering/ The passes, their frame history, jitter and shader values
 Zfx/Effects/           ZFX Effects, realistic effects in place of the game's own: groups, settings and the controller
 Zfx/Effects/Engine/    The effects engine: the scene, its particle layers, what stands in for each game effect, followers and the detail budget
@@ -387,6 +388,11 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   updates. A changed picture turns into an unknown surface and looks as the game draws it. To add surfaces, edit `Tools/Materials/choices.json`
   and run `catalogue.py write`. Two arrays of the same size and slice count are both left out, since the shader tells arrays apart by those.
 - `ZfxMatter.normal` has the detail in it. Passes that denoise or weigh neighbours use `ZfxMatter.flat`, or the detail turns into noise.
+- Map Light draws the map into blocks (`MapBlocks`), one axis a frame, and `ZfxMapLight.compute` lights the probes from the side of a
+  block a ray hits, never from one stored colour, or light leaks through thin walls. Blocks lose at least 30% of the light at each bounce;
+  without that the light grows by itself. Players stay out of the blocks. The gather kernel gives each ray its own thread; looping over
+  rays in one thread cost five times as much.
+- Check anything that is spread over frames with real frames passing. Work done all at once in a test hides requests that expire.
 - `ZfxControls` defaults are Natural. When they change, `ClassicLook` holds the former values for Natural Classic and Clear View, and a new
   control needs its value there.
 - A video export runs slower or faster than real time. Anything in the picture that moves by itself steps with `PictureClock.Step`,

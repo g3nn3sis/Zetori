@@ -8,6 +8,7 @@ namespace Zetori.Zfx.Shaders.Looks
     {
         Occlusion,
         Bounce,
+        MapLight,
         Radius,
         OwnLight,
         LampLight,

@@ -12,6 +12,7 @@ namespace Zetori.Shared.Assets
         internal const string Zfx = "Zfx";
         internal const string Surface = "ZfxSurface";
         internal const string Print = "ZfxPrint";
+        internal const string Blocks = "ZfxBlocks";
         internal const string Sky = "ZetoriSky";
         internal const string SkyMap = "ZetoriSkyMap";
         internal const string Effect = "ZfxEffect";
@@ -31,6 +32,7 @@ namespace Zetori.Shared.Assets
         internal const string FireVolume = "fireVolume";
         internal const string DetailVolume = "detailVolume";
         internal const string Materials = "materials";
+        internal const string MapLight = "ZfxMapLight";
 
         private const string Resource = "Zetori.Shaders.zetori.shaders";
 
@@ -38,6 +40,7 @@ namespace Zetori.Shared.Assets
         private static readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Texture3D> volumes = new Dictionary<string, Texture3D>();
         private static readonly Dictionary<string, Texture2DArray> layers = new Dictionary<string, Texture2DArray>();
+        private static readonly Dictionary<string, ComputeShader> computes = new Dictionary<string, ComputeShader>();
         private static bool loaded;
 
         internal static Shader? Find(string name)
@@ -58,6 +61,12 @@ namespace Zetori.Shared.Assets
             return volumes.TryGetValue(name, out Texture3D? volume) && volume != null ? volume : null;
         }
 
+        internal static ComputeShader? Compute(string name)
+        {
+            if (!loaded) Load();
+            return computes.TryGetValue(name, out ComputeShader? compute) && compute != null ? compute : null;
+        }
+
         internal static Texture2DArray? Layers(string name)
         {
             if (!loaded) Load();
@@ -76,10 +85,11 @@ namespace Zetori.Shared.Assets
             }
             try
             {
-                foreach (string name in new[] { Zfx, Surface, Print, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
+                foreach (string name in new[] { Zfx, Surface, Print, Blocks, Sky, SkyMap, Effect, EffectBend, EffectSolid, EffectGlow, EffectPatch, TaggedSkin, Fire, Coals, FirePlume }) Keep(name, bundle.LoadAsset<Shader>(name));
                 foreach (string name in new[] { Smoke, Splash, Impact, Burst, Plume }) Keep(name, bundle.LoadAsset<Texture2D>(name), pictures);
                 foreach (string name in new[] { FireVolume, DetailVolume }) Keep(name, bundle.LoadAsset<Texture3D>(name), volumes);
                 Keep(Materials, bundle.LoadAsset<Texture2DArray>(Materials), layers);
+                Keep(MapLight, bundle.LoadAsset<ComputeShader>(MapLight), computes);
             }
             finally { bundle.Unload(false); }
         }
@@ -95,7 +105,7 @@ namespace Zetori.Shared.Assets
             shaders[name] = shader;
         }
 
-        private static void Keep<T>(string name, T? picture, Dictionary<string, T> kept) where T : Texture
+        private static void Keep<T>(string name, T? picture, Dictionary<string, T> kept) where T : UnityEngine.Object
         {
             if (picture == null)
             {

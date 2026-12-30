@@ -239,6 +239,9 @@
 		<Compile Include="..\..\Zfx\Shaders\ZfxSettings.cs" />
 		<Compile Include="..\..\Zfx\Shaders\FocusRule.cs" />
 		<Compile Include="..\..\Zfx\Shaders\MapLightVote.cs" />
+		<Compile Include="..\..\Zfx\Shaders\MapLighting\GridStep.cs" />
+		<Compile Include="..\..\Zfx\Shaders\MapLighting\MapGrid.cs" />
+		<Compile Include="..\..\Zfx\Shaders\MapLighting\LightSchedule.cs" />
 		<Compile Include="..\..\Zfx\Shaders\Surfaces\Materials\*.cs" Exclude="..\..\Zfx\Shaders\Surfaces\Materials\AtlasReader.cs;..\..\Zfx\Shaders\Surfaces\Materials\PrintedAtlas.cs" />
 		<Compile Include="..\..\GameCamera\CameraMode.cs" />
 		<Compile Include="..\..\GameCamera\Modes\HeadAim.cs" />

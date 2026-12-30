@@ -68,12 +68,13 @@ namespace Zetori.Tests.Zfx.Shaders
         [InlineData(ZfxPresets.DefaultName, 1f)]
         [InlineData(ZfxPresets.Classic, 0f)]
         [InlineData(ZfxPresets.ClearView, 0f)]
-        public void AStoredLookGetsItsPresetsMaterials(string preset, float expected)
+        public void AStoredLookGetsItsPresetsMaterialsAndMapLight(string preset, float expected)
         {
             settings.Use(ZfxPresets.Find(preset)!);
             settings.Of(ZfxControl.Bloom).Value = 0.9f;
-            settings.Upgrade(Stored(control => control != ZfxControl.Materials));
+            settings.Upgrade(Stored(control => control is not (ZfxControl.Materials or ZfxControl.MapLight)));
             Assert.Equal(expected, settings.Of(ZfxControl.Materials).Value);
+            Assert.Equal(expected, settings.Of(ZfxControl.MapLight).Value);
         }
 
         [Fact]

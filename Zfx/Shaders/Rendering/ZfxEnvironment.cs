@@ -41,6 +41,9 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal Vector4[]? KindShapes;
         internal int KindCount;
         internal Texture? MaterialLayers;
+        internal Texture? MapBlocks;
+        internal Texture? MapProbes;
+        internal Vector4 MapStart;
         internal Vector2 CloudOffset;
         internal float CloudShare;
     }

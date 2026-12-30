@@ -1,0 +1,210 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+#pragma kernel Gather
+#pragma kernel Shift
+#pragma kernel Mark
+#pragma kernel Count
+#pragma kernel Cells
+
+#include "ZfxMatter.hlsl"
+#include "ZfxProbes.hlsl"
+
+#define PROBE_PARTS 16
+#define MOST_STEPS 110
+#define RAY_THREADS 32
+#define CELL 4
+
+RWTexture3D<float4> _ZfxProbesWritten;
+Texture3D<float> _ZfxCells;
+RWTexture3D<float> _ZfxCellsWritten;
+int _ZfxProbePart;
+int4 _ZfxProbeShift;
+float4 _ZfxGather;
+AppendStructuredBuffer<uint> _ZfxProbesFound;
+StructuredBuffer<uint> _ZfxProbeList;
+Buffer<uint> _ZfxProbeCount;
+RWBuffer<uint> _ZfxProbeGroups;
+
+struct BlockHit
+{
+    bool found;
+    bool escaped;
+    float4 block;
+    float3 world;
+    float3 normal;
+};
+
+BlockHit Trace(float3 world, float3 direction)
+{
+    BlockHit hit;
+    hit.found = false;
+    hit.escaped = false;
+    hit.block = 0.0;
+    hit.world = world;
+    hit.normal = 0.0;
+    float3 place = ZfxBlockPlace(world);
+    int3 block = int3(floor(place));
+    int3 forward = direction < 0.0 ? -1 : 1;
+    float3 per = 1.0 / max(abs(direction), 1e-5);
+    float3 next = (direction < 0.0 ? place - block : block + 1.0 - place) * per;
+    float travelled = 0.0;
+    for (int i = 0; i < MOST_STEPS; i++)
+    {
+        int3 cell = block >> 2;
+        [branch]
+        if (_ZfxCells.Load(int4(cell, 0)) <= 0.0)
+        {
+            float3 exits = (direction < 0.0 ? place - cell * CELL : (cell + 1) * CELL - place) * per;
+            float leave = max(min(exits.x, min(exits.y, exits.z)) - 0.01, travelled);
+            int3 last = clamp(int3(floor(place + direction * leave)), cell * CELL, cell * CELL + CELL - 1);
+            block = last;
+            next = (direction < 0.0 ? place - block : block + 1.0 - place) * per;
+        }
+        int3 pick = next.x <= next.y ? (next.x <= next.z ? int3(1, 0, 0) : int3(0, 0, 1)) : (next.y <= next.z ? int3(0, 1, 0) : int3(0, 0, 1));
+        travelled = dot(next, pick);
+        next += per * pick;
+        block += forward * pick;
+        if (!ZfxIsBlock(block))
+        {
+            hit.escaped = true;
+            return hit;
+        }
+        float4 stored = _ZfxBlocks.Load(int4(block, 0));
+        if (stored.a <= 0.0) continue;
+        hit.found = true;
+        hit.block = stored;
+        hit.normal = -forward * pick;
+        hit.world = world + direction * travelled * ZfxBlockSize;
+        return hit;
+    }
+    return hit;
+}
+
+float3 ProbeWorld(int3 probe) { return _ZfxGridStart.xyz + (probe + 0.5) * ZfxProbeSize; }
+
+int3 ProbeOf(uint index) { return int3(index % ZFX_PROBES.x, index / ZFX_PROBES.x % ZFX_PROBES.y, index / (ZFX_PROBES.x * ZFX_PROBES.y)); }
+
+float3 Bounced(float3 world, float3 normal, int3 seeing)
+{
+    int3 probe = clamp(int3(round(ZfxProbePlace(world + normal))), 0, ZFX_PROBES - 1);
+    if (ZfxProbeTrust(probe) <= 0.0 || ZfxBlocked(world, ProbeWorld(probe))) probe = seeing;
+    return ZfxProbeLight(probe, normal);
+}
+
+float3 HitLight(BlockHit hit, int3 seeing)
+{
+    float3 color = hit.block.rgb * hit.block.rgb;
+    if (hit.block.a < 0.75) return color * ZfxBrightestGlow;
+    float3 front = hit.world + hit.normal * 0.35;
+    float3 sun = _ZfxSunColor.rgb * (_ZfxOwn.y * saturate(dot(hit.normal, _ZfxSunDirection.xyz)));
+    if (any(sun > 0.001)) sun *= ZfxSunReach(front);
+    float3 sky = ZfxSkyLight(normalize(hit.normal + float3(0.0, 0.35, 0.0)), 6.0) * (_ZfxOwn.z * (0.62 + 0.38 * hit.normal.y) * ZfxOpenAt(front));
+    return min(color, 0.7) * (sun + sky + Bounced(front, hit.normal, seeing));
+}
+
+float3 RayDirection(int index, int count, float2 turn)
+{
+    float height = 1.0 - 2.0 * frac((index + 0.5) / count + turn.x);
+    float angle = index * 2.39996323 + turn.y * TWO_PI;
+    float radius = sqrt(saturate(1.0 - height * height));
+    return float3(cos(angle) * radius, height, sin(angle) * radius);
+}
+
+bool FindRoom(inout float3 world)
+{
+    for (int i = 0; i < 8; i++)
+    {
+        float3 spot = world + (float3(i & 1, (i >> 1) & 1, i >> 2) - 0.5) * ZfxBlockSize;
+        if (_ZfxBlocks.Load(int4(ZfxBlockAt(spot), 0)).a > 0.0) continue;
+        world = spot;
+        return true;
+    }
+    return false;
+}
+
+groupshared float3 raySeen[RAY_THREADS];
+groupshared float3 rayFacing[RAY_THREADS];
+
+[numthreads(RAY_THREADS, 1, 1)]
+void Gather(uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
+{
+    uint index = group.x * PROBE_PARTS + _ZfxProbePart;
+    bool listed = index < _ZfxProbeCount[0];
+    int3 probe = ProbeOf(listed ? _ZfxProbeList[index] : 0);
+    float3 world = ProbeWorld(probe);
+    bool room = listed && FindRoom(world);
+    float2 turn = float2(ZfxHash(probe.xz + _ZfxGather.z), ZfxHash(probe.zy + _ZfxGather.z * 1.7 + 11.0));
+    int rays = (int)_ZfxGather.x;
+    raySeen[thread] = 0.0;
+    rayFacing[thread] = 0.0;
+    [branch]
+    if (room && (int)thread < rays)
+    {
+        float3 direction = RayDirection(thread, rays, turn);
+        BlockHit hit = Trace(world, direction);
+        if (hit.found) raySeen[thread] = min(HitLight(hit, probe), 8.0);
+        else if (hit.escaped && direction.y > 0.0) raySeen[thread] = ZfxSkyLight(direction, 5.0) * (_ZfxOwn.z * (1.0 - ZfxOpenAt(world)));
+        rayFacing[thread] = direction;
+    }
+    GroupMemoryBarrierWithGroupSync();
+    if (!listed || thread > 5) return;
+    int3 texel = ZfxProbeTexel(probe, thread);
+    if (!room)
+    {
+        _ZfxProbesWritten[texel] = 0.0;
+        return;
+    }
+    float4 sum = float4(0.0, 0.0, 0.0, 1e-4);
+    for (int ray = 0; ray < RAY_THREADS; ray++) sum += float4(raySeen[ray], 1.0) * saturate((thread & 1 ? -1.0 : 1.0) * rayFacing[ray][thread >> 1]);
+    float blend = _ZfxProbes.Load(int4(probe, 0)).a > 0.0 ? _ZfxGather.y : 1.0;
+    _ZfxProbesWritten[texel] = float4(lerp(_ZfxProbes.Load(int4(texel, 0)).rgb, sum.rgb / sum.w, blend), 1.0);
+}
+
+[numthreads(8, 4, 8)]
+void Shift(uint3 id : SV_DispatchThreadID)
+{
+    int side = id.z / ZFX_PROBES.z;
+    int3 probe = int3(id.xy, id.z % ZFX_PROBES.z);
+    if (side > 5 || !ZfxIsProbe(probe)) return;
+    int3 from = clamp(probe + _ZfxProbeShift.xyz, 0, ZFX_PROBES - 1);
+    _ZfxProbesWritten[id] = _ZfxProbeShift.w > 0 ? 0.0 : _ZfxProbes.Load(int4(ZfxProbeTexel(from, side), 0));
+}
+
+[numthreads(8, 1, 1)]
+void Mark(uint3 id : SV_DispatchThreadID)
+{
+    int3 probe = ProbeOf(id.x);
+    if (!ZfxIsProbe(probe)) return;
+    int3 first = probe * 4 - 2;
+    for (int z = 0; z < 8; z++)
+    {
+        for (int y = 0; y < 8; y++)
+        {
+            for (int x = 0; x < 8; x++)
+            {
+                int3 block = first + int3(x, y, z);
+                if (!ZfxIsBlock(block) || _ZfxBlocks.Load(int4(block, 0)).a <= 0.0) continue;
+                _ZfxProbesFound.Append(id.x);
+                return;
+            }
+        }
+    }
+}
+
+[numthreads(1, 1, 1)]
+void Count(uint3 id : SV_DispatchThreadID)
+{
+    _ZfxProbeGroups[0] = (_ZfxProbeCount[0] + PROBE_PARTS - 1) / PROBE_PARTS;
+    _ZfxProbeGroups[1] = 1;
+    _ZfxProbeGroups[2] = 1;
+}
+
+[numthreads(8, 4, 8)]
+void Cells(uint3 id : SV_DispatchThreadID)
+{
+    float found = 0.0;
+    for (int i = 0; i < CELL * CELL * CELL; i++) found = max(found, _ZfxBlocks.Load(int4(id * CELL + int3(i % CELL, i / CELL % CELL, i / (CELL * CELL)), 0)).a);
+    _ZfxCellsWritten[id] = found > 0.0 ? 1.0 : 0.0;
+}

@@ -44,6 +44,7 @@ namespace Zetori.Tests.Zfx.Shaders
         [Theory]
         [InlineData((int)ZfxControl.OwnLight, 0f, 0f)]
         [InlineData((int)ZfxControl.Materials, 0f, 0f)]
+        [InlineData((int)ZfxControl.MapLight, 0f, 0f)]
         [InlineData((int)ZfxControl.LampLight, 0f, 0f)]
         [InlineData((int)ZfxControl.SunLight, 0.75f, 0f)]
         [InlineData((int)ZfxControl.Reflections, 0.38f, 0f)]
@@ -107,6 +108,7 @@ namespace Zetori.Tests.Zfx.Shaders
         [InlineData((int)ZfxControl.Bounce)]
         [InlineData((int)ZfxControl.OwnLight)]
         [InlineData((int)ZfxControl.Materials)]
+        [InlineData((int)ZfxControl.MapLight)]
         [InlineData((int)ZfxControl.LampLight)]
         [InlineData((int)ZfxControl.LeafGlow)]
         [InlineData((int)ZfxControl.Contrast)]
@@ -186,6 +188,15 @@ namespace Zetori.Tests.Zfx.Shaders
         {
             Assert.Equal(detail, ZfxBudget.MaterialDetail((ZfxQuality)quality, false));
             Assert.Equal(0, ZfxBudget.MaterialDetail((ZfxQuality)quality, true));
+        }
+
+        [Fact]
+        public void MapLightIsLeftOutInTheHeadsetAndAtPerformance()
+        {
+            Assert.All((ZfxQuality[])Enum.GetValues(typeof(ZfxQuality)), quality => Assert.False(ZfxBudget.BouncesAround(quality, true)));
+            Assert.False(ZfxBudget.BouncesAround(ZfxQuality.Performance, false));
+            Assert.True(ZfxBudget.BouncesAround(ZfxQuality.Balanced, false));
+            Assert.True(ZfxBudget.For(ZfxQuality.Balanced).MapRays < ZfxBudget.For(ZfxQuality.Quality).MapRays);
         }
 
         [Theory]

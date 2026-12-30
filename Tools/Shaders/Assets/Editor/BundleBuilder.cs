@@ -16,7 +16,7 @@ namespace Zetori.Tools.Shaders.Assets.Editor
     {
         private const string BundleName = "zetori.shaders";
 
-        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxPrint.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxTaggedSkin.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
+        private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxPrint.shader", "Assets/Zetori/ZfxBlocks.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxTaggedSkin.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader" };
 
         private static readonly (string Path, TextureImporterFormat Format)[] Pictures =
         {
@@ -32,6 +32,8 @@ namespace Zetori.Tools.Shaders.Assets.Editor
             ("Assets/Zetori/Effects/fire.png", 384, 384, 96, 12, true),
             ("Assets/Zetori/Effects/detail.png", 32, 32, 32, 8, false)
         };
+
+        private const string Compute = "Assets/Zetori/ZfxMapLight.compute";
 
         private static readonly string[] Layers = { "Assets/Zetori/Materials/snow.png", "Assets/Zetori/Materials/rock.png", "Assets/Zetori/Materials/bark.png", "Assets/Zetori/Materials/planks.png" };
 
@@ -52,9 +54,15 @@ namespace Zetori.Tools.Shaders.Assets.Editor
                     Debug.Log($"ZETORI {message.severity} {message.file}:{message.line} {message.message}");
                 if (ShaderUtil.ShaderHasError(shader)) throw new BuildFailedException($"{path} does not compile.");
             }
+            AssetDatabase.ImportAsset(Compute, ImportAssetOptions.ForceUpdate);
+            foreach (ShaderMessage message in ShaderUtil.GetComputeShaderMessages(AssetDatabase.LoadAssetAtPath<ComputeShader>(Compute)))
+            {
+                Debug.Log($"ZETORI {message.severity} {message.file}:{message.line} {message.message}");
+                if (message.severity == ShaderCompilerMessageSeverity.Error) throw new BuildFailedException($"{Compute} does not compile.");
+            }
             foreach ((string path, TextureImporterFormat format) in Pictures) Import(path, format);
             string[] volumes = Volumes.Select(volume => MakeVolume(volume.Path, volume.Width, volume.Height, volume.Depth, volume.Columns, volume.Squeezed)).ToArray();
-            string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).Concat(volumes).Append(MakeLayers()).ToArray();
+            string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).Concat(volumes).Append(MakeLayers()).Append(Compute).ToArray();
             var build = new AssetBundleBuild { assetBundleName = BundleName, assetNames = assets, addressableNames = assets.Select(Path.GetFileNameWithoutExtension).ToArray() };
             AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(output, new[] { build }, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows64);
             if (manifest == null) throw new BuildFailedException("The shader bundle was not built.");

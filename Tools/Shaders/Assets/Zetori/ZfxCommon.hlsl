@@ -71,6 +71,7 @@ float4x4 _ZfxFarSunMap;
 float4x4 _ZfxFarSkyMap;
 float4 _ZfxFarCover;
 float4 _ZfxOwn;
+float4 _ZfxMapLight;
 float4 _ZfxOwnFloor;
 float4 _ZfxLamps[24];
 float4 _ZfxLampColors[24];

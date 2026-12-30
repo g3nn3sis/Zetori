@@ -32,10 +32,6 @@ namespace Zetori.Zfx.Shaders.Rendering
         private const float ShaftMistDensity = 0.05f;
         internal const float LeastSunVisibility = 0.01f;
         private const float HeadsetSurfaceScale = 0.75f;
-        private const float DaySun = 2.1f;
-        private const float NightMoon = 0.6f;
-        private const float DaySky = 0.4f;
-        private const float NightSky = 1.1f;
         private const float GlowBounce = 2.5f;
         private const float HazeDensity = 0.012f;
         private const float EyeRate = 1.3f;
@@ -45,7 +41,6 @@ namespace Zetori.Zfx.Shaders.Rendering
         private const float ReferenceHeight = 1080f;
         private const float DaySkyColor = 1.15f;
         private const float NightSkyColor = 0.75f;
-        private const float LowSunGain = 1.5f;
         private const float MapCast = 0.6f;
         private const float GuessedBounce = 2.6f;
         private const float FinishedBounce = 1f;
@@ -87,6 +82,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         private bool steadies;
         private bool readsSurfaces;
         private int materialDetail;
+        private bool bouncesAround;
         private SurfaceTargets surfaces;
         private int slices;
         private int frame;
@@ -106,6 +102,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         {
             look = source;
             budget = ZfxBudget.For(quality);
+            bouncesAround = ZfxBudget.BouncesAround(quality, isEased);
             materialDetail = ZfxBudget.MaterialDetail(quality, isEased);
             smoothEdges = antiAliasing;
             readsSurfaces = realSurfaces && recorder != null;
@@ -184,6 +181,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             Prepare(camera);
             if (steadies || Meters || Relights) screenHistory.Advance((int)fullSize.x, (int)fullSize.y, slices, PictureFormat, steadies);
             SetSurfaces();
+            SetMapLight();
             if (Surveys) SurfaceRecorder.UseBothEyes(slices > 1);
             surfaces = Surveys ? recorder!.Record(graph, frameData, resources.cameraDepthTexture, SurfaceSize(fullSize.x), SurfaceSize(fullSize.y), slices, Detail) : default;
             TextureHandle source = resources.activeColorTexture;
@@ -288,7 +286,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             SetShafts();
             SetNature();
             material.SetVector(ZfxShaderIds.Frame, new Vector4(frame, Time.time, steady ? 1f : 0f, frame % GrainCycle * GrainStep));
-            material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, MapCast * SunHeight * (1f - environment.Night)));
+            material.SetVector(ZfxShaderIds.Sky, new Vector4(environment.SkyDistance, environment.SkyBrightness, environment.SkyRotation, MapCast * OwnLightStrength.SunHeight(environment) * (1f - environment.Night)));
             material.SetVector(ZfxShaderIds.Trace, new Vector4(look[ZfxControl.Radius], budget.RaySteps, budget.Rays, RayThickness));
             material.SetVector(ZfxShaderIds.Lighting, new Vector4(look[ZfxControl.Occlusion], look[ZfxControl.Bounce], OcclusionPower, LightingRange));
             Vector3 sun = environment.LightDirection;
@@ -337,10 +335,6 @@ namespace Zetori.Zfx.Shaders.Rendering
             material.SetVector(ZfxShaderIds.ShaftSteps, new Vector4(budget.ShaftSteps, size.x, size.y, 0f));
         }
 
-        private float LowSunBoost() => Mathf.Lerp(2.1f, 1f, SunHeight);
-
-        private float SunHeight => Mathf.InverseLerp(0f, 0.55f, environment.SunDirection.y);
-
         private int SurfaceSize(float size) => Mathf.Max(1, Mathf.RoundToInt(size * (headset ? HeadsetSurfaceScale : 1f)));
 
         private void SetSurfaces()
@@ -348,7 +342,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             float night = environment.Night;
             float remembered = screenHistory.Valid ? 1f : 0f;
             material.SetVector(ZfxShaderIds.Matter, new Vector4(look[ZfxControl.LeafGlow], look[ZfxControl.SurfaceDetail], remembered > 0f && (steadyReady || !steadies) ? 1f : 0f, remembered));
-            material.SetVector(ZfxShaderIds.Own, new Vector4(Relights ? look[ZfxControl.OwnLight] : 0f, Mathf.Lerp(DaySun * Mathf.Lerp(LowSunGain, 1f, SunHeight), NightMoon, night) * environment.SunVisibility, Mathf.Lerp(DaySky * LowSunBoost(), NightSky, night), Surveys ? 1f : 0f));
+            material.SetVector(ZfxShaderIds.Own, new Vector4(Relights ? look[ZfxControl.OwnLight] : 0f, OwnLightStrength.Sun(environment), OwnLightStrength.Sky(environment), Surveys ? 1f : 0f));
             material.SetVector(ZfxShaderIds.OwnFloor, Vector4.Lerp(DayFloor, NightFloor, night));
             material.SetVector(ZfxShaderIds.LampSettings, new Vector4(Lamps ? environment.LampCount : 0f, look[ZfxControl.LampLight] * GlowBounce, look[ZfxControl.LampLight], 0f));
             material.SetTexture(ZfxShaderIds.SkyCover, environment.SkyCover != null ? environment.SkyCover : Texture2D.blackTexture);
@@ -363,6 +357,16 @@ namespace Zetori.Zfx.Shaders.Rendering
             if (environment.Lamps == null || environment.LampColors == null) return;
             material.SetVectorArray(ZfxShaderIds.Lamps, environment.Lamps);
             material.SetVectorArray(ZfxShaderIds.LampColors, environment.LampColors);
+        }
+
+        private void SetMapLight()
+        {
+            bool shines = bouncesAround && Relights && environment.MapProbes != null && environment.MapBlocks != null;
+            material.SetVector(ZfxShaderIds.MapLight, new Vector4(shines ? look[ZfxControl.MapLight] : 0f, 0f, 0f, 0f));
+            if (!shines) return;
+            material.SetVector(ZfxShaderIds.GridStart, environment.MapStart);
+            material.SetTexture(ZfxShaderIds.MapBlocks, environment.MapBlocks);
+            material.SetTexture(ZfxShaderIds.MapProbes, environment.MapProbes);
         }
 
         private void SetRelit(bool splitsPicture) =>
