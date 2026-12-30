@@ -37,6 +37,7 @@ namespace Zetori.UI.Desktop.App
             Animations = config.Bind(Section, "Animations", true, "Slide, fade and scroll smoothly. Off changes everything at once.");
             Sidebar = config.Bind(Section, "Sidebar", AppSidebarStyle.Full, "Show names in the sidebar, or only icons.");
             SidebarWidth = Slider(config, "Sidebar Width", 200f, NarrowestSidebar, WidestSidebar, "How wide the sidebar is when it shows names.");
+            MapCamera = config.Bind(Section, "Map Camera", true, "Film the map you are in from its best angles at the top of Home. Off shows your own view there.");
             Frame = config.Bind(PlaceSection, "App Window", string.Empty, "Saved position and size of the app window. Empty puts it in the middle of the screen.");
             Maximized = config.Bind(PlaceSection, "App Maximized", false, "Whether the app window fills the screen.");
             Page = config.Bind(PlaceSection, "App Page", string.Empty, "The page the app window was last on.");
@@ -78,6 +79,8 @@ namespace Zetori.UI.Desktop.App
 
         internal ConfigEntry<float> SidebarWidth { get; }
 
+        internal ConfigEntry<bool> MapCamera { get; }
+
         internal ConfigEntry<string> Frame { get; }
 
         internal ConfigEntry<bool> Maximized { get; }
@@ -89,7 +92,7 @@ namespace Zetori.UI.Desktop.App
         internal ConfigEntryBase[] Look => new ConfigEntryBase[]
         {
             Palette, Accent, AccentRed, AccentGreen, AccentBlue, Gloss, Glass, GlassBlur, Opacity, Dim, Corners, Scale, TextSize, Compact,
-            Animations, Sidebar, SidebarWidth
+            Animations, Sidebar, SidebarWidth, MapCamera
         };
 
         internal void LeaveFirstLook()

@@ -21,7 +21,8 @@ namespace Zetori.UI.Desktop.App
         private const float HeadingHeight = 36, HeadingDrop = 10;
         private const float PhotoLight = 0.94f;
         private const float HoverWash = 0.07f;
-        private const float ColumnGap = 32, ChipRoom = 26;
+        private const float ColumnGap = 32, ChipRoom = 26, ChipGap = 6;
+        private readonly List<Rect> chips = new List<Rect>();
         private const string ItemGroup = "items";
 
         internal PanelWindow Window { get; private set; } = null!;
@@ -177,22 +178,30 @@ namespace Zetori.UI.Desktop.App
 
         internal int Chips(string group, IReadOnlyList<string> names, int chosen)
         {
-            Rect line = Take(Line + 6);
-            float x = line.x;
-            for (int i = 0; i < chosen; i++) x += Window.Measure(names[i]) + ChipRoom + 6;
-            if (chosen >= 0) Window.AimMark(group, chosen, new Rect(x, line.y, Window.Measure(names[chosen]) + ChipRoom, Line));
-            Mark(group);
-            x = line.x;
-            int picked = chosen;
+            float room = Width, x = 0;
+            int rows = 1;
+            chips.Clear();
             for (int i = 0; i < names.Count; i++)
             {
                 float width = Window.Measure(names[i]) + ChipRoom;
-                var area = new Rect(x, line.y, width, Line);
-                if (Window.ChipButton(area, names[i], i == chosen)) picked = i;
-                x += width + 6;
+                if (x > 0 && x + width > room)
+                {
+                    x = 0;
+                    rows++;
+                }
+                chips.Add(new Rect(x, (rows - 1) * (Line + ChipGap), width, Line));
+                x += width + ChipGap;
             }
+            Rect block = Take(rows * (Line + ChipGap));
+            if (chosen >= 0) Window.AimMark(group, chosen, On(block, chips[chosen]));
+            Mark(group);
+            int picked = chosen;
+            for (int i = 0; i < names.Count; i++)
+                if (Window.ChipButton(On(block, chips[i]), names[i], i == chosen)) picked = i;
             return picked;
         }
+
+        private static Rect On(Rect block, Rect chip) => new Rect(block.x + chip.x, block.y + chip.y, chip.width, chip.height);
 
         internal void Switch(AppTurn turn, int wanted, Action<int> draw)
         {

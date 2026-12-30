@@ -135,8 +135,9 @@ GameCamera/Webs/       Camera webs: nodes, director, file format, on-screen mark
 GameCamera/Transitions/ Blends between camera views and wall avoidance
 GameCamera/Framing/    Frame shapes, guides, safe zones and letterbox
 GameCamera/Bookmarks/  Saved camera positions
+GameCamera/Cinema/     The moving map picture on the App's Home: finding the best angles in the loaded map and filming them
 Previews/              Forest photos for the headset menus: every ZFX preset, sky and time of day, loaded from Resources/Previews
-Previews/Effects/      Clones of the game's own effects, sorted by group and played on a side panel
+Previews/Effects/      Clones of the game's own effects, sorted by group and played on a side panel, or filmed by EffectStudio for the App
 Replay/                ReplaySession and the recording model the recorder and player share
 Replay/Recording/      Recorder, its journal and the hand-tap patch
 Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and its patches
@@ -365,6 +366,9 @@ newline at end of file. Keep related code grouped and ordered the same way acros
   UI scale; one shared set was rebuilt every frame while two scales were on screen, which made search lag.
 - An App page that keeps something running, such as the live player on Players (`PlayerStage`, which has its own camera), does it in `Tick` and
   stops it in `Rest`, called while the window is hidden, and `Dispose`.
+- `ShotScout` finds camera angles in any loaded map with raycasts, walking only through open space from the player so it never ends up
+  outside the map. `ShotRating` scores what a spot sees, and a shot whose picture comes out flat is skipped. Never store positions per
+  map: maps change with every season. ZFX and its effects draw on this camera too (`MapCinema.Films`).
 - Search in the App is a page (`SearchPage`, `AppFinder`), reading one form a frame. Panels keeps its own search panel.
 - Hint ids in `HintCatalog` are saved in `TipsSeen.txt`; renaming one shows that tip again.
 - `KeyPressed`/`KeyHeld` return false while a key is being captured or text is being typed. Custom text entry (not

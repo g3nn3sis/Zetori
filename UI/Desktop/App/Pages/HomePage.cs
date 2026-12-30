@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.GameCamera.Cinema;
 using Zetori.History;
 using Zetori.Player.Local;
 using Zetori.Player.Lobbies;
@@ -16,7 +17,9 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class HomePage : AppPage
     {
-        private const float HeroHeight = 206, HeroPadding = 20;
+        private const int FramesUnseen = 3;
+        private static readonly Color Between = new Color(0.02f, 0.021f, 0.026f, 1);
+        private const float HeroHeight = 236, HeroPadding = 20;
         private const float ReplayRow = 56, RoomRow = 32, OverlayTile = 62, RemoveRoom = 30;
         private const int ReplaysShown = 4, OverlayColumns = 3, MapColumns = 6;
         private readonly LibraryView replays = new LibraryView();
@@ -25,7 +28,10 @@ namespace Zetori.UI.Desktop.App.Pages
         private const int PeopleColumns = 7, CrowdColumns = 5;
         private readonly Action left, right;
         private readonly Action<int, Rect> drawPerson, drawPlace;
+        private readonly MapCinema cinema = new MapCinema();
         private AppCanvas canvas = null!;
+        private bool firstShot = true;
+        private int drawnAt = -FramesUnseen;
         private string code = string.Empty;
 
         internal HomePage(AppContext context) : base(context)
@@ -37,7 +43,17 @@ namespace Zetori.UI.Desktop.App.Pages
             drawPlace = (place, area) => canvas.PlaceTile(area, place);
         }
 
-        internal override bool ShowsScreen(AppView view) => true;
+        internal override bool ShowsScreen(AppView view) => !cinema.Running || firstShot;
+
+        internal override void Tick()
+        {
+            if (Context.Settings.MapCamera.Value && Time.frameCount - drawnAt < FramesUnseen) cinema.Tick(!Context.Settings.Animations.Value);
+            else Rest();
+        }
+
+        internal override void Rest() => cinema.Rest();
+
+        public override void Dispose() => cinema.Dispose();
 
         internal override void Draw(AppCanvas canvas, AppView view)
         {
@@ -52,12 +68,12 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawHero()
         {
             Rect area = canvas.Take(HeroHeight);
-            canvas.Window.Photo(area, canvas.Window.ScreenPicture, canvas.Corner);
+            DrawView(area);
             canvas.Window.Shade(area, canvas.Corner);
             AppRoom room = Context.Room;
             float foot = area.yMax - HeroPadding, x = area.x + HeroPadding;
             Color white = Color.white;
-            canvas.Text(new Rect(x, foot - 78, area.width, 18), room.Joined ? room.Kind : "Ready when you are", opacity: 0.75f, ink: white);
+            canvas.Text(new Rect(x, foot - 78, area.width, 18), room.Place, opacity: 0.75f, ink: white);
             canvas.Text(new Rect(x, foot - 60, area.width, 38), room.Joined ? room.Code : "Not in a room", bold: true, growth: 17, ink: white);
             canvas.Text(new Rect(x, foot - 20, area.width, 18), room.Joined ? room.People : "Join a room below, or a public one on this map.", opacity: 0.85f, ink: white);
             var line = new Rect(area.x, foot - canvas.Line, area.width - HeroPadding, canvas.Line);
@@ -71,6 +87,21 @@ namespace Zetori.UI.Desktop.App.Pages
             if (canvas.ButtonFromRight(ref line, "Save Room", enabled: !RoomBook.IsSaved(name) && !RoomBook.IsFull)) RoomBook.Save(name);
             if (canvas.ButtonFromRight(ref line, "Copy Code")) GUIUtility.systemCopyBuffer = name;
             if (PublicLobbies.CanHop && canvas.ButtonFromRight(ref line, "Lobby Hop")) PublicLobbies.Hop();
+        }
+
+        private void DrawView(Rect area)
+        {
+            drawnAt = Time.frameCount;
+            bool films = Context.Settings.MapCamera.Value && cinema.Running;
+            if (!films) firstShot = true;
+            if (firstShot) canvas.Window.Photo(area, canvas.Window.ScreenPicture, canvas.Corner);
+            else canvas.Window.Ring(area, Between, area.height, canvas.Corner);
+            if (!films) return;
+            Color outer = GUI.color;
+            GUI.color = outer * new Color(1, 1, 1, cinema.Level);
+            canvas.Window.Photo(area, cinema.Picture, canvas.Corner);
+            GUI.color = outer;
+            if (cinema.Level >= 1) firstShot = false;
         }
 
         private void DrawPeople()

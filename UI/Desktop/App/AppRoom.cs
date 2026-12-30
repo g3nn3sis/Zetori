@@ -6,6 +6,7 @@ using Photon.Pun;
 using UnityEngine;
 using Zetori.Player;
 using Zetori.Player.Performance;
+using Zetori.Shared;
 
 namespace Zetori.UI.Desktop.App
 {
@@ -18,7 +19,7 @@ namespace Zetori.UI.Desktop.App
 
         internal string Code { get; private set; } = string.Empty;
 
-        internal string Kind { get; private set; } = string.Empty;
+        internal string Place { get; private set; } = string.Empty;
 
         internal string People { get; private set; } = string.Empty;
 
@@ -41,15 +42,17 @@ namespace Zetori.UI.Desktop.App
         private void Read()
         {
             var room = LiveRoom.Current;
+            string? map = ZoneNames.Current();
             Joined = room != null;
             if (room == null)
             {
-                (Code, Kind, People, Count, Ping, Role) = (string.Empty, string.Empty, string.Empty, "Offline", string.Empty, "Not in a room");
+                (Code, Place, People, Count, Ping, Role) = (string.Empty, map != null ? $"You are in {map}" : "Ready when you are", string.Empty, "Offline", string.Empty, "Not in a room");
                 return;
             }
             bool host = PhotonNetwork.IsMasterClient;
             Code = StreamerMode.RoomCode(room.Name);
-            Kind = room.IsVisible ? "Public room" : "Private room";
+            string kind = room.IsVisible ? "Public room" : "Private room";
+            Place = map != null ? $"{kind} in {map}" : kind;
             Count = $"{room.PlayerCount} of {room.MaxPlayers}";
             People = host ? $"{Count} players, you are the host" : $"{Count} players";
             Ping = $"{PhotonNetwork.GetPing()} ms";

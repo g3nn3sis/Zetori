@@ -6,6 +6,7 @@ using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.XR;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Cinema;
 using Zetori.GameCamera.Vr;
 using Zetori.Previews.Effects;
 using Zetori.Shared;
@@ -49,7 +50,7 @@ namespace Zetori.Zfx.Effects.Engine
         internal static bool IsDrawnBy(Camera camera)
         {
             if (current == null || camera.cameraType != CameraType.Game || !current.World.IsAlive && !current.skins.IsWorn && !ParticleSkin.AnyWorn && !PreviewBends) return false;
-            return camera.targetTexture == null || CameraManager.camera is { IsAlive: true } output && camera == output.Camera;
+            return camera.targetTexture == null || EffectStudio.Films(camera) || MapCinema.Films(camera) || CameraManager.camera is { IsAlive: true } output && camera == output.Camera;
         }
 
         internal static bool PreviewBends => Time.frameCount - previewBendFrame <= 1;

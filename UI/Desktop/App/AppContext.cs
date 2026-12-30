@@ -114,6 +114,7 @@ namespace Zetori.UI.Desktop.App
             if (Array.IndexOf(AppOverlays.All, id) >= 0) return AppView.Overlays;
             AppView view = AppMap.ViewOf(id);
             if (id == PanelId.Zfx) return AppView.FineTune;
+            if (id == PanelId.ZfxEffects) return null;
             return id is PanelId.AutoRefMatch or PanelId.Presets ? view : AppMap.FormOf(view) == id ? view : (AppView?)null;
         }
 
@@ -126,7 +127,6 @@ namespace Zetori.UI.Desktop.App
         private static FormFolds FoldsOf(PanelId id) => id switch
         {
             PanelId.Zfx => FormFolds.Chips,
-            PanelId.ZfxEffects => FormFolds.Closed,
             _ => FormFolds.Open
         };
 

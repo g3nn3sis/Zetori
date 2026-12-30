@@ -116,7 +116,7 @@ namespace Zetori.UI.Desktop.App
         {
             AppForm form = entry.Panel;
             AppView view = form.View!.Value;
-            string where = view is AppView.Overlays or AppView.Camera ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
+            string where = view is AppView.Overlays or AppView.Camera or AppView.Effects ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
             return new AppFind(entry.Label, entry.Help, where, AppIcons.Of(AppMap.PageOf(view)), () => context.Go(form, entry.FoldPath, entry.Label));
         }
 

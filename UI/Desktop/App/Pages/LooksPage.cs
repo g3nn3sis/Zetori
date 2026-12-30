@@ -24,6 +24,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private static readonly SkyMoment[] Moments = { SkyMoment.Morning, SkyMoment.Day, SkyMoment.Evening, SkyMoment.Night };
         private static readonly Thumbnail Unpictured = SkyPanel.NoPicture;
         private readonly AppForm light, sky, time;
+        private readonly EffectsView effects;
         private AppCanvas canvas = null!;
         private string lookName = string.Empty;
 
@@ -31,10 +32,19 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             light = context.Make("Light", ZfxShadersPanel.DrawBeside, AppView.Light, PanelId.Zfx);
             sky = context.Make("Sky", context.Content.Sky.DrawBeside, AppView.Sky, PanelId.Sky);
+            effects = new EffectsView(context);
             time = context.Make("Time", context.Content.World.DrawTimeSettings, AppView.Time, PanelId.Time);
         }
 
         internal override bool HasSide(AppView view) => view is AppView.Light or AppView.Sky;
+
+        internal override void Seek(AppForm form) => effects.Seek(form);
+
+        internal override void Tick() => effects.Tick();
+
+        internal override void Rest() => effects.Rest();
+
+        public override void Dispose() => effects.Dispose();
 
         internal override bool ShowsScreen(AppView view) => HasSide(view);
 
@@ -60,6 +70,9 @@ namespace Zetori.UI.Desktop.App.Pages
                     canvas.Grid(Moments.Length, Moments.Length, TileHeight(Moments.Length, TitleRoom), Gap, DrawMoment);
                     DrawTimeSteps();
                     canvas.Form(time);
+                    break;
+                case AppView.Effects:
+                    effects.Draw(canvas);
                     break;
                 default:
                     base.Draw(canvas, view);

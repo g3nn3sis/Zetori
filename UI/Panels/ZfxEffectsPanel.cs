@@ -24,7 +24,7 @@ namespace Zetori.UI.Panels
 
         internal static void Draw(IPanelSurface panel)
         {
-            DrawSwitch(panel, "ZFX Effects", Settings.Enabled);
+            DrawMaster(panel);
             foreach (EffectGroupSettings group in Settings.Groups)
             {
                 EffectGroupSettings shown = group;
@@ -33,11 +33,19 @@ namespace Zetori.UI.Panels
                 if (CasterConfig.AdvancedMode.Value) DrawFold(panel, shown);
                 else
                 {
-                    DrawStrength(panel, shown);
+                    DrawStrength(panel, shown, shown.Info.Title);
                     if (panel.Fold(detailTitles[shown.Info.Group])) panel.Indented(() => DrawGroup(panel, shown));
                 }
                 surface?.Spot(first, shown);
             }
+        }
+
+        internal static void DrawMaster(IPanelSurface panel) => DrawSwitch(panel, "ZFX Effects", Settings.Enabled);
+
+        internal static void DrawAlone(IPanelSurface panel, EffectGroupSettings group)
+        {
+            DrawStrength(panel, group, "Strength");
+            DrawGroup(panel, group);
         }
 
         internal static string Summary()
@@ -55,10 +63,10 @@ namespace Zetori.UI.Panels
             if (open) panel.Indented(() => DrawGroup(panel, group));
         }
 
-        private static void DrawStrength(IPanelSurface panel, EffectGroupSettings group)
+        private static void DrawStrength(IPanelSurface panel, EffectGroupSettings group, string title)
         {
             var current = group.Shown.Value ? (Amount: group.Amount.Value, Size: group.Size.Value, Speed: group.Speed.Value, Brightness: group.Brightness.Value) : default;
-            var chosen = PresetControls.Draw(panel, group.Info.Title, strengths, current);
+            var chosen = PresetControls.Draw(panel, title, strengths, current);
             panel.Hint(group.Info.Description);
             if (chosen == current) return;
             group.Shown.Value = chosen != default;

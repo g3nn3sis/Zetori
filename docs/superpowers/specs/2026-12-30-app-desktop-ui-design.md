@@ -31,6 +31,8 @@ A first version put the existing panels as cards in one large window. It was rej
 - Places: Home, Players, Camera, Looks, Overlays, Replays, Match, Sound, Wardrobe and Settings. Tabs hold what a page does not show first.
 - Players has what the headset tablet shows: the player moving in 3D, frame rate, ping, speed, voice, distance, time in the room, cosmetics,
   signals and actions. Home has everyone in the room and the teleports. Sound has the live microphone.
+- The top of Home is a slow cinematic shot of the map you are in, live, from angles found in the map itself. Effects plays each group
+  of effects live beside its settings.
 - A bar along the bottom always shows the watched player, camera mode, recording, microphone, players and frame rate.
 - Overlays shows the live screen. Overlays are dragged, resized and reset on it.
 - The window moves by its title bar, resizes from its edges and maximises. Its place, size and last page are saved. A narrow window

@@ -13,6 +13,7 @@ using UnityEngine.XR;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
+using Zetori.GameCamera.Cinema;
 using Zetori.GameCamera.Modes;
 using Zetori.GameCamera.Vr;
 using Zetori.Player;
@@ -109,6 +110,13 @@ namespace Zetori.Zfx.Shaders
         private static bool cutPending;
 
         internal static void Cut() => cutPending = true;
+
+        private static bool TakeCut()
+        {
+            if (!cutPending) return false;
+            cutPending = false;
+            return true;
+        }
 
         protected override void Awake()
         {
@@ -455,22 +463,20 @@ namespace Zetori.Zfx.Shaders
         private void Render(Camera camera)
         {
             bool headset = IsHeadset(camera);
-            if (!headset && !IsWindow(camera)) return;
+            bool cinema = !headset && MapCinema.Films(camera);
+            if (!headset && !cinema && !IsWindow(camera)) return;
             if (headset ? !Settings.InHeadset.Value : !Settings.OnScreen.Value) return;
             ZfxView? view = ViewFor(camera);
             if (view == null) return;
-            if (cutPending && !headset)
-            {
-                cutPending = false;
-                view.Forget();
-            }
+            if (cinema ? MapCinema.TakeCut() : !headset && TakeCut()) view.Forget();
             ZfxEnvironment surroundings = environment;
             if (surroundings.SkyDistance <= 0f) surroundings.SkyDistance = camera.farClipPlane * EndlessSkyShare;
             surroundings.FogBase = FogFloor(camera.transform.position.y);
+            if (cinema) surroundings.FocusDistance = FindsOwnFocus;
             ZfxQuality quality = headset ? HeadsetQuality : WindowQuality;
             bool eased = headset || EasesWindow;
             bool rests = headset ? HeadsetRests : WindowRests;
-            if (!eased && Settings.SteadyPicture.Value) Shake(camera, view);
+            if (!eased && !cinema && Settings.SteadyPicture.Value) Shake(camera, view);
             else view.HoldStill();
             view.Configure(rests ? restingLook : look, quality, Settings.SmoothEdges.Value, ReadsSurfaces(quality, eased), headset, eased, surroundings, grade!.Texture);
             view.Enqueue(camera.GetUniversalAdditionalCameraData().scriptableRenderer);

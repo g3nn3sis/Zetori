@@ -90,6 +90,10 @@ Players shows the chosen player live: `PlayerStage` films them with `InGameMirro
 page is on screen. `AppPlayerFacts` reads the numbers, the cheat and mod signals and the recorded players of a replay. `AppPlaces`
 holds the teleports shown on Home, on your own player and under Camera, Movement.
 
+The picture at the top of Home is `MapCinema`, a second camera that films the loaded map from angles `ShotScout` finds. It draws at most
+40 small pictures a second, only while Home is on screen, and never with a headset on. **Map Camera** under Appearance turns it off.
+Effects shows each group's effects live through `EffectStudio`, a small stage high above the map that no other camera draws.
+
 Search is a page of the App. The field in the title bar, or `/`, opens it; Up, Down and Enter pick a result, which opens its page and
 lights up the setting. `AppFinder` reads one form a frame while the App is idle, so typing never waits for it.
 
@@ -130,6 +134,8 @@ The headset and HUD editor use the full gradient.
   that WASD, Freecam and clicks on the map ignore the mouse while it is over the window.
 - In a room with the App on, pick each player on **Players**. Check that they move, that dragging turns them, and the numbers, voice
   ring, mute, teleports and signals. Do the same during a replay.
+- Open Home in several maps, by day, at night and with ZFX on. Check the angles, the fades between them and the frame rate, and that
+  changing map starts over. Open Looks, Effects and check each group's live preview while moving its sliders.
 - Try every **Palette** in the App over a bright and a dark part of the map, with **Glass** on and off.
 - Resize the **Edit HUD Layout** prompt over an overlay. Check that clicks and scrolling
   inside the prompt leave the overlay alone and that **Done** restores the previous

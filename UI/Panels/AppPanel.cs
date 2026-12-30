@@ -45,7 +45,13 @@ namespace Zetori.UI.Panels
             Slider(panel, "Dim Game", settings.Dim, 0f, AppSettings.MostDim, "P0");
             if (panel.Fold("Size And Shape")) panel.Indented(() => DrawShape(panel, settings));
             if (panel.Fold("Sidebar")) panel.Indented(() => DrawSidebar(panel, settings));
-            if (panel.Fold("Movement")) panel.Indented(() => Switch(panel, "Animations", settings.Animations));
+            if (panel.Fold("Movement")) panel.Indented(() => DrawMovement(panel, settings));
+        }
+
+        private static void DrawMovement(IPanelSurface panel, AppSettings settings)
+        {
+            Switch(panel, "Animations", settings.Animations);
+            Switch(panel, "Map Camera", settings.MapCamera);
         }
 
         private static void DrawSidebar(IPanelSurface panel, AppSettings settings)
