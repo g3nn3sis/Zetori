@@ -14,8 +14,7 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class MatchPage : AppPage
     {
-        private const float BoardHeight = 176, ClockShare = 0.26f, TintAlpha = 0.6f, BarHeight = 26, PlayerRow = 32, Face = 20, RefreshSeconds = 0.5f, ShareRate = 8f;
-        private static readonly Color DarkInk = new Color(0.11f, 0.05f, 0.01f);
+        private const float BoardHeight = 176, ClockButton = 20, ClockShare = 0.26f, TintAlpha = 0.6f, BarHeight = 26, PlayerRow = 32, Face = 20, RefreshSeconds = 0.5f, ShareRate = 8f;
         private readonly MatchSides sides = new MatchSides();
         private readonly Action first, second;
         private readonly AppForm control;
@@ -88,7 +87,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 (taggedText, runningText) = ($"{tagged} tagged", $"{players - tagged} running");
             }
             float room = canvas.Window.MeasureRow(taggedText) + 24;
-            if (split >= room) canvas.Text(new Rect(bar.x + 12, bar.y, split - 12, bar.height), taggedText, ink: DarkInk);
+            if (split >= room) canvas.Text(new Rect(bar.x + 12, bar.y, split - 12, bar.height), taggedText, ink: AppCanvas.WarningText);
             else canvas.Text(new Rect(bar.x + split + 12, bar.y, room, bar.height), taggedText, ink: tagged > 0 ? AppCanvas.WarningInk : null);
             canvas.Text(new Rect(bar.x, bar.y, bar.width - 12, bar.height), runningText, opacity: 0.8f, right: true);
         }
@@ -119,7 +118,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             canvas.Space(4);
             Rect area = canvas.Take(BoardHeight);
-            float clock = area.width * ClockShare, side = (area.width - clock) / 2;
+            float clock = Mathf.Max(area.width * ClockShare, (canvas.Window.Measure("Switch Half") + ClockButton) * 2 + 28), side = (area.width - clock) / 2;
             DrawTeam(new Rect(area.x, area.y, side, area.height), Scoreboard.Team.A, CasterConfig.ScoreboardTeamAName.Value, CasterConfig.ScoreboardTeamAScore.Value, sides.FirstTint, false);
             DrawTeam(new Rect(area.xMax - side, area.y, side, area.height), Scoreboard.Team.B, CasterConfig.ScoreboardTeamBName.Value, CasterConfig.ScoreboardTeamBScore.Value, sides.SecondTint, true);
             var middle = new Rect(area.x + side, area.y, clock, area.height);
@@ -146,7 +145,7 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Window.Tint(area, PanelSkin.WithAlpha(tint, TintAlpha), canvas.Theme.CornerRadius, mirrored);
             canvas.Window.Painter.DrawTile(area, 0, 0);
             var inner = new Rect(area.x + padding, area.y, area.width - padding * 2, area.height);
-            canvas.Text(new Rect(inner.x, area.y + 14, inner.width, 24), canvas.Window.Shortened(name, inner.width), bold: true, growth: 4, right: mirrored);
+            canvas.Text(new Rect(inner.x, area.y + 14, inner.width, 24), canvas.Window.ShortenedRow(name, inner.width, 4, true), bold: true, growth: 4, right: mirrored);
             string total = Points(team, score);
             float wide = canvas.Window.MeasureBold(total, 56);
             canvas.Text(new Rect(mirrored ? inner.xMax - wide : inner.x, area.y + 44, wide + 8, 84), total, bold: true, growth: 56);

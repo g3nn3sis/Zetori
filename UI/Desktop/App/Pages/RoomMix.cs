@@ -61,7 +61,7 @@ namespace Zetori.UI.Desktop.App.Pages
             var rail = new Rect(area.x + 8, area.y + 46, area.width - 16, area.height - 46 - 50);
             float chosen = canvas.Window.Fader(rail, volume, PlayerVolume.Minimum, PlayerVolume.Maximum, player.Color);
             if (!Mathf.Approximately(chosen, volume)) PlayerVolume.Set(player.Rig!, chosen);
-            canvas.Centred(new Rect(area.x, area.yMax - 45, area.width, 18), $"{Mathf.RoundToInt(volume * 100)}%", bold: true);
+            canvas.Centred(new Rect(area.x, area.yMax - 45, area.width, 18), AppCanvas.Percent(volume), bold: true);
             canvas.Centred(new Rect(area.x + 4, area.yMax - 26, area.width - 8, 16), canvas.Window.Shortened(player.Name, area.width - 10), growth: -2, opacity: 0.65f);
             if (canvas.Window.Over(area)) canvas.Window.Tip = $"How loud {player.Name} is for you.";
         }

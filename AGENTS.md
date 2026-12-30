@@ -58,7 +58,8 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 - **Key bind:** `KeyBinds.All`, with its `KeyScope`.
 - **Toast topic:** `ToastTopic`, a setting, a case in `Toast.Setting` and a control in Notifications.
 - **HUD style:** `HudStyle`, `HudStyles` and each overlay's `Create`, which otherwise falls back to Broadcast.
-- **Shader:** add it to the load list in `ShaderLibrary` and run `python Tools/build-shaders.py`; run that after any shader change.
+- **Shader:** add it to the load list in `ShaderLibrary` and `BundleBuilder`, then run `python Tools/build-shaders.py`; run that after any shader change. One the
+  desktop UI needs goes in the small interface bundle, because the main one takes half a second to load.
 - **ZFX or sky preset:** a photo in `Resources/Previews/`.
 - **Asset:** an `<EmbeddedResource>` in `Zetori.csproj`.
 - **Tested file:** list it, and any new dependency, in `Tests/Zetori.Tests/Zetori.Tests.csproj`.

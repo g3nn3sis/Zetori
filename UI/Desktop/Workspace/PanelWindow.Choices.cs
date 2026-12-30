@@ -87,7 +87,7 @@ namespace Zetori.UI.Desktop.Workspace
             Color accent = Accent(0.5f);
             float level = Highlight(area);
             if (level > 0) skin.DrawPill(Shrunk(area, 2), PanelSkin.WithAlpha(accent, level));
-            skin.DrawMark(new Rect(area.x + 6, area.center.y - 6, 12, 12), selected, accent);
+            if (selected || !Style.Gloss) skin.DrawMark(new Rect(area.x + 6, area.center.y - 6, 12, 12), selected, accent);
             GUI.color = previous;
             area.xMin += Style.Gloss ? 18 + PlainInset : 18;
             Caption(area, text, rowLabel!, selected ? 1 : 0.8f);

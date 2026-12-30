@@ -6,6 +6,8 @@ namespace Zetori.UI.Desktop.App
 {
     internal abstract class AppPage : IDisposable
     {
+        private const float FormTop = 6;
+
         protected AppPage(AppContext context) => Context = context;
 
         protected AppContext Context { get; }
@@ -40,7 +42,9 @@ namespace Zetori.UI.Desktop.App
 
         internal virtual void Draw(AppCanvas canvas, AppView view)
         {
-            if (AppMap.FormOf(view) is { } panel) canvas.Form(Context.Form(panel));
+            if (AppMap.FormOf(view) is not { } panel) return;
+            canvas.Space(FormTop);
+            canvas.Form(Context.Form(panel));
         }
 
         internal virtual void DrawSide(AppCanvas canvas, AppView view)

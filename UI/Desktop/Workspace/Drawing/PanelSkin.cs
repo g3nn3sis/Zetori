@@ -20,6 +20,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const int PillRadius = 8;
         private const int DiscDiameter = 18;
         internal const float FadeLength = 10;
+        private const int FrostSlices = 8;
         internal const float IconSize = 14;
         private const int ArrowLength = 32, ArrowDepth = 20;
         private static readonly Rect Whole = new(0, 0, 1, 1), Flipped = new(0, 1, 1, -1), Middle = new(0.5f, 0.5f, 0, 0);
@@ -341,6 +342,21 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             using var scope = batch.Open();
             Color tint = GUI.color * color;
             batch.Add(atlas, ramp, area, atTop ? Flipped : Whole, tint, tint);
+        }
+
+        internal void DrawFrostFade(Rect area, bool atTop, Texture frost, Vector2 whole)
+        {
+            if (Event.current.type != EventType.Repaint || area.width <= 0 || area.height <= 0) return;
+            batch.Flush();
+            Color outer = GUI.color;
+            float slice = area.height / FrostSlices;
+            for (int i = 0; i < FrostSlices; i++)
+            {
+                float y = area.y + slice * i, level = (i + 0.5f) / FrostSlices;
+                GUI.color = WithAlpha(outer, outer.a * (atTop ? 1 - level : level));
+                GUI.DrawTextureWithTexCoords(new Rect(area.x, y, area.width, slice), frost, new Rect(area.x / whole.x, 1 - (y + slice) / whole.y, area.width / whole.x, slice / whole.y));
+            }
+            GUI.color = outer;
         }
 
         internal void DrawBrightness(Rect area, Color color)

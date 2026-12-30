@@ -78,10 +78,16 @@ namespace Zetori.UI.Desktop.App.Pages
             string rate = player.FpsText;
             canvas.Text(area, rate);
             float x = area.x + canvas.Window.MeasureRow(rate) + 16;
+            string signals = player.Signals == 0 ? string.Empty : player.Signals == 1 ? "1 signal" : $"{player.Signals} signals";
+            float end = area.xMax;
+            if (signals.Length > 0)
+            {
+                end -= canvas.Badge(area, signals, right: true) + 8;
+            }
             string state = player.Tagged ? "Tagged" : "Running";
-            canvas.Text(new Rect(x, area.y, area.xMax - x, area.height), state, opacity: player.Tagged ? 1 : 0.6f, ink: player.Tagged ? AppCanvas.WarningInk : null);
-            if (player.Signals == 0) return;
-            canvas.Text(area, player.Signals == 1 ? "1 signal" : $"{player.Signals} signals", ink: AppCanvas.WarningInk, right: true);
+            if (x + canvas.Window.MeasureRow(state) + 10 > end) return;
+            if (player.Tagged) canvas.Badge(new Rect(x - 4, area.y, end - x, area.height), state);
+            else canvas.Text(new Rect(x, area.y, end - x + 4, area.height), state, opacity: 0.6f);
         }
 
         private void DrawVolume(Rect area, VRRig rig)
@@ -91,7 +97,7 @@ namespace Zetori.UI.Desktop.App.Pages
             float chosen = canvas.Window.Slider(slider, volume, PlayerVolume.Minimum, PlayerVolume.Maximum);
             if (!Mathf.Approximately(chosen, volume)) PlayerVolume.Set(rig, chosen);
             canvas.Icon(new Rect(area.x, area.center.y - 7, 14, 14), IconLibrary.Graphic(IconGlyph.Speaker), PanelSkin.WithAlpha(canvas.Theme.Text, 0.75f));
-            canvas.Text(new Rect(slider.xMax, area.y, 44, area.height), $"{Mathf.RoundToInt(volume * 100)}%", opacity: 0.8f, right: true);
+            canvas.Text(new Rect(slider.xMax, area.y, 44, area.height), AppCanvas.Percent(volume), opacity: 0.8f, right: true);
         }
     }
 }

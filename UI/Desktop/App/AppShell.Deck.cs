@@ -76,15 +76,15 @@ namespace Zetori.UI.Desktop.App
             DrawMonitor(window, area, ref x);
             if (deck.Named)
             {
-                string name = window.Shortened(context.Roster.Filmed?.Name ?? "Nobody", DeckLayout.Name - 14);
-                window.Text(new Rect(x, area.center.y - 20, DeckLayout.Name, 20), name, bold: true, growth: 1);
-                window.Text(new Rect(x, area.center.y + 1, DeckLayout.Name, 17), Describe(CameraManager.ActiveMode), opacity: 0.6f, growth: -1);
-                if (Folded && window.Over(new Rect(x, area.y, DeckLayout.Name, area.height))) window.Tip = "Drag here to move the bar. Double-click to open the whole app.";
-                x += DeckLayout.Name + DeckLayout.Gap;
+                string name = window.ShortenedRow(context.Roster.Filmed?.Name ?? "Nobody", deck.Name - 4, 1, true);
+                window.Text(new Rect(x, area.center.y - 20, deck.Name, 20), name, bold: true, growth: 1);
+                window.Text(new Rect(x, area.center.y + 1, deck.Name, 17), Describe(CameraManager.ActiveMode), opacity: 0.6f, growth: -1);
+                if (Folded && window.Over(new Rect(x, area.y, deck.Name, area.height))) window.Tip = "Drag here to move the bar. Double-click to open the whole app.";
+                x += deck.Name + DeckLayout.Gap;
             }
             DrawFaces(window, area, ref x);
             DrawModes(window, area, ref x);
-            DrawRecord(window, new Rect(x, area.center.y - DeckLayout.Record / 2, DeckLayout.Record + DeckLayout.RecordText, DeckLayout.Record), deck.RecordNamed);
+            DrawRecord(window, new Rect(x, area.center.y - DeckLayout.Record / 2, DeckLayout.Record + deck.RecordText, DeckLayout.Record), deck.RecordNamed);
             DrawFacts(window, new Rect(area.x, area.y, area.width - DeckLayout.Margin, area.height));
             window.Settle();
             GUI.EndClip();
@@ -142,16 +142,16 @@ namespace Zetori.UI.Desktop.App
             if (window.Over(area)) window.Tip = player.Tagged ? $"Watch {player.Name}, tagged" : $"Watch {player.Name}";
         }
 
-        private static void DrawModes(PanelWindow window, Rect area, ref float x)
+        private void DrawModes(PanelWindow window, Rect area, ref float x)
         {
-            float wide = DeckLayout.Mode * Modes.Length;
+            float wide = deck.Mode * Modes.Length;
             var strip = new Rect(x, area.center.y - window.RowHeight / 2 - 1, wide, window.RowHeight + 2);
             int current = Array.IndexOf(Modes, CameraManager.ActiveMode), chosen = window.Segmented(strip, current, ModeNames);
             if (chosen != current && chosen >= 0) Film(Modes[chosen]);
             x += wide + DeckLayout.Gap;
         }
 
-        private static void DrawRecord(PanelWindow window, Rect area, bool named)
+        private void DrawRecord(PanelWindow window, Rect area, bool named)
         {
             Theme theme = window.CurrentTheme;
             bool recording = ReplaySession.IsRecording, ready = recording || !ReplaySession.IsReplaying && !ReplaySession.IsLoading;
@@ -173,7 +173,7 @@ namespace Zetori.UI.Desktop.App
                 if (window.Over(button)) window.Tip = recording ? "Stop and save the replay" : "Record the match into a replay";
             }
             GUI.enabled = enabled;
-            if (named) window.Text(new Rect(button.xMax + 10, area.y, DeckLayout.RecordText + 10, area.height), recording ? ReplayTimeline.Format(ReplaySession.RecordedSeconds) : ReplaySession.IsReplaying ? "Replaying" : "Record", opacity: recording ? 1 : 0.65f);
+            if (named) window.Text(new Rect(button.xMax + 10, area.y, deck.RecordText + 10, area.height), recording ? ReplayTimeline.Format(ReplaySession.RecordedSeconds) : ReplaySession.IsReplaying ? "Replaying" : "Record", opacity: recording ? 1 : 0.65f);
         }
 
         private void DrawFacts(PanelWindow window, Rect area)

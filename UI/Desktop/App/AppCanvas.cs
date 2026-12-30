@@ -15,7 +15,9 @@ namespace Zetori.UI.Desktop.App
     {
         internal const float Bleed = 8;
         internal const float LinkHeight = 34;
-        internal static readonly Color WarningInk = new Color(1f, 0.56f, 0.26f);
+        internal static readonly Color WarningInk = new Color(1f, 0.56f, 0.26f), WarningText = new Color(0.11f, 0.05f, 0.01f);
+        private const int MostPercent = 400;
+        private static readonly string?[] percents = new string?[MostPercent + 1];
         private const float VoiceRing = 3, LogoSize = 15, LogoGap = 7, WidestLogo = 1.5f;
         private const float ButtonRoom = 30, LeastButton = 84;
         private const float HeadingHeight = 36, HeadingDrop = 10;
@@ -53,6 +55,21 @@ namespace Zetori.UI.Desktop.App
         internal Rect Take(float height) => Window.Reserve(height);
 
         internal void Space(float height) => GUILayout.Space(height);
+
+        internal static string Percent(float share)
+        {
+            int whole = Mathf.Clamp(Mathf.RoundToInt(share * 100), 0, MostPercent);
+            return percents[whole] ??= whole + "%";
+        }
+
+        internal float Badge(Rect area, string text, bool right = false)
+        {
+            float wide = Window.MeasureRow(text) + 14, x = right ? area.xMax - wide : area.x;
+            var pill = new Rect(x, area.center.y - 9, wide, 18);
+            if (Painting) Window.Ring(pill, WarningInk, pill.height, pill.height / 2);
+            Centred(pill, text, growth: -1, ink: WarningText);
+            return wide;
+        }
 
         internal void Title(string text, int growth = 4) => Window.Text(Take(26), text, bold: true, growth: growth);
 
@@ -106,7 +123,7 @@ namespace Zetori.UI.Desktop.App
             Text(new Rect(area.x, top + line, area.width, line), Window.Shortened(about, area.width), opacity: 0.6f, growth: -1);
         }
 
-        internal void Centred(Rect area, string text, bool bold = false, int growth = 0, float opacity = 1) => Window.Middle(area, text, bold, growth, opacity);
+        internal void Centred(Rect area, string text, bool bold = false, int growth = 0, float opacity = 1, Color? ink = null) => Window.Middle(area, text, bold, growth, opacity, ink);
 
         internal void Icon(Rect area, IconGraphic? icon, Color color)
         {
@@ -128,7 +145,7 @@ namespace Zetori.UI.Desktop.App
             float logo = LogoWidth(player.Logo, LogoSize), room = logo > 0 ? area.width - logo - LogoGap : area.width, wide = Window.MeasureRow(name);
             if (wide > room)
             {
-                name = Window.Shortened(name, room);
+                name = Window.ShortenedRow(name, room);
                 wide = Mathf.Min(Window.MeasureRow(name), room);
             }
             Text(new Rect(area.x, area.y, wide + 4, area.height), name, opacity: opacity);
@@ -217,7 +234,7 @@ namespace Zetori.UI.Desktop.App
             Window.Photo(area, picture, Corner, Mathf.Lerp(PhotoLight, 1.08f, Window.Lit(area)));
             Window.Shade(area, Corner);
             Text(new Rect(area.x + 14, area.yMax - 48, area.width - 22, 16), about, opacity: 0.75f, growth: -1, ink: Color.white);
-            Text(new Rect(area.x + 14, area.yMax - 31, area.width - 22, 20), Window.Shortened(title, area.width - 34), bold: true, growth: 2, ink: Color.white);
+            Text(new Rect(area.x + 14, area.yMax - 31, area.width - 22, 20), Window.ShortenedRow(title, area.width - 28, 2, true), bold: true, growth: 2, ink: Color.white);
             return clicked;
         }
 

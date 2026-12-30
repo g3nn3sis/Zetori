@@ -14,7 +14,9 @@ namespace Zetori.Tools.Shaders.Assets.Editor
 {
     public static class BundleBuilder
     {
-        private const string BundleName = "zetori.shaders";
+        private const string BundleName = "zetori.shaders", InterfaceBundle = "zetori-interface.shaders";
+
+        private static readonly string[] Interface = { "Assets/Zetori/ZetoriPane.shader" };
 
         private static readonly string[] Shaders = { "Assets/Zetori/Zfx.shader", "Assets/Zetori/ZetoriSky.shader", "Assets/Zetori/ZetoriSkyMap.shader", "Assets/Zetori/ZfxSurface.shader", "Assets/Zetori/ZfxPrint.shader", "Assets/Zetori/ZfxBlocks.shader", "Assets/Zetori/ZfxEffect.shader", "Assets/Zetori/ZfxEffectBend.shader", "Assets/Zetori/ZfxEffectSolid.shader", "Assets/Zetori/ZfxEffectGlow.shader", "Assets/Zetori/ZfxEffectPatch.shader", "Assets/Zetori/ZfxFire.shader", "Assets/Zetori/ZfxTaggedSkin.shader", "Assets/Zetori/ZfxCoals.shader", "Assets/Zetori/ZfxPlume.shader", "Assets/Zetori/ZfxCutout.shader" };
 
@@ -46,7 +48,7 @@ namespace Zetori.Tools.Shaders.Assets.Editor
             UsePipeline();
             string output = Path.GetFullPath("Build");
             Directory.CreateDirectory(output);
-            foreach (string path in Shaders)
+            foreach (string path in Shaders.Concat(Interface))
             {
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
                 Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
@@ -63,11 +65,13 @@ namespace Zetori.Tools.Shaders.Assets.Editor
             foreach ((string path, TextureImporterFormat format) in Pictures) Import(path, format);
             string[] volumes = Volumes.Select(volume => MakeVolume(volume.Path, volume.Width, volume.Height, volume.Depth, volume.Columns, volume.Squeezed)).ToArray();
             string[] assets = Shaders.Concat(Pictures.Select(picture => picture.Path)).Concat(volumes).Append(MakeLayers()).Append(Compute).ToArray();
-            var build = new AssetBundleBuild { assetBundleName = BundleName, assetNames = assets, addressableNames = assets.Select(Path.GetFileNameWithoutExtension).ToArray() };
-            AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(output, new[] { build }, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows64);
+            AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(output, new[] { Bundle(BundleName, assets), Bundle(InterfaceBundle, Interface) }, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows64);
             if (manifest == null) throw new BuildFailedException("The shader bundle was not built.");
             Debug.Log($"ZETORI built {new FileInfo(Path.Combine(output, BundleName)).Length} bytes");
         }
+
+        private static AssetBundleBuild Bundle(string name, string[] assets) =>
+            new AssetBundleBuild { assetBundleName = name, assetNames = assets, addressableNames = assets.Select(Path.GetFileNameWithoutExtension).ToArray() };
 
         public static void ImportPictures()
         {

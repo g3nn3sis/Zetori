@@ -35,9 +35,8 @@ namespace Zetori.UI.Desktop.App
             theme.Shine = settings.Gloss.Value;
             Paint(theme, settings.Palette.Value);
             theme.Glass = settings.Glass.Value;
-            theme.GlassBlur = settings.GlassBlur.Value;
-            theme.GlassRefraction = GlassShare * settings.Gloss.Value;
-            theme.GlassGrain = GlassShare * settings.Gloss.Value;
+            theme.GlassBlur = settings.Glass.Value ? settings.GlassBlur.Value : 0f;
+            theme.GlassRefraction = theme.GlassGrain = settings.Glass.Value ? GlassShare * settings.Gloss.Value : 0f;
             theme.GlassDispersion = theme.GlassShine = theme.Spotlight = theme.BorderBeam = theme.SceneBlur = 0f;
             theme.Glow = GlowStrength * settings.Gloss.Value;
             theme.Ripple = RippleStrength;

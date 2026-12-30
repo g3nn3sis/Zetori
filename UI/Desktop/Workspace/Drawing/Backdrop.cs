@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.Rendering;
+using Zetori.Shared.Assets;
 using Zetori.UI.Desktop.Styling;
 
 namespace Zetori.UI.Desktop.Workspace.Drawing
@@ -15,6 +16,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float RefractionBand = 22;
         private const int AllChannels = 15, ColorChannels = 14;
         private static readonly int ColorMask = Shader.PropertyToID("_ColorMask");
+        private static readonly int RoomSlot = Shader.PropertyToID("_Room"), BrightSlot = Shader.PropertyToID("_Bright");
         private static readonly Vector2[] Taps = { new(-1, -1), new(1, -1), new(-1, 1), new(1, 1) };
 
         private readonly WindowHost host;
@@ -23,7 +25,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private readonly List<(float Pixels, RenderTexture Image)> blurred = new();
         private Action<RenderTexture>? grab;
         private RenderTexture? scene;
-        private Material? painter, sealer;
+        private Material? painter, sealer, toner;
         private Texture2D? noise;
         private bool prepared, unavailable, inverted;
         private int width, height;
@@ -85,6 +87,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             RenderTexture? image = Blur(theme.GlassBlur * scale);
             if (image == null) return null;
             RenderTexture? target = RenderTexture.active;
+            if (theme.Gloss && toner == null) return null;
+            if (theme.Gloss) image = Toned(image, theme, target);
             int across = Mathf.CeilToInt(region.width), down = Mathf.CeilToInt(region.height);
             var offset = new Vector2(region.x / width, 1 - region.yMax / height);
             var size = new Vector2(region.width / width, region.height / height);
@@ -123,6 +127,16 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             finally { RenderTexture.active = target; }
         }
 
+        private RenderTexture Toned(RenderTexture image, Theme theme, RenderTexture? target)
+        {
+            RenderTexture toned = Rent(image.width, image.height, true);
+            toner!.SetFloat(RoomSlot, PaneTone.Room(theme.Background.grayscale, theme.Opacity, theme.Bright));
+            toner.SetFloat(BrightSlot, theme.Bright ? 1 : 0);
+            Graphics.Blit(image, toned, toner);
+            RenderTexture.active = target;
+            return toned;
+        }
+
         private bool Capture(RenderTexture? target)
         {
             if (scene != null) return true;
@@ -159,6 +173,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             grab = method == null ? null : (Action<RenderTexture>)Delegate.CreateDelegate(typeof(Action<RenderTexture>), method);
             painter = Create("UI/Default");
             sealer = Create("Hidden/Internal-Colored");
+            toner = Create(ShaderLibrary.Pane);
             if (sealer != null)
             {
                 sealer.SetInt("_SrcBlend", (int)BlendMode.One);
@@ -172,9 +187,10 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             noise.filterMode = FilterMode.Point;
         }
 
-        private static Material? Create(string name)
+        private static Material? Create(string name) => Create(Shader.Find(name));
+
+        private static Material? Create(Shader? shader)
         {
-            var shader = Shader.Find(name);
             return shader == null ? null : new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
         }
 
@@ -283,7 +299,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             if (painter is not null && painter != null) UnityEngine.Object.Destroy(painter);
             if (sealer is not null && sealer != null) UnityEngine.Object.Destroy(sealer);
             if (noise is not null && noise != null) UnityEngine.Object.Destroy(noise);
-            painter = sealer = null;
+            if (toner is not null && toner != null) UnityEngine.Object.Destroy(toner);
+            painter = sealer = toner = null;
             noise = null;
         }
 

@@ -159,7 +159,7 @@ namespace Zetori.UI.Desktop.App
             unfolded = presence > 0;
             openFloor = OpenHeight - DeckLayout.Height;
             opening = Folded || opening && size.y < OpenHeight - 1;
-            deck = DeckLayout.Fit(size.x, context.Roster.All.Count, Modes.Length, Folded, !Folded || monitor > 0);
+            deck = DeckLayout.Fit(size.x, context.Roster.All.Count, Modes.Length, Folded, !Folded || monitor > 0, settings.TextSize.Value);
             context.Finder.Tick();
             FollowSearch(window);
             route.KeepWithin(AppContext.Available);

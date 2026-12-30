@@ -15,6 +15,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal readonly Color Tint;
         internal readonly Color? Ink;
         internal readonly bool Enabled;
+        private readonly bool exact;
 
         internal PanelCaption(Rect area, string text, GUIStyle style, int size, Color? ink, bool full)
         {
@@ -25,6 +26,7 @@ namespace Zetori.UI.Desktop.Workspace
             Ink = ink;
             Tint = GUI.color;
             Enabled = full || GUI.enabled;
+            exact = full;
         }
 
         internal void Draw(GUIContent content)
@@ -32,17 +34,18 @@ namespace Zetori.UI.Desktop.Workspace
             int size = Style.fontSize;
             Color ink = Style.normal.textColor;
             content.text = Text;
-            GUI.color = Tint;
+            GUI.color = exact ? Tint * (Ink ?? ink) : Tint;
             GUI.enabled = Enabled;
             try
             {
                 if (Size != size) Style.fontSize = Size;
-                if (Ink is { } chosen) Style.normal.textColor = chosen;
+                if (exact) Style.normal.textColor = Color.white;
+                else if (Ink is { } chosen) Style.normal.textColor = chosen;
                 Style.Draw(Area, content, false, false, false, false);
             }
             finally
             {
-                if (Ink.HasValue) Style.normal.textColor = ink;
+                if (exact || Ink.HasValue) Style.normal.textColor = ink;
                 if (Size != size) Style.fontSize = size;
             }
         }

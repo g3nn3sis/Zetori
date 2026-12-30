@@ -218,7 +218,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 else canvas.Window.Ring(canvas.Window.Around(picture, 3), canvas.Theme.Accent, 2, canvas.TileRing);
             }
             if (facts.Duration > 0) DrawLength(picture, DisplayFormat.Clock(facts.Duration));
-            canvas.Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), canvas.Window.Shortened(entry.Info.Notes.Favourite ? "\u2605 " + name : name, picture.width));
+            canvas.Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), canvas.Window.ShortenedRow(entry.Info.Notes.Favourite ? "\u2605 " + name : name, picture.width));
             string about = facts.PlayerCount > 0 ? $"{When(entry.Date)}, {facts.PlayerCount} players" : When(entry.Date);
             canvas.Text(new Rect(picture.x + 1, picture.yMax + 23, picture.width, 16), canvas.Window.Shortened(about, picture.width), opacity: 0.55f, growth: -2);
         }

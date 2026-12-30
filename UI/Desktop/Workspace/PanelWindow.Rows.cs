@@ -108,7 +108,7 @@ namespace Zetori.UI.Desktop.Workspace
                 GUI.color = previous;
                 if (aboutHeight > 0)
                 {
-                    previous = Dim(AboutAlpha);
+                    previous = Dim(Ink(AboutAlpha));
                     Write(new Rect(area.x, top + RowTitle, text, aboutHeight), about!, style);
                     GUI.color = previous;
                 }

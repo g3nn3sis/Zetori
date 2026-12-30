@@ -111,7 +111,8 @@ namespace Zetori.UI.Desktop.App.Pages
                 canvas.Window.Painter.DrawChosen(area, amount);
                 Color ink = Color.Lerp(canvas.Theme.Text, canvas.Window.Painter.Contrast(canvas.Theme.Accent), amount);
                 canvas.Icon(new Rect(area.x + 13, area.center.y - 7, 14, 14), IconLibrary.Graphic(playing ? IconGlyph.Stop : IconGlyph.Play), ink);
-                canvas.Text(new Rect(area.x + 36, area.y, area.width - 36 - RemoveRoom, area.height), name, ink: ink);
+                canvas.Text(new Rect(area.x + 36, area.y, area.width - 36 - RemoveRoom, area.height), canvas.Window.ShortenedRow(name, area.width - 38 - RemoveRoom), ink: ink);
+                if (canvas.Window.Over(area)) canvas.Window.Tip = playing ? $"Stop {name}" : $"Play {name}";
             }
             if (canvas.Window.QuietButton(new Rect(area.xMax - RemoveRoom, area.y, RemoveRoom, area.height), "x")) AskDelete(file, name);
         }

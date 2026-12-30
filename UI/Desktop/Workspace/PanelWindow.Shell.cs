@@ -16,9 +16,9 @@ namespace Zetori.UI.Desktop.Workspace
         private const float RestingIcon = 0.72f, RestingRow = 0.86f;
         private const float RowInset = 9, RowIconGap = 9;
         private const float BarThickness = 5, BarRest = 0.22f, BarHeld = 0.5f;
-        private const float GlyphShare = 0.42f;
+        private const float GlyphShare = 0.42f, BoldShare = 0.92f;
         private const float EaseSeconds = 0.18f;
-        private const float WashAlpha = 0.09f;
+        private const float WashAlpha = 0.09f, LeastUnfrosted = 0.8f;
         private readonly MeasureCache<(string Text, float Width), string> shortened = new(512);
         private readonly MeasureCache<(string Text, int Size), float> boldWidths = new(256);
         private Font? boldFont;
@@ -71,15 +71,17 @@ namespace Zetori.UI.Desktop.Workspace
             buttonNumber = sequence = switchNumber = rowNumber = 0;
             pass++;
             if (Event.current.type == EventType.Layout && (host.CancelTyping || host.FieldFocus.ReleaseRequested)) FinishTyping();
-            skin.DrawFrame(new Rect(Vector2.zero, drawnSize), HeaderHeight, 0, pane, least: 0);
+            skin.DrawFrame(new Rect(Vector2.zero, drawnSize), HeaderHeight, 0, pane, least: LeastUnfrosted);
             shell.Draw(this, drawnSize);
         }
+
+        private float Ink(float opacity) => Style.Gloss ? PaneTone.Readable(opacity) : opacity;
 
         internal void Text(Rect area, string text, bool bold = false, float opacity = 1, int growth = 0, Color? ink = null, bool atRight = false)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0) return;
             GUIStyle style = atRight ? valueLabel! : bold ? titleStyle! : rowLabel!;
-            Color previous = Dim(opacity);
+            Color previous = Dim(Ink(opacity));
             Write(area, text, style, Style.FontSize + growth, ink);
             GUI.color = previous;
         }
@@ -88,7 +90,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             float width = Mathf.Min(Width - 2, NoteRoom);
             Rect area = Reserve(TextHeight(text, width, appearance.About!));
-            Color previous = Dim(opacity);
+            Color previous = Dim(Ink(opacity));
             Write(new Rect(area.x, area.y, width, area.height), text, appearance.About!);
             GUI.color = previous;
         }
@@ -104,6 +106,9 @@ namespace Zetori.UI.Desktop.Workspace
             shortened.Add(key, result);
             return result;
         }
+
+        internal string ShortenedRow(string text, float width, int growth = 0, bool bold = false) =>
+            Shortened(text, Mathf.Floor(width * appearance.About!.fontSize / (Style.FontSize + growth) * (bold ? BoldShare : 1)));
 
         internal void Fitted(Rect area, string text, float opacity = 1) => Caption(area, text, rowLabel!, opacity);
 
@@ -129,11 +134,11 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal float Eased(bool on) => Easing.SmoothStep(Ease(on ? 1 : 0, EaseSeconds));
 
-        internal void Middle(Rect area, string text, bool bold, int growth, float opacity)
+        internal void Middle(Rect area, string text, bool bold, int growth, float opacity, Color? ink = null)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0) return;
-            Color previous = Dim(opacity);
-            Write(area, text, bold ? appearance.Strong! : centred!, Style.FontSize + growth);
+            Color previous = Dim(Ink(opacity));
+            Write(area, text, bold ? appearance.Strong! : centred!, Style.FontSize + growth, ink);
             GUI.color = previous;
         }
 
@@ -333,8 +338,14 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint) return;
             float length = Mathf.Min(PanelSkin.FadeLength * 1.6f, view.height / 2);
-            if (offset > 0.5f) skin.DrawFade(new Rect(view.x, view.y, view.width, length), true, color);
-            if (offset < extent - view.height - 0.5f) skin.DrawFade(new Rect(view.x, view.yMax - length, view.width, length), false, color);
+            if (offset > 0.5f) ScrollFade(new Rect(view.x, view.y, view.width, length), true, color);
+            if (offset < extent - view.height - 0.5f) ScrollFade(new Rect(view.x, view.yMax - length, view.width, length), false, color);
+        }
+
+        private void ScrollFade(Rect strip, bool atTop, Color color)
+        {
+            if (pane != null) skin.DrawFrostFade(strip, atTop, pane, drawnSize);
+            skin.DrawFade(strip, atTop, color);
         }
 
         internal float? ScrollBar(Rect track, float offset, float shown, float extent)

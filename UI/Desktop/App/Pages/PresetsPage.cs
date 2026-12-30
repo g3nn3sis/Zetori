@@ -98,7 +98,7 @@ namespace Zetori.UI.Desktop.App.Pages
             if (canvas.Window.Pressed(area, ControlRole.Option)) card.Show(name, saved[index]);
             if (!canvas.Painting) return;
             if (name == card.Shown) canvas.Window.AimMark(CardMark, name.GetHashCode(), area);
-            canvas.Text(new Rect(area.x + Padding, area.y + 12, area.width - Padding * 2, 22), canvas.Window.Shortened(name, area.width - Padding * 2), bold: true, growth: 2);
+            canvas.Text(new Rect(area.x + Padding, area.y + 12, area.width - Padding * 2, 22), canvas.Window.ShortenedRow(name, area.width - Padding * 2, 2, true), bold: true, growth: 2);
             canvas.Text(new Rect(area.x + Padding, area.y + 34, area.width - Padding * 2, 17), card.Describe(name), opacity: 0.65f, growth: -1);
             canvas.Text(new Rect(area.x + Padding, load.y, load.x - area.x - Padding * 2, load.height), saved[index], opacity: 0.45f, growth: -2);
         }

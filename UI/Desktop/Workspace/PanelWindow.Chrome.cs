@@ -66,7 +66,7 @@ namespace Zetori.UI.Desktop.Workspace
         private void Caption(Rect area, string text, GUIStyle style, float opacity = 1, int? size = null, Color? ink = null)
         {
             if (Event.current.type != EventType.Repaint || area.width <= 0) return;
-            Color previous = Dim(opacity);
+            Color previous = Dim(Ink(opacity));
             Write(area, text, style, size ?? Fit(text, area.width, style), ink);
             GUI.color = previous;
         }
@@ -168,7 +168,7 @@ namespace Zetori.UI.Desktop.Workspace
             float slide = Ease(value ? 1 : 0, SwitchSlideSeconds);
             if (Event.current.type != EventType.Repaint) return;
             var (width, height) = SwitchSize;
-            var track = new Rect(area.xMax - SwitchInset - width, area.center.y - height * 0.5f, width, height);
+            var track = new Rect(area.xMax - (Style.Gloss ? 1 : SwitchInset) - width, area.center.y - height * 0.5f, width, height);
             float inset = SwitchKnobInset;
             if (Style.Gloss)
             {

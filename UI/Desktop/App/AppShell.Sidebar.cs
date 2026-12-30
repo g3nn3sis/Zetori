@@ -18,7 +18,7 @@ namespace Zetori.UI.Desktop.App
     {
         private const string PageMark = "pages";
         private const float RailWidth = 58, LogoSize = 26;
-        private const float NavInset = 10, NavRow = 34, NavGap = 2, NavFoot = 8, GroupGap = 12, NarrowWindow = 1000, BadgeWidth = 74;
+        private const float NavInset = 10, NavRow = 34, NavGap = 2, NavFoot = 8, GroupGap = 12, TightGap = 4, LeastRow = 27, NarrowWindow = 1000, BadgeWidth = 74;
         private const float ProfileHeight = 58, Face = 28;
         private const float StretchSeconds = 0.26f;
         private float? stretch;
@@ -44,17 +44,25 @@ namespace Zetori.UI.Desktop.App
             GUI.BeginClip(area);
             area.position = Vector2.zero;
             DrawBrand(window, theme, area);
-            float y = HeaderHeight + 4, foot = Mathf.Max(opening ? openFloor : area.height, AppFrame.LeastHeight - DeckLayout.Height) - ProfileHeight;
-            float row = Mathf.Min(NavRow, (foot - NavFoot - y - GroupGap * Groups) / AppMap.Pages.Length - NavGap);
-            Rect Place(AppPageId page) => new Rect(NavInset, page == AppPageId.Settings ? foot - row - NavFoot : y + (row + NavGap) * (int)page + GroupGap * GroupsBefore(page), area.width - NavInset * 2, row);
+            float y = HeaderHeight + 4, foot = Mathf.Max(opening ? openFloor : area.height, AppFrame.LeastHeight - DeckLayout.Height), gap = GroupGap;
+            float whole = foot, row = RowHeight(foot -= ProfileHeight, y, gap);
+            bool profile = row >= LeastRow;
+            if (!profile) row = RowHeight(foot = whole, y, gap = TightGap);
+            Rect Place(AppPageId page) => new Rect(NavInset, page == AppPageId.Settings ? foot - row - NavFoot : y + (row + NavGap) * (int)page + gap * GroupsBefore(page), area.width - NavInset * 2, row);
             if (route.Page != AppPageId.Search) window.AimMark(PageMark, (int)route.Page, Place(route.Page));
             window.PaintMark(PageMark, MarkStyle.Plate);
             foreach (AppPageId page in AppMap.Pages) DrawNav(window, page, Place(page));
-            window.Painter.DrawSolid(new Rect(0, foot, area.width, window.UnitsPerPixel), theme.Edge);
-            DrawProfile(window, new Rect(0, foot, area.width, ProfileHeight));
+            if (profile)
+            {
+                window.Painter.DrawSolid(new Rect(0, foot, area.width, window.UnitsPerPixel), theme.Edge);
+                DrawProfile(window, new Rect(0, foot, area.width, ProfileHeight));
+            }
             window.Settle();
             GUI.EndClip();
         }
+
+        private static float RowHeight(float foot, float top, float gap) =>
+            Mathf.Min(NavRow, (foot - NavFoot - top - gap * Groups) / AppMap.Pages.Length - NavGap);
 
         private static readonly int Groups = GroupsBefore(AppPageId.Settings);
 

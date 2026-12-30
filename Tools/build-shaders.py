@@ -1,4 +1,4 @@
-"""Builds Resources/Shaders/zetori.shaders from Tools/Shaders with the game's Unity version."""
+"""Builds the bundles in Resources/Shaders from Tools/Shaders with the game's Unity version."""
 
 import os
 import shutil
@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "Tools" / "Shaders"
-TARGET = ROOT / "Resources" / "Shaders" / "zetori.shaders"
+TARGET = ROOT / "Resources" / "Shaders"
+BUNDLES = ("zetori.shaders", "zetori-interface.shaders")
 VERSION = (PROJECT / "ProjectSettings" / "ProjectVersion.txt").read_text().split(":")[1].split()[0]
 EDITOR = Path(os.environ.get("ZETORI_UNITY", rf"C:\Program Files\Unity\Hub\Editor\{VERSION}\Editor\Unity.exe"))
 
@@ -23,9 +24,10 @@ def main():
     print("\n".join(dict.fromkeys(lines)))
     if result.returncode != 0:
         sys.exit(f"The shader build failed. See {log}.")
-    TARGET.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(PROJECT / "Build" / "zetori.shaders", TARGET)
-    print(f"Wrote {TARGET.relative_to(ROOT)}")
+    TARGET.mkdir(parents=True, exist_ok=True)
+    for name in BUNDLES:
+        shutil.copyfile(PROJECT / "Build" / name, TARGET / name)
+        print(f"Wrote {(TARGET / name).relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

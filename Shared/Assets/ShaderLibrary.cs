@@ -35,14 +35,24 @@ namespace Zetori.Shared.Assets
         internal const string Materials = "materials";
         internal const string MapLight = "ZfxMapLight";
 
-        private const string Resource = "Zetori.Shaders.zetori.shaders";
+        private const string PaneName = "ZetoriPane";
+        private const string Resource = "Zetori.Shaders.zetori.shaders", InterfaceResource = "Zetori.Shaders.zetori-interface.shaders";
 
         private static readonly Dictionary<string, Shader> shaders = new Dictionary<string, Shader>();
         private static readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Texture3D> volumes = new Dictionary<string, Texture3D>();
         private static readonly Dictionary<string, Texture2DArray> layers = new Dictionary<string, Texture2DArray>();
         private static readonly Dictionary<string, ComputeShader> computes = new Dictionary<string, ComputeShader>();
-        private static bool loaded;
+        private static bool loaded, interfaceLoaded;
+
+        internal static Shader? Pane
+        {
+            get
+            {
+                if (!interfaceLoaded) LoadInterface();
+                return shaders.TryGetValue(PaneName, out Shader? shader) && shader != null ? shader : null;
+            }
+        }
 
         internal static Shader? Find(string name)
         {
@@ -74,11 +84,25 @@ namespace Zetori.Shared.Assets
             return layers.TryGetValue(name, out Texture2DArray? found) && found != null ? found : null;
         }
 
+        private static void LoadInterface()
+        {
+            interfaceLoaded = true;
+            AssetBundle? bundle = Open(InterfaceResource);
+            if (bundle == null)
+            {
+                Log.Error("The window glass shader could not be loaded. Windows are drawn solid.");
+                return;
+            }
+            try { Keep(PaneName, bundle.LoadAsset<Shader>(PaneName)); }
+            finally { bundle.Unload(false); }
+        }
+
+        private static AssetBundle? Open(string resource) => EmbeddedResources.Read(resource) is { } data ? AssetBundle.LoadFromMemory(data) : null;
+
         private static void Load()
         {
             loaded = true;
-            byte[]? data = EmbeddedResources.Read(Resource);
-            AssetBundle? bundle = data != null ? AssetBundle.LoadFromMemory(data) : null;
+            AssetBundle? bundle = Open(Resource);
             if (bundle == null)
             {
                 Log.Error("The Zetori shaders could not be loaded. ZFX and skies are off.");

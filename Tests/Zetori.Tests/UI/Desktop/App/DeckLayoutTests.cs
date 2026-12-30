@@ -9,16 +9,16 @@ namespace Zetori.Tests.UI.Desktop.App
 {
     public sealed class DeckLayoutTests
     {
-        private const int Modes = 4;
+        private const int Modes = 4, UsualText = 13, LargestText = 16;
 
         private static float Used(DeckLayout deck) =>
-            DeckLayout.Margin * 2 + deck.Faces * deck.Face + Modes * DeckLayout.Mode + DeckLayout.Record + DeckLayout.Gap * 3
-            + (deck.Named ? DeckLayout.Name + DeckLayout.Gap : 0) + (deck.RecordNamed ? DeckLayout.RecordText : 0) + (deck.Monitored ? DeckLayout.Monitor : 0);
+            DeckLayout.Margin * 2 + deck.Faces * deck.Face + Modes * deck.Mode + DeckLayout.Record + DeckLayout.Gap * 3
+            + (deck.Named ? deck.Name + DeckLayout.Gap : 0) + (deck.RecordNamed ? deck.RecordText : 0) + (deck.Monitored ? DeckLayout.Monitor : 0);
 
         [Fact]
         public void AnOrdinaryWindowShowsEverythingForAFullRoom()
         {
-            DeckLayout deck = DeckLayout.Fit(1260, 10, Modes, false, true);
+            DeckLayout deck = DeckLayout.Fit(1260, 10, Modes, false, true, UsualText);
             Assert.Equal(10, deck.Faces);
             Assert.True(deck.Named && deck.RecordNamed && deck.Monitored);
         }
@@ -26,7 +26,7 @@ namespace Zetori.Tests.UI.Desktop.App
         [Fact]
         public void EveryFaceStaysWhenTheWindowIsNarrow()
         {
-            DeckLayout deck = DeckLayout.Fit(AppFrame.LeastWidth, 7, Modes, false, true);
+            DeckLayout deck = DeckLayout.Fit(AppFrame.LeastWidth, 7, Modes, false, true, UsualText);
             Assert.Equal(7, deck.Faces);
             Assert.False(deck.Monitored);
         }
@@ -40,8 +40,16 @@ namespace Zetori.Tests.UI.Desktop.App
         [InlineData(1900, 40)]
         public void NothingRunsPastTheEnd(float width, int players)
         {
-            Assert.True(Used(DeckLayout.Fit(width, players, Modes, false, true)) <= width);
-            Assert.True(Used(DeckLayout.Fit(width, players, Modes, true, false)) <= width);
+            Assert.True(Used(DeckLayout.Fit(width, players, Modes, false, true, UsualText)) <= width);
+            Assert.True(Used(DeckLayout.Fit(width, players, Modes, true, false, UsualText)) <= width);
+            Assert.True(Used(DeckLayout.Fit(width, players, Modes, false, true, LargestText)) <= width);
+        }
+
+        [Fact]
+        public void LargerTextGetsMoreRoom()
+        {
+            DeckLayout usual = DeckLayout.Fit(1900, 7, Modes, false, true, UsualText), large = DeckLayout.Fit(1900, 7, Modes, false, true, LargestText);
+            Assert.True(large.RecordText > usual.RecordText && large.Name > usual.Name && large.Mode > usual.Mode);
         }
 
         [Theory]

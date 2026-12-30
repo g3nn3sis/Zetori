@@ -97,7 +97,7 @@ namespace Zetori.UI.Desktop.Styling
 
         internal int SkinRevision => Revision - effectChanges;
 
-        internal bool Frosted => Glass && GlassBlur > 0;
+        internal bool Frosted => Gloss || Glass && GlassBlur > 0;
 
         internal float Clock => ReducedMotion ? 0 : Time.unscaledTime * AnimationSpeed;
 
