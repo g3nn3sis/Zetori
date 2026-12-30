@@ -32,7 +32,8 @@ namespace Zetori.Player.Voice
             (int frames, float loudest) = voice.TryGetComponent(out Speaker speaker) ? VoiceFeed.Of(speaker).Total() : (0, 0f);
             (float peak, int loud, int blocks) = Measure(voice.clip);
             return $"{frames} frames decoded up to {Show(loudest)}, buffer {voice.clip.length.ToString("0.0", CultureInfo.InvariantCulture)} s with {loud}/{blocks} loud up to {Show(peak)}, "
-                + $"playing {Show(SampleLevels.Peak(output, 0, output.Length))}, pitch {voice.pitch.ToString("0.00", CultureInfo.InvariantCulture)}";
+                + $"playing {Show(SampleLevels.Peak(output, 0, output.Length))}, pitch {voice.pitch.ToString("0.00", CultureInfo.InvariantCulture)}, "
+                + $"{(voice.spatialize ? "spatialized" : "plain")} with {string.Join("+", voice.GetComponents<Component>().Select(part => part.GetType().Name))}";
         }
 
         private (float Peak, int Loud, int Blocks) Measure(AudioClip clip)
