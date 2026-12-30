@@ -79,8 +79,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             controlBorderPixels = SkinMath.Px(ControlBorder, scale);
             controlCorner = SkinMath.FrameCorner(next.ControlRadius, scale, controlBorderPixels);
             int size = controlCorner * 2 + 2;
-            button = Rounded(size, next.Button, next.Accent, controlBorderPixels, radius);
-            field = Rounded(size, next.Field, next.Accent, controlBorderPixels, radius);
+            button = Rounded(size, next.Button, next.Outline, controlBorderPixels, radius);
+            field = Rounded(size, next.Field, next.Outline, controlBorderPixels, radius);
             buttonBody = Rounded(size, next.Button, next.Button, 0, radius);
             fieldBody = Rounded(size, next.Field, next.Field, 0, radius);
             controlRing = Ring(size, controlBorderPixels, radius);
@@ -179,6 +179,11 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         internal void DrawFrame(Rect area, float headerHeight, float lift, Texture? pane = null, Vector2? pointer = null)
         {
             if (Event.current.type != EventType.Repaint) return;
+            if (theme!.Gloss)
+            {
+                DrawGlossFrame(area, pane);
+                return;
+            }
             using var scope = batch.Open();
             bool glass = pane != null;
             float corner = SkinMath.CornerUnits(frameCorner, area.width, area.height, scale);
@@ -230,7 +235,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             var key = new StampKey(isField ? StampShape.Field : StampShape.Button, area.size, tint, highlightAlpha);
             bool still = !theme!.Cycles;
             if (still && Stamped(key, area.position)) return;
-            if (theme.Gradient)
+            if (theme.Gloss) DrawGlossControl(area, isField, highlightAlpha, tint);
+            else if (theme.Gradient)
             {
                 DrawNineSlice(isField ? fieldBody : buttonBody, area, controlCorner, tint);
                 DrawGradientShape(controlRing, area, controlCorner, controlBorderPixels / scale, tint);
@@ -246,7 +252,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         internal void DrawControlSheen(Rect area, float alpha)
         {
-            if (Event.current.type != EventType.Repaint || alpha <= 0) return;
+            if (Event.current.type != EventType.Repaint || alpha <= 0 || theme!.Gloss) return;
             using var scope = batch.Open();
             Color tint = GUI.color * new Color(1, 1, 1, alpha);
             var key = new StampKey(StampShape.Sheen, area.size, tint);
@@ -270,7 +276,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             Color tint = GUI.color * color;
             var key = new StampKey(StampShape.Pill, area.size, tint);
             if (Stamped(key, area.position)) return;
-            DrawNineSlice(pill, area, pillCorner, tint);
+            if (theme!.Gloss) DrawGlossPill(area, tint);
+            else DrawNineSlice(pill, area, pillCorner, tint);
             Keep(key);
         }
 
@@ -351,7 +358,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             if (Event.current.type != EventType.Repaint) return;
             using var scope = batch.Open();
             if (theme!.Gradient) DrawGradient(area, 0, 1, GUI.color);
-            else DrawSolid(area, theme.Accent);
+            else DrawSolid(area, theme.Outline);
         }
 
         private Color Ink(Color back) => NeedsDarkInk(theme!.Text, back) ? DarkInk : theme.Text;
@@ -374,6 +381,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         {
             Color tint = GUI.color;
             if (theme!.Gradient) DrawGradientShape(ring, area, frameCorner, borderPixels / scale, tint * new Color(1, 1, 1, theme.Glass ? alpha : 1));
+            else if (theme.Gloss) DrawGlossEdge(ring, area, frameCorner, tint);
             else DrawNineSlice(ring, area, frameCorner, tint * WithAlpha(theme.Accent, theme.Accent.a * alpha));
         }
 

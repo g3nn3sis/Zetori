@@ -152,24 +152,33 @@ namespace Zetori.UI.Panels
 
         internal void DrawUiControl(IPanelSurface panel)
         {
+            bool app = CasterConfig.App.Active && panel is not InGameSurface;
+            if (panel is not InGameSurface && !app) AppPanel.DrawSwitch(panel);
             DrawUiScale(panel);
-            CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
-            panel.Hint(CasterConfig.SnapPanels);
+            if (!app)
+            {
+                CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
+                panel.Hint(CasterConfig.SnapPanels);
+            }
             if (panel is not InGameSurface) InteractionSoundControls.Draw(panel);
             CasterConfig.HoverHelp.Value = panel.Toggle("Hover Help", CasterConfig.HoverHelp.Value);
             panel.Hint(CasterConfig.HoverHelp);
             CasterConfig.FeatureHints.Value = panel.Toggle("Feature Hints", CasterConfig.FeatureHints.Value);
             panel.Hint(CasterConfig.FeatureHints);
-            CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
-            panel.Hint(CasterConfig.CompactPanels);
-            CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
-            panel.Hint(CasterConfig.PanelOpacity);
+            if (!app)
+            {
+                CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
+                panel.Hint(CasterConfig.CompactPanels);
+                CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
+                panel.Hint(CasterConfig.PanelOpacity);
+            }
             CasterConfig.AutoHidePanels.Value = panel.FoldToggle("Auto Hide", CasterConfig.AutoHidePanels.Value, out bool autoHideOpen);
             panel.Hint(CasterConfig.AutoHidePanels);
             if (autoHideOpen) panel.Indented(() => DrawAutoHideDelay(panel));
             DrawUndo(panel);
+            if (app) panel.Label("The App panel colours this window. The theme below is for the headset, camera webs and the HUD editor.");
             if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
-            if (panel is not InGameSurface)
+            if (panel is not InGameSurface && !app)
             {
                 DesktopStyleControls.Draw(panel);
                 DesktopWindowControls.Draw(panel);

@@ -101,8 +101,11 @@ namespace Zetori.UI.Desktop.Workspace
             GUI.enabled &= interactable && options.Count > 0;
             try
             {
-                Rect title = Description(label, 0.7f);
-                Rect trigger = Reserve(Line);
+                if (!BesideLabel(label, 0, out Rect title, out Rect trigger))
+                {
+                    title = Description(label, 0.7f);
+                    trigger = Reserve(Line);
+                }
                 bool open = current.Menu == slot;
                 Event input = Event.current;
                 if (open && (!GUI.enabled || input.rawType == EventType.MouseDown && !Over(state.Bounds)))

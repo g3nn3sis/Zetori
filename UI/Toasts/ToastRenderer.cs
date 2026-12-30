@@ -29,6 +29,7 @@ namespace Zetori.UI.Toasts
         private readonly PanelHost host;
         private readonly List<Rect> bounds = new List<Rect>();
         private readonly GUIContent label = new GUIContent();
+        private readonly List<RaisedToast> raised = new List<RaisedToast>();
         private GUIStyle? style;
         private Theme? theme;
         private int revision = -1;
@@ -78,7 +79,7 @@ namespace Zetori.UI.Toasts
             Color previousColor = GUI.color;
             try
             {
-                for (int i = 0, count = entries.Count; i < count; i++) DrawEntry(entries[i], size, previousColor, theme, info);
+                for (int i = 0, count = entries.Count; i < count; i++) DrawEntry(i, entries[i], size, previousColor, theme, info);
             }
             finally
             {
@@ -87,7 +88,7 @@ namespace Zetori.UI.Toasts
             }
         }
 
-        private void DrawEntry(ToastEntry entry, float size, Color baseColor, Theme currentTheme, Color info)
+        private void DrawEntry(int index, ToastEntry entry, float size, Color baseColor, Theme currentTheme, Color info)
         {
             (float alpha, float offset) = ToastQueue.Motion(entry);
             label.text = entry.Message;
@@ -100,12 +101,24 @@ namespace Zetori.UI.Toasts
                 float scale = host.Scale * size;
                 bounds.Add(new Rect(area.x * scale, Screen.height - area.yMax * scale, area.width * scale, area.height * scale));
             }
-            if (current.type == EventType.MouseDown && current.button == 0 && pointed)
+            GUI.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * alpha);
+            if (currentTheme.Gloss)
+            {
+                while (raised.Count <= index) raised.Add(new RaisedToast());
+                raised[index].Draw(area, local => DrawBody(entry, local, alpha, currentTheme, info));
+            }
+            else DrawBody(entry, area, alpha, currentTheme, info);
+        }
+
+        private void DrawBody(ToastEntry entry, Rect area, float alpha, Theme currentTheme, Color info)
+        {
+            Event current = Event.current;
+            label.text = entry.Message;
+            if (current.type == EventType.MouseDown && current.button == 0 && !entry.Leaving && area.Contains(current.mousePosition))
             {
                 entry.Leaving = true;
                 current.Use();
             }
-            GUI.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * alpha);
             DesktopDecoration.Shadow(area, currentTheme, alpha);
             DesktopDecoration.Background(area, currentTheme.Skin.window);
             DesktopDecoration.Dot(area.x + DiscInset, area.center.y, DiscDiameter, KindColor(entry.Kind, info));

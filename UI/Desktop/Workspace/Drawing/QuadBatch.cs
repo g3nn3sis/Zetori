@@ -83,14 +83,14 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         private float AlignY(float y) => (Mathf.Round((y + origin.y) * Scale.y + shift.y) - shift.y) / Scale.y - origin.y;
 
-        internal void Add(SkinAtlas atlas, SkinSprite sprite, Rect target, Rect source, Color from, Color to, float floor = float.PositiveInfinity)
+        internal void Add(SkinAtlas atlas, SkinSprite sprite, Rect target, Rect source, Color from, Color to, float floor = float.PositiveInfinity, bool down = false)
         {
             Vector2 start = sprite.Origin, size = sprite.Size;
             Add(atlas.Texture!, target, new Rect(start.x + source.x * size.x, start.y + source.y * size.y, source.width * size.x, source.height * size.y),
-                from, to, floor);
+                from, to, floor, down);
         }
 
-        internal void Add(Texture image, Rect target, Rect source, Color from, Color to, float floor = float.PositiveInfinity)
+        internal void Add(Texture image, Rect target, Rect source, Color from, Color to, float floor = float.PositiveInfinity, bool down = false)
         {
             if (VisibleArea == null)
             {
@@ -101,8 +101,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             if (width <= 0 || height <= 0) return;
             float x = AlignX(target.x), y = AlignY(target.y);
             Color32 before = from, after = from == to ? before : to;
-            if (recording) recorded.Add(new BatchQuad(x - recordedFrom.x, y - recordedFrom.y, width, height, source, before, after, floor - recordedFrom.y));
-            Emit(image, x, y, width, height, source, before, after, floor);
+            if (recording) recorded.Add(new BatchQuad(x - recordedFrom.x, y - recordedFrom.y, width, height, source, before, after, floor - recordedFrom.y, down));
+            Emit(image, x, y, width, height, source, before, after, floor, down);
         }
 
         internal void Record(Vector2 origin)
@@ -134,11 +134,11 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             for (int i = 0; i < quads.Length; i++)
             {
                 ref readonly BatchQuad quad = ref quads[i];
-                Emit(image, x + quad.X, y + quad.Y, quad.Width, quad.Height, quad.Source, quad.From, quad.To, y + quad.Floor);
+                Emit(image, x + quad.X, y + quad.Y, quad.Width, quad.Height, quad.Source, quad.From, quad.To, y + quad.Floor, quad.Down);
             }
         }
 
-        private void Emit(Texture image, float x0, float y0, float width, float height, in Rect source, Color32 from, Color32 to, float floor)
+        private void Emit(Texture image, float x0, float y0, float width, float height, in Rect source, Color32 from, Color32 to, float floor, bool down)
         {
             float x1 = x0 + width, y1 = y0 + height;
             float near = x0 > left ? x0 : left, far = x1 < right ? x1 : right;
@@ -151,20 +151,21 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             if (near > x0 || far < x1)
             {
                 float start = (near - x0) / width, end = (far - x0) / width;
-                (from, to) = (Color32.Lerp(from, to, start), Color32.Lerp(from, to, end));
+                if (!down) (from, to) = (Color32.Lerp(from, to, start), Color32.Lerp(from, to, end));
                 u1 = u0 + source.width * end;
                 u0 += source.width * start;
             }
             if (high > y0 || low < y1)
             {
+                if (down) (from, to) = (Color32.Lerp(from, to, (high - y0) / height), Color32.Lerp(from, to, (low - y0) / height));
                 v1 = v0 - source.height * (low - y0) / height;
                 v0 -= source.height * (high - y0) / height;
             }
             int index = count++ * 4;
             Set(ref corners[index], near, high, u0, v0, from);
-            Set(ref corners[index + 1], far, high, u1, v0, to);
+            Set(ref corners[index + 1], far, high, u1, v0, down ? from : to);
             Set(ref corners[index + 2], far, low, u1, v1, to);
-            Set(ref corners[index + 3], near, low, u0, v1, from);
+            Set(ref corners[index + 3], near, low, u0, v1, down ? to : from);
         }
 
         private static void Set(ref Corner corner, float x, float y, float u, float v, Color32 tint)

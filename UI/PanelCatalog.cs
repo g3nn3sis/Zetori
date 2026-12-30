@@ -18,7 +18,7 @@ namespace Zetori.UI
             new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
             new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.Obs, PanelId.CheatAlerts,
                 PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
-            new PanelGroup("Settings", PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance)
+            new PanelGroup("Settings", PanelId.Presets, PanelId.PlayerSettings, PanelId.App, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance)
         };
 
         internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
@@ -68,6 +68,7 @@ namespace Zetori.UI
             PanelId.ReplayLibrary => "Replay Library",
             PanelId.Export => "Export Video",
             PanelId.Obs => "OBS",
+            PanelId.App => "App",
             _ => id.ToString()
         };
 
@@ -114,6 +115,7 @@ namespace Zetori.UI
             PanelId.ReplayLibrary => "Browse, tag, rename, export and delete your saved replays.",
             PanelId.Export => "Render a replay to a video with the camera you choose.",
             PanelId.Obs => "Record, stream and switch scenes in OBS Studio.",
+            PanelId.App => "The app window: its colours, gloss, glass, text, columns and sidebar.",
             _ => string.Empty
         };
 
@@ -160,6 +162,7 @@ namespace Zetori.UI
             PanelId.ReplayLibrary => IconGlyph.Library,
             PanelId.Export => IconGlyph.Export,
             PanelId.Obs => IconGlyph.Broadcast,
+            PanelId.App => IconGlyph.Panel,
             _ => IconGlyph.Zetori
         };
 
@@ -180,7 +183,7 @@ namespace Zetori.UI
             _ => null
         };
 
-        internal static bool OpensHidden(PanelId id) => id == PanelId.Wardrobe || IsAutoRefPart(id);
+        internal static bool OpensHidden(PanelId id) => id is PanelId.Wardrobe or PanelId.App || IsAutoRefPart(id);
 
         internal static FunctionReach Reach(PanelId id) => id switch
         {
@@ -191,7 +194,7 @@ namespace Zetori.UI
 
         internal static bool DesktopOnly(PanelId id) => id
             is PanelId.FreecamCamera or PanelId.Wasd or PanelId.Keybinds or PanelId.Web or PanelId.TagManager
-            or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap;
+            or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap or PanelId.App;
 
         internal static bool IsAutoRefPart(PanelId id) => Array.IndexOf(AutoRefParts, id) >= 0;
 

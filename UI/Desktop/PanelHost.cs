@@ -5,6 +5,7 @@
 using UnityEngine;
 using Zetori.Base;
 using Zetori.Base.Config;
+using Zetori.UI.Desktop.App;
 using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Gradients;
 using Zetori.UI.Sounds;
@@ -78,6 +79,12 @@ namespace Zetori.UI.Desktop
 
         internal void SyncTheme()
         {
+            if (CasterConfig.App.Active)
+            {
+                AppLooks.ApplyTo(standard, CasterConfig.App);
+                return;
+            }
+            standard.DropGloss();
             Theme style = DesktopStyles.Reference;
             bool gradient = PanelGradient.Active;
             bool styled = !gradient && ColorSpace.IsStyle;

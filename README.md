@@ -43,6 +43,7 @@ resets nothing.
 - **OBS control:** record, stream and switch scenes in OBS Studio from inside the game.
 - **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
+- **Two desktop UIs:** separate **Panels**, or one **App** window with every section in a sidebar. Switch under **Interface → Desktop UI**.
 - **Customisation:** desktop and VR panels, HUD layout editing, themes and desktop panel styles, optional window features (tabs, close and pin buttons), keybinds, presets, time/weather controls, and Discord Rich Presence.
 
 Optional cheat alerts in the headset flag unusual behaviour; signals are hints, not proof of cheating.

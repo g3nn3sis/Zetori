@@ -48,9 +48,9 @@ namespace Zetori.UI.Desktop.Workspace
 
         private float Gap => PanelMetrics.Gap(Style.Spacing, Style.Compact);
 
-        private float Line => PanelMetrics.Line(Style.FontSize, Style.Compact);
+        private float Line => PanelMetrics.Line(Style.FontSize, Style.Compact) + (Style.Gloss ? PanelMetrics.GlossRoom(Style.Compact) : 0);
 
-        private float TrackHeight => PanelMetrics.Track(Style.Compact);
+        private float TrackHeight => Style.Gloss ? GlossKnob + GlossKnobGrowth : PanelMetrics.Track(Style.Compact);
 
         private float Width => AvailableWidth;
 
@@ -101,7 +101,10 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal void OpenFold(string name) => State.Folds.Open(name);
 
-        internal void SetPosition(Vector2 target) => rect.position = target;
+        internal void SetPosition(Vector2 target)
+        {
+            if (Shell == null) rect.position = target;
+        }
 
         internal void Shift(float x, float y)
         {
@@ -123,6 +126,11 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal void Animate(float dt)
         {
+            if (Shell is { } shell)
+            {
+                AnimateShell(shell, dt);
+                return;
+            }
             if (gesture.Follow(dt, Pointer.Available, Pointer.Held) == PanelPressOutcome.Cancelled) Rollback();
             float time = Mathf.Min(dt * Style.AnimationSpeed, MaximumStep);
             float controlTime = ReduceMotion ? 1 : time;

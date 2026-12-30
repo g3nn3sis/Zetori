@@ -16,7 +16,9 @@ namespace Zetori.UI.Desktop.Workspace
             float x = TrackX(row, fraction);
             float? input = DragTrack(row, out bool held);
             if (input.HasValue) value = Mathf.Lerp(min, max, input.Value);
-            if (Event.current.type == EventType.Repaint)
+            if (Event.current.type != EventType.Repaint) return value;
+            if (Style.Gloss) PaintGlossSlider(row, x, fraction, held, brightness);
+            else
             {
                 Rect inside = Groove(row, held, brightness.HasValue ? 10 : TrackThickness);
                 if (brightness.HasValue) skin.DrawBrightness(inside, brightness.Value);
@@ -75,6 +77,11 @@ namespace Zetori.UI.Desktop.Workspace
         {
             Rect row = Reserve(TrackHeight);
             if (Event.current.type != EventType.Repaint) return;
+            if (Style.Gloss)
+            {
+                PaintGlossProgress(row, Mathf.Clamp01(fraction));
+                return;
+            }
             Rect inner = Groove(row, false, TrackThickness, false);
             float amount = Mathf.Clamp01(fraction);
             if (!(amount > 0)) return;

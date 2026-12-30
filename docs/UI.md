@@ -69,6 +69,20 @@ IMGUI rules the framework relies on:
 - Read effect values while drawing. `Theme.SkinRevision` ignores them, so changing one does not
   rebuild textures.
 
+## The App UI
+
+**Interface → Desktop UI** switches between **Panels**, the separate windows in columns, and **App**, one window with the
+logo and every section in a sidebar. Both draw the same content from `PanelContent`, so a panel needs no work to appear in either.
+
+`AppWorkspace` replaces `PanelWorkspace` while the App is on. Its `DockUI` holds a single `PanelWindow` with an `IWindowShell`:
+the shell places the window and draws all of it, so keyboard navigation, menus, dialogs and help work as they do in Panels.
+`AppShell` is that shell. `AppRoute` holds the chosen section and panel, `CardFlow` places the cards in columns and `AppFrame`
+holds the window's position and size. These three have no Unity types and are tested.
+
+`AppLooks` turns the App settings into the shared `Theme` with `Gloss` on, so search, tips, dialogs, notifications and the replay
+timeline match the window. `PanelSkin.Gloss.cs` and `PanelWindow.Gloss.cs` hold the shapes and controls that differ. The Panel Style,
+Panel Windows and theme settings do not affect the App, and the App settings do not affect Panels, the headset or the HUD editor.
+
 ## Styles and window features
 
 **Interface → Themes** has a **Style** picker (Ember by default) and folds for glass, light and
@@ -93,6 +107,11 @@ The headset and HUD editor use the full gradient.
   notification placement, icons and text at 720p, 1080p and 4K.
 - Drag panels with snapping on and off, switch presets and restart. Check wide panels,
   bottom docking and both timeline positions during replay.
+- Set **Interface → Desktop UI** to **App**. Open every section, search for a setting in a closed fold, open the wardrobe and leave it, and
+  switch back to Panels. Move, resize and maximise the window, restart and check that it comes back where it was.
+- With the App on, start a replay with the timeline at the top and at the bottom. Check that the window stays clear of it, and
+  that WASD, Freecam and clicks on the map ignore the mouse while it is over the window.
+- Try every **Palette** in the App over a bright and a dark part of the map, with **Glass** on and off.
 - Resize the **Edit HUD Layout** prompt over an overlay. Check that clicks and scrolling
   inside the prompt leave the overlay alone and that **Done** restores the previous
   panel visibility.

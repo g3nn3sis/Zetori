@@ -50,7 +50,7 @@ namespace Zetori.UI.Desktop.Styling
             Release();
             int radius = theme.ControlRadius;
             int edge = Math.Max(1, radius);
-            Color accent = theme.Accent;
+            Color accent = theme.Outline;
             var normal = Tile(theme.Button, accent, radius, 1);
             var hover = Tile(Color.Lerp(theme.Button, accent, 0.16f), accent, radius, 1);
             var active = Tile(Color.Lerp(theme.Button, accent, 0.32f), accent, radius, 1);
@@ -69,7 +69,7 @@ namespace Zetori.UI.Desktop.Styling
             SetSurface(instance.window, Math.Max(theme.Border, theme.CornerRadius), frame, frame, frame, frame);
             instance.window.padding = new RectOffset(theme.Padding, theme.Padding, (int)PanelMetrics.Header(theme.FontSize), theme.Padding);
             instance.label.alignment = TextAnchor.MiddleLeft;
-            instance.label.padding = new RectOffset(2, 2, 0, 0);
+            instance.label.padding = theme.Gloss ? new RectOffset(5, 2, 0, 0) : new RectOffset(2, 2, 0, 0);
             instance.label.wordWrap = true;
             SetSurface(instance.box, edge, box, box, box, box);
             SetSurface(instance.button, edge, normal, hover, active, active);
@@ -91,7 +91,7 @@ namespace Zetori.UI.Desktop.Styling
             instance.horizontalSlider.padding = new RectOffset();
             instance.horizontalSliderThumb.fixedWidth = PanelMetrics.HandleWidth;
             instance.horizontalSliderThumb.fixedHeight = PanelMetrics.Track(theme.Compact) - 2;
-            Thin(instance, accent);
+            Thin(instance, theme.Gloss ? theme.Text : accent);
             generation = theme.SkinRevision;
             return instance;
         }

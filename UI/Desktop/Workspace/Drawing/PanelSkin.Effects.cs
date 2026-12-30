@@ -53,19 +53,20 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             rimCorner = Math.Max(frameCorner, depth);
             size = rimCorner * 2 + 2;
             rim = atlas.Add(size, size, EffectTextures.RimPixels(size, radius, Mathf.Max(1, scale), depth));
+            if (next.Gloss) AddBead();
             radial = atlas.Add(RadialSize, RadialSize, EffectTextures.RadialPixels(RadialSize));
         }
 
         internal void DrawGlow(Rect area, float lift)
         {
-            if (Event.current.type != EventType.Repaint || theme!.Glow <= 0) return;
+            if (Event.current.type != EventType.Repaint || theme!.Glow <= 0 || theme.Gloss) return;
             float breath = theme.Animated ? 1 - GlowBreath * (0.5f + 0.5f * Mathf.Sin(theme.Clock * 1.8f)) : 1;
             DrawHalo(StampShape.Glow, glow, area, GlowBlur, glowCorner, theme.Glow * breath * Mathf.Lerp(GlowRestLevel, 1, Mathf.Clamp01(lift)));
         }
 
         internal void DrawControlGlow(Rect area, float strength, Color? color = null)
         {
-            if (Event.current.type != EventType.Repaint || theme!.Glow <= 0 || strength <= 0) return;
+            if (Event.current.type != EventType.Repaint || theme!.Glow <= 0 || strength <= 0 || theme.Gloss && color == null) return;
             DrawHalo(StampShape.ControlGlow, controlGlow, area, ControlGlowBlur, controlGlowCorner, theme.Glow * Mathf.Clamp01(strength), color);
         }
 

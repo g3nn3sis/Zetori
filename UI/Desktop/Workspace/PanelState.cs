@@ -15,6 +15,8 @@ namespace Zetori.UI.Desktop.Workspace
             internal Rect Bounds;
         }
 
+        internal readonly string Key;
+        internal readonly List<string> Names = new();
         internal readonly PanelFolds Folds = new();
         internal readonly Dictionary<string, float> FoldHeights = new();
         internal readonly Dictionary<int, Choice> Choices = new();
@@ -29,5 +31,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal bool FocusEdit;
         internal int RippleControl = -1;
         internal float RippleAge, ContentHeight;
+
+        internal PanelState(string key = "") => Key = key;
     }
 }

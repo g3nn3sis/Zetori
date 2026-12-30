@@ -167,7 +167,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             float slide = Ease(value ? 1 : 0, SwitchSlideSeconds);
             if (Event.current.type != EventType.Repaint) return;
-            float width = Style.Compact ? 20 : 24, height = Style.Compact ? 10 : 12;
+            var (width, height) = SwitchSize;
             var track = new Rect(area.xMax - SwitchInset - width, area.center.y - height * 0.5f, width, height);
             float knob = height - SwitchKnobInset * 2;
             float x = Mathf.Lerp(track.x + SwitchKnobInset, track.xMax - SwitchKnobInset - knob, slide);
@@ -193,7 +193,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint) return;
             float length = Mathf.Min(PanelSkin.FadeLength, view.height * 0.5f);
-            Color color = Style.PanelColor;
+            Color color = columnWidth.HasValue && !popup ? Style.Card : Style.PanelColor;
             if (offset > 0.5f) skin.DrawFade(new Rect(view.x, view.y, view.width, length), true, color);
             if (offset < extent - view.height - 0.5f) skin.DrawFade(new Rect(view.x, view.yMax - length, view.width, length), false, color);
         }

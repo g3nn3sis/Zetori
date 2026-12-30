@@ -47,6 +47,7 @@ namespace Zetori.UI
         ReplayLibrary,
         Export,
         Obs,
+        App,
         Count
     }
 }

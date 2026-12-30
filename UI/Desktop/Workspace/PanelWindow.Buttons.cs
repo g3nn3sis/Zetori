@@ -21,7 +21,7 @@ namespace Zetori.UI.Desktop.Workspace
         private Action? endRow;
 
         private bool AdjustWithWheel(Event input) => input.type == EventType.ScrollWheel &&
-            input.delta.y != 0 && (input.control || !scrollContent && scrollDepth == 0);
+            input.delta.y != 0 && (input.control || Shell == null && !scrollContent && scrollDepth == 0);
 
         private bool Press(Rect area, ControlRole role = ControlRole.Button) =>
             GUI.Button(area, GUIContent.none, GUIStyle.none) | Navigation.Take(area, !popup && host.Typing, out _, role);
@@ -79,15 +79,20 @@ namespace Zetori.UI.Desktop.Workspace
             {
                 if (on != "On" || off != "Off")
                 {
+                    toggleCaptions[0] = on;
+                    toggleCaptions[1] = off;
+                    if (BesideLabel(label, 2 * Mathf.Max(TextWidth(on, flat!), TextWidth(off, flat!)) + ButtonTextRoom, out Rect beside, out Rect halves))
+                    {
+                        last = Rect.MinMaxRect(beside.x, beside.y, halves.xMax, halves.yMax);
+                        return Segments(halves, value ? 0 : 1, toggleCaptions) == 0;
+                    }
                     Rect caption = Description(label, 0.7f);
                     Rect strip = Reserve(Line);
                     last = Rect.MinMaxRect(caption.x, caption.y, strip.xMax, strip.yMax);
-                    toggleCaptions[0] = on;
-                    toggleCaptions[1] = off;
                     return Segments(strip, value ? 0 : 1, toggleCaptions) == 0;
                 }
                 Rect area = Reserve(Line);
-                Surface(area);
+                RowSurface(area);
                 bool clicked = Press(area, ControlRole.Other);
                 PaintSwitch(area, label, value);
                 return clicked ? !value : value;
@@ -99,7 +104,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             currentFold = title;
             Rect area = Reserve(Line);
-            Surface(area);
+            RowSurface(area);
             if (Press(area, ControlRole.Other)) current.Folds.Flip(title);
             PaintFold(area, title);
             Caption(FoldBody(area), title, rowLabel!);
@@ -123,7 +128,7 @@ namespace Zetori.UI.Desktop.Workspace
                 Rect area = Reserve(Line);
                 Rect body = FoldBody(area);
                 var chevron = new Rect(area.x, area.y, FoldAreaWidth, area.height);
-                Surface(area);
+                RowSurface(area);
                 if (Press(chevron, ControlRole.Other)) current.Folds.Flip(label);
                 open = current.Folds.IsShown(label);
                 PaintFold(area, label);

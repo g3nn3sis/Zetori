@@ -30,12 +30,14 @@ namespace Zetori.UI.Panels
         private readonly ReplayLibraryPanel library = new ReplayLibraryPanel();
         private readonly ExportPanel export = new ExportPanel();
         private readonly ObsPanel obs = new ObsPanel();
+        private readonly AppPanel app;
 
         internal PanelContent(PanelOrchestrator owner)
         {
             this.owner = owner;
             main = new MainPanel(owner);
             setup = new SetupPanels(owner);
+            app = new AppPanel(owner);
         }
 
         internal Action<IPanelSurface> For(PanelId id) => WithReset(id, Content(id));
@@ -83,6 +85,7 @@ namespace Zetori.UI.Panels
             PanelId.ReplayLibrary => library.Draw,
             PanelId.Export => export.Draw,
             PanelId.Obs => obs.Draw,
+            PanelId.App => app.Draw,
             _ => DrawNothing
         };
 

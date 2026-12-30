@@ -10,7 +10,6 @@ namespace Zetori.UI.Desktop.Workspace
     internal sealed partial class PanelWindow
     {
         private const float ClearWidth = 52;
-        private readonly List<string> names = new();
         private readonly Dictionary<string, (float Value, string Format, string Unit, IFormatProvider Culture, string Text)> numbers = new();
 
         private string Number(string key, float value, string format, string unit)
@@ -26,7 +25,8 @@ namespace Zetori.UI.Desktop.Workspace
         private string Token()
         {
             int key = sequence++;
-            while (names.Count <= key) names.Add(prefix + "-" + names.Count);
+            List<string> names = current.Names;
+            while (names.Count <= key) names.Add(prefix + "-" + current.Key + names.Count);
             return names[key];
         }
 

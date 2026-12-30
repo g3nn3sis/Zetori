@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.AutoRef;
+using Zetori.Base.Config;
 using Zetori.Functions;
 
 namespace Zetori.UI
@@ -13,12 +14,15 @@ namespace Zetori.UI
 
         internal static bool IsShown(PanelId id)
         {
-            if (!FunctionLoader.Shows(id)) return false;
+            if (!Exists(id)) return false;
+            if (id == PanelId.App) return true;
             if (PanelCatalog.IsAutoRefPart(id)) return AutoRefController.Enabled;
             return (int)id >= hidden.Length || !hidden[(int)id];
         }
 
-        internal static bool Listed(PanelId id) => FunctionLoader.Shows(id) && !PanelCatalog.IsAutoRefPart(id);
+        internal static bool Exists(PanelId id) => FunctionLoader.Shows(id) && (id != PanelId.App || CasterConfig.App.Active);
+
+        internal static bool Listed(PanelId id) => Exists(id) && !PanelCatalog.IsAutoRefPart(id);
 
         internal static bool Closable(PanelId id) => Listed(id) && id != PanelId.Main && id != PanelId.Wardrobe;
 

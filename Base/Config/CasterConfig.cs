@@ -33,6 +33,7 @@ using Zetori.UI.Toasts;
 using Zetori.Base.Config.Keys;
 using Zetori.SavedLooks;
 using Zetori.Sky;
+using Zetori.UI.Desktop.App;
 using Zetori.UI.Desktop.Styling;
 using Zetori.Zfx.Effects;
 using Zetori.Zfx.Shaders;
@@ -66,6 +67,7 @@ namespace Zetori.Base.Config
         internal static SkySettings Sky = null!;
         internal static DesktopStyleSettings Style = null!;
         internal static DesktopWindowSettings Windows = null!;
+        internal static AppSettings App = null!;
         internal static ConfigEntry<string> WindowState = null!;
         internal static LookSettings Look = null!;
 
@@ -607,6 +609,7 @@ namespace Zetori.Base.Config
 
             Style = new DesktopStyleSettings(config);
             Windows = new DesktopWindowSettings(config);
+            App = new AppSettings(config);
             WindowState = config.Bind("Layout", "Window State", string.Empty, "Saved tabs, sizes, pins and closed panels. Empty uses the default windows.");
 
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");

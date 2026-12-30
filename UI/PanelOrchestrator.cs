@@ -6,6 +6,7 @@ using Zetori.AutoRef;
 using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Timeline;
+using Zetori.UI.Desktop.App;
 using Zetori.UI.Discovery;
 using Zetori.UI.Panels;
 using Zetori.UI.Search;
@@ -20,7 +21,11 @@ namespace Zetori.UI
         private const int PanelCount = (int)PanelId.Count;
         private const int WardrobeIndex = (int)PanelId.Wardrobe;
         private readonly Panel[] panels = new Panel[PanelCount];
-        private readonly PanelWorkspace workspace;
+        private readonly PanelContent content;
+        private readonly bool[] expanded = new bool[PanelCount];
+        private IPanelWorkspace workspace;
+        private bool inApp;
+        private bool shownNow;
         private readonly HoverHelp hoverHelp = new HoverHelp();
         private readonly PanelSearch search;
         private bool replayLayout;
@@ -34,13 +39,34 @@ namespace Zetori.UI
 
         internal PanelOrchestrator()
         {
+            content = new PanelContent(this);
+            workspace = CreateWorkspace();
+            search = new PanelSearch(this, Reveal);
+        }
+
+        private IPanelWorkspace CreateWorkspace()
+        {
+            inApp = CasterConfig.App.Active;
             for (int i = 0; i < PanelCount; i++)
             {
                 var id = (PanelId)i;
                 panels[i] = DesktopHost.Create(WidthOf(id), PanelCatalog.Title(id), PanelCatalog.Icon(id));
+                panels[i].Expanded = !inApp && expanded[i];
             }
-            workspace = new PanelWorkspace(panels, new PanelContent(this));
-            search = new PanelSearch(this, Reveal);
+            return inApp ? new AppWorkspace(panels, content, OpenSearch, CloseWardrobe) : new PanelWorkspace(panels, content);
+        }
+
+        private void SwitchWorkspace()
+        {
+            if (!inApp)
+                for (int i = 0; i < PanelCount; i++) expanded[i] = panels[i].Expanded;
+            if (PanelVisibility.IsShown(PanelId.Wardrobe)) CloseWardrobe();
+            expanded[WardrobeIndex] = false;
+            workspace.Dispose();
+            foreach (Panel panel in panels) panel.Dispose();
+            workspace = CreateWorkspace();
+            workspace.Show(shownNow);
+            workspace.Open(CasterConfig.App.Active ? PanelId.App : PanelId.Theme);
         }
 
         private static float WidthOf(PanelId id) => id == PanelId.Wardrobe ? WardrobePanel.Width
@@ -50,6 +76,7 @@ namespace Zetori.UI
         {
             if (!shown) search.Close();
             Wardrobe.Tick(shown && panels[WardrobeIndex].Expanded && PanelVisibility.IsShown(PanelId.Wardrobe));
+            shownNow = shown;
             workspace.Show(shown);
         }
 
@@ -57,6 +84,7 @@ namespace Zetori.UI
 
         internal void Tick(bool timelineVisible)
         {
+            if (inApp != CasterConfig.App.Active) SwitchWorkspace();
             for (int i = 0; i < PanelCount; i++) SyncMarker(i);
             PanelId? leader = SyncReplayLayout() ? PanelId.Replay : (PanelId?)null;
             bool reserve = leader.HasValue && timelineVisible;

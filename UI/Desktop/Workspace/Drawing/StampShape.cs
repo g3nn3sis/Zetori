@@ -15,6 +15,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         Sheen,
         ControlGlow,
         Pill,
-        AccentPill
+        AccentPill,
+        Card
     }
 }

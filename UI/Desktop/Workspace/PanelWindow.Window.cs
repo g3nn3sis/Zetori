@@ -39,16 +39,8 @@ namespace Zetori.UI.Desktop.Workspace
                 GUI.enabled = interactive;
                 GUI.color = saved.color * new Color(1, 1, 1, visibility);
                 Navigation.Begin(pressed);
-                ResizeInput();
-                Header();
-                bool column = (grip & WindowEdge.Bottom) == 0;
-                if (!column) ResizeGrip();
-                if (e.type == EventType.Layout) (drawBody, scrollContent) = (ShowsContent, ContentHeight > maxHeight);
-                if (drawBody) Content();
-                if (column) ResizeGrip();
-                FocusHeaderItems();
-                PaintEdges();
-                if (host.Carried == this) Outline(new Rect(Vector2.zero, drawnSize));
+                if (Shell is { } shell) DrawShell(shell);
+                else DrawPanel(e);
                 Navigation.End();
                 if (pressed && e.type == EventType.Used) host.Click?.Invoke(right);
             }
@@ -59,6 +51,20 @@ namespace Zetori.UI.Desktop.Workspace
                 pointerInside = true;
                 (GUI.skin, GUI.enabled, GUI.color) = saved;
             }
+        }
+
+        private void DrawPanel(Event e)
+        {
+            ResizeInput();
+            Header();
+            bool column = (grip & WindowEdge.Bottom) == 0;
+            if (!column) ResizeGrip();
+            if (e.type == EventType.Layout) (drawBody, scrollContent) = (ShowsContent, ContentHeight > maxHeight);
+            if (drawBody) Content();
+            if (column) ResizeGrip();
+            FocusHeaderItems();
+            PaintEdges();
+            if (host.Carried == this) Outline(new Rect(Vector2.zero, drawnSize));
         }
 
         private bool Intercept(Event e)

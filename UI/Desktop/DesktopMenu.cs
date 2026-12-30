@@ -22,6 +22,7 @@ namespace Zetori.UI.Desktop
         private const string ListId = "panels";
         private const float PollSeconds = 0.5f;
         private const int FocusFrames = 10;
+        private static readonly Theme plain = new Theme();
         private readonly bool primary;
         private string? pendingState;
         private bool listShown;
@@ -55,6 +56,12 @@ namespace Zetori.UI.Desktop
         }
 
         internal DockUI Workspace { get; }
+
+        internal bool DimsScene { get; set; }
+
+        internal Func<float>? OwnScale { get; set; }
+
+        private float Scale => OwnScale?.Invoke() ?? UiScale.Multiplier;
 
         internal bool Drawing { get; private set; }
 
@@ -187,6 +194,13 @@ namespace Zetori.UI.Desktop
                 applied = theme;
             }
             revision = theme.Revision;
+            if (theme.Gloss)
+            {
+                Workspace.Theme.Match(theme);
+                if (!DimsScene) Workspace.Theme.SceneDim = 0f;
+                return;
+            }
+            if (Workspace.Theme.Gloss) Workspace.Theme.Match(plain);
             Workspace.Theme.FontSize = theme.FontSize;
             Workspace.Theme.AnimationSpeed = theme.AnimationSpeed;
             Workspace.Theme.ReducedMotion = theme.ReducedMotion;
@@ -253,7 +267,7 @@ namespace Zetori.UI.Desktop
         private void Prepare()
         {
             lastFrame = Time.frameCount;
-            Workspace.Scale = UiScale.Multiplier;
+            Workspace.Scale = Scale;
             ApplyTheme();
             if (primary)
             {

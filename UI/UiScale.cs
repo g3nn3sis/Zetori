@@ -16,9 +16,11 @@ namespace Zetori.UI
         internal static float Multiplier => CasterConfig.UiScale.Value;
         internal static bool CanDecrease => Multiplier > CasterConfig.MinimumUiScale && !Mathf.Approximately(Multiplier, CasterConfig.MinimumUiScale);
         internal static bool CanIncrease => Multiplier < CasterConfig.MaximumUiScale && !Mathf.Approximately(Multiplier, CasterConfig.MaximumUiScale);
-        internal static float Factor => Mathf.Clamp(Screen.height / ReferenceHeight, MinimumAutoScale, 4f) * Multiplier;
+        internal static float Factor => FactorFor(Multiplier);
         internal static float Width => Screen.width / Factor;
         internal static float Height => Screen.height / Factor;
+
+        internal static float FactorFor(float multiplier) => Mathf.Clamp(Screen.height / ReferenceHeight, MinimumAutoScale, 4f) * multiplier;
 
         internal static void Decrease() => StepMultiplier(-1);
 

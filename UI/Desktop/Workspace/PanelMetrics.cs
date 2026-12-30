@@ -33,6 +33,8 @@ namespace Zetori.UI.Desktop.Workspace
         internal static float Line(int fontSize, bool compact) =>
             Math.Max(compact ? 17 : 20, fontSize + (compact ? 6 : 9));
 
+        internal static float GlossRoom(bool compact) => compact ? 3 : 5;
+
         internal static float Gap(int spacing, bool compact) =>
             compact ? Math.Max(0, spacing - 1) : spacing;
     }

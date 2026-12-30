@@ -37,6 +37,11 @@ namespace Zetori.UI.Desktop.Workspace
             Color previous = Dim();
             try
             {
+                if (Style.Gloss)
+                {
+                    skin.DrawSwatch(area, color);
+                    return;
+                }
                 skin.DrawAccentPill(area);
                 skin.DrawPill(Shrunk(area, 1), PanelSkin.WithAlpha(color, 1));
             }

@@ -23,7 +23,8 @@ namespace Zetori.UI.Desktop.Styling
         private Color accent = Color.red, secondary = DefaultSecondary;
         private Color button = DesktopButton, background = DesktopBackground, fieldColor = DesktopField, text = Color.white;
         private bool compact, animated, gradient, glass, reducedMotion;
-        private int fontSize = 11, cornerRadius = 12, controlRadius = 5, padding = 8, spacing = 2, border = 2;
+        private int fontSize = DefaultFontSize, cornerRadius = DefaultCornerRadius, controlRadius = DefaultControlRadius;
+        private int padding = DefaultPadding, spacing = DefaultSpacing, border = DefaultBorder;
         private float shadow = 0.5f, animationSpeed = 1, opacity = DesktopOpacity;
 
         internal int Revision { get; private set; }

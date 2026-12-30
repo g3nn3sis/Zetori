@@ -17,6 +17,7 @@ namespace Zetori.UI.Desktop
         private readonly IconGraphic? icon;
         private Action<IPanelSurface>? content;
         private DesktopMenu? menu;
+        private PanelState? page;
         private bool standalone;
         private bool focusField;
         private bool expanded;
@@ -49,6 +50,7 @@ namespace Zetori.UI.Desktop
             {
                 if (expanded == value) return;
                 expanded = value;
+                if (page != null) return;
                 if (value) menu?.Open(this);
                 else menu?.Workspace.MinimizePanel(Id);
             }
@@ -78,16 +80,33 @@ namespace Zetori.UI.Desktop
             owner.Workspace.AddPanel(id, Title, render, column, expanded, icon);
         }
 
+        internal IconGraphic? Icon => icon;
+
+        internal bool Marked { get; private set; }
+
+        internal Action<IPanelSurface> Attach(DesktopMenu owner, PanelState state, string id, Action<IPanelSurface> draw)
+        {
+            (menu, page) = (owner, state);
+            Id = id;
+            content = draw;
+            return render;
+        }
+
         internal void SetMarked(bool marked)
         {
-            if (menu != null && !standalone) menu.Workspace.Options(Id).Badge = marked ? string.Empty : null;
+            Marked = marked;
+            if (page == null && menu != null && !standalone) menu.Workspace.Options(Id).Badge = marked ? string.Empty : null;
         }
 
         internal void ClearNavigation() => menu?.ClearNavigation();
 
         internal Rect Reserve(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height);
 
-        internal void OpenFold(string title) => menu?.Workspace.OpenPanel(Id, title);
+        internal void OpenFold(string title)
+        {
+            if (page != null) page.Folds.Open(title);
+            else menu?.Workspace.OpenPanel(Id, title);
+        }
 
         internal void Restore(Vector2 point, bool open)
         {
@@ -217,6 +236,7 @@ namespace Zetori.UI.Desktop
         {
             if (standalone) menu?.Dispose();
             menu = null;
+            page = null;
             content = null;
         }
     }

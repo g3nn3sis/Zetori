@@ -10,7 +10,7 @@ using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop
 {
-    internal sealed class PanelWorkspace : IDisposable
+    internal sealed class PanelWorkspace : IPanelWorkspace
     {
         private const int Count = (int)PanelId.Count;
         private const int Wardrobe = (int)PanelId.Wardrobe;
@@ -90,7 +90,7 @@ namespace Zetori.UI.Desktop
         private Vector2 GridPoint(int column, int row, bool lower) =>
             new Vector2(Margin + column * Pitch, (lower ? PanelLayout.BottomRow : 0f) + Margin + row * (panels[0].HeaderHeight + Gap));
 
-        internal void Restore()
+        public void Restore()
         {
             snapping = CasterConfig.SnapPanels.Value;
             for (int i = 0; i < Count; i++)
@@ -141,28 +141,28 @@ namespace Zetori.UI.Desktop
             refresh = true;
         }
 
-        internal void Reset()
+        public void Reset()
         {
             for (int i = 0; i < Count; i++) CasterConfig.PanelPosition((PanelId)i).Value = string.Empty;
             CasterConfig.WindowState.Value = string.Empty;
             Restore();
         }
 
-        internal void Open(PanelId id)
+        public void Open(PanelId id)
         {
             Panel panel = panels[(int)id];
             if (panel.Expanded) (id == PanelId.Wardrobe ? wardrobe : desktop).Open(panel);
             else panel.Expanded = true;
         }
 
-        internal void Show(bool value)
+        public void Show(bool value)
         {
             shown = value;
             desktop.Show(value);
             wardrobe.Show(value && visible[Wardrobe]);
         }
 
-        internal void Veil(bool veiled) => desktop.Workspace.Veiled = veiled;
+        public void Veil(bool veiled) => desktop.Workspace.Veiled = veiled;
 
         private bool UpdateVisibility()
         {
@@ -184,7 +184,7 @@ namespace Zetori.UI.Desktop
             return special;
         }
 
-        internal void Tick(PanelId? first, float upper, float lower)
+        public void Tick(PanelId? first, float upper, float lower)
         {
             if (!CasterConfig.Windows.CanReopen) ReopenAll();
             bool special = UpdateVisibility() || first.HasValue;
@@ -302,7 +302,7 @@ namespace Zetori.UI.Desktop
             refresh = true;
         }
 
-        internal void Draw()
+        public void Draw()
         {
             desktop.Show(shown);
             desktop.Draw();

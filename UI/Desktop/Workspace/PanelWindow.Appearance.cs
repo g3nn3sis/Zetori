@@ -26,6 +26,6 @@ namespace Zetori.UI.Desktop.Workspace
 
         private GUIStyle? flatField => appearance.Entry;
 
-        internal float AvailableWidth => Mathf.Max(1, rect.width - Style.Padding * 2 - indent - barInset);
+        internal float AvailableWidth => Mathf.Max(1, (columnWidth ?? rect.width - Style.Padding * 2) - indent - barInset);
     }
 }

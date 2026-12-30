@@ -17,6 +17,8 @@ namespace Zetori.UI.Desktop.Workspace
             return Entry(id).Options;
         }
 
+        internal void UseShell(string id, IWindowShell shell) => Entry(id).Panel.Shell = shell;
+
         public void AddPanelList(string id)
         {
             AddPanel(id, "Panels", new PanelList(this).Draw, icon: ListIcon);

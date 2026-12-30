@@ -47,6 +47,7 @@ namespace Zetori.UI.Desktop.Workspace
             Title.fontSize = theme.FontSize + 1;
             Flat = Text(skin.button, TextAnchor.MiddleCenter, new RectOffset(3, 3, 1, 1));
             Clear(Flat);
+            if (theme.Gloss) Flat.fixedHeight = 0;
             Row = Text(skin.label, TextAnchor.MiddleLeft, new RectOffset(5, 2, 0, 0));
             Value = Text(skin.label, TextAnchor.MiddleRight, new RectOffset(2, 2, 0, 0));
             Value.fontStyle = FontStyle.Bold;
