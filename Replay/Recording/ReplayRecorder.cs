@@ -44,10 +44,15 @@ namespace Zetori.Replay.Recording
         private readonly HashSet<string> seen = new HashSet<string>();
         private readonly List<string> departed = new List<string>();
         private readonly float startTime = Time.unscaledTime;
+        private readonly RecordingJournal journal;
         private float[] voiceBuffer = Array.Empty<float>();
         private float nextSample;
         private int markers;
         private EnvironmentState? lastEnvironment;
+
+        internal ReplayRecorder() => journal = new RecordingJournal(recording.Map);
+
+        internal RecordingJournal Journal => journal;
 
         internal float Elapsed => Time.unscaledTime - startTime;
         internal bool Full => Elapsed >= MaxDuration;
@@ -60,6 +65,7 @@ namespace Zetori.Replay.Recording
             nextSample = Mathf.Max(nextSample + ReplayRecording.SampleInterval, now);
             SampleEnvironment(now);
             SampleRigs(now);
+            journal.Tick(recording, now);
         }
 
         internal void RecordHandTap(VRRig rig, bool isLeftHand, int surface, float volume, bool isDownTap, bool overridesSound, string overrideClip)
@@ -84,6 +90,7 @@ namespace Zetori.Replay.Recording
             float now = Elapsed;
             foreach (string key in bindings.Keys.ToArray()) Release(key, now, announce: false);
             recording.Duration = now;
+            journal.Finish(recording);
             return recording;
         }
 

@@ -6,24 +6,22 @@ namespace Zetori.Shared.Vr
 {
     internal sealed class DoublePressDetector
     {
-        private readonly float window;
-        private bool wasPressed;
-        private float lastPress = float.NegativeInfinity;
+        internal const float WindowSeconds = 0.5f;
 
-        internal DoublePressDetector(float window) => this.window = window;
+        private bool wasPressed;
+        private bool awaitingSecond;
+        private float lastPress = float.NegativeInfinity;
 
         internal bool Update(bool pressed, float now)
         {
             bool started = pressed && !wasPressed;
             wasPressed = pressed;
             if (!started) return false;
-            if (now - lastPress <= window)
-            {
-                lastPress = float.NegativeInfinity;
-                return true;
-            }
+            bool followsPress = now - lastPress <= WindowSeconds;
             lastPress = now;
-            return false;
+            bool completed = followsPress && awaitingSecond;
+            awaitingSecond = !followsPress;
+            return completed;
         }
     }
 }

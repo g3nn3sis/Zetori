@@ -25,6 +25,9 @@ namespace Zetori.Replay.Cosmetics
         internal CosmeticSoundTrack Slice(float from, float to) =>
             new CosmeticSoundTrack(Cosmetic, Node, Settings, Mixer) { Track = Track.Slice(from, to) };
 
+        internal CosmeticSoundTrack Window(float from, float to) =>
+            new CosmeticSoundTrack(Cosmetic, Node, Settings, Mixer) { Track = Track.Window(from, to) };
+
         internal void Write(BinaryWriter writer)
         {
             writer.Write(Cosmetic);

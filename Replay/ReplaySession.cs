@@ -29,6 +29,7 @@ namespace Zetori.Replay
         private static readonly ReplaySaveQueue saves = new ReplaySaveQueue(ReplayFile.Exists);
         private static Task<LoadedReplay>? loading;
         private static string? loadingName;
+        private static readonly HashSet<string> recovering = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static string[] savedReplays = Array.Empty<string>();
         private static bool listDirty = true;
         private static readonly DiskChangeCheck replaysFolder = new DiskChangeCheck(() => DataFolders.Replays);
@@ -69,9 +70,15 @@ namespace Zetori.Replay
 
         internal static void StopRecording()
         {
+            RecordingJournal? journal = recorder?.Journal;
+            if (journal == null) return;
             ReplayRecording? recording = FinishRecording();
-            if (recording == null) return;
-            QueueSave(recording, ReplayFile.NewName());
+            if (recording == null)
+            {
+                journal.Close();
+                return;
+            }
+            QueueSave(recording, journal, ReplayFile.NewName());
             Toast.Show(ToastTopic.Recording, "Recording stopped");
         }
 
@@ -99,11 +106,33 @@ namespace Zetori.Replay
             }, paths.IsEmpty ? null : name => PathLibrary.WriteNew(name, paths)));
         }
 
-        private static void QueueSave(ReplayRecording recording, string name) =>
+        private static void QueueSave(ReplayRecording recording, RecordingJournal journal, string name) =>
             ReplayLibrary.CaptureForSave(saves.Enqueue(name, target =>
             {
+                journal.Close();
                 ReplayFile.Save(recording, target, saves.ReportProgress);
+                journal.Discard();
                 ReplayLibrary.WriteDetails(target, recording);
+            }));
+
+        internal void Start()
+        {
+            try
+            {
+                foreach (string journal in RecordingJournal.Unfinished()) QueueRecovery(journal);
+            }
+            catch (Exception e) { Log.Exception(e, "Looking for unfinished replays failed"); }
+        }
+
+        private static void QueueRecovery(string journal) =>
+            recovering.Add(saves.Enqueue(ReplayFile.NameFor(File.GetLastWriteTime(journal)), target =>
+            {
+                if (RecordingJournal.Recover(journal) is ReplayRecording recording)
+                {
+                    ReplayFile.Save(recording, target, saves.ReportProgress);
+                    ReplayLibrary.WriteDetails(target, recording);
+                }
+                RecordingJournal.Delete(journal);
             }));
 
         internal static void Play(string name)
@@ -197,6 +226,11 @@ namespace Zetori.Replay
             while (saves.TryTake(out string name, out Exception? error, out Exception? cameraError))
             {
                 listDirty = true;
+                if (recovering.Remove(name))
+                {
+                    ReportRecovery(name, error, notify);
+                    continue;
+                }
                 ReplayLibrary.Saved(name, error == null);
                 bool clip = name.StartsWith(ClipPrefix, StringComparison.Ordinal);
                 if (error != null)
@@ -217,6 +251,19 @@ namespace Zetori.Replay
                     if (notify) Toast.Show(ToastTopic.Recording, clip ? "Clip saved" : "Replay saved", ToastKind.Success);
                 }
             }
+        }
+
+        private static void ReportRecovery(string name, Exception? error, bool notify)
+        {
+            if (error != null)
+            {
+                Log.Exception(error, "Recovering an unfinished replay failed; it is tried again at the next start");
+                return;
+            }
+            if (!ReplayFile.Exists(name)) return;
+            ReplayLibrary.Refresh();
+            Log.Info($"Recovered replay '{name}', which was still recording when the game closed.");
+            if (notify) Toast.Show(ToastTopic.Recording, "Recovered the replay from your last session", ToastKind.Success);
         }
 
         private static string Imported(string name)

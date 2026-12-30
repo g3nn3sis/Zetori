@@ -62,6 +62,29 @@ namespace Zetori.Replay
             };
         }
 
+        internal ReplayRecording Window(float from, float to)
+        {
+            var window = new ReplayRecording { Duration = float.IsPositiveInfinity(to) ? Duration : to, Map = Map };
+            foreach (ReplayActor actor in Actors) window.Actors.Add(actor.Window(from, to));
+            foreach ((float at, EnvironmentState state) in Environment)
+                if (at >= from && at < to) window.Environment.Add((at, state));
+            foreach (ReplayEvent e in Events)
+                if (e.Time >= from && e.Time < to) window.Events.Add(e);
+            return window;
+        }
+
+        internal void Continue(ReplayRecording next)
+        {
+            Duration = Math.Max(Duration, next.Duration);
+            for (int i = 0; i < next.Actors.Count; i++)
+            {
+                if (i < Actors.Count) Actors[i].Continue(next.Actors[i]);
+                else Actors.Add(next.Actors[i]);
+            }
+            Environment.AddRange(next.Environment);
+            Events.AddRange(next.Events);
+        }
+
         internal ReplayRecording Slice(float from, float to)
         {
             var slice = new ReplayRecording { Duration = to - from, Map = Map };

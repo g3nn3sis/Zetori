@@ -54,6 +54,30 @@ namespace Zetori.Tests.Replay.Voice
         }
 
         [Fact]
+        public void WindowsJoinBackIntoTheSameTrack()
+        {
+            const int rate = 1000;
+            const float start = 1800f;
+            var track = new VoiceTrack();
+            var chunk = new float[500];
+            for (int i = 0; i < chunk.Length; i++) chunk[i] = 0.5f;
+            for (int i = 1; i <= 8; i++) track.Append(start + i * 0.5f, chunk, chunk.Length, rate);
+            track.Append(start + 10f, chunk, chunk.Length, rate);
+
+            var joined = new VoiceTrack();
+            joined.Continue(track.Window(0f, start + 1.3f));
+            joined.Continue(track.Window(start + 1.3f, start + 3.1f));
+            joined.Continue(track.Window(start + 3.1f, float.PositiveInfinity));
+
+            Assert.Equal(2, joined.Segments.Count);
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.Equal(track.Segments[i].Start, joined.Segments[i].Start);
+                Assert.InRange(joined.Segments[i].Length, track.Segments[i].Length - 2, track.Segments[i].Length);
+            }
+        }
+
+        [Fact]
         public void SliceAtExactEndKeepsFinalSampleAtLargeTimestamps()
         {
             var segment = new VoiceSegment(1800f, 48000);

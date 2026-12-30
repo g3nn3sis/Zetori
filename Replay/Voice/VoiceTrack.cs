@@ -11,6 +11,7 @@ namespace Zetori.Replay.Voice
         private const float SilenceThreshold = 0.002f;
         private const float MaxSilenceSeconds = 0.6f;
         private const float MaxJoinGap = 0.25f;
+        private const float WindowSeam = 0.002f;
 
         private readonly List<VoiceSegment> segments = new List<VoiceSegment>();
         private VoiceSegment? open;
@@ -55,6 +56,25 @@ namespace Zetori.Replay.Voice
                 if (part != null) slice.segments.Add(part);
             }
             return slice;
+        }
+
+        internal VoiceTrack Window(float from, float to)
+        {
+            var window = new VoiceTrack();
+            foreach (VoiceSegment segment in segments)
+                if (segment.Window(from, to) is VoiceSegment part) window.segments.Add(part);
+            return window;
+        }
+
+        internal void Continue(VoiceTrack next)
+        {
+            foreach (VoiceSegment segment in next.segments)
+            {
+                VoiceSegment? last = segments.Count > 0 ? segments[segments.Count - 1] : null;
+                if (last == null) segments.Add(segment);
+                else if (last.SampleRate == segment.SampleRate && segment.Start - last.End <= WindowSeam) last.Append(segment);
+                else segments.Add(segment.StartingAt(Math.Max(last.End, segment.Start)));
+            }
         }
 
         internal void Write(BinaryWriter writer)

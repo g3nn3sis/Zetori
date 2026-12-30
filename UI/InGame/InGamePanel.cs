@@ -34,7 +34,6 @@ namespace Zetori.UI.InGame
         private const int WarmIconsPerCard = 2;
         private const float WarmDepth = 5000f;
         private const double WarmSeconds = 0.004;
-        private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.42f;
         private const float SummonDrop = 0.12f;
         private const float MotionPerMetre = 900f;
@@ -48,7 +47,7 @@ namespace Zetori.UI.InGame
 
         private static readonly Vector2 PageKick = new Vector2(0.12f, -0.25f);
 
-        private readonly DoublePressDetector summonPress = new DoublePressDetector(SummonWindow);
+        private readonly DoublePressDetector summonPress = new DoublePressDetector();
         private readonly HandGrip grip = new HandGrip();
         private readonly InGamePointer[] pointers =
         {
@@ -70,6 +69,7 @@ namespace Zetori.UI.InGame
         private InGameWireframe? wireframe;
         private readonly DesktopPlacement placement = new DesktopPlacement();
         private bool overCamera;
+        private bool primaryReported;
         private Vector3 lastRootPosition;
         private bool open;
         private float rimFlash;
@@ -127,7 +127,7 @@ namespace Zetori.UI.InGame
             {
                 if (VrPreview.TabletActive && !open) Toggle(tagger, player);
             }
-            else if (summonPress.Update(input.leftControllerPrimaryButton, now) || toggled) Toggle(tagger, player);
+            else if (SummonPressed(input, now) || toggled) Toggle(tagger, player);
             EnsureModel();
             if (model == null || visuals == null) return;
 
@@ -163,6 +163,17 @@ namespace Zetori.UI.InGame
             if (!VrPreview.MouseDriven || !Interactive) return;
             layout.OfferToPreview(model.Content, model.Keyboard);
             model.OfferHandlesToPreview();
+        }
+
+        private bool SummonPressed(ControllerInputPoller input, float now)
+        {
+            bool pressed = input.leftControllerPrimaryButton;
+            if (pressed && !primaryReported)
+            {
+                primaryReported = true;
+                Log.Info($"The left primary button works ({input.controllerType}).");
+            }
+            return summonPress.Update(pressed, now);
         }
 
         private void FollowDesktopRequest(bool headsetMenus)
@@ -322,6 +333,7 @@ namespace Zetori.UI.InGame
             else
             {
                 Summon(tagger, player);
+                Log.Info("In-game panel opened.");
                 InteractionSounds.Play(InteractionCue.Open);
                 if (!VrPreview.MouseDriven) TipsSeen.MarkInGamePanelOpened();
             }

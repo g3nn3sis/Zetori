@@ -52,6 +52,7 @@ namespace Zetori.Base
             typeof(MicrophoneDeviceWatcher),
             typeof(NetworkedPlayerManager),
             typeof(PlayerVolume),
+            typeof(VoiceJoinLog),
             typeof(RigTeleport),
             typeof(ZetoriUsers),
             typeof(AssetManager),

@@ -74,7 +74,7 @@ Player/Rig/            Rig skin and swatch textures, tag state, and RigDouble, t
 Player/Inspection/     Another player's colour, and the cosmetics they are wearing
 Player/Lobbies/        Public lobby hopping and joining the loaded map's lobby
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
-Player/Voice/          Microphone device, per-player volume
+Player/Voice/          Microphone device, per-player volume, and the voice figures logged after joining a room
 Player/Performance/    Frame time history and monitor, and the average frame rate written to the log
 Player/Wardrobe/       Owned cosmetics: inventory, filter, thumbnails and model previews
 Player/Moderation/     Mute and report through the game's scoreboard
@@ -138,7 +138,7 @@ GameCamera/Bookmarks/  Saved camera positions
 Previews/              Forest photos for the headset menus: every ZFX preset, sky and time of day, loaded from Resources/Previews
 Previews/Effects/      Clones of the game's own effects, sorted by group and played on a side panel
 Replay/                ReplaySession and the recording model the recorder and player share
-Replay/Recording/      Recorder and the hand-tap patch
+Replay/Recording/      Recorder, its journal and the hand-tap patch
 Replay/Playback/       Player, puppets, live-world mask, replay scoreboard and its patches
 Replay/Cosmetics/      Cosmetic capture and the cosmetic model the recorder and player share
 Replay/Cosmetics/Puppets/  Playback side: cosmetic library, followers, templates, stripper, puppet cosmetics and skins
@@ -431,6 +431,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - A new effect shader must also be in `ShaderLibrary`'s load list, or it is silently missing in the game.
 - Depth of field is skipped when its widest blur is too small to see (`FocusRule.Blurs`). It costs more than any other finishing step.
 - Anything that emits effects uses `EffectDice`, never `UnityEngine.Random`, which the game shares.
+- `RecordingJournal` writes a recording to `Unfinished Replays` every ten seconds, because a long save on quitting is often cut short. Each block
+  is a `ReplayRecording.Window` in the replay format, and `Continue` joins them at the next start. New data in a recording must be handled by both.
 - `BaseLoader` drives the loading screen itself. Components can already be running behind it, so anything that draws or
   reads input checks `LoadingScreen.Showing`.
 - `AtlasFont` reaches into Unity TextCore internals by reflection to give IMGUI the bundled fonts; a game Unity upgrade

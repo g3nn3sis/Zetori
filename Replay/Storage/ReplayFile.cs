@@ -21,7 +21,9 @@ namespace Zetori.Replay.Storage
 
         private static ReplayFiles Files => new ReplayFiles(DataFolders.Replays, DataFolders.Thumbnails);
 
-        internal static string NewName() => DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
+        internal static string NewName() => NameFor(DateTime.Now);
+
+        internal static string NameFor(DateTime time) => time.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
 
         internal static bool Exists(string name) => Files.Exists(name);
 
@@ -46,19 +48,26 @@ namespace Zetori.Replay.Storage
         internal static void Save(ReplayRecording recording, string name, Action progressed)
         {
             Directory.CreateDirectory(DataFolders.Replays);
-            bool saved = AtomicFile.Write(PathOf(name), file =>
-            {
-                using var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.Fastest);
-                using var writer = new BinaryWriter(zip, Encoding.UTF8);
-                Write(writer, recording, progressed);
-            }, overwrite: false);
+            bool saved = AtomicFile.Write(PathOf(name), file => Write(file, recording, progressed), overwrite: false);
             if (!saved) throw new IOException($"Replay '{name}' already exists.");
         }
 
         internal static ReplayRecording Load(string name)
         {
             using var file = new FileStream(PathOf(name), FileMode.Open, FileAccess.Read);
-            using var zip = new GZipStream(file, CompressionMode.Decompress);
+            return Read(file);
+        }
+
+        internal static void Write(Stream target, ReplayRecording recording, Action progressed)
+        {
+            using var zip = new GZipStream(target, System.IO.Compression.CompressionLevel.Fastest);
+            using var writer = new BinaryWriter(zip, Encoding.UTF8);
+            Write(writer, recording, progressed);
+        }
+
+        internal static ReplayRecording Read(Stream source)
+        {
+            using var zip = new GZipStream(source, CompressionMode.Decompress);
             using var reader = new BinaryReader(zip, Encoding.UTF8);
             return Read(reader);
         }

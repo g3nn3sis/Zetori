@@ -33,14 +33,22 @@ namespace Zetori.Replay.Voice
                 samples.Add((short)Math.Round(Math.Max(-1f, Math.Min(1f, buffer[i])) * SampleRange));
         }
 
-        internal VoiceSegment? Slice(float from, float to)
+        internal VoiceSegment? Slice(float from, float to) => Cut(from, to, from);
+
+        internal VoiceSegment? Window(float from, float to) => Cut(from, to, 0f);
+
+        private VoiceSegment? Cut(float from, float to, float origin)
         {
             if (from >= End || to <= Start || from >= to) return null;
             int first = from <= Start ? 0 : (int)Math.Ceiling((from - Start) * SampleRate);
             int end = to >= End ? samples.Count : Math.Min(samples.Count, (int)Math.Floor((to - Start) * SampleRate));
             if (end <= first) return null;
-            return new VoiceSegment(Start + first / (float)SampleRate - from, SampleRate, samples.GetRange(first, end - first));
+            return new VoiceSegment(Start + first / (float)SampleRate - origin, SampleRate, samples.GetRange(first, end - first));
         }
+
+        internal void Append(VoiceSegment next) => samples.AddRange(next.samples);
+
+        internal VoiceSegment StartingAt(float start) => new VoiceSegment(start, SampleRate, samples);
 
         internal float Peak()
         {

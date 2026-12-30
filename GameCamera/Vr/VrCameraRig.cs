@@ -18,7 +18,6 @@ namespace Zetori.GameCamera.Vr
 {
     internal sealed class VrCameraRig : IDisposable
     {
-        private const float SummonWindow = 0.4f;
         private const float SummonDistance = 0.55f;
         private const float SummonDrop = 0.08f;
         private const float ArrivalSummonDelay = 1.5f;
@@ -41,7 +40,7 @@ namespace Zetori.GameCamera.Vr
         private const float HandheldTurnRate = 10f;
         private const float FilmingTurnRate = 6f;
 
-        private readonly DoublePressDetector summonPress = new DoublePressDetector(SummonWindow);
+        private readonly DoublePressDetector summonPress = new DoublePressDetector();
         private readonly HandGrip grip = new HandGrip();
         private readonly VrCameraView view = new VrCameraView();
         private readonly VrCameraCosmetics cosmetics = new VrCameraCosmetics();

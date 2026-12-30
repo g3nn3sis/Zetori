@@ -123,16 +123,7 @@ namespace Zetori.Replay
             int first = FirstFrameFrom(from);
             if (first >= Frames.Count || Frames[first].Time > to) return null;
             var slice = new ReplayActor(id, Name, Color, Skeleton, IsLocal) { Platform = Platform };
-            foreach (RecordedCosmetic cosmetic in cosmetics)
-            {
-                slice.cosmeticIndices[cosmetic.Key] = slice.cosmetics.Count;
-                slice.cosmetics.Add(cosmetic.Copy());
-            }
-            foreach (RecordedSkin skin in skins)
-            {
-                slice.skinIndices[skin] = slice.skins.Count;
-                slice.skins.Add(skin);
-            }
+            slice.CopyLooks(this);
             foreach (CosmeticSoundTrack sound in sounds) slice.sounds.Add(sound.Slice(from, to));
             for (int i = first; i < Frames.Count && Frames[i].Time <= to; i++)
             {
@@ -144,6 +135,52 @@ namespace Zetori.Replay
                 if (tap.Time >= from && tap.Time <= to) slice.HandTaps.Add(tap.Shifted(from));
             slice.Voice = Voice.Slice(from, to);
             return slice;
+        }
+
+        internal ReplayActor Window(float from, float to)
+        {
+            var window = new ReplayActor(Id, Name, Color, Skeleton, IsLocal) { Platform = Platform, Voice = Voice.Window(from, to) };
+            window.CopyLooks(this);
+            foreach (CosmeticSoundTrack sound in sounds) window.sounds.Add(sound.Window(from, to));
+            for (int i = FirstFrameFrom(from); i < Frames.Count && Frames[i].Time < to; i++) window.Frames.Add(Frames[i]);
+            foreach (HandTap tap in HandTaps)
+                if (tap.Time >= from && tap.Time < to) window.HandTaps.Add(tap);
+            return window;
+        }
+
+        internal void Continue(ReplayActor next)
+        {
+            Color = next.Color;
+            Platform = next.Platform;
+            CopyLooks(next);
+            for (int i = 0; i < next.sounds.Count; i++)
+            {
+                if (i < sounds.Count) sounds[i].Track.Continue(next.sounds[i].Track);
+                else sounds.Add(next.sounds[i]);
+            }
+            Frames.AddRange(next.Frames);
+            HandTaps.AddRange(next.HandTaps);
+            Voice.Continue(next.Voice);
+        }
+
+        private void CopyLooks(ReplayActor source)
+        {
+            for (int i = 0; i < source.cosmetics.Count; i++)
+            {
+                RecordedCosmetic cosmetic = source.cosmetics[i];
+                if (i < cosmetics.Count)
+                {
+                    cosmetics[i].Describe(cosmetic.NodeNames, cosmetic.Rest);
+                    continue;
+                }
+                cosmeticIndices[cosmetic.Key] = cosmetics.Count;
+                cosmetics.Add(cosmetic.Copy());
+            }
+            for (int i = skins.Count; i < source.skins.Count; i++)
+            {
+                skinIndices[source.skins[i]] = i;
+                skins.Add(source.skins[i]);
+            }
         }
 
         private int FirstFrameFrom(float time)
