@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Shared.Assets;
 using Object = UnityEngine.Object;
 
 namespace Zetori.UI.Sounds
@@ -25,31 +26,14 @@ namespace Zetori.UI.Sounds
                 source.playOnAwake = false;
                 source.spatialBlend = 0f;
                 source.loop = false;
-                foreach (InteractionCue cue in Enum.GetValues(typeof(InteractionCue))) clips[(int)cue] = CreateClip(cue);
+                foreach (InteractionCue cue in Enum.GetValues(typeof(InteractionCue))) clips[(int)cue] =
+                    AudioClipSamples.Create($"Zetori {cue}", InteractionTone.Create(cue), InteractionTone.SampleRate);
             }
             catch
             {
                 Dispose();
                 throw;
             }
-        }
-
-        private static AudioClip CreateClip(InteractionCue cue)
-        {
-            float[] samples = InteractionTone.Create(cue);
-            int position = 0;
-
-            void Read(float[] buffer)
-            {
-                int count = Math.Min(samples.Length - position, buffer.Length);
-                Array.Copy(samples, position, buffer, 0, count);
-                Array.Clear(buffer, count, buffer.Length - count);
-                position += count;
-            }
-
-            void Seek(int offset) => position = Math.Max(0, Math.Min(offset, samples.Length));
-
-            return AudioClip.Create($"Zetori {cue}", samples.Length, 1, InteractionTone.SampleRate, false, Read, Seek);
         }
 
         public float Volume { get; set; } = 1f;

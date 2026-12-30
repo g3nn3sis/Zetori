@@ -63,7 +63,7 @@ AutoRef/Rules/Zones/       Square zones and the forest zones
 AutoRef/Speech/        Referee speech and sound output, and dictation (speech recognition)
 Shared/                Helpers no single feature owns: AtomicFile, BinaryIO, Cadence, DisplayNames, FlightInput, Smoothing, Http, DiskChangeCheck, PictureClock, GameTypes
 Shared/Geometry/       Unity-free vectors, rotations and camera shots for testable camera maths
-Shared/Audio/          SampleClip owns mono clip playback resources. SampleReader handles PCM reads and seeks.
+Shared/Audio/          SampleClip owns mono clip playback resources.
 Shared/Dynamics/       Easing, spring and transition maths
 Shared/Assets/         Asset loading: AssetManager (icons, fonts), .zmdl models
 Shared/Importing/      File picker and file import
@@ -74,7 +74,7 @@ Player/Rig/            Rig skin and swatch textures, tag state, and RigDouble, t
 Player/Inspection/     Another player's colour, and the cosmetics they are wearing
 Player/Lobbies/        Public lobby hopping and joining the loaded map's lobby
 Player/Movement/       WASD flight, Teleport Here, and the hold on outgoing tags until a move has synced
-Player/Voice/          Microphone device, per-player volume, and the voice figures and sounds logged after joining a room
+Player/Voice/          Microphone device, per-player volume
 Player/Performance/    Frame time history and monitor, and the average frame rate written to the log
 Player/Wardrobe/       Owned cosmetics: inventory, filter, thumbnails and model previews
 Player/Moderation/     Mute and report through the game's scoreboard
@@ -433,6 +433,8 @@ newline at end of file. Keep related code grouped and ordered the same way acros
 - Anything that emits effects uses `EffectDice`, never `UnityEngine.Random`, which the game shares.
 - `RecordingJournal` writes a recording to `Unfinished Replays` every ten seconds, because a long save on quitting is often cut short. Each block
   is a `ReplayRecording.Window` in the replay format, and `Continue` joins them at the next start. New data in a recording must be handled by both.
+- Create audio clips with `AudioClipSamples.Create`, never with a PCM reader callback. Unity hands every later clip made without a reader the
+  last block a reader returned, so the game's voice buffers started out full of an interface sound, heard as a heartbeat after joining a room.
 - `BaseLoader` drives the loading screen itself. Components can already be running behind it, so anything that draws or
   reads input checks `LoadingScreen.Showing`.
 - `AtlasFont` reaches into Unity TextCore internals by reflection to give IMGUI the bundled fonts; a game Unity upgrade

@@ -290,7 +290,7 @@ namespace Zetori.AutoRef.Speech
             try
             {
                 AudioSource source = LocalSource();
-                playingClip.Load(source, ClipName, samples, VoiceResampler.OutputRate, stream: false);
+                playingClip.Load(source, ClipName, samples, VoiceResampler.OutputRate);
                 source.Play();
             }
             catch (Exception e)

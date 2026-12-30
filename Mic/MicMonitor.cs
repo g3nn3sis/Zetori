@@ -24,7 +24,7 @@ namespace Zetori.Mic
             try
             {
                 AudioSource output = Source();
-                clip.Load(output, ClipName, samples, sampleRate, stream: true);
+                clip.Load(output, ClipName, samples, sampleRate);
                 Apply(volume, audible, looping);
                 output.Play();
             }

@@ -48,7 +48,7 @@ namespace Zetori.Replay.Voice
         private void Load(VoiceSegment segment)
         {
             playingSegment = null;
-            clip.Load(source, clipName, segment.ToFloats(), segment.SampleRate, stream: false);
+            clip.Load(source, clipName, segment.ToFloats(), segment.SampleRate);
             playingSegment = segment;
         }
 

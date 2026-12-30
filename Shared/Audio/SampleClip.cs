@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.Shared.Assets;
 
 namespace Zetori.Shared.Audio
 {
@@ -11,11 +12,10 @@ namespace Zetori.Shared.Audio
         private AudioSource? source;
         private AudioClip? clip;
 
-        internal void Load(AudioSource target, string name, float[] samples, int sampleRate, bool stream)
+        internal void Load(AudioSource target, string name, float[] samples, int sampleRate)
         {
             Release();
-            var reader = new SampleReader(samples);
-            clip = AudioClip.Create(name, samples.Length, 1, sampleRate, stream, reader.Read, reader.Seek);
+            clip = AudioClipSamples.Create(name, samples, sampleRate);
             source = target;
             try { target.clip = clip; }
             catch
