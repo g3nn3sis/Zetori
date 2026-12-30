@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using Zetori.Sky;
 using Zetori.Zfx.Shaders.Looks;
 
 namespace Zetori.Zfx.Shaders
@@ -78,7 +79,7 @@ namespace Zetori.Zfx.Shaders
             for (int i = 0; i < controls.Length; i++) look[(ZfxControl)i] = controls[i].Value;
         }
 
-        internal ZfxPreset? Upgrade(HashSet<(string Section, string Key)> stored)
+        internal ZfxPreset? Upgrade(HashSet<(string Section, string Key)> stored, SkyScene sky)
         {
             bool natural = Preset.Value == ZfxPresets.DefaultName;
             bool first = !stored.Contains(KeyOf(ZfxControl.WorldShadows)) && Holds(FormerNatural.ValueOf, stored);
@@ -87,7 +88,7 @@ namespace Zetori.Zfx.Shaders
                 Use(ZfxPresets.Find(ZfxPresets.DefaultName)!);
                 return null;
             }
-            ZfxPreset? former = stored.Contains(KeyOf(ZfxControl.LampColor)) ? null : FormerPresets.Named(Preset.Value).FirstOrDefault(preset => Holds(control => preset.Look[control], stored));
+            ZfxPreset? former = stored.Contains(KeyOf(ZfxControl.LampColor)) ? null : FormerPresets.Named(Preset.Value).FirstOrDefault(preset => (preset.Sky is not { } scene || scene.Equals(sky)) && Holds(control => preset.Look[control], stored));
             if (former != null && ZfxPresets.Find(former.Name) is { } renewed) Use(renewed);
             else FillMissing(stored);
             return former;
@@ -113,6 +114,7 @@ namespace Zetori.Zfx.Shaders
             }
             for (int i = 0; i < controls.Length; i++)
                 if (!stored.Contains(KeyOf((ZfxControl)i))) controls[i].Value = preset.Look[(ZfxControl)i];
+            if (!stored.Contains(KeyOf(ZfxControl.LampColor)) && Of(ZfxControl.OwnLight).Value <= 0f) Of(ZfxControl.LampColor).Value = ClassicLook.Look[ZfxControl.LampColor];
         }
 
         private static (string Section, string Key) KeyOf(ZfxControl control) => (Section, ZfxControls.Of(control).Name);

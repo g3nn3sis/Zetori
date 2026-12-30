@@ -70,7 +70,7 @@ namespace Zetori.Sky
         {
             if (scene is SkyScene wanted)
             {
-                if (OwnSky.Value.Length == 0) OwnSky.Value = Read().Serialize();
+                if (OwnSky.Value.Length == 0) OwnSky.Value = Scene.Serialize();
                 Write(wanted);
                 return;
             }
@@ -79,12 +79,12 @@ namespace Zetori.Sky
             OwnSky.Value = string.Empty;
         }
 
-        internal void Replace(SkyScene former, SkyScene wanted)
+        internal void Move(SkyScene? scene)
         {
-            if (Read().Equals(former)) Write(wanted);
+            if (scene is SkyScene wanted) Write(wanted);
         }
 
-        private SkyScene Read() =>
+        internal SkyScene Scene =>
             new SkyScene(Mode.Value, HoldTime.Value, Hour.Value, Moon.Value, Clouds.Value, CloudDrift.Value, Stars.Value, Galaxy.Value, Haze.Value, Brightness.Value, Saturation.Value);
 
         private void Write(SkyScene scene)

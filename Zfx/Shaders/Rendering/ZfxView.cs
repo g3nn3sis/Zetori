@@ -292,8 +292,8 @@ namespace Zetori.Zfx.Shaders.Rendering
             Vector3 sun = environment.LightDirection;
             material.SetVector(ZfxShaderIds.SunDirection, new Vector4(sun.x, sun.y, sun.z, environment.SunVisibility));
             Color sunColor = environment.SunColor;
-            material.SetVector(ZfxShaderIds.SunColor, new Vector4(sunColor.r, sunColor.g, sunColor.b, look[ZfxControl.SunLight] * environment.SunVisibility));
-            material.SetVector(ZfxShaderIds.Relight, new Vector4(look[ZfxControl.SkyLight], look[ZfxControl.SkyLight] * 0.5f, ShadowReach, budget.ShadowSteps));
+            material.SetVector(ZfxShaderIds.SunColor, new Vector4(sunColor.r, sunColor.g, sunColor.b, look.PaintedSunLight * environment.SunVisibility));
+            material.SetVector(ZfxShaderIds.Relight, new Vector4(look.PaintedSkyLight, look.PaintedSkyLight * 0.5f, ShadowReach, budget.ShadowSteps));
             material.SetVector(ZfxShaderIds.Reflect, new Vector4(look[ZfxControl.Reflections], look[ZfxControl.Roughness], ReflectionReach, budget.ReflectionSteps));
             material.SetVector(ZfxShaderIds.Surface, new Vector4(look[ZfxControl.FloorGloss], wetness, 0.55f, look[ZfxControl.WallGloss]));
             material.SetVector(ZfxShaderIds.Fog, new Vector4(mist * mist * MistDensity, 1f / look[ZfxControl.FogHeight], environment.FogBase, 0.96f));

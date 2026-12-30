@@ -677,7 +677,7 @@ float3 ZfxSoftLamps(float3 lamps)
     float warmest = max(lamps.r, lamps.g);
     float peak = max(ZfxMax(lamps), 1e-4);
     float split = max((warmest - min(lamps.r, lamps.g)) / max(warmest, peak * 0.05), (lamps.b - warmest) / peak);
-    float amount = (1.0 - _ZfxLampSettings.w) * smoothstep(0.5, 0.85, split);
+    float amount = (1.0 - _ZfxLampSettings.w) * smoothstep(0.72, 0.93, split);
     return lerp(lamps, ZfxLuma(lamps) * float3(1.379, 0.938, 0.498), amount) / (1.0 + amount * peak * 0.35);
 }
 

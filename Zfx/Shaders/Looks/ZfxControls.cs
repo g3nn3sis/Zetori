@@ -18,7 +18,7 @@ namespace Zetori.Zfx.Shaders.Looks
             Amount(ZfxControl.LampLight, ZfxGroup.Light, "Lamp Light", 1f, 2f, "Light cast by fires, lamps, glowing things and lava players, with their own shadows."),
             Amount(ZfxControl.LampColor, ZfxGroup.Light, "Lamp Color", 0.4f, 1f, "How strongly coloured lights, like fairy lights, tint what they shine on. Low is a soft glow, high is full colour."),
             Amount(ZfxControl.SkyLight, ZfxGroup.Light, "Sky Light", 0.3f, 1f, "How strongly the sky's colour lights the world, so the map matches the sky above it."),
-            Amount(ZfxControl.SunLight, ZfxGroup.Light, "Sun Light", 0.75f, 2f, "Extra light on surfaces that face the sun or moon."),
+            Amount(ZfxControl.SunLight, ZfxGroup.Light, "Sun Light", 0.75f, 2f, "How strongly the sun or moon lights the surfaces that face it."),
             Amount(ZfxControl.SunShadows, ZfxGroup.Light, "Sun Shadows", 0.6f, 1f, "Ray-traced shadows that players and props cast away from the sun or moon."),
             Amount(ZfxControl.WorldShadows, ZfxGroup.Light, "World Shadows", 0.95f, 1f, "Long, soft shadows that trees, roofs and rocks cast away from the sun or moon."),
             Amount(ZfxControl.CloudShadows, ZfxGroup.Light, "Cloud Shadows", 0.15f, 1f, "Shade from passing clouds that drifts across the map by day."),

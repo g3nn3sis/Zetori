@@ -7,6 +7,8 @@ namespace Zetori.Zfx.Shaders.Looks
     internal sealed class ZfxLook
     {
         private const float SunPerStep = 0.8f;
+        private const float MostPaintedSun = 1.2f;
+        private const float MostPaintedSky = 0.45f;
 
         internal static readonly ZfxLook Plain = CreatePlain();
 
@@ -26,6 +28,10 @@ namespace Zetori.Zfx.Shaders.Looks
         internal float SunBoost => (this[ZfxControl.SunLight] - ZfxControls.Of(ZfxControl.SunLight).Default) * SunPerStep;
 
         internal float SkyBoost => this[ZfxControl.SkyLight] - ZfxControls.Of(ZfxControl.SkyLight).Default;
+
+        internal float PaintedSunLight => Painted(ZfxControl.SunLight, MostPaintedSun);
+
+        internal float PaintedSkyLight => Painted(ZfxControl.SkyLight, MostPaintedSky);
 
         internal float MapLight => this[ZfxControl.MapLight] * this[ZfxControl.OwnLight];
 
@@ -47,6 +53,12 @@ namespace Zetori.Zfx.Shaders.Looks
                 this[(ZfxControl)i] = from.values[i] + (to.values[i] - from.values[i]) * amount;
         }
 
+        private float Painted(ZfxControl control, float most)
+        {
+            float value = this[control];
+            return Uses(ZfxControl.OwnLight) ? Math.Min(value, most) : value;
+        }
+
         internal void KeepPaintedLight(float changing)
         {
             this[ZfxControl.OwnLight] *= changing;
@@ -64,7 +76,7 @@ namespace Zetori.Zfx.Shaders.Looks
         }
 
         private static bool Shapes(ZfxControl control) =>
-            control is ZfxControl.Radius or ZfxControl.FogHeight or ZfxControl.FogSkyColor or ZfxControl.Roughness or ZfxControl.BloomThreshold
+            control is ZfxControl.LampColor or ZfxControl.Radius or ZfxControl.FogHeight or ZfxControl.FogSkyColor or ZfxControl.Roughness or ZfxControl.BloomThreshold
                 or ZfxControl.BloomSpread or ZfxControl.ShadowHue or ZfxControl.HighlightHue;
 
         internal bool Matches(ZfxLook other)

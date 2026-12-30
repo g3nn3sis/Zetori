@@ -11,7 +11,8 @@ namespace Zetori.Tests.Zfx.Shaders.Lamps
     {
         private static readonly (float R, float G, float B) Red = (1f, 0.03f, 0.03f);
         private static readonly (float R, float G, float B) Green = (0.05f, 1f, 0.05f);
-        private static readonly (float R, float G, float B) Fire = (3.4f, 1.8f, 0.42f);
+        private static readonly (float R, float G, float B) Fire = (3.4f, 1.5f, 0.42f);
+        private static readonly (float R, float G, float B) Lava = (1.15f, 0.34f, 0.06f);
 
         [Fact]
         public void FullColourChangesNothing()
@@ -35,6 +36,7 @@ namespace Zetori.Tests.Zfx.Shaders.Lamps
         public void FirelightAndDarknessStayAsTheyAre()
         {
             Assert.Equal(Fire, LampTint.Soften(Fire, 0f));
+            Assert.Equal(Lava, LampTint.Soften(Lava, 0f));
             Assert.Equal((0f, 0f, 0f), LampTint.Soften((0f, 0f, 0f), 0f));
         }
 

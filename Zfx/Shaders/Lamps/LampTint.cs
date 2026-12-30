@@ -6,8 +6,8 @@ namespace Zetori.Zfx.Shaders.Lamps
 {
     internal static class LampTint
     {
-        private const float NaturalSplit = 0.5f;
-        private const float StrongSplit = 0.85f;
+        private const float NaturalSplit = 0.72f;
+        private const float StrongSplit = 0.93f;
         private const float WarmRed = 1.379f;
         private const float WarmGreen = 0.938f;
         private const float WarmBlue = 0.498f;

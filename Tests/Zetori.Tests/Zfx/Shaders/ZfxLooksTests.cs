@@ -85,6 +85,29 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
+        public void StrengthDoesNotFadeLampColour()
+        {
+            var full = new ZfxLook { [ZfxControl.LampColor] = 1f };
+            var half = new ZfxLook();
+            half.Blend(ZfxLook.Plain, full, 0.5f);
+            Assert.InRange(half[ZfxControl.LampColor], 0.7f, 1f);
+            var natural = new ZfxLook();
+            natural.Blend(ZfxLook.Plain, new ZfxLook(), 0.5f);
+            Assert.Equal(0.4f, natural[ZfxControl.LampColor], 3);
+        }
+
+        [Fact]
+        public void PaintedLightStaysModestWhileOwnLightIsOn()
+        {
+            var look = new ZfxLook { [ZfxControl.SunLight] = 2f, [ZfxControl.SkyLight] = 1f };
+            Assert.InRange(look.PaintedSunLight, 0.75f, 1.3f);
+            Assert.InRange(look.PaintedSkyLight, 0.3f, 0.5f);
+            look[ZfxControl.OwnLight] = 0f;
+            Assert.Equal(2f, look.PaintedSunLight);
+            Assert.Equal(1f, look.PaintedSkyLight);
+        }
+
+        [Fact]
         public void LooksClampToTheirRange()
         {
             var look = new ZfxLook { [ZfxControl.Bloom] = 99f, [ZfxControl.Contrast] = -9f };

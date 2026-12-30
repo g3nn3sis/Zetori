@@ -612,7 +612,7 @@ namespace Zetori.Base.Config
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 
             SeedOverlayFonts(stored);
-            if (Zfx.Upgrade(stored) is { Sky: { } formerSky } && ZfxPresets.Find(Zfx.Preset.Value)?.Sky is { } sky) Sky.Replace(formerSky, sky);
+            if (Zfx.Upgrade(stored, Sky.Scene) is { Sky: not null } former) Sky.Move(ZfxPresets.Find(former.Name)?.Sky);
             Style.Upgrade(stored);
             BindPanelPositions(config);
             SettingsHistory.Track(config);
