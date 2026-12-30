@@ -10,7 +10,9 @@ Thanks for helping. Bug reports, fixes and new caster features are all welcome.
 
 ## Building
 
-Follow **Build from source** in the [README](README.md). Test every change in game before opening a pull request, and say in the pull request what you tested.
+Follow **Build from source** in the [README](README.md). Check your change with the build, the tests and the [verification command](#verification), and say in the pull request which checks passed and what still needs testing in game.
+
+The [license](LICENSE) does not allow running your own builds, so maintainers do the in-game testing. The build copies the plugin into your game folder: delete that DLL and put the official release back before you start the game.
 
 ## Feature ownership
 
@@ -98,8 +100,8 @@ missing base calls in `Awake` and `OnDestroy` overrides, inline row callbacks, d
 and matching plugin versions.
 
 Add regression tests for defects that can run without a Unity scene. Review resource ownership,
-frame allocations, settings compatibility and UI behavior manually. Check the affected features
-in game and record any checks you could not run.
+frame allocations, settings compatibility and UI behavior manually. List the affected
+features that maintainers need to test in game and any checks you could not run.
 
 ## Documentation
 
