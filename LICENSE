@@ -5,16 +5,27 @@ Copyright (c) 2026 Zetori contributors
 All rights reserved.
 
 This software and its associated source code and documentation (the "Software")
-are made publicly available for the sole purpose of viewing and reading the
-source code. The copyright holders retain all rights not expressly granted
-below.
+are made publicly available so that the source code can be viewed and read and
+so that Official Releases can be used. The copyright holders retain all rights
+not expressly granted below.
+
+An "Official Release" is an unmodified build of the Software, of any version,
+that the copyright holders have published on the releases page of the official
+repository, https://github.com/g3nn3sis/Zetori/releases, including one
+delivered by the Software's own updater.
 
 1. Permitted use
 
    You are granted a limited, non-exclusive, non-transferable, revocable
-   permission to view and read the source code of the Software, and to fork
-   the repository on the hosting platform solely to propose contributions back
-   to the Software via pull request.
+   permission to:
+
+   (a) download, install, run and use Official Releases, including to make,
+       stream and publish recordings, broadcasts, screenshots and videos, and
+       to make the copies of an Official Release needed for your own
+       installation and backup; and
+   (b) view and read the source code of the Software, and fork the repository
+       on the hosting platform solely to propose contributions back to the
+       Software via pull request.
 
 2. Restrictions
 
@@ -22,14 +33,16 @@ below.
    NOT:
 
    (a) use, run, execute, or otherwise operate the Software or any build
-       produced from it, for any purpose;
-   (b) copy, reproduce, or store the Software other than as strictly required
-       to view the source code or to prepare a contribution under Section 1;
+       produced from it, for any purpose, other than an Official Release as
+       permitted under Section 1;
+   (b) copy, reproduce, or store the Software other than as permitted for
+       Official Releases under Section 1, or as strictly required to view the
+       source code or to prepare a contribution under Section 1;
    (c) modify, adapt, translate, or create derivative works of the Software,
        except as part of a contribution proposed back under Section 1;
    (d) publish, distribute, sublicense, sell, rent, lease, host, mirror, or
-       otherwise make the Software or any derivative or build thereof available
-       to any third party;
+       otherwise make the Software or any derivative or build thereof,
+       including an Official Release, available to any third party;
    (e) remove, alter, or obscure this license or any copyright, trademark, or
        attribution notices.
 

@@ -3,8 +3,8 @@
 Zetori is a Gorilla Tag client mod for PC, in the headset or on the desktop. Give the game
 ray-traced light and new skies, film with a VR camera, record replays, or run a whole broadcast.
 
-Fan-made; not affiliated with or endorsed by Another Axiom. Use requires permission under the
-[license](LICENSE).
+Fan-made; not affiliated with or endorsed by Another Axiom. Official releases are
+free to use under the [license](LICENSE).
 
 ## Install
 
@@ -114,6 +114,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release steps, and
 
 ## License
 
-[Zetori Source-Available License](LICENSE): permission is required to use, run, modify or
-redistribute Zetori. This is not an OSI-approved open-source license. Bundled Discord RPC code
+[Zetori Source-Available License](LICENSE): you may install and use official releases,
+including for streams and videos. Copying the code, making modified versions and reuploading
+Zetori need permission. This is not an OSI-approved open-source license. Bundled Discord RPC code
 has its own [MIT license](External/DiscordRPC/LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md).
