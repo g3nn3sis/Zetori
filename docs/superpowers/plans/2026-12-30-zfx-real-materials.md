@@ -143,7 +143,7 @@ The print of a slice comes from the game's own small copies, read with `Load`: c
 | Planks | `weathered_brown_planks` |
 | Stone | `rustic_stone_wall_02` |
 
-- [ ] **Step 1: Download the 1k PNG `Diffuse`, `nor_dx`, `Rough` and `AO` maps** (about 40 MB) into the scratchpad. Needs the owner's yes, given with this plan.
+- [ ] **Step 1: Download the 1k PNG `Diffuse`, `nor_dx`, `Rough` and `AO` maps** (about 60 MB) into the scratchpad. Needs the owner's yes, given with this plan.
 - [ ] **Step 2: Write `pack.py <in> <out>`:** shade is brightness over its own 128-pixel blur, times AO, scaled to average 0.5, so the game's colour and brightness stay. Smoothness is one minus roughness, never below 1/255. It exits with an error if an average is not 0.5 within 0.01.
 - [ ] **Step 3: Build the array in `BundleBuilder`** beside `MakeVolume`, load it in `ShaderLibrary`, and run `python Tools/build-shaders.py`. Expected: `ZETORI built` with no errors, and at most 9 MB more than 8,094,587 bytes.
 - [ ] **Step 4: List the five textures, their authors and CC0** in `THIRD_PARTY_NOTICES.md`.
