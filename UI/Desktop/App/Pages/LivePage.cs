@@ -6,10 +6,12 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class LivePage : AppPage
     {
-        private const float CardWidth = 324;
+        private const float CardWidth = 324, PictureWidth = 340;
         private readonly StageView stage;
         private readonly PlayersView players;
         private readonly CameraView camera;
+        private readonly FramingView framing;
+        private readonly AlertsView alerts;
         private readonly PlayerCard card;
 
         internal LivePage(AppContext context) : base(context)
@@ -18,14 +20,16 @@ namespace Zetori.UI.Desktop.App.Pages
             stage = new StageView(context, spots);
             players = new PlayersView(context);
             camera = new CameraView(context, spots);
+            framing = new FramingView(context);
+            alerts = new AlertsView(context);
             card = new PlayerCard(context);
         }
 
-        internal override bool ShowsScreen(AppView view) => view == AppView.Stage;
+        internal override bool ShowsScreen(AppView view) => view is AppView.Stage or AppView.Camera or AppView.Framing;
 
         internal override bool HasSide(AppView view) => view == AppView.Camera || ShowsPlayer(view) && Context.Roster.Chosen != null;
 
-        internal override float SideWidth(AppView view) => ShowsPlayer(view) ? CardWidth : base.SideWidth(view);
+        internal override float SideWidth(AppView view) => ShowsPlayer(view) ? CardWidth : PictureWidth;
 
         internal override void Seek(AppForm form) => camera.Seek(form);
 
@@ -46,13 +50,13 @@ namespace Zetori.UI.Desktop.App.Pages
                     players.Draw(canvas);
                     break;
                 case AppView.Camera:
-                    camera.DrawModes(canvas);
+                    camera.DrawSettings(canvas);
                     break;
-                case AppView.Movement:
-                    camera.DrawMovement(canvas);
+                case AppView.Framing:
+                    framing.Draw(canvas);
                     break;
                 default:
-                    base.Draw(canvas, view);
+                    alerts.Draw(canvas);
                     break;
             }
         }

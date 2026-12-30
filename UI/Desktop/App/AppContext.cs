@@ -98,7 +98,8 @@ namespace Zetori.UI.Desktop.App
         {
             AppView.Studio or AppView.Paths or AppView.Mixer => ReplaySession.IsReplaying,
             AppView.Teams or AppView.Rules or AppView.Flags => PanelVisibility.IsShown(PanelId.AutoRefTeams),
-            AppView.CheatAlerts or AppView.Wardrobe => PanelVisibility.Exists(AppMap.FormOf(view)!.Value),
+            AppView.CheatAlerts => PanelVisibility.Exists(PanelId.CheatAlerts),
+            AppView.Wardrobe => PanelVisibility.Exists(PanelId.Wardrobe),
             _ => true
         };
 

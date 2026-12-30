@@ -30,7 +30,7 @@ namespace Zetori.UI.Desktop.App
             AppPageId.Presets => IconLibrary.Graphic(IconGlyph.Sliders),
             AppPageId.Match => IconLibrary.Graphic(IconGlyph.Whistle),
             AppPageId.Sound => IconLibrary.Graphic(IconGlyph.Speaker),
-            AppPageId.Wardrobe => IconLibrary.Graphic(IconGlyph.Shirt),
+            AppPageId.You => IconLibrary.Graphic(IconGlyph.Person),
             _ => IconLibrary.Graphic(IconGlyph.Gear)
         };
 

@@ -29,6 +29,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private readonly AppForm more, files, mix;
         private readonly Action<int, Rect> drawPoster;
         private readonly ReplayCard card;
+        private readonly ExportView export;
         private AppCanvas canvas = null!;
         private int most = Batch;
 
@@ -40,6 +41,7 @@ namespace Zetori.UI.Desktop.App.Pages
             mix = context.Make("Mixer", MixerPanel.DrawReplay, AppView.Mixer, PanelId.Mixer);
             drawPoster = (index, area) => DrawPoster(library.Results[index], area);
             card = new ReplayCard(library);
+            export = new ExportView(context);
         }
 
         private ReplayEntry? Chosen
@@ -90,6 +92,9 @@ namespace Zetori.UI.Desktop.App.Pages
                     break;
                 case AppView.Mixer:
                     canvas.Form(mix);
+                    break;
+                case AppView.Export:
+                    export.Draw(canvas);
                     break;
                 default:
                     base.Draw(canvas, view);

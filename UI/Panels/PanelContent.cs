@@ -48,6 +48,8 @@ namespace Zetori.UI.Panels
 
         internal ObsPanel Obs => obs;
 
+        internal ExportPanel Export => export;
+
         internal MixerPanel Mixer => mixer;
 
         internal WebPanel Web => web;

@@ -55,7 +55,7 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
   `InGameHomeTabs` unless it is desktop-only.
 - **Control:** a new `IPanelSurface` member needs `Panel`, `InGameSurface` and `SearchSurface`. Follow each setting with `panel.Hint(entry)`.
   Ask with `panel.Confirm` before deleting or replacing saved data.
-- **Key bind:** `KeyBinds.All`, with its `KeyScope`.
+- **Key bind:** `KeyBinds.All`, with its `KeyTopic` and `KeyScope`.
 - **Toast topic:** `ToastTopic`, a setting, a case in `Toast.Setting` and a control in Notifications.
 - **HUD style:** `HudStyle`, `HudStyles` and each overlay's `Create`, which otherwise falls back to Broadcast.
 - **Shader:** add it to the load list in `ShaderLibrary` and `BundleBuilder`, then run `python Tools/build-shaders.py`; run that after any shader change. One the

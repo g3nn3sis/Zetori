@@ -11,17 +11,22 @@ namespace Zetori.UI.Panels
     {
         internal static void Draw(IPanelSurface panel)
         {
+            DrawAlerts(panel);
+            if (panel.Fold("Detections")) panel.Indented(() => DrawDetections(panel));
+            if (panel.Fold("Diagnostics")) panel.Indented(() => DrawDiagnostics(panel));
+        }
+
+        internal static void DrawAlerts(IPanelSurface panel)
+        {
             CasterConfig.CheatAlerts.Value = panel.Toggle("Cheat Alerts", CasterConfig.CheatAlerts.Value);
             panel.Hint(CasterConfig.CheatAlerts);
             CasterConfig.Toasts.Value = panel.Toggle("Notifications", CasterConfig.Toasts.Value);
             panel.Hint(CasterConfig.Toasts);
             panel.Button("Show Test Alert", CheatAlerts.ShowTest, CasterConfig.CheatAlerts.Value && CasterConfig.Toasts.Value);
             panel.Hint("Show an example alert where your notifications appear.");
-            if (panel.Fold("Detections")) panel.Indented(() => DrawDetections(panel));
-            if (panel.Fold("Diagnostics")) panel.Indented(() => DrawDiagnostics(panel));
         }
 
-        private static void DrawDetections(IPanelSurface panel)
+        internal static void DrawDetections(IPanelSurface panel)
         {
             CasterConfig.CheatAlertGameReports.Value = panel.Toggle("Game Reports", CasterConfig.CheatAlertGameReports.Value);
             panel.Hint(CasterConfig.CheatAlertGameReports);
@@ -41,7 +46,7 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.CheatAlertLagTricks);
         }
 
-        private static void DrawDiagnostics(IPanelSurface panel)
+        internal static void DrawDiagnostics(IPanelSurface panel)
         {
             CasterConfig.CheatAlertLogRawStats.Value = panel.Toggle("Log Raw Stats", CasterConfig.CheatAlertLogRawStats.Value);
             panel.Hint(CasterConfig.CheatAlertLogRawStats);

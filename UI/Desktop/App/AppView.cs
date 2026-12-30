@@ -32,6 +32,7 @@ namespace Zetori.UI.Desktop.App
         Presets,
         General,
         Appearance,
+        Headset,
         Notifications,
         Keys,
         Performance,

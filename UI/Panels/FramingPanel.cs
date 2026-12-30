@@ -32,14 +32,24 @@ namespace Zetori.UI.Panels
 
         internal static void Draw(IPanelSurface panel)
         {
+            DrawShape(panel);
+            if (panel.Fold("Frame")) panel.Indented(() => DrawFrame(panel));
+            if (panel.Fold("Guides")) panel.Indented(() => DrawGuides(panel));
+            DrawBars(panel);
+        }
+
+        internal static void DrawShape(IPanelSurface panel)
+        {
             Framing.Enabled.Value = panel.Toggle("Framing", Framing.Enabled.Value);
             panel.Hint(Framing.Enabled);
             var aspect = (FramingAspect)panel.Choice("Shape", (int)Framing.Aspect.Value, AspectNames);
             panel.Hint(Framing.Aspect);
             Framing.Aspect.Value = aspect;
             if (aspect == FramingAspect.Custom) DrawCustomShape(panel);
-            if (panel.Fold("Frame")) panel.Indented(() => DrawFrame(panel));
-            if (panel.Fold("Guides")) panel.Indented(() => DrawGuides(panel));
+        }
+
+        internal static void DrawBars(IPanelSurface panel)
+        {
             Letterbox.Enabled.Value = panel.FoldToggle("Letterbox", Letterbox.Enabled.Value, out bool open);
             panel.Hint(Letterbox.Enabled);
             if (open) panel.Indented(() => DrawLetterbox(panel));
@@ -51,7 +61,7 @@ namespace Zetori.UI.Panels
             SettingSliders.Stepped(panel, "Height", Framing.CustomHeight, 1f, 1f, "F0", string.Empty);
         }
 
-        private static void DrawFrame(IPanelSurface panel)
+        internal static void DrawFrame(IPanelSurface panel)
         {
             Framing.Mode.Value = (FramingMode)panel.Choice("Render", (int)Framing.Mode.Value, ModeNames);
             panel.Hint(Framing.Mode);
@@ -72,7 +82,7 @@ namespace Zetori.UI.Panels
             Framing.OffsetY.Value = 0f;
         }
 
-        private static void DrawGuides(IPanelSurface panel)
+        internal static void DrawGuides(IPanelSurface panel)
         {
             Framing.Thirds.Value = panel.Toggle("Thirds", Framing.Thirds.Value);
             panel.Hint(Framing.Thirds);

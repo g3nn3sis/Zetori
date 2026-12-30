@@ -36,7 +36,7 @@ namespace Zetori.UI.Desktop.App
         internal void KeepWithin(Func<AppView, bool> available)
         {
             for (int i = 0; i < remembered.Length; i++)
-                if (!available(remembered[i])) remembered[i] = AppMap.Views((AppPageId)i)[0];
+                if (!available(remembered[i])) remembered[i] = AppMap.Views((AppPageId)i).Where(available).DefaultIfEmpty(AppView.Home).First();
             if (!available(View)) Open(Page);
         }
 

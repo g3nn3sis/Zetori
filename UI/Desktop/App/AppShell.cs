@@ -48,8 +48,8 @@ namespace Zetori.UI.Desktop.App
             route = context.Route;
             pages = new AppPage[]
             {
-                new HomePage(context), new LivePage(context), new MatchPage(context), new SoundPage(context), new BroadcastPage(context), new LooksPage(context),
-                new OverlaysPage(context), new WardrobePage(context), new ReplaysPage(context), new PresetsPage(context), new SettingsPage(context), new SearchPage(context)
+                new HomePage(context), new LivePage(context), new MatchPage(context), new SoundPage(context), new BroadcastPage(context), new ReplaysPage(context),
+                new LooksPage(context), new OverlaysPage(context), new YouPage(context), new PresetsPage(context), new SettingsPage(context), new SearchPage(context)
             };
             context.Ask = question => canvas.Window.Confirm(question);
             context.Seek = form => pages[(int)route.Page].Seek(form);
@@ -137,7 +137,7 @@ namespace Zetori.UI.Desktop.App
             GUI.color = outer * new Color(1, 1, 1, turn.Alpha);
             float share = Easing.InOutCubic(beside), sideWidth = Narrow ? NarrowSide : Page.SideWidth(Shown), right = size.x - sideWidth * share;
             float room = right - left - PagePadding - RightPadding;
-            float spare = settingsPage ? Mathf.Max(0, room - WidestForm) : 0;
+            float spare = settingsPage || AppMap.FormOf(Shown) != null && Section != AppPageId.You ? Mathf.Max(0, room - WidestForm) : 0;
             canvas.ViewHeight = Mathf.Max(opening ? openFloor : floor, AppFrame.LeastHeight - DeckLayout.Height) - top;
             body.Draw(window, new Rect(left, top, right - left - 2, floor - top), PagePadding, RightPadding + spare, Drift, Still, plate, drawBody);
             if (beside > 0)

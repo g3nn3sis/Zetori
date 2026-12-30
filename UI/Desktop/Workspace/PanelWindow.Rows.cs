@@ -9,7 +9,7 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class PanelWindow
     {
-        private const float RowPadding = 9, RowTitle = 18, LeastRow = 40;
+        private const float RowTitle = 18;
         private const float WidestAbout = 440, AboutGap = 28;
         private const float SliderRoom = 262, SliderValueRoom = 70, ChoiceRoom = 220;
         private const float FieldRoom = 340, GroupRoom = 480, NoteRoom = 620, PickerRoom = 220;
@@ -30,6 +30,10 @@ namespace Zetori.UI.Desktop.Workspace
         private Rect flowLine;
         private int chipsSeen;
         private float? foundAt;
+
+        private float RowPadding => Style.Compact ? 4 : 7;
+
+        private float LeastRow => Style.Compact ? 30 : 36;
 
         internal float? TakeFound()
         {

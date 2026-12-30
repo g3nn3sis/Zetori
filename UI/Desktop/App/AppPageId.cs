@@ -11,10 +11,10 @@ namespace Zetori.UI.Desktop.App
         Match,
         Sound,
         Broadcast,
+        Replays,
         Looks,
         Overlays,
-        Wardrobe,
-        Replays,
+        You,
         Presets,
         Settings,
         Search

@@ -11,12 +11,14 @@ namespace Zetori.Base.Config.Keys
     {
         internal string Label { get; }
         internal ConfigEntry<Key> Entry { get; }
+        internal KeyTopic Topic { get; }
         internal KeyScope Scope { get; }
 
-        internal KeyBind(string label, ConfigEntry<Key> entry, KeyScope scope = KeyScope.Everywhere)
+        internal KeyBind(string label, ConfigEntry<Key> entry, KeyTopic topic, KeyScope scope = KeyScope.Everywhere)
         {
             Label = label;
             Entry = entry;
+            Topic = topic;
             Scope = scope;
         }
     }

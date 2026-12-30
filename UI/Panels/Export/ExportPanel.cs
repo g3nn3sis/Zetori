@@ -23,14 +23,25 @@ namespace Zetori.UI.Panels.Export
 
         internal void Draw(IPanelSurface panel)
         {
+            DrawSource(panel);
+            ExportPictureControls.Draw(panel);
+            DrawOutput(panel);
+        }
+
+        internal void DrawSource(IPanelSurface panel)
+        {
             Action? action = pending;
             pending = null;
             action?.Invoke();
             ReplayPlayer? replay = ReplaySession.Player;
-            ExportProposal? current = replay == null ? null : Current(replay);
             if (replay == null) panel.Label("Play a replay to export it as a video.");
             ExportCameraControls.Draw(panel, replay);
-            ExportPictureControls.Draw(panel);
+        }
+
+        internal void DrawOutput(IPanelSurface panel)
+        {
+            ReplayPlayer? replay = ReplaySession.Player;
+            ExportProposal? current = replay == null ? null : Current(replay);
             ExportOutputControls.Draw(panel, current);
             if (replay != null && current != null) DrawProposal(panel, replay, current);
             queue.Draw(panel, current?.Job is { IsImageSequence: false });

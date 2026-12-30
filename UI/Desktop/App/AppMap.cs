@@ -14,18 +14,18 @@ namespace Zetori.UI.Desktop.App
         private static readonly AppView[][] views =
         {
             new[] { AppView.Home },
-            new[] { AppView.Stage, AppView.Players, AppView.CheatAlerts, AppView.Camera, AppView.Framing, AppView.Movement },
+            new[] { AppView.Stage, AppView.Players, AppView.CheatAlerts, AppView.Camera, AppView.Framing },
             new[] { AppView.Score, AppView.Teams, AppView.Rules, AppView.Flags },
             new[] { AppView.Sound },
             new[] { AppView.Broadcast },
+            new[] { AppView.Library, AppView.Studio, AppView.Paths, AppView.Mixer, AppView.Export },
             new[] { AppView.Scene, AppView.FineTune, AppView.Effects },
             new[] { AppView.Overlays },
-            new[] { AppView.Wardrobe },
-            new[] { AppView.Library, AppView.Studio, AppView.Paths, AppView.Mixer, AppView.Export },
+            new[] { AppView.Wardrobe, AppView.Movement },
             new[] { AppView.Presets },
             new[]
             {
-                AppView.General, AppView.Appearance, AppView.Notifications, AppView.Keys, AppView.Performance
+                AppView.General, AppView.Appearance, AppView.Headset, AppView.Notifications, AppView.Keys, AppView.Performance
             },
             new[] { AppView.Search }
         };
@@ -50,7 +50,7 @@ namespace Zetori.UI.Desktop.App
             return Title(page) == Title(view) ? Title(page) : $"{Title(page)}, {Title(view)}";
         }
 
-        internal static bool StartsGroup(AppPageId page) => page is AppPageId.Live or AppPageId.Looks or AppPageId.Replays;
+        internal static bool StartsGroup(AppPageId page) => page is AppPageId.Live or AppPageId.Looks or AppPageId.You;
 
         internal static AppView ViewOf(PanelId panel) => panel switch
         {
@@ -75,7 +75,8 @@ namespace Zetori.UI.Desktop.App
             PanelId.Wardrobe or PanelId.Player => AppView.Wardrobe,
             PanelId.PlayerSettings => AppView.General,
             PanelId.Presets => AppView.Presets,
-            PanelId.App or PanelId.Theme => AppView.Appearance,
+            PanelId.App => AppView.Appearance,
+            PanelId.Theme => AppView.Headset,
             PanelId.Notifications => AppView.Notifications,
             PanelId.Keybinds => AppView.Keys,
             PanelId.Performance => AppView.Performance,
@@ -85,24 +86,24 @@ namespace Zetori.UI.Desktop.App
 
         internal static PanelId? FormOf(AppView view) => view switch
         {
-            AppView.Framing => PanelId.Framing,
             AppView.FineTune => PanelId.Zfx,
             AppView.Effects => PanelId.ZfxEffects,
             AppView.Studio => PanelId.Replay,
             AppView.Paths => PanelId.CameraPath,
-            AppView.Export => PanelId.Export,
             AppView.Teams => PanelId.AutoRefTeams,
             AppView.Rules => PanelId.AutoRefRules,
             AppView.Flags => PanelId.AutoRefFlags,
             AppView.Wardrobe => PanelId.Wardrobe,
             AppView.Notifications => PanelId.Notifications,
-            AppView.CheatAlerts => PanelId.CheatAlerts,
             _ => null
         };
 
         internal static PanelId? ResetOf(AppView view) => view switch
         {
             AppView.Camera => PanelId.Camera,
+            AppView.Framing => PanelId.Framing,
+            AppView.CheatAlerts => PanelId.CheatAlerts,
+            AppView.Export => PanelId.Export,
             AppView.Movement => PanelId.Wasd,
             AppView.FineTune => PanelId.Zfx,
             AppView.Mixer => PanelId.Mixer,

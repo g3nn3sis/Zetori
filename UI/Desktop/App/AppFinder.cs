@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Base.Config.Keys;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
@@ -141,6 +142,8 @@ namespace Zetori.UI.Desktop.App
             Offer(wanted, terms, "Record", "Start or stop recording a replay", "Replays", IconGlyph.Record, RecordingControls.Toggle);
             Offer(wanted, terms, "Keybinds", "Change any key", "Settings", IconGlyph.Keyboard, () => context.Route.Open(AppView.Keys));
             Offer(wanted, terms, "Use Panels", "Go back to separate windows", "Settings", IconGlyph.Panel, () => context.Settings.Interface.Value = DesktopInterface.Panels);
+            foreach (KeyBind bind in KeyBinds.All)
+                Offer(wanted, terms, $"{bind.Label} Key", $"Set to {KeyNames.Of(bind.Entry.Value)}. Choose to change it", "Settings, Keys", IconGlyph.Keyboard, () => context.Route.Open(AppView.Keys));
             for (int i = 0; AppPlaces.Offered && i < AppPlaces.Count; i++)
             {
                 int place = i;

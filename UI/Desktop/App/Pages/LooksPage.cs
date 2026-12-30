@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class LooksPage : AppPage
     {
-        private const float PhotoRatio = 9f / 16f, Gap = 10, TitleRoom = 30, LeastPicture = 170, TallestPicture = 460;
+        private const float PhotoRatio = 9f / 16f, Gap = 10, TitleRoom = 30, LeastPicture = 170, TallestPicture = 460, PictureSide = 380;
         private const int NameLength = 24, OwnSkies = 2;
         private const float PictureFoot = 12, PageFoot = 44, HoldWidth = 136, StepGap = 6;
         private const string SavedMark = "saved looks", TimeMark = "times";
@@ -44,7 +44,9 @@ namespace Zetori.UI.Desktop.App.Pages
             time = context.Make("Time", context.Content.World.DrawTimeSettings, AppView.Scene, PanelId.Time);
         }
 
-        internal override bool HasSide(AppView view) => view == AppView.Scene;
+        internal override bool HasSide(AppView view) => view is AppView.Scene or AppView.FineTune;
+
+        internal override float SideWidth(AppView view) => view == AppView.FineTune ? PictureSide : base.SideWidth(view);
 
         internal override void Seek(AppForm form) => effects.Seek(form);
 
@@ -84,6 +86,11 @@ namespace Zetori.UI.Desktop.App.Pages
             string look = CasterConfig.Zfx.Enabled.Value ? ZfxShadersPanel.Summary() : "ZFX Is Off", sky = SkyPanel.Summary();
             Rect caption = canvas.LowerThird(line, look, sky);
             canvas.DrawLowerThird(caption, look, sky, canvas.Theme.Accent, picture.Caption(0, caption));
+            DrawCompare(line);
+        }
+
+        private void DrawCompare(Rect line)
+        {
             var hold = new Rect(line.xMax - HoldWidth - PictureFoot, line.yMax - canvas.Line - PictureFoot, HoldWidth, canvas.Line);
             bool enabled = GUI.enabled;
             GUI.enabled &= CasterConfig.Zfx.Enabled.Value;
@@ -210,6 +217,13 @@ namespace Zetori.UI.Desktop.App.Pages
         internal override void DrawSide(AppCanvas canvas, AppView view)
         {
             this.canvas = canvas;
+            if (view == AppView.FineTune)
+            {
+                canvas.Space(6);
+                DrawCompare(canvas.Screen());
+                DrawSaved();
+                return;
+            }
             canvas.Heading("Time Of Day");
             canvas.Mark(TimeMark, MarkStyle.Ring, canvas.TileRing);
             canvas.Grid(Moments.Length, Moments.Length / 2, TileHeight(Moments.Length / 2, TitleRoom), Gap, drawMoment);

@@ -17,15 +17,17 @@ namespace Zetori.UI.Desktop.App.Pages
     internal sealed class SettingsPage : AppPage
     {
         private const float InterfaceWidth = 190, ControlGap = 14;
-        private const float SettingHeight = 56, KeyHeight = 42, KeyRoom = 118, KeyCapHeight = 26;
+        private const float SettingHeight = 56, KeyHeight = 34, KeyRoom = 118, KeyCapHeight = 26;
         private const float SwatchWidth = 42, SwatchHeight = 28, AccentSize = 24, SwatchGap = 11;
         private static readonly AppPalette[] Palettes = (AppPalette[])Enum.GetValues(typeof(AppPalette));
         private static readonly AppAccent[] Accents = (AppAccent[])Enum.GetValues(typeof(AppAccent));
         private static readonly string[] InterfaceNames = { "Panels", "App" };
+        private static readonly KeyTopic[] LeftTopics = { KeyTopic.Zetori, KeyTopic.Players, KeyTopic.Picture, KeyTopic.Orbit, KeyTopic.Web };
+        private static readonly KeyTopic[] RightTopics = { KeyTopic.Match, KeyTopic.Replays, KeyTopic.Flying, KeyTopic.Headset };
         private const string SurfaceMark = "surfaces", AccentMark = "accents";
         private const float SwatchRing = 4, BarsHeight = 120, StatHeight = 74;
-        private readonly AppForm look, mode, conflicts, saving, sounds, guidance, colors, speed;
-        private readonly Action wheel;
+        private readonly AppForm look, mode, menus, conflicts, saving, sounds, guidance, colors, speed;
+        private readonly Action wheel, leftKeys, rightKeys;
         private readonly Action<int, Rect> drawStat, drawBar;
         private AppCanvas canvas = null!;
         private Rect bars;
@@ -33,7 +35,8 @@ namespace Zetori.UI.Desktop.App.Pages
         internal SettingsPage(AppContext context) : base(context)
         {
             look = context.Make("Appearance", context.Content.App.DrawLook, AppView.Appearance, PanelId.App);
-            colors = context.Make("Headset Colors", DrawColors, AppView.Appearance, PanelId.Theme, FormFolds.Closed);
+            colors = context.Make("Headset Colors", context.Content.Setup.DrawThemes, AppView.Headset, PanelId.Theme);
+            menus = context.Make("Headset Menus", ViewPanels.DrawPreview, AppView.Headset, PanelId.Wasd);
             mode = context.Make("Mode", MainPanel.DrawMode, AppView.General);
             saving = context.Make("Saving", context.Content.Setup.DrawSaving, AppView.General, PanelId.Presets);
             sounds = context.Make("Sounds", InteractionSoundControls.Draw, AppView.General);
@@ -43,6 +46,8 @@ namespace Zetori.UI.Desktop.App.Pages
             AppSettings settings = context.Settings;
             AppForm custom = context.Make("Custom Accent", panel => ColorControls.Draw(panel, settings.AccentRed, settings.AccentGreen, settings.AccentBlue, "The accent colour. Drag on the wheel for the shade and along the bar for brightness."));
             wheel = () => canvas.Form(custom);
+            leftKeys = () => DrawKeys(LeftTopics);
+            rightKeys = () => DrawKeys(RightTopics);
             drawStat = DrawStat;
             drawBar = DrawBar;
         }
@@ -74,7 +79,12 @@ namespace Zetori.UI.Desktop.App.Pages
                     DrawPalette();
                     DrawAccent();
                     canvas.Form(look);
-                    canvas.Heading("Elsewhere");
+                    break;
+                case AppView.Headset:
+                    canvas.Heading("Try The Headset Menus");
+                    canvas.Form(menus);
+                    canvas.Heading("Headset Colors");
+                    canvas.Note("The colours of the headset menus, camera webs and the full screen overlay editor.");
                     canvas.Form(colors);
                     break;
                 case AppView.Performance:
@@ -82,7 +92,7 @@ namespace Zetori.UI.Desktop.App.Pages
                     break;
                 case AppView.Keys:
                     canvas.Form(conflicts);
-                    foreach (KeyBind bind in KeyBinds.All) DrawKey(bind);
+                    canvas.Columns(leftKeys, rightKeys);
                     break;
                 default:
                     base.Draw(canvas, view);
@@ -101,12 +111,6 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             SetupPanels.DrawGuidance(panel);
             SetupPanels.DrawAutoHide(panel);
-        }
-
-        private void DrawColors(IPanelSurface panel)
-        {
-            if (panel.Fold("Headset Colors")) panel.Indented(() => Context.Content.Setup.DrawThemes(panel));
-            panel.Hint("The colours of the headset menus, camera webs and the full screen overlay editor. This window has its own above.");
         }
 
         private void DrawPerformance()
@@ -205,6 +209,27 @@ namespace Zetori.UI.Desktop.App.Pages
             if (canvas.Window.Over(area)) canvas.Window.Tip = name;
             return click;
         }
+
+        private void DrawKeys(KeyTopic[] topics)
+        {
+            foreach (KeyTopic topic in topics)
+            {
+                canvas.Heading(Describe(topic));
+                foreach (KeyBind bind in KeyBinds.All)
+                    if (bind.Topic == topic) DrawKey(bind);
+            }
+        }
+
+        private static string Describe(KeyTopic topic) => topic switch
+        {
+            KeyTopic.Players => "Players And Voice",
+            KeyTopic.Picture => "Framing",
+            KeyTopic.Headset => "Headset Menus",
+            KeyTopic.Orbit => "Spectator Camera",
+            KeyTopic.Web => "Camera Web",
+            KeyTopic.Match => "Match",
+            _ => topic.ToString()
+        };
 
         private void DrawKey(KeyBind bind)
         {

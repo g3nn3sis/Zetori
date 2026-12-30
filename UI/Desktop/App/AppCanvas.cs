@@ -23,6 +23,7 @@ namespace Zetori.UI.Desktop.App
         private const float HeadingHeight = 36, HeadingDrop = 10;
         private const float PhotoLight = 0.94f;
         private const float HoverWash = 0.07f;
+        private const float TwoColumns = 800;
         private const float ColumnGap = 32, ChipRoom = 26, ChipGap = 6;
         private readonly List<Rect> chips = new List<Rect>();
         private const string ItemGroup = "items";
@@ -332,6 +333,27 @@ namespace Zetori.UI.Desktop.App
                 Window.Column(room - first, right);
             }
             finally { GUILayout.EndHorizontal(); }
+        }
+
+        internal void Columns(Action left, Action right)
+        {
+            if (Width >= TwoColumns)
+            {
+                Split(0.5f, left, right);
+                return;
+            }
+            left();
+            right();
+        }
+
+        internal Rect Screen(float tallest = float.PositiveInfinity)
+        {
+            float shape = UnityEngine.Screen.width / (float)Mathf.Max(1, UnityEngine.Screen.height);
+            Rect line = Take(Mathf.Floor(Mathf.Min(Width / shape, tallest)));
+            float wide = Mathf.Min(line.width, line.height * shape);
+            var picture = new Rect(line.x + (line.width - wide) / 2, line.y, wide, line.height);
+            Window.Photo(picture, Window.ScreenPicture, Corner);
+            return picture;
         }
 
         internal void Form(AppForm form, bool rows = true)

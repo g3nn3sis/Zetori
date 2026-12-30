@@ -4,16 +4,20 @@
 
 namespace Zetori.UI.Desktop.App.Pages
 {
-    internal sealed class WardrobePage : AppPage
+    internal sealed class YouPage : AppPage
     {
         private const float Foot = 34;
+        private readonly MovementView movement;
 
-        internal WardrobePage(AppContext context) : base(context)
-        {
-        }
+        internal YouPage(AppContext context) : base(context) => movement = new MovementView(context);
 
         internal override void Draw(AppCanvas canvas, AppView view)
         {
+            if (view == AppView.Movement)
+            {
+                movement.Draw(canvas);
+                return;
+            }
             canvas.Space(4);
             Context.Owner.Wardrobe.Room = canvas.ViewHeight - Foot;
             canvas.Form(Context.Form(PanelId.Wardrobe), rows: false);
