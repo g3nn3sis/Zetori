@@ -76,6 +76,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\Base\PluginInfo.cs" />
+		<Compile Include="..\..\Base\InfectionCheck.cs" />
 		<Compile Include="..\..\Base\DataFolders.cs" />
 		<Compile Include="..\..\Cheats\Signals\RawStats.cs" />
 		<Compile Include="..\..\Cheats\Signals\RawStatsWatch.cs" />

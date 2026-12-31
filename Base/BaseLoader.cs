@@ -39,6 +39,7 @@ namespace Zetori.Base
             StartupTiming.Report("reading the settings", watch);
             LaunchHistory.Record(returningUser);
             Log.Info($"{PluginInfo.Name} v{PluginInfo.Version} loaded.");
+            InfectionWarning.Begin();
             StaleVersions.Remove();
             SessionFiles.Clear();
             LegacyExtracts.Remove();
@@ -62,6 +63,7 @@ namespace Zetori.Base
             FrameHitchLog.Tick(Time.unscaledDeltaTime, LoadingScreen.Showing ? "loading screen" : "in game");
             LaunchSpawn.Capture();
             LoadingScreen.Tick(Time.unscaledDeltaTime);
+            if (!LoadingScreen.Showing) InfectionWarning.ShowWhenReady();
         }
 
         void LateUpdate() => LoadingScreen.Follow(Time.unscaledDeltaTime);
