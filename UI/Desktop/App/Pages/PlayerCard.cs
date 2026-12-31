@@ -19,6 +19,7 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class PlayerCard : IDisposable
     {
+        internal const float Width = 324;
         private const float StatHeight = 58, SignalHeight = 24, WornHeight = 96, Gap = 6;
         private const int Columns = 3;
         private const float RoomyWidth = 270;

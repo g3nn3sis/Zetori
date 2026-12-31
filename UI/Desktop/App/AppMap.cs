@@ -14,7 +14,8 @@ namespace Zetori.UI.Desktop.App
         private static readonly AppView[][] views =
         {
             new[] { AppView.Home },
-            new[] { AppView.Stage, AppView.Players, AppView.CheatAlerts, AppView.Camera, AppView.Framing },
+            new[] { AppView.Players, AppView.CheatAlerts },
+            new[] { AppView.Stage, AppView.Camera, AppView.Framing },
             new[] { AppView.Score, AppView.Teams, AppView.Rules, AppView.Flags },
             new[] { AppView.Sound },
             new[] { AppView.Broadcast },

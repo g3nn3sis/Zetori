@@ -7,6 +7,7 @@ namespace Zetori.UI.Desktop.App
     internal enum AppPageId
     {
         Home,
+        Players,
         Live,
         Match,
         Sound,

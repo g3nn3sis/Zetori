@@ -46,10 +46,13 @@ namespace Zetori.Tests.UI.Desktop.App
             Assert.Equal(new[] { AppPageId.Live, AppPageId.Looks, AppPageId.You }, AppMap.Pages.Where(AppMap.StartsGroup));
 
         [Fact]
+        public void PlayersComeRightBelowHome() => Assert.Equal(new[] { AppPageId.Home, AppPageId.Players }, AppMap.Pages.Take(2));
+
+        [Fact]
         public void SettingsHoldsNoFeatures()
         {
             Assert.Equal(AppPageId.Presets, AppMap.PageOf(AppMap.ViewOf(PanelId.Presets)));
-            Assert.Equal(AppPageId.Live, AppMap.PageOf(AppMap.ViewOf(PanelId.CheatAlerts)));
+            Assert.Equal(AppPageId.Players, AppMap.PageOf(AppMap.ViewOf(PanelId.CheatAlerts)));
             Assert.Equal(AppPageId.You, AppMap.PageOf(AppMap.ViewOf(PanelId.Wasd)));
         }
 

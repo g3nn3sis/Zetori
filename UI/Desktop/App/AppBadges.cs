@@ -38,7 +38,7 @@ namespace Zetori.UI.Desktop.App
             if (present != players)
             {
                 players = present;
-                texts[(int)AppPageId.Live] = present > 0 ? present.ToString() : string.Empty;
+                texts[(int)AppPageId.Players] = present > 0 ? present.ToString() : string.Empty;
             }
             ReadScore();
             ReadOverlays();

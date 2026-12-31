@@ -48,7 +48,7 @@ namespace Zetori.UI.Desktop.App
             route = context.Route;
             pages = new AppPage[]
             {
-                new HomePage(context), new LivePage(context), new MatchPage(context), new SoundPage(context), new BroadcastPage(context), new ReplaysPage(context),
+                new HomePage(context), new PlayersPage(context), new LivePage(context), new MatchPage(context), new SoundPage(context), new BroadcastPage(context), new ReplaysPage(context),
                 new LooksPage(context), new OverlaysPage(context), new YouPage(context), new PresetsPage(context), new SettingsPage(context), new SearchPage(context)
             };
             context.Ask = question => canvas.Window.Confirm(question);

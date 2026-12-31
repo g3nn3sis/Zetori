@@ -22,6 +22,7 @@ namespace Zetori.UI.Desktop.App
         internal static IconGraphic? Of(AppPageId page) => page switch
         {
             AppPageId.Home => Home,
+            AppPageId.Players => IconLibrary.Graphic(IconGlyph.People),
             AppPageId.Live => Live,
             AppPageId.Broadcast => IconLibrary.Graphic(IconGlyph.Broadcast),
             AppPageId.Looks => IconLibrary.Graphic(IconGlyph.Sparkles),
