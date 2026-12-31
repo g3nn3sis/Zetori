@@ -17,7 +17,7 @@ namespace Zetori.UI.Panels
 {
     internal static class OverlayPanels
     {
-        private const int TeamNameLength = 16;
+        internal const int TeamNameLength = 16;
 
         private static string[] leagueColorNames = Array.Empty<string>();
 

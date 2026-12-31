@@ -10,7 +10,7 @@ using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
-    internal sealed class BroadcastPage : AppPage
+    internal sealed class StreamingPage : AppPage
     {
         private const float StatusHeight = 44, TileHeight = 118, SceneHeight = 38, SceneRoom = 150, Lamp = 12, PictureShare = 0.46f;
         private const string SceneMark = "scenes";
@@ -22,13 +22,13 @@ namespace Zetori.UI.Desktop.App.Pages
         private ObsStatus? status;
         private IReadOnlyList<string> scenes = Array.Empty<string>();
 
-        internal BroadcastPage(AppContext context) : base(context)
+        internal StreamingPage(AppContext context) : base(context)
         {
             ObsPanel panel = context.Content.Obs;
-            setup = context.Make("OBS Connection", panel.DrawSetup, AppView.Broadcast, PanelId.Obs);
-            automation = context.Make("OBS Automation", panel.DrawAutomation, AppView.Broadcast, PanelId.Obs);
+            setup = context.Make("OBS Connection", panel.DrawSetup, AppView.Streaming, PanelId.Obs);
+            automation = context.Make("OBS Automation", panel.DrawAutomation, AppView.Streaming, PanelId.Obs);
             transition = context.Make("OBS Transition", panel.DrawTransition);
-            privacy = context.Make("What Others See", SetupPanels.DrawPrivacy, AppView.Broadcast, PanelId.PlayerSettings);
+            privacy = context.Make("What Others See", SetupPanels.DrawPrivacy, AppView.Streaming, PanelId.PlayerSettings);
             left = () => DrawForm("Connection", setup);
             right = () => DrawForm("Automation", automation);
             drawPicture = DrawPicture;

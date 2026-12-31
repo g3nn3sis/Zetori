@@ -40,7 +40,7 @@ namespace Zetori.UI.Desktop.App.Pages
             if (Event.current.type == EventType.Layout) Refresh();
             canvas.Heading("Save How Everything Is Now");
             DrawSave();
-            canvas.Note("A preset keeps your camera, overlays, sound and everything else. ZFX and the sky are saved on Looks instead.");
+            canvas.Note("A preset keeps your camera, overlays, sound and everything else. ZFX and the sky are saved under Your Looks in Graphics.");
             if (Presets.Importer.Status is { } importing) canvas.Note(importing);
             canvas.Heading("Your Presets");
             if (names.Length == 0)

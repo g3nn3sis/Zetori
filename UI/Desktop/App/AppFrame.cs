@@ -9,8 +9,8 @@ namespace Zetori.UI.Desktop.App
 {
     internal readonly struct AppFrame
     {
-        internal const float LeastWidth = 860, LeastHeight = 480;
-        private const float UsualWidth = 1260, UsualHeight = 800;
+        internal const float LeastWidth = 860, LeastHeight = 560;
+        private const float UsualWidth = 1260, UsualHeight = 850;
 
         internal AppFrame(float x, float y, float width, float height) => (X, Y, Width, Height) = (x, y, width, height);
 

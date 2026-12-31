@@ -24,14 +24,17 @@ namespace Zetori.UI.Desktop.App
             AppPageId.Home => Home,
             AppPageId.Players => IconLibrary.Graphic(IconGlyph.People),
             AppPageId.Live => Live,
-            AppPageId.Broadcast => IconLibrary.Graphic(IconGlyph.Broadcast),
-            AppPageId.Looks => IconLibrary.Graphic(IconGlyph.Sparkles),
+            AppPageId.Camera => IconLibrary.Graphic(IconGlyph.Camera),
+            AppPageId.Streaming => IconLibrary.Graphic(IconGlyph.Broadcast),
+            AppPageId.Graphics => IconLibrary.Graphic(IconGlyph.Sparkles),
             AppPageId.Overlays => IconLibrary.Graphic(IconGlyph.Layers),
             AppPageId.Replays => IconLibrary.Graphic(IconGlyph.Replay),
             AppPageId.Presets => IconLibrary.Graphic(IconGlyph.Sliders),
             AppPageId.Match => IconLibrary.Graphic(IconGlyph.Whistle),
             AppPageId.Sound => IconLibrary.Graphic(IconGlyph.Speaker),
-            AppPageId.You => IconLibrary.Graphic(IconGlyph.Person),
+            AppPageId.Sky => IconLibrary.Graphic(IconGlyph.Cloud),
+            AppPageId.Wardrobe => IconLibrary.Graphic(IconGlyph.Shirt),
+            AppPageId.Movement => IconLibrary.Graphic(IconGlyph.Move),
             _ => IconLibrary.Graphic(IconGlyph.Gear)
         };
 

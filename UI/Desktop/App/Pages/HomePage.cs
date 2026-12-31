@@ -80,7 +80,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 if (canvas.ButtonFromRight(ref line, "Join Public", true, PublicLobbies.Blocker == null)) PublicLobbies.JoinLoadedMap();
                 return;
             }
-            if (canvas.ButtonFromRight(ref line, "Go Live", true)) Context.Route.Open(AppView.Stage);
+            if (canvas.ButtonFromRight(ref line, "Go Live", true)) Context.Route.Open(AppView.Live);
             if (canvas.ButtonFromRight(ref line, "Leave", enabled: !PublicLobbies.Busy)) LocalPlayerManager.LeaveRoom();
             string name = Player.LiveRoom.Name;
             if (canvas.ButtonFromRight(ref line, "Save Room", enabled: !RoomBook.IsSaved(name) && !RoomBook.IsFull)) RoomBook.Save(name);
@@ -119,7 +119,7 @@ namespace Zetori.UI.Desktop.App.Pages
                     break;
                 case 1:
                     ForestPhotos.CurrentLook.Whole(out Texture look, out _, out _);
-                    if (canvas.PictureCard(area, look, "Current look", CasterConfig.Zfx.Enabled.Value ? ZfxShadersPanel.Summary() : "The game's own")) Context.Route.Open(AppView.Scene);
+                    if (canvas.PictureCard(area, look, "Current look", CasterConfig.Zfx.Enabled.Value ? ZfxShadersPanel.Summary() : "The game's own")) Context.Route.Open(AppView.Shaders);
                     break;
                 default:
                     int shown = OverlaysOn();

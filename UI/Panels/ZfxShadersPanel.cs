@@ -29,20 +29,24 @@ namespace Zetori.UI.Panels
 
         internal static void Draw(IPanelSurface panel)
         {
+            DrawState(panel);
+            if (panel is InGameSurface surface) DrawHeadset(surface);
+            else DrawDesktop(panel);
+        }
+
+        internal static void DrawAdjustments(IPanelSurface panel)
+        {
+            DrawState(panel);
+            DrawGroups(panel);
+        }
+
+        private static void DrawState(IPanelSurface panel)
+        {
             DrawSwitch(panel, "ZFX Shaders", Settings.Enabled);
             if (ZfxController.HeadsetRests) panel.Label("Headset shows colour only to keep your frame rate");
             else if (ZfxController.HeadsetReducedTo is { } eyes) panel.Label($"Headset at {eyes} to keep your frame rate");
             if (ZfxController.WindowRests) panel.Label("Game window shows colour only to keep your frame rate");
             else if (ZfxController.WindowReducedTo is { } screen) panel.Label($"Game window at {screen} to keep your frame rate");
-            if (panel is InGameSurface surface) DrawHeadset(surface);
-            else DrawDesktop(panel);
-        }
-
-        internal static void DrawBeside(IPanelSurface panel)
-        {
-            DrawSwitch(panel, "ZFX Shaders", Settings.Enabled);
-            DrawStrength(panel);
-            foreach (ZfxControl control in QuickControls) DrawControl(panel, ZfxControls.Of(control));
         }
 
         internal static string Summary() => Settings.Enabled.Value ? Settings.Preset.Value : "Off";
@@ -53,6 +57,11 @@ namespace Zetori.UI.Panels
             int chosen = panel.Choice("Preset", current, PresetNames);
             panel.Hint(current >= 0 ? ZfxPresets.All[current].Description : Settings.Preset.Description.Description);
             if (chosen != current && chosen >= 0) PresetPicker.Use(ZfxPresets.All[chosen]);
+            DrawGroups(panel);
+        }
+
+        private static void DrawGroups(IPanelSurface panel)
+        {
             DrawStrength(panel);
             if (panel.Fold("Quality")) panel.Indented(() => DrawQuality(panel));
             foreach (ZfxGroup group in Groups)

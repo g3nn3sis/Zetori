@@ -38,7 +38,7 @@ namespace Zetori.UI.Desktop.App
 
         internal static string[] ModeNames => VrCameraRig.HeadsetActive ? HeadsetNames : LiveNames;
 
-        private bool MonitorWanted => deck.Monitored && !Folded && Shown != AppView.Stage;
+        private bool MonitorWanted => deck.Monitored && !Folded && Shown != AppView.Live;
 
         internal static string Number(int number) => Numbers[Math.Min(number, MostNumbers - 1)];
 
@@ -96,7 +96,7 @@ namespace Zetori.UI.Desktop.App
             if (level <= 0) return;
             var picture = new Rect(x, area.center.y - MonitorHeight / 2, DeckLayout.Monitor * level, MonitorHeight);
             x += (DeckLayout.Monitor + DeckLayout.Gap) * level;
-            if (window.Pressed(picture)) route.Open(AppView.Stage);
+            if (window.Pressed(picture)) route.Open(AppView.Live);
             if (Event.current.type != EventType.Repaint) return;
             Color outer = GUI.color;
             GUI.color = outer * new Color(1, 1, 1, level);

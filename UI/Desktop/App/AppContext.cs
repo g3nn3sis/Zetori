@@ -114,7 +114,6 @@ namespace Zetori.UI.Desktop.App
         {
             if (Array.IndexOf(AppOverlays.All, id) >= 0) return AppView.Overlays;
             AppView view = AppMap.ViewOf(id);
-            if (id == PanelId.Zfx) return AppView.FineTune;
             if (id == PanelId.ZfxEffects) return null;
             return id == PanelId.AutoRefMatch ? view : AppMap.FormOf(view) == id ? view : (AppView?)null;
         }

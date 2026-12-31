@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.App
     {
         internal const int QueryLength = 48;
         internal const int Most = MostPlaces + MostSettings;
-        private const int MostPlaces = 6, MostSettings = 24;
+        private const int PageLead = 80, KeyShare = 5, MostPlaces = 6, MostSettings = 24;
         private readonly AppContext context;
         private readonly List<AppFind> results = new List<AppFind>();
         private readonly List<(int Rank, AppFind Find)> places = new List<(int Rank, AppFind Find)>();
@@ -119,7 +119,7 @@ namespace Zetori.UI.Desktop.App
         {
             AppForm form = entry.Panel;
             AppView view = form.View!.Value;
-            string where = view is AppView.Overlays or AppView.Camera or AppView.Scene or AppView.Effects ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
+            string where = view is AppView.Overlays or AppView.Effects ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
             return new AppFind(entry.Label, entry.Help, where, AppIcons.Of(AppMap.PageOf(view)), () => context.Go(form, entry.FoldPath, entry.Label));
         }
 
@@ -131,8 +131,9 @@ namespace Zetori.UI.Desktop.App
                 foreach (AppView view in views)
                 {
                     if (!AppContext.Available(view)) continue;
-                    string title = views.Count == 1 ? AppMap.Title(page) : AppMap.Title(view);
-                    Offer(wanted, terms, title, "Open this page", views.Count == 1 ? string.Empty : AppMap.Title(page), AppIcons.Of(page), () => context.Route.Open(view));
+                    string title = AppMap.Sought(view), where = title == AppMap.Title(page) ? string.Empty : AppMap.Title(page), about = AppMap.About(view);
+                    int rank = SearchRank.Of(title, where, about, wanted, terms);
+                    if (rank > 0) places.Add((rank >= SearchRank.InLabel ? rank + PageLead : rank, new AppFind(title, about, where, AppIcons.Of(page), () => context.Route.Open(view))));
                 }
             }
         }
@@ -143,7 +144,11 @@ namespace Zetori.UI.Desktop.App
             Offer(wanted, terms, "Keybinds", "Change any key", "Settings", IconGlyph.Keyboard, () => context.Route.Open(AppView.Keys));
             Offer(wanted, terms, "Use Panels", "Go back to separate windows", "Settings", IconGlyph.Panel, () => context.Settings.Interface.Value = DesktopInterface.Panels);
             foreach (KeyBind bind in KeyBinds.All)
-                Offer(wanted, terms, $"{bind.Label} Key", $"Set to {KeyNames.Of(bind.Entry.Value)}. Choose to change it", "Settings, Keys", IconGlyph.Keyboard, () => context.Route.Open(AppView.Keys));
+            {
+                string title = $"{bind.Label} Key";
+                int rank = SearchRank.Of(title, "Settings, Keys", string.Empty, wanted, terms);
+                if (rank >= SearchRank.InLabel) places.Add((rank / KeyShare, new AppFind(title, $"Set to {KeyNames.Of(bind.Entry.Value)}. Choose to change it", "Settings, Keys", IconLibrary.Graphic(IconGlyph.Keyboard), () => context.Route.Open(AppView.Keys))));
+            }
             for (int i = 0; AppPlaces.Offered && i < AppPlaces.Count; i++)
             {
                 int place = i;
@@ -174,10 +179,10 @@ namespace Zetori.UI.Desktop.App
         private void FindLooks(string wanted, string[] terms)
         {
             foreach (ZfxPreset preset in ZfxPresets.All)
-                Offer(wanted, terms, preset.Name, preset.Description, "Looks, Scene", IconGlyph.Sparkles, () =>
+                Offer(wanted, terms, preset.Name, preset.Description, "Graphics, Shaders", IconGlyph.Sparkles, () =>
                 {
                     PresetPicker.Use(preset);
-                    context.Route.Open(AppView.Scene);
+                    context.Route.Open(AppView.Shaders);
                 });
         }
 
@@ -194,7 +199,7 @@ namespace Zetori.UI.Desktop.App
         {
             context.Roster.Watch(player);
             AppShell.Film(CameraMode.Spectator);
-            context.Route.Open(AppView.Stage);
+            context.Route.Open(AppView.Live);
         }
 
         private void Offer(string wanted, string[] terms, string title, string about, string where, IconGlyph icon, Action run) =>

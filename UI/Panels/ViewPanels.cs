@@ -69,31 +69,6 @@ namespace Zetori.UI.Panels
             if (panel.Fold("Smoothing")) panel.Indented(() => DrawSmoothing(panel));
         }
 
-        internal static void DrawAngle(IPanelSurface panel)
-        {
-            if (CameraManager.ActiveMode == CameraMode.Spectator)
-            {
-                bool orbiting = CasterConfig.HeadDistance.Value > 0;
-                using (panel.Row())
-                {
-                    OptionButton.Draw(panel, "First Person", !orbiting, () => CasterConfig.HeadDistance.Value = 0f);
-                    panel.Hint("Put the camera in the spectated player's head.");
-                    OptionButton.Draw(panel, "Orbit", orbiting, () => CasterConfig.HeadDistance.Value = Mathf.Max(0.5f, CasterConfig.HeadDistance.Value));
-                    panel.Hint("Pull the camera back to orbit the spectated player.");
-                }
-                CasterConfig.HeadDistance.Value = panel.Slider("Head Distance", CasterConfig.HeadDistance.Value, 0f, 0.99f);
-                panel.Hint(CasterConfig.HeadDistance);
-            }
-            else if (CameraManager.ActiveMode == CameraMode.Freecam)
-            {
-                CasterConfig.FreecamMovementSpeed.Value = panel.Slider("Movement Speed", CasterConfig.FreecamMovementSpeed.Value, 1f, 50f, "F1", " m/s");
-                panel.Hint(CasterConfig.FreecamMovementSpeed);
-            }
-            CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, 10f, 130f, "F0", "°");
-            panel.Hint(CasterConfig.FieldOfView);
-            SetupPanels.DrawListener(panel);
-        }
-
         private static void DrawLens(IPanelSurface panel)
         {
             CameraManager.fieldOfView = panel.Slider("Field Of View", CameraManager.fieldOfView, 10f, 130f, "F0", "°");

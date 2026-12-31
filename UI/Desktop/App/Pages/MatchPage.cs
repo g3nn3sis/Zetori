@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using UnityEngine;
 using Zetori.AutoRef;
 using Zetori.Base.Config;
@@ -9,6 +10,8 @@ using Zetori.Hud.Overlays;
 using Zetori.Shared.Dynamics;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.InGame.Companions.Views;
+using Zetori.UI.Panels;
+using Zetori.UI.Panels.Controls;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -17,7 +20,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private const float BoardHeight = 176, ClockButton = 20, ClockShare = 0.26f, TintAlpha = 0.6f, BarHeight = 26, PlayerRow = 32, Face = 20, RefreshSeconds = 0.5f, ShareRate = 8f;
         private readonly MatchSides sides = new MatchSides();
         private readonly Action first, second;
-        private readonly AppForm control;
+        private readonly AppForm control, shown;
         private AppCanvas canvas = null!;
         private readonly int[] scores = new int[2];
         private readonly string?[] points = new string?[2];
@@ -29,6 +32,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             first = () => DrawSide(sides.FirstTitle, sides.First);
             second = () => DrawSide(sides.SecondTitle, sides.Second);
+            shown = context.Make("Scoreboard", ScoreboardControls.DrawToggle);
             control = context.Make("Tag Control", context.Content.Content(PanelId.TagManager), AppView.Score, PanelId.TagManager);
         }
 
@@ -104,8 +108,16 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawScoreboard()
         {
-            canvas.Heading("On Screen");
-            canvas.Form(Context.Form(PanelId.Scoreboard), rows: false);
+            canvas.Heading("Team Names");
+            DrawName(CasterConfig.ScoreboardTeamAName);
+            DrawName(CasterConfig.ScoreboardTeamBName);
+            if (canvas.Heading("On Screen", "Style And Place")) Context.Open(PanelId.Scoreboard, Array.Empty<string>());
+            canvas.Form(shown, rows: false);
+        }
+
+        private void DrawName(ConfigEntry<string> name)
+        {
+            name.Value = canvas.Window.Field(canvas.Take(canvas.Line), name.Value, OverlayPanels.TeamNameLength, "Team name", out _);
         }
 
         private void DrawTags()

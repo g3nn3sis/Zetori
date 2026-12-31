@@ -5,6 +5,7 @@
 using Xunit;
 using Zetori.UI;
 using Zetori.UI.Desktop.App;
+using Zetori.UI.Search;
 
 namespace Zetori.Tests.UI.Desktop.App
 {
@@ -43,7 +44,7 @@ namespace Zetori.Tests.UI.Desktop.App
 
         [Fact]
         public void TheSidebarGroupsItsPages() =>
-            Assert.Equal(new[] { AppPageId.Live, AppPageId.Looks, AppPageId.You }, AppMap.Pages.Where(AppMap.StartsGroup));
+            Assert.Equal(new[] { AppPageId.Live, AppPageId.Replays, AppPageId.Graphics, AppPageId.Wardrobe }, AppMap.Pages.Where(AppMap.StartsGroup));
 
         [Fact]
         public void PlayersComeRightBelowHome() => Assert.Equal(new[] { AppPageId.Home, AppPageId.Players }, AppMap.Pages.Take(2));
@@ -53,20 +54,54 @@ namespace Zetori.Tests.UI.Desktop.App
         {
             Assert.Equal(AppPageId.Presets, AppMap.PageOf(AppMap.ViewOf(PanelId.Presets)));
             Assert.Equal(AppPageId.Players, AppMap.PageOf(AppMap.ViewOf(PanelId.CheatAlerts)));
-            Assert.Equal(AppPageId.You, AppMap.PageOf(AppMap.ViewOf(PanelId.Wasd)));
+            Assert.Equal(AppPageId.Movement, AppMap.PageOf(AppMap.ViewOf(PanelId.Wasd)));
         }
 
         [Fact]
         public void APageWhoseFirstTabIsGoneOpensTheNext()
         {
-            route.Open(AppView.Wardrobe);
-            route.KeepWithin(view => view != AppView.Wardrobe);
-            Assert.Equal(AppView.Movement, route.View);
+            route.Open(AppView.Shaders);
+            route.KeepWithin(view => view != AppView.Shaders);
+            Assert.Equal(AppView.Effects, route.View);
         }
 
         [Theory]
-        [InlineData((int)AppView.Broadcast, "Broadcast")]
-        [InlineData((int)AppView.Framing, "Live, Framing")]
+        [InlineData("camera", (int)AppPageId.Camera)]
+        [InlineData("fov", (int)AppPageId.Camera)]
+        [InlineData("field of view", (int)AppPageId.Camera)]
+        [InlineData("orbit", (int)AppPageId.Camera)]
+        [InlineData("freecam", (int)AppPageId.Camera)]
+        [InlineData("vertical", (int)AppPageId.Camera)]
+        [InlineData("letterbox", (int)AppPageId.Camera)]
+        [InlineData("obs", (int)AppPageId.Streaming)]
+        [InlineData("discord", (int)AppPageId.Streaming)]
+        [InlineData("shaders", (int)AppPageId.Graphics)]
+        [InlineData("bloom", (int)AppPageId.Graphics)]
+        [InlineData("fire", (int)AppPageId.Graphics)]
+        [InlineData("time", (int)AppPageId.Sky)]
+        [InlineData("rain", (int)AppPageId.Sky)]
+        [InlineData("nametags", (int)AppPageId.Overlays)]
+        [InlineData("cosmetics", (int)AppPageId.Wardrobe)]
+        [InlineData("wasd", (int)AppPageId.Movement)]
+        [InlineData("autoref", (int)AppPageId.Match)]
+        [InlineData("soundboard", (int)AppPageId.Sound)]
+        [InlineData("mp4", (int)AppPageId.Replays)]
+        [InlineData("opacity", (int)AppPageId.Settings)]
+        [InlineData("keybinds", (int)AppPageId.Settings)]
+        [InlineData("fps", (int)AppPageId.Settings)]
+        public void TheWordYouLookForLeadsToItsPage(string word, int page)
+        {
+            AppView best = AppMap.Pages.SelectMany(AppMap.Views)
+                .OrderByDescending(view => SearchRank.Of(AppMap.Sought(view), AppMap.Title(AppMap.PageOf(view)), AppMap.About(view), word, SearchRank.Terms(word))).First();
+            Assert.Equal((AppPageId)page, AppMap.PageOf(best));
+        }
+
+        [Fact]
+        public void EveryPageSaysWhatItHolds() => Assert.All(AppMap.Pages, page => Assert.NotEmpty(AppMap.About(page)));
+
+        [Theory]
+        [InlineData((int)AppView.Streaming, "Streaming")]
+        [InlineData((int)AppView.Framing, "Camera, Framing")]
         [InlineData((int)AppView.Score, "Match, Score")]
         public void AResultSaysWhereItIsWithoutRepeatingItself(int view, string expected) => Assert.Equal(expected, AppMap.Where((AppView)view));
 
@@ -85,7 +120,7 @@ namespace Zetori.Tests.UI.Desktop.App
         {
             route.Open(AppView.Effects);
             route.Open(AppPageId.Home);
-            route.Open(AppPageId.Looks);
+            route.Open(AppPageId.Graphics);
             Assert.Equal(AppView.Effects, route.View);
         }
 

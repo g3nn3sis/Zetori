@@ -7,14 +7,14 @@ using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
-    internal sealed class MovementView
+    internal sealed class MovementPage : AppPage
     {
         private readonly AppForm flight, idle;
         private readonly Action<int, Rect> drawPlace;
         private readonly Action left, right;
         private AppCanvas canvas = null!;
 
-        internal MovementView(AppContext context)
+        internal MovementPage(AppContext context) : base(context)
         {
             flight = context.Make("Fly Your Player", ViewPanels.DrawFlight, AppView.Movement, PanelId.Wasd);
             idle = context.Make("While You Spectate", SetupPanels.DrawAfkKick, AppView.Movement, PanelId.PlayerSettings);
@@ -32,7 +32,7 @@ namespace Zetori.UI.Desktop.App.Pages
             };
         }
 
-        internal void Draw(AppCanvas shared)
+        internal override void Draw(AppCanvas shared, AppView view)
         {
             canvas = shared;
             canvas.Columns(left, right);

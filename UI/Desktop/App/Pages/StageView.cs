@@ -6,43 +6,38 @@ using UnityEngine;
 using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class StageView
     {
-        private const float SettingsRoom = 196, LeastHeight = 180;
+        private const float SpotsRoom = 104, LeastHeight = 180;
         private const float Tool = 34, ToolGap = 6, ToolInset = 12, Lamp = 8;
         private const int CaptionPart = 0, RoomPart = 1, ToolPart = 2;
         private readonly AppContext context;
         private readonly LivePicture picture = new LivePicture();
         private readonly SpotList spots;
-        private readonly AppForm angle;
-        private readonly Action left, right;
         private AppCanvas canvas = null!;
 
         internal StageView(AppContext context, SpotList spots)
         {
             this.context = context;
             this.spots = spots;
-            angle = context.Make("Angle", ViewPanels.DrawAngle);
-            left = DrawAngle;
-            right = DrawSpots;
         }
 
         internal void Draw(AppCanvas canvas)
         {
             this.canvas = canvas;
             float shape = Screen.width / (float)Mathf.Max(1, Screen.height);
-            float height = Mathf.Floor(Mathf.Min(canvas.Width / shape, Mathf.Max(LeastHeight, canvas.ViewHeight - SettingsRoom))), width = Mathf.Min(canvas.Width, height * shape);
+            float height = Mathf.Floor(Mathf.Min(canvas.Width / shape, Mathf.Max(LeastHeight, canvas.ViewHeight - SpotsRoom))), width = Mathf.Min(canvas.Width, height * shape);
             Rect line = canvas.Take(height + 4);
             var stage = new Rect(line.x + (line.width - width) / 2, line.y + 2, width, height);
             picture.Draw(canvas, stage, canvas.Corner);
             DrawCaption(stage);
             DrawRoom(stage);
             DrawTools(stage);
-            canvas.Split(0.5f, left, right);
+            canvas.Heading("Saved Views");
+            spots.DrawChips(canvas);
         }
 
         private void DrawCaption(Rect stage)
@@ -93,18 +88,6 @@ namespace Zetori.UI.Desktop.App.Pages
             Color ink = Color.Lerp(new Color(1, 1, 1, 0.72f), canvas.Window.Painter.Contrast(canvas.Theme.Accent), amount);
             canvas.Icon(new Rect(area.center.x - 7, area.center.y - 7, 14, 14), IconLibrary.Graphic(PanelCatalog.Icon(id)), ink);
             if (canvas.Window.Over(area)) canvas.Window.Tip = entry.Value ? $"Hide {PanelCatalog.Title(id)}" : $"Show {PanelCatalog.Title(id)}";
-        }
-
-        private void DrawAngle()
-        {
-            if (canvas.Heading("Angle", "All Camera Settings")) context.Route.Open(AppView.Camera);
-            canvas.Form(angle, rows: false);
-        }
-
-        private void DrawSpots()
-        {
-            canvas.Heading("Saved Spots");
-            spots.DrawChips(canvas);
         }
     }
 }
