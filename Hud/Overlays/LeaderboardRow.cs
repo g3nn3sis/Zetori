@@ -9,7 +9,7 @@ namespace Zetori.Hud.Overlays
 {
     internal readonly struct LeaderboardRow
     {
-        internal LeaderboardRow(string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcon, Sprite? icon, RigSkin skin)
+        internal LeaderboardRow(string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcon, Sprite? icon, RigSkin skin, Color color)
         {
             Number = number;
             Name = name;
@@ -20,6 +20,7 @@ namespace Zetori.Hud.Overlays
             ShowIcon = showIcon;
             Icon = icon;
             Skin = skin;
+            Color = color;
         }
 
         internal string Number { get; }
@@ -39,5 +40,7 @@ namespace Zetori.Hud.Overlays
         internal Sprite? Icon { get; }
 
         internal RigSkin Skin { get; }
+
+        internal Color Color { get; }
     }
 }

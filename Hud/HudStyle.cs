@@ -8,6 +8,7 @@ namespace Zetori.Hud
     {
         Classic,
         Broadcast,
-        League
+        League,
+        Glass
     }
 }

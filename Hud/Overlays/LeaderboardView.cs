@@ -4,6 +4,7 @@
 
 using Zetori.Hud.Overlays.Broadcast;
 using Zetori.Hud.Overlays.Classic;
+using Zetori.Hud.Overlays.Glass;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,9 +17,12 @@ namespace Zetori.Hud.Overlays
 
         internal abstract int RowCount { get; }
 
-        internal static LeaderboardView Create(HudStyle style, RectTransform canvas, HudFlow flow) => style == HudStyle.Classic
-            ? new ClassicLeaderboard(canvas)
-            : new BroadcastLeaderboard(canvas, flow);
+        internal static LeaderboardView Create(HudStyle style, RectTransform canvas, HudFlow flow) => style switch
+        {
+            HudStyle.Classic => new ClassicLeaderboard(canvas),
+            HudStyle.Glass => new GlassLeaderboard(canvas),
+            _ => new BroadcastLeaderboard(canvas, flow)
+        };
 
         internal abstract void Set(int index, in LeaderboardRow row);
 

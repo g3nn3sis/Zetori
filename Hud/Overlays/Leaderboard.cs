@@ -99,7 +99,7 @@ namespace Zetori.Hud.Overlays
         {
             int fps = showFps ? RigFrameRate.Read(rig) : 0;
             int platform = showIcons ? RigPlatform.Resolve(rig) : 0;
-            Fill(board, index, number, name, RigTagState.IsTagged(rig), rig == selected, showFps, fps, showIcons, platform, RigSkin.Of(rig));
+            Fill(board, index, number, name, RigTagState.IsTagged(rig), rig == selected, showFps, fps, showIcons, platform, RigSkin.Of(rig), rig.playerColor);
         }
 
         private static int ShowReplay(LeaderboardView board, ReplayPlayer replay, bool showFps, bool showIcons)
@@ -122,13 +122,13 @@ namespace Zetori.Hud.Overlays
             ActorFrame frame = puppet.Current;
             int platform = showIcons ? puppet.Actor.Platform : 0;
             RigSkin skin = RigSkin.Of(NetworkedPlayerManager.LocalRig?.materialsToChangeTo, frame.Material, puppet.Actor.Color);
-            Fill(board, index, number, puppet.Actor.Name, frame.Tag != ReplayTagState.None, puppet == selected, showFps, frame.Fps, showIcons, platform, skin);
+            Fill(board, index, number, puppet.Actor.Name, frame.Tag != ReplayTagState.None, puppet == selected, showFps, frame.Fps, showIcons, platform, skin, puppet.Actor.Color);
         }
 
-        private static void Fill(LeaderboardView board, int index, string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcons, int platform, RigSkin skin)
+        private static void Fill(LeaderboardView board, int index, string number, string name, bool tagged, bool selected, bool showFps, int fps, bool showIcons, int platform, RigSkin skin, Color color)
         {
             Sprite? icon = platform == 1 ? AssetManager.smallMetaSprite : platform == 2 ? AssetManager.smallSteamSprite : null;
-            board.Set(index, new LeaderboardRow(number, name, tagged, selected, showFps, fps, showIcons, icon, skin));
+            board.Set(index, new LeaderboardRow(number, name, tagged, selected, showFps, fps, showIcons, icon, skin, color));
         }
 
         private static string KeyLabel(int otherIndex) => otherIndex < KeyLabels.Length ? KeyLabels[otherIndex] : string.Empty;

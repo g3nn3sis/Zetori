@@ -4,6 +4,7 @@
 
 using Zetori.Hud.Styles.Broadcast;
 using Zetori.Hud.Styles.Classic;
+using Zetori.Hud.Styles.Glass;
 using Zetori.Player.Rig;
 using UnityEngine;
 
@@ -25,9 +26,12 @@ namespace Zetori.Hud.Styles
 
         internal abstract float Height { get; }
 
-        internal static Pill Create(HudStyle style, PillKind kind, Transform parent, HudFlow flow) => style == HudStyle.Classic
-            ? new ClassicPill(kind, parent, flow)
-            : new BroadcastPill(kind, parent, flow);
+        internal static Pill Create(HudStyle style, PillKind kind, Transform parent, HudFlow flow) => style switch
+        {
+            HudStyle.Classic => new ClassicPill(kind, parent, flow),
+            HudStyle.Glass => new GlassPill(kind, parent),
+            _ => new BroadcastPill(kind, parent, flow)
+        };
 
         internal void Show(string value)
         {
@@ -42,6 +46,10 @@ namespace Zetori.Hud.Styles
         }
 
         internal virtual void Paint(RigSkin? skin)
+        {
+        }
+
+        internal virtual void Tint(Color player)
         {
         }
 

@@ -61,6 +61,14 @@ namespace Zetori.Hud.Overlays
 
             float? closest = ReplaySession.Player is ReplayPlayer replay ? ReplayClosest(replay) : LiveClosest();
             if (closest != null) ShowDistance(closest.Value);
+            if (WatchedColor() is { } color) pill!.Tint(color);
+        }
+
+        private static Color? WatchedColor()
+        {
+            if (ReplaySession.Player is ReplayPlayer replay) return replay.Spectated?.Actor.Color;
+            VRRig? target = NetworkedPlayerManager.SelectedPlayer;
+            return target != null ? target.playerColor : (Color?)null;
         }
 
         private void ShowDistance(float distance)

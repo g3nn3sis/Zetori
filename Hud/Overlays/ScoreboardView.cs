@@ -4,6 +4,7 @@
 
 using Zetori.Hud.Overlays.Broadcast;
 using Zetori.Hud.Overlays.Classic;
+using Zetori.Hud.Overlays.Glass;
 using Zetori.Hud.Overlays.League;
 using TMPro;
 using UnityEngine;
@@ -34,6 +35,7 @@ namespace Zetori.Hud.Overlays
         {
             HudStyle.Classic => new ClassicScoreboard(canvas),
             HudStyle.League => new LeagueScoreboard(canvas),
+            HudStyle.Glass => new GlassScoreboard(canvas),
             _ => new BroadcastScoreboard(canvas)
         };
 
