@@ -13,6 +13,7 @@ namespace Zetori.UI.Desktop.Workspace
         private readonly GUIContent caption = new();
         private readonly int id = WindowIds.Next();
         private readonly GUI.WindowFunction paint;
+        private string reported = "";
         private GUIStyle? style;
         private int revision = -1;
         private float width, height;
@@ -31,7 +32,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal void Report(string text, bool atFocus)
         {
-            caption.text = text;
+            reported = text;
             focused = atFocus;
             frame = Time.frameCount;
         }
@@ -60,6 +61,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         private Rect Place()
         {
+            caption.text = reported;
             if (revision != context.Theme.SkinRevision)
             {
                 revision = context.Theme.SkinRevision;
