@@ -13,6 +13,7 @@ namespace Zetori.UI.Desktop.App
         internal const float NarrowestSidebar = 170f, WidestSidebar = 300f;
         internal const float LeastOpacity = 0.15f, MostBlur = 40f, MostDim = 0.8f;
         internal const int SmallestText = 10, LargestText = 16, RoundestCorners = 20;
+        private const float FullSize = 0.9f;
         private const float FirstGloss = 0.6f, FirstOpacity = 0.94f;
         private const string Section = "App";
         private const string PlaceSection = "Layout";
@@ -70,6 +71,8 @@ namespace Zetori.UI.Desktop.App
         internal ConfigEntry<int> Corners { get; }
 
         internal ConfigEntry<float> Scale { get; }
+
+        internal float Multiplier => Scale.Value * FullSize;
 
         internal ConfigEntry<int> TextSize { get; }
 

@@ -33,7 +33,7 @@ namespace Zetori.UI.Desktop.App
             this.closeWardrobe = closeWardrobe;
             frame = DesktopHost.Create(AppFrame.LeastWidth, PanelCatalog.Title(PanelId.App), IconGlyph.Zetori);
             frame.Expanded = true;
-            menu = new DesktopMenu(DesktopHost.Instance, WindowId, AppFrame.LeastWidth, new[] { frame }) { DimsScene = true, OwnScale = () => settings.Scale.Value };
+            menu = new DesktopMenu(DesktopHost.Instance, WindowId, AppFrame.LeastWidth, new[] { frame }) { DimsScene = true, OwnScale = () => settings.Multiplier };
             context = new AppContext(settings, menu, panels, content, owner);
             shell = new AppShell(context, Hide);
             frame.Register(menu, WindowId, 0, _ => { });
@@ -78,7 +78,7 @@ namespace Zetori.UI.Desktop.App
 
         public void Tick(PanelId? first, float upper, float lower)
         {
-            float units = UiScale.Factor / Mathf.Max(0.01f, UiScale.FactorFor(settings.Scale.Value));
+            float units = UiScale.Factor / Mathf.Max(0.01f, UiScale.FactorFor(settings.Multiplier));
             shell.Top = upper * units;
             shell.Bottom = lower * units;
             if (first.HasValue && !replaying) context.Open(first.Value, Array.Empty<string>());
