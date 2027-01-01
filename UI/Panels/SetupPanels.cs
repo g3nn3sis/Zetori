@@ -277,7 +277,7 @@ namespace Zetori.UI.Panels
             }
             panel.Button("Save Settings", CasterConfig.ForceSave);
             panel.Hint("Write the current settings to disk now.");
-            panel.Button("Restore Defaults", () => panel.Confirm("Restore Defaults", $"Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and {UndoHelp.Where} brings your settings back.", RestoreDefaults));
+            panel.Button("Restore Defaults", () => panel.Confirm(AskRestoreDefaults()));
             panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
         }
 
@@ -374,6 +374,9 @@ namespace Zetori.UI.Panels
             renaming = null;
             presetsDirty = true;
         }
+
+        internal Confirmation AskRestoreDefaults() => new Confirmation("Restore Defaults",
+            $"Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and {UndoHelp.Where} brings your settings back.", RestoreDefaults);
 
         private void RestoreDefaults()
         {
