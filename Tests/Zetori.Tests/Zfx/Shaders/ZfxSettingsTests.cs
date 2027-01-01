@@ -59,11 +59,12 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
-        public void AnUntouchedFormerNaturalMovesToTheNewOne()
+        public void AnUntouchedFormerNaturalMovesToCozy()
         {
             UseFormerNatural();
             settings.Upgrade(StoredBefore(), sky);
-            Assert.True(Current().Matches(new ZfxLook()));
+            Assert.Equal(ZfxPresets.Cozy, settings.Preset.Value);
+            Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.Cozy)!.Look));
         }
 
         [Fact]
@@ -143,12 +144,13 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
-        public void AnUntouchedClassicNaturalMovesToTheNewLight()
+        public void AnUntouchedReleasedNaturalMovesToCozy()
         {
             settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
             settings.Preset.Value = ZfxPresets.Natural;
             settings.Upgrade(Stored(_ => true), sky);
-            Assert.True(Current().Matches(new ZfxLook()));
+            Assert.Equal(ZfxPresets.Cozy, settings.Preset.Value);
+            Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.Cozy)!.Look));
         }
 
         [Fact]

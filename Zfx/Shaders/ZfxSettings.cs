@@ -86,7 +86,7 @@ namespace Zetori.Zfx.Shaders
             bool first = !stored.Contains(KeyOf(ZfxControl.WorldShadows)) && Holds(FormerNatural.ValueOf, stored);
             if (natural && (first || Holds(control => ClassicLook.Look[control], stored)))
             {
-                Use(ZfxPresets.Find(ZfxPresets.Natural)!);
+                Use(ZfxPresets.Find(ZfxPresets.Cozy)!);
                 return null;
             }
             ZfxPreset? former = stored.Contains(KeyOf(ZfxControl.LampColor)) ? null : FormerPresets.Named(Preset.Value).FirstOrDefault(preset => (preset.Sky is not { } scene || scene.Equals(sky)) && Holds(control => preset.Look[control], stored));
