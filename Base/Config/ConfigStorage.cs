@@ -4,6 +4,8 @@
 
 using BepInEx;
 using BepInEx.Configuration;
+using Zetori.Hud;
+using Zetori.Shared;
 
 namespace Zetori.Base.Config
 {
@@ -21,7 +23,17 @@ namespace Zetori.Base.Config
                 MigrateLegacy(legacyConfigPath);
             }
             catch (Exception e) { Log.Exception(e, "Moving the old config into the Zetori folder failed"); }
+            try { MoveToGlass(); }
+            catch (Exception e) { Log.Exception(e, "Moving the overlays to the Glass style failed"); }
             return new ConfigFile(DataFolders.DefaultConfig, true, owner);
+        }
+
+        private static void MoveToGlass()
+        {
+            if (!File.Exists(DataFolders.DefaultConfig)) return;
+            string saved = File.ReadAllText(DataFolders.DefaultConfig);
+            string renewed = FormerHudStyles.Renew(saved, HudStyle.Glass);
+            if (renewed != saved) AtomicFile.WriteAllText(DataFolders.DefaultConfig, renewed);
         }
 
         private static void MigratePreviousRoot()

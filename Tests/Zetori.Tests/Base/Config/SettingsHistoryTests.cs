@@ -29,7 +29,7 @@ namespace Zetori.Tests.Base.Config
             Time.unscaledTime = 0f;
             config = new ConfigFile(path, false);
             enabled = config.Bind("Scoreboard", "Enabled", false, "");
-            style = config.Bind("Scoreboard", "Style", HudStyle.Broadcast, "");
+            style = config.Bind("Scoreboard", "Style", HudStyle.Glass, "");
             scale = config.Bind("Scoreboard", "Scale", 1f, "");
             offsetY = config.Bind("Scoreboard", "Offset Y", 0f, "");
             SettingsHistory.Track(config);
@@ -114,7 +114,7 @@ namespace Zetori.Tests.Base.Config
             SettingsHistory.Undo();
             Assert.False(SettingsHistory.CanUndo);
             Assert.False(enabled.Value);
-            Assert.Equal(HudStyle.Broadcast, style.Value);
+            Assert.Equal(HudStyle.Glass, style.Value);
             Assert.Equal(1f, scale.Value);
             Assert.Equal(0f, offsetY.Value);
         }

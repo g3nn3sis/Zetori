@@ -11,7 +11,7 @@ namespace Zetori.Hud.Looks
         internal static readonly HudLook Clean = new HudLook(
             "Clean",
             "A compact scoreboard at the top centre and nothing else.",
-            OverlayLook.Show(HudStyle.Classic, HudPosition.TopCenter, 0.85f),
+            OverlayLook.Show(HudStyle.Glass, HudPosition.TopCenter, 0.85f),
             OverlayLook.Off,
             OverlayLook.Off,
             OverlayLook.Off);
@@ -20,14 +20,14 @@ namespace Zetori.Hud.Looks
             "Tournament",
             "A League scoreboard at the top centre, the leaderboard bottom left and the kill feed top right.",
             OverlayLook.Show(HudStyle.League, HudPosition.TopCenter, 1.1f),
-            OverlayLook.Show(HudStyle.Broadcast, HudPosition.BottomLeft, 0.9f),
-            OverlayLook.Show(HudStyle.Broadcast, HudPosition.TopRight, 0.9f),
+            OverlayLook.Show(HudStyle.Classic, HudPosition.BottomLeft, 0.9f),
+            OverlayLook.Show(HudStyle.Classic, HudPosition.TopRight, 0.9f),
             OverlayLook.Off);
 
         internal static readonly HudLook Creator = new HudLook(
             "Creator",
             "A small score near the top centre that survives a vertical crop of the recording.",
-            OverlayLook.Show(HudStyle.Classic, HudPosition.TopCenter, 0.65f, 0f, -64f),
+            OverlayLook.Show(HudStyle.Glass, HudPosition.TopCenter, 0.65f, 0f, -64f),
             OverlayLook.Off,
             OverlayLook.Off,
             OverlayLook.Off);

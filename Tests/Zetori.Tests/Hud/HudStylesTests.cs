@@ -10,26 +10,22 @@ namespace Zetori.Tests.Hud
     public sealed class HudStylesTests
     {
         [Fact]
-        public void NextAdvances() => Assert.Equal(HudStyle.Broadcast, HudStyles.Next(HudStyle.Classic, 1));
+        public void NextAdvances() => Assert.Equal(HudStyle.Classic, HudStyles.Next(HudStyle.Glass, 1));
 
         [Fact]
-        public void NextWrapsForward() => Assert.Equal(HudStyle.Classic, HudStyles.Next(HudStyle.Glass, 1));
+        public void NextWrapsForward() => Assert.Equal(HudStyle.Glass, HudStyles.Next(HudStyle.Classic, 1));
 
         [Fact]
-        public void NextWrapsBackward() => Assert.Equal(HudStyle.Glass, HudStyles.Next(HudStyle.Classic, -1));
+        public void NextWrapsBackward() => Assert.Equal(HudStyle.Classic, HudStyles.Next(HudStyle.Glass, -1));
 
         [Fact]
-        public void GlassIsOfferedForEveryOverlay()
+        public void NameIsEnumName() => Assert.Equal("Glass", HudStyles.Name(HudStyle.Glass));
+
+        [Fact]
+        public void EveryOverlayOffersGlassFirst()
         {
-            Assert.Contains(HudStyle.Glass, HudStyles.Shared);
-            Assert.Contains(HudStyle.Glass, HudStyles.ForScoreboard);
+            Assert.Equal(new[] { HudStyle.Glass, HudStyle.Classic }, HudStyles.Shared);
+            Assert.Equal(new[] { HudStyle.Glass, HudStyle.Classic, HudStyle.League }, HudStyles.ForScoreboard);
         }
-
-        [Fact]
-        public void SavedStylesKeepTheirValues() =>
-            Assert.Equal(new[] { 0, 1, 2, 3 }, new[] { (int)HudStyle.Classic, (int)HudStyle.Broadcast, (int)HudStyle.League, (int)HudStyle.Glass });
-
-        [Fact]
-        public void NameIsEnumName() => Assert.Equal("Broadcast", HudStyles.Name(HudStyle.Broadcast));
     }
 }

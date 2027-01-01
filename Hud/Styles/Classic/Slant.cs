@@ -5,7 +5,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Zetori.Hud.Styles.Broadcast
+namespace Zetori.Hud.Styles.Classic
 {
     internal sealed class Slant : HudGraphic
     {

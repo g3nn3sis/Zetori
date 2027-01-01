@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Hud.Styles.Broadcast;
 using Zetori.Hud.Styles.Classic;
 using Zetori.Hud.Styles.Glass;
 using Zetori.Player.Rig;
@@ -26,12 +25,9 @@ namespace Zetori.Hud.Styles
 
         internal abstract float Height { get; }
 
-        internal static Pill Create(HudStyle style, PillKind kind, Transform parent, HudFlow flow) => style switch
-        {
-            HudStyle.Classic => new ClassicPill(kind, parent, flow),
-            HudStyle.Glass => new GlassPill(kind, parent),
-            _ => new BroadcastPill(kind, parent, flow)
-        };
+        internal static Pill Create(HudStyle style, PillKind kind, Transform parent, HudFlow flow) => style == HudStyle.Glass
+            ? new GlassPill(kind, parent)
+            : new ClassicPill(kind, parent, flow);
 
         internal void Show(string value)
         {

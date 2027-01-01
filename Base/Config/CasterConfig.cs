@@ -448,7 +448,7 @@ namespace Zetori.Base.Config
             HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by tips in your headset view. The in-game panel and the VR camera always use Micro5.");
 
             LeaderboardEnabled = config.Bind("Leaderboard", "Enabled", false, "Show the player leaderboard.");
-            LeaderboardStyle = config.Bind("Leaderboard", "Style", HudStyle.Broadcast, "Look of the leaderboard: Classic rounded boxes, Broadcast fading bands with slanted accents, or Glass, one see-through panel like the app's bar.");
+            LeaderboardStyle = config.Bind("Leaderboard", "Style", HudStyle.Glass, "Look of the leaderboard: Glass, one see-through panel like the app's bar, or Classic fading bands with slanted accents.");
             LeaderboardFont = BindFont(config, "Leaderboard", "Index into the fonts found in the game, used by the leaderboard.");
             LeaderboardScale = Range(config, "Leaderboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling. The board is shrunk when needed to stay on screen.");
             LeaderboardPlatformIcons = config.Bind("Leaderboard", "Platform Icons", true, "Show each player's Steam or Meta icon.");
@@ -458,14 +458,14 @@ namespace Zetori.Base.Config
             LeaderboardPosition = config.Bind("Leaderboard", "Position", HudPosition.BottomLeft, "Corner the leaderboard sits in: BottomLeft, BottomRight or TopRight. Only one overlay can use a corner.");
 
             ClosestLavaEnabled = config.Bind("ClosestLava", "Enabled", false, "Show the bottom-center distance to the nearest tagged (lava) player from the spectated player.");
-            ClosestLavaStyle = config.Bind("ClosestLava", "Style", HudStyle.Broadcast, "Look of the closest-lava readout: Classic rounded box, Broadcast fading band with a slanted accent, or Glass, a see-through bar like the app's.");
+            ClosestLavaStyle = config.Bind("ClosestLava", "Style", HudStyle.Glass, "Look of the closest-lava readout: Glass, a see-through bar like the app's, or Classic fading band with a slanted accent.");
             ClosestLavaFont = BindFont(config, "ClosestLava", "Index into the fonts found in the game, used by the closest-lava readout.");
             ClosestLavaScale = Range(config, "ClosestLava", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             ClosestLavaOffsetX = Range(config, "ClosestLava", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
             ClosestLavaOffsetY = Range(config, "ClosestLava", "Offset Y", 0f, -500f, 500f, "Move down (negative) or up (positive), in 1080p pixels.");
 
             ScoreboardEnabled = config.Bind("Scoreboard", "Enabled", false, "Show the two-team scoreboard with a timer.");
-            ScoreboardStyle = config.Bind("Scoreboard", "Style", HudStyle.Broadcast, "Look of the scoreboard: Classic rounded boxes, Broadcast fading band with slanted accents, League solid blocks with a clock for each half, or Glass, one see-through bar like the app's.");
+            ScoreboardStyle = config.Bind("Scoreboard", "Style", HudStyle.Glass, "Look of the scoreboard: Glass, one see-through bar like the app's, Classic fading band with slanted accents, or League solid blocks with a clock for each half.");
             ScoreboardLeagueColors = config.Bind("Scoreboard", "League Colors", LeagueColors.Sky, "Colour set of the League scoreboard.");
             ScoreboardFont = BindFont(config, "Scoreboard", "Index into the fonts found in the game, used by the scoreboard.");
             ScoreboardScale = Range(config, "Scoreboard", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
@@ -486,7 +486,7 @@ namespace Zetori.Base.Config
             ScoreboardTeamBDownKey = config.Bind("Scoreboard", "Team B Score Down Key", Key.L, "Remove a point from team B.");
 
             KillFeedEnabled = config.Bind("KillFeed", "Enabled", false, "Show the feed of players as they get tagged.");
-            KillFeedStyle = config.Bind("KillFeed", "Style", HudStyle.Broadcast, "Look of the kill feed: Classic rounded boxes, Broadcast fading bands with slanted accents, or Glass, see-through bars like the app's.");
+            KillFeedStyle = config.Bind("KillFeed", "Style", HudStyle.Glass, "Look of the kill feed: Glass, see-through bars like the app's, or Classic fading bands with slanted accents.");
             KillFeedFont = BindFont(config, "KillFeed", "Index into the fonts found in the game, used by the kill feed.");
             KillFeedScale = Range(config, "KillFeed", "Scale", 1f, 0.5f, 2f, "Size multiplier on top of automatic resolution scaling.");
             KillFeedOffsetX = Range(config, "KillFeed", "Offset X", 0f, -800f, 800f, "Shift left (negative) or right (positive), in 1080p pixels.");
@@ -671,7 +671,7 @@ namespace Zetori.Base.Config
             return keys;
         }
 
-        internal static string ReadPreset(string path) => ConfigFormat.ReadPreset(path, presetKeys);
+        internal static string ReadPreset(string path) => FormerHudStyles.Renew(ConfigFormat.ReadPreset(path, presetKeys), HudStyle.Classic);
 
         internal static void Tick()
         {
@@ -713,7 +713,7 @@ namespace Zetori.Base.Config
             EndOverride();
             var pending = new SettingsOverride(Entries);
             overriding = pending;
-            SettingsHistory.Silently(() => pending.Apply(values));
+            SettingsHistory.Silently(() => pending.Apply(FormerHudStyles.Renew(values, HudStyle.Classic)));
         }
 
         internal static void EndOverride()

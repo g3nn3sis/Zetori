@@ -279,6 +279,7 @@
 		<Compile Include="..\..\Hud\Layout\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />
+		<Compile Include="..\..\Hud\FormerHudStyles.cs" />
 		<Compile Include="..\..\Hud\BandFade.cs" />
 		<Compile Include="..\..\Hud\HudFlow.cs" />
 		<Compile Include="..\..\Hud\BroadcastHud.cs" />

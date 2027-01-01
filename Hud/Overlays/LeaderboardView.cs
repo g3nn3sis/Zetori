@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Hud.Overlays.Broadcast;
 using Zetori.Hud.Overlays.Classic;
 using Zetori.Hud.Overlays.Glass;
 using TMPro;
@@ -17,12 +16,9 @@ namespace Zetori.Hud.Overlays
 
         internal abstract int RowCount { get; }
 
-        internal static LeaderboardView Create(HudStyle style, RectTransform canvas, HudFlow flow) => style switch
-        {
-            HudStyle.Classic => new ClassicLeaderboard(canvas),
-            HudStyle.Glass => new GlassLeaderboard(canvas),
-            _ => new BroadcastLeaderboard(canvas, flow)
-        };
+        internal static LeaderboardView Create(HudStyle style, RectTransform canvas, HudFlow flow) => style == HudStyle.Glass
+            ? new GlassLeaderboard(canvas)
+            : new ClassicLeaderboard(canvas, flow);
 
         internal abstract void Set(int index, in LeaderboardRow row);
 

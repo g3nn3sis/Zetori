@@ -6,9 +6,9 @@ namespace Zetori.Hud
 {
     internal static class HudStyles
     {
-        internal static readonly IReadOnlyList<HudStyle> Shared = new[] { HudStyle.Classic, HudStyle.Broadcast, HudStyle.Glass };
+        internal static readonly IReadOnlyList<HudStyle> Shared = new[] { HudStyle.Glass, HudStyle.Classic };
 
-        internal static readonly IReadOnlyList<HudStyle> ForScoreboard = new[] { HudStyle.Classic, HudStyle.Broadcast, HudStyle.League, HudStyle.Glass };
+        internal static readonly IReadOnlyList<HudStyle> ForScoreboard = new[] { HudStyle.Glass, HudStyle.Classic, HudStyle.League };
 
         internal static HudStyle Next(HudStyle style, int step) => Next(style, step, Shared);
 

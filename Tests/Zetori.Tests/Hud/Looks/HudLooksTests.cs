@@ -14,7 +14,7 @@ namespace Zetori.Tests.Hud.Looks
         private const float ReferenceWidth = 1920f;
         private const float ReferenceHeight = 1080f;
         private const float EdgeInset = 24f;
-        private const float ClassicScoreboardWidth = 520f;
+        private const float GlassScoreboardWidth = 556f;
         private const float LeagueScoreboardWidth = 524f;
         private const float MinimumScale = 0.5f;
         private const float MaximumScale = 2f;
@@ -41,7 +41,7 @@ namespace Zetori.Tests.Hud.Looks
         private static float ScoreboardWidth(HudLook look)
         {
             OverlayLook scoreboard = look[LookOverlay.Scoreboard];
-            float width = scoreboard.Style == HudStyle.League ? LeagueScoreboardWidth : ClassicScoreboardWidth;
+            float width = scoreboard.Style == HudStyle.League ? LeagueScoreboardWidth : GlassScoreboardWidth;
             return width * scoreboard.Scale + 2f * Math.Abs(scoreboard.OffsetX);
         }
 
@@ -131,23 +131,23 @@ namespace Zetori.Tests.Hud.Looks
         }
 
         [Fact]
-        public void CleanShowsOnlyACompactClassicScoreboardAtTheTopCentre()
+        public void CleanShowsOnlyACompactGlassScoreboardAtTheTopCentre()
         {
             Assert.Equal(new[] { LookOverlay.Scoreboard }, VisibleIn(HudLooks.Clean));
             OverlayLook scoreboard = HudLooks.Clean[LookOverlay.Scoreboard];
-            Assert.Equal(HudStyle.Classic, scoreboard.Style);
+            Assert.Equal(HudStyle.Glass, scoreboard.Style);
             Assert.Equal(HudPosition.TopCenter, scoreboard.Position);
             Assert.True(scoreboard.Scale < 1f);
         }
 
         [Fact]
-        public void TournamentUsesLeagueScoreboardAndBroadcastSidePanels()
+        public void TournamentUsesLeagueScoreboardAndClassicSidePanels()
         {
             HudLook look = HudLooks.Tournament;
             Assert.Equal(new[] { LookOverlay.Scoreboard, LookOverlay.Leaderboard, LookOverlay.KillFeed }, VisibleIn(look));
             Assert.Equal(HudStyle.League, look[LookOverlay.Scoreboard].Style);
-            Assert.Equal(HudStyle.Broadcast, look[LookOverlay.Leaderboard].Style);
-            Assert.Equal(HudStyle.Broadcast, look[LookOverlay.KillFeed].Style);
+            Assert.Equal(HudStyle.Classic, look[LookOverlay.Leaderboard].Style);
+            Assert.Equal(HudStyle.Classic, look[LookOverlay.KillFeed].Style);
             Assert.Equal(HudPosition.BottomLeft, look[LookOverlay.Leaderboard].Position);
             Assert.Equal(HudPosition.TopRight, look[LookOverlay.KillFeed].Position);
             Assert.True(look[LookOverlay.Scoreboard].Scale > HudLooks.Clean[LookOverlay.Scoreboard].Scale);
@@ -170,7 +170,7 @@ namespace Zetori.Tests.Hud.Looks
         {
             Assert.Equal(new[] { LookOverlay.Scoreboard }, VisibleIn(HudLooks.Creator));
             OverlayLook scoreboard = HudLooks.Creator[LookOverlay.Scoreboard];
-            Assert.Equal(HudStyle.Classic, scoreboard.Style);
+            Assert.Equal(HudStyle.Glass, scoreboard.Style);
             Assert.Equal(HudPosition.TopCenter, scoreboard.Position);
             Assert.True(scoreboard.Scale < HudLooks.Clean[LookOverlay.Scoreboard].Scale);
             Assert.True(scoreboard.OffsetY <= 0f);

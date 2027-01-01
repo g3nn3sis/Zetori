@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Player.Rig;
 using TMPro;
 using UnityEngine;
 
@@ -9,47 +10,76 @@ namespace Zetori.Hud.Styles.Classic
 {
     internal sealed class ClassicPill : Pill
     {
-        private const float PillHeight = 44f;
-        private const float TextSize = 20f;
-        private const float TextHeight = 26f;
-        private const string InitialDistance = "0.0m";
+        private const float PillHeight = 36f;
+        private const float FadeLength = 48f;
+        private const float Spacing = 8f;
+        private const float LabelGap = 16f;
+        private const float SlashWidth = 36f;
+        private const float SlashHeight = 24f;
+        private const float LabelSize = 14f;
+        private const float ValueSize = 22f;
+        private const float DistanceSize = 17f;
+        private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
 
-        private static readonly Vector2 PillSize = new Vector2(220f, PillHeight);
-
-        private readonly PillKind kind;
         private readonly TextMeshProUGUI value;
+        private Slant? slash;
 
-        internal ClassicPill(PillKind kind, Transform parent, HudFlow flow) : base(HudBuild.Child(parent, "ClosestLava"))
+        internal ClassicPill(PillKind kind, Transform parent, HudFlow flow) : base(HudBuild.Child(parent, "Pill"))
         {
-            this.kind = kind;
             GameObject root = Root.gameObject;
-            Root.sizeDelta = PillSize;
-            ClassicBox.Add(root);
-            HudBuild.Row(root, new RectOffset(18, 18, 7, 7), 0f, TextAnchor.MiddleCenter, false);
+            HudBuild.Row(root, new RectOffset(14, 14, 4, 4), kind == PillKind.ClosestLava ? LabelGap : Spacing, Alignment(flow), false);
             HudBuild.Fit(root, true, true);
-            value = HudBuild.Text(Root, "Value", TextSize, BaseColor(kind), Alignment(kind, flow), FontStyles.Normal);
-            HudBuild.Size(value.gameObject, -1f, TextHeight, -1f, TextHeight);
-            if (kind == PillKind.ClosestLava) value.text = Format(kind, InitialDistance);
+            HudBuild.Size(root, -1f, PillHeight, -1f, PillHeight);
+            AddBand(flow);
+            if (!flow.Mirrored && HasSlash(kind)) AddSlash();
+            if (kind == PillKind.ClosestLava) AddLabel("CLOSEST LAVA");
+            value = HudBuild.Text(Root, "Value", ValueSizeOf(kind), Color.white, TextAlignmentOptions.MidlineLeft, Emphasis);
+            if (kind == PillKind.ClosestLava) value.text = "0.0m";
+            if (kind == PillKind.KillFeed) AddLabel("TAGGED");
+            if (flow.Mirrored && HasSlash(kind)) AddSlash();
         }
 
         internal override float Height => PillHeight;
 
-        protected override void Write(string text) => value.text = Format(kind, text);
-
-        private static string Format(PillKind kind, string text) => kind switch
+        internal override void Paint(RigSkin? skin)
         {
-            PillKind.ClosestLava => $"CLOSEST LAVA  <color=#FFFFFF>{text}</color>",
-            PillKind.KillFeed => $"<color=#{HudColors.TaggedHex}>{text}</color>  TAGGED",
-            _ => text
-        };
+            if (slash == null) return;
+            slash.Texture = skin?.Texture;
+            Color tint = skin?.Tint ?? HudColors.Tagged;
+            if (slash.color != tint) slash.color = tint;
+        }
 
-        private static Color BaseColor(PillKind kind) => kind == PillKind.ClosestLava ? HudColors.Accent : Color.white;
+        protected override void Write(string text) => value.text = text;
 
-        private static TextAlignmentOptions Alignment(PillKind kind, HudFlow flow) => kind switch
+        private void AddBand(HudFlow flow)
         {
-            PillKind.ClosestLava => TextAlignmentOptions.Center,
-            PillKind.KillFeed => flow.Mirrored ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft,
-            _ => TextAlignmentOptions.Midline
-        };
+            float left = flow.Fade == BandFade.TowardRight ? 0f : FadeLength;
+            float right = flow.Fade == BandFade.TowardLeft ? 0f : FadeLength;
+            FadeBand band = HudBuild.Overlay(Root, "Band", left, right).gameObject.AddComponent<FadeBand>();
+            band.Fade = flow.Fade;
+            band.FadeLength = FadeLength;
+            band.color = HudColors.Band;
+        }
+
+        private void AddSlash()
+        {
+            RectTransform rect = HudBuild.Child(Root, "Slash");
+            slash = rect.gameObject.AddComponent<Slant>();
+            slash.color = HudColors.Tagged;
+            HudBuild.Size(rect.gameObject, SlashWidth, SlashHeight, SlashWidth, SlashHeight);
+        }
+
+        private static float ValueSizeOf(PillKind kind) => kind == PillKind.ClosestLava ? DistanceSize : ValueSize;
+
+        private static bool HasSlash(PillKind kind) => kind != PillKind.ClosestLava;
+
+        private void AddLabel(string text) =>
+            HudBuild.Text(Root, "Label", LabelSize, HudColors.Dim, TextAlignmentOptions.MidlineLeft, Emphasis).text = text;
+
+        private static TextAnchor Alignment(HudFlow flow)
+        {
+            if (flow.Fade == BandFade.OutBothWays) return TextAnchor.MiddleCenter;
+            return flow.Mirrored ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+        }
     }
 }

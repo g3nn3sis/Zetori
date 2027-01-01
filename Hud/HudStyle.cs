@@ -6,9 +6,8 @@ namespace Zetori.Hud
 {
     internal enum HudStyle
     {
+        Glass,
         Classic,
-        Broadcast,
-        League,
-        Glass
+        League
     }
 }

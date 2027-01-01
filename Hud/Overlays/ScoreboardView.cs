@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.Hud.Overlays.Broadcast;
 using Zetori.Hud.Overlays.Classic;
 using Zetori.Hud.Overlays.Glass;
 using Zetori.Hud.Overlays.League;
@@ -33,10 +32,9 @@ namespace Zetori.Hud.Overlays
 
         internal static ScoreboardView Create(HudStyle style, RectTransform canvas) => style switch
         {
-            HudStyle.Classic => new ClassicScoreboard(canvas),
             HudStyle.League => new LeagueScoreboard(canvas),
             HudStyle.Glass => new GlassScoreboard(canvas),
-            _ => new BroadcastScoreboard(canvas)
+            _ => new ClassicScoreboard(canvas)
         };
 
         internal void Show(in ScoreboardState state)

@@ -68,6 +68,25 @@ namespace Zetori.Base.Config
             return result.ToString();
         }
 
+        internal static string ReplaceValue(string text, HashSet<(string Section, string Key)> settings, string value, string newValue)
+        {
+            string[] lines = text.Split('\n');
+            string section = string.Empty;
+            bool replaced = false;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string content = lines[i].Trim();
+                if (content.Length == 0 || content[0] == CommentMarker) continue;
+                if (IsSection(content)) section = SectionName(content);
+                else if (TryReadSetting(content, out string key, out string stored) && stored == value && settings.Contains((section, key)))
+                {
+                    lines[i] = $"{key} = {newValue}{(lines[i].EndsWith("\r", StringComparison.Ordinal) ? "\r" : string.Empty)}";
+                    replaced = true;
+                }
+            }
+            return replaced ? string.Join("\n", lines) : text;
+        }
+
         internal static HashSet<(string Section, string Key)> StoredKeys(string text) =>
             new HashSet<(string Section, string Key)>(StoredValues(text).Keys);
 

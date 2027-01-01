@@ -11,16 +11,23 @@ namespace Zetori.Hud.Overlays.Classic
 {
     internal sealed class ClassicLeaderboard : LeaderboardView
     {
-        private const float RowHeight = 42f;
-        private const float IconSize = 26f;
-
-        private static readonly Vector2 Origin = new Vector2(24f, 24f);
-        private static readonly Vector2 RootSize = new Vector2(460f, 100f);
+        private const float RowHeight = 40f;
+        private const float RowSpacing = 4f;
+        private const float Spacing = 8f;
+        private const int EdgePadding = 26;
+        private const float NumberWidth = 36f;
+        private const float SlashWidth = 44f;
+        private const float SlashHeight = 30f;
+        private const float IconSize = 22f;
+        private const float FpsWidth = 64f;
+        private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
+        private const FontStyles Resting = FontStyles.Italic;
 
         private sealed class Row
         {
             internal GameObject Go = null!;
             internal TMP_Text Number = null!;
+            internal Slant Slash = null!;
             internal TMP_Text Name = null!;
             internal TMP_Text Fps = null!;
             internal Image Platform = null!;
@@ -29,17 +36,17 @@ namespace Zetori.Hud.Overlays.Classic
 
         private readonly List<Row> rows = new List<Row>();
         private readonly RectTransform root;
+        private readonly bool mirrored;
 
-        internal ClassicLeaderboard(RectTransform canvas)
+        internal ClassicLeaderboard(RectTransform canvas, HudFlow flow)
         {
+            mirrored = flow.Mirrored;
             root = HudBuild.Child(canvas, "Leaderboard");
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.zero;
             root.pivot = Vector2.zero;
-            root.anchoredPosition = Origin;
-            root.sizeDelta = RootSize;
-            HudBuild.Column(root.gameObject, new RectOffset(0, 0, 0, 0), 6f, TextAnchor.UpperLeft, true);
-            HudBuild.Fit(root.gameObject, false, true);
+            HudBuild.Column(root.gameObject, new RectOffset(0, 0, 0, 0), RowSpacing, mirrored ? TextAnchor.UpperRight : TextAnchor.UpperLeft, true);
+            HudBuild.Fit(root.gameObject, true, true);
         }
 
         internal override RectTransform Root => root;
@@ -51,10 +58,10 @@ namespace Zetori.Hud.Overlays.Classic
             Row target = RowAt(index);
             SetText(target.Number, row.Number);
             SetText(target.Name, row.Name);
-            Color color = row.Tagged ? HudColors.Tagged : Color.white;
-            if (target.Name.color != color) target.Name.color = color;
-            FontStyles style = row.Selected ? FontStyles.Bold : FontStyles.Normal;
+            FontStyles style = row.Selected ? Emphasis : Resting;
             if (target.Name.fontStyle != style) target.Name.fontStyle = style;
+            target.Slash.Texture = row.Skin.Texture;
+            if (target.Slash.color != row.Skin.Tint) target.Slash.color = row.Skin.Tint;
 
             ShowFps(target.Fps, ref target.FpsValue, row);
 
@@ -78,19 +85,56 @@ namespace Zetori.Hud.Overlays.Classic
         {
             RectTransform rect = HudBuild.Child(root, $"Row{rows.Count}");
             GameObject go = rect.gameObject;
-            ClassicBox.Add(go);
-            HudBuild.Row(go, new RectOffset(16, 14, 6, 6), 10f, TextAnchor.MiddleLeft, false);
+            HudBuild.Row(go, new RectOffset(EdgePadding, EdgePadding, 0, 0), Spacing, mirrored ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, false);
             HudBuild.Size(go, -1f, RowHeight, -1f, RowHeight);
+            AddBand(rect);
 
-            TMP_Text number = HudBuild.Text(rect, "Number", 20f, HudColors.Accent, TextAlignmentOptions.Center, FontStyles.Normal);
-            HudBuild.Size(number.gameObject, 28f, 26f, 28f, 26f);
-            TMP_Text name = HudBuild.Text(rect, "Name", 22f, Color.white, TextAlignmentOptions.Left, FontStyles.Normal);
-            HudBuild.Size(name.gameObject, 0f, 28f, 0f, 28f, 1f);
-            TMP_Text fps = HudBuild.Text(rect, "Fps", 15f, HudColors.FpsGood, TextAlignmentOptions.Right, FontStyles.Normal);
-            HudBuild.Size(fps.gameObject, 68f, 24f, 68f, 24f);
-            Image platform = Icon(rect, IconSize);
+            var row = new Row { Go = go };
+            TextAlignmentOptions inner = mirrored ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+            TextAlignmentOptions outer = mirrored ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
+            var build = new List<Action>
+            {
+                () => row.Number = Number(rect),
+                () => row.Slash = AddSlash(rect),
+                () => row.Name = Name(rect, inner),
+                () => row.Fps = Fps(rect, outer),
+                () => row.Platform = Icon(rect, IconSize)
+            };
+            if (mirrored) build.Reverse();
+            foreach (Action step in build) step();
+            return row;
+        }
 
-            return new Row { Go = go, Number = number, Name = name, Fps = fps, Platform = platform };
+        private static void AddBand(RectTransform row) =>
+            HudBuild.Overlay(row, "Band", 0f, 0f).gameObject.AddComponent<Slant>().color = HudColors.Band;
+
+        private static TMP_Text Number(RectTransform row)
+        {
+            TMP_Text number = HudBuild.Text(row, "Number", 28f, Color.white, TextAlignmentOptions.Midline, Emphasis);
+            HudBuild.Size(number.gameObject, NumberWidth, -1f, NumberWidth, -1f);
+            return number;
+        }
+
+        private static Slant AddSlash(RectTransform row)
+        {
+            RectTransform rect = HudBuild.Child(row, "Slash");
+            Slant slash = rect.gameObject.AddComponent<Slant>();
+            HudBuild.Size(rect.gameObject, SlashWidth, SlashHeight, SlashWidth, SlashHeight);
+            return slash;
+        }
+
+        private static TMP_Text Name(RectTransform row, TextAlignmentOptions alignment)
+        {
+            TMP_Text name = HudBuild.Text(row, "Name", 24f, Color.white, alignment, Resting);
+            HudBuild.Size(name.gameObject, -1f, -1f, -1f, -1f, 1f);
+            return name;
+        }
+
+        private static TMP_Text Fps(RectTransform row, TextAlignmentOptions alignment)
+        {
+            TMP_Text fps = HudBuild.Text(row, "Fps", 16f, HudColors.FpsGood, alignment, FontStyles.Italic);
+            HudBuild.Size(fps.gameObject, FpsWidth, -1f, -1f, -1f);
+            return fps;
         }
     }
 }

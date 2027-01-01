@@ -10,9 +10,19 @@ namespace Zetori.Hud.Overlays.Classic
 {
     internal sealed class ClassicScoreboard : ScoreboardView
     {
+        private const float Height = 44f;
+        private const float BlockSpacing = 4f;
+        private const int EdgePadding = 28;
+        private const int ChipGap = 14;
+        private const float NameSize = 20f;
+        private const float ScoreSize = 30f;
+        private const float TimerSize = 28f;
+        private const float NameWidth = 96f;
+        private const float ChipWidth = 64f;
+        private const float TimerWidth = 96f;
+        private const FontStyles Emphasis = FontStyles.Bold | FontStyles.Italic;
+
         private static readonly Vector2 TopCentre = new Vector2(0.5f, 1f);
-        private static readonly Vector2 Origin = new Vector2(0f, -24f);
-        private static readonly Vector2 RootSize = new Vector2(520f, 96f);
 
         private readonly RectTransform root;
         private readonly TMP_Text teamAName;
@@ -27,20 +37,21 @@ namespace Zetori.Hud.Overlays.Classic
             root.anchorMin = TopCentre;
             root.anchorMax = TopCentre;
             root.pivot = TopCentre;
-            root.anchoredPosition = Origin;
-            root.sizeDelta = RootSize;
-            HudBuild.Row(root.gameObject, new RectOffset(0, 0, 0, 0), 8f, TextAnchor.MiddleCenter, false);
+            HudBuild.Row(root.gameObject, new RectOffset(0, 0, 0, 0), BlockSpacing, TextAnchor.MiddleCenter, false);
             HudBuild.Fit(root.gameObject, true, true);
 
-            RectTransform teamA = Box("TeamANameBox", 18);
-            teamAName = Text(teamA, "TeamAName", "TEAM A", 16f, Color.white, 120f, 140f, 20f);
-            teamAScore = Text(teamA, "TeamAScore", "0", 34f, HudColors.Accent, 120f, 140f, 38f);
-            RectTransform timer = Box("TimerBox", 16);
-            Text(timer, "TimerLabel", "TIME", 14f, HudColors.Accent, 96f, 110f, 18f);
-            timerText = Text(timer, "TimerText", "5:00", 32f, Color.white, 96f, 110f, 36f);
-            RectTransform teamB = Box("TeamBNameBox", 18);
-            teamBName = Text(teamB, "TeamBName", "TEAM B", 16f, Color.white, 120f, 140f, 20f);
-            teamBScore = Text(teamB, "TeamBScore", "0", 34f, HudColors.Accent, 120f, 140f, 38f);
+            RectTransform teamA = Block("TeamA", new RectOffset(EdgePadding, 0, 0, 0));
+            teamAName = Text(teamA, "TeamAName", NameSize, TextAlignmentOptions.MidlineRight, NameWidth);
+            Gap(teamA);
+            teamAScore = Chip(teamA, "TeamAScore");
+
+            RectTransform timer = Block("Timer", new RectOffset(EdgePadding, EdgePadding, 0, 0));
+            timerText = Text(timer, "TimerText", TimerSize, TextAlignmentOptions.Midline, TimerWidth);
+
+            RectTransform teamB = Block("TeamB", new RectOffset(0, EdgePadding, 0, 0));
+            teamBScore = Chip(teamB, "TeamBScore");
+            Gap(teamB);
+            teamBName = Text(teamB, "TeamBName", NameSize, TextAlignmentOptions.MidlineLeft, NameWidth);
         }
 
         internal override RectTransform Root => root;
@@ -55,20 +66,32 @@ namespace Zetori.Hud.Overlays.Classic
 
         protected override TMP_Text TimerText => timerText;
 
-        private RectTransform Box(string name, int horizontalPadding)
+        private RectTransform Block(string name, RectOffset padding)
         {
-            RectTransform box = HudBuild.Child(root, name);
-            ClassicBox.Add(box.gameObject);
-            HudBuild.Column(box.gameObject, new RectOffset(horizontalPadding, horizontalPadding, 8, 8), 0f, TextAnchor.MiddleCenter, true);
-            HudBuild.Fit(box.gameObject, true, true);
-            return box;
+            RectTransform block = HudBuild.Child(root, name);
+            block.gameObject.AddComponent<Slant>().color = HudColors.Band;
+            HudBuild.Row(block.gameObject, padding, 0f, TextAnchor.MiddleCenter, false);
+            HudBuild.Size(block.gameObject, -1f, Height, -1f, Height);
+            return block;
         }
 
-        private static TMP_Text Text(RectTransform box, string name, string initial, float size, Color color, float minWidth, float preferredWidth, float height)
+        private static TMP_Text Chip(RectTransform block, string name)
         {
-            TMP_Text text = HudBuild.Text(box, name, size, color, TextAlignmentOptions.Center, FontStyles.Normal);
-            text.text = initial;
-            HudBuild.Size(text.gameObject, minWidth, height, preferredWidth, height);
+            RectTransform chip = HudBuild.Child(block, $"{name}Chip");
+            chip.gameObject.AddComponent<Slant>().color = HudColors.Tagged;
+            HudBuild.Size(chip.gameObject, ChipWidth, Height, ChipWidth, Height);
+            TMP_Text score = HudBuild.Text(HudBuild.Overlay(chip, name, 0f, 0f), name, ScoreSize, Color.white, TextAlignmentOptions.Center, Emphasis);
+            score.text = "0";
+            return score;
+        }
+
+        private static void Gap(RectTransform block) =>
+            HudBuild.Size(HudBuild.Child(block, "Gap").gameObject, ChipGap, -1f, ChipGap, -1f);
+
+        private static TMP_Text Text(RectTransform block, string name, float size, TextAlignmentOptions alignment, float minWidth)
+        {
+            TMP_Text text = HudBuild.Text(block, name, size, Color.white, alignment, Emphasis);
+            HudBuild.Size(text.gameObject, minWidth, -1f, -1f, -1f);
             return text;
         }
     }
