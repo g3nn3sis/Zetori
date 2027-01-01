@@ -100,6 +100,7 @@ ZfxShaded ZfxShadeFragment(ZfxVaryings input)
     float air = sky ? 1.0 : ZFX_POINT(_ZfxShadow, uv).b;
     if (_ZfxAir.x > 0.0 && !sky) ZfxPutBehind(shaded, ZfxHaze(uv, depth, air));
     if (_ZfxFog.x > 0.0) ZfxPutBehind(shaded, ZfxMist(uv, depth, air));
+    if (_ZfxFog.x > 0.0 && _ZfxLampSettings.x > 0.5) shaded.veil += ZfxLampMist(uv, depth);
     shaded.picture = ZfxCompress(ZfxShine(source, shaded.filter, shaded.gain, shaded.veil));
     shaded.veil += ZfxBrighten(uv);
     return shaded;

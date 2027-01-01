@@ -203,7 +203,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             if (steadies) color = RecordSteady(graph, color, depth);
             TextureHandle meter = Meters ? RecordMeter(graph, color, depth) : TextureHandle.nullHandle;
             if (Focuses) color = RecordFocus(graph, color, depth, meter);
-            if (look.Uses(ZfxControl.MotionBlur) && !eased) color = RecordScreen(graph, ZfxStep.Motion, color, depth, PictureFormat);
+            if (look.Uses(ZfxControl.MotionBlur) && !eased) color = RecordMotion(graph, color, depth);
             TextureHandle rays = CastsRays ? RecordRays(graph, color, halfDepth) : TextureHandle.nullHandle;
             TextureHandle shafts = CastsShafts ? RecordShafts(graph, halfDepth) : TextureHandle.nullHandle;
             TextureHandle bloom = look.Uses(ZfxControl.Bloom) ? RecordBloom(graph, color, fullSize, Halved(fullSize), budget.BloomLevels) : TextureHandle.nullHandle;
@@ -471,7 +471,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             reflection = TextureHandle.nullHandle;
             TextureHandle previousDepth = graph.ImportTexture(history.Previous.Depth!);
             if (Traces) RecordTrace(graph, dim, halfDepth, normal, previousDepth, history.Written, history.Previous, out light, out shadow);
-            if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, previousDepth, history.Written, history.Previous);
+            if (Reflects) reflection = RecordReflections(graph, dim, halfDepth, normal, shadow, previousDepth, history.Written, history.Previous);
         }
 
         private TextureHandle RecordLighting(RenderGraph graph, TextureHandle color, TextureHandle opaquePicture, TextureHandle uncovered, TextureHandle depth, out TextureHandle halfDepth)
@@ -482,6 +482,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             TextureHandle dim = Traces || Reflects ? RecordShrink(graph, SeesFinishedLight ? graph.ImportTexture(screenHistory.PreviousPicture) : color, PictureFormat) : color;
             RecordRayTracing(graph, dim, halfDepth, normal, out TextureHandle light, out TextureHandle shadow, out TextureHandle reflection);
             TextureHandle baked = Relights ? RecordBaked(graph, opaquePicture.IsValid() ? opaquePicture : color, depth) : TextureHandle.nullHandle;
+            TextureHandle lampAir = Lamps && look.Uses(ZfxControl.Fog) ? RecordLampAir(graph, halfDepth) : TextureHandle.nullHandle;
             TextureHandle lit = Create(graph, fullSize, PictureFormat, "_Zfx Lit");
             Read(ZfxShaderIds.Source, color);
             Read(ZfxShaderIds.Opaque, opaquePicture);
@@ -493,8 +494,18 @@ namespace Zetori.Zfx.Shaders.Rendering
             Read(ZfxShaderIds.Shadow, shadow);
             Read(ZfxShaderIds.Reflection, reflection);
             Read(ZfxShaderIds.Baked, baked);
+            Read(ZfxShaderIds.LampAir, lampAir);
             ReadSurfaces();
             Draw(graph, ZfxStep.Light, lit, TextureHandle.nullHandle, fullSize, fullSize);
+            return lit;
+        }
+
+        private TextureHandle RecordLampAir(RenderGraph graph, TextureHandle halfDepth)
+        {
+            Vector4 size = Halved(halfSize);
+            TextureHandle lit = Create(graph, size, GraphicsFormat.B10G11R11_UFloatPack32, "_Zfx Lamp Air");
+            Read(ZfxShaderIds.HalfDepth, halfDepth);
+            Draw(graph, ZfxStep.LampAir, lit, TextureHandle.nullHandle, fullSize, size);
             return lit;
         }
 
@@ -517,6 +528,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             Read(ZfxShaderIds.History, graph.ImportTexture(previous.Light!));
             Read(ZfxShaderIds.Reflection, graph.ImportTexture(previous.Shadow!));
             Read(ZfxShaderIds.HistoryDepth, previousDepth);
+            ReadSurfaces();
             Draw(graph, ZfxStep.Temporal, steadyLight, steadyShadow, fullSize, halfSize);
             light = steadyLight;
             shadow = steadyShadow;
@@ -535,13 +547,14 @@ namespace Zetori.Zfx.Shaders.Rendering
             }
         }
 
-        private TextureHandle RecordReflections(RenderGraph graph, TextureHandle color, TextureHandle halfDepth, TextureHandle normal, TextureHandle previousDepth,
+        private TextureHandle RecordReflections(RenderGraph graph, TextureHandle color, TextureHandle halfDepth, TextureHandle normal, TextureHandle shadow, TextureHandle previousDepth,
             ZfxHistory.Buffers written, ZfxHistory.Buffers previous)
         {
             TextureHandle traced = Create(graph, halfSize, GraphicsFormat.R16G16B16A16_SFloat, "_Zfx Traced Reflection");
             Read(ZfxShaderIds.Source, color);
             Read(ZfxShaderIds.HalfDepth, halfDepth);
             Read(ZfxShaderIds.HalfNormal, normal);
+            Read(ZfxShaderIds.Shadow, shadow);
             ReadSurfaces();
             Draw(graph, ZfxStep.Reflection, traced, TextureHandle.nullHandle, fullSize, halfSize);
 
@@ -550,6 +563,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             Read(ZfxShaderIds.Reflection, traced);
             Read(ZfxShaderIds.History, graph.ImportTexture(previous.Reflection!));
             Read(ZfxShaderIds.HistoryDepth, previousDepth);
+            ReadSurfaces();
             Draw(graph, ZfxStep.ReflectionResolve, resolved, TextureHandle.nullHandle, fullSize, halfSize);
             return resolved;
         }
@@ -561,6 +575,12 @@ namespace Zetori.Zfx.Shaders.Rendering
             Read(ZfxShaderIds.Depth, depth);
             Draw(graph, step, target, TextureHandle.nullHandle, fullSize, fullSize);
             return target;
+        }
+
+        private TextureHandle RecordMotion(RenderGraph graph, TextureHandle color, TextureHandle depth)
+        {
+            ReadSurfaces();
+            return RecordScreen(graph, ZfxStep.Motion, color, depth, PictureFormat);
         }
 
         private TextureHandle RecordRays(RenderGraph graph, TextureHandle color, TextureHandle halfDepth)

@@ -29,6 +29,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         Steady,
         Baked,
         Shade,
-        Fuse
+        Fuse,
+        LampAir
     }
 }

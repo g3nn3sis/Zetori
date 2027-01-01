@@ -135,21 +135,49 @@ float4 ZfxFocusFragment(ZfxVaryings input) : SV_Target
     return float4(ZfxCompress(color / total), 1.0);
 }
 
+float2 ZfxMotionFrom(float2 uv, float3 before)
+{
+    float4 clip = mul(_ZfxPreviousViewProjection[ZFX_EYE], float4(before, 1.0));
+    return clip.w > 0.0 ? (uv - (clip.xy / clip.w * 0.5 + 0.5)) * _ZfxFocus.w : 0.0;
+}
+
+float2 ZfxMotionAt(float2 uv, float depth, bool player)
+{
+    float3 world = ZfxToWorldPosition(ZfxViewPosition(uv, min(depth, _ZfxSky.x)));
+    float2 motion = ZfxMotionFrom(uv, world);
+    float longest = min(length(motion), 0.045);
+    if (player) motion = ZfxMotionFrom(uv, world - ZfxPlayerMove(world));
+    float speed = length(motion);
+    return motion * (min(speed, longest) / max(speed, 1e-5));
+}
+
 float4 ZfxMotionFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-    float depth = min(ZfxLinearDepth(input.uv), _ZfxSky.x);
-    float3 world = ZfxToWorldPosition(ZfxViewPosition(input.uv, depth));
-    float4 clip = mul(_ZfxPreviousViewProjection[ZFX_EYE], float4(world, 1.0));
+    float depth = ZfxLinearDepth(input.uv);
     float3 color = ZFX_POINT(_ZfxSource, input.uv).rgb;
-    if (clip.w <= 0.0) return float4(color, 1.0);
-    float2 motion = (input.uv - (clip.xy / clip.w * 0.5 + 0.5)) * _ZfxFocus.w;
+    bool player = ZfxIsPlayer(input.uv, depth);
+    float2 motion = ZfxMotionAt(input.uv, depth, player);
     float speed = length(motion);
-    motion *= min(speed, 0.045) / max(speed, 1e-5);
+    if (speed < 0.5 * _ZfxSize.w) return float4(color, 1.0);
     float jitter = ZfxNoise(input.positionCS.xy, _ZfxFrame.x) - 0.5;
-    float3 sum = 0.0;
-    for (int i = 0; i < 9; i++) sum += ZFX_LINEAR(_ZfxSource, input.uv + motion * ((i + jitter) / 8.0 - 0.5)).rgb;
-    return float4(sum / 9.0, 1.0);
+    float3 sum = color * 0.01;
+    float total = 0.01;
+    bool watches = !player && _ZfxPlayerCount > 0.5;
+    for (int i = 0; i < 9; i++)
+    {
+        float2 uv = input.uv + motion * ((i + jitter) / 8.0 - 0.5);
+        float weight = 1.0;
+        [branch]
+        if (watches)
+        {
+            float near = ZfxLinearDepth(uv);
+            if (near < depth * 0.98 && ZfxIsPlayer(uv, near)) weight = saturate(length(ZfxMotionAt(uv, near, true)) / speed);
+        }
+        sum += ZFX_LINEAR(_ZfxSource, uv).rgb * weight;
+        total += weight;
+    }
+    return float4(sum / total, 1.0);
 }
 
 float3 ZfxGrade(float3 color)
@@ -325,20 +353,6 @@ float3 ZfxSharpHistory(float2 uv)
     sum += float4(ZFX_LINEAR(_ZfxHistory, float2(middle.x, before.y)).rgb, 1.0) * (w12.x * w0.y);
     sum += float4(ZFX_LINEAR(_ZfxHistory, float2(middle.x, after.y)).rgb, 1.0) * (w12.x * w3.y);
     return max(sum.rgb / sum.a, 0.0);
-}
-
-float3 ZfxPlayerMove(float3 world)
-{
-    float closest = 1e9;
-    float3 move = 0.0;
-    for (int i = 0; i < (int)_ZfxPlayerCount; i++)
-    {
-        float away = length(world - _ZfxPlayers[i].xyz) / _ZfxPlayers[i].w;
-        if (away >= closest) continue;
-        closest = away;
-        move = _ZfxPlayerMoves[i].xyz;
-    }
-    return closest < 1.6 ? move : 0.0;
 }
 
 float4 ZfxSteadyFragment(ZfxVaryings input) : SV_Target

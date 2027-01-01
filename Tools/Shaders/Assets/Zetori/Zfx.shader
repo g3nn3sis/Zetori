@@ -113,5 +113,9 @@ Shader "Hidden/Zetori/ZFX"
             #pragma fragment ZfxFuseFragment
             #include "ZfxHeadset.hlsl"
             ENDHLSL }
+        Pass { Name "LampAir" HLSLPROGRAM
+            #pragma fragment ZfxLampAirFragment
+            #include "ZfxLighting.hlsl"
+            ENDHLSL }
     }
 }

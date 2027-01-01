@@ -29,6 +29,7 @@ TEXTURE2D_X(_ZfxRays);
 TEXTURE2D(_ZfxLut);
 TEXTURE2D(_ZfxSkyMap);
 TEXTURE2D_X(_ZfxShafts);
+TEXTURE2D_X(_ZfxLampAir);
 TEXTURE2D(_ZfxSunCover);
 TEXTURE2D_X(_ZfxMeter);
 TEXTURE2D_X(_ZfxBaked);

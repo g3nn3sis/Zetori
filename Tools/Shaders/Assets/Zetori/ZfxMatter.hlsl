@@ -66,6 +66,36 @@ ZfxMatter ZfxReadMatter(float2 uv, float depth)
     return matter;
 }
 
+float3 ZfxPlayerMove(float3 world)
+{
+    float closest = 1e9;
+    float3 move = 0.0;
+    for (int i = 0; i < (int)_ZfxPlayerCount; i++)
+    {
+        float away = length(world - _ZfxPlayers[i].xyz) / _ZfxPlayers[i].w;
+        if (away >= closest) continue;
+        closest = away;
+        move = _ZfxPlayerMoves[i].xyz;
+    }
+    return closest < 1.6 ? move : 0.0;
+}
+
+bool ZfxIsPlayer(float2 uv, float depth)
+{
+    if (_ZfxPlayerCount < 0.5 || ZfxIsEmpty(depth)) return false;
+    if (_ZfxOwn.w > 0.5)
+    {
+        uv = ZfxSurfaceSpot(uv, depth);
+        return uv.x >= 0.0 && ZFX_POINT(_ZfxSurfaceNormal, uv).a > 0.9;
+    }
+    float3 world = ZfxToWorldPosition(ZfxViewPosition(uv, depth));
+    for (int i = 0; i < (int)_ZfxPlayerCount; i++)
+        if (length(world - _ZfxPlayers[i].xyz) < _ZfxPlayers[i].w * 0.6) return true;
+    return false;
+}
+
+float3 ZfxPlaceBefore(float2 uv, float depth, float3 world) { return ZfxIsPlayer(uv, depth) ? world - ZfxPlayerMove(world) : world; }
+
 float3 ZfxFirstEye(float2 uv)
 {
 #if defined(UNITY_STEREO_INSTANCING_ENABLED)
