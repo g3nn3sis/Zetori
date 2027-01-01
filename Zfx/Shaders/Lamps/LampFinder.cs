@@ -39,7 +39,7 @@ namespace Zetori.Zfx.Shaders.Lamps
 
         internal void Forget() => nextScan = Time.unscaledTime + SettleSeconds;
 
-        internal void Find(Vector3 viewer, float colorKept)
+        internal void Find(Vector3 viewer, float strength, float colorKept)
         {
             if (glows.Busy) glows.Continue();
             else if (Time.unscaledTime >= nextScan) Scan();
@@ -49,6 +49,7 @@ namespace Zetori.Zfx.Shaders.Lamps
             OfferPlayers(viewer);
             if (EffectController.Glows is { } effects) OfferEffects(effects, viewer);
             glows.Offer(board, viewer, colorKept);
+            board.Scale(strength);
         }
 
         internal static Vector3 Softened(Vector3 color, float kept)

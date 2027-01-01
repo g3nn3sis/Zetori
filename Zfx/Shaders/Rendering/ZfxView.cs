@@ -345,7 +345,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             material.SetVector(ZfxShaderIds.Matter, new Vector4(look[ZfxControl.LeafGlow], look[ZfxControl.SurfaceDetail], remembered > 0f && (steadyReady || !steadies) ? 1f : 0f, remembered));
             material.SetVector(ZfxShaderIds.Own, new Vector4(Relights ? look[ZfxControl.OwnLight] : 0f, OwnLightStrength.Sun(environment), OwnLightStrength.Sky(environment), Surveys ? 1f : 0f));
             material.SetVector(ZfxShaderIds.OwnFloor, Vector4.Lerp(DayFloor, NightFloor, night));
-            material.SetVector(ZfxShaderIds.LampSettings, new Vector4(Lamps ? environment.LampCount : 0f, look[ZfxControl.LampLight] * GlowBounce, look[ZfxControl.LampLight], look[ZfxControl.LampColor]));
+            material.SetVector(ZfxShaderIds.LampSettings, new Vector4(Lamps ? environment.LampCount : 0f, look[ZfxControl.LampLight] * GlowBounce, 0f, look[ZfxControl.LampColor]));
             material.SetTexture(ZfxShaderIds.SkyCover, environment.SkyCover != null ? environment.SkyCover : Texture2D.blackTexture);
             material.SetMatrix(ZfxShaderIds.SkyCoverMap, environment.SkyCoverMatrix);
             material.SetTexture(ZfxShaderIds.FarSunCover, environment.FarSunCover != null ? environment.FarSunCover : Texture2D.blackTexture);

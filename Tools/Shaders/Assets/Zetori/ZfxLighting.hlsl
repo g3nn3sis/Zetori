@@ -601,7 +601,7 @@ float3 ZfxLampMist(float2 uv, float depth)
         float forward = lerp(0.3, 1.0, toward * toward * toward * toward);
         glow += _ZfxLampColors[i].rgb * (max(gathered, 0.0) * edge * edge * thick * clear * forward * ZfxLampSeen(_ZfxLamps[i].xyz, _ZfxLampColors[i].w));
     }
-    return glow * (ZfxLampMistGain * _ZfxLampSettings.z);
+    return glow * ZfxLampMistGain;
 }
 
 float4 ZfxLampAirFragment(ZfxVaryings input) : SV_Target
@@ -877,7 +877,7 @@ float3 ZfxLitSurface(float2 uv, float depth, float3 source, out float air)
     if (_ZfxLampSettings.x > 0.5 && still > 0.0 && spot.fade > 0.0)
     {
         float polish = ZfxLampPolish(matter, spot.world, spot.normal);
-        if (polish > 0.05) color += ZfxLampGlints(spot.world, spot.normal, view, polish, spot.light.rgb) * (still * spot.fade * _ZfxLampSettings.z * 3.2);
+        if (polish > 0.05) color += ZfxLampGlints(spot.world, spot.normal, view, polish, spot.light.rgb) * (still * spot.fade * 3.2);
     }
     if (snow > 0.001) color += _ZfxSunColor.rgb * (ZfxCrystals(spot.world, spot.normal, view, depth) * snow * spot.shadow * _ZfxSunDirection.w * _ZfxRain.w * 26.0);
     color = lerp(color, reflection.rgb * lerp(1.0, spot.albedo, 0.25), reflection.a);

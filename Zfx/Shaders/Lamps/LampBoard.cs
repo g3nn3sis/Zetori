@@ -40,6 +40,15 @@ namespace Zetori.Zfx.Shaders.Lamps
             Colors[slot] = new Vector4(lamp.Color.x, lamp.Color.y, lamp.Color.z, lamp.Size);
         }
 
+        internal void Scale(float strength)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                Vector4 color = Colors[i];
+                Colors[i] = new Vector4(color.x * strength, color.y * strength, color.z * strength, color.w);
+            }
+        }
+
         private int Weakest(float score)
         {
             int weakest = 0;
