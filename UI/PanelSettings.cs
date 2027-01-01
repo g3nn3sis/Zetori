@@ -36,7 +36,7 @@ namespace Zetori.UI
                 CasterConfig.Export.OverrideZfx, CasterConfig.Export.ZfxQuality, CasterConfig.Export.Supersampling, CasterConfig.Export.MotionBlur
             },
             PanelId.Obs => ObsEntries(),
-            PanelId.App => CasterConfig.App.Look,
+            PanelId.App => CasterConfig.App.Look.Append(CasterConfig.UiScale).ToArray(),
             PanelId.ReplayLibrary => new ConfigEntryBase[] { CasterConfig.Library.Sort, CasterConfig.Library.Descending },
             PanelId.Mixer => new ConfigEntryBase[]
             {

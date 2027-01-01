@@ -5,6 +5,7 @@
 using System.Globalization;
 using Photon.Pun;
 using UnityEngine;
+using Zetori.AutoRef;
 using Zetori.Base;
 using Zetori.Base.Config;
 using Zetori.GameCamera;
@@ -39,7 +40,7 @@ namespace Zetori.UI.InGame.Pages
         private const string PlayersTip = "Everyone in the room: spectate, mute or report them, and see their cheat signals.";
         private const string VrCameraTip = "Stream from the camera tablet, pick its shot and set its field of view.";
         private const string HostTip = "Run your own matches: the scoreboard, match timer and Tag Manager.";
-        private const string OverlaysTip = "Choose what people watching your game window see. Fine-tune each overlay in the panels on that window.";
+        private const string OverlaysTip = "Choose what people watching your game window see. Fine-tune each one on the app's Overlays page there.";
         private const string PanelTip = "Pin Home shortcuts, adjust sounds, haptics, hold time and size, or move this panel.";
         private const string Offline = "Not in a room";
         private const float TitleWeight = 3f;
@@ -310,23 +311,13 @@ namespace Zetori.UI.InGame.Pages
         private static Action<IPanelSurface> WithOpened(Action<IPanelSurface> draw, (PanelId Id, Action<IPanelSurface> Draw)[] parts) => panel =>
         {
             draw(panel);
+            if (!AutoRefController.Enabled) return;
             foreach ((PanelId id, Action<IPanelSurface> drawPart) in parts)
             {
-                if (!PanelVisibility.IsShown(id)) continue;
                 panel.Label(PanelCatalog.Title(id));
                 drawPart(panel);
             }
         };
-
-        internal void OpenPanel(PanelId id)
-        {
-            for (int i = 0; i < sections.Length; i++)
-            {
-                if (sections[i].Panel != id) continue;
-                Open(i);
-                return;
-            }
-        }
 
         private void Open(int index)
         {

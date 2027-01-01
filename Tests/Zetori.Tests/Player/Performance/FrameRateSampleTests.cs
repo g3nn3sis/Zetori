@@ -12,11 +12,11 @@ namespace Zetori.Tests.Player.Performance
         [Fact]
         public void ReportsTheAverageOnceAfterAMinute()
         {
-            var sample = new FrameRateSample("with the desktop panels open");
+            var sample = new FrameRateSample("with the app open");
             var lines = new List<string>();
             for (int i = 0; i < 144 * 130; i++)
                 if (sample.Add(1f / 144f) is string line) lines.Add(line);
-            Assert.Equal("Frame rate with the desktop panels open: 144 FPS on average over 60 s.", Assert.Single(lines));
+            Assert.Equal("Frame rate with the app open: 144 FPS on average over 60 s.", Assert.Single(lines));
         }
 
         [Fact]

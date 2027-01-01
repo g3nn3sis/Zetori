@@ -87,8 +87,6 @@ namespace Zetori.UI.Desktop.Workspace.Navigation
             if (GUI.enabled) Cursor += count;
         }
 
-        internal bool Reaches(int start, int count) => follow && selected >= start && selected < start + count;
-
         internal void FollowList(ref Vector2 offset, float height, int count, float pitch)
         {
             int row = selected - Cursor;

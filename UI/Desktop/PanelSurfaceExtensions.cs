@@ -24,16 +24,5 @@ namespace Zetori.UI.Desktop
         }
 
         public static float AvailableWidth(this IPanelSurface panel) => panel is PanelWindow view ? view.AvailableWidth : 0;
-
-        public static void Separator(this IPanelSurface panel)
-        {
-            if (panel is PanelWindow view) view.Separator();
-        }
-
-        public static void Heading(this IPanelSurface panel, string text)
-        {
-            if (panel is PanelWindow view) view.Heading(text);
-            else panel.Label(text);
-        }
     }
 }

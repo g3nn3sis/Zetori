@@ -53,6 +53,29 @@ namespace Zetori.Tests.Base.Config
         }
 
         [Fact]
+        public void ASlotWithoutAKeyCanBeTakenOnceEverySlotHoldsAPreset()
+        {
+            var slots = new PresetShortcuts<ConsoleKey>(Path.Combine(folder, "PresetKeys.txt"), 2);
+            Assert.Equal(0, slots.FreeSlot());
+            slots.SetPreset(0, "Match");
+            Assert.Equal(1, slots.FreeSlot());
+            slots.SetPreset(1, "Final");
+            slots.SetKey(0, ConsoleKey.F7);
+            Assert.Equal(1, slots.FreeSlot());
+            slots.SetKey(1, ConsoleKey.F8);
+            Assert.Null(slots.FreeSlot());
+        }
+
+        [Fact]
+        public void TypingANameOneLetterAtATimeKeepsItsSpaces()
+        {
+            string typed = string.Empty;
+            foreach (char letter in " My: Match-Day ") typed = PresetStore.Typed(typed + letter);
+            Assert.Equal("My Match-Day ", typed);
+            Assert.Equal("My Match-Day", PresetStore.Sanitize(typed));
+        }
+
+        [Fact]
         public void OnlyActiveOverlappingShortcutsConflict()
         {
             var map = new ShortcutMap<ConsoleKey, int>((a, b) => (a & b) != 0);

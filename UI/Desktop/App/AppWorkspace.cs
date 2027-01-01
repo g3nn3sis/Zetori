@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using Zetori.Base.Config;
+using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
 using Zetori.UI.Panels;
 
@@ -13,24 +14,20 @@ namespace Zetori.UI.Desktop.App
     {
         private const float LookSeconds = 1.5f;
         private readonly AppSettings settings = CasterConfig.App;
-        private readonly Panel[] panels;
         private readonly PanelOrchestrator owner;
         private readonly DesktopMenu menu;
         private readonly AppContext context;
         private readonly AppShell shell;
-        private readonly Action closeWardrobe;
         private bool replaying;
-        private bool wardrobeOpen, seeking;
+        private bool seeking;
         private int routeSeen;
         private float shownSince;
 
-        internal AppWorkspace(Panel[] panels, PanelContent content, PanelOrchestrator owner, Action closeWardrobe)
+        internal AppWorkspace(PanelContent content, PanelOrchestrator owner)
         {
-            this.panels = panels;
             this.owner = owner;
-            this.closeWardrobe = closeWardrobe;
             menu = new DesktopMenu(DesktopHost.Instance, AppFrame.LeastWidth, PanelCatalog.Title(PanelId.App), IconLibrary.Graphic(IconGlyph.Zetori), _ => { }) { OwnScale = () => settings.Multiplier };
-            context = new AppContext(settings, menu, panels, content, owner);
+            context = new AppContext(settings, menu, content, owner);
             shell = new AppShell(context, Hide);
             menu.Window.Shell = shell;
             menu.Window.DimsScene = true;
@@ -42,6 +39,8 @@ namespace Zetori.UI.Desktop.App
         private static void Hide() => CoreUI.Visible = false;
 
         internal bool Searching => seeking || context.Finder.Query.Length > 0;
+
+        internal bool WardrobeOpen { get; private set; }
 
         internal void Show(bool value)
         {
@@ -91,21 +90,20 @@ namespace Zetori.UI.Desktop.App
                 shownSince = Time.unscaledTime;
                 settings.Page.Value = context.Route.Format();
             }
-            bool looked = Time.unscaledTime - shownSince >= LookSeconds;
-            for (int i = 0; i < panels.Length; i++)
-                panels[i].Expanded = i == (int)PanelId.Wardrobe ? wardrobeOpen : looked && context.Drawn((PanelId)i, Time.frameCount);
+            if (Time.unscaledTime - shownSince >= LookSeconds) MarkExplored();
         }
 
         private void FollowWardrobe()
         {
-            bool here = context.Route.View == AppView.Wardrobe, shown = PanelVisibility.IsShown(PanelId.Wardrobe);
-            if (here && !shown)
-            {
-                if (wardrobeOpen) context.Route.Leave();
-                else PanelVisibility.Show(PanelId.Wardrobe);
-            }
-            else if (!here && shown) closeWardrobe();
-            wardrobeOpen = context.Route.View == AppView.Wardrobe;
+            bool open = context.Route.View == AppView.Wardrobe;
+            if (WardrobeOpen && !open) owner.Wardrobe.CloseDesktop();
+            WardrobeOpen = open;
+        }
+
+        private void MarkExplored()
+        {
+            for (var id = (PanelId)0; id < PanelId.Count; id++)
+                if (context.Drawn(id, Time.frameCount) && !(id == PanelId.Replay && replaying)) ExploredPanels.MarkExplored(id);
         }
 
         internal void Draw() => menu.Draw();

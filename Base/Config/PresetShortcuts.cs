@@ -53,6 +53,14 @@ namespace Zetori.Base.Config
             Save();
         }
 
+        public int? FreeSlot()
+        {
+            EnsureLoaded();
+            int empty = Array.IndexOf(names, null);
+            if (empty < 0) empty = Array.IndexOf(keys, default);
+            return empty < 0 ? (int?)null : empty;
+        }
+
         public string? Pressed(Func<TKey, bool> pressed)
         {
             EnsureLoaded();

@@ -73,7 +73,7 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Heading("Shortcut");
             DrawShortcut(preset);
             canvas.Heading("Name");
-            name = Presets.Sanitize(canvas.Window.Field(canvas.Take(canvas.Line), name, NameLength, "Name this preset", out bool entered));
+            name = Presets.Typed(name, canvas.Window.Field(canvas.Take(canvas.Line), name, NameLength, "Name this preset", out bool entered));
             if (entered) Rename();
             canvas.Reveal("rename preset", CanRename, drawRename);
             canvas.Space(10);
@@ -112,7 +112,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             int slot = SlotOf(preset);
             bool used = slot != NoSlot, listening = used && KeyBinds.KeepListening(SetupPanels.PresetKeyId(slot));
-            int free = used ? slot : FreeSlot();
+            int free = used ? slot : PresetKeys.FreeSlot() ?? NoSlot;
             Rect row = canvas.Take(RowHeight);
             canvas.Pair(new Rect(row.x, row.y, row.width - KeyRoom - 8, row.height), "Key", free == NoSlot ? "All preset keys are taken." : "Loads it at any time.");
             var button = new Rect(row.xMax - KeyRoom, row.center.y - canvas.Line / 2, KeyRoom, canvas.Line);
@@ -141,11 +141,5 @@ namespace Zetori.UI.Desktop.App.Pages
             return NoSlot;
         }
 
-        private static int FreeSlot()
-        {
-            for (int slot = 0; slot < PresetKeys.SlotCount; slot++)
-                if (PresetKeys.PresetOf(slot) == null) return slot;
-            return NoSlot;
-        }
     }
 }

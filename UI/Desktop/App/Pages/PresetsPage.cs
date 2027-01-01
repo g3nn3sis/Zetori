@@ -70,7 +70,7 @@ namespace Zetori.UI.Desktop.App.Pages
             string name = typed.Trim();
             bool allowed = PresetCatalog.IsPreset(name);
             bool save = canvas.ButtonFromRight(ref line, "Save Preset", true, allowed);
-            typed = Presets.Sanitize(canvas.Window.Field(line, typed, NameLength, "Name this preset", out bool entered));
+            typed = Presets.Typed(canvas.Window.Field(line, typed, NameLength, "Name this preset", out bool entered));
             if (!allowed || !save && !entered) return;
             canvas.Window.FinishTyping();
             if (names.Contains(name, StringComparer.OrdinalIgnoreCase)) card.AskReplace(canvas, name);
@@ -106,7 +106,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private bool DrawTile(Rect area, string name, string about, string corner, bool selectable)
         {
             var load = new Rect(area.xMax - Padding - canvas.ButtonWidth("Load"), area.yMax - canvas.Line - 12, canvas.ButtonWidth("Load"), canvas.Line);
-            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, selectable ? canvas.Window.Lit(area) : 0, 0);
+            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, selectable ? canvas.Window.Lit(area) : 0);
             bool pressed = canvas.Button(load, "Load");
             if (!canvas.Painting) return pressed;
             canvas.Text(new Rect(area.x + Padding, area.y + 12, area.width - Padding * 2, 22), canvas.Window.ShortenedRow(name, area.width - Padding * 2, 2, true), bold: true, growth: 2);

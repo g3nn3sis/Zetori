@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.Shared;
+
 namespace Zetori.Base
 {
     internal static class LaunchHistory
@@ -35,7 +37,7 @@ namespace Zetori.Base
             try
             {
                 Directory.CreateDirectory(DataFolders.Root);
-                File.WriteAllText(DataFolders.LastVersion, PluginInfo.Version);
+                AtomicFile.WriteAllText(DataFolders.LastVersion, PluginInfo.Version);
             }
             catch (Exception e) { Log.Exception(e, "Saving the last version run failed"); }
         }

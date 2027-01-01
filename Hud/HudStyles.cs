@@ -10,23 +10,6 @@ namespace Zetori.Hud
 
         internal static readonly IReadOnlyList<HudStyle> ForScoreboard = new[] { HudStyle.Glass, HudStyle.Classic, HudStyle.League };
 
-        internal static HudStyle Next(HudStyle style, int step) => Next(style, step, Shared);
-
-        internal static HudStyle Next(HudStyle style, int step, IReadOnlyList<HudStyle> styles)
-        {
-            int count = styles.Count;
-            int index = IndexOf(styles, style);
-            if (index < 0) return styles[0];
-            return styles[((index + step) % count + count) % count];
-        }
-
         internal static string Name(HudStyle style) => style.ToString();
-
-        private static int IndexOf(IReadOnlyList<HudStyle> styles, HudStyle style)
-        {
-            for (int i = 0; i < styles.Count; i++)
-                if (styles[i] == style) return i;
-            return -1;
-        }
     }
 }

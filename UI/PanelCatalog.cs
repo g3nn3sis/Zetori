@@ -152,7 +152,7 @@ namespace Zetori.UI
             _ => IconGlyph.Zetori
         };
 
-        internal static bool OpensHidden(PanelId id) => id is PanelId.Wardrobe or PanelId.App || IsAutoRefPart(id);
+        internal static bool Unmarked(PanelId id) => id is PanelId.Wardrobe or PanelId.App || IsAutoRefPart(id);
 
         internal static FunctionReach Reach(PanelId id) => id switch
         {

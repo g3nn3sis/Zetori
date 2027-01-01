@@ -58,7 +58,7 @@ namespace Zetori.UI.Desktop.App.Pages
             if (canvas.Painting)
             {
                 canvas.Window.Tint(area, PanelSkin.WithAlpha(player.Color, TintAlpha), canvas.Theme.CornerRadius);
-                canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area), 0);
+                canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area));
             }
             if (canvas.Window.Pressed(new Rect(area.x, area.y, area.width, area.height - volumeRoom))) context.Roster.Choose(player);
             if (heard) DrawVolume(new Rect(area.x + Padding, area.yMax - 34, area.width - Padding * 2, 20), player.Rig!);

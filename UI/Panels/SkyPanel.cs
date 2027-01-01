@@ -18,8 +18,6 @@ namespace Zetori.UI.Panels
 
         private static readonly Thumbnail Unpictured = NoPicture;
 
-        private Vector2 scroll;
-
         private static SkySettings Settings => CasterConfig.Sky;
 
         internal void Draw(IPanelSurface panel)
@@ -27,7 +25,6 @@ namespace Zetori.UI.Panels
             panel.Label(Status());
             DrawModes(panel);
             if (panel is InGameSurface surface) DrawTiles(surface);
-            else DrawList(panel);
             DrawAdjustments(panel);
         }
 
@@ -86,20 +83,6 @@ namespace Zetori.UI.Panels
             surface.Tile(entry.Name, IsChosen(entry), ForestPhotos.Of(entry)?.Whole ?? Unpictured, () => SkyController.Choose(entry), true, true);
             surface.Hint(entry.Description);
             surface.Spot(first, entry);
-        }
-
-        private void DrawList(IPanelSurface panel)
-        {
-            IReadOnlyList<SkyEntry> skies = SkyLibrary.All;
-            scroll = panel.ScrollArea(scroll, Panel.ListHeight, skies.Count, () =>
-            {
-                foreach (SkyEntry entry in skies)
-                {
-                    panel.Button(entry.Name, () => SkyController.Choose(entry), !IsChosen(entry));
-                    panel.Hint(entry.Description);
-                }
-            });
-            ImportControls.Draw(panel, SkyLibrary.Importer, "Add Your Own Sky", ImportHint);
         }
 
         private static void DrawAdjustments(IPanelSurface panel)

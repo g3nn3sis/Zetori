@@ -14,8 +14,8 @@ namespace Zetori.Player.Performance
     internal sealed class FrameMonitor : ObjectComponent
     {
         private readonly FrameRateSample headset = new FrameRateSample("in the headset");
-        private readonly FrameRateSample panelsOpen = new FrameRateSample("with the desktop panels open");
-        private readonly FrameRateSample panelsClosed = new FrameRateSample("with the desktop panels closed");
+        private readonly FrameRateSample appOpen = new FrameRateSample("with the app open");
+        private readonly FrameRateSample appClosed = new FrameRateSample("with the app closed");
 
         internal static FrameHistory History { get; } = new FrameHistory();
 
@@ -28,6 +28,6 @@ namespace Zetori.Player.Performance
             if (Current.Add(Time.unscaledDeltaTime) is string report) Log.Info(report);
         }
 
-        private FrameRateSample Current => VrCameraRig.HeadsetActive ? headset : CoreUI.PanelsShown ? panelsOpen : panelsClosed;
+        private FrameRateSample Current => VrCameraRig.HeadsetActive ? headset : CoreUI.PanelsShown ? appOpen : appClosed;
     }
 }

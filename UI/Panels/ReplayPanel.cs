@@ -86,7 +86,7 @@ namespace Zetori.UI.Panels
         {
             using (panel.Row())
             {
-                renameText = panel.TextField(renameText, RenameLength, Presets.Sanitize);
+                renameText = panel.TextField(renameText, RenameLength, Presets.Typed);
                 panel.Hint("Type a new name for this replay.");
                 panel.Button("Save", () => CommitRename(name), renameText.Trim().Length > 0);
                 panel.Hint("Save the new replay name.");

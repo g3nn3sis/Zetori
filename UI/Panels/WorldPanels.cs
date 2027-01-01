@@ -28,7 +28,6 @@ namespace Zetori.UI.Panels
         private readonly string[] zoneNames;
         private readonly IconGlyph[] zoneIcons;
         private readonly Action[] zoneButtons;
-        private Vector2 mapScroll;
         private Vector2 timePresetScroll;
         private string timePresetName = string.Empty;
 
@@ -50,7 +49,6 @@ namespace Zetori.UI.Panels
         {
             panel.Label(TimeManager.Describe());
             if (panel is InGameSurface surface) DrawTimePictures(surface);
-            else DrawTimeButtons(panel);
             DrawTimeSettings(panel);
         }
 
@@ -89,41 +87,9 @@ namespace Zetori.UI.Panels
 
         internal static bool IsNow(SkyMoment moment) => TimeManager.TryReadEnvironment(out int slot, out _) && SkyMoments.At(slot) == moment;
 
-        private static void DrawTimeButtons(IPanelSurface panel)
-        {
-            using (panel.Row())
-            {
-                panel.Button("-", TimeManager.StepBack);
-                panel.Hint("Move the time of day back one step.");
-                panel.Button("+", TimeManager.StepForward);
-                panel.Hint("Move the time of day forward one step.");
-            }
-            using (panel.Row())
-            {
-                panel.Button("Morning", TimeManager.SetMorning);
-                panel.Hint("Set the time of day to morning.");
-                panel.Button("Day", TimeManager.SetDay);
-                panel.Hint("Set the time of day to day.");
-            }
-            using (panel.Row())
-            {
-                panel.Button("Evening", TimeManager.SetEvening);
-                panel.Hint("Set the time of day to evening.");
-                panel.Button("Night", TimeManager.SetNight);
-                panel.Hint("Set the time of day to night.");
-            }
-            using (panel.Row())
-            {
-                panel.Button("Start Rain", TimeManager.StartRain);
-                panel.Hint("Make it rain.");
-                panel.Button("Stop Rain", TimeManager.StopRain);
-                panel.Hint("Stop the rain.");
-            }
-        }
-
         private void DrawTimePresets(IPanelSurface panel)
         {
-            timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Sanitize);
+            timePresetName = panel.TextField(timePresetName, TimePresetNameLength, Presets.Typed);
             panel.Hint("Type a name for the time preset to save.");
             string name = timePresetName.Trim();
             panel.Button("Save Time Preset", () => ConfirmSaveTimePreset(panel, name), name.Length > 0 && TimePresets.HasRoomFor(name));
@@ -165,19 +131,7 @@ namespace Zetori.UI.Panels
 
         internal void DrawMapLoader(IPanelSurface panel)
         {
-            if (panel is InGameSurface surface)
-            {
-                DrawMapGrid(surface);
-                return;
-            }
-            mapScroll = panel.ScrollArea(mapScroll, Panel.ListHeight, zoneButtons.Length, () =>
-            {
-                for (int i = 0; i < zoneButtons.Length; i++)
-                {
-                    panel.Button(zoneNames[i], zoneButtons[i]);
-                    panel.Hint("Load this map.");
-                }
-            });
+            if (panel is InGameSurface surface) DrawMapGrid(surface);
         }
 
         private void DrawMapGrid(InGameSurface surface)

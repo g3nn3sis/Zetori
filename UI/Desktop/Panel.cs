@@ -64,10 +64,6 @@ namespace Zetori.UI.Desktop
 
         internal Rect Rect => new Rect(position.x, position.y, Mathf.Min(Width, UiScale.Width), Height);
 
-        internal IconGraphic? Icon => icon;
-
-        internal bool Marked { get; set; }
-
         internal Action<IPanelSurface> Attach(DesktopMenu owner, PanelState state, Action<IPanelSurface> draw)
         {
             (menu, page) = (owner, state);

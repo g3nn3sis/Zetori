@@ -159,16 +159,6 @@ namespace Zetori.UI.Desktop.Workspace
             return last = region;
         }
 
-        internal void Heading(string text) => Caption(Reserve(Line), text, titleStyle!, size: Style.FontSize + 1);
-
-        internal void Separator()
-        {
-            Rect area = Reserve(1);
-            Color previous = Dim(0.7f);
-            try { skin.DrawAccentLine(area); }
-            finally { GUI.color = previous; }
-        }
-
         private float TextHeight(string text, float width, GUIStyle style)
         {
             width = Mathf.Max(1, width * MeasuredShare);

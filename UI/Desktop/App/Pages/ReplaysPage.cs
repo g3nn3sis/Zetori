@@ -36,7 +36,7 @@ namespace Zetori.UI.Desktop.App.Pages
         internal ReplaysPage(AppContext context) : base(context)
         {
             details = new LibraryDetails(library);
-            more = context.Make("Replay", details.DrawMore);
+            more = context.Make("Selected Replays", details.DrawBulk);
             files = context.Make("Replay Files", ReplayLibraryPanel.DrawStorage, AppView.Library, PanelId.ReplayLibrary);
             mix = context.Make("Mixer", MixerPanel.DrawReplay, AppView.Mixer, PanelId.Mixer);
             drawPoster = (index, area) => DrawPoster(library.Results[index], area);
@@ -224,7 +224,7 @@ namespace Zetori.UI.Desktop.App.Pages
             }
             if (facts.Duration > 0) DrawLength(picture, DisplayFormat.Clock(facts.Duration));
             canvas.Text(new Rect(picture.x + 1, picture.yMax + 6, picture.width, 18), canvas.Window.ShortenedRow(entry.Info.Notes.Favourite ? "\u2605 " + name : name, picture.width));
-            string about = facts.PlayerCount > 0 ? $"{When(entry.Date)}, {facts.PlayerCount} players" : When(entry.Date);
+            string about = facts.PlayerCount > 0 ? $"{When(entry.Date)}, {LibraryText.PlayerCount(facts)}" : When(entry.Date);
             canvas.Text(new Rect(picture.x + 1, picture.yMax + 23, picture.width, 16), canvas.Window.Shortened(about, picture.width), opacity: 0.55f, growth: -2);
         }
 

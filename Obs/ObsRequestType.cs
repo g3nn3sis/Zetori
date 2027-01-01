@@ -13,7 +13,6 @@ namespace Zetori.Obs
         internal const string StopRecord = "StopRecord";
         internal const string PauseRecord = "PauseRecord";
         internal const string ResumeRecord = "ResumeRecord";
-        internal const string GetRecordDirectory = "GetRecordDirectory";
         internal const string GetReplayBufferStatus = "GetReplayBufferStatus";
         internal const string StartReplayBuffer = "StartReplayBuffer";
         internal const string StopReplayBuffer = "StopReplayBuffer";

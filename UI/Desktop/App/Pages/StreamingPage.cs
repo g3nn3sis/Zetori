@@ -77,7 +77,7 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawTile(int index, Rect area)
         {
-            canvas.Window.Painter.DrawTile(area, 0, 0);
+            canvas.Window.Painter.DrawTile(area, 0);
             switch (index)
             {
                 case 0:

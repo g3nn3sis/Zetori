@@ -17,12 +17,9 @@ namespace Zetori.UI.Panels
 {
     internal sealed class WardrobePanel : IDisposable
     {
-        internal const float Width = 846f;
-        private const float MirrorWidth = 214f;
-        private const float YouWidth = 160f;
-        private const float RoomyMirrorWidth = 330f;
-        private const float RoomyMirrorShare = 0.36f;
-        private const float RoomyYouWidth = 190f;
+        private const float WidestMirror = 330f;
+        private const float MirrorShare = 0.36f;
+        private const float YouWidth = 190f;
         private const float LeastHeight = 250f;
         private const float TabGrowth = 4f;
         private const float DesktopTileWidth = 84f;
@@ -157,7 +154,7 @@ namespace Zetori.UI.Panels
             if (!InHeadset) return;
             InHeadset = false;
             headset.Sided = null;
-            if (!PanelVisibility.IsShown(PanelId.Wardrobe)) WardrobeInventory.CancelPending();
+            if (!shownOnDesktop) WardrobeInventory.CancelPending();
         }
 
         internal void Tick(bool onDesktop)
@@ -256,16 +253,15 @@ namespace Zetori.UI.Panels
                 desktop.Sided = null;
                 current.Use();
             }
-            bool roomy = Room > 0f;
-            float mirrorWidth = roomy ? Mathf.Min(RoomyMirrorWidth, panel.ContentWidth * RoomyMirrorShare) : MirrorWidth, youWidth = roomy ? RoomyYouWidth : YouWidth;
-            shelfWidth = Mathf.Max(DesktopTileWidth, panel.ContentWidth - mirrorWidth - youWidth - Panel.Gutter * 2f);
+            float mirrorWidth = Mathf.Min(WidestMirror, panel.ContentWidth * MirrorShare);
+            shelfWidth = Mathf.Max(DesktopTileWidth, panel.ContentWidth - mirrorWidth - YouWidth - Panel.Gutter * 2f);
             using (Panel.Columns())
             {
                 panel.Column(mirrorWidth, drawMirror);
                 Panel.NextColumn();
                 panel.Column(shelfWidth, drawShelf);
                 Panel.NextColumn();
-                float height = panel.Column(youWidth, drawYou);
+                float height = panel.Column(YouWidth, drawYou);
                 if (height > 0f) desktopHeight = Mathf.Max(LeastHeight, height, Room);
             }
         }
@@ -306,7 +302,7 @@ namespace Zetori.UI.Panels
             RefreshStaleGroups();
             desktop.Categories.Fit(shelfWidth, panel.LineStep + TabGrowth);
             float itemsHeight = HeightLeft(panel, 3) - panel.ControlGap - TabGrowth;
-            desktop.Items.Fit(shelfWidth, itemsHeight, Room > 0f ? SwipeStrip.RowsIn(itemsHeight, DesktopTileHeight, DesktopGap) : CarouselRows);
+            desktop.Items.Fit(shelfWidth, itemsHeight, SwipeStrip.RowsIn(itemsHeight, DesktopTileHeight, DesktopGap));
             DrawCarousel(panel, desktop);
         }
 

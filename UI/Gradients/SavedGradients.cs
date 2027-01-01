@@ -11,7 +11,6 @@ namespace Zetori.UI.Gradients
     {
         internal const int Maximum = 12;
         private const char EntrySeparator = ';';
-        private const char ColorSeparator = ',';
 
         private static readonly List<string> entries = new List<string>();
         private static readonly List<Color[]> entryColors = new List<Color[]>();

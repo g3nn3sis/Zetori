@@ -155,7 +155,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             const float step = 34, padding = 18;
             canvas.Window.Tint(area, PanelSkin.WithAlpha(tint, TintAlpha), canvas.Theme.CornerRadius, mirrored);
-            canvas.Window.Painter.DrawTile(area, 0, 0);
+            canvas.Window.Painter.DrawTile(area, 0);
             var inner = new Rect(area.x + padding, area.y, area.width - padding * 2, area.height);
             canvas.Text(new Rect(inner.x, area.y + 14, inner.width, 24), canvas.Window.ShortenedRow(name, inner.width, 4, true), bold: true, growth: 4, right: mirrored);
             string total = Points(team, score);

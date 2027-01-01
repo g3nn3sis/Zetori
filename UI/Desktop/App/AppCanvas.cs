@@ -175,7 +175,7 @@ namespace Zetori.UI.Desktop.App
         internal void Stat(Rect area, AppStat stat, int growth = 3)
         {
             if (!Painting) return;
-            Window.Painter.DrawTile(area, 0, 0);
+            Window.Painter.DrawTile(area, 0);
             Text(new Rect(area.x + 10, area.y + 7, area.width - 12, 22), stat.Value, bold: true, growth: growth);
             Text(new Rect(area.x + 10, area.y + 28, area.width - 12, 16), stat.Name, opacity: 0.55f, growth: -2);
             if (stat.Share != null) Window.Painter.DrawTrack(new Rect(area.x + 10, area.yMax - 9, area.width - 20, 3), stat.Level, Theme.Accent);

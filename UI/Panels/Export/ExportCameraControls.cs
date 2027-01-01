@@ -109,7 +109,7 @@ namespace Zetori.UI.Panels.Export
             if (webs == null || WebFolder.Changed()) webs = CameraWebFile.Names();
             if (webs.Length == 0)
             {
-                panel.Label("No camera webs are saved. Make one in the Web panel.");
+                panel.Label("No camera webs are saved. Make one under Camera, Web in the app.");
                 return;
             }
             string wanted = draft.WebName.Length > 0 ? draft.WebName : CameraWeb.Name;
@@ -140,7 +140,7 @@ namespace Zetori.UI.Panels.Export
             switch (draft.Range)
             {
                 case ExportRangeMode.Marked:
-                    panel.Label($"{Span(replay.Edit.Start, replay.Edit.End)}, set with Mark Start and Mark End in the Replay panel.");
+                    panel.Label($"{Span(replay.Edit.Start, replay.Edit.End)}, set with Set In and Set Out in the Replay Studio clip editor.");
                     break;
                 case ExportRangeMode.Highlights:
                     panel.Label(replay.Highlights.Count == 0 ? "This replay has no highlights." : "Every highlight, one after another.");

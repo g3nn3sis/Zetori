@@ -86,7 +86,7 @@ namespace Zetori.UI.Desktop.Workspace
             drawnSize = rect.size;
             lastPosition = rect.position;
             wantedWidth = width;
-            prefix = "zetori-panel-" + id;
+            prefix = "zetori-window-" + id;
             callback = Window;
         }
 

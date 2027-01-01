@@ -38,8 +38,6 @@ namespace Zetori.UI.Sounds
 
         public float Volume { get; set; } = 1f;
 
-        public void Click(bool alternate) => Play(alternate ? InteractionCue.Alternate : InteractionCue.Tap);
-
         public void Play(InteractionCue cue)
         {
             if (disposed || source == null || !(Volume > 0f)) return;

@@ -49,8 +49,6 @@ namespace Zetori.AutoRef.Rules.Conditions
             _ => Array.Empty<string>()
         };
 
-        public static bool IsNumber(PlayerProperty property) => property == PlayerProperty.CheatSignals || property == PlayerProperty.TagDistance;
-
         public static string DefaultValue(PlayerProperty property)
         {
             if (property == PlayerProperty.TagDistance)

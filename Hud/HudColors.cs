@@ -16,7 +16,6 @@ namespace Zetori.Hud
         internal static readonly Color FpsGood = new Color(0.3f, 0.9f, 0.3f);
         internal static readonly Color FpsWarn = new Color(0.95f, 0.85f, 0.3f);
         internal static readonly Color FpsBad = new Color(0.95f, 0.3f, 0.3f);
-        internal static readonly string TaggedHex = ColorUtility.ToHtmlStringRGB(Tagged);
 
         internal static Color Fps(int fps)
         {

@@ -14,7 +14,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         private const float SheenLight = 0.13f, SheenWidth = 0.95f, SheenHeight = 0.9f;
         private const float SelectionInk = 0.25f, SelectionTop = 0.24f, SelectionFoot = 0.13f, SelectionEdge = 0.34f;
         private const float RailShade = 0.22f, LeastFloating = 0.55f, LeastCovering = 0.8f;
-        private const float BeadRadius = 2.5f;
+        private const float BeadRadius = 2.5f, TileLight = 0.04f;
 
         private const int ShadeLength = 64;
         private Texture2D? shade, towardsRight, towardsLeft;
@@ -86,14 +86,13 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             DrawSlope(frameHighlight, area, frameCorner, GUI.color * top, GUI.color * bottom);
         }
 
-        internal void DrawTile(Rect area, float level, float chosen)
+        internal void DrawTile(Rect area, float level)
         {
             if (Event.current.type != EventType.Repaint) return;
             using var scope = batch.Open();
             Color ink = theme!.Text;
-            float rest = Mathf.Lerp(0.04f, 0.15f, chosen);
-            DrawSlope(frameHighlight, area, frameCorner, GUI.color * WithAlpha(ink, rest + 0.04f * level + 0.03f * theme.Shine), GUI.color * WithAlpha(ink, rest * 0.6f + 0.04f * level));
-            DrawNineSlice(ring, area, frameCorner, GUI.color * Color.Lerp(theme.Edge, theme.Accent, chosen));
+            DrawSlope(frameHighlight, area, frameCorner, GUI.color * WithAlpha(ink, TileLight + 0.04f * level + 0.03f * theme.Shine), GUI.color * WithAlpha(ink, TileLight * 0.6f + 0.04f * level));
+            DrawNineSlice(ring, area, frameCorner, GUI.color * theme.Edge);
         }
 
         internal void DrawWash(Rect area, float alpha)

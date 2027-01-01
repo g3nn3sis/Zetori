@@ -24,7 +24,7 @@ namespace Zetori.UI.Panels.Controls
         {
             if (VrCameraRig.HeadsetActive) return;
             panel.Button("Move It On Screen", HudEditor.Begin);
-            panel.Hint("Hide the panels, then drag the overlay to where you want it.");
+            panel.Hint("Hide the app, then drag the overlay to where you want it.");
         }
     }
 }

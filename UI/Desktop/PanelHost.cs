@@ -75,7 +75,7 @@ namespace Zetori.UI.Desktop
 
         internal static void Click(bool alternate) => InteractionSounds.Play(alternate ? InteractionCue.Alternate : InteractionCue.Tap);
 
-        internal static void Error(string title, Exception error) => Log.ExceptionOnce($"panel-{title}", error, $"Drawing the {title} panel failed");
+        internal static void Error(string title, Exception error) => Log.ExceptionOnce($"draw-{title}", error, $"Drawing {title} failed");
 
         internal void SyncTheme() => AppLooks.ApplyTo(standard, CasterConfig.App);
 

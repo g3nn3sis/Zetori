@@ -80,7 +80,7 @@ namespace Zetori.UI.Panels
 
         private void DrawFiles(IPanelSurface panel, int nodes)
         {
-            webName = panel.TextField(webName, WebNameLength, Presets.Sanitize);
+            webName = panel.TextField(webName, WebNameLength, Presets.Typed);
             panel.Hint("Type a name for the web.");
             panel.Button("Save Web", () => ConfirmSaveWeb(panel, webName.Trim()), webName.Trim().Length > 0 && nodes > 0);
             panel.Hint("Save the nodes under this name.");
@@ -126,7 +126,7 @@ namespace Zetori.UI.Panels
             panel.Button("Watch From These Cameras", CameraManager.UseWeb, CameraManager.ActiveMode != CameraMode.Web);
             panel.Hint("Switch the view to your cameras.");
             DrawSelection(panel, nodes);
-            webName = panel.TextField(webName, WebNameLength, Presets.Sanitize);
+            webName = panel.TextField(webName, WebNameLength, Presets.Typed);
             panel.Hint("Name these cameras, or leave it empty.");
             using (panel.Row())
             {

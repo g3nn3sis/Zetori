@@ -13,7 +13,7 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class ReplayCard
     {
-        private const int NameLength = 32;
+        private const int NameLength = 64;
         private const float TagGap = 6, TagRoom = 34, PictureShare = 0.56f, StatHeight = 52, MarkHeight = 14, MarkWidth = 4, PlayWidth = 104, PlayHeight = 36, Foot = 16;
         private const int Stats = 3;
         private readonly LibraryView library;
@@ -76,7 +76,7 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Grid(Stats, Stats, StatHeight, 6, drawStat);
             DrawFiles(entry);
             canvas.Space(2);
-            name = Presets.Sanitize(Field(name, NameLength, "Name this replay", out bool named));
+            name = Presets.Typed(name, Field(name, Mathf.Max(NameLength, name.Length), "Name this replay", out bool named));
             if (named) Rename();
             canvas.Reveal("rename", CanRename, drawRename);
             description = Field(description, ReplayNotes.MaxDescriptionLength, "A note you can search for", out bool described);
@@ -130,12 +130,21 @@ namespace Zetori.UI.Desktop.App.Pages
         private List<MenuEntry> More(string replay)
         {
             var entries = new List<MenuEntry> { new MenuEntry("Duplicate", () => ReplayLibrary.Duplicate(replay)) };
-            if (ReplayLibrary.CanPhotograph(replay)) entries.Add(new MenuEntry("Use This View As Thumbnail", () => ReplayLibrary.TakeThumbnail(replay)));
-            entries.Add(new MenuEntry("Take A New Thumbnail", () => ReplayLibrary.ResetThumbnail(replay)));
+            if (ReplayLibrary.CanPhotograph(replay)) entries.Add(new MenuEntry("Use This View As Thumbnail", () => AskThumbnail(replay, () => ReplayLibrary.TakeThumbnail(replay))));
+            entries.Add(new MenuEntry("Take A New Thumbnail", () => AskThumbnail(replay, () => ReplayLibrary.ResetThumbnail(replay))));
             entries.Add(MenuEntry.Separator());
             entries.Add(new MenuEntry("Delete...", () => AskDelete(replay)));
             return entries;
         }
+
+        private void AskThumbnail(string replay, Action take)
+        {
+            if (!ReplayLibrary.HasThumbnail(replay)) take();
+            else canvas.Confirm("Replace Thumbnail", $"The thumbnail of \"{replay}\" is replaced with a new one. This can't be undone.", take);
+        }
+
+        private void AskRemoveTag(string replay, string label) =>
+            canvas.Confirm("Remove Tag", $"The tag \"{label}\" is removed from \"{replay}\".", () => ReplayLibrary.RemoveTag(replay, label));
 
         private void AskDelete(string replay)
         {
@@ -173,7 +182,7 @@ namespace Zetori.UI.Desktop.App.Pages
             {
                 float width = Mathf.Min(room, canvas.Window.Measure(label) + TagRoom);
                 if (x > 0 && x + width > room) (line, x) = (canvas.Take(canvas.Line), 0);
-                if (canvas.Window.ChipButton(new Rect(line.x + x, line.y, width, line.height), label + "  x", false)) ReplayLibrary.RemoveTag(entry.Name, label);
+                if (canvas.Window.ChipButton(new Rect(line.x + x, line.y, width, line.height), label + "  x", false)) AskRemoveTag(entry.Name, label);
                 x += width + TagGap;
             }
         }

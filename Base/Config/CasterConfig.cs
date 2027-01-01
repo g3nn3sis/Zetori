@@ -436,7 +436,7 @@ namespace Zetori.Base.Config
             CheatAlertPropertyTampering = config.Bind("Cheat Alerts", "Property Tampering", true, "Alert when a player who is not master client changes the room's or another player's properties.");
             CheatAlertLagTricks = config.Bind("Cheat Alerts", "Lag Tricks", true, "Alert when a player's updates stop and jump while everyone else's keep coming, run backwards in time or arrive far out of step with the room, as lag switches do.");
             CheatAlertLogRawStats = config.Bind("Cheat Alerts", "Log Raw Stats", false, "Write the raw headset numbers each player sends to BepInEx/LogOutput.log, including the bits the game ignores. Use it to test what an ADB change sends. Turn it off and on to log everyone again.");
-            HideRoomCodes = config.Bind("Streamer", "Hide Room Codes", false, "Show Hidden instead of room codes in every panel, the in-game panel and its keyboard, so they never appear on stream or in a recording.");
+            HideRoomCodes = config.Bind("Streamer", "Hide Room Codes", false, "Show Hidden instead of room codes in the app, the in-game panel and its keyboard, so they never appear on stream or in a recording.");
 
             HudFont = BindFont(config, "HUD", "Index into the fonts found in the game, used by tips in your headset view. The in-game panel and the VR camera always use Micro5.");
 
@@ -488,7 +488,7 @@ namespace Zetori.Base.Config
 
             TagManagerEnabled = config.Bind("Tag Manager", "Enabled", false, "Take full control of the tag game in a private room you are master of.");
             TagManagerRefereeOnly = config.Bind("Tag Manager", "Only Me Tagged", false, "Keep yourself as the only tagged player. Nobody else can be tagged until this is off.");
-            TagManagerPlayerTags = config.Bind("Tag Manager", "Player Tags", false, "Let players tag each other normally. Off means only this panel changes who is tagged.");
+            TagManagerPlayerTags = config.Bind("Tag Manager", "Player Tags", false, "Let players tag each other normally. Off means only Tag Manager changes who is tagged.");
             TagManagerLocalFirst = config.Bind("Tag Manager", "Me First Each Round", false, "With Take Control on, keep the normal game's rounds running but have it pick you instead of a random player whenever it starts a round or needs a new tagged player. Only Me Tagged and Player Tags are off while this is on.");
             TagManagerLocalAndRandom = config.Bind("Tag Manager", "Also Tag A Random", false, "With Me First Each Round on, also tag one random player when each infection round begins, so a round starts with you and a random player both tagged.");
 
@@ -550,7 +550,7 @@ namespace Zetori.Base.Config
             InteractionVolume = Range(config, "Interface", "Interaction Volume", 0.25f, 0f, 1f, "Volume of local desktop and VR control sounds. Set to zero to mute them without changing haptics.");
             ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, remind you in the headset, up to three times each launch, how to open the in-game panel until you have opened it, and offer the Getting Started tour on the desktop.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
-            FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on panels you have never opened, and a short tip when something would help.");
+            FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on headset pages you have never opened, and a short tip when something would help.");
             MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the app.");
             SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any page or setting.");
             UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");

@@ -3,7 +3,9 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
+using Zetori.AutoRef;
 using Zetori.Base.Config;
+using Zetori.Functions;
 using Zetori.Replay;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Icons;
@@ -15,12 +17,12 @@ namespace Zetori.UI.Desktop.App
     internal sealed class AppContext : IDisposable
     {
         private readonly DesktopMenu menu;
-        private readonly AppForm[] own = new AppForm[(int)PanelId.Count];
+        private readonly AppForm?[] own = new AppForm?[(int)PanelId.Count];
         private readonly ResetButton?[] resets = new ResetButton?[(int)PanelId.Count];
         private readonly List<AppForm> forms = new List<AppForm>();
         private readonly List<Panel> made = new List<Panel>();
 
-        internal AppContext(AppSettings settings, DesktopMenu menu, Panel[] panels, PanelContent content, PanelOrchestrator owner)
+        internal AppContext(AppSettings settings, DesktopMenu menu, PanelContent content, PanelOrchestrator owner)
         {
             Settings = settings;
             this.menu = menu;
@@ -29,7 +31,7 @@ namespace Zetori.UI.Desktop.App
             for (int i = 0; i < own.Length; i++)
             {
                 var id = (PanelId)i;
-                own[i] = Keep(new AppForm(menu, panels[i], id.ToString(), content.Content(id), ShownOn(id), id, FoldsOf(id)));
+                if (ShownOn(id) is { } view) own[i] = Create(PanelCatalog.Title(id), id.ToString(), content.Content(id), view, id, FormFolds.Open);
                 ConfigEntryBase[] entries = id == PanelId.PlayerSettings ? GeneralEntries() : PanelSettings.For(id);
                 if (entries.Length > 0) resets[i] = new ResetButton(id == PanelId.App ? "Appearance" : PanelCatalog.Title(id), entries);
             }
@@ -58,15 +60,21 @@ namespace Zetori.UI.Desktop.App
 
         internal List<PanelState> States { get; } = new List<PanelState>();
 
-        internal AppForm Form(PanelId id) => own[(int)id];
+        internal AppForm Form(PanelId id) => own[(int)id] ?? throw new ArgumentOutOfRangeException(nameof(id), id, "This section has no form of its own.");
 
         internal ResetButton? Reset(PanelId id) => resets[(int)id];
 
-        internal AppForm Make(string title, Action<IPanelSurface> content, AppView? view = null, PanelId? source = null, FormFolds folds = FormFolds.Open)
+        internal AppForm Make(string title, Action<IPanelSurface> content, AppView? view = null, PanelId? source = null, FormFolds folds = FormFolds.Open) =>
+            Create(title, "Part" + (made.Count + 1), content, view, source, folds);
+
+        private AppForm Create(string title, string key, Action<IPanelSurface> content, AppView? view, PanelId? source, FormFolds folds)
         {
             Panel panel = DesktopHost.Create(AppFrame.LeastWidth, title, IconGlyph.Panel);
             made.Add(panel);
-            return Keep(new AppForm(menu, panel, "Part" + made.Count, content, view, source, folds));
+            var form = new AppForm(menu, panel, key, content, view, source, folds);
+            forms.Add(form);
+            States.Add(form.State);
+            return form;
         }
 
         internal bool Drawn(PanelId id, int frame)
@@ -93,24 +101,15 @@ namespace Zetori.UI.Desktop.App
         internal static bool Available(AppView view) => view switch
         {
             AppView.Studio or AppView.Paths or AppView.Mixer => ReplaySession.IsReplaying,
-            AppView.Teams or AppView.Rules or AppView.Flags => PanelVisibility.IsShown(PanelId.AutoRefTeams),
-            AppView.CheatAlerts => PanelVisibility.Exists(PanelId.CheatAlerts),
-            AppView.Wardrobe => PanelVisibility.Exists(PanelId.Wardrobe),
+            AppView.Teams or AppView.Rules or AppView.Flags => AutoRefController.Enabled,
+            AppView.CheatAlerts => FunctionLoader.Shows(PanelId.CheatAlerts),
             _ => true
         };
-
-        private AppForm Keep(AppForm form)
-        {
-            forms.Add(form);
-            States.Add(form.State);
-            return form;
-        }
 
         private static AppView? ShownOn(PanelId id)
         {
             if (Array.IndexOf(AppOverlays.All, id) >= 0) return AppView.Overlays;
             AppView view = AppMap.ViewOf(id);
-            if (id == PanelId.ZfxEffects) return null;
             return id == PanelId.AutoRefMatch ? view : AppMap.FormOf(view) == id ? view : (AppView?)null;
         }
 
@@ -118,12 +117,6 @@ namespace Zetori.UI.Desktop.App
         {
             CasterConfig.InteractionSoundsEnabled, CasterConfig.InteractionVolume, CasterConfig.HoverHelp, CasterConfig.FeatureHints,
             CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds
-        };
-
-        private static FormFolds FoldsOf(PanelId id) => id switch
-        {
-            PanelId.Zfx => FormFolds.Chips,
-            _ => FormFolds.Open
         };
 
         public void Dispose()

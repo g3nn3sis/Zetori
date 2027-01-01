@@ -47,8 +47,8 @@ resets nothing.
 - **Customisation:** the app's surface, accent, glass, size and sidebar, the headset's colours, HUD layout editing, keybinds, presets, time/weather controls, and Discord Rich Presence.
 
 Optional cheat alerts in the headset flag unusual behaviour; signals are hints, not proof of cheating.
-Hover over desktop settings or point at VR controls for help. Dots mark pages you haven't
-opened yet, and one-off tips, on screen or in your headset, point out features when they would
+Hover over desktop settings or point at VR controls for help. In the headset, dots mark pages you
+haven't opened yet. One-off tips, on screen or in your headset, point out features when they would
 help; turn both off with Feature Hints in **Settings → General**. Use **Settings → Keys** for the
 full control list and the **Presets** page to save a setup.
 
@@ -85,7 +85,7 @@ and look presets are in `Zetori\Looks\`. Rendered videos go to `Videos\Zetori\`.
 ## Privacy
 
 In a room, Zetori sets a player property with its version that others in the room can read.
-Discord Rich Presence is on by default; turn it off with Discord Presence in General.
+Discord Rich Presence is on by default; turn it off with **Discord Presence** on the **Streaming** page, or in **General** in the headset.
 The OBS connection is off by default, stays on this computer unless you confirm another address, and keeps its
 password encrypted.
 
@@ -95,7 +95,7 @@ password encrypted.
 - **Camera does not move:** check the log for `The game's shoulder camera was not found`; a game update may require a newer release.
 - **Game runs slower:** lower the quality in **ZFX Shaders**, pick the **Clear View** preset, or turn ZFX Shaders off.
 - **WASD or Freecam is missing:** both are for Desktop and are hidden while a headset is active.
-- **No Discord presence:** keep Discord running and turn on Discord Presence in General; presence appears within about 30 seconds.
+- **No Discord presence:** keep Discord running and turn on Discord Presence on the **Streaming** page; presence appears within about 30 seconds.
 - **Other problems:** [open an issue](https://github.com/g3nn3sis/Zetori/issues/new/choose) with `LogOutput.log`.
 
 ## Build from source

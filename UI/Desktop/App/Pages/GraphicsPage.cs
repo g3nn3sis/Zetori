@@ -96,7 +96,7 @@ namespace Zetori.UI.Desktop.App.Pages
             bool known = saved.Contains(name, StringComparer.OrdinalIgnoreCase), allowed = LookPresets.IsAllowed(name);
             string caption = known ? "Update" : "Save";
             bool save = canvas.ButtonFromRight(ref line, caption, enabled: allowed);
-            lookName = Presets.Sanitize(canvas.Window.Field(line, lookName, NameLength, "Name this look", out bool entered));
+            lookName = Presets.Typed(canvas.Window.Field(line, lookName, NameLength, "Name this look", out bool entered));
             if (allowed && (save || entered)) Save(name, known);
             if (saved.Length == 0)
             {

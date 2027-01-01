@@ -117,7 +117,7 @@ namespace Zetori.UI.Desktop.App.Pages
             FrameHistory history = FrameMonitor.History;
             canvas.Heading("Last Ten Seconds");
             bars = canvas.Take(BarsHeight);
-            canvas.Window.Painter.DrawTile(bars, 0, 0);
+            canvas.Window.Painter.DrawTile(bars, 0);
             for (int age = 0; age < history.Count; age++) drawBar(age, bars);
             canvas.Note("Milliseconds for one frame, averaged over each second. Shorter is faster.");
             canvas.Heading("Frame Rate");
@@ -128,7 +128,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             FrameHistory history = FrameMonitor.History;
             bool known = history.Count > 0;
-            canvas.Window.Painter.DrawTile(area, 0, 0);
+            canvas.Window.Painter.DrawTile(area, 0);
             (string value, string name) = index switch
             {
                 0 => (known ? $"{1000f / history.MeanMs(0):F0}" : "-", "FPS"),

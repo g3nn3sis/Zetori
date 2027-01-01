@@ -29,10 +29,6 @@ namespace Zetori.World
         private static double heldClock;
         private static bool heldRain;
 
-        internal static void SetDay() => SetSlot(DayIndex);
-        internal static void SetNight() => SetSlot(NightIndex);
-        internal static void SetMorning() => SetSlot(MorningIndex);
-        internal static void SetEvening() => SetSlot(EveningIndex);
         internal static void Show(SkyMoment moment) => SetSlot(moment switch
         {
             SkyMoment.Morning => MorningIndex,

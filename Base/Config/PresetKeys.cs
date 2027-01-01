@@ -21,6 +21,8 @@ namespace Zetori.Base.Config
 
         internal static void SetKey(int slot, Key key) => Store.SetKey(slot, key);
 
+        internal static int? FreeSlot() => Store.FreeSlot();
+
         internal static string? Pressed() => Store.Pressed(CasterConfig.KeyPressed);
 
         internal static void Renamed(string name, string newName) => Store.Renamed(name, newName);

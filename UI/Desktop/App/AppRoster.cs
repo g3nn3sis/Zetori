@@ -51,13 +51,6 @@ namespace Zetori.UI.Desktop.App
             Watched = Chosen = player;
         }
 
-        internal void Step(int by)
-        {
-            if (players.Count == 0) return;
-            int at = Watched != null ? players.IndexOf(Watched) : -1;
-            Watch(players[at < 0 ? 0 : (at + by + players.Count) % players.Count]);
-        }
-
         private static bool IsWatched(AppPlayer player) => ReplaySession.Player is { } replay
             ? player.Puppet != null && replay.Spectated == player.Puppet
             : player.Rig != null && NetworkedPlayerManager.SelectedPlayer == player.Rig;

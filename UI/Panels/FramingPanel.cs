@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using BepInEx.Configuration;
 using Zetori.Base.Config;
 using Zetori.GameCamera.Framing;
 using Zetori.GameCamera.Transitions;
@@ -91,10 +92,16 @@ namespace Zetori.UI.Panels
             Framing.SafeZone.Value = (SafeZonePreset)panel.Choice("Safe Zone", (int)Framing.SafeZone.Value, SafeZoneNames);
             panel.Hint(Framing.SafeZone);
             if (Framing.SafeZone.Value == SafeZonePreset.Custom) DrawInsets(panel);
-            panel.Label("Guide Color");
-            if (CasterConfig.AdvancedMode.Value) HexColorControl.Draw(panel, Framing.GuideColor);
+            DrawColor(panel, "Guide Color", Framing.GuideColor);
             SettingSliders.Stepped(panel, "Guide Opacity", Framing.GuideOpacity, Percent, 1f, "F0", "%");
             SettingSliders.Stepped(panel, "Darken Outside", Framing.Darkening, Percent, 1f, "F0", "%");
+        }
+
+        private static void DrawColor(IPanelSurface panel, string label, ConfigEntry<string> entry)
+        {
+            if (!CasterConfig.AdvancedMode.Value) return;
+            panel.Label(label);
+            HexColorControl.Draw(panel, entry);
         }
 
         private static void DrawInsets(IPanelSurface panel)
@@ -112,8 +119,7 @@ namespace Zetori.UI.Panels
             Letterbox.Shape.Value = shape;
             if (shape == LetterboxShape.CustomRatio) SettingSliders.Stepped(panel, "Ratio", Letterbox.CustomRatio, 1f, 0.01f, "F2", ":1");
             if (shape == LetterboxShape.CustomThickness) SettingSliders.Stepped(panel, "Thickness", Letterbox.Thickness, Percent, 1f, "F0", "%");
-            panel.Label("Bar Color");
-            if (CasterConfig.AdvancedMode.Value) HexColorControl.Draw(panel, Letterbox.Color);
+            DrawColor(panel, "Bar Color", Letterbox.Color);
             SettingSliders.Stepped(panel, "Opacity", Letterbox.Opacity, Percent, 1f, "F0", "%");
             SettingSliders.Stepped(panel, "Open Time", Letterbox.Duration, 1f, 0.05f, "F2", "s");
             int easing = Math.Max(0, Array.IndexOf(Easings, Letterbox.Easing.Value));

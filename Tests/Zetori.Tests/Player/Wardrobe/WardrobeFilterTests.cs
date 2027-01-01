@@ -11,10 +11,10 @@ namespace Zetori.Tests.Player.Wardrobe
     public sealed class WardrobeFilterTests
     {
         [Fact]
-        public void WardrobeStartsHiddenAndLeavesHomeAlone()
+        public void WardrobeGetsNoUnopenedDotAndLeavesHomeAlone()
         {
-            Assert.True(PanelCatalog.OpensHidden(PanelId.Wardrobe));
-            Assert.False(PanelCatalog.OpensHidden(PanelId.Player));
+            Assert.True(PanelCatalog.Unmarked(PanelId.Wardrobe));
+            Assert.False(PanelCatalog.Unmarked(PanelId.Player));
             Assert.False(PanelCatalog.IsAutoRefPart(PanelId.Wardrobe));
             Assert.Equal("Wardrobe", PanelCatalog.Title(PanelId.Wardrobe));
             Assert.Equal("Zetori Home", PanelCatalog.Title(PanelId.Main));

@@ -39,7 +39,7 @@ namespace Zetori.UI.Tips
                     () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the app, then press it again to bring it back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
                 new TourStep<PanelId>(
-                    () => "Give the game a new look: pick a look and a sky under the picture.",
+                    () => "Give the game a new look: pick one of the pictures at the top of this page. The sky has its own page, Sky And Time.",
                     PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
                 new TourStep<PanelId>(
                     () => "Save your setup as a preset on the Presets page, then pick it as the default so it loads every time.",

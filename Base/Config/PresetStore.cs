@@ -69,13 +69,15 @@ namespace Zetori.Base.Config
 
         public void Delete(string name) => File.Delete(PathOf(name));
 
-        public static string Sanitize(string name)
+        public static string Sanitize(string name) => Typed(name).TrimEnd();
+
+        public static string Typed(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return string.Empty;
             var builder = new System.Text.StringBuilder(name.Length);
-            foreach (char c in name.Trim())
+            foreach (char c in name)
                 if (char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_') builder.Append(c);
-            return builder.ToString().Trim();
+            return builder.ToString().TrimStart();
         }
 
         public static string? Step(string[] names, string? current, int step)

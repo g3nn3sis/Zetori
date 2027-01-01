@@ -39,6 +39,7 @@ namespace Zetori.Hud.Overlays.Glass
         private readonly RectTransform root;
         private readonly RectTransform panel;
         private readonly GlassPane pane;
+        private Color tint;
 
         internal GlassLeaderboard(RectTransform canvas)
         {
@@ -68,8 +69,8 @@ namespace Zetori.Hud.Overlays.Glass
             if (target.Name.fontStyle != style) target.Name.fontStyle = style;
             SetActive(target.Plate, row.Selected);
             target.Face.Show(row.Skin, row.Tagged);
-            if (index == 0) pane.Tint = Color.clear;
-            if (row.Selected) pane.Tint = GlassColors.TintOf(row.Color);
+            if (index == 0) tint = Color.clear;
+            if (row.Selected) tint = GlassColors.TintOf(row.Color);
             ShowFps(target.Fps, ref target.FpsValue, row);
             if (row.ShowFps && row.Fps >= FrameRateThresholds.Good && target.Fps.color != GlassColors.Dim) target.Fps.color = GlassColors.Dim;
             ShowIcon(target.Platform, row.ShowIcon, row.Icon);
@@ -79,6 +80,7 @@ namespace Zetori.Hud.Overlays.Glass
         {
             for (int i = index; i < rows.Count; i++) SetActive(rows[i].Go, false);
             SetActive(panel.gameObject, index > 0);
+            pane.Tint = tint;
         }
 
         private Row RowAt(int index)

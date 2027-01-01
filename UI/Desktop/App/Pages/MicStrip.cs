@@ -25,7 +25,7 @@ namespace Zetori.UI.Desktop.App.Pages
             Rect area = canvas.Take(Height);
             bool sound = MicOutput.IsPlaying(MicLane.Sound), speech = !sound && MicOutput.IsPlaying(MicLane.Speech);
             bool busy = SoundboardPlayer.IsBusy || TypedSpeech.IsBusy;
-            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, 0, 0);
+            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, 0);
             float split = area.x + area.width * WaveShare, stop = canvas.ButtonWidth("Stop");
             if (canvas.Button(new Rect(area.xMax - Padding - stop, area.center.y - canvas.Line / 2, stop, canvas.Line), "Stop", enabled: busy)) Stop();
             if (!canvas.Painting) return;

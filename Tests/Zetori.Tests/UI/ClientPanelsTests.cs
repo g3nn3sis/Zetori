@@ -62,7 +62,7 @@ namespace Zetori.Tests.UI
         {
             var id = (PanelId)index;
             Assert.False(PanelCatalog.DesktopOnly(id));
-            Assert.False(PanelCatalog.OpensHidden(id));
+            Assert.False(PanelCatalog.Unmarked(id));
         }
 
         [Fact]

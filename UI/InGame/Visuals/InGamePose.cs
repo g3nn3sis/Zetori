@@ -23,8 +23,6 @@ namespace Zetori.UI.InGame.Visuals
             Sink = sink;
         }
 
-        public bool IsIdentity => Scale == 1f && Offset == Vector2.zero && Sink == 0f;
-
         public Vector2 Apply(Vector2 point) =>
             Scale == 1f && Offset == Vector2.zero ? point : Pivot + (point - Pivot) * Scale + Offset;
 

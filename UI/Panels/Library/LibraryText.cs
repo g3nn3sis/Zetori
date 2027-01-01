@@ -17,10 +17,11 @@ namespace Zetori.UI.Panels.Library
             if (ReplayLibrary.Catalog.IsUnreadable(entry.Name)) return "Could not be read";
             ReplayFacts facts = entry.Info.Facts;
             if (facts.Version == 0) return "Reading...";
-            string players = facts.PlayerCount == 1 ? "1 player" : $"{facts.PlayerCount} players";
-            string summary = $"{DisplayFormat.Clock(facts.Duration)}, {players}";
+            string summary = $"{DisplayFormat.Clock(facts.Duration)}, {PlayerCount(facts)}";
             return facts.Map.Length > 0 ? $"{summary}, {facts.Map}" : summary;
         }
+
+        internal static string PlayerCount(ReplayFacts facts) => facts.PlayerCount == 1 ? "1 player" : $"{facts.PlayerCount} players";
 
         internal static string Stored(ReplayEntry entry) =>
             $"{DisplayFormat.FileSize(entry.Size)}, saved {Time(entry.Date)}";

@@ -15,7 +15,7 @@ namespace Zetori.UI.Panels.Controls
         {
             if (VrCameraRig.HeadsetActive) return;
             panel.Button("Edit HUD Layout", HudEditor.Begin);
-            panel.Hint($"Hide the panels and move or resize the overlays with the mouse. {KeyNames.Of(CasterConfig.EditHudKey.Value)} does the same.");
+            panel.Hint($"Hide the app and move or resize the overlays with the mouse. {KeyNames.Of(CasterConfig.EditHudKey.Value)} does the same.");
         }
     }
 }

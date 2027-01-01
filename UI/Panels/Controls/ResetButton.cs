@@ -8,8 +8,8 @@ namespace Zetori.UI.Panels.Controls
 {
     internal sealed class ResetButton
     {
-        private const string Title = "Reset Panel";
-        private const string Help = "Put this panel's settings back to their defaults.";
+        private const string Title = "Reset Page";
+        private const string Help = "Put this page's settings back to their defaults.";
 
         private readonly string panelTitle, message;
         private readonly ConfigEntryBase[] entries;

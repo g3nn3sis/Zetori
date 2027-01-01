@@ -15,7 +15,6 @@ namespace Zetori.UI.InGame.Companions
     internal sealed class CompanionWing : IDisposable
     {
         internal const float Width = 0.2f;
-        internal const float FullHeight = InGameMetrics.FaceHalfHeight * 2f;
         private const float HalfWidth = Width * 0.5f;
         private const float Margin = 0.009f;
         internal const float ContentWidth = Width - Margin * 2f;

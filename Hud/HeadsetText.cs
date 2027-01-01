@@ -74,8 +74,6 @@ namespace Zetori.Hud
                 if (rows[i].gameObject.activeSelf) rows[i].gameObject.SetActive(false);
         }
 
-        internal void Include(Renderer renderer) => renderers.Add(renderer);
-
         internal void ApplyFont(TMP_FontAsset? font = null)
         {
             font ??= HudFonts.CurrentFont;

@@ -17,11 +17,8 @@ namespace Zetori.UI.Gradients
 
         internal const int MinimumStops = GradientRamp.MinimumStops;
         internal const int MaximumStops = GradientRamp.MaximumStops;
-        internal const int RampLength = GradientRamp.RampLength;
 
         internal static bool Active => Ramp.Active;
-
-        internal static bool Animated => Ramp.Animated;
 
         internal static GradientDirection Direction => Ramp.Direction;
 

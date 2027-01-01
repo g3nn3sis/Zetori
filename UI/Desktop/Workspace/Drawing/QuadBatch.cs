@@ -208,7 +208,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 
         private static Mesh CreateMesh(int room)
         {
-            var created = new Mesh { name = "Zetori Panel Quads", hideFlags = HideFlags.HideAndDontSave };
+            var created = new Mesh { name = "Zetori Window Quads", hideFlags = HideFlags.HideAndDontSave };
             created.MarkDynamic();
             created.SetVertexBufferParams(room * 4, Layout);
             var indices = new ushort[room * 6];
@@ -243,7 +243,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             MethodInfo? getter = typeof(GUI).Assembly.GetType("UnityEngine.GUIClip")
                 ?.GetProperty("visibleRect", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)?.GetGetMethod(true);
             if (getter != null && getter.ReturnType == typeof(Rect)) return (Func<Rect>)Delegate.CreateDelegate(typeof(Func<Rect>), getter);
-            Log.Warning("Panel drawing falls back to single textures: this Unity version hides the clip area.");
+            Log.Warning("Window drawing falls back to single textures: this Unity version hides the clip area.");
             return null;
         }
 

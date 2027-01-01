@@ -188,13 +188,13 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool PlainButton(Rect area, string caption, bool available = true) => Activate(area, caption, available);
 
-        internal bool QuietButton(Rect area, string caption, Color? ink = null)
+        internal bool QuietButton(Rect area, string caption)
         {
             bool clicked = Press(area);
             if (Event.current.type != EventType.Repaint) return clicked;
             float level = Lit(area);
             skin.DrawWash(area, WashAlpha * level);
-            Caption(area, caption, flat!, Mathf.Lerp(RestingIcon, 1, level), ink: ink);
+            Caption(area, caption, flat!, Mathf.Lerp(RestingIcon, 1, level));
             return clicked;
         }
 

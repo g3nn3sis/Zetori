@@ -37,8 +37,6 @@ namespace Zetori.Hud.Looks
         internal static bool Supports(LookOverlay overlay, HudStyle style) =>
             (overlay == LookOverlay.Scoreboard ? HudStyles.ForScoreboard : HudStyles.Shared).Contains(style);
 
-        internal static bool HasPosition(LookOverlay overlay) => overlay != LookOverlay.ClosestLava;
-
         internal static HudSlot? SlotOf(LookOverlay overlay) => overlay switch
         {
             LookOverlay.Scoreboard => HudSlot.Scoreboard,

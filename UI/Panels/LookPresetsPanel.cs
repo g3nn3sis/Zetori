@@ -22,7 +22,7 @@ namespace Zetori.UI.Panels
         internal void Draw(IPanelSurface panel)
         {
             string[] looks = LookPresets.Names;
-            name = panel.TextField(name, NameLength, Presets.Sanitize);
+            name = panel.TextField(name, NameLength, Presets.Typed);
             panel.Hint("Type a name for the look to save.");
             string target = name.Trim();
             bool exists = looks.Contains(target, StringComparer.OrdinalIgnoreCase);
@@ -58,7 +58,7 @@ namespace Zetori.UI.Panels
         {
             using (panel.Row())
             {
-                renameText = panel.TextField(renameText, NameLength, Presets.Sanitize);
+                renameText = panel.TextField(renameText, NameLength, Presets.Typed);
                 panel.Hint("Type a new name for this look.");
                 panel.Button("Save", () => CommitRename(look), LookPresets.IsAllowed(renameText.Trim()));
                 panel.Hint("Save the new look name.");

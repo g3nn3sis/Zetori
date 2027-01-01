@@ -10,15 +10,6 @@ namespace Zetori.Tests.Hud
     public sealed class HudStylesTests
     {
         [Fact]
-        public void NextAdvances() => Assert.Equal(HudStyle.Classic, HudStyles.Next(HudStyle.Glass, 1));
-
-        [Fact]
-        public void NextWrapsForward() => Assert.Equal(HudStyle.Glass, HudStyles.Next(HudStyle.Classic, 1));
-
-        [Fact]
-        public void NextWrapsBackward() => Assert.Equal(HudStyle.Classic, HudStyles.Next(HudStyle.Glass, -1));
-
-        [Fact]
         public void NameIsEnumName() => Assert.Equal("Glass", HudStyles.Name(HudStyle.Glass));
 
         [Fact]

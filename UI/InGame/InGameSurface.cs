@@ -187,8 +187,6 @@ namespace Zetori.UI.InGame
 
         public void Spacer() => Add(InGameElementKind.Spacer, string.Empty, 0f, false);
 
-        public InGameElement Reserve(float height) => Add(InGameElementKind.Spacer, string.Empty, height, false);
-
         public void Spot(int first, object subject)
         {
             if (Pointed >= first && Pointed < Count) spotted = subject;

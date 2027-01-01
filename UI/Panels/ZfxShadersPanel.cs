@@ -19,7 +19,6 @@ namespace Zetori.UI.Panels
         private const int CardColumns = 3;
 
         private static readonly ZfxGroup[] Groups = (ZfxGroup[])Enum.GetValues(typeof(ZfxGroup));
-        private static readonly string[] PresetNames = ZfxPresets.All.Select(preset => preset.Name).ToArray();
         private static readonly ZfxControl[] QuickControls =
         {
             ZfxControl.Exposure, ZfxControl.Saturation, ZfxControl.Bloom, ZfxControl.Fog, ZfxControl.OwnLight, ZfxControl.LampLight, ZfxControl.LiveRays, ZfxControl.WorldShadows, ZfxControl.EyeAdjustment, ZfxControl.Reflections, ZfxControl.Puddles
@@ -31,7 +30,6 @@ namespace Zetori.UI.Panels
         {
             DrawState(panel);
             if (panel is InGameSurface surface) DrawHeadset(surface);
-            else DrawDesktop(panel);
         }
 
         internal static void DrawAdjustments(IPanelSurface panel)
@@ -50,15 +48,6 @@ namespace Zetori.UI.Panels
         }
 
         internal static string Summary() => Settings.Enabled.Value ? Settings.Preset.Value : "Off";
-
-        private static void DrawDesktop(IPanelSurface panel)
-        {
-            int current = Array.IndexOf(PresetNames, Settings.Preset.Value);
-            int chosen = panel.Choice("Preset", current, PresetNames);
-            panel.Hint(current >= 0 ? ZfxPresets.All[current].Description : Settings.Preset.Description.Description);
-            if (chosen != current && chosen >= 0) PresetPicker.Use(ZfxPresets.All[chosen]);
-            DrawGroups(panel);
-        }
 
         private static void DrawGroups(IPanelSurface panel)
         {

@@ -13,7 +13,6 @@ using Zetori.Shared;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Zetori.UI.InGame;
 
 namespace Zetori.UI.Panels
 {
@@ -79,10 +78,8 @@ namespace Zetori.UI.Panels
 
         private void DrawWardrobeButton(IPanelSurface panel)
         {
-            bool headset = panel is InGameSurface;
-            bool open = !headset && PanelVisibility.IsShown(PanelId.Wardrobe);
-            panel.Button(open ? "Close Wardrobe" : "Wardrobe", headset ? owner.Wardrobe.OpenHeadset : owner.ToggleWardrobe);
-            panel.Hint("Open or close your cosmetics and outfit editor.");
+            panel.Button("Wardrobe", owner.Wardrobe.OpenHeadset);
+            panel.Hint("Open your cosmetics and outfit editor.");
         }
 
         internal static void DrawIdentity(IPanelSurface panel)
@@ -265,7 +262,7 @@ namespace Zetori.UI.Panels
 
         private void DrawSavedPresets(IPanelSurface panel)
         {
-            presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
+            presetName = panel.TextField(presetName, PresetNameLength, Presets.Typed);
             panel.Hint("Type a name for the preset to save.");
             panel.Button("Save Preset", () => ConfirmSavePreset(panel), PresetCatalog.IsPreset(presetName.Trim()));
             panel.Hint("Save every setting except ZFX and Skies under the name above, to load again later. Those two are saved in Look Presets.");
@@ -335,7 +332,7 @@ namespace Zetori.UI.Panels
         {
             using (panel.Row())
             {
-                renameText = panel.TextField(renameText, PresetNameLength, Presets.Sanitize);
+                renameText = panel.TextField(renameText, PresetNameLength, Presets.Typed);
                 panel.Hint("Type a new name for this preset.");
                 panel.Button("Save", () => CommitRename(name), PresetCatalog.IsPreset(renameText.Trim()));
                 panel.Hint("Save the new preset name.");

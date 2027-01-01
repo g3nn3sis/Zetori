@@ -189,7 +189,7 @@ namespace Zetori.UI
                     panels = new PanelOrchestrator();
                     panels.Veil(true);
                     ApplyDefaultPreset(panels);
-                    StartupTiming.Report("creating the desktop panels", watch);
+                    StartupTiming.Report("creating the app", watch);
                 }
                 DesktopHost.Instance.SyncTheme();
                 panels.Reveal(true);
@@ -198,7 +198,7 @@ namespace Zetori.UI
             catch (Exception e)
             {
                 warmDraws = WarmDraws;
-                Log.ExceptionOnce("desktop-panels-prepare", e, "Preparing the desktop panels failed");
+                Log.ExceptionOnce("app-prepare", e, "Preparing the app failed");
             }
         }
 

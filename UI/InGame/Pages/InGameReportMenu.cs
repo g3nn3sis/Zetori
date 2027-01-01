@@ -60,11 +60,6 @@ namespace Zetori.UI.InGame.Pages
 
         internal void Reset() => openFor = null;
 
-        internal void KeepOpenOnlyFor(IEnumerable<NetPlayer?> players)
-        {
-            if (openFor != null && !players.Contains(openFor)) openFor = null;
-        }
-
         private void DrawOptions()
         {
             GorillaPlayerScoreboardLine line = drawingLine!;

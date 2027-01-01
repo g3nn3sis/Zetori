@@ -153,5 +153,9 @@ namespace Zetori.Base.Config
         }
 
         internal static string Sanitize(string name) => PresetStore.Sanitize(name);
+
+        internal static string Typed(string name) => PresetStore.Typed(name);
+
+        internal static string Typed(string before, string now) => now == before ? before : Typed(now);
     }
 }

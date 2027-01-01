@@ -53,8 +53,8 @@ namespace Zetori.UI.Discovery
                 20f),
             new FeatureHint<PanelId>(
                 "WatchClip",
-                () => "Saved. Open Replay to watch it back from any angle and jump between highlights.",
-                PanelId.Replay,
+                () => "Saved. Open Replays to watch it back from any angle and jump between highlights.",
+                PanelId.ReplayLibrary,
                 () => signals.ReplaySavedRecently,
                 () => signals.PlayedReplay,
                 2f, true),
@@ -95,7 +95,7 @@ namespace Zetori.UI.Discovery
                 300f),
             new FeatureHint<PanelId>(
                 "ZfxPresets",
-                () => "ZFX Shaders comes with ten presets, from First Light to Milky Way. Most bring their own hour and sky.",
+                () => $"ZFX Shaders comes with {ZfxPresets.All.Count} presets, from First Light to Milky Way. Most bring their own hour and sky.",
                 PanelId.Zfx,
                 () => CasterConfig.Zfx.Enabled.Value && InRoom,
                 () => CasterConfig.Zfx.Preset.Value != ZfxPresets.DefaultName || ExploredPanels.IsExplored(PanelId.Zfx),
@@ -148,7 +148,7 @@ namespace Zetori.UI.Discovery
                 90f),
             new FeatureHint<PanelId>(
                 "VrUnopened",
-                () => "Panels you haven't opened yet have a dot on the Zetori panel's home page.",
+                () => "Pages you haven't opened yet have a dot on the Zetori panel's home page.",
                 null,
                 () => signals.PanelOpenings >= 1 && AnyUnopenedPanel,
                 () => ExploredPanels.ExploredThisLaunch >= 3,

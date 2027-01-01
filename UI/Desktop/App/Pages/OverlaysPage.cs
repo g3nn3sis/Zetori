@@ -132,7 +132,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             PanelId id = AppOverlays.All[index];
             ConfigEntry<bool> entry = AppOverlays.Switch(id);
-            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area), 0);
+            if (canvas.Painting) canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area));
             entry.Value = canvas.Window.Switch(new Rect(area.xMax - 44, area.y + 6, 38, 24), entry.Value);
             if (canvas.Window.Pressed(area)) chosen = id;
             if (!canvas.Painting) return;

@@ -51,12 +51,12 @@ namespace Zetori.UI.Panels.AutoRef
             {
                 if (!CasterConfig.AdvancedMode.Value && !AutoRefController.IsRunning) panel.Label(SimpleNext);
                 panel.Button("Disable AutoRef", AutoRefController.Disable);
-                panel.Hint("Turn AutoRef off: end any match, hand tagging back and close the AutoRef panels.");
+                panel.Hint("Turn AutoRef off: end any match, hand tagging back and close its sections.");
                 return;
             }
             if (!AutoRefController.CanEnable) panel.Label(PrivateRoomOnly);
             panel.Button("Enable AutoRef", AutoRefController.Enable, AutoRefController.CanEnable);
-            panel.Hint("Turn AutoRef on and open its Match, Teams, Rules and Flags & Warnings panels. Only works in a private room; joining a public room turns it off.");
+            panel.Hint("Turn AutoRef on and open its Match, Teams, Rules and Flags & Warnings sections. Only works in a private room; joining a public room turns it off.");
         }
 
         internal static void DrawMatch(IPanelSurface panel)
