@@ -308,6 +308,7 @@ namespace Zetori.Zfx.Shaders
                 PlayerCount = players.Count,
                 PlayerMoves = players.Moves,
                 Night = sky.Night,
+                PaintedMap = 1f - mapLight.Changing,
                 CloudOffset = cloudOffset,
                 CloudShare = 1f - rain
             };

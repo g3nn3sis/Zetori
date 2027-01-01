@@ -10,6 +10,8 @@
 
 static const float2 ZfxPaintedMoon = float2(0.24, 0.32);
 static const float ZfxLampMistGain = 1.3;
+static const float ZfxRoomDensity = 0.055;
+static const float ZfxRoomMist = 0.0045;
 
 struct ZfxGeometry
 {
@@ -595,7 +597,7 @@ float3 ZfxLampMist(float2 uv, float depth)
         float gathered = (atan((distance - along) / core) + atan(along / core)) / core;
         float share = apart / range;
         float edge = 1.0 - share * share;
-        float thick = sqrt(_ZfxFog.x * 0.01) * exp(-_ZfxFog.y * max(_ZfxLamps[i].y - _ZfxFog.z, 0.0));
+        float thick = max(sqrt(_ZfxFog.x * 0.01) * exp(-_ZfxFog.y * max(_ZfxLamps[i].y - _ZfxFog.z, 0.0)), _ZfxRoom.x * _ZfxRoom.y * ZfxRoomMist);
         float clear = exp(-max(along, 0.0) * thick);
         float toward = saturate(along / max(length(offset), 0.5));
         float forward = lerp(0.3, 1.0, toward * toward * toward * toward);
@@ -604,21 +606,47 @@ float3 ZfxLampMist(float2 uv, float depth)
     return glow * ZfxLampMistGain;
 }
 
-float4 ZfxLampAirFragment(ZfxVaryings input) : SV_Target
+float3 ZfxGlowAround(float2 uv)
+{
+    float2 reach = float2(_ZfxSize.y * _ZfxSize.z, 1.0) * 0.035;
+    float3 glow = ZFX_LINEAR(_ZfxGlowAround, uv).rgb * 2.0;
+    glow += ZFX_LINEAR(_ZfxGlowAround, uv + float2(reach.x, reach.y)).rgb;
+    glow += ZFX_LINEAR(_ZfxGlowAround, uv + float2(-reach.x, reach.y)).rgb;
+    glow += ZFX_LINEAR(_ZfxGlowAround, uv + float2(reach.x, -reach.y)).rgb;
+    glow += ZFX_LINEAR(_ZfxGlowAround, uv - reach).rgb;
+    return ZfxExpand(glow / 6.0);
+}
+
+float ZfxRoomShare(float2 uv) { return _ZfxRoom.x * lerp(1.0 - ZFX_POINT(_ZfxShadow, uv).b, 1.0, _ZfxRoom.y); }
+
+float4 ZfxRoomAir(float2 uv, float depth)
+{
+    if (_ZfxRoom.x <= 0.0 || ZfxIsSky(depth)) return 0.0;
+    float away = max(depth - 1.5, 0.0);
+    float opacity = (1.0 - exp(-away * ZfxRoomDensity)) * 0.75 * ZfxRoomShare(uv);
+    float3 glow = ZfxGlowAround(uv);
+    return float4(lerp(ZfxLuma(glow), glow, 1.25) * 0.9, opacity);
+}
+
+float4 ZfxAirLightFragment(ZfxVaryings input) : SV_Target
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     float depth = ZfxHalfLinearDepth(input.uv);
-    return ZfxIsHidden(depth) ? 0.0 : float4(ZfxLampMist(input.uv, depth), 1.0);
+    if (ZfxIsHidden(depth)) return 0.0;
+    float4 room = ZfxRoomAir(input.uv, depth);
+    float3 light = max(room.rgb, 0.0) * room.a;
+    if (_ZfxLampSettings.x > 0.5) light += ZfxLampMist(input.uv, depth);
+    return float4(light, room.a);
 }
 
-float3 ZfxReadLampAir(float2 uv, float depth)
+float4 ZfxReadAirLight(float2 uv, float depth)
 {
     float2 size = max(floor(_ZfxHalfSize.xy * 0.5), 1.0);
     float2 position = uv * size - 0.5;
     float2 base = floor(position);
     float2 blend = position - base;
     depth = min(depth, _ZfxSky.x);
-    float3 light = 0.0;
+    float4 light = 0.0;
     float total = 0.0;
     for (int i = 0; i < 4; i++)
     {
@@ -626,7 +654,7 @@ float3 ZfxReadLampAir(float2 uv, float depth)
         float2 corner = (base + offset + 0.5) / size;
         float2 bilinear = lerp(1.0 - blend, blend, offset);
         float weight = (bilinear.x * bilinear.y + 0.001) / (0.02 + abs(min(ZfxHalfLinearDepth(corner), _ZfxSky.x) - depth) / depth);
-        light += ZFX_POINT(_ZfxLampAir, corner).rgb * weight;
+        light += ZFX_POINT(_ZfxAirLight, corner) * weight;
         total += weight;
     }
     return light / total;
@@ -913,7 +941,12 @@ float4 ZfxLightFragment(ZfxVaryings input) : SV_Target
     float3 color = sky ? ZfxExpand(source) : ZfxLitSurface(input.uv, depth, source, air);
     if (_ZfxAir.x > 0.0 && !sky) color = ZfxVeil(color, ZfxHaze(input.uv, depth, air));
     if (_ZfxFog.x > 0.0) color = ZfxVeil(color, ZfxMist(input.uv, depth, air));
-    if (_ZfxFog.x > 0.0 && _ZfxLampSettings.x > 0.5) color += ZfxReadLampAir(input.uv, depth);
+    [branch]
+    if (_ZfxRoom.z > 0.5)
+    {
+        float4 glowing = ZfxReadAirLight(input.uv, depth);
+        color = color * (1.0 - glowing.a) + glowing.rgb;
+    }
     return float4(ZfxCompress(color * through + ZfxExpand(front)), 1.0);
 }
 

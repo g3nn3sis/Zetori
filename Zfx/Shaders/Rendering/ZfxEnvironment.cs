@@ -27,6 +27,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         internal Matrix4x4 SunCoverMatrix;
         internal Vector4[]? Players;
         internal int PlayerCount;
+        internal float PaintedMap;
         internal Vector4[]? PlayerMoves;
         internal float Night;
         internal Texture? SkyCover;

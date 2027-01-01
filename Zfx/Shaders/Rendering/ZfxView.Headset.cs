@@ -40,6 +40,7 @@ namespace Zetori.Zfx.Shaders.Rendering
         {
             TextureHandle halfDepth = RecordGeometry(graph, depth, out TextureHandle normal);
             RecordRayTracing(graph, picture, halfDepth, normal, out TextureHandle light, out TextureHandle shadow, out TextureHandle reflection);
+            TextureHandle glow = Rooms ? RecordGlowAround(graph, picture) : TextureHandle.nullHandle;
             TextureHandle rays = CastsRays ? RecordRays(graph, picture, halfDepth) : TextureHandle.nullHandle;
             TextureHandle shafts = CastsShafts ? RecordShafts(graph, halfDepth) : TextureHandle.nullHandle;
             var shading = new Shading
@@ -56,6 +57,7 @@ namespace Zetori.Zfx.Shaders.Rendering
             Read(ZfxShaderIds.HalfNormal, normal);
             Read(ZfxShaderIds.Light, light);
             Read(ZfxShaderIds.Shadow, shadow);
+            Read(ZfxShaderIds.GlowAround, glow);
             Read(ZfxShaderIds.Reflection, reflection);
             Read(ZfxShaderIds.Rays, rays);
             Read(ZfxShaderIds.Shafts, shafts);

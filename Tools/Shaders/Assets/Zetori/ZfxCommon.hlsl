@@ -29,7 +29,9 @@ TEXTURE2D_X(_ZfxRays);
 TEXTURE2D(_ZfxLut);
 TEXTURE2D(_ZfxSkyMap);
 TEXTURE2D_X(_ZfxShafts);
-TEXTURE2D_X(_ZfxLampAir);
+TEXTURE2D_X(_ZfxAirLight);
+TEXTURE2D_X(_ZfxGlowAround);
+TEXTURE2D_X(_ZfxClarityFit);
 TEXTURE2D(_ZfxSunCover);
 TEXTURE2D_X(_ZfxMeter);
 TEXTURE2D_X(_ZfxBaked);
@@ -104,6 +106,7 @@ float4 _ZfxRelit;
 float4 _ZfxRain;
 float4 _ZfxStyle;
 float4 _ZfxStyleColor;
+float4 _ZfxRoom;
 
 #define ZFX_EYE unity_StereoEyeIndex
 #define ZFX_POINT(tex, uv) SAMPLE_TEXTURE2D_X_LOD(tex, sampler_PointClamp, uv, 0)

@@ -180,6 +180,50 @@ float4 ZfxMotionFragment(ZfxVaryings input) : SV_Target
     return float4(sum / total, 1.0);
 }
 
+float ZfxStops(float3 light) { return log2(ZfxLuma(light) + 0.01); }
+
+float4 ZfxClarityReadFragment(ZfxVaryings input) : SV_Target
+{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    float2 sum = 0.0;
+    for (int i = 0; i < 4; i++)
+    {
+        float stops = ZfxStops(ZfxExpand(ZFX_LINEAR(_ZfxSource, input.uv + (float2(i & 1, i >> 1) * 2.0 - 1.0) * _ZfxSize.zw).rgb));
+        sum += float2(stops, stops * stops);
+    }
+    return float4(sum * 0.25, 0.0, 1.0);
+}
+
+float4 ZfxClarityFitFragment(ZfxVaryings input) : SV_Target
+{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    float2 sum = 0.0;
+    float total = 0.0;
+    for (int y = -3; y <= 3; y++)
+    {
+        for (int x = -3; x <= 3; x++)
+        {
+            float weight = exp(-(x * x + y * y) * 0.12);
+            sum += ZFX_LINEAR(_ZfxSource, input.uv + float2(x, y) * 2.0 * _ZfxTargetSize.zw).rg * weight;
+            total += weight;
+        }
+    }
+    sum /= total;
+    float spread = max(sum.y - sum.x * sum.x, 0.0);
+    float follows = spread / (spread + 0.3);
+    return float4(follows, sum.x * (1.0 - follows), 0.0, 1.0);
+}
+
+float ZfxClarity(float2 uv, float3 light)
+{
+    float2 texel = _ZfxSize.zw * 4.0;
+    float2 fit = ZFX_LINEAR(_ZfxClarityFit, uv + texel * float2(0.5, 0.5)).rg + ZFX_LINEAR(_ZfxClarityFit, uv + texel * float2(-0.5, 0.5)).rg;
+    fit += ZFX_LINEAR(_ZfxClarityFit, uv + texel * float2(0.5, -0.5)).rg + ZFX_LINEAR(_ZfxClarityFit, uv - texel * 0.5).rg;
+    fit *= 0.25;
+    float stops = ZfxStops(light);
+    return exp2(clamp((stops - fit.x * stops - fit.y) * _ZfxRoom.w, -0.9, 0.6));
+}
+
 float3 ZfxGrade(float3 color)
 {
     float size = _ZfxFinish.w;
@@ -447,6 +491,7 @@ float4 ZfxFinishFragment(ZfxVaryings input) : SV_Target
         color = lerp(color, saturate((color + (left + right + down + up) * weight) / (1.0 + 4.0 * weight)), saturate(_ZfxFinish.x * 4.0));
     }
     float3 light = ZfxExpand(color);
+    if (_ZfxRoom.w > 0.0) light *= ZfxClarity(uv, light);
     if (_ZfxFinish.y != 0.0 || _ZfxBloomSettings.z > 0.0)
     {
         float3 bloom = ZFX_LINEAR(_ZfxBloom, uv).rgb;

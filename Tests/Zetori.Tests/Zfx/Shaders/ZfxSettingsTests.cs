@@ -80,6 +80,19 @@ namespace Zetori.Tests.Zfx.Shaders
             Assert.Equal(expected, settings.Of(ZfxControl.MapLight).Value);
         }
 
+        [Theory]
+        [InlineData(ZfxPresets.DefaultName, 0.5f, 0.4f)]
+        [InlineData(ZfxPresets.Classic, 0f, 0f)]
+        [InlineData(ZfxPresets.ClearView, 0f, 0f)]
+        public void AStoredLookGetsItsPresetsRoomAirAndClarity(string preset, float air, float clarity)
+        {
+            settings.Use(ZfxPresets.Find(preset)!);
+            settings.Of(ZfxControl.Bloom).Value = 0.9f;
+            settings.Upgrade(Stored(control => control is not (ZfxControl.RoomAir or ZfxControl.Clarity)), sky);
+            Assert.Equal(air, settings.Of(ZfxControl.RoomAir).Value);
+            Assert.Equal(clarity, settings.Of(ZfxControl.Clarity).Value);
+        }
+
         [Fact]
         public void ARemovedPresetKeepsItsSlidersUnderNatural()
         {

@@ -30,6 +30,8 @@ namespace Zetori.Zfx.Shaders.Rendering
         Baked,
         Shade,
         Fuse,
-        LampAir
+        AirLight,
+        ClarityRead,
+        ClarityFit
     }
 }
