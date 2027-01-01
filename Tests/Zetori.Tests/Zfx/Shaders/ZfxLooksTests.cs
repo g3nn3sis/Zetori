@@ -129,9 +129,9 @@ namespace Zetori.Tests.Zfx.Shaders
         [Fact]
         public void EveryOtherPresetBringsItsOwnSky()
         {
-            Assert.InRange(ZfxPresets.All.Count, 5, 11);
+            Assert.InRange(ZfxPresets.All.Count, 5, 12);
             foreach (ZfxPreset preset in ZfxPresets.All)
-                Assert.Equal(preset.Name is not (ZfxPresets.DefaultName or ZfxPresets.Classic or ZfxPresets.ClearView), preset.Sky.HasValue);
+                Assert.Equal(preset.Name is not (ZfxPresets.DefaultName or ZfxPresets.Cozy or ZfxPresets.Classic or ZfxPresets.ClearView), preset.Sky.HasValue);
         }
 
         [Fact]

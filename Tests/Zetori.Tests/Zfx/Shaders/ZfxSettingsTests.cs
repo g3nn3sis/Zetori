@@ -95,6 +95,7 @@ namespace Zetori.Tests.Zfx.Shaders
 
         [Theory]
         [InlineData(ZfxPresets.DefaultName, true)]
+        [InlineData(ZfxPresets.Cozy, true)]
         [InlineData("Full Moon", true)]
         [InlineData(ZfxPresets.Classic, false)]
         [InlineData(ZfxPresets.ClearView, false)]
