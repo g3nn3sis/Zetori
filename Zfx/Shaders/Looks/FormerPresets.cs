@@ -16,7 +16,7 @@ namespace Zetori.Zfx.Shaders.Looks
 
         private static readonly ZfxPreset[] all =
         {
-            new ZfxPreset(ZfxPresets.DefaultName, string.Empty, NaturalBefore),
+            new ZfxPreset(ZfxPresets.Natural, string.Empty, NaturalBefore),
             new ZfxPreset("First Light", string.Empty, NaturalBefore,
                 (ZfxControl.Fog, 0.3f), (ZfxControl.FogHeight, 2.5f), (ZfxControl.LiveRays, 1.2f), (ZfxControl.Puddles, 0.2f), (ZfxControl.Exposure, 0f)) { Sky = SkyScene.At(7f, 0.9f, haze: 1.3f) },
             new ZfxPreset("Summer Noon", string.Empty, NaturalBefore,

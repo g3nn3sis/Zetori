@@ -33,9 +33,9 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Fact]
-        public void DefaultPresetIsTheDefaultLook()
+        public void NaturalIsTheLookEveryControlStartsFrom()
         {
-            ZfxPreset? preset = ZfxPresets.Find(ZfxPresets.DefaultName);
+            ZfxPreset? preset = ZfxPresets.Find(ZfxPresets.Natural);
             Assert.NotNull(preset);
             Assert.True(preset!.Look.Matches(new ZfxLook()));
             Assert.Null(ZfxPresets.Find("missing"));
@@ -131,7 +131,7 @@ namespace Zetori.Tests.Zfx.Shaders
         {
             Assert.InRange(ZfxPresets.All.Count, 5, 12);
             foreach (ZfxPreset preset in ZfxPresets.All)
-                Assert.Equal(preset.Name is not (ZfxPresets.DefaultName or ZfxPresets.Cozy or ZfxPresets.Classic or ZfxPresets.ClearView), preset.Sky.HasValue);
+                Assert.Equal(preset.Name is not (ZfxPresets.Natural or ZfxPresets.Cozy or ZfxPresets.Classic or ZfxPresets.ClearView), preset.Sky.HasValue);
         }
 
         [Fact]

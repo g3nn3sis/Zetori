@@ -8,17 +8,18 @@ namespace Zetori.Zfx.Shaders.Looks
 {
     internal static class ZfxPresets
     {
-        internal const string DefaultName = "Natural";
+        internal const string DefaultName = Cozy;
         internal const string Cozy = "Cozy";
+        internal const string Natural = "Natural";
         internal const string Classic = "Natural Classic";
         internal const string ClearView = "Clear View";
 
         private static readonly ZfxPreset[] all =
         {
-            new ZfxPreset(DefaultName, "Gorilla Tag in real light: a bright sun, cool shade, dark nights, and lamps and fires that light what is near them."),
             new ZfxPreset(Cozy, "The warm colours and soft light Gorilla Tag is painted in, with real sun, glowing lamps and crisp detail on top.", ClassicLook.Look,
                 (ZfxControl.OwnLight, 0.45f), (ZfxControl.MapLight, 1f), (ZfxControl.LampLight, 1f), (ZfxControl.LampColor, 0.7f), (ZfxControl.Materials, 1f), (ZfxControl.SnowSparkle, 0.6f), (ZfxControl.RoomAir, 0.5f), (ZfxControl.Fog, 0.14f),
                 (ZfxControl.BloomThreshold, 1.8f), (ZfxControl.Clarity, 0.6f), (ZfxControl.Exposure, 0.12f), (ZfxControl.Sharpen, 0.4f), (ZfxControl.Vignette, 0.3f), (ZfxControl.MotionBlur, 0.25f)),
+            new ZfxPreset(Natural, "Gorilla Tag in real light: a bright sun, cool shade, dark nights, and lamps and fires that light what is near them."),
             new ZfxPreset(Classic, "Natural as it was before: the light painted into the map, with softer contrast and a cool tint.", ClassicLook.Look),
             new ZfxPreset(ClearView, "For ranked play: crisp, bright and easy to read, and the lightest on your PC.", ClassicLook.Look,
                 (ZfxControl.Occlusion, 0f), (ZfxControl.Bounce, 0f), (ZfxControl.SkyLight, 0f), (ZfxControl.SunLight, 0f), (ZfxControl.SunShadows, 0f), (ZfxControl.WorldShadows, 0f), (ZfxControl.CloudShadows, 0f), (ZfxControl.LeafGlow, 0f), (ZfxControl.SurfaceDetail, 0f),

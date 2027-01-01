@@ -19,7 +19,7 @@ namespace Zetori.Sky
             HoldTime = config.Bind(Section, "Hold Time", false, "Keep Day & Night at the hour you set instead of following the game's clock. Match World Light sets the map to the same hour, on your screen only.");
             Hour = Range(config, "Hour", 12f, 0f, 24f, "The hour Day & Night shows while Hold Time is on. The sun rises at 6 and sets at 18.");
             Moon = config.Bind(Section, "Moon", MoonChoice.Changing, "Changing gives every night its own moon phase, and some nights none. The others keep one moon.");
-            OwnSky = config.Bind(Section, "Own Sky", string.Empty, "The sky you had before picking a ZFX preset with its own sky. Natural and Clear View bring it back.");
+            OwnSky = config.Bind(Section, "Own Sky", string.Empty, "The sky you had before picking a ZFX preset with its own sky. Cozy, Natural and Clear View bring it back.");
             MatchLight = config.Bind(Section, "Match World Light", true, "Set the map's own lighting to suit the sky you pick, and hold the time there. Also sets the map to the hour Day & Night is held at. On your screen only.");
             Brightness = Range(config, "Brightness", 1f, 0.2f, 2f, "How bright the sky is.");
             Saturation = Range(config, "Saturation", 1f, 0f, 1.6f, "Strength of the sky's colours.");

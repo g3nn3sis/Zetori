@@ -33,6 +33,32 @@ namespace Zetori.Tests.Zfx.Shaders
         private readonly ZfxSettings settings = new ZfxSettings(new ConfigFile(Path.Combine(Path.GetTempPath(), $"zetori-zfx-{Guid.NewGuid():N}.cfg"), false) { SaveOnConfigSet = false });
 
         [Fact]
+        public void ANewPlayerStartsWithCozy()
+        {
+            settings.Upgrade(Stored(_ => false), sky);
+            Assert.Equal(ZfxPresets.Cozy, settings.Preset.Value);
+            Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.Cozy)!.Look));
+        }
+
+        [Fact]
+        public void RestoringEveryDefaultGivesCozy()
+        {
+            settings.Use(ZfxPresets.Find(ZfxPresets.ClearView)!);
+            foreach (ConfigEntryBase entry in settings.All) entry.BoxedValue = entry.DefaultValue;
+            Assert.Equal(ZfxPresets.Cozy, settings.Preset.Value);
+            Assert.True(Current().Matches(ZfxPresets.Find(ZfxPresets.Cozy)!.Look));
+        }
+
+        [Fact]
+        public void SomeoneOnNaturalStaysOnNatural()
+        {
+            settings.Use(ZfxPresets.Find(ZfxPresets.Natural)!);
+            settings.Upgrade(Stored(_ => true), sky);
+            Assert.Equal(ZfxPresets.Natural, settings.Preset.Value);
+            Assert.True(Current().Matches(new ZfxLook()));
+        }
+
+        [Fact]
         public void AnUntouchedFormerNaturalMovesToTheNewOne()
         {
             UseFormerNatural();
@@ -68,7 +94,7 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
-        [InlineData(ZfxPresets.DefaultName, 1f)]
+        [InlineData(ZfxPresets.Natural, 1f)]
         [InlineData(ZfxPresets.Classic, 0f)]
         [InlineData(ZfxPresets.ClearView, 0f)]
         public void AStoredLookGetsItsPresetsMaterialsAndMapLight(string preset, float expected)
@@ -81,7 +107,7 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
-        [InlineData(ZfxPresets.DefaultName, 0.5f, 0.7f)]
+        [InlineData(ZfxPresets.Natural, 0.5f, 0.7f)]
         [InlineData(ZfxPresets.Classic, 0f, 0f)]
         [InlineData(ZfxPresets.ClearView, 0f, 0f)]
         public void AStoredLookGetsItsPresetsRoomAirAndClarity(string preset, float air, float clarity)
@@ -94,7 +120,7 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
-        [InlineData(ZfxPresets.DefaultName, true)]
+        [InlineData(ZfxPresets.Natural, true)]
         [InlineData(ZfxPresets.Cozy, true)]
         [InlineData("Full Moon", true)]
         [InlineData(ZfxPresets.Classic, false)]
@@ -112,7 +138,7 @@ namespace Zetori.Tests.Zfx.Shaders
             settings.Preset.Value = "Old Tape";
             settings.Of(ZfxControl.Grain).Value = 0.75f;
             settings.Upgrade(StoredBefore(), sky);
-            Assert.Equal(ZfxPresets.DefaultName, settings.Preset.Value);
+            Assert.Equal(ZfxPresets.Natural, settings.Preset.Value);
             Assert.Equal(0.75f, settings.Of(ZfxControl.Grain).Value);
         }
 
@@ -120,7 +146,7 @@ namespace Zetori.Tests.Zfx.Shaders
         public void AnUntouchedClassicNaturalMovesToTheNewLight()
         {
             settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
-            settings.Preset.Value = ZfxPresets.DefaultName;
+            settings.Preset.Value = ZfxPresets.Natural;
             settings.Upgrade(Stored(_ => true), sky);
             Assert.True(Current().Matches(new ZfxLook()));
         }
@@ -129,7 +155,7 @@ namespace Zetori.Tests.Zfx.Shaders
         public void AChangedClassicNaturalKeepsItsSliders()
         {
             settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
-            settings.Preset.Value = ZfxPresets.DefaultName;
+            settings.Preset.Value = ZfxPresets.Natural;
             settings.Of(ZfxControl.Bloom).Value = 0.9f;
             settings.Upgrade(Stored(_ => true), sky);
             Assert.Equal(0.9f, settings.Of(ZfxControl.Bloom).Value);
@@ -146,7 +172,7 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
-        [InlineData(ZfxPresets.DefaultName)]
+        [InlineData(ZfxPresets.Natural)]
         [InlineData("First Light")]
         [InlineData("Summer Noon")]
         [InlineData("Morning Mist")]
@@ -199,7 +225,7 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
-        [InlineData(ZfxPresets.DefaultName, 0, -0.2f, 0.08f, 0.7f, 0.3f)]
+        [InlineData(ZfxPresets.Natural, 0, -0.2f, 0.08f, 0.7f, 0.3f)]
         [InlineData("First Light", 0, 0f, 0.08f, 0.7f, 0.3f)]
         [InlineData("First Light", 1, 0.04f, -0.04f, 0.28f, 0.26f)]
         [InlineData("Last Light", 0, 0.1f, 0.08f, 0.7f, 0.3f)]
@@ -244,7 +270,7 @@ namespace Zetori.Tests.Zfx.Shaders
         private void UseFormerNatural()
         {
             settings.Use(ZfxPresets.Find(ZfxPresets.Classic)!);
-            settings.Preset.Value = ZfxPresets.DefaultName;
+            settings.Preset.Value = ZfxPresets.Natural;
             foreach ((ZfxControl control, float value) in FormerValues) settings.Of(control).Value = value;
         }
 
