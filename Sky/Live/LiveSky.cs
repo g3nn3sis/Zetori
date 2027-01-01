@@ -73,6 +73,7 @@ namespace Zetori.Sky.Live
             wind = new Vector2(Mathf.Repeat(wind.x, WindCycle), Mathf.Repeat(wind.y, WindCycle));
             brightness = settings.Brightness.Value;
             state = Read(Quaternion.Euler(0f, settings.Rotation.Value, 0f), clock.Plan.PhaseFor(settings.Moon.Value));
+            if (settings.Mountains.Value > 0f) maps.DrawPeaks(deltaTime);
             Share(settings, weight);
             bool refresh = !painted || Time.unscaledTime >= nextMap || !clock.Settled;
             if (refresh) nextMap = Time.unscaledTime + MapInterval;
@@ -127,6 +128,7 @@ namespace Zetori.Sky.Live
             Shader.SetGlobalVector(LiveSkyIds.Night, new Vector4(state.Night, settings.Stars.Value, settings.Galaxy.Value, plan.Seed));
             Shader.SetGlobalVector(LiveSkyIds.View, new Vector4(Exposure(state.Sun.y) * (1f - rain * 0.55f), settings.Brightness.Value, settings.Saturation.Value, Mathf.Clamp01(settings.Haze.Value * 0.4f)));
             Shader.SetGlobalVector(LiveSkyIds.Blend, new Vector4(maps.CloudBlend, time, weight, rain));
+            Shader.SetGlobalVector(LiveSkyIds.PeakView, new Vector4(settings.Mountains.Value, maps.PeakShare, 0f, 0f));
             Shader.SetGlobalMatrix(LiveSkyIds.Stars, Matrix4x4.Rotate(Quaternion.Inverse(turning)));
             Shader.SetGlobalMatrix(LiveSkyIds.GalaxyFrame, Matrix4x4.Rotate(Quaternion.Inverse(galaxy)));
         }

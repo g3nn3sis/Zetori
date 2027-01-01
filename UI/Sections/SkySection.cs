@@ -107,6 +107,7 @@ namespace Zetori.UI.Sections
             RangeSlider.Draw(surface, "Brightness", Settings.Brightness, "F2", "x");
             RangeSlider.Draw(surface, "Saturation", Settings.Saturation, "F2", "x");
             RangeSlider.Draw(surface, "Horizon Haze", Settings.Haze, "F2", "x");
+            RangeSlider.Draw(surface, "Mountains", Settings.Mountains, "F2", "x");
             RangeSlider.Draw(surface, "Stars", Settings.Stars, "F2", "x");
             RangeSlider.Draw(surface, "Galaxy", Settings.Galaxy, "F2", "x");
             RangeSlider.Draw(surface, "Cloud Amount", Settings.Clouds, "F2", "x");

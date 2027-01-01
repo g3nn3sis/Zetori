@@ -17,6 +17,11 @@ namespace Zetori.Sky.Live.Rendering
         private const int GalaxyPass = FirstPass + 2;
         private const int CloudPass = FirstPass + 3;
         private const int MapPass = FirstPass + 4;
+        private const int PeakPass = FirstPass + 5;
+        private const int PeakWidth = 4096;
+        private const int PeakHeight = 512;
+        private const int PeakColumn = 16;
+        private const float PeakFade = 2f;
         private const int NoiseSize = 96;
         private const int CloudSize = 1536;
         private const int CloudTiles = 8;
@@ -31,12 +36,17 @@ namespace Zetori.Sky.Live.Rendering
         private RenderTexture? air;
         private RenderTexture? galaxy;
         private RenderTexture? map;
+        private RenderTexture? peaks;
+        private int peakColumns;
+        private float peakShare;
         private float galaxySeed = float.NaN;
         private int tile;
         private int newest;
         private bool cloudsReady;
 
         internal Texture? Map => map;
+
+        internal float PeakShare => peakShare;
 
         internal float CloudBlend => cloudsReady ? tile / (float)AllTiles : 0f;
 
@@ -48,12 +58,13 @@ namespace Zetori.Sky.Live.Rendering
                 if (shader == null) return false;
                 material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             }
-            if (Ready(noise) && Ready(air) && Ready(galaxy) && Ready(map) && Array.TrueForAll(clouds, Ready)) return true;
+            if (Ready(noise) && Ready(air) && Ready(galaxy) && Ready(map) && Ready(peaks) && Array.TrueForAll(clouds, Ready)) return true;
             Release();
             noise = Create(NoiseSize, NoiseSize, GraphicsFormat.R8G8B8A8_UNorm, "Noise", TextureWrapMode.Repeat, NoiseSize);
             air = Create(128, 192, GraphicsFormat.R16G16B16A16_SFloat, "Air", TextureWrapMode.Clamp);
             galaxy = Create(2048, 512, GraphicsFormat.B10G11R11_UFloatPack32, "Galaxy", TextureWrapMode.Repeat);
             for (int i = 0; i < clouds.Length; i++) clouds[i] = Create(CloudSize, CloudSize, GraphicsFormat.R16G16B16A16_SFloat, $"Clouds {i}", TextureWrapMode.Clamp);
+            peaks = Create(PeakWidth, PeakHeight, GraphicsFormat.R8G8B8A8_UNorm, "Peaks", TextureWrapMode.Repeat);
             map = new RenderTexture(MapWidth, MapHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
             {
                 name = "_Zetori Live Map",
@@ -88,6 +99,24 @@ namespace Zetori.Sky.Live.Rendering
             if (refreshMap) Draw(map!, MapPass);
             Submit();
             if (refreshMap) map!.GenerateMips();
+        }
+
+        internal void DrawPeaks(float deltaTime)
+        {
+            Shader.SetGlobalTexture(LiveSkyIds.Peaks, peaks);
+            if (peakColumns * PeakColumn >= PeakWidth)
+            {
+                peakShare = Mathf.MoveTowards(peakShare, 1f, deltaTime / PeakFade);
+                return;
+            }
+            commands.Clear();
+            commands.SetRenderTarget(peaks);
+            commands.SetGlobalVector(LiveSkyIds.Target, SizeOf(peaks!));
+            commands.EnableScissorRect(new Rect(peakColumns * PeakColumn, 0f, PeakColumn, PeakHeight));
+            commands.DrawProcedural(Matrix4x4.identity, material, PeakPass, MeshTopology.Triangles, 3);
+            commands.DisableScissorRect();
+            Submit();
+            peakColumns++;
         }
 
         private void DrawClouds(int tiles)
@@ -172,6 +201,9 @@ namespace Zetori.Sky.Live.Rendering
             Drop(ref air);
             Drop(ref galaxy);
             Drop(ref map);
+            Drop(ref peaks);
+            peakColumns = 0;
+            peakShare = 0f;
             for (int i = 0; i < clouds.Length; i++) Drop(ref clouds[i]);
             galaxySeed = float.NaN;
             cloudsReady = false;

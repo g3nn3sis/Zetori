@@ -127,5 +127,14 @@ Shader "Hidden/Zetori/Sky Map"
             #include "ZetoriLiveBake.hlsl"
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "LivePeaks"
+            HLSLPROGRAM
+            #pragma fragment LivePeaksFragment
+            #include "ZetoriLiveBake.hlsl"
+            ENDHLSL
+        }
     }
 }

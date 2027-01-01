@@ -17,6 +17,8 @@ namespace Zetori.Sky.Live.Rendering
         internal static readonly int Weather = Shader.PropertyToID("_ZetoriLiveWeather");
         internal static readonly int CloudLight = Shader.PropertyToID("_ZetoriLiveCloudLight");
         internal static readonly int CloudColor = Shader.PropertyToID("_ZetoriLiveCloudColor");
+        internal static readonly int Peaks = Shader.PropertyToID("_ZetoriLivePeaks");
+        internal static readonly int PeakView = Shader.PropertyToID("_ZetoriLivePeakView");
         internal static readonly int Sun = Shader.PropertyToID("_ZetoriLiveSun");
         internal static readonly int Moon = Shader.PropertyToID("_ZetoriLiveMoon");
         internal static readonly int Night = Shader.PropertyToID("_ZetoriLiveNight");

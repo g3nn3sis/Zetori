@@ -10,13 +10,56 @@
 TEXTURE3D(_ZetoriLiveNoise);
 float4 _ZetoriLiveTarget;
 float4 _ZetoriLiveWeather;
-float4 _ZetoriLiveCloudLight;
-float4 _ZetoriLiveCloudColor;
 
 static const float LiveCloudBase = 1.2;
 static const float LiveCloudTop = 3.0;
 static const float LiveCirrusHeight = 9.0;
 static const float LiveCloudLoss = 16.0;
+
+static const float PeakNearest = 9.0;
+static const float PeakFurthest = 36.0;
+static const int PeakSteps = 320;
+
+float2 PeakHash(float2 cell)
+{
+    float3 value = frac(cell.xyx * float3(0.1031, 0.1030, 0.0973));
+    value += dot(value, value.yzx + 33.33);
+    return frac((value.xx + value.yz) * value.zy);
+}
+
+float PeakNoise(float2 position)
+{
+    float2 cell = floor(position);
+    float2 inside = position - cell;
+    float2 blend = inside * inside * inside * (inside * (inside * 6.0 - 15.0) + 10.0);
+    float4 corners;
+    for (int i = 0; i < 4; i++)
+    {
+        float2 offset = float2(i & 1, i >> 1);
+        corners[i] = dot(PeakHash(cell + offset) * 2.0 - 1.0, inside - offset);
+    }
+    return lerp(lerp(corners.x, corners.y, blend.x), lerp(corners.z, corners.w, blend.x), blend.y);
+}
+
+float PeakGround(float2 place, int octaves)
+{
+    float away = length(place);
+    float group = smoothstep(-0.28, 0.3, PeakNoise(place * 0.045 + 11.0) + 0.35 * PeakNoise(place * 0.11 + 31.0));
+    float2 spot = place * 0.115 + 0.35 * float2(PeakNoise(place * 0.21 + 3.0), PeakNoise(place * 0.21 + 57.0));
+    float ridge = 0.0;
+    float strength = 0.58;
+    float carried = 1.0;
+    for (int i = 0; i < octaves; i++)
+    {
+        float crest = 1.0 - abs(PeakNoise(spot)) * 1.8;
+        crest *= crest;
+        ridge += crest * strength * carried;
+        carried = saturate(crest * 1.3);
+        strength *= 0.48;
+        spot = float2(spot.x * 1.66 - spot.y * 1.2, spot.x * 1.2 + spot.y * 1.66) + 7.3;
+    }
+    return lerp(0.12, 1.0, group) * ridge * sqrt(ridge) * 4.1 * smoothstep(PeakNearest - 1.0, 17.0, away);
+}
 
 float2 LiveBakeUv(MapVaryings input) { return input.positionCS.xy * _ZetoriLiveTarget.zw; }
 
@@ -271,6 +314,36 @@ float4 LiveMapFragment(MapVaryings input) : SV_Target
     float height = (uv.y - 0.5) * PI;
     float3 direction = float3(sin(turn) * cos(height), sin(height), cos(turn) * cos(height));
     return float4(LiveSkyColor(direction, 0.01, false), 1.0);
+}
+
+float4 LivePeaksFragment(MapVaryings input) : SV_Target
+{
+    float2 uv = LiveBakeUv(input);
+    float angle = (uv.x - 0.5) * TWO_PI;
+    float2 forward = float2(sin(angle), cos(angle));
+    float rise = uv.y * LivePeakSlope;
+    float before = PeakNearest;
+    float away = PeakNearest;
+    bool found = false;
+    for (int i = 0; i < PeakSteps && !found; i++)
+    {
+        before = away;
+        away = PeakNearest * pow(PeakFurthest / PeakNearest, (i + 1.0) / PeakSteps);
+        found = PeakGround(forward * away, 7) > rise * away;
+    }
+    if (!found) return 0.0;
+    for (int refine = 0; refine < 6; refine++)
+    {
+        float middle = 0.5 * (before + away);
+        if (PeakGround(forward * middle, 7) > rise * middle) away = middle;
+        else before = middle;
+    }
+    float2 place = forward * away;
+    float width = away * 0.0016;
+    float height = PeakGround(place, 8);
+    float2 climb = float2(PeakGround(place + float2(width, 0.0), 8) - PeakGround(place - float2(width, 0.0), 8), PeakGround(place + float2(0.0, width), 8) - PeakGround(place - float2(0.0, width), 8)) / (2.0 * width);
+    float3 normal = normalize(float3(-climb.x, 1.0, -climb.y));
+    return float4(normal.xz * 0.5 + 0.5, away / LivePeakReach, 0.2 + 0.8 * saturate(height / LivePeakHeight));
 }
 
 #endif

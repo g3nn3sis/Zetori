@@ -30,6 +30,7 @@ namespace Zetori.Sky
             Stars = Range(config, "Stars", 1f, 0f, 2f, "Brightness of the twinkling and shooting stars in dark skies.");
             Galaxy = Range(config, "Galaxy", 1f, 0f, 3f, "Brightness of the galaxy that spans the Day & Night sky after dark.");
             Haze = Range(config, "Horizon Haze", 1f, 0f, 3f, "Soft haze where the sky meets the map.");
+            Mountains = Range(config, "Mountains", 1f, 0f, 1.5f, "How tall the snowy mountains on the Day & Night horizon are. 0 removes them.");
         }
 
         internal ConfigEntry<SkyMode> Mode { get; }
@@ -64,7 +65,9 @@ namespace Zetori.Sky
 
         internal ConfigEntry<float> Haze { get; }
 
-        internal ConfigEntryBase[] All => new ConfigEntryBase[] { Mode, Name, HoldTime, Hour, Moon, OwnSky, MatchLight, Brightness, Saturation, Rotation, Spin, CloudDrift, Clouds, Stars, Galaxy, Haze };
+        internal ConfigEntry<float> Mountains { get; }
+
+        internal ConfigEntryBase[] All => new ConfigEntryBase[] { Mode, Name, HoldTime, Hour, Moon, OwnSky, MatchLight, Brightness, Saturation, Rotation, Spin, CloudDrift, Clouds, Stars, Galaxy, Haze, Mountains };
 
         internal void Use(SkyScene? scene)
         {

@@ -9,11 +9,15 @@ TEXTURE2D(_ZetoriLiveAir);
 TEXTURE2D(_ZetoriLiveGalaxy);
 TEXTURE2D(_ZetoriLiveCloudsA);
 TEXTURE2D(_ZetoriLiveCloudsB);
+TEXTURE2D(_ZetoriLivePeaks);
 float4 _ZetoriLiveSun;
 float4 _ZetoriLiveMoon;
 float4 _ZetoriLiveNight;
 float4 _ZetoriLiveView;
 float4 _ZetoriLiveBlend;
+float4 _ZetoriLivePeakView;
+float4 _ZetoriLiveCloudLight;
+float4 _ZetoriLiveCloudColor;
 float4x4 _ZetoriLiveStars;
 float4x4 _ZetoriLiveGalaxyFrame;
 
@@ -27,6 +31,9 @@ static const float LiveMieLoss = 6.7e-3;
 static const float LiveSunSize = 0.014;
 static const float LiveCloudTexel = 1.0 / 1536.0;
 static const float LiveMoonSize = 0.026;
+static const float LivePeakSlope = 0.24;
+static const float LivePeakReach = 40.0;
+static const float LivePeakHeight = 5.0;
 
 float LiveHash(float3 value)
 {
@@ -272,6 +279,30 @@ float3 LiveSunDisc(float3 direction, float footprint)
     return pow(max(light, 0.0), 0.4) * (disc * 16.0 * _ZetoriLiveSun.w);
 }
 
+float4 LivePeaks(float3 direction, float3 rim)
+{
+    if (_ZetoriLivePeakView.x <= 0.0 || direction.y < -0.002) return 0.0;
+    float slope = direction.y / max(length(direction.xz), 1e-4) / (LivePeakSlope * _ZetoriLivePeakView.x);
+    if (slope >= 1.0) return 0.0;
+    float2 uv = float2(atan2(direction.x, direction.z) * (0.5 * INV_PI) + 0.5, clamp(slope, 0.001, 0.999));
+    float4 peak = SAMPLE_TEXTURE2D_LOD(_ZetoriLivePeaks, sampler_LinearRepeat, uv, 0);
+    float cover = saturate(peak.a * 5.0);
+    if (cover <= 0.01) return 0.0;
+    peak.rgb /= cover;
+    float height = saturate((peak.a / cover - 0.2) / 0.8) * LivePeakHeight;
+    float2 lean = peak.rg * 2.0 - 1.0;
+    float3 normal = float3(lean.x, sqrt(saturate(1.0 - dot(lean, lean))), lean.y);
+    float snow = smoothstep(0.95, 1.7, height + (normal.y - 0.62) * 1.8) * smoothstep(0.3, 0.55, normal.y);
+    float3 ground = lerp(float3(0.1, 0.115, 0.085), float3(0.17, 0.165, 0.165), smoothstep(0.2, 0.9, height));
+    ground = lerp(ground, float3(0.78, 0.82, 0.88), snow);
+    float3 above = LiveAir(float3(0.0, 1.0, 0.0)) * _ZetoriLiveView.x + float3(0.006, 0.009, 0.016) * _ZetoriLiveNight.x;
+    float3 light = _ZetoriLiveCloudColor.rgb * (saturate(dot(normal, _ZetoriLiveCloudLight.xyz)) * 0.62) + (above * 1.3 + rim * 0.35) * (0.55 + 0.45 * normal.y);
+    float away = peak.b * LivePeakReach;
+    float3 veil = lerp(LiveAir(normalize(float3(direction.x, 0.3, direction.z))) * _ZetoriLiveView.x + float3(0.006, 0.01, 0.018) * _ZetoriLiveNight.x, rim, 0.35);
+    float3 color = lerp(veil, ground * light, exp(-away * (0.018 + 0.03 * _ZetoriLiveView.w)));
+    return float4(lerp(color, rim, exp(-max(direction.y, 0.0) * 42.0) * 0.9), cover * _ZetoriLivePeakView.y);
+}
+
 float3 LiveSkyColor(float3 direction, float footprint, bool discs)
 {
     float3 color = LiveBehindClouds(direction, footprint, discs);
@@ -282,11 +313,13 @@ float3 LiveSkyColor(float3 direction, float footprint, bool discs)
     float3 level = normalize(float3(direction.x, 0.0, direction.z) + float3(0.0, 0.025, 1e-5));
     float3 rim = LiveAir(level) * _ZetoriLiveView.x + float3(0.0082, 0.0125, 0.021) * _ZetoriLiveNight.x * (1.0 + _ZetoriLiveMoon.w);
     rim *= 1.0 - 0.45 * _ZetoriLiveBlend.w;
+    float4 peaks = LivePeaks(direction, rim);
     float haze = exp(-abs(direction.y) * 11.0) * _ZetoriLiveView.w;
     haze = max(haze, exp(-abs(direction.y) * 38.0) * 0.9);
     haze = direction.y < 0.0 ? max(haze, saturate(-direction.y * 6.0)) : haze;
     color = lerp(color, rim * lerp(1.0, 0.42, saturate(-direction.y * 3.5)), saturate(haze));
-    if (discs) color += LiveSunDisc(direction, footprint) * clouds.a;
+    color = lerp(color, peaks.rgb, peaks.a);
+    if (discs) color += LiveSunDisc(direction, footprint) * (clouds.a * (1.0 - peaks.a));
     color *= _ZetoriLiveView.y;
     return color / (1.0 + 0.92 * max(color.r, max(color.g, color.b)));
 }
