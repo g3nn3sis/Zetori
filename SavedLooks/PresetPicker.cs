@@ -11,7 +11,7 @@ namespace Zetori.SavedLooks
     {
         internal static void Use(ZfxPreset preset)
         {
-            CasterConfig.Zfx.Use(preset);
+            CasterConfig.Zfx.Pick(preset);
             CasterConfig.Sky.Use(preset.Sky);
         }
     }

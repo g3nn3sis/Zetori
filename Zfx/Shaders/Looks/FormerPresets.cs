@@ -8,7 +8,11 @@ namespace Zetori.Zfx.Shaders.Looks
 {
     internal static class FormerPresets
     {
-        private static readonly ZfxLook NaturalBefore = new ZfxLook { [ZfxControl.Exposure] = -0.2f, [ZfxControl.Contrast] = 0.08f, [ZfxControl.Filmic] = 0.7f };
+        private static readonly ZfxLook NaturalBefore = new ZfxLook
+        {
+            [ZfxControl.Exposure] = -0.2f, [ZfxControl.Contrast] = 0.08f, [ZfxControl.Filmic] = 0.7f, [ZfxControl.Fog] = 0.2f, [ZfxControl.BloomThreshold] = 2.65f,
+            [ZfxControl.Vibrance] = 0.12f, [ZfxControl.Temperature] = 0f, [ZfxControl.Vignette] = 0.2f
+        };
 
         private static readonly ZfxPreset[] all =
         {

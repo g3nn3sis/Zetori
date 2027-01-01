@@ -12,7 +12,7 @@ namespace Zetori.Zfx.Shaders.Looks
             (ZfxControl.Reflections, 0.38f), (ZfxControl.FloorGloss, 0.15f), (ZfxControl.WallGloss, 0.06f), (ZfxControl.Puddles, 0.1f), (ZfxControl.Roughness, 0.2f), (ZfxControl.FogSkyColor, 0.5f),
             (ZfxControl.SunRays, 0.8f), (ZfxControl.DistanceHaze, 0.12f), (ZfxControl.SunDust, 1.2f), (ZfxControl.Bloom, 0.48f), (ZfxControl.BloomSpread, 0.3f), (ZfxControl.Exposure, 0.04f),
             (ZfxControl.Contrast, -0.04f), (ZfxControl.Saturation, 0.16f), (ZfxControl.Temperature, -0.21f), (ZfxControl.Tint, 0.16f), (ZfxControl.Filmic, 0.28f), (ZfxControl.Sharpen, 0.55f),
-            (ZfxControl.Vignette, 0.95f), (ZfxControl.MotionBlur, 0.37f)
+            (ZfxControl.Vignette, 0.95f), (ZfxControl.MotionBlur, 0.37f), (ZfxControl.Fog, 0.2f), (ZfxControl.BloomThreshold, 2.65f), (ZfxControl.Vibrance, 0.12f)
         };
 
         internal static ZfxLook Look { get; } = Create();

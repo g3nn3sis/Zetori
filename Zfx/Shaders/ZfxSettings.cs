@@ -119,6 +119,12 @@ namespace Zetori.Zfx.Shaders
 
         private static (string Section, string Key) KeyOf(ZfxControl control) => (Section, ZfxControls.Of(control).Name);
 
+        internal void Pick(ZfxPreset preset)
+        {
+            Use(preset);
+            if (preset.Look.Uses(ZfxControl.OwnLight)) RealSurfaces.Value = true;
+        }
+
         internal void Use(ZfxPreset preset)
         {
             Preset.Value = preset.Name;

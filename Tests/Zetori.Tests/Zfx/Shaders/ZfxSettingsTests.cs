@@ -81,7 +81,7 @@ namespace Zetori.Tests.Zfx.Shaders
         }
 
         [Theory]
-        [InlineData(ZfxPresets.DefaultName, 0.5f, 0.4f)]
+        [InlineData(ZfxPresets.DefaultName, 0.5f, 0.7f)]
         [InlineData(ZfxPresets.Classic, 0f, 0f)]
         [InlineData(ZfxPresets.ClearView, 0f, 0f)]
         public void AStoredLookGetsItsPresetsRoomAirAndClarity(string preset, float air, float clarity)
@@ -91,6 +91,18 @@ namespace Zetori.Tests.Zfx.Shaders
             settings.Upgrade(Stored(control => control is not (ZfxControl.RoomAir or ZfxControl.Clarity)), sky);
             Assert.Equal(air, settings.Of(ZfxControl.RoomAir).Value);
             Assert.Equal(clarity, settings.Of(ZfxControl.Clarity).Value);
+        }
+
+        [Theory]
+        [InlineData(ZfxPresets.DefaultName, true)]
+        [InlineData("Full Moon", true)]
+        [InlineData(ZfxPresets.Classic, false)]
+        [InlineData(ZfxPresets.ClearView, false)]
+        public void PickingAPresetTurnsOnRealSurfacesWhenItsLightNeedsThem(string preset, bool expected)
+        {
+            settings.RealSurfaces.Value = false;
+            settings.Pick(ZfxPresets.Find(preset)!);
+            Assert.Equal(expected, settings.RealSurfaces.Value);
         }
 
         [Fact]
