@@ -49,6 +49,8 @@ namespace Zetori.Replay.CameraPaths
 
         internal float PlaybackTime(int index) => Evaluator.PlaybackTime(index);
 
+        internal float PlaybackTimeAt(float trackTime) => Evaluator.PlaybackTimeAt(trackTime);
+
         internal float TrackTime(float playback) => Evaluator.TrackTime(playback);
 
         internal void Tick()

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
+using Zetori.UI.Desktop.Workspace.Navigation;
 using Zetori.UI.InGame.Interaction;
 
 namespace Zetori.UI.InGame
@@ -507,14 +508,14 @@ namespace Zetori.UI.InGame
             int result = selected;
             using (Row())
             {
-                if (Clicked(EarlierText, steppable)) result = Wrapped(selected, -1, count);
+                if (Clicked(EarlierText, steppable)) result = FocusOrder.Step(selected, count, -1);
                 nextWeight = PickerWeight;
                 InGameElement picker = Add(InGameElementKind.Picker, selected >= 0 && selected < count ? options[selected] : NoChoiceText, InGameMetrics.PickerHeight, steppable);
                 picker.Detail = label;
                 picker.Step = selected;
                 picker.Steps = count;
-                if (steppable && Take(InteractionType.Click, picker, out _)) result = Wrapped(selected, 1, count);
-                if (Clicked(LaterText, steppable)) result = Wrapped(selected, 1, count);
+                if (steppable && Take(InteractionType.Click, picker, out _)) result = FocusOrder.Step(selected, count, 1);
+                if (Clicked(LaterText, steppable)) result = FocusOrder.Step(selected, count, 1);
             }
             controlStart = start;
             return result;
@@ -525,8 +526,6 @@ namespace Zetori.UI.InGame
             InGameElement element = Add(InGameElementKind.Button, text, InGameMetrics.PickerHeight, interactable);
             return interactable && Take(InteractionType.Click, element, out _);
         }
-
-        private static int Wrapped(int selected, int step, int count) => (Mathf.Clamp(selected, 0, count - 1) + step + count) % count;
 
         public float Slider(string label, float value, float min, float max, string format = "F2", string unit = "", float step = 0f, bool interactable = true)
         {

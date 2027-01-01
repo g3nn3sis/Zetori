@@ -32,6 +32,8 @@ namespace Zetori.Replay.CameraPaths
             }
         }
 
+        internal bool Loops => track.Loop && track.LoopEnd - track.LoopStart > MinimumSpan;
+
         private IReadOnlyList<PathKeyframe> Keys => track.Keyframes;
 
         internal float TrackTime(float time) => Keys.Count == 0 ? time : Keys[0].Time + (time - Keys[0].Time) * track.Speed;
@@ -39,9 +41,11 @@ namespace Zetori.Replay.CameraPaths
         internal float PlaybackTime(int index)
         {
             Refresh();
-            float first = Keys[0].Time;
-            return first + (starts[index] - first) / track.Speed;
+            return PlaybackTimeAt(starts[index]);
         }
+
+        internal float PlaybackTimeAt(float trackTime) =>
+            Keys.Count == 0 ? trackTime : Keys[0].Time + (trackTime - Keys[0].Time) / track.Speed;
 
         internal bool TryEvaluate(float time, Func<int, float, Float3?>? targets, out CameraShot shot)
         {
@@ -131,9 +135,8 @@ namespace Zetori.Replay.CameraPaths
 
         private float Looped(float at)
         {
-            float length = track.LoopEnd - track.LoopStart;
-            if (!track.Loop || length <= MinimumSpan || at <= track.LoopEnd) return at;
-            return track.LoopStart + (at - track.LoopStart) % length;
+            if (!Loops || at <= track.LoopEnd) return at;
+            return track.LoopStart + (at - track.LoopStart) % (track.LoopEnd - track.LoopStart);
         }
 
         private int SegmentAt(float at)

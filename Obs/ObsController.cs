@@ -207,7 +207,7 @@ namespace Zetori.Obs
         private void Persist(Action change)
         {
             try { change(); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.Cryptography.CryptographicException)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
             {
                 Log.Exception(e, "Saving the OBS connection details failed");
             }

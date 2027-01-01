@@ -95,6 +95,54 @@ namespace Zetori.Tests.Replay.CameraPaths
             Assert.Equal(new[] { 0f, 1f, 2f, 3f }, clip.Keyframes.Select(keyframe => keyframe.Time));
         }
 
+        [Theory]
+        [InlineData(0f, 12f, 1f)]
+        [InlineData(5f, 11f, 1f)]
+        [InlineData(3f, 9f, 2f)]
+        public void AClipOfALoopingPathMovesLikeTheOriginal(float from, float to, float speed)
+        {
+            var set = new PathSet();
+            for (int i = 0; i <= 5; i++) set.Active.Add(i * 2f, Shot(i));
+            foreach (PathKeyframe keyframe in set.Active.Keyframes) keyframe.Interpolation = PathInterpolation.Linear;
+            set.Active.Loop = true;
+            set.Active.LoopStart = 1f;
+            set.Active.LoopEnd = 5f;
+            set.Active.Speed = speed;
+
+            var original = new PathEvaluator(set.Active);
+            var clip = new PathEvaluator(set.Slice(from, to).Active);
+
+            for (float time = from + 0.13f; time < to; time += 0.25f)
+            {
+                original.TryEvaluate(time, null, out CameraShot expected);
+                clip.TryEvaluate(time - from, null, out CameraShot actual);
+                Assert.Equal(expected.Position.X, actual.Position.X, 2);
+            }
+        }
+
+        [Fact]
+        public void UndoKeepsARenamedPath()
+        {
+            var editor = new PathEditor(new PathSet());
+            editor.Add(1f, Shot(1f));
+            Assert.True(editor.RenamePath("Finale"));
+
+            Assert.True(editor.Undo());
+            Assert.Equal("Finale", editor.Track.Name);
+            Assert.True(editor.Redo());
+            Assert.Equal("Finale", editor.Track.Name);
+        }
+
+        [Fact]
+        public void LoopPointsLandOnTheTimelineWhereTheyPlay()
+        {
+            var set = new PathSet();
+            set.Active.Add(2f, Shot(0f));
+            set.Active.Add(10f, Shot(1f));
+            set.Active.Speed = 2f;
+            Assert.Equal(4f, new PathEvaluator(set.Active).PlaybackTimeAt(6f));
+        }
+
         [Fact]
         public void UndoAndRedoBringEditsBack()
         {

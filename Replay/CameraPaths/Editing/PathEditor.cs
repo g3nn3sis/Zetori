@@ -146,6 +146,7 @@ namespace Zetori.Replay.CameraPaths.Editing
         {
             EndGesture();
             if (restored == null) return false;
+            restored.Name = Track.Name;
             Set.Replace(restored);
             Selection.Prune(Track.Keyframes);
             Changes++;

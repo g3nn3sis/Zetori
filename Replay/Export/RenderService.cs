@@ -140,6 +140,7 @@ namespace Zetori.Replay.Export
         {
             foreach (RenderQueueItem item in queue.Items.Where(item => item.State == RenderItemState.Waiting && !item.Job.IsImageSequence))
             {
+                if (!Directory.Exists(item.Job.OutputDirectory)) continue;
                 string target = OutputPath.Target(item.Job.OutputDirectory, item.Job.FileName, item.Job.Format);
                 File.Delete(OutputPath.TemporaryVideo(target));
                 File.Delete(OutputPath.TemporaryAudio(target));

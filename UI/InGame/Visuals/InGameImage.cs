@@ -14,6 +14,7 @@ namespace Zetori.UI.InGame.Visuals
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
         private static readonly Rect WholeUv = new Rect(0f, 0f, 1f, 1f);
 
+        private readonly InGameModel model;
         private readonly GameObject imageObject;
         private readonly Transform imageTransform;
         private readonly Material solid;
@@ -31,6 +32,7 @@ namespace Zetori.UI.InGame.Visuals
 
         public InGameImage(InGameModel model, RoundedMesh shape)
         {
+            this.model = model;
             this.shape = shape;
             solid = model.CreateMaterial(Color.white);
             solid.EnableKeyword(TextureKeyword);
@@ -72,6 +74,7 @@ namespace Zetori.UI.InGame.Visuals
             if (solidTexture != texture)
             {
                 solidTexture = texture;
+                Unhide();
                 solid.SetTexture(BaseMapProperty, texture);
             }
             if (solidTint != tint)
@@ -103,8 +106,12 @@ namespace Zetori.UI.InGame.Visuals
 
         private void Use(Material wanted)
         {
-            if (renderer.sharedMaterial != wanted) renderer.sharedMaterial = wanted;
+            if (renderer.sharedMaterial == wanted) return;
+            renderer.sharedMaterial = wanted;
+            Unhide();
         }
+
+        private void Unhide() => renderer.forceRenderingOff = model.HiddenFromView;
 
         private void Place(Vector2 center, Vector2 size, float depth, Rect uv, float radius)
         {

@@ -14,32 +14,44 @@ namespace Zetori.Replay.CameraPaths
         {
             var slice = new PathTrack(track.Name);
             if (track.IsEmpty || to <= from) return slice;
-            var evaluator = new PathEvaluator(track);
-            AddBoundary(slice, track, evaluator, from, 0f);
-            float period = track.Loop ? (track.LoopEnd - track.LoopStart) / track.Speed : 0f;
-            for (int i = 0; i < track.Keyframes.Count; i++)
+            PathTrack once = track.Clone(track.Name);
+            once.Loop = false;
+            var evaluator = new PathEvaluator(once);
+            bool loops = new PathEvaluator(track).Loops;
+            float loopStart = evaluator.PlaybackTimeAt(track.LoopStart);
+            float loopEnd = evaluator.PlaybackTimeAt(track.LoopEnd);
+            float period = loopEnd - loopStart;
+            bool repeats = loops && period >= MinimumPeriod;
+            AddShot(slice, once, evaluator, loops && from >= loopEnd ? loopStart + (from - loopStart) % period : from, 0f);
+            for (int i = 0; i < once.Keyframes.Count; i++)
             {
-                PathKeyframe keyframe = track.Keyframes[i];
                 float at = evaluator.PlaybackTime(i);
-                bool repeats = period >= MinimumPeriod && keyframe.Time > track.LoopStart && keyframe.Time <= track.LoopEnd;
+                if (loops && at > loopEnd) break;
+                bool repeated = repeats && at > loopStart && at < loopEnd;
                 for (float occurrence = at; occurrence < to - PathTrack.ReplaceWindow; occurrence += period)
                 {
-                    if (occurrence > from + PathTrack.ReplaceWindow) slice.Insert(keyframe, occurrence - from);
-                    if (!repeats) break;
+                    if (occurrence > from + PathTrack.ReplaceWindow) slice.Insert(once.Keyframes[i], occurrence - from);
+                    if (!repeated) break;
                 }
             }
-            AddBoundary(slice, track, evaluator, to, to - from);
+            for (float wrap = loopEnd; repeats && wrap < to; wrap += period)
+            {
+                if (wrap <= from) continue;
+                AddShot(slice, once, evaluator, loopEnd, wrap - from).Interpolation = PathInterpolation.Cut;
+                AddShot(slice, once, evaluator, loopStart, wrap - from);
+            }
+            AddShot(slice, once, evaluator, loops && to > loopEnd ? loopEnd - (period - (to - loopStart) % period) % period : to, to - from);
             return slice;
         }
 
-        private static void AddBoundary(PathTrack slice, PathTrack track, PathEvaluator evaluator, float time, float shifted)
+        private static PathKeyframe AddShot(PathTrack slice, PathTrack track, PathEvaluator evaluator, float time, float shifted)
         {
-            if (!evaluator.TryEvaluate(time, null, out CameraShot shot)) return;
+            evaluator.TryEvaluate(time, null, out CameraShot shot);
             int governing = 0;
             while (governing + 1 < track.Keyframes.Count && evaluator.PlaybackTime(governing + 1) <= time) governing++;
-            PathKeyframe boundary = track.Keyframes[governing].Copy(track.Keyframes[governing].Id);
-            boundary.Shot = shot;
-            slice.Insert(boundary, shifted);
+            PathKeyframe added = slice.Insert(track.Keyframes[governing], shifted);
+            added.Shot = shot;
+            return added;
         }
     }
 }

@@ -12,6 +12,9 @@ namespace Zetori.Obs
             new Dictionary<(ObsTrigger, string), ObsAction>();
         private readonly Dictionary<(ObsTrigger Trigger, string CameraMode), double> emitted =
             new Dictionary<(ObsTrigger, string), double>();
+        private readonly Dictionary<ObsTrigger, (ObsTrigger Trigger, string CameraMode)> latest =
+            new Dictionary<ObsTrigger, (ObsTrigger, string)>();
+        private readonly (ObsTrigger Trigger, string CameraMode)?[] waiting = new (ObsTrigger, string)?[Enum.GetValues(typeof(ObsTrigger)).Length];
         private bool sampled;
         private bool replayWasOpen;
         private bool matchWasRunning;
@@ -38,6 +41,7 @@ namespace Zetori.Obs
                     Fire(ObsTrigger.CameraModeChanged, cameraMode, now, actions);
                 if (replayRecording != wasRecording)
                     Fire(replayRecording ? ObsTrigger.RecordingStarted : ObsTrigger.RecordingStopped, string.Empty, now, actions);
+                EmitWaiting(now, actions);
             }
             sampled = true;
             replayWasOpen = replayOpen;
@@ -49,10 +53,40 @@ namespace Zetori.Obs
         private void Fire(ObsTrigger trigger, string cameraMode, double now, ICollection<ObsAction> actions)
         {
             var key = (trigger, cameraMode);
+            ObsTrigger subject = SubjectOf(trigger);
+            waiting[(int)subject] = null;
             if (!rules.TryGetValue(key, out ObsAction action)) return;
-            if (emitted.TryGetValue(key, out double last) && now - last < CooldownSeconds) return;
+            if (!CoolingDown(key, now)) Emit(subject, key, action, now, actions);
+            else if (!latest[subject].Equals(key)) waiting[(int)subject] = key;
+        }
+
+        private void EmitWaiting(double now, ICollection<ObsAction> actions)
+        {
+            for (int i = 0; i < waiting.Length; i++)
+            {
+                if (waiting[i] is not { } key || CoolingDown(key, now)) continue;
+                waiting[i] = null;
+                if (rules.TryGetValue(key, out ObsAction action)) Emit((ObsTrigger)i, key, action, now, actions);
+            }
+        }
+
+        private void Emit(ObsTrigger subject, (ObsTrigger Trigger, string CameraMode) key, ObsAction action, double now,
+            ICollection<ObsAction> actions)
+        {
             emitted[key] = now;
+            latest[subject] = key;
             actions.Add(action);
         }
+
+        private bool CoolingDown((ObsTrigger Trigger, string CameraMode) key, double now) =>
+            emitted.TryGetValue(key, out double last) && now - last < CooldownSeconds;
+
+        private static ObsTrigger SubjectOf(ObsTrigger trigger) => trigger switch
+        {
+            ObsTrigger.ReplayClosed => ObsTrigger.ReplayOpened,
+            ObsTrigger.MatchEnded => ObsTrigger.MatchStarted,
+            ObsTrigger.RecordingStopped => ObsTrigger.RecordingStarted,
+            _ => trigger
+        };
     }
 }

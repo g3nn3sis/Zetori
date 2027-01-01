@@ -99,6 +99,45 @@ namespace Zetori.Tests.Obs
         }
 
         [Fact]
+        public void ReopeningDuringTheCooldownStillEndsOnTheRightScene()
+        {
+            automation.SetRule(ObsTrigger.ReplayOpened, ObsAction.SwitchScene("Replay"));
+            automation.SetRule(ObsTrigger.ReplayClosed, ObsAction.SwitchScene("Game"));
+            Tick();
+            replayOpen = true;
+            Tick();
+            now = 0.5;
+            replayOpen = false;
+            Tick();
+            now = 1;
+            replayOpen = true;
+            Tick();
+            Assert.Equal(new[] { "SwitchScene:Replay", "SwitchScene:Game" }, Emitted());
+
+            now = ObsAutomation.CooldownSeconds;
+            Tick();
+            Tick();
+            Assert.Equal(new[] { "SwitchScene:Replay", "SwitchScene:Game", "SwitchScene:Replay" }, Emitted());
+        }
+
+        [Fact]
+        public void AnActionHeldBackIsDroppedOnceItNoLongerApplies()
+        {
+            automation.SetRule(ObsTrigger.CameraModeChanged, ObsAction.SwitchScene("Drone"), "Freecam");
+            automation.SetRule(ObsTrigger.CameraModeChanged, ObsAction.SwitchScene("Chase"), "Follow");
+            Tick();
+            foreach (string mode in new[] { "Freecam", "Follow", "Freecam", "Default" })
+            {
+                cameraMode = mode;
+                Tick();
+            }
+            now = ObsAutomation.CooldownSeconds * 2;
+            Tick();
+
+            Assert.Equal(new[] { "SwitchScene:Drone", "SwitchScene:Chase" }, Emitted());
+        }
+
+        [Fact]
         public void RemovingARuleStopsItsActions()
         {
             automation.SetRule(ObsTrigger.ReplayOpened, ObsAction.StartRecord);

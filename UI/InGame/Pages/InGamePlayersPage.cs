@@ -25,8 +25,9 @@ namespace Zetori.UI.InGame.Pages
 
         private sealed class Row
         {
+            private readonly GorillaPlayerScoreboardLine? line;
+
             internal VRRig Rig { get; }
-            internal GorillaPlayerScoreboardLine? Line { get; }
             internal Action Open { get; }
             internal Action Draw { get; }
             internal Action Mute { get; }
@@ -39,14 +40,17 @@ namespace Zetori.UI.InGame.Pages
             internal Row(VRRig rig, GorillaPlayerScoreboardLine? line, Action open, Action draw)
             {
                 Rig = rig;
-                Line = line;
+                this.line = line;
                 Open = open;
                 Draw = draw;
                 Mute = () =>
                 {
-                    if (line != null) PlayerMute.Set(line, !PlayerMute.IsMuted(line));
+                    if (CurrentLine() is { } current) PlayerMute.Set(current, !PlayerMute.IsMuted(current));
                 };
             }
+
+            internal GorillaPlayerScoreboardLine? CurrentLine() =>
+                line == null || Rig == null || line.linePlayer == Rig.Creator ? line : PlayerMute.FindLine(Rig.Creator);
         }
 
         private sealed class RecordedRow
@@ -103,8 +107,7 @@ namespace Zetori.UI.InGame.Pages
         {
             VRRig rig = row.Rig;
             if (rig == null) return;
-            GorillaPlayerScoreboardLine? line = row.Line;
-            if (line != null && line.linePlayer != rig.Creator) line = PlayerMute.FindLine(rig.Creator);
+            GorillaPlayerScoreboardLine? line = row.CurrentLine();
             int first = surface.Count;
             surface.Weighted(CardWeight);
             surface.Player(row.Name, row.Detail, row.Fur.Texture, row.Fur.Tint, PlatformBadge.Of(row.Platform), rig.SpeakingLoudness * VoiceGain, row.Tagged, false, row.Open);

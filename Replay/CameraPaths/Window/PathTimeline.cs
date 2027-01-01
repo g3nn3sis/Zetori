@@ -362,7 +362,7 @@ namespace Zetori.Replay.CameraPaths.Window
             {
                 Color loop = theme.Accent;
                 loop.a = 0.18f;
-                Span(lane, track.LoopStart, track.LoopEnd, loop);
+                Span(lane, replay.Paths.PlaybackTimeAt(track.LoopStart), replay.Paths.PlaybackTimeAt(track.LoopEnd), loop);
             }
             float step = view.TickStep(ruler.width, TickSpacing);
             for (float time = Mathf.Ceil(view.Start / step) * step; time <= view.End + step * 0.01f; time += step)

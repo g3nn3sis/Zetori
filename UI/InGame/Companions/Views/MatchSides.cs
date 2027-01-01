@@ -9,6 +9,7 @@ using Zetori.AutoRef.Rules.Colors;
 using Zetori.AutoRef.Rules.Teams;
 using Zetori.Player;
 using Zetori.Player.Rig;
+using Zetori.UI.Sections.AutoRef;
 
 namespace Zetori.UI.InGame.Companions.Views
 {
@@ -52,14 +53,14 @@ namespace Zetori.UI.InGame.Companions.Views
         {
             foreach (Contestant player in match.Roster)
                 if (rigs.TryGetValue(player.Key, out VRRig rig)) (match.SideOf(player.Key) == TeamSide.A ? first : second).Add(rig);
-            Name(match.TeamName(TeamSide.A), TintOf(first, RunnerTint), match.TeamName(TeamSide.B), TintOf(second, TaggedTint));
+            Name(AutoRefControls.TeamTitle(match, TeamSide.A), TintOf(first, RunnerTint), AutoRefControls.TeamTitle(match, TeamSide.B), TintOf(second, TaggedTint));
         }
 
         private void ReadTeams(TeamDetection teams)
         {
             Add(teams.A, first);
             Add(teams.B, second);
-            Name(AutoRefConfig.NameEntry(TeamSide.A).Value, TintOf(teams.ColorA), AutoRefConfig.NameEntry(TeamSide.B).Value, TintOf(teams.ColorB));
+            Name(TitleOf(TeamSide.A, teams.ColorA), TintOf(teams.ColorA), TitleOf(TeamSide.B, teams.ColorB), TintOf(teams.ColorB));
         }
 
         private void ReadTags()
@@ -81,6 +82,9 @@ namespace Zetori.UI.InGame.Companions.Views
             SecondTitle = secondTitle;
             SecondTint = secondTint;
         }
+
+        private static string TitleOf(TeamSide side, RefColor color) =>
+            AutoRefControls.Capitalized(TeamPicker.Named(AutoRefConfig.NameEntry(side).Value, color));
 
         private static Color TintOf(List<VRRig> side, Color fallback) => side.Count > 0 ? side[0].playerColor : fallback;
 
