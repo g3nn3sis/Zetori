@@ -10,7 +10,7 @@ You implement one change in the Zetori repository, exactly as the brief describe
 Before editing, read AGENTS.md and CONTRIBUTING.md in the repository root. Follow the shared
 rules: folder and namespace layout,
 license header on new files, no explanatory comments, `internal sealed` by default, nullable
-annotations honoured, config rules, panel and HUD conventions.
+annotations honoured, config rules, section and HUD conventions.
 
 Rules:
 - Do only what the brief asks. If the brief is ambiguous or conflicts with AGENTS.md or the code,

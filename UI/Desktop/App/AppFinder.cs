@@ -8,8 +8,8 @@ using Zetori.Base.Config;
 using Zetori.GameCamera;
 using Zetori.SavedLooks;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Sections;
+using Zetori.UI.Sections.Controls;
 using Zetori.UI.Search;
 using Zetori.Zfx.Shaders.Looks;
 
@@ -85,8 +85,8 @@ namespace Zetori.UI.Desktop.App
             if (reached < context.Forms.Count)
             {
                 AppForm form = context.Forms[reached++];
-                try { catalog.Add(form, form.Panel.Title, string.Empty, form.Content); }
-                catch (Exception e) { Log.ExceptionOnce($"app-search-{form.Panel.Title}", e, $"Reading {form.Panel.Title} for search failed"); }
+                try { catalog.Add(form, form.Surface.Title, string.Empty, form.Content); }
+                catch (Exception e) { Log.ExceptionOnce($"app-search-{form.Surface.Title}", e, $"Reading {form.Surface.Title} for search failed"); }
                 return;
             }
             (ready, building, stale) = (catalog, null, true);
@@ -112,14 +112,14 @@ namespace Zetori.UI.Desktop.App
             PlaceCount = results.Count;
             if (ready == null) return;
             foreach (SearchEntry<AppForm> entry in ready.Find(wanted, MostSettings))
-                if (!entry.IsPanel) results.Add(Setting(entry));
+                if (!entry.IsTitle) results.Add(Setting(entry));
         }
 
         private AppFind Setting(SearchEntry<AppForm> entry)
         {
-            AppForm form = entry.Panel;
+            AppForm form = entry.Owner;
             AppView view = form.View!.Value;
-            string where = view is AppView.Overlays or AppView.Effects ? $"{AppMap.Where(view)}, {form.Panel.Title}" : AppMap.Where(view);
+            string where = view is AppView.Overlays or AppView.Effects ? $"{AppMap.Where(view)}, {form.Surface.Title}" : AppMap.Where(view);
             return new AppFind(entry.Label, entry.Help, where, AppIcons.Of(AppMap.PageOf(view)), () => context.Go(form, entry.FoldPath, entry.Label));
         }
 
@@ -153,11 +153,11 @@ namespace Zetori.UI.Desktop.App
                 int place = i;
                 if (AppPlaces.Ready(place)) Offer(wanted, terms, $"TP To {AppPlaces.Title(place)}", AppPlaces.About(place), "Home, Teleport", AppPlaces.Icon(place), () => AppPlaces.Go(place));
             }
-            foreach (PanelId id in AppOverlays.All)
+            foreach (SectionId id in AppOverlays.All)
             {
                 var entry = AppOverlays.Switch(id);
-                string title = PanelCatalog.Title(id);
-                Offer(wanted, terms, title, entry.Value ? "On. Choose to turn it off" : "Off. Choose to turn it on", "Overlays", PanelCatalog.Icon(id), () =>
+                string title = SectionCatalog.Title(id);
+                Offer(wanted, terms, title, entry.Value ? "On. Choose to turn it off" : "Off. Choose to turn it on", "Overlays", SectionCatalog.Icon(id), () =>
                 {
                     entry.Value = !entry.Value;
                     context.Go(context.Form(id), Array.Empty<string>(), null);
@@ -167,7 +167,7 @@ namespace Zetori.UI.Desktop.App
 
         private void FindMaps(string wanted, string[] terms)
         {
-            WorldPanels world = context.Content.World;
+            WorldSections world = context.Content.World;
             for (int i = 0; i < world.MapNames.Count; i++)
             {
                 int map = i;

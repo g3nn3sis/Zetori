@@ -1,0 +1,77 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using Xunit;
+
+namespace Zetori.Tests.UI.Desktop
+{
+    public sealed class SurfaceContextTests
+    {
+        [Fact]
+        public void DeferredWindowCallbacksKeepTheirOwnSurfaceAndContentAcrossGuiPasses()
+        {
+            var context = new SurfaceContext<List<string>>();
+            var home = new List<string>();
+            var replay = new List<string>();
+            var window = new List<string>();
+            var drawHome = context.Bind(home, surface => surface.Add("Join"));
+            var drawReplay = context.Bind(replay, surface => surface.Add("Play"));
+
+            Assert.Null(context.Current);
+            drawReplay(window);
+            drawHome(window);
+            drawHome(window);
+            drawReplay(window);
+
+            Assert.Equal(new[] { "Join", "Join" }, home);
+            Assert.Equal(new[] { "Play", "Play" }, replay);
+            Assert.Empty(window);
+            Assert.Null(context.Current);
+        }
+
+        [Fact]
+        public void NestedAndFailedDrawsRestoreBothTheAdapterAndNativeSurface()
+        {
+            var context = new SurfaceContext<object>();
+            var outer = new object();
+            var outerSource = new object();
+            var inner = new object();
+            var innerSource = new object();
+            var drawInner = context.Bind(inner, adapter =>
+            {
+                Assert.Same(inner, adapter);
+                Assert.Same(innerSource, context.Source);
+                throw new InvalidOperationException();
+            });
+            var drawOuter = context.Bind(outer, adapter =>
+            {
+                Assert.Same(outer, adapter);
+                Assert.Same(outerSource, context.Source);
+                Assert.Throws<InvalidOperationException>(() => drawInner(innerSource));
+                Assert.Same(outer, context.Current);
+                Assert.Same(outerSource, context.Source);
+            });
+
+            drawOuter(outerSource);
+            Assert.Null(context.Current);
+            Assert.Null(context.Source);
+        }
+
+        [Fact]
+        public void PromptContextIsScopedToContent()
+        {
+            var context = new SurfaceContext<object>();
+            var prompt = new object();
+            var render = context.Bind(prompt, surface =>
+            {
+                Assert.Same(prompt, surface);
+                Assert.Same(prompt, context.Current);
+                throw new InvalidOperationException();
+            });
+
+            Assert.Throws<InvalidOperationException>(() => render(new object()));
+            Assert.Null(context.Current);
+        }
+    }
+}

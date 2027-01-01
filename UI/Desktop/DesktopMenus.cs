@@ -1,0 +1,89 @@
+// Copyright (c) 2026 Zetori contributors
+// SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
+// Unauthorized use, modification, or distribution is prohibited. See LICENSE.
+
+using UnityEngine;
+using Zetori.Base;
+using Zetori.Base.Config;
+using Zetori.UI.Desktop.App;
+using Zetori.UI.Desktop.Styling;
+using Zetori.UI.Gradients;
+using Zetori.UI.Sounds;
+
+namespace Zetori.UI.Desktop
+{
+    internal sealed class DesktopMenus : IDisposable
+    {
+        private readonly Theme standard = new Theme();
+        private readonly List<DesktopMenu> menus = new List<DesktopMenu>();
+
+        internal SurfaceContext<IControlSurface> Rendering { get; } = new SurfaceContext<IControlSurface>();
+
+        internal MenuKeyboard Keyboard { get; } = new MenuKeyboard();
+
+        internal bool Navigating => Keyboard.Active(Time.frameCount);
+
+        internal Theme Theme => standard;
+
+        internal bool Typing
+        {
+            get
+            {
+                foreach (DesktopMenu menu in menus)
+                    if (menu.Typing) return true;
+                return false;
+            }
+        }
+
+        internal bool PointerOverUI
+        {
+            get
+            {
+                foreach (DesktopMenu menu in menus)
+                    if (menu.PointerOverUI) return true;
+                return false;
+            }
+        }
+
+        internal float Scale => UiScale.Factor;
+
+        internal DesktopMenu? Selected { get; set; }
+
+        internal void Register(DesktopMenu menu)
+        {
+            menus.Add(menu);
+            Selected ??= menu;
+        }
+
+        internal void Deselect(DesktopMenu menu)
+        {
+            if (Selected != menu) return;
+            Selected = null;
+            foreach (DesktopMenu other in menus)
+                if (other != menu && other.Window.Visible)
+                {
+                    Selected = other;
+                    break;
+                }
+        }
+
+        internal void Remove(DesktopMenu menu)
+        {
+            menus.Remove(menu);
+            Deselect(menu);
+        }
+
+        internal static void Click(bool alternate) => InteractionSounds.Play(alternate ? InteractionCue.Alternate : InteractionCue.Tap);
+
+        internal static void Error(string title, Exception error) => Log.ExceptionOnce($"draw-{title}", error, $"Drawing {title} failed");
+
+        internal void SyncTheme() => AppLooks.ApplyTo(standard, CasterConfig.App);
+
+        public void Dispose()
+        {
+            while (menus.Count > 0) menus[menus.Count - 1].Dispose();
+            standard.Dispose();
+            PanelGradient.Ramp.Dispose();
+        }
+    }
+}

@@ -8,6 +8,7 @@ using Zetori.Base.Config;
 using Zetori.GameCamera.Vr;
 using UnityEngine;
 using Zetori.Base.Config.Keys;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Tips
 {
@@ -16,10 +17,10 @@ namespace Zetori.UI.Tips
         private const string Title = "Getting Started";
         private const float PresetPollSeconds = 1f;
 
-        private readonly PromptPanel prompt = new PromptPanel(Title, true);
-        private readonly TourProgress<PanelId> progress;
-        private readonly Action<IPanelSurface> draw;
-        private bool panelsWereHidden;
+        private readonly DesktopPrompt prompt = new DesktopPrompt(Title, true);
+        private readonly TourProgress<SectionId> progress;
+        private readonly Action<IControlSurface> draw;
+        private bool appWasHidden;
         private string presetAtStart = string.Empty;
         private int presetsAtStart;
         private int presetCount;
@@ -31,25 +32,25 @@ namespace Zetori.UI.Tips
 
         private static bool Shown => !VrCameraRig.HeadsetActive;
 
-        internal GuidedTour(PanelOrchestrator panels)
+        internal GuidedTour(DesktopApp app)
         {
             var steps = new[]
             {
-                new TourStep<PanelId>(
+                new TourStep<SectionId>(
                     () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the app, then press it again to bring it back.",
-                    null, () => panelsWereHidden = false, PanelsCameBack),
-                new TourStep<PanelId>(
+                    null, () => appWasHidden = false, AppCameBack),
+                new TourStep<SectionId>(
                     () => "Give the game a new look: pick one of the pictures at the top of this page. The sky has its own page, Sky And Time.",
-                    PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
-                new TourStep<PanelId>(
+                    SectionId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
+                new TourStep<SectionId>(
                     () => "Save your setup as a preset on the Presets page, then pick it as the default so it loads every time.",
-                    PanelId.Presets, BeginPresetStep, PresetSaved),
-                new TourStep<PanelId>(
+                    SectionId.Presets, BeginPresetStep, PresetSaved),
+                new TourStep<SectionId>(
                     () => $"That's it. Press {KeyNames.Of(CasterConfig.SearchKey.Value)} to search for any setting, and rest the mouse on a setting to see what it does.",
                     null, () => { }, () => false)
             };
-            progress = new TourProgress<PanelId>(steps, panels.Reveal, TipsSeen.MarkTourFinished);
-            draw = new TourControls<PanelId>(progress).Draw;
+            progress = new TourProgress<SectionId>(steps, app.Reveal, TipsSeen.MarkTourFinished);
+            draw = new TourControls<SectionId>(progress).Draw;
             TipsSeen.MarkTourPending();
         }
 
@@ -66,10 +67,10 @@ namespace Zetori.UI.Tips
             prompt.Draw(draw);
         }
 
-        private bool PanelsCameBack()
+        private bool AppCameBack()
         {
-            if (!CoreUI.Visible) panelsWereHidden = true;
-            return panelsWereHidden && CoreUI.Visible;
+            if (!CoreUI.Visible) appWasHidden = true;
+            return appWasHidden && CoreUI.Visible;
         }
 
         private void BeginPresetStep()

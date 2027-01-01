@@ -15,7 +15,7 @@ namespace Zetori.Tests.UI.Desktop.Workspace.Navigation
         [InlineData(2, 3, 1, 0)]
         [InlineData(0, 3, -1, 2)]
         [InlineData(1, 3, 0, 1)]
-        public void FocusWrapsAroundThePanel(int current, int count, int direction, int expected) =>
+        public void FocusWrapsAroundTheWindow(int current, int count, int direction, int expected) =>
             Assert.Equal(expected, FocusOrder.Step(current, count, direction));
 
         [Theory]

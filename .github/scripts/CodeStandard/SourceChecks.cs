@@ -48,7 +48,7 @@ namespace Zetori.CodeStandard
             foreach (var invocation in root.DescendantNodes().OfType<InvocationExpressionSyntax>())
                 if (invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "HorizontalArea" } &&
                     invocation.ArgumentList.Arguments.Any(argument => argument.Expression is AnonymousFunctionExpressionSyntax))
-                    yield return $"line {Line(invocation.GetLocation())}: use a scoped panel row for inline controls";
+                    yield return $"line {Line(invocation.GetLocation())}: use a scoped surface row for inline controls";
 
             foreach (var clause in root.DescendantNodes().OfType<CatchClauseSyntax>())
                 if (clause.Block.Statements.All(statement => statement is EmptyStatementSyntax))

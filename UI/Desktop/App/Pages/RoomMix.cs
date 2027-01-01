@@ -55,7 +55,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             AppPlayer player = heard[index];
             float volume = PlayerVolume.Of(player.Rig!);
-            canvas.Window.Tint(area, PanelSkin.WithAlpha(player.Color, TintAlpha), canvas.Theme.CornerRadius);
+            canvas.Window.Tint(area, WindowSkin.WithAlpha(player.Color, TintAlpha), canvas.Theme.CornerRadius);
             canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area));
             canvas.Face(new Rect(area.center.x - Face / 2, area.y + 12, Face, Face), player);
             var rail = new Rect(area.x + 8, area.y + 46, area.width - 16, area.height - 46 - 50);

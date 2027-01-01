@@ -11,11 +11,11 @@ namespace Zetori.UI.Desktop.Styling
     internal sealed class Theme : IDisposable
     {
         internal const float Shadow = 0.5f;
-        private const float PanelAlpha = 0.9f;
+        private const float FrameAlpha = 0.9f;
         private const float LeastPresence = 0.2f, LeastAccentPresence = 0.55f;
         private const int MostLooks = 4;
         private readonly ThemeSkin skin = new();
-        private readonly List<PanelAppearance> looks = new();
+        private readonly List<WindowAppearance> looks = new();
         private Color accent, background, card, button, fieldColor, text = Color.white, edge;
         private bool compact, glass, reducedMotion;
         private int fontSize = 13, cornerRadius = 12, controlRadius = 7, padding = 12, spacing = 5, border = 1;
@@ -172,7 +172,7 @@ namespace Zetori.UI.Desktop.Styling
 
         internal GUISkin Skin => skin.Resolve(this);
 
-        internal Color PanelColor => PanelSkin.WithAlpha(Background, PanelAlpha);
+        internal Color FrameColor => WindowSkin.WithAlpha(Background, FrameAlpha);
 
         internal float Presence => Mathf.Lerp(LeastPresence, 1, Opacity);
 
@@ -180,18 +180,18 @@ namespace Zetori.UI.Desktop.Styling
 
         internal bool Bright => Text.grayscale < 0.5f;
 
-        internal PanelAppearance Look(float scale)
+        internal WindowAppearance Look(float scale)
         {
-            PanelAppearance look = FindLook(scale);
+            WindowAppearance look = FindLook(scale);
             look.Ensure(this, scale);
             return look;
         }
 
-        private PanelAppearance FindLook(float scale)
+        private WindowAppearance FindLook(float scale)
         {
             int at = looks.FindIndex(look => look.Scale == scale);
             if (at < 0 && looks.Count == MostLooks) at = 0;
-            PanelAppearance found = at < 0 ? new PanelAppearance() : looks[at];
+            WindowAppearance found = at < 0 ? new WindowAppearance() : looks[at];
             if (at >= 0 && at == looks.Count - 1) return found;
             if (at >= 0) looks.RemoveAt(at);
             looks.Add(found);
@@ -243,7 +243,7 @@ namespace Zetori.UI.Desktop.Styling
         public void Dispose()
         {
             skin.Dispose();
-            foreach (PanelAppearance look in looks) look.Dispose();
+            foreach (WindowAppearance look in looks) look.Dispose();
             looks.Clear();
         }
     }

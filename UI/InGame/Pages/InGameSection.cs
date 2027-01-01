@@ -4,6 +4,7 @@
 
 using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -11,21 +12,21 @@ namespace Zetori.UI.InGame.Pages
     {
         internal readonly string Title;
         internal readonly IconGlyph Icon;
-        internal readonly Action<IPanelSurface> Draw;
+        internal readonly Action<IControlSurface> Draw;
         internal readonly string Tip;
         internal readonly Func<string>? Describe;
-        internal readonly PanelId? Panel;
+        internal readonly SectionId? Id;
 
-        internal InGameSection(string title, IconGlyph icon, Action<IPanelSurface> draw, string tip, Func<string>? describe = null, PanelId? panel = null)
+        internal InGameSection(string title, IconGlyph icon, Action<IControlSurface> draw, string tip, Func<string>? describe = null, SectionId? section = null)
         {
             Title = title;
             Icon = icon;
             Draw = draw;
             Tip = tip;
             Describe = describe;
-            Panel = panel;
+            Id = section;
         }
 
-        internal bool Unexplored => Panel is PanelId id && ExploredPanels.ShowsMarker(id);
+        internal bool Unexplored => Id is SectionId id && ExploredSections.ShowsMarker(id);
     }
 }

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.UI.Sections;
+
 namespace Zetori.UI.Desktop.App
 {
     internal static class AppMap
@@ -109,70 +111,70 @@ namespace Zetori.UI.Desktop.App
             _ => About(PageOf(view))
         };
 
-        internal static AppView ViewOf(PanelId panel) => panel switch
+        internal static AppView ViewOf(SectionId section) => section switch
         {
-            PanelId.Main or PanelId.MapLoader => AppView.Home,
-            PanelId.Camera => AppView.Spectator,
-            PanelId.FreecamCamera => AppView.Freecam,
-            PanelId.Web => AppView.Web,
-            PanelId.Framing => AppView.Framing,
-            PanelId.Wasd => AppView.Movement,
-            PanelId.Zfx or PanelId.LookPresets => AppView.Shaders,
-            PanelId.Sky or PanelId.Time => AppView.Sky,
-            PanelId.ZfxEffects => AppView.Effects,
-            PanelId.Nametag or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap => AppView.Overlays,
-            PanelId.ReplayLibrary => AppView.Library,
-            PanelId.Replay => AppView.Studio,
-            PanelId.CameraPath => AppView.Paths,
-            PanelId.Mixer => AppView.Mixer,
-            PanelId.Export => AppView.Export,
-            PanelId.Obs => AppView.Streaming,
-            PanelId.AutoRef or PanelId.AutoRefMatch or PanelId.TagManager => AppView.Score,
-            PanelId.AutoRefTeams => AppView.Teams,
-            PanelId.AutoRefRules => AppView.Rules,
-            PanelId.AutoRefFlags => AppView.Flags,
-            PanelId.Voice or PanelId.Soundboard => AppView.Sound,
-            PanelId.Wardrobe or PanelId.Player => AppView.Wardrobe,
-            PanelId.PlayerSettings => AppView.General,
-            PanelId.Presets => AppView.Presets,
-            PanelId.App => AppView.Appearance,
-            PanelId.Theme => AppView.Headset,
-            PanelId.Notifications => AppView.Notifications,
-            PanelId.Keybinds => AppView.Keys,
-            PanelId.Performance => AppView.Performance,
-            PanelId.CheatAlerts => AppView.CheatAlerts,
+            SectionId.Main or SectionId.MapLoader => AppView.Home,
+            SectionId.Camera => AppView.Spectator,
+            SectionId.FreecamCamera => AppView.Freecam,
+            SectionId.Web => AppView.Web,
+            SectionId.Framing => AppView.Framing,
+            SectionId.Wasd => AppView.Movement,
+            SectionId.Zfx or SectionId.LookPresets => AppView.Shaders,
+            SectionId.Sky or SectionId.Time => AppView.Sky,
+            SectionId.ZfxEffects => AppView.Effects,
+            SectionId.Nametag or SectionId.Leaderboard or SectionId.Scoreboard or SectionId.KillFeed or SectionId.ClosestLava or SectionId.MiniMap => AppView.Overlays,
+            SectionId.ReplayLibrary => AppView.Library,
+            SectionId.Replay => AppView.Studio,
+            SectionId.CameraPath => AppView.Paths,
+            SectionId.Mixer => AppView.Mixer,
+            SectionId.Export => AppView.Export,
+            SectionId.Obs => AppView.Streaming,
+            SectionId.AutoRef or SectionId.AutoRefMatch or SectionId.TagManager => AppView.Score,
+            SectionId.AutoRefTeams => AppView.Teams,
+            SectionId.AutoRefRules => AppView.Rules,
+            SectionId.AutoRefFlags => AppView.Flags,
+            SectionId.Voice or SectionId.Soundboard => AppView.Sound,
+            SectionId.Wardrobe or SectionId.Player => AppView.Wardrobe,
+            SectionId.PlayerSettings => AppView.General,
+            SectionId.Presets => AppView.Presets,
+            SectionId.App => AppView.Appearance,
+            SectionId.Theme => AppView.Headset,
+            SectionId.Notifications => AppView.Notifications,
+            SectionId.Keybinds => AppView.Keys,
+            SectionId.Performance => AppView.Performance,
+            SectionId.CheatAlerts => AppView.CheatAlerts,
             _ => AppView.Home
         };
 
-        internal static PanelId? FormOf(AppView view) => view switch
+        internal static SectionId? FormOf(AppView view) => view switch
         {
-            AppView.Studio => PanelId.Replay,
-            AppView.Paths => PanelId.CameraPath,
-            AppView.Teams => PanelId.AutoRefTeams,
-            AppView.Rules => PanelId.AutoRefRules,
-            AppView.Flags => PanelId.AutoRefFlags,
-            AppView.Wardrobe => PanelId.Wardrobe,
-            AppView.Notifications => PanelId.Notifications,
+            AppView.Studio => SectionId.Replay,
+            AppView.Paths => SectionId.CameraPath,
+            AppView.Teams => SectionId.AutoRefTeams,
+            AppView.Rules => SectionId.AutoRefRules,
+            AppView.Flags => SectionId.AutoRefFlags,
+            AppView.Wardrobe => SectionId.Wardrobe,
+            AppView.Notifications => SectionId.Notifications,
             _ => null
         };
 
-        internal static PanelId? ResetOf(AppView view) => view switch
+        internal static SectionId? ResetOf(AppView view) => view switch
         {
-            AppView.Lens or AppView.Spectator => PanelId.Camera,
-            AppView.Freecam => PanelId.FreecamCamera,
-            AppView.Web => PanelId.Web,
-            AppView.Framing => PanelId.Framing,
-            AppView.CheatAlerts => PanelId.CheatAlerts,
-            AppView.Export => PanelId.Export,
-            AppView.Movement => PanelId.Wasd,
-            AppView.Shaders => PanelId.Zfx,
-            AppView.Effects => PanelId.ZfxEffects,
-            AppView.Sky => PanelId.Sky,
-            AppView.Mixer => PanelId.Mixer,
-            AppView.Streaming => PanelId.Obs,
-            AppView.General => PanelId.PlayerSettings,
-            AppView.Appearance => PanelId.App,
-            AppView.Performance => PanelId.Performance,
+            AppView.Lens or AppView.Spectator => SectionId.Camera,
+            AppView.Freecam => SectionId.FreecamCamera,
+            AppView.Web => SectionId.Web,
+            AppView.Framing => SectionId.Framing,
+            AppView.CheatAlerts => SectionId.CheatAlerts,
+            AppView.Export => SectionId.Export,
+            AppView.Movement => SectionId.Wasd,
+            AppView.Shaders => SectionId.Zfx,
+            AppView.Effects => SectionId.ZfxEffects,
+            AppView.Sky => SectionId.Sky,
+            AppView.Mixer => SectionId.Mixer,
+            AppView.Streaming => SectionId.Obs,
+            AppView.General => SectionId.PlayerSettings,
+            AppView.Appearance => SectionId.App,
+            AppView.Performance => SectionId.Performance,
             _ => FormOf(view)
         };
 

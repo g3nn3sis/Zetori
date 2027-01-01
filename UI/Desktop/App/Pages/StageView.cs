@@ -6,6 +6,7 @@ using UnityEngine;
 using Zetori.GameCamera;
 using Zetori.Replay;
 using Zetori.UI.Icons;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -76,7 +77,7 @@ namespace Zetori.UI.Desktop.App.Pages
             GUI.color = outer;
         }
 
-        private void DrawTool(PanelId id, Rect area)
+        private void DrawTool(SectionId id, Rect area)
         {
             var entry = AppOverlays.Switch(id);
             if (canvas.Window.Pressed(area, Workspace.Navigation.ControlRole.Option)) entry.Value = !entry.Value;
@@ -86,8 +87,8 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Window.Painter.DrawChosen(area, amount);
             canvas.Window.Painter.DrawWash(area, 0.12f * canvas.Window.Lit(area));
             Color ink = Color.Lerp(new Color(1, 1, 1, 0.72f), canvas.Window.Painter.Contrast(canvas.Theme.Accent), amount);
-            canvas.Icon(new Rect(area.center.x - 7, area.center.y - 7, 14, 14), IconLibrary.Graphic(PanelCatalog.Icon(id)), ink);
-            if (canvas.Window.Over(area)) canvas.Window.Tip = entry.Value ? $"Hide {PanelCatalog.Title(id)}" : $"Show {PanelCatalog.Title(id)}";
+            canvas.Icon(new Rect(area.center.x - 7, area.center.y - 7, 14, 14), IconLibrary.Graphic(SectionCatalog.Icon(id)), ink);
+            if (canvas.Window.Over(area)) canvas.Window.Tip = entry.Value ? $"Hide {SectionCatalog.Title(id)}" : $"Show {SectionCatalog.Title(id)}";
         }
     }
 }

@@ -3,35 +3,36 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.UI.Desktop.Workspace;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App
 {
     internal sealed class AppForm
     {
-        internal AppForm(DesktopMenu menu, Panel panel, string key, Action<IPanelSurface> content, AppView? view, PanelId? source, FormFolds folds)
+        internal AppForm(DesktopMenu menu, DesktopSurface surface, string key, Action<IControlSurface> content, AppView? view, SectionId? source, FormFolds folds)
         {
-            Panel = panel;
-            State = new PanelState(key + "-");
+            Surface = surface;
+            State = new WindowState(key + "-");
             Content = content;
             View = view;
             Source = source;
             Folds = folds;
-            Draw = panel.Attach(menu, State, content);
+            Draw = surface.Attach(menu, State, content);
         }
 
-        internal Panel Panel { get; }
+        internal DesktopSurface Surface { get; }
 
-        internal PanelState State { get; }
+        internal WindowState State { get; }
 
-        internal Action<IPanelSurface> Content { get; }
+        internal Action<IControlSurface> Content { get; }
 
         internal AppView? View { get; }
 
-        internal PanelId? Source { get; }
+        internal SectionId? Source { get; }
 
         internal FormFolds Folds { get; }
 
-        internal Action<IPanelSurface> Draw { get; }
+        internal Action<IControlSurface> Draw { get; }
 
         internal int DrawnAt { get; set; } = -1;
 

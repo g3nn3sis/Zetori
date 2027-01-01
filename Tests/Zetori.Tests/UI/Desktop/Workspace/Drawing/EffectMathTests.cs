@@ -44,7 +44,7 @@ namespace Zetori.Tests.UI.Desktop.Workspace.Drawing
         }
 
         [Fact]
-        public void LensSurvivesPanelsSmallerThanItsBand()
+        public void LensSurvivesWindowsSmallerThanItsBand()
         {
             for (float x = 0; x <= 10; x++)
             {

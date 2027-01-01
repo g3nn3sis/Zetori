@@ -6,7 +6,7 @@ using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App
 {
@@ -14,7 +14,7 @@ namespace Zetori.UI.Desktop.App
     {
         private const float LookSeconds = 1.5f;
         private readonly AppSettings settings = CasterConfig.App;
-        private readonly PanelOrchestrator owner;
+        private readonly DesktopApp owner;
         private readonly DesktopMenu menu;
         private readonly AppContext context;
         private readonly AppShell shell;
@@ -23,10 +23,10 @@ namespace Zetori.UI.Desktop.App
         private int routeSeen;
         private float shownSince;
 
-        internal AppWorkspace(PanelContent content, PanelOrchestrator owner)
+        internal AppWorkspace(SectionContent content, DesktopApp owner)
         {
             this.owner = owner;
-            menu = new DesktopMenu(DesktopHost.Instance, AppFrame.LeastWidth, PanelCatalog.Title(PanelId.App), IconLibrary.Graphic(IconGlyph.Zetori), _ => { }) { OwnScale = () => settings.Multiplier };
+            menu = new DesktopMenu(DesktopHost.Instance, AppFrame.LeastWidth, SectionCatalog.Title(SectionId.App), IconLibrary.Graphic(IconGlyph.Zetori), _ => { }) { OwnScale = () => settings.Multiplier };
             context = new AppContext(settings, menu, content, owner);
             shell = new AppShell(context, Hide);
             menu.Window.Shell = shell;
@@ -50,7 +50,7 @@ namespace Zetori.UI.Desktop.App
 
         internal void Veil(bool veiled) => menu.Window.Veiled = veiled;
 
-        internal void Open(PanelId id)
+        internal void Open(SectionId id)
         {
             shell.Unfold();
             context.Open(id);
@@ -70,7 +70,7 @@ namespace Zetori.UI.Desktop.App
 
         internal void Reset() => shell.Reset();
 
-        internal void Tick(PanelId? first, float upper, float lower)
+        internal void Tick(SectionId? first, float upper, float lower)
         {
             float units = UiScale.Factor / Mathf.Max(0.01f, UiScale.FactorFor(settings.Multiplier));
             shell.Top = upper * units;
@@ -102,8 +102,8 @@ namespace Zetori.UI.Desktop.App
 
         private void MarkExplored()
         {
-            for (var id = (PanelId)0; id < PanelId.Count; id++)
-                if (context.Drawn(id, Time.frameCount) && !(id == PanelId.Replay && replaying)) ExploredPanels.MarkExplored(id);
+            for (var id = (SectionId)0; id < SectionId.Count; id++)
+                if (context.Drawn(id, Time.frameCount) && !(id == SectionId.Replay && replaying)) ExploredSections.MarkExplored(id);
         }
 
         internal void Draw() => menu.Draw();

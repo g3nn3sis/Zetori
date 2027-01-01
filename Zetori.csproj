@@ -103,7 +103,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Include="Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\Icons\Glyphs\*.svg" LogicalName="Zetori.Icons.Glyphs.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Resources\Shaders\zetori.shaders" LogicalName="Zetori.Shaders.zetori.shaders" />
 		<EmbeddedResource Include="Resources\Shaders\zetori-interface.shaders" LogicalName="Zetori.Shaders.zetori-interface.shaders" />
 		<EmbeddedResource Include="Resources\Zfx\surfaces.txt" LogicalName="Zetori.Zfx.surfaces.txt" />

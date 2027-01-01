@@ -6,7 +6,7 @@ using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Obs;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -24,11 +24,11 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal StreamingPage(AppContext context) : base(context)
         {
-            ObsPanel panel = context.Content.Obs;
-            setup = context.Make("OBS Connection", panel.DrawSetup, AppView.Streaming, PanelId.Obs);
-            automation = context.Make("OBS Automation", panel.DrawAutomation, AppView.Streaming, PanelId.Obs);
-            transition = context.Make("OBS Transition", panel.DrawTransition);
-            privacy = context.Make("What Others See", SetupPanels.DrawPrivacy, AppView.Streaming, PanelId.PlayerSettings);
+            ObsSection section = context.Content.Obs;
+            setup = context.Make("OBS Connection", section.DrawSetup, AppView.Streaming, SectionId.Obs);
+            automation = context.Make("OBS Automation", section.DrawAutomation, AppView.Streaming, SectionId.Obs);
+            transition = context.Make("OBS Transition", section.DrawTransition);
+            privacy = context.Make("What Others See", SetupSections.DrawPrivacy, AppView.Streaming, SectionId.PlayerSettings);
             left = () => DrawForm("Connection", setup);
             right = () => DrawForm("Automation", automation);
             drawPicture = DrawPicture;
@@ -72,7 +72,7 @@ namespace Zetori.UI.Desktop.App.Pages
             var line = new Rect(area.x, area.center.y - canvas.Line / 2, area.width, canvas.Line);
             if (canvas.ButtonFromRight(ref line, enabled ? "Disconnect" : "Connect", !enabled)) CasterConfig.Obs.Enabled.Value = !enabled;
             string about = ObsController.LastError ?? (state == ObsConnectionState.Connected ? "Record, stream and switch scenes from here." : "Turn on the WebSocket server in OBS under Tools, then connect.");
-            canvas.Pair(new Rect(area.x + Lamp + 12, area.y, line.width - Lamp - 12, area.height), ObsPanel.Describe(state), about);
+            canvas.Pair(new Rect(area.x + Lamp + 12, area.y, line.width - Lamp - 12, area.height), ObsSection.Describe(state), about);
         }
 
         private void DrawTile(int index, Rect area)

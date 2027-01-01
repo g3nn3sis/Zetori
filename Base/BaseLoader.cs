@@ -50,7 +50,7 @@ namespace Zetori.Base
         void Start()
         {
             if (stopped) return;
-            IconLibrary.Preload(SkinMath.Px(PanelSkin.IconSize, UiScale.Factor));
+            IconLibrary.Preload(SkinMath.Px(WindowSkin.IconSize, UiScale.Factor));
             ComponentHost.Prepare();
             Stopwatch watch = StartupTiming.Begin();
             try { HarmonyPatches.ApplyHarmonyPatches(); }

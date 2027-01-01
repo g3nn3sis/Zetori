@@ -8,12 +8,12 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal interface IWindowShell
     {
-        IReadOnlyList<PanelState> States { get; }
+        IReadOnlyList<WindowState> States { get; }
 
         bool WantsPicture { get; }
 
         Rect Place(float screenWidth, float screenHeight);
 
-        void Draw(PanelWindow window, Vector2 size);
+        void Draw(WindowSurface window, Vector2 size);
     }
 }

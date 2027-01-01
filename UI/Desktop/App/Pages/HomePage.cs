@@ -12,7 +12,7 @@ using Zetori.Previews;
 using Zetori.Replay.Library;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -24,7 +24,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private const float CardHeight = 128, CardGap = 12, RoomRow = 32, RemoveRoom = 30;
         private const int Cards = 3, MapColumns = 6;
         private readonly LibraryView replays = new LibraryView();
-        private readonly WorldPanels world;
+        private readonly WorldSections world;
         private readonly Action left, right;
         private readonly Action<int, Rect> drawCard, drawPlace;
         private readonly MapCinema cinema = new MapCinema();
@@ -96,7 +96,7 @@ namespace Zetori.UI.Desktop.App.Pages
                 canvas.Window.Photo(area, canvas.Window.ScreenPicture, canvas.Corner);
                 return;
             }
-            canvas.Window.Ring(area, PanelSkin.WithAlpha(Unlit, canvas.Theme.Presence), area.height, canvas.Corner);
+            canvas.Window.Ring(area, WindowSkin.WithAlpha(Unlit, canvas.Theme.Presence), area.height, canvas.Corner);
             DrawPicture(area, cinema.Held, cinema.HeldLevel);
             DrawPicture(area, cinema.Picture, cinema.Level);
         }
@@ -119,7 +119,7 @@ namespace Zetori.UI.Desktop.App.Pages
                     break;
                 case 1:
                     ForestPhotos.CurrentLook.Whole(out Texture look, out _, out _);
-                    if (canvas.PictureCard(area, look, "Current look", CasterConfig.Zfx.Enabled.Value ? ZfxShadersPanel.Summary() : "The game's own")) Context.Route.Open(AppView.Shaders);
+                    if (canvas.PictureCard(area, look, "Current look", CasterConfig.Zfx.Enabled.Value ? ZfxShadersSection.Summary() : "The game's own")) Context.Route.Open(AppView.Shaders);
                     break;
                 default:
                     int shown = OverlaysOn();
@@ -131,7 +131,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private static int OverlaysOn()
         {
             int shown = 0;
-            foreach (PanelId id in AppOverlays.All)
+            foreach (SectionId id in AppOverlays.All)
                 if (AppOverlays.Switch(id).Value) shown++;
             return shown;
         }

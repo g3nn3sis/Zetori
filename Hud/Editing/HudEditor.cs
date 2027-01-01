@@ -22,14 +22,14 @@ namespace Zetori.Hud.Editing
 
         private static string[]? lookHints;
         private static Key lookHintsKey;
-        private static PromptPanel? prompt;
-        private static bool panelsWereVisible;
+        private static DesktopPrompt? prompt;
+        private static bool appWasVisible;
         private static bool closeRequested;
 
         private readonly HudBoxes boxes = new HudBoxes();
-        private Action<IPanelSurface>? drawPrompt;
+        private Action<IControlSurface>? drawPrompt;
         private Action? drawLooks;
-        private IPanelSurface? looksSurface;
+        private IControlSurface? looksSurface;
 
         internal static bool Editing { get; private set; }
         internal static bool PointerOverOverlay { get; private set; }
@@ -45,9 +45,9 @@ namespace Zetori.Hud.Editing
         {
             if (Editing) return;
             Editing = true;
-            panelsWereVisible = CoreUI.Visible;
+            appWasVisible = CoreUI.Visible;
             CoreUI.Visible = false;
-            prompt = new PromptPanel(Title);
+            prompt = new DesktopPrompt(Title);
         }
 
         internal static void End()
@@ -56,7 +56,7 @@ namespace Zetori.Hud.Editing
             closeRequested = false;
             Editing = false;
             PointerOverOverlay = false;
-            CoreUI.Visible = panelsWereVisible;
+            CoreUI.Visible = appWasVisible;
             prompt?.Dispose();
             prompt = null;
         }
@@ -93,7 +93,7 @@ namespace Zetori.Hud.Editing
             if (drawPrompt != null) prompt?.Draw(drawPrompt);
         }
 
-        private void DrawPrompt(IPanelSurface surface)
+        private void DrawPrompt(IControlSurface surface)
         {
             surface.Label(Instructions);
             surface.Label("Apply Look");

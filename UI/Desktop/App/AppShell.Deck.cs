@@ -14,7 +14,7 @@ using Zetori.UI.Desktop.Styling;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Desktop.Workspace.Navigation;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Sections.Controls;
 
 namespace Zetori.UI.Desktop.App
 {
@@ -65,13 +65,13 @@ namespace Zetori.UI.Desktop.App
             tint = Still || tint is not { } now ? color : Color.Lerp(now, color, Easing.Blend(TintRate, elapsed));
         }
 
-        private void DrawDeck(PanelWindow window, Rect area)
+        private void DrawDeck(WindowSurface window, Rect area)
         {
             window.Settle();
             GUI.BeginClip(area);
             area.position = Vector2.zero;
             float corner = window.CurrentTheme.CornerRadius;
-            window.Tint(new Rect(area.x, area.y, area.width * TintShare, area.height), PanelSkin.WithAlpha(tint ?? Color.gray, TintAlpha), new Vector4(unfolded ? 0 : corner, 0, 0, corner));
+            window.Tint(new Rect(area.x, area.y, area.width * TintShare, area.height), WindowSkin.WithAlpha(tint ?? Color.gray, TintAlpha), new Vector4(unfolded ? 0 : corner, 0, 0, corner));
             float x = area.x + DeckLayout.Margin;
             DrawMonitor(window, area, ref x);
             if (deck.Named)
@@ -90,7 +90,7 @@ namespace Zetori.UI.Desktop.App
             GUI.EndClip();
         }
 
-        private void DrawMonitor(PanelWindow window, Rect area, ref float x)
+        private void DrawMonitor(WindowSurface window, Rect area, ref float x)
         {
             float level = Easing.InOutCubic(monitor);
             if (level <= 0) return;
@@ -106,7 +106,7 @@ namespace Zetori.UI.Desktop.App
             if (window.Over(picture)) window.Tip = "Your game, live. Click to see it large on the Live page.";
         }
 
-        private void DrawFaces(PanelWindow window, Rect area, ref float x)
+        private void DrawFaces(WindowSurface window, Rect area, ref float x)
         {
             var players = context.Roster.All;
             int watched = 0, others = 0;
@@ -124,7 +124,7 @@ namespace Zetori.UI.Desktop.App
             if (deck.Faces > 0) x += DeckLayout.Gap;
         }
 
-        private void DrawFace(PanelWindow window, Rect area, AppPlayer player, int number)
+        private void DrawFace(WindowSurface window, Rect area, AppPlayer player, int number)
         {
             if (window.Pressed(area, ControlRole.Option))
             {
@@ -142,7 +142,7 @@ namespace Zetori.UI.Desktop.App
             if (window.Over(area)) window.Tip = player.Tagged ? $"Watch {player.Name}, tagged" : $"Watch {player.Name}";
         }
 
-        private void DrawModes(PanelWindow window, Rect area, ref float x)
+        private void DrawModes(WindowSurface window, Rect area, ref float x)
         {
             float wide = deck.Mode * Modes.Length;
             var strip = new Rect(x, area.center.y - window.RowHeight / 2 - 1, wide, window.RowHeight + 2);
@@ -151,7 +151,7 @@ namespace Zetori.UI.Desktop.App
             x += wide + DeckLayout.Gap;
         }
 
-        private void DrawRecord(PanelWindow window, Rect area, bool named)
+        private void DrawRecord(WindowSurface window, Rect area, bool named)
         {
             Theme theme = window.CurrentTheme;
             bool recording = ReplaySession.IsRecording, ready = recording || !ReplaySession.IsReplaying && !ReplaySession.IsLoading;
@@ -176,7 +176,7 @@ namespace Zetori.UI.Desktop.App
             if (named) window.Text(new Rect(button.xMax + 10, area.y, deck.RecordText + 10, area.height), recording ? ReplayTimeline.Format(ReplaySession.RecordedSeconds) : ReplaySession.IsReplaying ? "Replaying" : "Record", opacity: recording ? 1 : 0.65f);
         }
 
-        private void DrawFacts(PanelWindow window, Rect area)
+        private void DrawFacts(WindowSurface window, Rect area)
         {
             float x = area.xMax;
             if (Folded)
@@ -194,12 +194,12 @@ namespace Zetori.UI.Desktop.App
             if (window.Pressed(button)) LocalPlayerManager.microphoneStatus = !LocalPlayerManager.microphoneStatus;
             if (Event.current.type != EventType.Repaint) return;
             window.Painter.DrawWash(button, 0.08f * window.Lit(button));
-            canvas.Icon(new Rect(button.x + 8, button.center.y - 7, 14, 14), AppIcons.Microphone, PanelSkin.WithAlpha(window.CurrentTheme.Text, 0.65f));
+            canvas.Icon(new Rect(button.x + 8, button.center.y - 7, 14, 14), AppIcons.Microphone, WindowSkin.WithAlpha(window.CurrentTheme.Text, 0.65f));
             if (deck.MicrophoneNamed) window.Text(new Rect(button.x + 29, button.y, wide - 29, button.height), microphone, opacity: 0.75f);
             if (window.Over(button)) window.Tip = deck.MicrophoneNamed ? "When the room hears you. Click to change." : $"{microphone}. Click to change when the room hears you.";
         }
 
-        private static float Fact(PanelWindow window, Rect area, float right, string text)
+        private static float Fact(WindowSurface window, Rect area, float right, string text)
         {
             float wide = window.Measure(text) + 12;
             window.Text(new Rect(right - wide, area.y, wide, area.height), text, opacity: 0.65f);

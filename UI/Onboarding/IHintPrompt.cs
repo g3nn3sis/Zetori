@@ -12,6 +12,6 @@ namespace Zetori.UI.Onboarding
 
         void Tick(float dt);
 
-        void Draw(Action<IPanelSurface> drawContent);
+        void Draw(Action<IControlSurface> drawContent);
     }
 }

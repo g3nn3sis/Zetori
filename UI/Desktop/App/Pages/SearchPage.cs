@@ -50,8 +50,8 @@ namespace Zetori.UI.Desktop.App.Pages
             bool clicked = canvas.Item(RowHeight, Rows[index], out Rect row, selected, ResultMark);
             if (!canvas.Painting) return clicked;
             if (selected && selectedSeen != index) canvas.Window.Bring(row);
-            const float side = PanelSkin.IconSize;
-            canvas.Icon(new Rect(row.x + 4, row.center.y - side / 2, side, side), find.Icon, PanelSkin.WithAlpha(canvas.Theme.Text, selected ? 1 : 0.7f));
+            const float side = WindowSkin.IconSize;
+            canvas.Icon(new Rect(row.x + 4, row.center.y - side / 2, side, side), find.Icon, WindowSkin.WithAlpha(canvas.Theme.Text, selected ? 1 : 0.7f));
             float where = row.width * WhereShare;
             var text = new Rect(row.x + IconRoom, row.y, row.width - IconRoom - where, row.height);
             if (find.About.Length > 0) canvas.Pair(text, find.Title, find.About);

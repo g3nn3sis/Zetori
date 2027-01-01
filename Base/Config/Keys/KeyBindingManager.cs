@@ -19,7 +19,7 @@ namespace Zetori.Base.Config.Keys
 
         public bool Capturing => Rebinding || typists.Count > 0;
 
-        public bool CanNavigate(object panel) => !Rebinding && (typists.Count == 0 || typists.Count == 1 && typists.Contains(panel));
+        public bool CanNavigate(object menu) => !Rebinding && (typists.Count == 0 || typists.Count == 1 && typists.Contains(menu));
 
         public void BeginTyping(object typist) => typists.Add(typist);
 

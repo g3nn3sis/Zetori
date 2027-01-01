@@ -8,6 +8,7 @@ using Zetori.Hud.Overlays;
 using Zetori.Mic.Soundboard;
 using Zetori.Mic.TextToSpeech;
 using Zetori.Obs;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App
 {
@@ -56,7 +57,7 @@ namespace Zetori.UI.Desktop.App
         private void ReadOverlays()
         {
             int shown = 0;
-            foreach (PanelId id in AppOverlays.All)
+            foreach (SectionId id in AppOverlays.All)
                 if (AppOverlays.Switch(id).Value) shown++;
             if (shown == overlays) return;
             overlays = shown;

@@ -32,12 +32,12 @@ namespace Zetori.UI
         internal const float FadeDuration = 0.18f;
         private const int WarmDraws = 2;
 
-        private readonly IdlePanels idle = new IdlePanels();
-        private PanelOrchestrator? panels;
+        private readonly IdleHiding idle = new IdleHiding();
+        private DesktopApp? app;
         private InGamePanel? inGamePanel;
         private ReplayTimeline? timeline;
         private float timelineProgress;
-        private bool panelsReleased;
+        private bool appReleased;
         private int warmDraws;
         private bool wasReplaying;
         private bool wasInVr;
@@ -53,11 +53,11 @@ namespace Zetori.UI
         internal static bool Visible = true;
         internal static bool TimelineVisible = true;
 
-        internal static bool PanelsShown { get; private set; } = true;
+        internal static bool AppShown { get; private set; } = true;
 
         private static bool CtrlHeld => Keyboard.current is Keyboard keyboard && keyboard.ctrlKey.isPressed;
 
-        private bool UpdatePromptHoldsPanels => !panelsReleased && updatePrompt != null && updatePrompt.Expanded && !VrCameraRig.HeadsetActive;
+        private bool UpdatePromptHoldsApp => !appReleased && updatePrompt != null && updatePrompt.Expanded && !VrCameraRig.HeadsetActive;
 
         internal void Update()
         {
@@ -65,15 +65,15 @@ namespace Zetori.UI
             DesktopHost.Instance.SyncTheme();
             Toast.Feed.Tick(Time.unscaledDeltaTime);
             TickUpdatePrompt();
-            if (UpdatePromptHoldsPanels) return;
-            panels ??= new PanelOrchestrator();
-            if (!panelsReleased) panels.Veil(false);
-            panelsReleased = true;
+            if (UpdatePromptHoldsApp) return;
+            app ??= new DesktopApp();
+            if (!appReleased) app.Veil(false);
+            appReleased = true;
             KeyBinds.Tick();
-            ApplyDefaultPreset(panels);
-            TickTour(panels);
+            ApplyDefaultPreset(app);
+            TickTour(app);
             TickWhatsNew();
-            ClosePanelsOnEnteringVr();
+            CloseAppOnEnteringVr();
             if (CasterConfig.KeyPressed(CasterConfig.MenuKey))
             {
                 if (HudEditor.Editing) HudEditor.End();
@@ -86,21 +86,21 @@ namespace Zetori.UI
             }
             if (CasterConfig.KeyPressed(CasterConfig.EditHudKey)) HudEditor.Toggle();
             if (CasterConfig.KeyPressed(CasterConfig.HideBroadcastHudKey)) BroadcastHud.Toggle();
-            if (CasterConfig.KeyPressed(CasterConfig.SearchKey)) panels.OpenSearch();
+            if (CasterConfig.KeyPressed(CasterConfig.SearchKey)) app.OpenSearch();
             if (CasterConfig.KeyPressed(CasterConfig.UndoKey) && CtrlHeld)
             {
                 if (Keyboard.current.shiftKey.isPressed) SettingsHistory.Redo();
                 else SettingsHistory.Undo();
             }
-            if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) panels.ReapplyFromConfig();
+            if (PresetKeys.Pressed() is string preset && Presets.Load(preset)) app.ReapplyFromConfig();
             SyncTimelineToggle();
             timeline?.Tick(Time.unscaledDeltaTime);
-            idle.Tick(hints != null && hints.KeepsPanelsAwake);
-            PanelsShown = Visible && !idle.Hidden;
-            (hints ??= new FeatureHints(panels)).Tick(Time.unscaledDeltaTime, PanelsShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
-            panels.Reveal(PanelsShown);
+            idle.Tick(hints != null && hints.KeepsAppAwake);
+            AppShown = Visible && !idle.Hidden;
+            (hints ??= new FeatureHints(app)).Tick(Time.unscaledDeltaTime, AppShown, tour != null || whatsNew != null || updatePrompt != null, inGamePanel);
+            app.Reveal(AppShown);
             timelineProgress = Mathf.MoveTowards(timelineProgress, TimelineVisible ? 1f : 0f, Time.unscaledDeltaTime / FadeDuration);
-            if (PanelsShown) panels.Tick(timelineProgress > 0f);
+            if (AppShown) app.Tick(timelineProgress > 0f);
         }
 
         private void TickUpdatePrompt()
@@ -117,7 +117,7 @@ namespace Zetori.UI
             updatePrompt = null;
         }
 
-        private void TickTour(PanelOrchestrator orchestrator)
+        private void TickTour(DesktopApp orchestrator)
         {
             if (!tourOffered)
             {
@@ -150,11 +150,11 @@ namespace Zetori.UI
             if (LoadingScreen.Showing)
             {
                 PrepareInGamePanel();
-                PrepareDesktopPanels();
+                PrepareApp();
                 return;
             }
-            if (panels == null || !panelsReleased) return;
-            if (VrCameraRig.HeadsetActive || VrPreview.MouseDriven) inGamePanel ??= new InGamePanel(panels);
+            if (app == null || !appReleased) return;
+            if (VrCameraRig.HeadsetActive || VrPreview.MouseDriven) inGamePanel ??= new InGamePanel(app);
             try { inGamePanel?.Tick(); }
             catch (Exception e) { Log.ExceptionOnce("in-game-panel", e, "Updating the in-game panel failed"); }
         }
@@ -166,8 +166,8 @@ namespace Zetori.UI
             try
             {
                 Stopwatch watch = StartupTiming.Begin();
-                if (panels == null) panels = new PanelOrchestrator();
-                else if (inGamePanel == null) inGamePanel = new InGamePanel(panels);
+                if (app == null) app = new DesktopApp();
+                else if (inGamePanel == null) inGamePanel = new InGamePanel(app);
                 else if (inGamePanel.Prepare()) preparation.MarkPanelReady();
                 StartupTiming.Report("preparing the in-game panel", watch);
             }
@@ -178,22 +178,22 @@ namespace Zetori.UI
             }
         }
 
-        private void PrepareDesktopPanels()
+        private void PrepareApp()
         {
             if (VrCameraRig.HeadsetActive || warmDraws >= WarmDraws) return;
             try
             {
-                if (panels == null)
+                if (app == null)
                 {
                     Stopwatch watch = StartupTiming.Begin();
-                    panels = new PanelOrchestrator();
-                    panels.Veil(true);
-                    ApplyDefaultPreset(panels);
+                    app = new DesktopApp();
+                    app.Veil(true);
+                    ApplyDefaultPreset(app);
                     StartupTiming.Report("creating the app", watch);
                 }
                 DesktopHost.Instance.SyncTheme();
-                panels.Reveal(true);
-                panels.Tick(false);
+                app.Reveal(true);
+                app.Tick(false);
             }
             catch (Exception e)
             {
@@ -202,14 +202,14 @@ namespace Zetori.UI
             }
         }
 
-        private void WarmDesktopPanels()
+        private void WarmApp()
         {
-            if (panels == null || VrCameraRig.HeadsetActive || warmDraws >= WarmDraws) return;
-            panels.Draw();
+            if (app == null || VrCameraRig.HeadsetActive || warmDraws >= WarmDraws) return;
+            app.Draw();
             if (Event.current.type == EventType.Repaint) warmDraws++;
         }
 
-        private void ApplyDefaultPreset(PanelOrchestrator orchestrator)
+        private void ApplyDefaultPreset(DesktopApp orchestrator)
         {
             bool inVr = VrCameraRig.HeadsetActive;
             if (inVr ? vrDefaultApplied : desktopDefaultApplied) return;
@@ -221,7 +221,7 @@ namespace Zetori.UI
             SettingsHistory.Clear();
         }
 
-        private void ClosePanelsOnEnteringVr()
+        private void CloseAppOnEnteringVr()
         {
             bool inVr = VrCameraRig.HeadsetActive;
             if (inVr && !wasInVr) Visible = false;
@@ -242,13 +242,13 @@ namespace Zetori.UI
         {
             if (LoadingScreen.Showing)
             {
-                WarmDesktopPanels();
+                WarmApp();
                 return;
             }
-            if (panels != null && panelsReleased) DrawLayers(panels);
+            if (app != null && appReleased) DrawLayers(app);
             DrawPrompts();
             Toast.Feed.Draw();
-            if (panelsReleased) panels?.DrawHoverHelp();
+            if (appReleased) app?.DrawHoverHelp();
         }
 
         private void DrawPrompts()
@@ -259,7 +259,7 @@ namespace Zetori.UI
             updatePrompt?.Draw();
         }
 
-        private void DrawLayers(PanelOrchestrator orchestrator)
+        private void DrawLayers(DesktopApp orchestrator)
         {
             ReplayPlayer? replay = ReplaySession.Player;
             bool showTimeline = replay != null && timelineProgress > 0f;
@@ -276,7 +276,7 @@ namespace Zetori.UI
                     GUI.matrix = previousMatrix;
                 }
                 else timeline?.ReleaseEditor();
-                BeginLayer(previousColor, previousEnabled, 1f, PanelsShown);
+                BeginLayer(previousColor, previousEnabled, 1f, AppShown);
                 orchestrator.Draw();
             }
             finally
@@ -297,8 +297,8 @@ namespace Zetori.UI
         {
             inGamePanel?.Dispose();
             inGamePanel = null;
-            panels?.Dispose();
-            panels = null;
+            app?.Dispose();
+            app = null;
             timeline?.Dispose();
             timeline = null;
             updatePrompt?.Dispose();

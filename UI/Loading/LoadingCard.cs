@@ -33,7 +33,7 @@ namespace Zetori.UI.Loading
         public const int StateFontSize = 12;
 
         private readonly int windowId = WindowIds.Next();
-        private readonly PanelHost host;
+        private readonly DesktopMenus host;
         private readonly Texture2D? backdrop;
         private readonly string version;
         private readonly Func<IReadOnlyList<LoadingStep>, bool, string> footer;
@@ -45,7 +45,7 @@ namespace Zetori.UI.Loading
         private GUIStyle? stateStyle;
         private GUIStyle? versionStyle;
 
-        public LoadingCard(PanelHost host, string version, Texture2D? backdrop = null, Func<IReadOnlyList<LoadingStep>, bool, string>? footer = null)
+        public LoadingCard(DesktopMenus host, string version, Texture2D? backdrop = null, Func<IReadOnlyList<LoadingStep>, bool, string>? footer = null)
         {
             this.host = host;
             this.version = version;

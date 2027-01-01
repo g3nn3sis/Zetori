@@ -10,7 +10,7 @@ namespace Zetori.UI.Desktop.Workspace
     {
         private readonly int modalId = WindowIds.Next();
         private Dialog? dialog;
-        private PanelWindow? dialogPanel;
+        private WindowSurface? dialogSurface;
         private int dialogTurn;
 
         private bool HasModal => dialog != null;
@@ -19,7 +19,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (HasModal) return;
             host.Popup.Close();
-            dialog = new Dialog(confirmation.Title, panel => panel.Label(confirmation.Message))
+            dialog = new Dialog(confirmation.Title, surface => surface.Label(confirmation.Message))
                 .AddButton(Confirmation.AcceptLabel, confirmation.Accept, DialogRole.Default)
                 .AddButton(Confirmation.CancelLabel, null, DialogRole.Cancel);
             dialogTurn++;
@@ -38,15 +38,15 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (dialog is not { } shown)
             {
-                dialogPanel?.EndDialog();
+                dialogSurface?.EndDialog();
                 return;
             }
-            dialogPanel ??= new PanelWindow(Dialog.Width, "Dialog", host, null)
+            dialogSurface ??= new WindowSurface(Dialog.Width, "Dialog", host, null)
             {
                 Help = help,
                 Answered = (answered, index) => Later(() => Answer(answered, index))
             };
-            dialogPanel.DrawDialog(shown, dialogTurn, modalId, Screen.width / host.Scale, Screen.height / host.Scale);
+            dialogSurface.DrawDialog(shown, dialogTurn, modalId, Screen.width / host.Scale, Screen.height / host.Scale);
         }
     }
 }

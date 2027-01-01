@@ -19,7 +19,7 @@ namespace Zetori.UI.Onboarding
             skip = progress.Finish;
         }
 
-        public void Draw(IPanelSurface surface)
+        public void Draw(IControlSurface surface)
         {
             if (progress.Finished || progress.Index < 0) return;
             if (labelIndex != progress.Index)

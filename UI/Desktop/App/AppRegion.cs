@@ -15,13 +15,13 @@ namespace Zetori.UI.Desktop.App
         private readonly string title;
         private float extent;
 
-        internal AppRegion(string title) => (this.title, State) = (title, new PanelState(title + "-"));
+        internal AppRegion(string title) => (this.title, State) = (title, new WindowState(title + "-"));
 
-        internal PanelState State { get; }
+        internal WindowState State { get; }
 
         internal void Reset() => glide.Snap(0);
 
-        internal void Draw(PanelWindow window, Rect view, float left, float right, Vector2 drift, bool still, Color fade, Action<IPanelSurface> content)
+        internal void Draw(WindowSurface window, Rect view, float left, float right, Vector2 drift, bool still, Color fade, Action<IControlSurface> content)
         {
             Event e = Event.current;
             if (e.type == EventType.Repaint)

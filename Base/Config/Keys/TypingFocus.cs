@@ -26,9 +26,9 @@ namespace Zetori.Base.Config.Keys
 
         internal void Press(int frame) => ReleaseRequested |= Active(frame) && !inside;
 
-        internal bool Finish(string panel, string slider)
+        internal bool Finish(string window, string slider)
         {
-            if (owner == null || !(slider == owner || owner.StartsWith(panel + "-", StringComparison.Ordinal))) return false;
+            if (owner == null || !(slider == owner || owner.StartsWith(window + "-", StringComparison.Ordinal))) return false;
             owner = null;
             ReleaseRequested = false;
             return true;

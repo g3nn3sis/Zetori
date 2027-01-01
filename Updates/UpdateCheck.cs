@@ -11,7 +11,7 @@ namespace Zetori.Updates
 {
     internal static class UpdateCheck
     {
-        private static readonly TimeSpan PanelWait = TimeSpan.FromSeconds(3);
+        private static readonly TimeSpan PromptWait = TimeSpan.FromSeconds(3);
         private static readonly Stopwatch elapsed = new Stopwatch();
         private static Task<ReleaseInfo?>? check;
 
@@ -19,7 +19,7 @@ namespace Zetori.Updates
 
         internal static bool Failed { get; private set; }
 
-        internal static bool Settled => check == null || check.IsCompleted || elapsed.Elapsed >= PanelWait;
+        internal static bool Settled => check == null || check.IsCompleted || elapsed.Elapsed >= PromptWait;
 
         internal static ReleaseInfo? Offered
         {

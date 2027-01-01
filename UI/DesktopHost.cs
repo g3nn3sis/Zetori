@@ -10,10 +10,10 @@ namespace Zetori.UI
 {
     internal static class DesktopHost
     {
-        internal static readonly PanelHost Instance = new PanelHost();
+        internal static readonly DesktopMenus Instance = new DesktopMenus();
 
-        internal static Panel Create(float width, string title, IconGlyph glyph) =>
-            new Panel(width, title, Instance, IconLibrary.Graphic(glyph));
+        internal static DesktopSurface Create(float width, string title, IconGlyph glyph) =>
+            new DesktopSurface(width, title, Instance, IconLibrary.Graphic(glyph));
 
         internal static void ApplyText(GUIStyle style, Theme theme)
         {

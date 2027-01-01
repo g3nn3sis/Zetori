@@ -8,7 +8,7 @@ using Zetori.Previews;
 using Zetori.SavedLooks;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Popups;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 using Zetori.Zfx.Shaders;
 using Zetori.Zfx.Shaders.Looks;
 
@@ -27,7 +27,7 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal GraphicsPage(AppContext context) : base(context)
         {
-            shaders = context.Make("ZFX Shaders", ZfxShadersPanel.DrawAdjustments, AppView.Shaders, PanelId.Zfx, FormFolds.Chips);
+            shaders = context.Make("ZFX Shaders", ZfxShadersSection.DrawAdjustments, AppView.Shaders, SectionId.Zfx, FormFolds.Chips);
             effects = new EffectsView(context);
             looks = new PhotoStrip("Looks", DrawPreset);
         }

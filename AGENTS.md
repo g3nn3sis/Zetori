@@ -32,7 +32,7 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 | `Hud/` | Canvas overlays, their styles and the layout editor |
 | `Mic/`, `Obs/`, `DiscordRichPresence/` | Soundboard and speech, OBS, Discord |
 | `Zfx/Shaders/`, `Zfx/Effects/`, `Sky/`, `World/`, `SavedLooks/`, `Previews/` | Lighting, effects, skies, time and weather, saved looks, preview photos |
-| `UI/Panels/` | The controls of each panel, drawn by the app's pages and the headset; no panel code goes in feature folders |
+| `UI/Sections/` | The controls of each feature, drawn by the app's pages and the headset; no controls go in feature folders |
 | `UI/Desktop/` | Desktop UI: `App/`, the one window with every page, and `Workspace/`, the IMGUI framework under it and the prompts |
 | `UI/InGame/` | Headset panel and its side panels |
 | `Updates/`, `Integrations/` | Updater and What's New, public API for other plugins |
@@ -41,7 +41,7 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 
 ## Saved data
 
-- Never rename a config section or key, a `PanelId` member or a `HintCatalog` id. Users have them saved.
+- Never rename a config section or key, a `SectionId` member or a `HintCatalog` id. Users have them saved.
 - User settings are bound in `CasterConfig.Bind`. Removing a binding deletes its saved value from the config and every preset.
 - Undo and Restore Defaults skip the sections in `SettingsHistory` and the font name.
 - When a ZFX preset's values change, add the old ones to `FormerPresets` and check `ZfxSettings.Upgrade`. A new `ZfxControl` also needs a
@@ -51,10 +51,10 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 ## Adding things
 
 - **Component:** subclass `ObjectComponent`. It is found by reflection and runs without registration, even unfinished.
-- **Panel:** `PanelId`, its entries in `PanelCatalog`, `PanelContent`, `PanelSettings` and `AppMap`, an SVG in `Resources/Icons/Panels/`, and
+- **Section:** `SectionId`, its entries in `SectionCatalog`, `SectionContent`, `SectionSettings` and `AppMap`, an SVG in `Resources/Icons/Glyphs/`, and
   `InGameHomeTabs` unless it is desktop-only.
-- **Control:** a new `IPanelSurface` member needs `Panel`, `InGameSurface` and `SearchSurface`. Follow each setting with `panel.Hint(entry)`.
-  Ask with `panel.Confirm` before deleting or replacing saved data.
+- **Control:** a new `IControlSurface` member needs `DesktopSurface`, `WindowSurface`, `InGameSurface` and `SearchSurface`. Follow each
+  setting with `surface.Hint(entry)`. Ask with `surface.Confirm` before deleting or replacing saved data.
 - **Key bind:** `KeyBinds.All`, with its `KeyTopic` and `KeyScope`.
 - **Toast topic:** `ToastTopic`, a setting, a case in `Toast.Setting` and a control in Notifications.
 - **HUD style:** `HudStyle`, `HudStyles` and each overlay's `Create`, which otherwise falls back to Classic.
@@ -67,8 +67,8 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 ## Pitfalls
 
 - IMGUI: what a window draws must not change between a Layout event and the next one. Queue changes with `DesktopWindow.Later`, and call
-  `PanelWindow.Settle` before a clip area, scroll view or texture.
-- Search draws every panel with nothing showing, so draw methods must be safe to run at any time and have no side effects.
+  `WindowSurface.Settle` before a clip area, scroll view or texture.
+- Search draws every section with nothing showing, so draw methods must be safe to run at any time and have no side effects.
 - `SelectedPlayer` and `LocalRig` can be null, and `ActiveRigs` starts empty. Check Unity objects before use.
 - Look up internal game types with `GameTypes.Find`; `AccessTools.TypeByName` froze start-up.
 - Create audio clips with `AudioClipSamples.Create`. A PCM reader callback leaks its sound into the game's voice buffers.

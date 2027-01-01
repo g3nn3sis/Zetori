@@ -12,9 +12,9 @@ using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Desktop.Workspace.Navigation;
 using Zetori.UI.Desktop.Workspace.Popups;
-using Zetori.UI.Panels;
-using Zetori.UI.Panels.Controls;
-using Zetori.UI.Panels.Library;
+using Zetori.UI.Sections;
+using Zetori.UI.Sections.Controls;
+using Zetori.UI.Sections.Library;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -37,8 +37,8 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             details = new LibraryDetails(library);
             more = context.Make("Selected Replays", details.DrawBulk);
-            files = context.Make("Replay Files", ReplayLibraryPanel.DrawStorage, AppView.Library, PanelId.ReplayLibrary);
-            mix = context.Make("Mixer", MixerPanel.DrawReplay, AppView.Mixer, PanelId.Mixer);
+            files = context.Make("Replay Files", ReplayLibrarySection.DrawStorage, AppView.Library, SectionId.ReplayLibrary);
+            mix = context.Make("Mixer", MixerSection.DrawReplay, AppView.Mixer, SectionId.Mixer);
             drawPoster = (index, area) => DrawPoster(library.Results[index], area);
             card = new ReplayCard(library);
             export = new ExportView(context);

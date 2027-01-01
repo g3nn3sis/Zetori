@@ -30,10 +30,10 @@ namespace Zetori.UI.Desktop.App
         private readonly AppCanvas canvas = new AppCanvas();
         private readonly AppPage[] pages;
         private readonly AppRegion body = new AppRegion("Page"), side = new AppRegion("Side"), list = new AppRegion("Sections");
-        private readonly PanelState own = new PanelState();
+        private readonly WindowState own = new WindowState();
         private readonly AppTurn turn = new AppTurn();
         private readonly AppBadges badges = new AppBadges();
-        private readonly Action<IPanelSurface> drawBody, drawSide, drawSettingsNav;
+        private readonly Action<IControlSurface> drawBody, drawSide, drawSettingsNav;
         private readonly Action hide;
         private bool crossing = true, unfolded = true, opening;
         private float presence = 1, openFloor;
@@ -66,7 +66,7 @@ namespace Zetori.UI.Desktop.App
             Restore();
         }
 
-        public IReadOnlyList<PanelState> States => context.States;
+        public IReadOnlyList<WindowState> States => context.States;
 
         public bool WantsPicture => unfolded && (monitor > 0 || Page.ShowsScreen(Shown));
 
@@ -97,7 +97,7 @@ namespace Zetori.UI.Desktop.App
 
         internal void Begin() => turn.Start((int)route.View);
 
-        public void Draw(PanelWindow window, Vector2 size)
+        public void Draw(WindowSurface window, Vector2 size)
         {
             canvas.On(window);
             width = size.x;
@@ -118,7 +118,7 @@ namespace Zetori.UI.Desktop.App
             Save();
         }
 
-        private void DrawPage(PanelWindow window, Vector2 size, float floor)
+        private void DrawPage(WindowSurface window, Vector2 size, float floor)
         {
             float left = Span;
             DrawPlates(window, size, left, floor);
@@ -126,7 +126,7 @@ namespace Zetori.UI.Desktop.App
             DrawHeader(window, new Rect(left, 0, size.x - left, HeaderHeight));
             float top = HeaderHeight;
             Color outer = GUI.color;
-            Color plate = PanelSkin.WithAlpha(window.CurrentTheme.Background, window.CurrentTheme.Opacity);
+            Color plate = WindowSkin.WithAlpha(window.CurrentTheme.Background, window.CurrentTheme.Opacity);
             bool settingsPage = Section == AppPageId.Settings;
             GUI.color = outer * new Color(1, 1, 1, PageAlpha);
             if (settingsPage)
@@ -152,7 +152,7 @@ namespace Zetori.UI.Desktop.App
 
         private Vector2 Drift => Still ? Vector2.zero : crossing || Section == AppPageId.Settings ? new Vector2(0, turn.Drift * DriftDown) : new Vector2(turn.Drift * DriftAcross, 0);
 
-        private void Prepare(PanelWindow window, Vector2 size)
+        private void Prepare(WindowSurface window, Vector2 size)
         {
             context.Roster.Refresh();
             context.Room.Refresh();
@@ -185,7 +185,7 @@ namespace Zetori.UI.Desktop.App
             StepDeck(elapsed);
         }
 
-        private static void DrawPlates(PanelWindow window, Vector2 size, float left, float floor)
+        private static void DrawPlates(WindowSurface window, Vector2 size, float left, float floor)
         {
             if (Event.current.type != EventType.Repaint) return;
             Theme theme = window.CurrentTheme;
@@ -205,7 +205,7 @@ namespace Zetori.UI.Desktop.App
             window.Painter.DrawSolid(new Rect(0, floor, size.x, hair), theme.Edge);
         }
 
-        private bool DrawTabs(PanelWindow window, Rect area)
+        private bool DrawTabs(WindowSurface window, Rect area)
         {
             IReadOnlyList<AppView> views = AppMap.Views(Section);
             if (!HasTabs(views)) return false;

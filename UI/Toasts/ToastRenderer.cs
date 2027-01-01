@@ -26,7 +26,7 @@ namespace Zetori.UI.Toasts
         private static readonly Color WarningColor = new Color32(255, 184, 48, 255);
         private static readonly Color RecordingColor = new Color32(232, 56, 56, 255);
 
-        private readonly PanelHost host;
+        private readonly DesktopMenus host;
         private readonly List<Rect> bounds = new List<Rect>();
         private readonly GUIContent label = new GUIContent();
         private readonly List<RaisedToast> raised = new List<RaisedToast>();
@@ -34,7 +34,7 @@ namespace Zetori.UI.Toasts
         private Theme? theme;
         private int revision = -1;
 
-        public ToastRenderer(PanelHost host)
+        public ToastRenderer(DesktopMenus host)
         {
             this.host = host ?? throw new ArgumentNullException(nameof(host));
         }
@@ -116,7 +116,7 @@ namespace Zetori.UI.Toasts
                 current.Use();
             }
             DesktopDecoration.Shadow(area, currentTheme, alpha);
-            DesktopDecoration.Panel(area, currentTheme, host.Scale * Mathf.Clamp(Scale, 0.1f, 10f));
+            DesktopDecoration.Frame(area, currentTheme, host.Scale * Mathf.Clamp(Scale, 0.1f, 10f));
             DesktopDecoration.Dot(area.x + DiscInset, area.center.y, DiscDiameter, KindColor(entry.Kind, info));
             GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), label, style);
             float progress = Mathf.Clamp01(entry.Remaining / entry.Duration);

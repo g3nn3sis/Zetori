@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.UI.Sections;
+
 namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class WardrobePage : AppPage
@@ -16,7 +18,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             canvas.Space(4);
             Context.Owner.Wardrobe.Room = canvas.ViewHeight - Foot;
-            canvas.Form(Context.Form(PanelId.Wardrobe), rows: false);
+            canvas.Form(Context.Form(SectionId.Wardrobe), rows: false);
         }
     }
 }

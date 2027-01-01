@@ -9,6 +9,7 @@ using Zetori.Base.Config;
 using Zetori.GameCamera.Vr;
 using Zetori.Hud.Editing;
 using Zetori.Replay;
+using Zetori.UI.Sections;
 using Zetori.UI.Tips;
 using Zetori.UI.InGame;
 
@@ -19,31 +20,31 @@ namespace Zetori.UI.Discovery
         private const float EvaluateSeconds = 0.5f;
         private const float ReadSeconds = 4f;
 
-        private readonly PanelOrchestrator panels;
+        private readonly DesktopApp app;
         private readonly HintSignals signals = new HintSignals();
         private readonly VrHintSignals vrSignals = new VrHintSignals();
-        private readonly HintFlow<PanelId> desktop;
-        private readonly HintFlow<PanelId> vr;
-        private readonly HintCard<PanelId> card;
+        private readonly HintFlow<SectionId> desktop;
+        private readonly HintFlow<SectionId> vr;
+        private readonly HintCard<SectionId> card;
         private readonly HeadsetHint headsetHint = new HeadsetHint();
-        private FeatureHint<PanelId>? onCard;
-        private FeatureHint<PanelId>? inHeadset;
+        private FeatureHint<SectionId>? onCard;
+        private FeatureHint<SectionId>? inHeadset;
         private float nextEvaluation;
 
-        internal FeatureHints(PanelOrchestrator panels)
+        internal FeatureHints(DesktopApp app)
         {
-            this.panels = panels;
-            desktop = new HintFlow<PanelId>(HintCatalog.Build(signals), TipsSeen.History, CheckFailed);
-            vr = new HintFlow<PanelId>(HintCatalog.BuildVr(vrSignals), TipsSeen.History, CheckFailed);
-            card = HintCard.Create(panels);
+            this.app = app;
+            desktop = new HintFlow<SectionId>(HintCatalog.Build(signals), TipsSeen.History, CheckFailed);
+            vr = new HintFlow<SectionId>(HintCatalog.BuildVr(vrSignals), TipsSeen.History, CheckFailed);
+            card = HintCard.Create(app);
         }
 
         private static void CheckFailed(string id, Exception error) =>
             Log.ExceptionOnce("hint-" + id, error, $"Checking the {id} hint failed");
 
-        internal bool KeepsPanelsAwake => card.Hovered || (card.Open && card.ShownSeconds < ReadSeconds);
+        internal bool KeepsAppAwake => card.Hovered || (card.Open && card.ShownSeconds < ReadSeconds);
 
-        internal void Tick(float dt, bool panelsShown, bool otherPromptOpen, InGamePanel? inGamePanel)
+        internal void Tick(float dt, bool appShown, bool otherPromptOpen, InGamePanel? inGamePanel)
         {
             float now = Time.unscaledTime;
             if (!CasterConfig.FeatureHints.Value)
@@ -53,9 +54,9 @@ namespace Zetori.UI.Discovery
                 if (vr.Showing) CloseHeadsetHint(now);
                 return;
             }
-            signals.Update(panels);
+            signals.Update(app);
             vrSignals.Update(inGamePanel);
-            bool allowed = Allowed(panelsShown, otherPromptOpen);
+            bool allowed = Allowed(appShown, otherPromptOpen);
             bool vrAllowed = VrAllowed(inGamePanel);
             if (desktop.Showing && !allowed) CloseCard(now);
             if (vr.Showing && !vrAllowed) CloseHeadsetHint(now);
@@ -65,8 +66,8 @@ namespace Zetori.UI.Discovery
             if (vr.Showing && !headsetHint.Open) CloseFinished(vr, ref inHeadset, now);
             if (now < nextEvaluation) return;
             nextEvaluation = now + EvaluateSeconds;
-            if (desktop.Evaluate(now, allowed) is FeatureHint<PanelId> hint) Show(hint);
-            if (vr.Evaluate(now, vrAllowed) is FeatureHint<PanelId> vrHint) ShowInHeadset(vrHint);
+            if (desktop.Evaluate(now, allowed) is FeatureHint<SectionId> hint) Show(hint);
+            if (vr.Evaluate(now, vrAllowed) is FeatureHint<SectionId> vrHint) ShowInHeadset(vrHint);
         }
 
         internal void Draw() => card.Draw();
@@ -88,29 +89,29 @@ namespace Zetori.UI.Discovery
             CloseFinished(desktop, ref onCard, now);
         }
 
-        private static bool Allowed(bool panelsShown, bool otherPromptOpen) =>
-            CasterConfig.FeatureHints.Value && panelsShown && !otherPromptOpen
+        private static bool Allowed(bool appShown, bool otherPromptOpen) =>
+            CasterConfig.FeatureHints.Value && appShown && !otherPromptOpen
             && !VrCameraRig.HeadsetActive && !HudEditor.Editing && !ReplaySession.IsReplaying;
 
         private static bool VrAllowed(InGamePanel? inGamePanel) =>
             CasterConfig.FeatureHints.Value && VrCameraRig.HeadsetActive && !ReplaySession.IsReplaying
             && TipsSeen.InGamePanelOpened && (inGamePanel == null || !inGamePanel.IsOpen);
 
-        private static void CloseFinished(HintFlow<PanelId> flow, ref FeatureHint<PanelId>? shownHint, float now)
+        private static void CloseFinished(HintFlow<SectionId> flow, ref FeatureHint<SectionId>? shownHint, float now)
         {
             if (shownHint != null) TipsSeen.Add(shownHint.SeenLine);
             shownHint = null;
             flow.Close(now);
         }
 
-        private static void CloseForced(HintFlow<PanelId> flow, ref FeatureHint<PanelId>? shownHint, float shownSeconds, float now)
+        private static void CloseForced(HintFlow<SectionId> flow, ref FeatureHint<SectionId>? shownHint, float shownSeconds, float now)
         {
             if (shownHint != null && shownSeconds >= ReadSeconds) TipsSeen.Add(shownHint.SeenLine);
             shownHint = null;
             flow.Close(now);
         }
 
-        private void Show(FeatureHint<PanelId> hint)
+        private void Show(FeatureHint<SectionId> hint)
         {
             onCard = hint;
             try { card.Show(hint.Text(), hint.Target); }
@@ -121,7 +122,7 @@ namespace Zetori.UI.Discovery
             }
         }
 
-        private void ShowInHeadset(FeatureHint<PanelId> hint)
+        private void ShowInHeadset(FeatureHint<SectionId> hint)
         {
             inHeadset = hint;
             try { headsetHint.Show(hint.Text()); }

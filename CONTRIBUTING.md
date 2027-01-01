@@ -5,7 +5,7 @@ Thanks for helping. Bug reports, fixes and new caster features are all welcome.
 ## Before you start
 
 - Check the [open issues](https://github.com/g3nn3sis/Zetori/issues) so work is not duplicated. For a larger feature, open an issue first to agree on the approach.
-- Panels only configure features. A feature that draws on screen (an overlay, a scoreboard, a HUD) belongs in its own class, not inside a panel.
+- Sections only configure features. A feature that draws on screen (an overlay, a scoreboard, a HUD) belongs in its own class, not inside a section.
 - On-screen UI is laid out at 1080p in `UiScale` units and must look right from 720p to 4K.
 
 ## Building
@@ -35,12 +35,12 @@ The [license](LICENSE) does not allow running your own builds, so maintainers do
   Use `RigPlatform.TryGetConfirmed` when a guess would be misleading. Use `PlayerKey.Of`
   for identifiers and `PlayerCache<T>` for per-user values. Anonymous actor numbers are
   scoped to one room instance, even when the next room has the same name.
-- Group controls with `using (panel.Row())`. This closes the row on early returns or
-  exceptions and avoids a capturing callback. Use `panel.HorizontalArea(draw)` when
+- Group controls with `using (surface.Row())`. This closes the row on early returns or
+  exceptions and avoids a capturing callback. Use `surface.HorizontalArea(draw)` when
   the feature already owns a reusable draw delegate.
-- Keep panel controls in `UI/Panels/` and draw through `IPanelSurface`. Give controls a
-  `panel.Hint` and include resettable entries in `PanelSettings.For`. Keep rules and
-  persistence in the owning feature. Preserve existing config keys, section names and `PanelId` values.
+- Keep controls in `UI/Sections/` and draw through `IControlSurface`. Give controls a
+  `surface.Hint` and include resettable entries in `SectionSettings.For`. Keep rules and
+  persistence in the owning feature. Preserve existing config keys, section names and `SectionId` values.
 - Use `Shared/AtomicFile` for saved data. Create the parent directory first. Use
   `WriteAllText`, `WriteAllLines` or `Write` with a stream callback. For create-only saves,
   pass `overwrite: false` and handle a `false` result before reporting success.

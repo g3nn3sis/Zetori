@@ -4,7 +4,7 @@
 
 namespace Zetori.UI.Desktop
 {
-    internal interface IStripSurface : IPanelSurface
+    internal interface IStripSurface : IControlSurface
     {
         void BeginStrip(SwipeStrip shown);
 

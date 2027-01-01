@@ -8,8 +8,8 @@ using Zetori.Mic;
 using Zetori.Mic.Soundboard;
 using Zetori.Mic.TextToSpeech;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Sections;
+using Zetori.UI.Sections.Controls;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -24,8 +24,8 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal SoundPage(AppContext context) : base(context)
         {
-            voice = context.Make("Speaking Voice", VoicePanel.DrawSettings, AppView.Sound, PanelId.Voice);
-            board = context.Make("Soundboard", SoundboardPanel.DrawSettings, AppView.Sound, PanelId.Soundboard);
+            voice = context.Make("Speaking Voice", VoiceSection.DrawSettings, AppView.Sound, SectionId.Voice);
+            board = context.Make("Soundboard", SoundboardSection.DrawSettings, AppView.Sound, SectionId.Soundboard);
             ducking = context.Make("Ducking", context.Content.Mixer.DrawDuckingControls, AppView.Sound);
             left = () =>
             {
@@ -38,9 +38,9 @@ namespace Zetori.UI.Desktop.App.Pages
             right = () =>
             {
                 mix.Draw(canvas, context.Roster.All);
-                DrawSettings("Soundboard Levels", board, context.Reset(PanelId.Soundboard)!);
-                DrawSettings("While You Speak", ducking, context.Reset(PanelId.Mixer)!);
-                DrawSettings("Speaking Voice", voice, context.Reset(PanelId.Voice)!);
+                DrawSettings("Soundboard Levels", board, context.Reset(SectionId.Soundboard)!);
+                DrawSettings("While You Speak", ducking, context.Reset(SectionId.Mixer)!);
+                DrawSettings("Speaking Voice", voice, context.Reset(SectionId.Voice)!);
             };
         }
 

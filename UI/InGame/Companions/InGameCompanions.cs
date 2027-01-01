@@ -16,7 +16,7 @@ using Zetori.Shared.Vr;
 using Zetori.UI.InGame.Companions.Figures;
 using Zetori.UI.InGame.Companions.Views;
 using Zetori.UI.InGame.Pages;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 using Zetori.Zfx.Effects;
 using Zetori.Zfx.Shaders.Looks;
 
@@ -55,7 +55,7 @@ namespace Zetori.UI.InGame.Companions
         private bool greeted;
         private int outfit;
 
-        internal InGameCompanions(InGameModel panel, InGamePages pages, WardrobePanel wardrobePanel, Action<Action, bool> pressButton)
+        internal InGameCompanions(InGameModel panel, InGamePages pages, WardrobeSection wardrobeSection, Action<Action, bool> pressButton)
         {
             this.pages = pages;
             left = new CompanionWing(panel.Root, true, pressButton);
@@ -63,7 +63,7 @@ namespace Zetori.UI.InGame.Companions
             self = new CompanionFigure(panel.Root, "your figure");
             guest = new CompanionFigure(panel.Root, "player figure");
             room = new RoomView(pages.OpenPlayer, pages.OpenRecordedPlayer);
-            wardrobe = new WardrobeView(wardrobePanel);
+            wardrobe = new WardrobeView(wardrobeSection);
             stage = new EffectStage(panel.Root);
             effects = new EffectView(stage);
             lineup = new TeamLineup(panel.Root);

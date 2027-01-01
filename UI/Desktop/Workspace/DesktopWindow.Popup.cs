@@ -10,7 +10,7 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal sealed partial class DesktopWindow
     {
-        private PanelWindow? popup;
+        private WindowSurface? popup;
 
         private bool HasMenu => host.Popup.IsOpen;
 
@@ -39,7 +39,7 @@ namespace Zetori.UI.Desktop.Workspace
             if (!state.IsOpen) return;
             if (state.Entries != null) state.Anchor ??= MenuAnchor();
             if (state.Anchor == null) return;
-            popup ??= new PanelWindow(width, "Menu", host, null);
+            popup ??= new WindowSurface(width, "Menu", host, null);
             popup.DrawMenu(state, Screen.width / host.Scale, Screen.height / host.Scale);
         }
 

@@ -113,7 +113,7 @@ namespace Zetori.GameCamera.Vr.Preview
                 return;
             }
             Vector2 pointer = mouse.position.ReadValue();
-            if (!used.Gripping && PanelOrchestrator.IsPointerOverPanel(pointer))
+            if (!used.Gripping && DesktopApp.IsPointerOverUI(pointer))
             {
                 used.Rest();
                 return;

@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Xunit;
+using Zetori.UI.Sections;
 using Zetori.UI;
 using Zetori.UI.Desktop.App;
 using Zetori.UI.Search;
@@ -14,13 +15,13 @@ namespace Zetori.Tests.UI.Desktop.App
         private readonly AppRoute route = new AppRoute();
 
         [Fact]
-        public void EveryPanelHasAPage()
+        public void EverySectionHasAPage()
         {
-            for (int i = 0; i < (int)PanelId.Count; i++)
+            for (int i = 0; i < (int)SectionId.Count; i++)
             {
-                AppView view = AppMap.ViewOf((PanelId)i);
+                AppView view = AppMap.ViewOf((SectionId)i);
                 Assert.Contains(view, AppMap.Views(AppMap.PageOf(view)));
-                Assert.True(view != AppView.Home || (PanelId)i is PanelId.Main or PanelId.MapLoader, $"{(PanelId)i} has no page of its own");
+                Assert.True(view != AppView.Home || (SectionId)i is SectionId.Main or SectionId.MapLoader, $"{(SectionId)i} has no page of its own");
             }
         }
 
@@ -33,10 +34,10 @@ namespace Zetori.Tests.UI.Desktop.App
         }
 
         [Fact]
-        public void ViewsThatShowAPanelShowTheirOwn()
+        public void ViewsThatShowASectionShowTheirOwn()
         {
             foreach (AppView view in (AppView[])Enum.GetValues(typeof(AppView)))
-                if (AppMap.FormOf(view) is { } panel) Assert.Equal(AppMap.PageOf(view), AppMap.PageOf(AppMap.ViewOf(panel)));
+                if (AppMap.FormOf(view) is { } section) Assert.Equal(AppMap.PageOf(view), AppMap.PageOf(AppMap.ViewOf(section)));
         }
 
         [Fact]
@@ -52,9 +53,9 @@ namespace Zetori.Tests.UI.Desktop.App
         [Fact]
         public void SettingsHoldsNoFeatures()
         {
-            Assert.Equal(AppPageId.Presets, AppMap.PageOf(AppMap.ViewOf(PanelId.Presets)));
-            Assert.Equal(AppPageId.Players, AppMap.PageOf(AppMap.ViewOf(PanelId.CheatAlerts)));
-            Assert.Equal(AppPageId.Movement, AppMap.PageOf(AppMap.ViewOf(PanelId.Wasd)));
+            Assert.Equal(AppPageId.Presets, AppMap.PageOf(AppMap.ViewOf(SectionId.Presets)));
+            Assert.Equal(AppPageId.Players, AppMap.PageOf(AppMap.ViewOf(SectionId.CheatAlerts)));
+            Assert.Equal(AppPageId.Movement, AppMap.PageOf(AppMap.ViewOf(SectionId.Wasd)));
         }
 
         [Fact]

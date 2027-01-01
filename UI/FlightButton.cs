@@ -15,7 +15,7 @@ namespace Zetori.UI
         {
             if (!mouse.rightButton.isPressed) startedOnInterface = false;
             else if (mouse.rightButton.wasPressedThisFrame)
-                startedOnInterface = HudEditor.PointerOverOverlay || PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
+                startedOnInterface = HudEditor.PointerOverOverlay || DesktopApp.IsPointerOverUI(mouse.position.ReadValue());
             return mouse.rightButton.isPressed && !startedOnInterface;
         }
     }

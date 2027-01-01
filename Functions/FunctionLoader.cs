@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.GameCamera.Vr;
-using Zetori.UI;
+using Zetori.UI.Sections;
 
 namespace Zetori.Functions
 {
@@ -13,6 +13,6 @@ namespace Zetori.Functions
 
         internal static bool Runs(FunctionReach reach) => (reach & Current) != 0;
 
-        internal static bool Shows(PanelId panel) => Runs(PanelCatalog.Reach(panel));
+        internal static bool Shows(SectionId section) => Runs(SectionCatalog.Reach(section));
     }
 }

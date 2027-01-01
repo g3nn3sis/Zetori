@@ -37,7 +37,7 @@ namespace Zetori.UI.Discovery
 
         internal bool ReplaySavedRecently => Time.unscaledTime - replaySavedAt <= RecentSeconds;
 
-        internal void Update(PanelOrchestrator panels)
+        internal void Update(DesktopApp app)
         {
             if (ReplayJustSaved()) replaySavedAt = Time.unscaledTime;
             SwitchedPlayerByKey |= SwitchPlayerKeyPressed();
@@ -47,7 +47,7 @@ namespace Zetori.UI.Discovery
             PlayedReplay |= ReplaySession.IsReplaying;
             UsedMenuKey |= CasterConfig.KeyPressed(CasterConfig.MenuKey);
             EnabledAutoRef |= AutoRefController.Enabled;
-            OpenedSearch |= panels.Searching;
+            OpenedSearch |= app.Searching;
             RefreshPresetCount();
         }
 

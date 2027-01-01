@@ -18,8 +18,8 @@
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 	<ItemGroup>
-		<Compile Include="..\..\UI\Desktop\PanelRow.cs" />
-		<Compile Include="..\..\UI\Panels\Controls\PresetList.cs" />
+		<Compile Include="..\..\UI\Desktop\ControlRow.cs" />
+		<Compile Include="..\..\UI\Sections\Controls\PresetList.cs" />
 		<Compile Include="..\..\GameCamera\Webs\WebNames.cs" />
 		<Compile Include="..\..\GameCamera\Cinema\ShotRating.cs" />
 		<Compile Include="..\..\GameCamera\Cinema\PictureRating.cs" />
@@ -37,10 +37,10 @@
 		<Compile Include="..\..\UI\Desktop\Workspace\HeightSpring.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\MeasureCache.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\NumericText.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\PanelFolds.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\PanelMetrics.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\PanelPress.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\PanelPressOutcome.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\WindowFolds.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\WindowMetrics.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\WindowPress.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\WindowPressOutcome.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\TwoLines.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\WindowReveal.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\SlideMark.cs" />
@@ -123,7 +123,7 @@
 		<EmbeddedResource Include="..\..\Resources\Previews\*.jpg" LogicalName="Zetori.Previews.%(Filename)%(Extension)" />
 		<BuiltInSky Include="..\..\Resources\Skies\*.jpg" />
 		<AssemblyMetadata Include="@(BuiltInSky->'%(Filename)%(Extension)')" Value="Built-in sky" />
-		<EmbeddedResource Include="..\..\Resources\Icons\Panels\*.svg" LogicalName="Zetori.Icons.Panels.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="..\..\Resources\Icons\Glyphs\*.svg" LogicalName="Zetori.Icons.Glyphs.%(Filename)%(Extension)" />
 		<Compile Include="..\..\UI\Gradients\GradientDirection.cs" />
 		<Compile Include="..\..\UI\Loading\HeadsetPreparation.cs" />
 		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
@@ -138,8 +138,8 @@
 		<Compile Include="..\..\UI\Desktop\App\AppGlide.cs" />
 		<Compile Include="..\..\UI\Search\SearchRank.cs" />
 		<Compile Include="..\..\UI\FormerStyleColors.cs" />
-		<Compile Include="..\..\UI\Desktop\PanelKeyboard.cs" />
-		<Compile Include="..\..\UI\Desktop\PanelRenderContext.cs" />
+		<Compile Include="..\..\UI\Desktop\MenuKeyboard.cs" />
+		<Compile Include="..\..\UI\Desktop\SurfaceContext.cs" />
 		<Compile Include="..\..\Shared\Dynamics\Easing.cs" />
 		<Compile Include="..\..\Shared\Dynamics\PopTransition.cs" />
 		<Compile Include="..\..\Shared\Dynamics\Spring.cs" />
@@ -157,7 +157,7 @@
 		<Compile Include="..\..\UI\InGame\Companions\Views\RoomRows.cs" />
 		<Compile Include="..\..\UI\InGame\InGameMetrics.cs" />
 		<Compile Include="..\..\Player\Local\ColorDial.cs" />
-		<Compile Include="..\..\UI\Panels\Controls\SteppedValue.cs" />
+		<Compile Include="..\..\UI\Sections\Controls\SteppedValue.cs" />
 		<Compile Include="..\..\UI\Sounds\InteractionCue.cs" />
 		<Compile Include="..\..\UI\Sounds\InteractionTone.cs" />
 		<Compile Include="..\..\UI\Onboarding\DiscoveryTracker.cs" />
@@ -191,9 +191,9 @@
 		<Compile Include="..\..\Mic\Soundboard\SoundFileUrl.cs" />
 		<Compile Include="..\..\UI\Confirmation.cs" />
 		<Compile Include="..\..\UI\PendingConfirmation.cs" />
-		<Compile Include="..\..\UI\PanelId.cs" />
-		<Compile Include="..\..\UI\PanelCatalog.cs" />
-		<Compile Include="..\..\UI\PanelGroup.cs" />
+		<Compile Include="..\..\UI\Sections\SectionId.cs" />
+		<Compile Include="..\..\UI\Sections\SectionCatalog.cs" />
+		<Compile Include="..\..\UI\Sections\SectionGroup.cs" />
 		<Compile Include="..\..\UI\Icons\IconGlyph.cs" />
 		<Compile Include="..\..\History\Social\SessionPins.cs" />
 		<Compile Include="..\..\Player\PlayerCache.cs" />

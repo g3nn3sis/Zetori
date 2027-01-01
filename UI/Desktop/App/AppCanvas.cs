@@ -32,7 +32,7 @@ namespace Zetori.UI.Desktop.App
         private const int ThirdGrowth = 11;
         private static readonly Color PlateShade = new Color(0.03f, 0.032f, 0.047f, 0.74f);
 
-        internal PanelWindow Window { get; private set; } = null!;
+        internal WindowSurface Window { get; private set; } = null!;
 
         internal Theme Theme { get; private set; } = null!;
 
@@ -46,7 +46,7 @@ namespace Zetori.UI.Desktop.App
 
         internal float Corner => Mathf.Min(Theme.CornerRadius, 10);
 
-        internal AppCanvas On(PanelWindow window)
+        internal AppCanvas On(WindowSurface window)
         {
             Window = window;
             Theme = window.CurrentTheme;
@@ -128,7 +128,7 @@ namespace Zetori.UI.Desktop.App
 
         internal void Icon(Rect area, IconGraphic? icon, Color color)
         {
-            if (icon != null && Painting) Window.Icon(PanelIcons.Register(icon), area, color);
+            if (icon != null && Painting) Window.Icon(WindowIcons.Register(icon), area, color);
         }
 
         internal void Photo(Rect area, Thumbnail thumbnail, bool lit = false, float? radius = null) =>
@@ -202,7 +202,7 @@ namespace Zetori.UI.Desktop.App
             if (LinkTile(area, AppPlaces.Icon(place), AppPlaces.Title(place), AppPlaces.About(place), available: AppPlaces.Ready(place))) AppPlaces.Go(place);
         }
 
-        private void DrawVoice(Rect ring, float loud) => Window.Ring(ring, PanelSkin.WithAlpha(Theme.Accent, loud), Window.WholePixels(2), ring.width / 2);
+        private void DrawVoice(Rect ring, float loud) => Window.Ring(ring, WindowSkin.WithAlpha(Theme.Accent, loud), Window.WholePixels(2), ring.width / 2);
 
         internal Rect LowerThird(Rect picture, string title, string about)
         {
@@ -216,7 +216,7 @@ namespace Zetori.UI.Desktop.App
             Color outer = GUI.color;
             GUI.color = outer * new Color(1, 1, 1, level);
             Plate(area);
-            Window.Tint(area, PanelSkin.WithAlpha(tint, ThirdTint), PlateCorner);
+            Window.Tint(area, WindowSkin.WithAlpha(tint, ThirdTint), PlateCorner);
             float room = area.width - ThirdPadding * 2 + 6;
             Text(new Rect(area.x + ThirdPadding, area.y + 8, room, 30), title, bold: true, growth: ThirdGrowth, ink: Color.white);
             Text(new Rect(area.x + ThirdPadding, area.y + 37, room, 18), about, opacity: 0.85f, ink: ink ?? Color.white);
@@ -245,7 +245,7 @@ namespace Zetori.UI.Desktop.App
             if (!Painting) return clicked;
             float level = Window.Lit(area);
             Window.Painter.DrawWash(area, 0.09f * level);
-            Icon(new Rect(area.center.x - 7, area.center.y - 7, 14, 14), icon, PanelSkin.WithAlpha(Theme.Text, Mathf.Lerp(0.7f, 1, level)));
+            Icon(new Rect(area.center.x - 7, area.center.y - 7, 14, 14), icon, WindowSkin.WithAlpha(Theme.Text, Mathf.Lerp(0.7f, 1, level)));
             if (Window.Over(area)) Window.Tip = tip;
             return clicked;
         }
@@ -359,7 +359,7 @@ namespace Zetori.UI.Desktop.App
         internal void Form(AppForm form, bool rows = true)
         {
             form.DrawnAt = Time.frameCount;
-            Window.Embed(form.State, rows, form.Folds, form.Panel.Title, form.Draw);
+            Window.Embed(form.State, rows, form.Folds, form.Surface.Title, form.Draw);
         }
 
         internal void Confirm(string title, string message, Action accept) => Window.Confirm(new Confirmation(title, message, accept));

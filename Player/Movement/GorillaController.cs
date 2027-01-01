@@ -124,7 +124,7 @@ namespace Zetori.Player.Movement
 
         private void QueueClick(Mouse mouse)
         {
-            clickBlocked = VrPreview.Pointing || PanelOrchestrator.IsPointerOverPanel(mouse.position.ReadValue());
+            clickBlocked = VrPreview.Pointing || DesktopApp.IsPointerOverUI(mouse.position.ReadValue());
             clickQueued = true;
         }
 

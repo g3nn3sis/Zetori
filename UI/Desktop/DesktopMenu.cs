@@ -14,17 +14,17 @@ namespace Zetori.UI.Desktop
     internal sealed class DesktopMenu : IDisposable
     {
         private const int FocusFrames = 10;
-        private readonly PanelHost host;
+        private readonly DesktopMenus host;
         private int lastFrame = -1;
         private int focusTries;
 
-        internal DesktopMenu(PanelHost host, float width, string title, IconGraphic? icon, Action<IPanelSurface> content)
+        internal DesktopMenu(DesktopMenus host, float width, string title, IconGraphic? icon, Action<IControlSurface> content)
         {
             this.host = host;
             Window = new DesktopWindow(host.Theme, width, title, icon, content)
             {
-                Error = PanelHost.Error,
-                Click = PanelHost.Click,
+                Error = DesktopMenus.Error,
+                Click = DesktopMenus.Click,
                 Scale = UiScale.Multiplier
             };
             host.Register(this);

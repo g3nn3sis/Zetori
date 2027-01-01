@@ -23,11 +23,11 @@ namespace Zetori.UI.Desktop.Workspace
 
         private readonly List<Button> buttons = new();
 
-        internal Dialog(string title, Action<IPanelSurface> body) => (Title, Body) = (title, body);
+        internal Dialog(string title, Action<IControlSurface> body) => (Title, Body) = (title, body);
 
         internal string Title { get; }
 
-        internal Action<IPanelSurface> Body { get; }
+        internal Action<IControlSurface> Body { get; }
 
         internal IReadOnlyList<Button> Buttons => buttons;
 

@@ -10,6 +10,7 @@ using Zetori.Hud.Looks;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Icons;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -19,7 +20,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private static readonly string[] Setups = HudLooks.All.Select(look => look.Name).ToArray();
         private const float SettingsRoom = 210, LeastStage = 180, TileHeight = 64, NarrowestTile = 104, Gap = 8;
         private readonly HudBoxes boxes = new HudBoxes();
-        private PanelId chosen = PanelId.Scoreboard;
+        private SectionId chosen = SectionId.Scoreboard;
         private readonly AppTurn sideTurn = new AppTurn();
         private readonly Action<int> drawSettings;
         private readonly Action<int, Rect> drawTile;
@@ -121,24 +122,24 @@ namespace Zetori.UI.Desktop.App.Pages
             }
         }
 
-        private static PanelId? Find(HudPlacement placement)
+        private static SectionId? Find(HudPlacement placement)
         {
-            foreach (PanelId id in AppOverlays.All)
-                if (PanelCatalog.Title(id) == placement.Name) return id;
+            foreach (SectionId id in AppOverlays.All)
+                if (SectionCatalog.Title(id) == placement.Name) return id;
             return null;
         }
 
         private void DrawTile(int index, Rect area)
         {
-            PanelId id = AppOverlays.All[index];
+            SectionId id = AppOverlays.All[index];
             ConfigEntry<bool> entry = AppOverlays.Switch(id);
             if (canvas.Painting) canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area));
             entry.Value = canvas.Window.Switch(new Rect(area.xMax - 44, area.y + 6, 38, 24), entry.Value);
             if (canvas.Window.Pressed(area)) chosen = id;
             if (!canvas.Painting) return;
             if (chosen == id) canvas.Window.AimMark(TileMark, (int)id, area);
-            canvas.Icon(new Rect(area.x + 12, area.y + 11, 14, 14), IconLibrary.Graphic(PanelCatalog.Icon(id)), PanelSkin.WithAlpha(canvas.Theme.Text, 0.8f));
-            canvas.Window.Fitted(new Rect(area.x + 12, area.yMax - 27, area.width - 16, 18), PanelCatalog.Title(id), 0.95f);
+            canvas.Icon(new Rect(area.x + 12, area.y + 11, 14, 14), IconLibrary.Graphic(SectionCatalog.Icon(id)), WindowSkin.WithAlpha(canvas.Theme.Text, 0.8f));
+            canvas.Window.Fitted(new Rect(area.x + 12, area.yMax - 27, area.width - 16, 18), SectionCatalog.Title(id), 0.95f);
         }
 
         internal override void DrawSide(AppCanvas canvas, AppView view)
@@ -149,10 +150,10 @@ namespace Zetori.UI.Desktop.App.Pages
 
         private void DrawSettings(int index)
         {
-            PanelId id = AppOverlays.All[index];
+            SectionId id = AppOverlays.All[index];
             canvas.Space(4);
-            canvas.Title(PanelCatalog.Title(id));
-            canvas.Note(PanelCatalog.Description(id));
+            canvas.Title(SectionCatalog.Title(id));
+            canvas.Note(SectionCatalog.Description(id));
             canvas.Space(4);
             canvas.Form(Context.Form(id), rows: false);
         }

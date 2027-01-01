@@ -12,36 +12,36 @@ namespace Zetori.UI.Onboarding
         private const float BottomMargin = 24f;
         private const float CollapsedTop = 8f;
 
-        private readonly Panel panel;
+        private readonly DesktopSurface surface;
         private readonly bool docksBottom;
 
-        public bool Expanded => panel.Expanded;
+        public bool Expanded => surface.Expanded;
 
-        public bool Hovered => panel.PointerOverWindow;
+        public bool Hovered => surface.PointerOverWindow;
 
-        public PromptWindow(Panel panel, bool docksBottom = false)
+        public PromptWindow(DesktopSurface surface, bool docksBottom = false)
         {
-            this.panel = panel;
-            panel.Expanded = true;
+            this.surface = surface;
+            surface.Expanded = true;
             this.docksBottom = docksBottom;
         }
 
         public void Tick(float dt)
         {
-            if (!panel.Moved) panel.SetPosition(Home());
-            panel.ClampToScreen();
+            if (!surface.Moved) surface.SetPosition(Home());
+            surface.ClampToScreen();
         }
 
         private Vector2 Home()
         {
-            Rect area = panel.Rect;
+            Rect area = surface.Rect;
             float x = (UiScale.Width - area.width) * 0.5f;
-            if (!panel.Expanded) return new Vector2(x, CollapsedTop);
+            if (!surface.Expanded) return new Vector2(x, CollapsedTop);
             return new Vector2(x, docksBottom ? UiScale.Height - area.height - BottomMargin : (UiScale.Height - area.height) * 0.5f);
         }
 
-        public void Draw(Action<IPanelSurface> drawContent) => panel.Draw(drawContent);
+        public void Draw(Action<IControlSurface> drawContent) => surface.Draw(drawContent);
 
-        public void Dispose() => panel.Dispose();
+        public void Dispose() => surface.Dispose();
     }
 }

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
+using Zetori.UI.Sections;
+
 namespace Zetori.UI.Desktop.App
 {
     internal abstract class AppPage : IDisposable
@@ -32,19 +34,19 @@ namespace Zetori.UI.Desktop.App
 
         internal virtual void Actions(AppView view, List<AppAction> actions)
         {
-            if (AppMap.ResetOf(view) is { } panel) AddReset(actions, panel);
+            if (AppMap.ResetOf(view) is { } section) AddReset(actions, section);
         }
 
-        protected void AddReset(List<AppAction> actions, PanelId panel)
+        protected void AddReset(List<AppAction> actions, SectionId section)
         {
-            if (Context.Reset(panel) is { } reset) actions.Add(new AppAction("Reset", () => Context.Ask(reset.Question), enabled: reset.Changed));
+            if (Context.Reset(section) is { } reset) actions.Add(new AppAction("Reset", () => Context.Ask(reset.Question), enabled: reset.Changed));
         }
 
         internal virtual void Draw(AppCanvas canvas, AppView view)
         {
-            if (AppMap.FormOf(view) is not { } panel) return;
+            if (AppMap.FormOf(view) is not { } section) return;
             canvas.Space(FormTop);
-            canvas.Form(Context.Form(panel));
+            canvas.Form(Context.Form(section));
         }
 
         internal virtual void DrawSide(AppCanvas canvas, AppView view)

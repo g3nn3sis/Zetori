@@ -64,7 +64,7 @@ namespace Zetori.Base.Config.Keys
         internal static bool Captures(Key key) => Capturing || UI.DesktopHost.Instance.Navigating &&
             key is Key.Tab or Key.Space or Key.Enter or Key.NumpadEnter or Key.Escape or Key.LeftArrow or Key.RightArrow or Key.UpArrow or Key.DownArrow;
 
-        internal static bool CanNavigate(object panel) => Capture.CanNavigate(panel);
+        internal static bool CanNavigate(object menu) => Capture.CanNavigate(menu);
 
         internal static void BeginTyping(object typist) => Capture.BeginTyping(typist);
 

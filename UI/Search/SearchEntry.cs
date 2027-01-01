@@ -6,23 +6,23 @@ namespace Zetori.UI.Search
 {
     internal sealed class SearchEntry<T>
     {
-        internal SearchEntry(T panel, string title, string label, string[] foldPath, string? description = null)
+        internal SearchEntry(T owner, string title, string label, string[] foldPath, string? description = null)
         {
-            Panel = panel;
+            Owner = owner;
             Title = title;
             Label = label;
             FoldPath = foldPath;
             Help = description ?? "";
-            IsPanel = description != null;
+            IsTitle = description != null;
         }
 
-        internal T Panel { get; }
+        internal T Owner { get; }
 
         internal string Title { get; }
 
         internal string Label { get; }
 
-        internal bool IsPanel { get; }
+        internal bool IsTitle { get; }
 
         internal string Help { get; set; }
 

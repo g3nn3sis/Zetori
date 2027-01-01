@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Zetori.UI.Search
 {
-    internal sealed class SearchSurface<T> : IPanelSurface
+    internal sealed class SearchSurface<T> : IControlSurface
     {
         private readonly Stack<string> trail = new();
         private readonly List<SearchEntry<T>> index;
@@ -73,7 +73,7 @@ namespace Zetori.UI.Search
 
         public Color ColorPicker(Color color) { Capture("Color Wheel"); return color; }
 
-        public PanelRow Row() => default;
+        public ControlRow Row() => default;
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw) { draw(); return scroll; }
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -14,9 +14,9 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal AlertsView(AppContext context)
         {
-            alerts = context.Make("Cheat Alerts", CheatAlertsPanel.DrawAlerts, AppView.CheatAlerts, PanelId.CheatAlerts);
-            diagnostics = context.Make("Diagnostics", CheatAlertsPanel.DrawDiagnostics, AppView.CheatAlerts, PanelId.CheatAlerts);
-            detections = context.Make("Detections", CheatAlertsPanel.DrawDetections, AppView.CheatAlerts, PanelId.CheatAlerts);
+            alerts = context.Make("Cheat Alerts", CheatAlertsSection.DrawAlerts, AppView.CheatAlerts, SectionId.CheatAlerts);
+            diagnostics = context.Make("Diagnostics", CheatAlertsSection.DrawDiagnostics, AppView.CheatAlerts, SectionId.CheatAlerts);
+            detections = context.Make("Detections", CheatAlertsSection.DrawDetections, AppView.CheatAlerts, SectionId.CheatAlerts);
             left = () => Draw("Alerts", alerts, "Diagnostics", diagnostics);
             right = () => Draw("Detections", detections);
         }

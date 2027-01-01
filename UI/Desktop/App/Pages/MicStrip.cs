@@ -48,7 +48,7 @@ namespace Zetori.UI.Desktop.App.Pages
             {
                 float height = Mathf.Max(LeastBar, area.height * trail[i]);
                 var bar = new Rect(area.x + slot * (i + 0.2f), area.center.y - height / 2, slot * 0.6f, height);
-                canvas.Window.Painter.DrawBead(bar, PanelSkin.WithAlpha(canvas.Theme.Accent, Mathf.Lerp(0.3f, 1, trail[i])));
+                canvas.Window.Painter.DrawBead(bar, WindowSkin.WithAlpha(canvas.Theme.Accent, Mathf.Lerp(0.3f, 1, trail[i])));
             }
         }
 

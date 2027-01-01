@@ -18,7 +18,7 @@ using Zetori.Shared.Dynamics;
 using Zetori.Shared.Vr;
 using Zetori.UI.InGame.Companions;
 using Zetori.UI.InGame.Pages;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 using Zetori.UI.Tips;
 using Zetori.UI.InGame.Interaction;
 using Zetori.UI.InGame.Visuals;
@@ -61,7 +61,7 @@ namespace Zetori.UI.InGame
         private readonly PanelMotion motion = new PanelMotion();
         private readonly PopTransition transition = new PopTransition();
         private readonly InGamePages pages;
-        private readonly WardrobePanel wardrobe;
+        private readonly WardrobeSection wardrobe;
         private InGameCompanions? companions;
         private InGameModel? model;
         private InGameVisuals? visuals;
@@ -76,7 +76,7 @@ namespace Zetori.UI.InGame
         private float holdGlow;
         private Spring expansion = new Spring { Value = 1f };
 
-        internal InGamePanel(PanelOrchestrator owner)
+        internal InGamePanel(DesktopApp owner)
         {
             wardrobe = owner.Wardrobe;
             pages = new InGamePages(surface, owner, Recenter, Close);

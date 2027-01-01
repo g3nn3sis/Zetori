@@ -20,7 +20,7 @@ namespace Zetori.UI.Desktop.App
         private float searchGrown;
         private bool searching, asked;
 
-        private void DrawHeader(PanelWindow window, Rect area)
+        private void DrawHeader(WindowSurface window, Rect area)
         {
             var line = new Rect(area.x + PagePadding, area.y + 15, area.width - PagePadding - Margin, WindowButton);
             var close = new Rect(line.xMax - WindowButton, line.y, WindowButton, WindowButton);
@@ -44,7 +44,7 @@ namespace Zetori.UI.Desktop.App
             GUI.color = outer;
         }
 
-        private void DrawSearch(PanelWindow window, ref Rect line)
+        private void DrawSearch(WindowSurface window, ref Rect line)
         {
             AppFinder finder = context.Finder;
             SearchKeys(window, finder);
@@ -53,8 +53,8 @@ namespace Zetori.UI.Desktop.App
             line.width -= wide + ActionGap;
             finder.Query = window.Field(area, finder.Query, AppFinder.QueryLength, "Search", out bool submitted, inset: 22);
             searching = window.FieldFocused;
-            const float side = PanelSkin.IconSize;
-            Color ink = PanelSkin.WithAlpha(window.CurrentTheme.Text, Mathf.Lerp(0.55f, 1, searchGrown));
+            const float side = WindowSkin.IconSize;
+            Color ink = WindowSkin.WithAlpha(window.CurrentTheme.Text, Mathf.Lerp(0.55f, 1, searchGrown));
             canvas.Icon(new Rect(area.x + 10, area.center.y - side / 2, side, side), AppIcons.Search, ink);
             if (finder.Query.Length == 0) window.Text(new Rect(area.x, area.y, area.width - 11, area.height), KeyNames.Of(CasterConfig.SearchKey.Value), opacity: 0.45f * (1 - searchGrown), atRight: true);
             if (!submitted) return;
@@ -62,7 +62,7 @@ namespace Zetori.UI.Desktop.App
             window.FinishTyping();
         }
 
-        private void SearchKeys(PanelWindow window, AppFinder finder)
+        private void SearchKeys(WindowSurface window, AppFinder finder)
         {
             Event e = Event.current;
             if (!searching || e.type != EventType.KeyDown) return;
@@ -84,7 +84,7 @@ namespace Zetori.UI.Desktop.App
             e.Use();
         }
 
-        private void FollowSearch(PanelWindow window)
+        private void FollowSearch(WindowSurface window)
         {
             AppFinder finder = context.Finder;
             bool asking = finder.Query.Trim().Length > 0;

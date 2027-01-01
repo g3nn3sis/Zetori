@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.InGame.Companions.Views
 {
@@ -12,9 +12,9 @@ namespace Zetori.UI.InGame.Companions.Views
         private const string Title = "Mirror";
         private const string SwipeTip = "Swipe the figure to turn it.";
 
-        private readonly WardrobePanel wardrobe;
+        private readonly WardrobeSection wardrobe;
 
-        internal WardrobeView(WardrobePanel wardrobe) => this.wardrobe = wardrobe;
+        internal WardrobeView(WardrobeSection wardrobe) => this.wardrobe = wardrobe;
 
         public float Height => 0.121f;
 

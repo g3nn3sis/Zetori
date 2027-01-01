@@ -20,7 +20,7 @@ namespace Zetori.UI.Desktop.Workspace
             NavigationCommand action = pending;
             pending = NavigationCommand.None;
             if (!Visible || !GUI.enabled || action == NavigationCommand.None) return;
-            if (dialog != null) dialogPanel?.MoveInDialog(action);
+            if (dialog != null) dialogSurface?.MoveInDialog(action);
             else if (HasMenu) popup?.MoveInMenu(action);
             else if (!host.Typing) Dispatch(action);
             else if (action == NavigationCommand.Cancel) host.CancelTyping = true;
@@ -39,7 +39,7 @@ namespace Zetori.UI.Desktop.Workspace
             {
                 KeyCode.Tab when e.control => NavigationCommand.First,
                 KeyCode.Tab => e.shift ? NavigationCommand.Previous : NavigationCommand.Next,
-                _ when e.control || !panel.Navigation.Active => NavigationCommand.None,
+                _ when e.control || !surface.Navigation.Active => NavigationCommand.None,
                 KeyCode.Home => NavigationCommand.First,
                 KeyCode.End => NavigationCommand.Last,
                 KeyCode.Escape => NavigationCommand.Cancel,
@@ -60,8 +60,8 @@ namespace Zetori.UI.Desktop.Workspace
         private void Dispatch(NavigationCommand action)
         {
             raise = true;
-            if (action == NavigationCommand.Cancel) panel.CancelSelection();
-            panel.Navigation.Move(action);
+            if (action == NavigationCommand.Cancel) surface.CancelSelection();
+            surface.Navigation.Move(action);
         }
     }
 }

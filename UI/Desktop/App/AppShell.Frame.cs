@@ -80,9 +80,9 @@ namespace Zetori.UI.Desktop.App
             saved = false;
         }
 
-        private static Vector2 ScreenPoint => PanelWindow.ScreenArea(new Rect(Event.current.mousePosition, Vector2.zero)).position;
+        private static Vector2 ScreenPoint => WindowSurface.ScreenArea(new Rect(Event.current.mousePosition, Vector2.zero)).position;
 
-        private void Resize(PanelWindow window, Vector2 size)
+        private void Resize(WindowSurface window, Vector2 size)
         {
             int control = GUIUtility.GetControlID(FocusType.Passive);
             Event e = Event.current;
@@ -109,7 +109,7 @@ namespace Zetori.UI.Desktop.App
             Grab(control, e);
         }
 
-        private static void PaintEdge(PanelWindow window, Vector2 size, WindowEdge edge)
+        private static void PaintEdge(WindowSurface window, Vector2 size, WindowEdge edge)
         {
             const float length = 44, thickness = 3;
             Color color = window.CurrentTheme.Accent;
@@ -119,7 +119,7 @@ namespace Zetori.UI.Desktop.App
                 window.Painter.DrawBead(new Rect((size.x - length) / 2, (edge & WindowEdge.Top) != 0 ? 1 : size.y - thickness - 1, length, thickness), color);
         }
 
-        private void Move(PanelWindow window, Vector2 size, Rect handle)
+        private void Move(WindowSurface window, Vector2 size, Rect handle)
         {
             moveControl = GUIUtility.GetControlID(FocusType.Passive);
             Event e = Event.current;

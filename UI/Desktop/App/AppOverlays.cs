@@ -4,23 +4,24 @@
 
 using BepInEx.Configuration;
 using Zetori.Base.Config;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App
 {
     internal static class AppOverlays
     {
-        internal static readonly PanelId[] All =
+        internal static readonly SectionId[] All =
         {
-            PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap
+            SectionId.Nametag, SectionId.Leaderboard, SectionId.Scoreboard, SectionId.KillFeed, SectionId.ClosestLava, SectionId.MiniMap
         };
 
-        internal static ConfigEntry<bool> Switch(PanelId id) => id switch
+        internal static ConfigEntry<bool> Switch(SectionId id) => id switch
         {
-            PanelId.Nametag => CasterConfig.NameTags,
-            PanelId.Leaderboard => CasterConfig.LeaderboardEnabled,
-            PanelId.Scoreboard => CasterConfig.ScoreboardEnabled,
-            PanelId.KillFeed => CasterConfig.KillFeedEnabled,
-            PanelId.ClosestLava => CasterConfig.ClosestLavaEnabled,
+            SectionId.Nametag => CasterConfig.NameTags,
+            SectionId.Leaderboard => CasterConfig.LeaderboardEnabled,
+            SectionId.Scoreboard => CasterConfig.ScoreboardEnabled,
+            SectionId.KillFeed => CasterConfig.KillFeedEnabled,
+            SectionId.ClosestLava => CasterConfig.ClosestLavaEnabled,
             _ => CasterConfig.MiniMapEnabled
         };
     }

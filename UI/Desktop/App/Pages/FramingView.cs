@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -16,10 +16,10 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal FramingView(AppContext context)
         {
-            shape = context.Make("Framing", FramingPanel.DrawShape, AppView.Framing, PanelId.Framing);
-            bars = context.Make("Letterbox", FramingPanel.DrawBars, AppView.Framing, PanelId.Framing);
-            frame = context.Make("Frame", FramingPanel.DrawFrame, AppView.Framing, PanelId.Framing);
-            guides = context.Make("Guides", FramingPanel.DrawGuides, AppView.Framing, PanelId.Framing);
+            shape = context.Make("Framing", FramingSection.DrawShape, AppView.Framing, SectionId.Framing);
+            bars = context.Make("Letterbox", FramingSection.DrawBars, AppView.Framing, SectionId.Framing);
+            frame = context.Make("Frame", FramingSection.DrawFrame, AppView.Framing, SectionId.Framing);
+            guides = context.Make("Guides", FramingSection.DrawGuides, AppView.Framing, SectionId.Framing);
             left = () =>
             {
                 canvas.Screen(Mathf.Min(TallestPicture, canvas.ViewHeight * PictureShare));

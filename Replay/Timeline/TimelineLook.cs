@@ -28,7 +28,7 @@ namespace Zetori.Replay.Timeline
 
         internal GUIStyle Tip { get; private set; } = null!;
 
-        private PanelSkin Painter => Theme.Look(UiScale.Factor).Skin;
+        private WindowSkin Painter => Theme.Look(UiScale.Factor).Skin;
 
         internal void Follow(Theme theme)
         {

@@ -23,12 +23,12 @@ namespace Zetori.Tests.UI.Icons
         }
 
         [Fact]
-        public void EveryPanelGlyphHasVisibleCoverageAndAUsableMesh()
+        public void EveryGlyphHasVisibleCoverageAndAUsableMesh()
         {
             var assembly = typeof(IconRenderingTests).Assembly;
             foreach (IconGlyph glyph in Enum.GetValues(typeof(IconGlyph)))
             {
-                string resource = $"Zetori.Icons.Panels.{glyph.ToString().ToLowerInvariant()}.svg";
+                string resource = $"Zetori.Icons.Glyphs.{glyph.ToString().ToLowerInvariant()}.svg";
                 using var stream = assembly.GetManifestResourceStream(resource);
                 Assert.NotNull(stream);
                 using var reader = new StreamReader(stream);
@@ -41,13 +41,13 @@ namespace Zetori.Tests.UI.Icons
         }
 
         [Fact]
-        public void PanelGlyphMeshesStayLightAndCoverTheSameAreaAsTheirPicture()
+        public void GlyphMeshesStayLightAndCoverTheSameAreaAsTheirPicture()
         {
             const int size = 96;
             var assembly = typeof(IconRenderingTests).Assembly;
             foreach (IconGlyph glyph in Enum.GetValues(typeof(IconGlyph)))
             {
-                using var stream = assembly.GetManifestResourceStream($"Zetori.Icons.Panels.{glyph.ToString().ToLowerInvariant()}.svg");
+                using var stream = assembly.GetManifestResourceStream($"Zetori.Icons.Glyphs.{glyph.ToString().ToLowerInvariant()}.svg");
                 Assert.NotNull(stream);
                 using var reader = new StreamReader(stream);
                 var graphic = SvgReader.Read(reader.ReadToEnd());
@@ -64,12 +64,12 @@ namespace Zetori.Tests.UI.Icons
         }
 
         [Fact]
-        public void PanelGlyphsDrawCurvesWithCubicsBecauseTheArcRendererMisplacesCentres()
+        public void GlyphsDrawCurvesWithCubicsBecauseTheArcRendererMisplacesCentres()
         {
             var assembly = typeof(IconRenderingTests).Assembly;
             foreach (IconGlyph glyph in Enum.GetValues(typeof(IconGlyph)))
             {
-                string resource = $"Zetori.Icons.Panels.{glyph.ToString().ToLowerInvariant()}.svg";
+                string resource = $"Zetori.Icons.Glyphs.{glyph.ToString().ToLowerInvariant()}.svg";
                 using var stream = assembly.GetManifestResourceStream(resource);
                 Assert.NotNull(stream);
                 using var reader = new StreamReader(stream);

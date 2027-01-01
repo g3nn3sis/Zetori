@@ -5,7 +5,7 @@
 using UnityEngine;
 using Zetori.Base.Config;
 using Zetori.Previews.Effects;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 using Zetori.Zfx.Effects;
 
 namespace Zetori.UI.Desktop.App.Pages
@@ -30,9 +30,9 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal EffectsView(AppContext context)
         {
-            master = context.Make("ZFX Effects", ZfxEffectsPanel.DrawMaster, AppView.Effects, PanelId.ZfxEffects);
+            master = context.Make("ZFX Effects", ZfxEffectsSection.DrawMaster, AppView.Effects, SectionId.ZfxEffects);
             forms = CasterConfig.Effects.Groups.Select(settings =>
-                context.Make(settings.Info.Title, panel => ZfxEffectsPanel.DrawAlone(panel, settings), AppView.Effects, PanelId.ZfxEffects)).ToArray();
+                context.Make(settings.Info.Title, surface => ZfxEffectsSection.DrawAlone(surface, settings), AppView.Effects, SectionId.ZfxEffects)).ToArray();
             drawGroup = _ => canvas.Split(0.5f, left!, right!);
             drawStat = (index, area) => canvas.Stat(area, stats[index]);
             left = DrawPreview;

@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Zetori.Base.Config;
 using Zetori.Base.Config.Keys;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -111,7 +111,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawShortcut(string preset)
         {
             int slot = SlotOf(preset);
-            bool used = slot != NoSlot, listening = used && KeyBinds.KeepListening(SetupPanels.PresetKeyId(slot));
+            bool used = slot != NoSlot, listening = used && KeyBinds.KeepListening(SetupSections.PresetKeyId(slot));
             int free = used ? slot : PresetKeys.FreeSlot() ?? NoSlot;
             Rect row = canvas.Take(RowHeight);
             canvas.Pair(new Rect(row.x, row.y, row.width - KeyRoom - 8, row.height), "Key", free == NoSlot ? "All preset keys are taken." : "Loads it at any time.");
@@ -123,7 +123,7 @@ namespace Zetori.UI.Desktop.App.Pages
                     PresetKeys.SetKey(free, Key.None);
                     PresetKeys.SetPreset(free, preset);
                 }
-                KeyBinds.ToggleListening(SetupPanels.PresetKeyId(free), key => PresetKeys.SetKey(free, key));
+                KeyBinds.ToggleListening(SetupSections.PresetKeyId(free), key => PresetKeys.SetKey(free, key));
             }
             if (KeyName(slot) == null || !canvas.Button(canvas.Take(canvas.Line), "Remove Key")) return;
             PresetKeys.SetKey(slot, Key.None);

@@ -37,7 +37,7 @@ namespace Zetori.UI.Desktop.App
             stretch = Still || stretch is not { } now ? wanted : Easing.MoveTowards(now, wanted, elapsed / StretchSeconds);
         }
 
-        private void DrawSidebar(PanelWindow window, Rect area)
+        private void DrawSidebar(WindowSurface window, Rect area)
         {
             Theme theme = window.CurrentTheme;
             window.Settle();
@@ -81,7 +81,7 @@ namespace Zetori.UI.Desktop.App
             return groups;
         }
 
-        private void DrawBrand(PanelWindow window, Theme theme, Rect area)
+        private void DrawBrand(WindowSurface window, Theme theme, Rect area)
         {
             float x = Mathf.Lerp(area.center.x - LogoSize / 2, NavInset + 9, Named);
             var logo = new Rect(x, (HeaderHeight - LogoSize) / 2, LogoSize, LogoSize);
@@ -89,15 +89,15 @@ namespace Zetori.UI.Desktop.App
             window.Text(new Rect(logo.xMax + 11, logo.y, settings.SidebarWidth.Value - logo.xMax - 11, logo.height), PluginInfo.Name, bold: true, growth: 8, opacity: Named);
         }
 
-        private void DrawNav(PanelWindow window, AppPageId page, Rect area)
+        private void DrawNav(WindowSurface window, AppPageId page, Rect area)
         {
-            int? icon = AppIcons.Of(page) is { } graphic ? PanelIcons.Register(graphic) : null;
+            int? icon = AppIcons.Of(page) is { } graphic ? WindowIcons.Register(graphic) : null;
             if (window.SidebarRow(area, icon, AppMap.Title(page), route.Page == page, Named)) route.Open(page);
             if (window.Over(area)) window.Tip = Named < 1 ? $"{AppMap.Title(page)}. {AppMap.About(page)}." : AppMap.About(page) + ".";
             if (Named > 0 && Event.current.type == EventType.Repaint) DrawBadge(window, page, area);
         }
 
-        private void DrawBadge(PanelWindow window, AppPageId page, Rect area)
+        private void DrawBadge(WindowSurface window, AppPageId page, Rect area)
         {
             Color outer = GUI.color;
             GUI.color = outer * new Color(1, 1, 1, Named);
@@ -108,7 +108,7 @@ namespace Zetori.UI.Desktop.App
             GUI.color = outer;
         }
 
-        private void DrawProfile(PanelWindow window, Rect area)
+        private void DrawProfile(WindowSurface window, Rect area)
         {
             AppPlayer? you = context.Roster.You;
             var face = new Rect(Mathf.Lerp(area.center.x - Face / 2, NavInset + 7, Named), area.center.y - Face / 2, Face, Face);

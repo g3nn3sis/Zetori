@@ -4,6 +4,7 @@
 
 using Xunit;
 using Zetori.Player.Wardrobe;
+using Zetori.UI.Sections;
 using Zetori.UI;
 
 namespace Zetori.Tests.Player.Wardrobe
@@ -13,11 +14,11 @@ namespace Zetori.Tests.Player.Wardrobe
         [Fact]
         public void WardrobeGetsNoUnopenedDotAndLeavesHomeAlone()
         {
-            Assert.True(PanelCatalog.Unmarked(PanelId.Wardrobe));
-            Assert.False(PanelCatalog.Unmarked(PanelId.Player));
-            Assert.False(PanelCatalog.IsAutoRefPart(PanelId.Wardrobe));
-            Assert.Equal("Wardrobe", PanelCatalog.Title(PanelId.Wardrobe));
-            Assert.Equal("Zetori Home", PanelCatalog.Title(PanelId.Main));
+            Assert.True(SectionCatalog.Unmarked(SectionId.Wardrobe));
+            Assert.False(SectionCatalog.Unmarked(SectionId.Player));
+            Assert.False(SectionCatalog.IsAutoRefPart(SectionId.Wardrobe));
+            Assert.Equal("Wardrobe", SectionCatalog.Title(SectionId.Wardrobe));
+            Assert.Equal("Zetori Home", SectionCatalog.Title(SectionId.Main));
         }
 
         [Fact]

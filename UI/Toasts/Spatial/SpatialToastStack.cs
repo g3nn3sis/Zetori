@@ -17,7 +17,7 @@ namespace Zetori.UI.Toasts.Spatial
             stack = new SpatialToastRenderer(drawnOnTop, maximumWidth);
 
         internal void Show(Transform parent, TMP_FontAsset font, IReadOnlyList<ToastEntry> entries, float direction) =>
-            stack.Show(parent, font, entries, direction, ColorSpace.Current.Color, CasterConfig.PanelOpacity.Value, PanelGradient.Ramp);
+            stack.Show(parent, font, entries, direction, ColorSpace.Current.Color, CasterConfig.ToastHeadsetOpacity.Value, PanelGradient.Ramp);
 
         internal void SetHidden(bool hidden) => stack.SetHidden(hidden);
 

@@ -10,8 +10,8 @@ using Zetori.Hud.Overlays;
 using Zetori.Shared.Dynamics;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.InGame.Companions.Views;
-using Zetori.UI.Panels;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Sections;
+using Zetori.UI.Sections.Controls;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -33,7 +33,7 @@ namespace Zetori.UI.Desktop.App.Pages
             first = () => DrawSide(sides.FirstTitle, sides.First);
             second = () => DrawSide(sides.SecondTitle, sides.Second);
             shown = context.Make("Scoreboard", ScoreboardControls.DrawToggle);
-            control = context.Make("Tag Control", context.Content.Content(PanelId.TagManager), AppView.Score, PanelId.TagManager);
+            control = context.Make("Tag Control", context.Content.Content(SectionId.TagManager), AppView.Score, SectionId.TagManager);
         }
 
         internal override void Actions(AppView view, List<AppAction> actions)
@@ -60,7 +60,7 @@ namespace Zetori.UI.Desktop.App.Pages
             if (sides.First.Count + sides.Second.Count > 0) canvas.Split(0.5f, first, second);
             if (!AutoRefController.Enabled) return;
             canvas.Heading("Referee");
-            canvas.Form(Context.Form(PanelId.AutoRefMatch));
+            canvas.Form(Context.Form(SectionId.AutoRefMatch));
         }
 
         internal override bool HasSide(AppView view) => view == AppView.Score;
@@ -111,13 +111,13 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Heading("Team Names");
             DrawName(CasterConfig.ScoreboardTeamAName);
             DrawName(CasterConfig.ScoreboardTeamBName);
-            if (canvas.Heading("On Screen", "Style And Place")) Context.Open(PanelId.Scoreboard);
+            if (canvas.Heading("On Screen", "Style And Place")) Context.Open(SectionId.Scoreboard);
             canvas.Form(shown, rows: false);
         }
 
         private void DrawName(ConfigEntry<string> name)
         {
-            name.Value = canvas.Window.Field(canvas.Take(canvas.Line), name.Value, OverlayPanels.TeamNameLength, "Team name", out _);
+            name.Value = canvas.Window.Field(canvas.Take(canvas.Line), name.Value, OverlaySections.TeamNameLength, "Team name", out _);
         }
 
         private void DrawTags()
@@ -154,7 +154,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private void DrawTeam(Rect area, Scoreboard.Team team, string name, int score, Color tint, bool mirrored)
         {
             const float step = 34, padding = 18;
-            canvas.Window.Tint(area, PanelSkin.WithAlpha(tint, TintAlpha), canvas.Theme.CornerRadius, mirrored);
+            canvas.Window.Tint(area, WindowSkin.WithAlpha(tint, TintAlpha), canvas.Theme.CornerRadius, mirrored);
             canvas.Window.Painter.DrawTile(area, 0);
             var inner = new Rect(area.x + padding, area.y, area.width - padding * 2, area.height);
             canvas.Text(new Rect(inner.x, area.y + 14, inner.width, 24), canvas.Window.ShortenedRow(name, inner.width, 4, true), bold: true, growth: 4, right: mirrored);

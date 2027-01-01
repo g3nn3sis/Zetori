@@ -54,7 +54,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         private void DrawFrame(Rect box)
         {
-            PanelSkin skin = context.Theme.Look(context.Scale).Skin;
+            WindowSkin skin = context.Theme.Look(context.Scale).Skin;
             skin.DrawFrame(box, least: skin.Covering);
         }
 

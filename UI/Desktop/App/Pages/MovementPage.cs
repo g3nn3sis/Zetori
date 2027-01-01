@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -16,8 +16,8 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal MovementPage(AppContext context) : base(context)
         {
-            flight = context.Make("Fly Your Player", ViewPanels.DrawFlight, AppView.Movement, PanelId.Wasd);
-            idle = context.Make("While You Spectate", SetupPanels.DrawAfkKick, AppView.Movement, PanelId.PlayerSettings);
+            flight = context.Make("Fly Your Player", ViewSections.DrawFlight, AppView.Movement, SectionId.Wasd);
+            idle = context.Make("While You Spectate", SetupSections.DrawAfkKick, AppView.Movement, SectionId.PlayerSettings);
             drawPlace = (place, area) => canvas.PlaceTile(area, place);
             left = () =>
             {

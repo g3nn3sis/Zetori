@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zetori-Source-Available
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
-using Zetori.UI.Panels.Export;
+using Zetori.UI.Sections.Export;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -14,10 +15,10 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal ExportView(AppContext context)
         {
-            ExportPanel panel = context.Content.Export;
-            source = context.Make("Camera", panel.DrawSource, AppView.Export, PanelId.Export);
-            output = context.Make("Output", panel.DrawOutput, AppView.Export, PanelId.Export);
-            picture = context.Make("Picture", ExportPictureControls.Draw, AppView.Export, PanelId.Export);
+            ExportSection section = context.Content.Export;
+            source = context.Make("Camera", section.DrawSource, AppView.Export, SectionId.Export);
+            output = context.Make("Output", section.DrawOutput, AppView.Export, SectionId.Export);
+            picture = context.Make("Picture", ExportPictureControls.Draw, AppView.Export, SectionId.Export);
             left = () =>
             {
                 canvas.Form(source);

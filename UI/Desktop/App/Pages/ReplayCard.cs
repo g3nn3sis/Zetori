@@ -7,7 +7,7 @@ using Zetori.Base.Config;
 using Zetori.Replay;
 using Zetori.Replay.Library;
 using Zetori.UI.Desktop.Workspace.Popups;
-using Zetori.UI.Panels.Library;
+using Zetori.UI.Sections.Library;
 
 namespace Zetori.UI.Desktop.App.Pages
 {

@@ -28,6 +28,6 @@ namespace Zetori.Player.Performance
             if (Current.Add(Time.unscaledDeltaTime) is string report) Log.Info(report);
         }
 
-        private FrameRateSample Current => VrCameraRig.HeadsetActive ? headset : CoreUI.PanelsShown ? appOpen : appClosed;
+        private FrameRateSample Current => VrCameraRig.HeadsetActive ? headset : CoreUI.AppShown ? appOpen : appClosed;
     }
 }

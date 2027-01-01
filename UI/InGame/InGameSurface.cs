@@ -623,10 +623,10 @@ namespace Zetori.UI.InGame
         private static bool SameColor(Color a, Color b) =>
             Mathf.Abs(a.r - b.r) <= ColorTolerance && Mathf.Abs(a.g - b.g) <= ColorTolerance && Mathf.Abs(a.b - b.b) <= ColorTolerance;
 
-        public PanelRow Row()
+        public ControlRow Row()
         {
             if (rowDepth++ == 0) rowGroup = nextGroup++;
-            return new PanelRow(endRow ??= EndRow);
+            return new ControlRow(endRow ??= EndRow);
         }
 
         public Vector2 ScrollArea(Vector2 scroll, float maximumHeight, int buttonRows, Action draw)

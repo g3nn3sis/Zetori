@@ -13,7 +13,7 @@ using Zetori.Replay;
 using Zetori.Replay.Playback;
 using Zetori.UI.Discovery;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 using Zetori.Player;
 using Zetori.UI.InGame.Companions;
 using Zetori.UI.InGame.Interaction;
@@ -56,7 +56,7 @@ namespace Zetori.UI.InGame.Pages
         private readonly InGamePlayerPreview preview;
         private readonly InGamePlayerPage playerPage;
         private readonly InGameRecordedPlayerPage recordedPlayerPage;
-        private readonly WardrobePanel wardrobe;
+        private readonly WardrobeSection wardrobe;
         private readonly InGameSection[] sections;
         private readonly InGameHome home;
         private readonly int playersSection;
@@ -76,7 +76,7 @@ namespace Zetori.UI.InGame.Pages
         private float nextReadout;
         private float smoothedFrameTime;
 
-        internal InGamePages(InGameSurface surface, PanelOrchestrator owner, Action recenter, Action close)
+        internal InGamePages(InGameSurface surface, DesktopApp owner, Action recenter, Action close)
         {
             this.surface = surface;
             this.close = close;
@@ -87,7 +87,7 @@ namespace Zetori.UI.InGame.Pages
             playersPage = new InGamePlayersPage(surface, OpenPlayer, OpenRecordedPlayer);
             wardrobe = owner.Wardrobe;
             var tabs = new List<InGameHomeTab>();
-            sections = BuildSections(new PanelContent(owner), _ => playersPage.Draw(), recenter, close, tabs);
+            sections = BuildSections(new SectionContent(owner), _ => playersPage.Draw(), recenter, close, tabs);
             home = new InGameHome(surface, sections, tabs.ToArray(), Open);
             var glyphs = new List<int>();
             foreach (InGameSection section in sections) glyphs.Add((int)section.Icon);
@@ -128,17 +128,17 @@ namespace Zetori.UI.InGame.Pages
             _ => null
         };
 
-        internal float Expansion => page == WardrobePage && !WardrobePanel.MirrorsBesidePanel ? InGameMetrics.ExpandedScale : 1f;
+        internal float Expansion => page == WardrobePage && !WardrobeSection.MirrorsBesidePanel ? InGameMetrics.ExpandedScale : 1f;
 
-        private static CompanionTopic TopicOf(InGameSection section) => section.Panel switch
+        private static CompanionTopic TopicOf(InGameSection section) => section.Id switch
         {
-            PanelId.Zfx or PanelId.LookPresets => CompanionTopic.Look,
-            PanelId.Sky or PanelId.Time => CompanionTopic.Sky,
-            PanelId.ZfxEffects => CompanionTopic.Effects,
-            PanelId.Camera or PanelId.Framing => CompanionTopic.Camera,
-            PanelId.Replay or PanelId.ReplayLibrary or PanelId.Export or PanelId.CameraPath => CompanionTopic.Replay,
-            PanelId.AutoRef => CompanionTopic.Match,
-            PanelId.Voice or PanelId.Soundboard or PanelId.Mixer => CompanionTopic.Sound,
+            SectionId.Zfx or SectionId.LookPresets => CompanionTopic.Look,
+            SectionId.Sky or SectionId.Time => CompanionTopic.Sky,
+            SectionId.ZfxEffects => CompanionTopic.Effects,
+            SectionId.Camera or SectionId.Framing => CompanionTopic.Camera,
+            SectionId.Replay or SectionId.ReplayLibrary or SectionId.Export or SectionId.CameraPath => CompanionTopic.Replay,
+            SectionId.AutoRef => CompanionTopic.Match,
+            SectionId.Voice or SectionId.Soundboard or SectionId.Mixer => CompanionTopic.Sound,
             _ => TopicOf(section.Title)
         };
 
@@ -259,70 +259,70 @@ namespace Zetori.UI.InGame.Pages
             catch (Exception e) { Log.ExceptionOnce($"in-game-panel-{section.Title}", e, $"Drawing the in-game {section.Title} page failed"); }
         }
 
-        private static InGameSection[] BuildSections(PanelContent content, Action<IPanelSurface> drawPlayers, Action recenter, Action close, List<InGameHomeTab> tabs)
+        private static InGameSection[] BuildSections(SectionContent content, Action<IControlSurface> drawPlayers, Action recenter, Action close, List<InGameHomeTab> tabs)
         {
             var players = new InGameSection(PlayersTitle, IconGlyph.People, drawPlayers, PlayersTip, PlayersSummary);
-            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, VrCameraPanel.Draw, VrCameraTip, VrCameraPanel.Summary);
-            var overlays = new InGameSection(OverlaysTitle, IconGlyph.Scoreboard, HeadsetOverlaysPanel.Draw, OverlaysTip, HeadsetOverlaysPanel.Summary);
-            var host = new InGameSection(HostTitle, IconGlyph.Crown, new HostPanel().Draw, HostTip, HostPanel.Summary);
-            var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, new InGameSettingsPanel(recenter, close).Draw, PanelTip);
+            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, VrCameraSection.Draw, VrCameraTip, VrCameraSection.Summary);
+            var overlays = new InGameSection(OverlaysTitle, IconGlyph.Scoreboard, HeadsetOverlaysSection.Draw, OverlaysTip, HeadsetOverlaysSection.Summary);
+            var host = new InGameSection(HostTitle, IconGlyph.Crown, new HostSection().Draw, HostTip, HostSection.Summary);
+            var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, new InGameSettingsSection(recenter, close).Draw, PanelTip);
             var list = new List<InGameSection>();
-            foreach (PanelGroup tab in InGameHomeTabs.All)
+            foreach (SectionGroup tab in InGameHomeTabs.All)
             {
                 int first = list.Count;
-                foreach (PanelId id in tab.Panels)
+                foreach (SectionId id in tab.Sections)
                 {
-                    if (id == PanelId.Camera) list.Add(vrCamera);
-                    if (id == PanelId.AutoRef) list.Add(host);
-                    list.Add(PanelSection(content, id));
-                    if (id == PanelId.Main) list.Add(players);
-                    if (id == PanelId.Camera) list.Add(overlays);
-                    if (id == PanelId.Presets) list.Add(panelSettings);
+                    if (id == SectionId.Camera) list.Add(vrCamera);
+                    if (id == SectionId.AutoRef) list.Add(host);
+                    list.Add(SectionOf(content, id));
+                    if (id == SectionId.Main) list.Add(players);
+                    if (id == SectionId.Camera) list.Add(overlays);
+                    if (id == SectionId.Presets) list.Add(panelSettings);
                 }
                 tabs.Add(new InGameHomeTab(tab.Title, tab.Icon, first, list.Count));
             }
             return list.ToArray();
         }
 
-        private static InGameSection PanelSection(PanelContent content, PanelId id) => new InGameSection(
-            id == PanelId.Main ? RoomTitle : PanelCatalog.Title(id),
-            PanelCatalog.Icon(id),
+        private static InGameSection SectionOf(SectionContent content, SectionId id) => new InGameSection(
+            id == SectionId.Main ? RoomTitle : SectionCatalog.Title(id),
+            SectionCatalog.Icon(id),
             SectionContent(content, id),
-            PanelCatalog.Description(id),
-            PanelSummary(id),
+            SectionCatalog.Description(id),
+            SummaryOf(id),
             id);
 
-        private static Func<string>? PanelSummary(PanelId id) => id switch
+        private static Func<string>? SummaryOf(SectionId id) => id switch
         {
-            PanelId.Main => RoomSummary,
-            PanelId.Zfx => ZfxShadersPanel.Summary,
-            PanelId.ZfxEffects => ZfxEffectsPanel.Summary,
-            PanelId.Sky => SkyPanel.Summary,
-            PanelId.LookPresets => LookPresetsPanel.Summary,
+            SectionId.Main => RoomSummary,
+            SectionId.Zfx => ZfxShadersSection.Summary,
+            SectionId.ZfxEffects => ZfxEffectsSection.Summary,
+            SectionId.Sky => SkySection.Summary,
+            SectionId.LookPresets => LookPresetsSection.Summary,
             _ => null
         };
 
-        private static Action<IPanelSurface> SectionContent(PanelContent content, PanelId id) =>
-            id == PanelId.AutoRef ? WithOpened(content.For(id), AutoRefParts(content)) : content.For(id);
+        private static Action<IControlSurface> SectionContent(SectionContent content, SectionId id) =>
+            id == SectionId.AutoRef ? WithOpened(content.For(id), AutoRefParts(content)) : content.For(id);
 
-        private static (PanelId Id, Action<IPanelSurface> Draw)[] AutoRefParts(PanelContent content) =>
-            Array.ConvertAll(PanelCatalog.AutoRefParts, part => (part, content.For(part)));
+        private static (SectionId Id, Action<IControlSurface> Draw)[] AutoRefParts(SectionContent content) =>
+            Array.ConvertAll(SectionCatalog.AutoRefParts, part => (part, content.For(part)));
 
-        private static Action<IPanelSurface> WithOpened(Action<IPanelSurface> draw, (PanelId Id, Action<IPanelSurface> Draw)[] parts) => panel =>
+        private static Action<IControlSurface> WithOpened(Action<IControlSurface> draw, (SectionId Id, Action<IControlSurface> Draw)[] parts) => surface =>
         {
-            draw(panel);
+            draw(surface);
             if (!AutoRefController.Enabled) return;
-            foreach ((PanelId id, Action<IPanelSurface> drawPart) in parts)
+            foreach ((SectionId id, Action<IControlSurface> drawPart) in parts)
             {
-                panel.Label(PanelCatalog.Title(id));
-                drawPart(panel);
+                surface.Label(SectionCatalog.Title(id));
+                drawPart(surface);
             }
         };
 
         private void Open(int index)
         {
-            if (sections[index].Panel is PanelId id) ExploredPanels.MarkExplored(id);
-            if (sections[index].Panel == PanelId.Wardrobe) wardrobe.OpenHeadset();
+            if (sections[index].Id is SectionId id) ExploredSections.MarkExplored(id);
+            if (sections[index].Id == SectionId.Wardrobe) wardrobe.OpenHeadset();
             else requestedPage = index;
         }
 
@@ -331,7 +331,7 @@ namespace Zetori.UI.InGame.Pages
             if (page == Home) DrawBrand();
             else if (page == PlayerPage) DrawNavigation(BackLabel, backToPlayers, playerPage.Title, playerPage.TitleColor);
             else if (page == RecordedPlayerPage) DrawNavigation(BackLabel, backToPlayers, recordedPlayerPage.Title, recordedPlayerPage.TitleColor);
-            else if (page == WardrobePage) DrawNavigation(BackLabel, leaveWardrobe, PanelCatalog.Title(PanelId.Wardrobe), Color.white);
+            else if (page == WardrobePage) DrawNavigation(BackLabel, leaveWardrobe, SectionCatalog.Title(SectionId.Wardrobe), Color.white);
             else DrawNavigation(HomeLabel, goHome, sections[page].Title, Color.white);
             if (ReplaySession.IsReplaying) surface.Button("Exit Replay", exitReplay);
             else

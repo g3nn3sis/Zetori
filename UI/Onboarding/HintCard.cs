@@ -16,7 +16,7 @@ namespace Zetori.UI.Onboarding
         private readonly Action<T> reveal;
         private readonly Func<T, string> targetTitle;
         private readonly string stopHelp;
-        private readonly Action<IPanelSurface> drawContent;
+        private readonly Action<IControlSurface> drawContent;
         private readonly Action showMe;
         private readonly Action gotIt;
         private readonly Action stopTips;
@@ -108,7 +108,7 @@ namespace Zetori.UI.Onboarding
 
         private float Opacity() => Mathf.Clamp01(Mathf.Min(shown / FadeInSeconds, (LifeSeconds - age) / FadeOutSeconds));
 
-        private void DrawContent(IPanelSurface surface)
+        private void DrawContent(IControlSurface surface)
         {
             surface.Label(text);
             using (surface.Row())

@@ -6,10 +6,10 @@ namespace Zetori.UI.Search
 {
     internal sealed class SearchCatalog<T>
     {
-        private const int PanelLead = 5;
+        private const int TitleLead = 5;
         private readonly List<SearchEntry<T>> rows = new();
 
-        public void Add(T id, string title, string description, Action<IPanelSurface> draw)
+        public void Add(T id, string title, string description, Action<IControlSurface> draw)
         {
             var batch = new List<SearchEntry<T>> { new(id, title, title, Array.Empty<string>(), description ?? "") };
             draw(new SearchSurface<T>(batch, id, title));
@@ -24,7 +24,7 @@ namespace Zetori.UI.Search
             int Rank(SearchEntry<T> entry)
             {
                 int score = SearchRank.Of(entry.Label, entry.Title, entry.Help, trimmed, terms);
-                return score > 0 && entry.IsPanel ? score + PanelLead : score;
+                return score > 0 && entry.IsTitle ? score + TitleLead : score;
             }
             return (from item in rows
                     let rank = Rank(item)

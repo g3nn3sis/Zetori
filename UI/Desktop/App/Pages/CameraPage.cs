@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.GameCamera;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -17,10 +17,10 @@ namespace Zetori.UI.Desktop.App.Pages
         internal CameraPage(AppContext context, SpotList spots) : base(context)
         {
             this.spots = spots;
-            lens = context.Make("Every Camera", DrawLens, AppView.Lens, PanelId.Camera);
-            spectator = context.Make("Spectator", ViewPanels.DrawSpectator, AppView.Spectator, PanelId.Camera);
-            freecam = context.Make("Freecam", ViewPanels.DrawFreecamFlight, AppView.Freecam, PanelId.FreecamCamera);
-            web = context.Make("Web", context.Content.Web.Draw, AppView.Web, PanelId.Web);
+            lens = context.Make("Every Camera", DrawLens, AppView.Lens, SectionId.Camera);
+            spectator = context.Make("Spectator", ViewSections.DrawSpectator, AppView.Spectator, SectionId.Camera);
+            freecam = context.Make("Freecam", ViewSections.DrawFreecamFlight, AppView.Freecam, SectionId.FreecamCamera);
+            web = context.Make("Web", context.Content.Web.Draw, AppView.Web, SectionId.Web);
             framing = new FramingView(context);
         }
 
@@ -63,10 +63,10 @@ namespace Zetori.UI.Desktop.App.Pages
             spots.DrawRows(canvas);
         }
 
-        private static void DrawLens(IPanelSurface panel)
+        private static void DrawLens(IControlSurface surface)
         {
-            ViewPanels.DrawView(panel);
-            SetupPanels.DrawListener(panel);
+            ViewSections.DrawView(surface);
+            SetupSections.DrawListener(surface);
         }
     }
 }

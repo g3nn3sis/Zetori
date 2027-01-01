@@ -13,7 +13,7 @@ using Zetori.Replay.Playback;
 using Zetori.Replay.Timeline;
 using Zetori.UI.Icons;
 using Zetori.UI.InGame.Pages;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Sections.Controls;
 
 namespace Zetori.UI.InGame.Companions.Views
 {

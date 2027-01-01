@@ -9,8 +9,8 @@ using Zetori.Base.Config.Keys;
 using Zetori.Player.Performance;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
-using Zetori.UI.Panels;
-using Zetori.UI.Panels.Controls;
+using Zetori.UI.Sections;
+using Zetori.UI.Sections.Controls;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -33,17 +33,17 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal SettingsPage(AppContext context) : base(context)
         {
-            look = context.Make("Appearance", context.Content.App.DrawLook, AppView.Appearance, PanelId.App);
-            colors = context.Make("Headset Colors", context.Content.Setup.DrawThemes, AppView.Headset, PanelId.Theme);
-            menus = context.Make("Headset Menus", ViewPanels.DrawPreview, AppView.Headset, PanelId.Wasd);
-            mode = context.Make("Mode", MainPanel.DrawMode, AppView.General);
-            saving = context.Make("Saving", context.Content.Setup.DrawSaving, AppView.General, PanelId.Presets);
+            look = context.Make("Appearance", context.Content.App.DrawLook, AppView.Appearance, SectionId.App);
+            colors = context.Make("Headset Colors", context.Content.Setup.DrawThemes, AppView.Headset, SectionId.Theme);
+            menus = context.Make("Headset Menus", ViewSections.DrawPreview, AppView.Headset, SectionId.Wasd);
+            mode = context.Make("Mode", MainSection.DrawMode, AppView.General);
+            saving = context.Make("Saving", context.Content.Setup.DrawSaving, AppView.General, SectionId.Presets);
             sounds = context.Make("Sounds", InteractionSoundControls.Draw, AppView.General);
             guidance = context.Make("Help", DrawGuidance, AppView.General);
-            speed = context.Make("Frame Rate", SetupPanels.DrawPerformance, AppView.Performance, PanelId.Performance);
-            conflicts = context.Make("Keys", KeybindPanel.DrawConflicts);
+            speed = context.Make("Frame Rate", SetupSections.DrawPerformance, AppView.Performance, SectionId.Performance);
+            conflicts = context.Make("Keys", KeybindSection.DrawConflicts);
             AppSettings settings = context.Settings;
-            AppForm custom = context.Make("Custom Accent", panel => ColorControls.Draw(panel, settings.AccentRed, settings.AccentGreen, settings.AccentBlue, "The accent colour. Drag on the wheel for the shade and along the bar for brightness."));
+            AppForm custom = context.Make("Custom Accent", surface => ColorControls.Draw(surface, settings.AccentRed, settings.AccentGreen, settings.AccentBlue, "The accent colour. Drag on the wheel for the shade and along the bar for brightness."));
             wheel = () => canvas.Form(custom);
             leftKeys = () => DrawKeys(LeftTopics);
             rightKeys = () => DrawKeys(RightTopics);
@@ -105,10 +105,10 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Form(sounds);
         }
 
-        private static void DrawGuidance(IPanelSurface panel)
+        private static void DrawGuidance(IControlSurface surface)
         {
-            SetupPanels.DrawGuidance(panel);
-            SetupPanels.DrawAutoHide(panel);
+            SetupSections.DrawGuidance(surface);
+            SetupSections.DrawAutoHide(surface);
         }
 
         private void DrawPerformance()
@@ -147,7 +147,7 @@ namespace Zetori.UI.Desktop.App.Pages
             for (int i = 0; i < history.Count; i++) longest = Mathf.Max(longest, history.MeanMs(i));
             float slot = (area.width - 28) / FrameHistory.Capacity, height = (area.height - 44) * history.MeanMs(age) / longest;
             float x = area.xMax - 14 - slot * (age + 1);
-            canvas.Window.Painter.DrawBead(new Rect(x + slot * 0.2f, area.yMax - 12 - height, slot * 0.6f, height), PanelSkin.WithAlpha(canvas.Theme.Accent, age == 0 ? 1 : 0.6f));
+            canvas.Window.Painter.DrawBead(new Rect(x + slot * 0.2f, area.yMax - 12 - height, slot * 0.6f, height), WindowSkin.WithAlpha(canvas.Theme.Accent, age == 0 ? 1 : 0.6f));
             canvas.Centred(new Rect(x, area.yMax - 32 - height, slot, 18), DisplayFormat.Decimal(history.MeanMs(age)), growth: -2, opacity: 0.7f);
         }
 

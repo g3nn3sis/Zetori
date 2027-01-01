@@ -14,7 +14,7 @@ namespace Zetori.Updates
         private const int NotesRows = 8;
         private const string Title = "What's New";
 
-        private readonly PromptPanel panel = new PromptPanel(Title);
+        private readonly DesktopPrompt prompt = new DesktopPrompt(Title);
         private readonly string notes;
         private Vector2 notesScroll;
 
@@ -22,17 +22,17 @@ namespace Zetori.Updates
 
         internal WhatsNewPrompt(string notes) => this.notes = notes;
 
-        internal void Tick(float dt) => panel.Tick(dt);
+        internal void Tick(float dt) => prompt.Tick(dt);
 
-        internal void Draw() => panel.Draw(DrawContent);
+        internal void Draw() => prompt.Draw(DrawContent);
 
-        private void DrawContent(IPanelSurface surface)
+        private void DrawContent(IControlSurface surface)
         {
             surface.Label($"{PluginInfo.Name} was updated to {PluginInfo.Version}.");
             notesScroll = surface.ScrollArea(notesScroll, NotesMaximumHeight, NotesRows, () => surface.Label(notes));
             surface.Button("Got It", () => Dismissed = true);
         }
 
-        public void Dispose() => panel.Dispose();
+        public void Dispose() => prompt.Dispose();
     }
 }

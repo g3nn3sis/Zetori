@@ -283,7 +283,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> VrPreviewPanelKey = null!;
         internal static ConfigEntry<Key> VrPreviewCameraKey = null!;
         internal static ConfigEntry<Key> HideBroadcastHudKey = null!;
-        internal static ConfigEntry<float> PanelOpacity = null!;
+        internal static ConfigEntry<float> ToastHeadsetOpacity = null!;
         internal static ConfigEntry<bool> Toasts = null!;
         internal static ConfigEntry<ToastCorner> ToastPosition = null!;
         internal static ConfigEntry<float> ToastScale = null!;
@@ -298,7 +298,7 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<bool> ToastRecording = null!;
         internal static ConfigEntry<bool> ToastReplays = null!;
         internal static ConfigEntry<bool> ToastPresets = null!;
-        internal static ConfigEntry<bool> AutoHidePanels = null!;
+        internal static ConfigEntry<bool> AutoHideApp = null!;
         internal static ConfigEntry<float> AutoHideSeconds = null!;
         internal static ConfigEntry<float> CustomThemeRed = null!;
         internal static ConfigEntry<float> CustomThemeGreen = null!;
@@ -559,7 +559,7 @@ namespace Zetori.Base.Config
             VrPreviewCameraKey = config.Bind("Interface", "VR Preview Camera Key", Key.F10, "Bring out or put away the VR camera tablet on desktop. Turns VR Preview on.");
             EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
-            PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.92f, 0.2f, 1f, "How solid notifications are in your headset view. Lower lets more of the game show through.");
+            ToastHeadsetOpacity = Range(config, "Interface", "Panel Opacity", 0.92f, 0.2f, 1f, "How solid notifications are in your headset view. Lower lets more of the game show through.");
             Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they also show in your headset view and on the camera tablet's screen.");
             ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");
             ToastScale = Range(config, "Toasts", "Size", 1f, 0.75f, 2f, "Size multiplier of the notifications on the game window.");
@@ -574,7 +574,7 @@ namespace Zetori.Base.Config
             ToastRecording = config.Bind("Toasts", "Recording", true, "When recording starts or stops, a marker or camera spot is added, or a clip or replay is saved.");
             ToastReplays = config.Bind("Toasts", "Replays", true, "When a replay loads, fails to load or is closed.");
             ToastPresets = config.Bind("Toasts", "Presets And Undo", true, "When a preset is saved, loaded or deleted, or a setting change is undone.");
-            AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the app out when the mouse has not moved for a while, and back in as soon as it moves.");
+            AutoHideApp = config.Bind("Interface", "Auto Hide", false, "Fade the app out when the mouse has not moved for a while, and back in as soon as it moves.");
             AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the app fades out.");
             CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");
             CustomThemeGreen = Range(config, "Interface", "Custom Green", 0f, 0f, 1f, "Green part of the Custom theme colour.");

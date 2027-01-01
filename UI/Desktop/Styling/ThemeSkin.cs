@@ -40,18 +40,18 @@ namespace Zetori.UI.Desktop.Styling
             var active = Tile(Color.Lerp(theme.Button, accent, 0.32f), accent, radius, 1);
             var field = Tile(theme.Field, accent, radius, 1);
             var focus = Tile(Color.Lerp(theme.Field, accent, 0.22f), accent, radius, 1);
-            var box = theme.Glass ? Tile(PanelSkin.WithAlpha(Color.Lerp(theme.Background, theme.Field, theme.Field.a), GlassBoxAlpha), accent, radius, 1) : field;
-            var frame = Tile(theme.PanelColor, accent, theme.CornerRadius, theme.Border);
-            int space = (int)PanelMetrics.Gap(theme.Spacing, theme.Compact);
+            var box = theme.Glass ? Tile(WindowSkin.WithAlpha(Color.Lerp(theme.Background, theme.Field, theme.Field.a), GlassBoxAlpha), accent, radius, 1) : field;
+            var frame = Tile(theme.FrameColor, accent, theme.CornerRadius, theme.Border);
+            int space = (int)WindowMetrics.Gap(theme.Spacing, theme.Compact);
             foreach (var style in new[] { instance.button, instance.label, instance.toggle, instance.textField, instance.textArea, instance.window, instance.box })
             {
-                style.fontSize = PanelMetrics.Font(theme.FontSize, theme.Compact);
+                style.fontSize = WindowMetrics.Font(theme.FontSize, theme.Compact);
                 style.margin = new RectOffset(space, space, space, space);
                 style.normal.textColor = style.hover.textColor = style.active.textColor = style.focused.textColor = theme.Text;
                 style.onNormal.textColor = style.onHover.textColor = style.onActive.textColor = style.onFocused.textColor = theme.Text;
             }
             SetSurface(instance.window, Math.Max(theme.Border, theme.CornerRadius), frame, frame, frame, frame);
-            instance.window.padding = new RectOffset(theme.Padding, theme.Padding, (int)PanelMetrics.Header(theme.FontSize), theme.Padding);
+            instance.window.padding = new RectOffset(theme.Padding, theme.Padding, (int)WindowMetrics.Header(theme.FontSize), theme.Padding);
             instance.label.alignment = TextAnchor.MiddleLeft;
             instance.label.padding = new RectOffset(0, 2, 0, 0);
             instance.label.wordWrap = true;
@@ -64,7 +64,7 @@ namespace Zetori.UI.Desktop.Styling
             {
                 style.alignment = TextAnchor.MiddleCenter;
                 style.padding = new RectOffset(3, 3, 1, 1);
-                style.fixedHeight = PanelMetrics.Line(theme.FontSize, theme.Compact);
+                style.fixedHeight = WindowMetrics.Line(theme.FontSize, theme.Compact);
             }
             instance.toggle.overflow = new RectOffset();
             instance.toggle.contentOffset = Vector2.zero;
@@ -73,8 +73,8 @@ namespace Zetori.UI.Desktop.Styling
             SetSurface(instance.horizontalSliderThumb, edge, active, hover, active, active);
             instance.horizontalSlider.fixedHeight = 8;
             instance.horizontalSlider.padding = new RectOffset();
-            instance.horizontalSliderThumb.fixedWidth = PanelMetrics.HandleWidth;
-            instance.horizontalSliderThumb.fixedHeight = PanelMetrics.Track(theme.Compact) - 2;
+            instance.horizontalSliderThumb.fixedWidth = WindowMetrics.HandleWidth;
+            instance.horizontalSliderThumb.fixedHeight = WindowMetrics.Track(theme.Compact) - 2;
             Thin(instance, theme.Text);
             generation = theme.SkinRevision;
             return instance;
@@ -91,8 +91,8 @@ namespace Zetori.UI.Desktop.Styling
 
         private void Thin(GUISkin skin, Color accent)
         {
-            var idle = Tile(PanelSkin.WithAlpha(accent, accent.a * 0.45f), accent, 2, 0);
-            var lit = Tile(PanelSkin.WithAlpha(accent, accent.a * 0.7f), accent, 2, 0);
+            var idle = Tile(WindowSkin.WithAlpha(accent, accent.a * 0.45f), accent, 2, 0);
+            var lit = Tile(WindowSkin.WithAlpha(accent, accent.a * 0.7f), accent, 2, 0);
             foreach (var style in new[] { skin.verticalScrollbar, skin.horizontalScrollbar, skin.verticalScrollbarUpButton,
                 skin.verticalScrollbarDownButton, skin.horizontalScrollbarLeftButton, skin.horizontalScrollbarRightButton })
             {
@@ -100,10 +100,10 @@ namespace Zetori.UI.Desktop.Styling
                 style.padding = style.margin = new RectOffset();
                 style.fixedHeight = style.fixedWidth = 0;
             }
-            skin.verticalScrollbar.fixedWidth = skin.verticalScrollbarThumb.fixedWidth = PanelMetrics.ScrollBar;
-            skin.horizontalScrollbar.fixedHeight = skin.horizontalScrollbarThumb.fixedHeight = PanelMetrics.ScrollBar;
-            skin.verticalScrollbar.margin = new RectOffset(PanelMetrics.ScrollBarGap, 0, 0, 0);
-            skin.horizontalScrollbar.margin = new RectOffset(0, 0, PanelMetrics.ScrollBarGap, 0);
+            skin.verticalScrollbar.fixedWidth = skin.verticalScrollbarThumb.fixedWidth = WindowMetrics.ScrollBar;
+            skin.horizontalScrollbar.fixedHeight = skin.horizontalScrollbarThumb.fixedHeight = WindowMetrics.ScrollBar;
+            skin.verticalScrollbar.margin = new RectOffset(WindowMetrics.ScrollBarGap, 0, 0, 0);
+            skin.horizontalScrollbar.margin = new RectOffset(0, 0, WindowMetrics.ScrollBarGap, 0);
             SetSurface(skin.verticalScrollbarThumb, 2, idle, lit, lit, lit);
             SetSurface(skin.horizontalScrollbarThumb, 2, idle, lit, lit, lit);
         }

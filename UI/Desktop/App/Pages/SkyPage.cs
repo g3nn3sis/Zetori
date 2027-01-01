@@ -7,7 +7,7 @@ using Zetori.Base.Config;
 using Zetori.Previews;
 using Zetori.Sky;
 using Zetori.UI.Desktop.Workspace;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 using Zetori.World;
 
 namespace Zetori.UI.Desktop.App.Pages
@@ -18,7 +18,7 @@ namespace Zetori.UI.Desktop.App.Pages
         private const int OwnSkies = 2;
         private const string TimeMark = "times";
         private static readonly SkyMoment[] Moments = { SkyMoment.Morning, SkyMoment.Day, SkyMoment.Evening, SkyMoment.Night };
-        private static readonly Thumbnail Unpictured = SkyPanel.NoPicture;
+        private static readonly Thumbnail Unpictured = SkySection.NoPicture;
         private readonly PhotoStrip skies;
         private readonly Action<int, Rect> drawMoment;
         private readonly AppForm sky, time;
@@ -26,8 +26,8 @@ namespace Zetori.UI.Desktop.App.Pages
 
         internal SkyPage(AppContext context) : base(context)
         {
-            sky = context.Make("Sky", context.Content.Sky.DrawBeside, AppView.Sky, PanelId.Sky);
-            time = context.Make("Time", context.Content.World.DrawTimeSettings, AppView.Sky, PanelId.Time);
+            sky = context.Make("Sky", context.Content.Sky.DrawBeside, AppView.Sky, SectionId.Sky);
+            time = context.Make("Time", context.Content.World.DrawTimeSettings, AppView.Sky, SectionId.Time);
             skies = new PhotoStrip("Sky", DrawSky);
             drawMoment = DrawMoment;
         }
@@ -64,7 +64,7 @@ namespace Zetori.UI.Desktop.App.Pages
             if (CasterConfig.Sky.Mode.Value == SkyMode.DayAndNight) return 0;
             if (CasterConfig.Sky.Mode.Value == SkyMode.Game) return 1;
             for (int i = 0; i < SkyLibrary.All.Count; i++)
-                if (SkyPanel.IsChosen(SkyLibrary.All[i])) return i + OwnSkies;
+                if (SkySection.IsChosen(SkyLibrary.All[i])) return i + OwnSkies;
             return -1;
         }
 
@@ -82,13 +82,13 @@ namespace Zetori.UI.Desktop.App.Pages
                 return;
             }
             SkyEntry entry = SkyLibrary.All[index - OwnSkies];
-            if (skies.Cell(entry.Name, entry.Description, SkyPanel.IsChosen(entry), ForestPhotos.Of(entry)?.Whole ?? Unpictured)) SkyController.Choose(entry);
+            if (skies.Cell(entry.Name, entry.Description, SkySection.IsChosen(entry), ForestPhotos.Of(entry)?.Whole ?? Unpictured)) SkyController.Choose(entry);
         }
 
         private void DrawMoment(int index, Rect area)
         {
             SkyMoment moment = Moments[index];
-            if (canvas.PhotoTile(area, ForestPhotos.Of(moment).Whole, moment.ToString(), string.Empty, WorldPanels.IsNow(moment), TimeMark)) TimeManager.Show(moment);
+            if (canvas.PhotoTile(area, ForestPhotos.Of(moment).Whole, moment.ToString(), string.Empty, WorldSections.IsNow(moment), TimeMark)) TimeManager.Show(moment);
         }
 
         private void DrawTimeSteps()

@@ -15,8 +15,8 @@ namespace Zetori.UI.Desktop.Workspace
     {
         internal const float Margin = 8;
         private const float DesignHeight = 1080, VeiledFade = 0.0001f, SnapSeconds = 0.1f;
-        private readonly PanelWindow panel;
-        private readonly Action<IPanelSurface> content;
+        private readonly WindowSurface surface;
+        private readonly Action<IControlSurface> content;
         private readonly Tooltip help;
         private readonly WindowHost host;
         private readonly float width;
@@ -27,7 +27,7 @@ namespace Zetori.UI.Desktop.Workspace
         private float? fade;
         private int lastFrame = -1;
 
-        internal DesktopWindow(Theme theme, float width, string title, IconGraphic? icon, Action<IPanelSurface> content)
+        internal DesktopWindow(Theme theme, float width, string title, IconGraphic? icon, Action<IControlSurface> content)
         {
             this.width = width;
             this.content = content;
@@ -35,12 +35,12 @@ namespace Zetori.UI.Desktop.Workspace
             help = new Tooltip(host);
             host.Tooltip = help.Report;
             host.Confirm = Confirm;
-            panel = new PanelWindow(width, title, host, icon != null ? PanelIcons.Register(icon) : null);
+            surface = new WindowSurface(width, title, host, icon != null ? WindowIcons.Register(icon) : null);
         }
 
         internal IWindowShell? Shell
         {
-            set => panel.Shell = value;
+            set => surface.Shell = value;
         }
 
         internal bool OnTop { get; set; }
@@ -49,7 +49,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal bool Visible { get; set; } = true;
 
-        internal bool Expanded => panel.Expanded;
+        internal bool Expanded => surface.Expanded;
 
         internal bool Veiled
         {
@@ -84,7 +84,7 @@ namespace Zetori.UI.Desktop.Workspace
             {
                 if (disposed || !Visible) return false;
                 if (HasModal || host.Popup.Blocks) return true;
-                return Present && Pointer.Available && (panel.IsDragging || panel.Contains(PointerPosition));
+                return Present && Pointer.Available && (surface.IsDragging || surface.Contains(PointerPosition));
             }
         }
 
@@ -100,10 +100,10 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal void Open()
         {
-            panel.Expanded = Visible = raise = true;
+            surface.Expanded = Visible = raise = true;
         }
 
-        internal void Collapse() => panel.Expanded = false;
+        internal void Collapse() => surface.Expanded = false;
 
         internal void MoveTo(Vector2 point)
         {
@@ -145,17 +145,17 @@ namespace Zetori.UI.Desktop.Workspace
             fade = host.Veiled ? VeiledFade : WindowReveal.Advance(fade ?? 0, Visible, elapsed, host.Theme.ReducedMotion);
             if (!Present) return;
             float across = Screen.width / host.Scale, down = Screen.height / host.Scale;
-            if (panel.Resize(across, down) is { } origin) place = origin;
-            panel.ConfigureSize(across, down);
-            panel.Animate(elapsed);
+            if (surface.Resize(across, down) is { } origin) place = origin;
+            surface.ConfigureSize(across, down);
+            surface.Animate(elapsed);
             FollowDrag();
             Settle(across, down, elapsed);
         }
 
         private void FollowDrag()
         {
-            bool held = panel.IsDragging;
-            if (dragging && !held) dropped = place = panel.Rect.position;
+            bool held = surface.IsDragging;
+            if (dragging && !held) dropped = place = surface.Rect.position;
             dragging = held;
         }
 
@@ -166,11 +166,11 @@ namespace Zetori.UI.Desktop.Workspace
                 velocity = default;
                 return;
             }
-            var target = new Vector2(Mathf.Clamp(place.x, 0, Mathf.Max(0, across - panel.Rect.width)), Mathf.Clamp(place.y, 0, Mathf.Max(0, down - panel.Rect.height)));
-            if (placed && !panel.ReduceMotion) target = Vector2.SmoothDamp(panel.Rect.position, target, ref velocity, SnapSeconds, Mathf.Infinity, elapsed);
+            var target = new Vector2(Mathf.Clamp(place.x, 0, Mathf.Max(0, across - surface.Rect.width)), Mathf.Clamp(place.y, 0, Mathf.Max(0, down - surface.Rect.height)));
+            if (placed && !surface.ReduceMotion) target = Vector2.SmoothDamp(surface.Rect.position, target, ref velocity, SnapSeconds, Mathf.Infinity, elapsed);
             else velocity = default;
             placed = true;
-            panel.SetPosition(target);
+            surface.SetPosition(target);
         }
 
         internal void Draw()
@@ -205,7 +205,7 @@ namespace Zetori.UI.Desktop.Workspace
                 GUI.enabled = Visible && previous.enabled && !HasModal;
                 HandleKeyboard();
                 DrawDim();
-                DrawPanel();
+                DrawWindow();
                 if (!Visible) return;
                 GUI.enabled = previous.enabled;
                 if (!HasModal)
@@ -218,12 +218,12 @@ namespace Zetori.UI.Desktop.Workspace
             finally { (GUI.enabled, GUI.matrix, GUI.color) = previous; }
         }
 
-        private void DrawPanel()
+        private void DrawWindow()
         {
-            float shown = panel.ReduceMotion || host.Veiled ? 1 : WindowReveal.Of(fade!.Value,
-                panel.Rect.x * host.Scale / Screen.width, panel.Rect.y * host.Scale / Screen.height);
-            if (shown > 0) panel.Draw(content, shown);
-            if (raise || OnTop) panel.BringToFront();
+            float shown = surface.ReduceMotion || host.Veiled ? 1 : WindowReveal.Of(fade!.Value,
+                surface.Rect.x * host.Scale / Screen.width, surface.Rect.y * host.Scale / Screen.height);
+            if (shown > 0) surface.Draw(content, shown);
+            if (raise || OnTop) surface.BringToFront();
             raise = false;
         }
 
@@ -247,9 +247,9 @@ namespace Zetori.UI.Desktop.Workspace
             disposed = true;
             dialog = null;
             later = null;
-            dialogPanel?.Dispose();
+            dialogSurface?.Dispose();
             popup?.Dispose();
-            panel.Dispose();
+            surface.Dispose();
             help.Dispose();
             host.Dispose();
         }

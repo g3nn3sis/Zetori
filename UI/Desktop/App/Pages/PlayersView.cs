@@ -7,7 +7,7 @@ using Zetori.Player.Voice;
 using Zetori.UI.Desktop.Workspace;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Icons;
-using Zetori.UI.Panels;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.Desktop.App.Pages
 {
@@ -25,7 +25,7 @@ namespace Zetori.UI.Desktop.App.Pages
         {
             this.context = context;
             drawCard = DrawCard;
-            roster = context.Make("Player List", SetupPanels.DrawNewRigs, AppView.Players, PanelId.PlayerSettings);
+            roster = context.Make("Player List", SetupSections.DrawNewRigs, AppView.Players, SectionId.PlayerSettings);
         }
 
         internal void Draw(AppCanvas canvas)
@@ -57,7 +57,7 @@ namespace Zetori.UI.Desktop.App.Pages
             float volumeRoom = heard ? 38 : 0;
             if (canvas.Painting)
             {
-                canvas.Window.Tint(area, PanelSkin.WithAlpha(player.Color, TintAlpha), canvas.Theme.CornerRadius);
+                canvas.Window.Tint(area, WindowSkin.WithAlpha(player.Color, TintAlpha), canvas.Theme.CornerRadius);
                 canvas.Window.Painter.DrawTile(area, canvas.Window.Lit(area));
             }
             if (canvas.Window.Pressed(new Rect(area.x, area.y, area.width, area.height - volumeRoom))) context.Roster.Choose(player);
@@ -96,7 +96,7 @@ namespace Zetori.UI.Desktop.App.Pages
             var slider = new Rect(area.x + 24, area.y + 2, area.width - 24 - 44, 16);
             float chosen = canvas.Window.Slider(slider, volume, PlayerVolume.Minimum, PlayerVolume.Maximum);
             if (!Mathf.Approximately(chosen, volume)) PlayerVolume.Set(rig, chosen);
-            canvas.Icon(new Rect(area.x, area.center.y - 7, 14, 14), IconLibrary.Graphic(IconGlyph.Speaker), PanelSkin.WithAlpha(canvas.Theme.Text, 0.75f));
+            canvas.Icon(new Rect(area.x, area.center.y - 7, 14, 14), IconLibrary.Graphic(IconGlyph.Speaker), WindowSkin.WithAlpha(canvas.Theme.Text, 0.75f));
             canvas.Text(new Rect(slider.xMax, area.y, 44, area.height), AppCanvas.Percent(volume), opacity: 0.8f, right: true);
         }
     }

@@ -15,7 +15,7 @@ namespace Zetori.UI.Desktop
                 style.Draw(area, GUIContent.none, false, false, false, false);
         }
 
-        internal static void Panel(Rect area, Theme theme, float scale) => theme.Look(scale).Skin.DrawFrame(area);
+        internal static void Frame(Rect area, Theme theme, float scale) => theme.Look(scale).Skin.DrawFrame(area);
 
         internal static void Shadow(Rect area, Theme theme, float strength = 1f)
         {

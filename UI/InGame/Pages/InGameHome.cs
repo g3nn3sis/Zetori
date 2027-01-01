@@ -11,6 +11,7 @@ using Zetori.Player;
 using Zetori.Player.Rig;
 using Zetori.Previews;
 using Zetori.Replay;
+using Zetori.UI.Sections;
 
 namespace Zetori.UI.InGame.Pages
 {
@@ -45,9 +46,9 @@ namespace Zetori.UI.InGame.Pages
             players = Array.FindIndex(sections, section => section.Title == InGamePages.PlayersTitle);
             camera = Array.FindIndex(sections, section => section.Title == InGamePages.VrCameraTitle);
             host = Array.FindIndex(sections, section => section.Title == InGamePages.HostTitle);
-            replay = Array.FindIndex(sections, section => section.Panel == PanelId.Replay);
-            zfx = Array.FindIndex(sections, section => section.Panel == PanelId.Zfx);
-            skies = Array.FindIndex(sections, section => section.Panel == PanelId.Sky);
+            replay = Array.FindIndex(sections, section => section.Id == SectionId.Replay);
+            zfx = Array.FindIndex(sections, section => section.Id == SectionId.Zfx);
+            skies = Array.FindIndex(sections, section => section.Id == SectionId.Sky);
             details = new string[sections.Length];
             openSection = new Action[sections.Length];
             for (int i = 0; i < sections.Length; i++)
@@ -171,19 +172,19 @@ namespace Zetori.UI.InGame.Pages
         internal Thumbnail? PictureOf(InGameSection section, out Color tint)
         {
             tint = Color.white;
-            if (section.Panel == PanelId.Player)
+            if (section.Id == SectionId.Player)
             {
                 if (NetworkedPlayerManager.LocalRig is { } rig) fur.Use(RigSkin.Of(rig));
                 tint = fur.Tint;
                 return fur.Picture;
             }
-            return section.Panel switch
+            return section.Id switch
             {
-                PanelId.Zfx => ForestPhotos.CurrentLook.Banner,
-                PanelId.ZfxEffects => ForestPhotos.Effects.Banner,
-                PanelId.Sky => ForestPhotos.CurrentSky?.Banner,
-                PanelId.LookPresets => ForestPhotos.Looks.Banner,
-                PanelId.Time => ForestPhotos.CurrentTime.Banner,
+                SectionId.Zfx => ForestPhotos.CurrentLook.Banner,
+                SectionId.ZfxEffects => ForestPhotos.Effects.Banner,
+                SectionId.Sky => ForestPhotos.CurrentSky?.Banner,
+                SectionId.LookPresets => ForestPhotos.Looks.Banner,
+                SectionId.Time => ForestPhotos.CurrentTime.Banner,
                 _ => null
             };
         }

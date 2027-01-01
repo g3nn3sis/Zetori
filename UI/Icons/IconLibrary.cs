@@ -10,7 +10,7 @@ namespace Zetori.UI.Icons
 {
     internal static class IconLibrary
     {
-        private const string ResourcePrefix = "Zetori.Icons.Panels.";
+        private const string ResourcePrefix = "Zetori.Icons.Glyphs.";
         private const string ResourceExtension = ".svg";
 
         private static readonly object gate = new object();

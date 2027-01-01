@@ -16,32 +16,32 @@ namespace Zetori.Updates
         private const string Title = "Update Available";
 
         private readonly ReleaseInfo release;
-        private readonly PromptPanel panel;
+        private readonly DesktopPrompt prompt;
         private Vector2 notesScroll;
         private Task<bool>? install;
 
         internal bool Dismissed { get; private set; }
 
-        internal bool Expanded => panel.Expanded;
+        internal bool Expanded => prompt.Expanded;
 
         internal UpdatePrompt(ReleaseInfo release)
         {
             this.release = release;
-            panel = new PromptPanel(Title);
+            prompt = new DesktopPrompt(Title);
         }
 
-        internal void Tick(float dt) => panel.Tick(dt);
+        internal void Tick(float dt) => prompt.Tick(dt);
 
-        internal void Draw() => panel.Draw(DrawContent);
+        internal void Draw() => prompt.Draw(DrawContent);
 
-        private void DrawContent(IPanelSurface surface)
+        private void DrawContent(IControlSurface surface)
         {
             if (install == null) DrawOffer(surface);
             else if (!install.IsCompleted) surface.Label($"Downloading {PluginInfo.Name} {release.Version}.");
             else DrawOutcome(surface, install.Status == TaskStatus.RanToCompletion && install.Result);
         }
 
-        private void DrawOffer(IPanelSurface surface)
+        private void DrawOffer(IControlSurface surface)
         {
             surface.Label($"{PluginInfo.Name} {release.Version} is available. You have {PluginInfo.Version}.");
             string notes = release.Notes.Length > 0 ? release.Notes : "No release notes.";
@@ -53,7 +53,7 @@ namespace Zetori.Updates
             }
         }
 
-        private void DrawOutcome(IPanelSurface surface, bool installed)
+        private void DrawOutcome(IControlSurface surface, bool installed)
         {
             surface.Label(installed
                 ? $"{PluginInfo.Name} {release.Version} is downloaded. Restart the game for the update to apply."
@@ -72,6 +72,6 @@ namespace Zetori.Updates
 
         private void Dismiss() => Dismissed = true;
 
-        public void Dispose() => panel.Dispose();
+        public void Dispose() => prompt.Dispose();
     }
 }

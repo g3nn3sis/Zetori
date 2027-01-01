@@ -24,7 +24,7 @@ The surface detail that ZFX Shaders adds to snow, rock, bark and planks is made 
 - [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) by Rob Tuytel
 - [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) by Dimitrios Savva and Rico Cilliers
 
-`Resources/Icons/Panels/bell.svg` is the `bell` icon from [Lucide](https://github.com/lucide-icons/lucide), used under the ISC license:
+`Resources/Icons/Glyphs/bell.svg` is the `bell` icon from [Lucide](https://github.com/lucide-icons/lucide), used under the ISC license:
 
 > Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
 >
