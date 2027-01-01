@@ -9,20 +9,6 @@ namespace Zetori.UI
 {
     internal static class PanelCatalog
     {
-        internal static readonly PanelGroup[] Groups =
-        {
-            new PanelGroup("Play", PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.MapLoader, PanelId.Wardrobe),
-            new PanelGroup("Look", PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time),
-            new PanelGroup("Camera", PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.ReplayLibrary,
-                PanelId.Export, PanelId.CameraPath),
-            new PanelGroup("Overlays", PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap),
-            new PanelGroup("Match", PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.Obs, PanelId.CheatAlerts,
-                PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags),
-            new PanelGroup("Settings", PanelId.Presets, PanelId.PlayerSettings, PanelId.App, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance)
-        };
-
-        internal static readonly PanelId[][] Columns = Array.ConvertAll(Groups, group => group.Panels);
-
         internal static readonly PanelId[] AutoRefParts = { PanelId.AutoRefMatch, PanelId.AutoRefTeams, PanelId.AutoRefRules, PanelId.AutoRefFlags };
 
         internal static string Title(PanelId id) => id switch
@@ -99,7 +85,7 @@ namespace Zetori.UI
             PanelId.Wardrobe => "Browse owned cosmetics, change outfits and edit your player.",
             PanelId.PlayerSettings => "Camera audio, Discord, hidden room codes, frame rate and AFK kick.",
             PanelId.Keybinds => "Change any key Zetori uses.",
-            PanelId.Theme => "Panel size, snapping and colour theme.",
+            PanelId.Theme => "Sizes, help and the colours of the headset menus.",
             PanelId.Notifications => "Short pop-ups on the game window or in your headset: where they sit and what they tell you about.",
             PanelId.Presets => "Save whole setups and pick which one loads at startup.",
             PanelId.Performance => "Check frame rate, slow frames and stutters.",
@@ -166,23 +152,6 @@ namespace Zetori.UI
             _ => IconGlyph.Zetori
         };
 
-        internal static bool IsWide(PanelId id) => id switch
-        {
-            PanelId.AutoRefMatch => true,
-            PanelId.AutoRefTeams => true,
-            PanelId.AutoRefFlags => true,
-            _ => false
-        };
-
-        internal static int? BottomColumn(PanelId id) => id switch
-        {
-            PanelId.AutoRefMatch => 0,
-            PanelId.AutoRefTeams => 2,
-            PanelId.AutoRefRules => 4,
-            PanelId.AutoRefFlags => 5,
-            _ => null
-        };
-
         internal static bool OpensHidden(PanelId id) => id is PanelId.Wardrobe or PanelId.App || IsAutoRefPart(id);
 
         internal static FunctionReach Reach(PanelId id) => id switch
@@ -197,7 +166,5 @@ namespace Zetori.UI
             or PanelId.Leaderboard or PanelId.Scoreboard or PanelId.KillFeed or PanelId.ClosestLava or PanelId.MiniMap or PanelId.App;
 
         internal static bool IsAutoRefPart(PanelId id) => Array.IndexOf(AutoRefParts, id) >= 0;
-
-        internal static string PositionKey(PanelId id) => id == PanelId.Wasd ? "Freecam" : id.ToString();
     }
 }

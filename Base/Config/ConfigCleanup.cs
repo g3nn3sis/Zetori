@@ -3,6 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Shared;
+using Zetori.UI;
 
 namespace Zetori.Base.Config
 {
@@ -19,7 +20,7 @@ namespace Zetori.Base.Config
 
         private static void RemoveUnusedSettings(string path, HashSet<(string Section, string Key)> known)
         {
-            string text = File.ReadAllText(path);
+            string text = FormerStyleColors.Renew(File.ReadAllText(path));
             int unused = ConfigFormat.StoredKeys(text).Count(key => !known.Contains(key));
             if (unused == 0) return;
             AtomicFile.WriteAllText(path, ConfigFormat.KeepKeys(text, known));

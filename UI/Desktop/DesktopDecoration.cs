@@ -15,17 +15,13 @@ namespace Zetori.UI.Desktop
                 style.Draw(area, GUIContent.none, false, false, false, false);
         }
 
-        internal static void Panel(Rect area, Theme theme, float scale, GUIStyle style)
-        {
-            if (theme.Gloss) theme.Look(scale).Skin.DrawFrame(area, 0f, 0f);
-            else Background(area, style);
-        }
+        internal static void Panel(Rect area, Theme theme, float scale) => theme.Look(scale).Skin.DrawFrame(area);
 
         internal static void Shadow(Rect area, Theme theme, float strength = 1f)
         {
-            if (Event.current.type != EventType.Repaint || theme.Shadow <= 0f) return;
+            if (Event.current.type != EventType.Repaint) return;
             const float offset = 3f;
-            float opacity = theme.Shadow * strength * (theme.Glass ? 0.36f : 1f);
+            float opacity = Theme.Shadow * strength * (theme.Glass ? 0.36f : 1f);
             area.y += offset;
             for (int spread = 7; spread >= -5; spread -= 3)
             {

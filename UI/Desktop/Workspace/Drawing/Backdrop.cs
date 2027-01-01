@@ -54,7 +54,7 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             finally { RenderTexture.active = target; }
         }
 
-        internal RenderTexture? Blur(float pixels)
+        private RenderTexture? Blur(float pixels)
         {
             RenderTexture? target = RenderTexture.active;
             if (!Capture(target)) return null;
@@ -87,8 +87,8 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             RenderTexture? image = Blur(theme.GlassBlur * scale);
             if (image == null) return null;
             RenderTexture? target = RenderTexture.active;
-            if (theme.Gloss && toner == null) return null;
-            if (theme.Gloss) image = Toned(image, theme, target);
+            if (toner == null) return null;
+            image = Toned(image, theme, target);
             int across = Mathf.CeilToInt(region.width), down = Mathf.CeilToInt(region.height);
             var offset = new Vector2(region.x / width, 1 - region.yMax / height);
             var size = new Vector2(region.width / width, region.height / height);
@@ -109,11 +109,10 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
                     painter.mainTexture = image;
                     painter.mainTextureOffset = offset;
                     painter.mainTextureScale = size;
-                    Mesh mesh = lens.Shape(across, down, theme.CornerRadius * scale, RefractionBand * scale,
-                        theme.GlassRefraction, theme.GlassDispersion);
-                    if (theme.GlassRefraction > 0 && theme.GlassDispersion > 0)
-                        for (int channel = 0; channel < Lens.Channels; channel++) Paint(mesh, channel, 8 >> channel);
-                    else Paint(mesh, 1, ColorChannels);
+                    Mesh mesh = lens.Shape(across, down, theme.CornerRadius * scale, RefractionBand * scale, theme.GlassRefraction);
+                    painter.SetInt(ColorMask, ColorChannels);
+                    painter.SetPass(0);
+                    Graphics.DrawMeshNow(mesh, Matrix4x4.identity);
                     if (theme.GlassGrain > 0) Grain(across, down, theme.GlassGrain * GrainAlpha);
                 }
                 finally { GL.PopMatrix(); }
@@ -239,13 +238,6 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
             var texel = new Vector2(spread / source.width, spread / source.height);
             for (int i = 0; i < Taps.Length; i++) Quad(new Color(1, 1, 1, 1f / (i + 1)), Vector2.Scale(Taps[i], texel));
             GL.PopMatrix();
-        }
-
-        private void Paint(Mesh mesh, int channel, int mask)
-        {
-            painter!.SetInt(ColorMask, mask);
-            painter.SetPass(0);
-            Graphics.DrawMeshNow(mesh, Matrix4x4.identity, channel);
         }
 
         private void Grain(int across, int down, float alpha)

@@ -17,8 +17,6 @@ namespace Zetori.UI.Panels
 
         private static int revision = -1;
         private static string summary = string.Empty;
-        private static string lows = string.Empty;
-        private static string spikes = string.Empty;
         private static string advice = string.Empty;
 
         internal static string Summary()
@@ -30,8 +28,6 @@ namespace Zetori.UI.Panels
 
             float fps = 1000f / history.MeanMs(0);
             summary = $"{fps:F0} FPS  /  {DisplayFormat.Decimal(history.MeanMs(0))} ms";
-            lows = $"1% low: {history.LowFps:F0} FPS  /  Peak: {DisplayFormat.Decimal(history.PeakMs)} ms";
-            spikes = $"Frame spikes: {history.Spikes} in ~{history.Count}s";
             advice = fps < FrameRateThresholds.Warning
                 ? "Try lowering render resolution and compare FPS in the same scene."
                 : history.Spikes > 0
@@ -48,24 +44,7 @@ namespace Zetori.UI.Panels
         internal static void Draw(IPanelSurface panel)
         {
             Summary();
-            if (panel is InGameSurface surface)
-            {
-                DrawGauges(surface);
-                return;
-            }
-            panel.Label(Summary());
-            panel.Hint("Average game FPS and frame time over the latest second.");
-            if (FrameMonitor.History.Count > 0)
-            {
-                panel.Label(advice);
-                panel.Label(spikes);
-                panel.Hint("Frames taking at least twice the median frame time. Pauses over one second restart sampling.");
-                panel.Label(lows);
-                panel.Hint("FPS from the average of the slowest 1% of frames, plus the longest frame time in the same window.");
-            }
-            if (panel.Fold("Frame Time History")) panel.Indented(() => DrawHistory(panel));
-            panel.Button("Restart Measurement", FrameMonitor.History.Reset);
-            panel.Hint("Clear recent frame samples to compare changes.");
+            if (panel is InGameSurface surface) DrawGauges(surface);
         }
 
         private static void DrawGauges(InGameSurface surface)

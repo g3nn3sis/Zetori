@@ -4,12 +4,10 @@
 
 using Zetori.Base.Config.Keys;
 using Zetori.UI.Desktop.Styling;
-using Zetori.UI.Desktop.Workspace.Docking;
 using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Desktop.Workspace.Headers;
 using Zetori.UI.Desktop.Workspace.Navigation;
 using Zetori.UI.Desktop.Workspace.Popups;
-using Zetori.UI.Desktop.Workspace.Tabs;
 
 namespace Zetori.UI.Desktop.Workspace
 {
@@ -27,12 +25,6 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal Backdrop Backdrop { get; }
 
-        internal DockingOptions Docking { get; } = new();
-
-        internal AnimationOptions Animations { get; } = new();
-
-        internal WindowOptions Windows { get; } = new();
-
         internal FocusTracker Focus { get; } = new();
 
         internal bool Keyboard { get; set; } = true;
@@ -41,21 +33,9 @@ namespace Zetori.UI.Desktop.Workspace
 
         internal PopupState Popup { get; } = new();
 
-        internal Theme? PopupTheme { get; set; }
-
         internal bool Navigated { get; set; }
 
-        internal PanelWindow? Carried { get; set; }
-
-        internal TabDrag? Tab { get; set; }
-
-        internal bool MovesTab => Tab is { Moving: true };
-
-        internal (PanelWindow Window, float? Gap)? Landing { get; set; }
-
         internal HeaderGlyphs Glyphs => glyphs ??= new HeaderGlyphs();
-
-        internal (PanelWindow Panel, HeaderAction Action, UnityEngine.Rect? Area)? Request { get; set; }
 
         internal TypingFocus FieldFocus { get; } = new();
 
@@ -78,9 +58,6 @@ namespace Zetori.UI.Desktop.Workspace
         public void Dispose()
         {
             Popup.Clear();
-            Request = null;
-            Tab = null;
-            Landing = null;
             glyphs?.Dispose();
             Backdrop.Dispose();
             Tooltip = null;

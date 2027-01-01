@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using Zetori.Base.Config;
-using Zetori.UI.Desktop.Styling;
 using UnityEngine;
 
 namespace Zetori.UI
@@ -23,14 +22,12 @@ namespace Zetori.UI
         }
 
         internal const string CustomName = "Custom";
-        internal const string StyleName = "Style Colors";
+        internal const string DefaultName = "Ember";
 
         private static string? currentName;
         private static int currentIndex;
 
         internal static bool IsCustom => string.Equals(CasterConfig.Theme.Value, CustomName, StringComparison.OrdinalIgnoreCase);
-
-        internal static bool IsStyle => string.Equals(CasterConfig.Theme.Value, StyleName, StringComparison.OrdinalIgnoreCase);
 
         private static Color32 CustomColor => new Color(CasterConfig.CustomThemeRed.Value, CasterConfig.CustomThemeGreen.Value, CasterConfig.CustomThemeBlue.Value);
 
@@ -39,7 +36,6 @@ namespace Zetori.UI
             get
             {
                 if (IsCustom) return new Theme(CustomName, CustomColor);
-                if (IsStyle) return new Theme(StyleName, DesktopStyles.Reference.Accent);
                 string name = CasterConfig.Theme.Value;
                 if (!ReferenceEquals(name, currentName))
                 {
@@ -59,6 +55,16 @@ namespace Zetori.UI
 
         internal static readonly Theme[] Themes =
         {
+            new Theme(DefaultName, new Color32(255, 132, 48, 255)),
+            new Theme("Neon", new Color32(255, 45, 149, 255)),
+            new Theme("Aurora", new Color32(94, 234, 212, 255)),
+            new Theme("Hologram", new Color32(84, 240, 255, 255)),
+            new Theme("Frost", new Color32(150, 200, 255, 255)),
+            new Theme("Ice", new Color32(226, 240, 255, 255)),
+            new Theme("Violet", new Color32(145, 90, 255, 255)),
+            new Theme("Cobalt", new Color32(42, 65, 174, 255)),
+            new Theme("Canary", new Color32(255, 221, 0, 255)),
+            new Theme("Azure", new Color32(86, 180, 233, 255)),
             new Theme("Red", new Color32(255, 0, 0, 255)),
             new Theme("Dark Red", new Color32(180, 0, 0, 255)),
             new Theme("Wine Red", new Color32(123, 0, 0, 255)),

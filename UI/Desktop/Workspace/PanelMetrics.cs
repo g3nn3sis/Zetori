@@ -8,7 +8,6 @@ namespace Zetori.UI.Desktop.Workspace
 {
     internal static class PanelMetrics
     {
-        internal const float DefaultWidth = 160;
         internal const float NarrowestPanel = 120;
         internal const float WidestPanel = 2048;
         internal const float HandleWidth = 8;
@@ -33,7 +32,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal static float Line(int fontSize, bool compact) =>
             Math.Max(compact ? 17 : 20, fontSize + (compact ? 6 : 9));
 
-        internal static float GlossRoom(bool compact) => compact ? 3 : 5;
+        internal static float LineRoom(bool compact) => compact ? 3 : 5;
 
         internal static float Gap(int spacing, bool compact) =>
             compact ? Math.Max(0, spacing - 1) : spacing;

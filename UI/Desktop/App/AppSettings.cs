@@ -20,7 +20,6 @@ namespace Zetori.UI.Desktop.App
 
         internal AppSettings(ConfigFile config)
         {
-            Interface = config.Bind(Section, "Desktop UI", DesktopInterface.App, "App is one window with every section in a sidebar on the left. Panels are separate windows in columns.");
             Palette = config.Bind(Section, "Palette", AppPalette.Graphite, "The surface colours of the app window.");
             Accent = config.Bind(Section, "Accent", AppAccent.Silver, "The colour of the logo, the chosen page, switches and sliders. Custom brings up a colour wheel.");
             AccentRed = Slider(config, "Accent Red", 1f, 0f, 1f, "Red part of the Custom accent.");
@@ -45,8 +44,6 @@ namespace Zetori.UI.Desktop.App
             Deck = config.Bind(PlaceSection, "App Folded Place", string.Empty, "Saved position of the folded app. Empty puts it at the bottom of the screen.");
             Page = config.Bind(PlaceSection, "App Page", string.Empty, "The page the app window was last on.");
         }
-
-        internal ConfigEntry<DesktopInterface> Interface { get; }
 
         internal ConfigEntry<AppPalette> Palette { get; }
 
@@ -95,8 +92,6 @@ namespace Zetori.UI.Desktop.App
         internal ConfigEntry<string> Deck { get; }
 
         internal ConfigEntry<string> Page { get; }
-
-        internal bool Active => Interface.Value == DesktopInterface.App;
 
         internal ConfigEntryBase[] Look => new ConfigEntryBase[]
         {

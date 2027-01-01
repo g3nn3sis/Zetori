@@ -18,7 +18,7 @@ namespace Zetori.UI.Desktop.Workspace
             bool started = GUI.enabled && type == EventType.MouseDown && e.button == 0 && Over(area);
             if (started) GUIUtility.hotControl = control;
             bool held = GUIUtility.hotControl == control;
-            float reach = GlossKnob / 2, foot = area.yMax - reach, room = Mathf.Max(1, area.height - GlossKnob);
+            float reach = KnobSize / 2, foot = area.yMax - reach, room = Mathf.Max(1, area.height - KnobSize);
             if (held && (!GUI.enabled || e.rawType == EventType.MouseUp || type == EventType.Ignore))
             {
                 GUIUtility.hotControl = 0;
@@ -40,12 +40,12 @@ namespace Zetori.UI.Desktop.Workspace
             Color previous = Dim();
             using (skin.Together())
             {
-                Rect rail = skin.Snapped(new Rect(area.center.x - GlossTrack / 2, area.y, GlossTrack, area.height));
+                Rect rail = skin.Snapped(new Rect(area.center.x - TrackThickness / 2, area.y, TrackThickness, area.height));
                 skin.DrawBead(rail, new Color(0, 0, 0, FaderRail));
                 skin.DrawBead(Rect.MinMaxRect(rail.x, y, rail.xMax, rail.yMax), color);
                 bool hover = GUI.enabled && Over(area);
-                float growth = Ease(held ? 1 : hover ? 0.6f : 0, 1 / KnobGrowthSpeed) * GlossKnobGrowth, pixel = UnitsPerPixel;
-                float side = Matched(GlossKnob + growth, rail.width);
+                float growth = Ease(held ? 1 : hover ? 0.6f : 0, 1 / KnobGrowthSpeed) * KnobGrowth, pixel = UnitsPerPixel;
+                float side = Matched(KnobSize + growth, rail.width);
                 Rect knob = skin.Snapped(new Rect(rail.x - (side - rail.width) / 2, y - side / 2, side, side));
                 skin.DrawDisc(new Rect(knob.x - pixel, knob.y, side + pixel * 2, side + pixel * 2), KnobShade);
                 skin.DrawDisc(knob, Color.white);

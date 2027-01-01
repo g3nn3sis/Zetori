@@ -14,6 +14,6 @@ namespace Zetori.UI.Discovery
             panels.Reveal,
             PanelCatalog.Title,
             () => CasterConfig.FeatureHints.Value = false,
-            "Turn off tips and the dots on unopened panels. Feature Hints in the Interface panel turns them back on.");
+            "Turn off tips and the dots on unopened pages. Feature Hints in Settings turns them back on.");
     }
 }

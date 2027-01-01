@@ -12,7 +12,6 @@ using Zetori.Player.Movement;
 using Zetori.Shared;
 using Zetori.UI.Panels.Controls;
 using UnityEngine;
-using Zetori.UI.Desktop.Styling;
 using UnityEngine.InputSystem;
 using Zetori.UI.InGame;
 
@@ -175,23 +174,11 @@ namespace Zetori.UI.Panels
 
         internal void DrawUiControl(IPanelSurface panel)
         {
-            bool desktop = panel is not InGameSurface;
-            if (desktop) AppPanel.DrawSwitch(panel);
             DrawUiScale(panel);
-            CasterConfig.SnapPanels.Value = panel.Toggle("Panel Snapping", CasterConfig.SnapPanels.Value);
-            panel.Hint(CasterConfig.SnapPanels);
-            if (desktop) InteractionSoundControls.Draw(panel);
             DrawGuidance(panel);
-            CasterConfig.CompactPanels.Value = panel.Toggle("Compact Panels", CasterConfig.CompactPanels.Value);
-            panel.Hint(CasterConfig.CompactPanels);
-            CasterConfig.PanelOpacity.Value = panel.Slider("Panel Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0");
-            panel.Hint(CasterConfig.PanelOpacity);
             DrawAutoHide(panel);
             DrawUndo(panel);
             if (panel.Fold("Themes")) panel.Indented(() => DrawThemes(panel));
-            if (!desktop) return;
-            DesktopStyleControls.Draw(panel);
-            DesktopWindowControls.Draw(panel);
         }
 
         internal static void DrawGuidance(IPanelSurface panel)
@@ -243,11 +230,6 @@ namespace Zetori.UI.Panels
             OptionButton.Draw(panel, ColorSpace.CustomName, ColorSpace.IsCustom, () => CasterConfig.Theme.Value = ColorSpace.CustomName);
             panel.Hint("Pick your own colour with the colour wheel that appears.");
             if (ColorSpace.IsCustom) customColors.Draw(panel);
-            if (CasterConfig.Style.Style.Value != DesktopStyle.Zetori)
-            {
-                OptionButton.Draw(panel, ColorSpace.StyleName, ColorSpace.IsStyle, () => CasterConfig.Theme.Value = ColorSpace.StyleName);
-                panel.Hint("Use the colours that come with the chosen style.");
-            }
             gradient.Draw(panel);
             themeScroll = panel.ScrollArea(themeScroll, Panel.ListHeight, ColorSpace.Themes.Length, () =>
             {
@@ -278,7 +260,7 @@ namespace Zetori.UI.Panels
             panel.Button("Save Settings", CasterConfig.ForceSave);
             panel.Hint("Write the current settings to disk now.");
             panel.Button("Restore Defaults", () => panel.Confirm(AskRestoreDefaults()));
-            panel.Hint("Put every setting back to the values Zetori ships with. Panel positions and saved presets are kept, and Undo brings your settings back.");
+            panel.Hint("Put every setting back to the values Zetori ships with. The window's place and saved presets are kept, and Undo brings your settings back.");
         }
 
         private void DrawSavedPresets(IPanelSurface panel)
@@ -286,7 +268,7 @@ namespace Zetori.UI.Panels
             presetName = panel.TextField(presetName, PresetNameLength, Presets.Sanitize);
             panel.Hint("Type a name for the preset to save.");
             panel.Button("Save Preset", () => ConfirmSavePreset(panel), PresetCatalog.IsPreset(presetName.Trim()));
-            panel.Hint("Save every setting except ZFX and Skies under the name above, to load again later. Those two are saved in the Look Presets panel.");
+            panel.Hint("Save every setting except ZFX and Skies under the name above, to load again later. Those two are saved in Look Presets.");
             if (ImportControls.Draw(panel, Presets.Importer, "Import Preset", "Pick a .cfg preset, from Downloads by default, and move it into the Zetori Configs folder so it can be loaded.")) presetsDirty = true;
 
             if (presetNames.Length == 0)
@@ -376,7 +358,7 @@ namespace Zetori.UI.Panels
         }
 
         internal Confirmation AskRestoreDefaults() => new Confirmation("Restore Defaults",
-            $"Every setting goes back to the value Zetori ships with. Panel positions and saved presets are kept, and {UndoHelp.Where} brings your settings back.", RestoreDefaults);
+            "Every setting goes back to the value Zetori ships with. The window's place and saved presets are kept, and Undo in Settings brings your settings back.", RestoreDefaults);
 
         private void RestoreDefaults()
         {

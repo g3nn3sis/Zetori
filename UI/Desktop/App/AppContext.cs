@@ -31,7 +31,7 @@ namespace Zetori.UI.Desktop.App
                 var id = (PanelId)i;
                 own[i] = Keep(new AppForm(menu, panels[i], id.ToString(), content.Content(id), ShownOn(id), id, FoldsOf(id)));
                 ConfigEntryBase[] entries = id == PanelId.PlayerSettings ? GeneralEntries() : PanelSettings.For(id);
-                if (entries.Length > 0) resets[i] = new ResetButton(id == PanelId.App ? "Appearance" : PanelCatalog.Title(id), entries, null);
+                if (entries.Length > 0) resets[i] = new ResetButton(id == PanelId.App ? "Appearance" : PanelCatalog.Title(id), entries);
             }
             Finder = new AppFinder(this);
         }
@@ -76,15 +76,11 @@ namespace Zetori.UI.Desktop.App
             return false;
         }
 
-        internal void Open(PanelId id, IReadOnlyList<string> folds)
+        internal void Open(PanelId id)
         {
             AppForm? found = forms.Find(form => form.Source == id && form.View != null);
-            if (found == null || folds.Count == 0 && found.View != AppMap.ViewOf(id))
-            {
-                Route.Open(AppMap.ViewOf(id));
-                return;
-            }
-            Go(found, folds, null);
+            if (found == null || found.View != AppMap.ViewOf(id)) Route.Open(AppMap.ViewOf(id));
+            else Go(found, Array.Empty<string>(), null);
         }
 
         internal void Go(AppForm form, IReadOnlyList<string> folds, string? row)

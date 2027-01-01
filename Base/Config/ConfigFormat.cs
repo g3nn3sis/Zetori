@@ -36,9 +36,9 @@ namespace Zetori.Base.Config
             return result.ToString();
         }
 
-        internal static string ReadPreset(string path, HashSet<(string Section, string Key)> known)
+        internal static string ReadPreset(string text, HashSet<(string Section, string Key)> known)
         {
-            string settings = KeepKeys(File.ReadAllText(path), known);
+            string settings = KeepKeys(text, known);
             if (settings.Length == 0) throw new InvalidDataException("Not a Zetori preset.");
             return settings;
         }

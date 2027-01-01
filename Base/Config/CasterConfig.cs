@@ -34,7 +34,6 @@ using Zetori.Base.Config.Keys;
 using Zetori.SavedLooks;
 using Zetori.Sky;
 using Zetori.UI.Desktop.App;
-using Zetori.UI.Desktop.Styling;
 using Zetori.Zfx.Effects;
 using Zetori.Zfx.Shaders;
 using Zetori.Zfx.Shaders.Looks;
@@ -46,7 +45,6 @@ namespace Zetori.Base.Config
     {
         private const float SaveDelay = 1f;
 
-        private static readonly ConfigEntry<string>[] panelPositions = new ConfigEntry<string>[(int)PanelId.Count];
         private static ConfigFile? file;
         private static SettingsOverride? overriding;
         private static HashSet<(string Section, string Key)> presetKeys = new HashSet<(string Section, string Key)>();
@@ -65,10 +63,7 @@ namespace Zetori.Base.Config
         internal static ReplayLibrarySettings Library = null!;
         internal static EffectSettings Effects = null!;
         internal static SkySettings Sky = null!;
-        internal static DesktopStyleSettings Style = null!;
-        internal static DesktopWindowSettings Windows = null!;
         internal static AppSettings App = null!;
-        internal static ConfigEntry<string> WindowState = null!;
         internal static LookSettings Look = null!;
 
         internal static ConfigEntry<CameraMode> ActiveCameraMode = null!;
@@ -274,7 +269,6 @@ namespace Zetori.Base.Config
         internal const float MaximumNameTagSize = 2f;
 
         internal static ConfigEntry<float> UiScale = null!;
-        internal static ConfigEntry<bool> SnapPanels = null!;
         internal static ConfigEntry<bool> AdvancedMode = null!;
         internal static ConfigEntry<bool> InteractionSoundsEnabled = null!;
         internal static ConfigEntry<float> InteractionVolume = null!;
@@ -290,7 +284,6 @@ namespace Zetori.Base.Config
         internal static ConfigEntry<Key> VrPreviewCameraKey = null!;
         internal static ConfigEntry<Key> HideBroadcastHudKey = null!;
         internal static ConfigEntry<float> PanelOpacity = null!;
-        internal static ConfigEntry<bool> CompactPanels = null!;
         internal static ConfigEntry<bool> Toasts = null!;
         internal static ConfigEntry<ToastCorner> ToastPosition = null!;
         internal static ConfigEntry<float> ToastScale = null!;
@@ -341,7 +334,7 @@ namespace Zetori.Base.Config
             HashSet<(string Section, string Key)> stored = StoredKeys(config);
             config.SaveOnConfigSet = false;
 
-            AdvancedMode = config.Bind("Mode", "Advanced", stored.Count > 0, "Advanced shows every panel and setting. Simple keeps what a recording needs; hidden settings keep their values.");
+            AdvancedMode = config.Bind("Mode", "Advanced", stored.Count > 0, "Advanced shows every page and setting. Simple keeps what a recording needs; hidden settings keep their values.");
             Zfx = new ZfxSettings(config);
             Effects = new EffectSettings(config);
             Sky = new SkySettings(config);
@@ -551,24 +544,22 @@ namespace Zetori.Base.Config
             DisableAfkKick = config.Bind("Game", "Disable AFK Kick", true, "Stop the game from kicking you for being idle while spectating.");
             StickTime = config.Bind("Time", "Stick Time", false, "Hold the time of day and the rain where they are. When off, the game moves the time and changes the weather by itself.");
 
-            Theme = config.Bind("Interface", "Theme Name", UI.ColorSpace.StyleName, "Name of a theme from the Interface panel's list.");
+            Theme = config.Bind("Interface", "Theme Name", UI.ColorSpace.DefaultName, "Name of a colour from the Headset Colors list in Settings.");
             UiScale = Range(config, "Interface", "UI Scale", MinimumUiScale, MinimumUiScale, MaximumUiScale, "Multiplier on top of automatic resolution scaling.");
-            SnapPanels = config.Bind("Interface", "Snap Panels", true, "Stack panels into columns from the top or bottom of the screen. When off, panels stay where they are dropped.");
             InteractionSoundsEnabled = config.Bind("Interface", "Interaction Sounds", true, "Play sounds for desktop and VR controls. Turning this off keeps your volume and haptics settings.");
             InteractionVolume = Range(config, "Interface", "Interaction Volume", 0.25f, 0f, 1f, "Volume of local desktop and VR control sounds. Set to zero to mute them without changing haptics.");
             ShowTips = config.Bind("Interface", "Show Tips", true, "Show a line at the top of each in-game panel page saying what it does, remind you in the headset, up to three times each launch, how to open the in-game panel until you have opened it, and offer the Getting Started tour on the desktop.");
             HoverHelp = config.Bind("Interface", "Hover Help", true, "Explain a setting when the mouse rests on it, and in the in-game panel's bottom bar when a finger hovers over it.");
             FeatureHints = config.Bind("Interface", "Feature Hints", true, "Point out features you haven't tried yet: a dot on panels you have never opened, and a short tip when something would help.");
-            MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the panels.");
-            SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any panel or setting.");
+            MenuKey = config.Bind("Interface", "Menu Key", Key.Escape, "Key that shows and hides the app.");
+            SearchKey = config.Bind("Interface", "Search Key", Key.Slash, "Open the search box to find any page or setting.");
             UndoKey = config.Bind("Interface", "Undo Key", Key.Z, "Hold Ctrl and press this to undo the last setting change.");
             VrPreviewKey = config.Bind("Interface", "VR Preview Key", Key.F8, "Try the headset menus on desktop: look through your gorilla's eyes and use the mouse as your hand.");
             VrPreviewPanelKey = config.Bind("Interface", "VR Preview Tablet Key", Key.F9, "Open or close the VR tablet on desktop, over the current camera. The mouse presses, drags and scrolls it.");
             VrPreviewCameraKey = config.Bind("Interface", "VR Preview Camera Key", Key.F10, "Bring out or put away the VR camera tablet on desktop. Turns VR Preview on.");
             EditHudKey = config.Bind("Interface", "Edit HUD Key", Key.F6, "Start or finish moving and resizing the on-screen overlays with the mouse.");
             HideBroadcastHudKey = config.Bind("Interface", "Hide Broadcast HUD Key", Key.None, "Hide or show the leaderboard, scoreboard, closest lava, kill feed and minimap without changing their settings. Unbound by default.");
-            PanelOpacity = Range(config, "Interface", "Panel Opacity", DesktopStyles.ThemeOf(DesktopStyles.Default).Opacity, 0.2f, 1f, "How solid the panel backgrounds are. Lower lets more of the game show through.");
-            CompactPanels = config.Bind("Interface", "Compact Panels", false, "Shorter rows and smaller text, so more fits on the screen.");
+            PanelOpacity = Range(config, "Interface", "Panel Opacity", 0.92f, 0.2f, 1f, "How solid notifications are in your headset view. Lower lets more of the game show through.");
             Toasts = config.Bind("Interface", "Toasts", true, "Short messages in a corner of the game window when something happens, such as joining a room or saving a clip. While a headset is in use they also show in your headset view and on the camera tablet's screen.");
             ToastPosition = config.Bind("Toasts", "Position", ToastCorner.BottomRight, "Corner of the game window the notifications stack in.");
             ToastScale = Range(config, "Toasts", "Size", 1f, 0.75f, 2f, "Size multiplier of the notifications on the game window.");
@@ -583,17 +574,17 @@ namespace Zetori.Base.Config
             ToastRecording = config.Bind("Toasts", "Recording", true, "When recording starts or stops, a marker or camera spot is added, or a clip or replay is saved.");
             ToastReplays = config.Bind("Toasts", "Replays", true, "When a replay loads, fails to load or is closed.");
             ToastPresets = config.Bind("Toasts", "Presets And Undo", true, "When a preset is saved, loaded or deleted, or a setting change is undone.");
-            AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the panels out when the mouse has not moved for a while, and back in as soon as it moves.");
-            AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the panels fade out.");
+            AutoHidePanels = config.Bind("Interface", "Auto Hide", false, "Fade the app out when the mouse has not moved for a while, and back in as soon as it moves.");
+            AutoHideSeconds = Range(config, "Interface", "Auto Hide Delay", 4f, 1f, 30f, "Seconds without mouse movement before the app fades out.");
             CustomThemeRed = Range(config, "Interface", "Custom Red", 1f, 0f, 1f, "Red part of the Custom theme colour.");
             CustomThemeGreen = Range(config, "Interface", "Custom Green", 0f, 0f, 1f, "Green part of the Custom theme colour.");
             CustomThemeBlue = Range(config, "Interface", "Custom Blue", 0f, 0f, 1f, "Blue part of the Custom theme colour.");
-            SavedCustomColors = config.Bind("Interface", "Saved Colors", "", "Custom theme colours saved from the Interface panel, as hex codes separated by commas.");
-            PanelGradient = config.Bind("Interface", "Panel Gradient", false, "Colour the panel borders with a gradient of up to 10 colours instead of the single theme colour.");
+            SavedCustomColors = config.Bind("Interface", "Saved Colors", "", "Custom theme colours saved from Headset Colors, as hex codes separated by commas.");
+            PanelGradient = config.Bind("Interface", "Panel Gradient", false, "Colour the headset menus with a gradient of up to 10 colours instead of the single theme colour.");
             PanelGradientColors = config.Bind("Interface", "Gradient Colors", "FF0000,7B03FC", "The panel gradient's colours from start to end, as hex codes separated by commas.");
             PanelGradientDirection = config.Bind("Interface", "Gradient Direction", GradientDirection.Horizontal, "Which way the panel gradient runs across each panel.");
             PanelGradientAnimated = config.Bind("Interface", "Animate Gradient", false, "Move the panel gradient across each panel along its direction.");
-            SavedGradients = config.Bind("Interface", "Saved Gradients", "", "Gradients saved from the Interface panel, separated by semicolons; each is its hex colours separated by commas.");
+            SavedGradients = config.Bind("Interface", "Saved Gradients", "", "Gradients saved from Headset Colors, separated by semicolons; each is its hex colours separated by commas.");
             AutoSave = config.Bind("Interface", "Autosave", true, "Save setting changes automatically. When off, use Save Settings or save a preset.");
 
             InGamePanelSize = Range(config, "In-Game Panel", "Size", 1f, MinimumInGamePanelSize, MaximumInGamePanelSize, "Size multiplier on the in-game panel opened by double pressing left primary in VR.");
@@ -607,18 +598,13 @@ namespace Zetori.Base.Config
             InGamePreviewPanel = config.Bind("In-Game Panel", "Preview Panel", true, "A side panel on the left that follows the page you are on: a mirror for your wardrobe, players, looks, skies, effects or who is in the room.");
             InGameYouPanel = config.Bind("In-Game Panel", "You Panel", true, "A side panel on the right with your gorilla, saved outfits, mic mode and colour, on every page.");
 
-            Style = new DesktopStyleSettings(config);
-            Windows = new DesktopWindowSettings(config);
             App = new AppSettings(config);
-            WindowState = config.Bind("Layout", "Window State", string.Empty, "Saved tabs, sizes, pins and closed panels. Empty uses the default windows.");
 
             IgnoredUpdate = config.Bind("Updates", "Ignored Version", string.Empty, "Release the update popup no longer offers.");
 
             SeedOverlayFonts(stored);
             if (Zfx.Upgrade(stored, Sky.Scene) is { Sky: not null } former) Sky.Move(ZfxPresets.Find(former.Name)?.Sky);
-            Style.Upgrade(stored);
             App.LeaveFirstLook();
-            BindPanelPositions(config);
             SettingsHistory.Track(config);
 
             HashSet<(string Section, string Key)> boundKeys = BoundKeys(config);
@@ -656,14 +642,6 @@ namespace Zetori.Base.Config
                 if (!stored.Contains((font.Definition.Section, font.Definition.Key))) FontChoices.Copy(HudFont, font);
         }
 
-        private static void BindPanelPositions(ConfigFile config)
-        {
-            for (int i = 0; i < panelPositions.Length; i++)
-                panelPositions[i] = config.Bind("Layout", $"{PanelCatalog.PositionKey((PanelId)i)} Position", string.Empty, "Saved x,y at 1080p. Empty uses the default layout.");
-        }
-
-        internal static ConfigEntry<string> PanelPosition(PanelId id) => panelPositions[(int)id];
-
         private static HashSet<(string Section, string Key)> BoundKeys(ConfigFile config)
         {
             var keys = new HashSet<(string Section, string Key)>();
@@ -671,7 +649,7 @@ namespace Zetori.Base.Config
             return keys;
         }
 
-        internal static string ReadPreset(string path) => FormerHudStyles.Renew(ConfigFormat.ReadPreset(path, presetKeys), HudStyle.Classic);
+        internal static string ReadPreset(string path) => FormerHudStyles.Renew(ConfigFormat.ReadPreset(FormerStyleColors.Renew(File.ReadAllText(path)), presetKeys), HudStyle.Classic);
 
         internal static void Tick()
         {
@@ -773,9 +751,7 @@ namespace Zetori.Base.Config
             using (FontChoices.Suspend())
             {
                 config.Reload();
-                HashSet<(string Section, string Key)> stored = ConfigFormat.StoredKeys(text);
-                ResetUnstored(config, stored);
-                Style.Upgrade(stored);
+                ResetUnstored(config, ConfigFormat.StoredKeys(text));
             }
             FontChoices.Resolve();
         }

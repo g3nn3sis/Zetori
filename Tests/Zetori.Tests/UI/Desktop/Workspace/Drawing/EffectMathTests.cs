@@ -54,27 +54,6 @@ namespace Zetori.Tests.UI.Desktop.Workspace.Drawing
             }
         }
 
-        [Theory]
-        [InlineData(200, 100, 12)]
-        [InlineData(200, 100, 0)]
-        [InlineData(30, 30, 40)]
-        public void PerimeterIsAClosedPathOnTheFrame(float width, float height, float radius)
-        {
-            const int steps = 400;
-            float longest = 2 * (width + height) / steps * 1.2f;
-            var before = EffectMath.Perimeter(width, height, radius, 0);
-            for (int i = 1; i <= steps; i++)
-            {
-                var point = EffectMath.Perimeter(width, height, radius, i / (float)steps);
-                Assert.InRange(point.X, -0.01f, width + 0.01f);
-                Assert.InRange(point.Y, -0.01f, height + 0.01f);
-                double moved = Math.Sqrt(Math.Pow(point.X - before.X, 2) + Math.Pow(point.Y - before.Y, 2));
-                Assert.InRange(moved, 0, longest);
-                before = point;
-            }
-            Assert.Equal(EffectMath.Perimeter(width, height, radius, 0.25f).X, EffectMath.Perimeter(width, height, radius, -0.75f).X, 2);
-        }
-
         [Fact]
         public void RowInsetFollowsTheCorner()
         {
@@ -82,41 +61,6 @@ namespace Zetori.Tests.UI.Desktop.Workspace.Drawing
             Assert.Equal(0, EffectMath.RowInset(12, 12));
             Assert.Equal(0, EffectMath.RowInset(5, 0));
             Assert.True(EffectMath.RowInset(2, 12) > EffectMath.RowInset(3, 12));
-        }
-
-        [Fact]
-        public void ParticlesStayInsideAndFadeBeforeTheyWrap()
-        {
-            for (int index = 0; index < 22; index++)
-            {
-                for (float time = 0; time < 60; time += 0.37f)
-                {
-                    var (x, y, size, alpha) = EffectMath.Particle(index, time);
-                    Assert.InRange(x, 0, 1);
-                    Assert.InRange(y, 0, 1);
-                    Assert.InRange(size, 0.5f, 1);
-                    Assert.InRange(alpha, 0, 1);
-                    if (y < 0.01f || y > 0.99f) Assert.True(alpha < 0.01f);
-                }
-            }
-        }
-
-        [Fact]
-        public void AuroraMovesAndShowsBothColours()
-        {
-            float low = 1, high = 0, change = 0;
-            for (float v = 0.05f; v < 1; v += 0.1f)
-            {
-                for (float u = 0.05f; u < 1; u += 0.1f)
-                {
-                    var (mix, alpha) = EffectMath.Aurora(u, v, 3);
-                    Assert.InRange(mix, 0, 1);
-                    Assert.InRange(alpha, 0, 1);
-                    if (alpha > 0.2f) (low, high) = (Math.Min(low, mix), Math.Max(high, mix));
-                    change = Math.Max(change, Math.Abs(alpha - EffectMath.Aurora(u, v, 6).Alpha));
-                }
-            }
-            Assert.True(low < 0.1f && high > 0.9f && change > 0.1f);
         }
     }
 }

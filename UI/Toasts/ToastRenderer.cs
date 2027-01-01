@@ -73,7 +73,7 @@ namespace Zetori.UI.Toasts
                 };
                 DesktopHost.ApplyText(style, theme);
             }
-            Color info = theme.Sample(0.5f);
+            Color info = theme.Accent;
             Matrix4x4 previousMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             Color previousColor = GUI.color;
@@ -102,12 +102,8 @@ namespace Zetori.UI.Toasts
                 bounds.Add(new Rect(area.x * scale, Screen.height - area.yMax * scale, area.width * scale, area.height * scale));
             }
             GUI.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * alpha);
-            if (currentTheme.Gloss)
-            {
-                while (raised.Count <= index) raised.Add(new RaisedToast());
-                raised[index].Draw(area, local => DrawBody(entry, local, alpha, currentTheme, info));
-            }
-            else DrawBody(entry, area, alpha, currentTheme, info);
+            while (raised.Count <= index) raised.Add(new RaisedToast());
+            raised[index].Draw(area, local => DrawBody(entry, local, alpha, currentTheme, info));
         }
 
         private void DrawBody(ToastEntry entry, Rect area, float alpha, Theme currentTheme, Color info)
@@ -120,11 +116,15 @@ namespace Zetori.UI.Toasts
                 current.Use();
             }
             DesktopDecoration.Shadow(area, currentTheme, alpha);
-            DesktopDecoration.Panel(area, currentTheme, host.Scale * Mathf.Clamp(Scale, 0.1f, 10f), currentTheme.Skin.window);
+            DesktopDecoration.Panel(area, currentTheme, host.Scale * Mathf.Clamp(Scale, 0.1f, 10f));
             DesktopDecoration.Dot(area.x + DiscInset, area.center.y, DiscDiameter, KindColor(entry.Kind, info));
             GUI.Label(new Rect(area.x + TextInset, area.y, area.width - TextInset - TextPadding, area.height), label, style);
             float progress = Mathf.Clamp01(entry.Remaining / entry.Duration);
-            currentTheme.DrawGradient(new Rect(area.x + ProgressInset, area.yMax - ProgressBottom, (area.width - ProgressInset * 2f) * progress, ProgressThickness));
+            if (current.type != EventType.Repaint) return;
+            Color previous = GUI.color;
+            GUI.color = previous * currentTheme.Accent;
+            GUI.DrawTexture(new Rect(area.x + ProgressInset, area.yMax - ProgressBottom, (area.width - ProgressInset * 2f) * progress, ProgressThickness), Texture2D.whiteTexture);
+            GUI.color = previous;
         }
 
         private Rect Place(ToastEntry entry, float size, float offset)

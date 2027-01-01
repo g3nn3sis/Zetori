@@ -8,7 +8,6 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
 {
     internal static class Textures
     {
-        internal const int ShimmerLength = 32;
 
         internal static (byte, byte, byte, byte)[] RoundedPixels(int width, int height, (byte, byte, byte, byte) fill, (byte, byte, byte, byte) border, int thickness, int radius)
         {
@@ -87,21 +86,6 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
         }
 
         internal static (byte, byte, byte, byte)[] BrightnessPixels() => new (byte, byte, byte, byte)[] { (255, 255, 255, 0), (255, 255, 255, 255) };
-
-        internal static (byte, byte, byte, byte)[] ShimmerPixels()
-        {
-            var pixels = new (byte, byte, byte, byte)[ShimmerLength];
-            for (int i = 0; i < pixels.Length; i++)
-                pixels[i] = (255, 255, 255, (byte)Math.Round(255 * Math.Sin(Math.PI * i / (pixels.Length - 1))));
-            return pixels;
-        }
-
-        internal static Texture2D CreateGloss(int length)
-        {
-            var pixels = RampPixels(length);
-            Array.Reverse(pixels);
-            return Build(1, length, pixels);
-        }
 
         internal static Texture2D Build(int width, int height, (byte, byte, byte, byte)[] pixels, bool raw = false)
         {

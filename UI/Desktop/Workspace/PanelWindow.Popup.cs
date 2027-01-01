@@ -30,35 +30,28 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (popup || host.Popup.IsOpen) return;
             host.Popup.Open(entries, null);
-            host.PopupTheme = local;
         }
 
         private float MenuInset => Mathf.Max(3, Style.Border + 1);
 
         private float SeparatorHeight => 2 * Gap + 3;
 
-        internal bool Floating(object owner) => host.Popup.Owner == owner;
+        private bool Floating(object owner) => host.Popup.Owner == owner;
 
-        internal bool Float(object owner, bool toggled, IReadOnlyList<string> options, int selected, out int pick)
+        private int Float(object owner, bool toggled, IReadOnlyList<string> options, int selected)
         {
-            pick = -1;
-            if (!host.Windows.FloatingMenus || dialog != null) return false;
             PopupState state = host.Popup;
             bool repaint = Event.current.type == EventType.Repaint;
             if (toggled) state.Open(owner, Time.frameCount);
             if (!GUI.enabled && Floating(owner)) state.Close();
             Rect area = ScreenArea(last);
-            if (state.Keep(owner, repaint ? (area.x, area.y, area.width, area.height) : null, options, selected, Time.frameCount) && repaint)
-                host.PopupTheme = Style;
-            if (repaint || !state.Take(owner, out pick)) pick = -1;
-            return true;
+            state.Keep(owner, repaint ? (area.x, area.y, area.width, area.height) : null, options, selected, Time.frameCount);
+            return !repaint && state.Take(owner, out int pick) ? pick : -1;
         }
 
         internal void DrawMenu(PopupState state, float screenWidth, float screenHeight)
         {
             popup = true;
-            var theme = host.PopupTheme ?? host.Theme;
-            if (!ReferenceEquals(Style, theme)) OverrideTheme(theme);
             Refresh();
             bool opened = menuRevision != state.Revision;
             if (opened) StartMenu(state);
@@ -132,7 +125,7 @@ namespace Zetori.UI.Desktop.Workspace
                 skin.DrawMenu(menuArea, pane);
                 Rect body = Shrunk(menuArea, MenuInset);
                 int picked = state.Entries is { } entries ? MenuEntries(body, entries) :
-                    OptionList(body, ref menuScroll, state.Selected, state.Options!, 1);
+                    OptionList(body, ref menuScroll, state.Selected, state.Options!);
                 Navigation.End();
                 if (pressed && e.type == EventType.Used) host.Click?.Invoke(right);
                 if (picked >= 0) state.Pick(picked, Time.frameCount);
@@ -213,13 +206,13 @@ namespace Zetori.UI.Desktop.Workspace
         {
             bool clicked = Press(area, ControlRole.Other);
             if (Event.current.type != EventType.Repaint) return clicked;
-            Color accent = Accent(0.5f);
+            Color accent = Style.Accent;
             float level = Highlight(area);
             Color previous = Dim();
             if (level > 0) skin.DrawPill(Shrunk(area, 2), PanelSkin.WithAlpha(accent, level));
-            if (marked) skin.DrawMark(new Rect(area.x + 6, area.center.y - 6, 12, 12), true, accent);
+            if (marked) skin.DrawMark(new Rect(area.x + 6, area.center.y - 6, 12, 12), accent);
             GUI.color = previous;
-            area.xMin += Style.Gloss ? gutter + PlainInset : gutter;
+            area.xMin += gutter + PlainInset;
             Caption(area, text, rowLabel!);
             return clicked;
         }

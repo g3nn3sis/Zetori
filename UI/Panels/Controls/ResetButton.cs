@@ -13,14 +13,12 @@ namespace Zetori.UI.Panels.Controls
 
         private readonly string panelTitle, message;
         private readonly ConfigEntryBase[] entries;
-        private readonly Action? afterReset;
 
-        internal ResetButton(string panelTitle, ConfigEntryBase[] entries, Action? afterReset)
+        internal ResetButton(string panelTitle, ConfigEntryBase[] entries)
         {
             this.panelTitle = panelTitle;
-            message = $"Every setting in {panelTitle} goes back to its default. {UndoHelp.Where} brings your settings back.";
+            message = $"Every setting in {panelTitle} goes back to its default. Undo in Settings brings your settings back.";
             this.entries = entries;
-            this.afterReset = afterReset;
         }
 
         internal void Draw(IPanelSurface panel)
@@ -43,7 +41,6 @@ namespace Zetori.UI.Panels.Controls
         private void Reset()
         {
             foreach (ConfigEntryBase entry in entries) entry.BoxedValue = entry.DefaultValue;
-            afterReset?.Invoke();
         }
     }
 }

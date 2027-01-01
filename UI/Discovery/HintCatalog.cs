@@ -60,7 +60,7 @@ namespace Zetori.UI.Discovery
                 2f, true),
             new FeatureHint<PanelId>(
                 "Search",
-                () => $"Looking for a setting? Press {KeyText(CasterConfig.SearchKey)} to search every panel.",
+                () => $"Looking for a setting? Press {KeyText(CasterConfig.SearchKey)} to search every page.",
                 null,
                 () => ExploredPanels.ExploredThisLaunch >= 4,
                 () => signals.OpenedSearch,
@@ -102,7 +102,7 @@ namespace Zetori.UI.Discovery
                 45f),
             new FeatureHint<PanelId>(
                 "HidePanels",
-                () => $"Press {KeyText(CasterConfig.MenuKey)} to hide the panels for a clean view, and again to bring them back.",
+                () => $"Press {KeyText(CasterConfig.MenuKey)} to hide the app for a clean view, and again to bring it back.",
                 null,
                 () => InRoom,
                 () => signals.UsedMenuKey,

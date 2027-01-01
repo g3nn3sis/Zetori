@@ -27,7 +27,5 @@ namespace Zetori.UI.Search
         internal string Help { get; set; }
 
         internal IReadOnlyList<string> FoldPath { get; }
-
-        internal string Shown => IsPanel ? Label + " panel" : Label + " (" + Title + ")";
     }
 }

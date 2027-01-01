@@ -8,28 +8,23 @@ using Zetori.UI.Desktop.Workspace.Drawing;
 
 namespace Zetori.UI.Desktop.Styling
 {
-    internal sealed partial class Theme : IDisposable
+    internal sealed class Theme : IDisposable
     {
-        private const float DesktopOpacity = 0.63f;
-        private const float GlassPanelAlpha = 0.68f;
-        private const float GlossPanelAlpha = 0.9f;
-        private const float CycleSpeed = 0.18f;
-        private const float TurnTolerance = 0.0001f;
-        private static readonly Color DesktopButton = new Color32(20, 5, 8, 190);
-        private static readonly Color DesktopBackground = new Color32(10, 10, 10, 255);
-        private static readonly Color DesktopField = new Color32(20, 20, 20, 230);
-        private static readonly Color DefaultSecondary = new Color32(56, 197, 248, 255);
-        private readonly ThemeSkin skin = new();
+        internal const float Shadow = 0.5f;
+        private const float PanelAlpha = 0.9f;
+        private const float LeastPresence = 0.2f, LeastAccentPresence = 0.55f;
         private const int MostLooks = 4;
+        private readonly ThemeSkin skin = new();
         private readonly List<PanelAppearance> looks = new();
-        private Color accent = Color.red, secondary = DefaultSecondary;
-        private Color button = DesktopButton, background = DesktopBackground, fieldColor = DesktopField, text = Color.white;
-        private bool compact, animated, gradient, glass, reducedMotion;
-        private int fontSize = DefaultFontSize, cornerRadius = DefaultCornerRadius, controlRadius = DefaultControlRadius;
-        private int padding = DefaultPadding, spacing = DefaultSpacing, border = DefaultBorder;
-        private float shadow = 0.5f, animationSpeed = 1, opacity = DesktopOpacity;
+        private Color accent, background, card, button, fieldColor, text = Color.white, edge;
+        private bool compact, glass, reducedMotion;
+        private int fontSize = 13, cornerRadius = 12, controlRadius = 7, padding = 12, spacing = 5, border = 1;
+        private float opacity = 1, shine, glassBlur, glassRefraction, glassGrain, glow, ripple, sceneDim;
+        private int toneChanges;
 
         internal int Revision { get; private set; }
+
+        internal int SkinRevision => Revision - toneChanges;
 
         internal Color Accent
         {
@@ -37,22 +32,70 @@ namespace Zetori.UI.Desktop.Styling
             set => Tone(ref accent, value);
         }
 
-        internal Color Secondary
+        internal float Opacity
         {
-            get => secondary;
-            set => Tone(ref secondary, value);
+            get => opacity;
+            set => Tone(ref opacity, Mathf.Clamp(value, 0.1f, 1));
         }
 
-        internal Color Button
+        internal float Shine
         {
-            get => button;
-            set => Set(ref button, value);
+            get => shine;
+            set => Tone(ref shine, Mathf.Clamp01(value));
+        }
+
+        internal float GlassBlur
+        {
+            get => glassBlur;
+            set => Tone(ref glassBlur, Mathf.Clamp(value, 0, 40));
+        }
+
+        internal float GlassRefraction
+        {
+            get => glassRefraction;
+            set => Tone(ref glassRefraction, Mathf.Clamp01(value));
+        }
+
+        internal float GlassGrain
+        {
+            get => glassGrain;
+            set => Tone(ref glassGrain, Mathf.Clamp01(value));
+        }
+
+        internal float Glow
+        {
+            get => glow;
+            set => Tone(ref glow, Mathf.Clamp01(value));
+        }
+
+        internal float Ripple
+        {
+            get => ripple;
+            set => Tone(ref ripple, Mathf.Clamp01(value));
+        }
+
+        internal float SceneDim
+        {
+            get => sceneDim;
+            set => Tone(ref sceneDim, Mathf.Clamp01(value));
         }
 
         internal Color Background
         {
             get => background;
             set => Set(ref background, value);
+        }
+
+        internal Color Card
+        {
+            get => card;
+            set => Set(ref card, value);
+        }
+
+        internal Color Button
+        {
+            get => button;
+            set => Set(ref button, value);
         }
 
         internal Color Field
@@ -67,22 +110,16 @@ namespace Zetori.UI.Desktop.Styling
             set => Set(ref text, value);
         }
 
+        internal Color Edge
+        {
+            get => edge;
+            set => Set(ref edge, value);
+        }
+
         internal bool Compact
         {
             get => compact;
             set => Set(ref compact, value);
-        }
-
-        internal bool Animated
-        {
-            get => animated;
-            set => Set(ref animated, value);
-        }
-
-        internal bool Gradient
-        {
-            get => gradient;
-            set => Set(ref gradient, value);
         }
 
         internal bool Glass
@@ -133,46 +170,15 @@ namespace Zetori.UI.Desktop.Styling
             set => Set(ref border, Mathf.Clamp(value, 1, 6));
         }
 
-        internal float Shadow
-        {
-            get => shadow;
-            set => Set(ref shadow, Mathf.Clamp01(value));
-        }
-
-        internal float AnimationSpeed
-        {
-            get => animationSpeed;
-            set => Set(ref animationSpeed, Mathf.Clamp(value, 0.1f, 4));
-        }
-
-        internal float Opacity
-        {
-            get => opacity;
-            set => Tone(ref opacity, Mathf.Clamp(value, 0.1f, 1));
-        }
-
         internal GUISkin Skin => skin.Resolve(this);
 
-        internal Color PanelColor => Gloss ? PanelSkin.WithAlpha(Background, GlossPanelAlpha) : PanelSkin.WithAlpha(Background, Background.a * Opacity * (Glass ? GlassPanelAlpha : 1));
+        internal Color PanelColor => PanelSkin.WithAlpha(Background, PanelAlpha);
 
-        internal bool Cycles => Animated && !ReducedMotion;
+        internal float Presence => Mathf.Lerp(LeastPresence, 1, Opacity);
 
-        internal float Phase => Cycles ? (Time.unscaledTime * AnimationSpeed * CycleSpeed) % 1 : 0;
+        internal float AccentPresence => Mathf.Lerp(LeastAccentPresence, 1, Opacity);
 
-        internal Color Sample(float t)
-        {
-            if (!Gradient) return Accent;
-            return Color.Lerp(Accent, Secondary, Cycles ? Mathf.PingPong(2 * t + Phase * 2, 1) : Mathf.Clamp01(t));
-        }
-
-        internal float NextTurn(float t)
-        {
-            if (!Cycles) return float.PositiveInfinity;
-            float turns = 2 * (t + Phase);
-            float next = Mathf.Floor(turns) + 1;
-            if (next - turns < TurnTolerance) next++;
-            return next / 2 - Phase;
-        }
+        internal bool Bright => Text.grayscale < 0.5f;
 
         internal PanelAppearance Look(float scale)
         {
@@ -192,62 +198,39 @@ namespace Zetori.UI.Desktop.Styling
             return found;
         }
 
-        internal void DrawGradient(Rect area, float from = 0, float to = 1)
+        internal void Match(Theme other)
         {
-            if (Event.current.type == EventType.Repaint) skin.Stripe(this, area, from, to);
-        }
-
-        internal void Apply(DesktopStyle style)
-        {
-            Gradient = Animated = Glass = false;
-            ResetEffects();
-            switch (style)
-            {
-                case DesktopStyle.Dark:
-                    Paint(new Color32(145, 90, 255, 255), DefaultSecondary, new Color32(16, 17, 23, 255),
-                        new Color32(32, 33, 42, 255), new Color32(20, 20, 24, 255), 0.95f);
-                    break;
-                case DesktopStyle.Light:
-                    Paint(new Color32(42, 65, 174, 255), DefaultSecondary, new Color32(244, 245, 250, 255),
-                        new Color32(218, 226, 246, 255), Color.white, 1);
-                    Text = new Color32(19, 25, 47, 255);
-                    break;
-                case DesktopStyle.HighContrast:
-                    Paint(new Color32(255, 221, 0, 255), DefaultSecondary, Color.black, Color.black, new Color32(20, 20, 24, 255), 1);
-                    break;
-                case DesktopStyle.BlueOrange:
-                    Paint(new Color32(86, 180, 233, 255), new Color32(230, 159, 0, 255), new Color32(16, 17, 23, 255),
-                        new Color32(32, 33, 42, 255), new Color32(20, 20, 24, 255), 0.95f);
-                    break;
-                case DesktopStyle.Frost:
-                case DesktopStyle.LiquidGlass:
-                case DesktopStyle.Neon:
-                case DesktopStyle.Aurora:
-                case DesktopStyle.Hologram:
-                case DesktopStyle.Ember:
-                    ApplyEffectStyle(style);
-                    break;
-                default:
-                    Paint(Color.red, DefaultSecondary, DesktopBackground, DesktopButton, DesktopField, DesktopOpacity);
-                    break;
-            }
-        }
-
-        private void Paint(Color accent, Color secondary, Color background, Color button, Color field, float opacity)
-        {
-            Accent = accent;
-            Secondary = secondary;
-            Background = background;
-            Button = button;
-            Field = field;
-            Text = Color.white;
-            Opacity = opacity;
+            Accent = other.Accent;
+            Opacity = other.Opacity;
+            Shine = other.Shine;
+            GlassBlur = other.GlassBlur;
+            GlassRefraction = other.GlassRefraction;
+            GlassGrain = other.GlassGrain;
+            Glow = other.Glow;
+            Ripple = other.Ripple;
+            SceneDim = other.SceneDim;
+            Background = other.Background;
+            Card = other.Card;
+            Button = other.Button;
+            Field = other.Field;
+            Text = other.Text;
+            Edge = other.Edge;
+            Compact = other.Compact;
+            Glass = other.Glass;
+            ReducedMotion = other.ReducedMotion;
+            FontSize = other.FontSize;
+            CornerRadius = other.CornerRadius;
+            ControlRadius = other.ControlRadius;
+            Padding = other.Padding;
+            Spacing = other.Spacing;
+            Border = other.Border;
         }
 
         private void Tone<T>(ref T slot, T next)
         {
-            if (Gloss) SetEffect(ref slot, next);
-            else Set(ref slot, next);
+            int before = Revision;
+            Set(ref slot, next);
+            toneChanges += Revision - before;
         }
 
         private void Set<T>(ref T slot, T next)

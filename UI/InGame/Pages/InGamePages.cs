@@ -260,11 +260,11 @@ namespace Zetori.UI.InGame.Pages
 
         private static InGameSection[] BuildSections(PanelContent content, Action<IPanelSurface> drawPlayers, Action recenter, Action close, List<InGameHomeTab> tabs)
         {
-            var players = new InGameSection(PlayersTitle, IconGlyph.People, PanelContent.WithTip(PlayersTip, drawPlayers), PlayersTip, PlayersSummary);
-            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, PanelContent.WithTip(VrCameraTip, VrCameraPanel.Draw), VrCameraTip, VrCameraPanel.Summary);
-            var overlays = new InGameSection(OverlaysTitle, IconGlyph.Scoreboard, PanelContent.WithTip(OverlaysTip, HeadsetOverlaysPanel.Draw), OverlaysTip, HeadsetOverlaysPanel.Summary);
-            var host = new InGameSection(HostTitle, IconGlyph.Crown, PanelContent.WithTip(HostTip, new HostPanel().Draw), HostTip, HostPanel.Summary);
-            var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, PanelContent.WithTip(PanelTip, new InGameSettingsPanel(recenter, close).Draw), PanelTip);
+            var players = new InGameSection(PlayersTitle, IconGlyph.People, drawPlayers, PlayersTip, PlayersSummary);
+            var vrCamera = new InGameSection(VrCameraTitle, IconGlyph.Camcorder, VrCameraPanel.Draw, VrCameraTip, VrCameraPanel.Summary);
+            var overlays = new InGameSection(OverlaysTitle, IconGlyph.Scoreboard, HeadsetOverlaysPanel.Draw, OverlaysTip, HeadsetOverlaysPanel.Summary);
+            var host = new InGameSection(HostTitle, IconGlyph.Crown, new HostPanel().Draw, HostTip, HostPanel.Summary);
+            var panelSettings = new InGameSection(PanelTitle, IconGlyph.Panel, new InGameSettingsPanel(recenter, close).Draw, PanelTip);
             var list = new List<InGameSection>();
             foreach (PanelGroup tab in InGameHomeTabs.All)
             {
@@ -302,7 +302,7 @@ namespace Zetori.UI.InGame.Pages
         };
 
         private static Action<IPanelSurface> SectionContent(PanelContent content, PanelId id) =>
-            id == PanelId.AutoRef ? WithOpened(content.Described(id), AutoRefParts(content)) : content.Described(id);
+            id == PanelId.AutoRef ? WithOpened(content.For(id), AutoRefParts(content)) : content.For(id);
 
         private static (PanelId Id, Action<IPanelSurface> Draw)[] AutoRefParts(PanelContent content) =>
             Array.ConvertAll(PanelCatalog.AutoRefParts, part => (part, content.For(part)));

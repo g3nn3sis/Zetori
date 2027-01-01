@@ -22,17 +22,8 @@ namespace Zetori.UI.Panels.Library
         private string stored = string.Empty;
         private string contents = string.Empty;
         private string players = string.Empty;
-        private string opened = string.Empty;
 
         internal LibraryDetails(LibraryView view) => this.view = view;
-
-        internal void Draw(IPanelSurface panel)
-        {
-            if (view.Results.Count == 0 && view.Selection.Count == 0) return;
-            DrawSelection(panel);
-            if (view.Selection.Count > 1) DrawBulk(panel);
-            else if (Single() is ReplayEntry entry) DrawSingle(panel, entry);
-        }
 
         internal void DrawMore(IPanelSurface panel)
         {
@@ -96,18 +87,6 @@ namespace Zetori.UI.Panels.Library
             stored = LibraryText.Stored(entry);
             contents = LibraryText.Contents(entry);
             players = LibraryText.Players(entry);
-            opened = LibraryText.Opened(entry);
-        }
-
-        private void DrawSelection(IPanelSurface panel)
-        {
-            using (panel.Row())
-            {
-                panel.Button("Select All", () => view.Selection.SelectAll(view.Results), view.Results.Count > 0);
-                panel.Hint("Select every replay the search and filters show.");
-                panel.Button("Clear Selection", view.Selection.Clear, view.Selection.Count > 0);
-                panel.Hint("Select nothing.");
-            }
         }
 
         private void DrawBulk(IPanelSurface panel)
@@ -130,25 +109,6 @@ namespace Zetori.UI.Panels.Library
         }
 
         private string[] Selected() => view.Selection.Names.ToArray();
-
-        private void DrawSingle(IPanelSurface panel, ReplayEntry entry)
-        {
-            string name = entry.Name;
-            panel.Label(name);
-            panel.Label(summary);
-            panel.Label(stored);
-            panel.Label(contents);
-            panel.Label(opened);
-            if (players.Length > 0) panel.Label(players);
-            DrawPlay(panel, name);
-            DrawFavourite(panel, entry);
-            DrawName(panel, name);
-            DrawDescription(panel, name);
-            DrawTags(panel, entry);
-            DrawCopies(panel, name);
-            DrawThumbnail(panel, name);
-            DrawDelete(panel, name);
-        }
 
         private static void DrawPlay(IPanelSurface panel, string name)
         {

@@ -14,8 +14,6 @@ namespace Zetori.UI.Desktop.Workspace
         private const float HoverAlpha = 0.16f;
         private const float PressedAlpha = 0.32f;
         private const float HighlightEaseSeconds = 0.1f;
-        private const float SheenRestAlpha = 0.05f;
-        private const float SheenHoverAlpha = 0.09f;
         private const float PressSink = 1;
         private const float DisabledAlpha = 0.5f;
         private const float FocusHighlight = 0.22f;
@@ -25,11 +23,7 @@ namespace Zetori.UI.Desktop.Workspace
         private const float SwitchGap = 6;
         private const float SwitchKnobInset = 1;
         private const float SwitchSlideSeconds = 0.12f;
-        private const float TrackThickness = 8;
-        private const float KnobHoverGrowth = 0.5f;
-        private const float KnobDragGrowth = 1;
         private const float KnobGrowthSpeed = 6;
-        private const float ShimmerSeconds = 1.4f;
         private static readonly Color SwitchOff = new(0.32f, 0.33f, 0.38f, 0.6f);
 
         private int switchNumber;
@@ -74,13 +68,10 @@ namespace Zetori.UI.Desktop.Workspace
         private static Rect Shrunk(Rect area, float by) =>
             new(area.x + by, area.y + by, Mathf.Max(1, area.width - by * 2), Mathf.Max(1, area.height - by * 2));
 
-        internal void DrawTileFrame(Rect area, bool selected) =>
-            skin.DrawControl(area, false, selected ? PressedAlpha : GUI.enabled && Over(area) ? HoverAlpha : 0);
-
         internal void DrawGrip(Rect area)
         {
             float strength = GUI.enabled && Over(area) ? 1 : 0.6f;
-            Color accent = PanelSkin.WithAlpha(Accent(0.5f), strength);
+            Color accent = PanelSkin.WithAlpha(Style.Accent, strength);
             float thickness = Mathf.Min(3, Mathf.Min(area.width, area.height));
             float w = area.width > area.height ? area.width * 0.6f : thickness;
             float h = area.width > area.height ? thickness : area.height * 0.6f;
@@ -110,9 +101,7 @@ namespace Zetori.UI.Desktop.Workspace
             using var scope = skin.Together();
             try
             {
-                skin.DrawControlGlow(painted, level / HoverAlpha);
                 skin.DrawControl(painted, field, level);
-                if (!field) skin.DrawControlSheen(painted, Mathf.Lerp(SheenRestAlpha, SheenHoverAlpha, level / HoverAlpha));
                 PaintRipple(painted, over);
             }
             finally { GUI.color = previous; }
@@ -150,7 +139,7 @@ namespace Zetori.UI.Desktop.Workspace
             GUI.color = previous;
         }
 
-        private float ControlDelta => Time.unscaledDeltaTime * Style.AnimationSpeed;
+        private float ControlDelta => Time.unscaledDeltaTime;
 
         private float Approach(float current, float target, float seconds, float distance) =>
             ReduceMotion ? target : Mathf.MoveTowards(current, target, ControlDelta * distance / seconds);
@@ -168,20 +157,15 @@ namespace Zetori.UI.Desktop.Workspace
             float slide = Ease(value ? 1 : 0, SwitchSlideSeconds);
             if (Event.current.type != EventType.Repaint) return;
             var (width, height) = SwitchSize;
-            var track = new Rect(area.xMax - (Style.Gloss ? 1 : SwitchInset) - width, area.center.y - height * 0.5f, width, height);
-            float inset = SwitchKnobInset;
-            if (Style.Gloss)
-            {
-                track = skin.Snapped(track);
-                inset = WholePixels(SwitchKnobInset);
-            }
+            Rect track = skin.Snapped(new Rect(area.xMax - 1 - width, area.center.y - height * 0.5f, width, height));
+            float inset = WholePixels(SwitchKnobInset);
             float knob = track.height - inset * 2;
             float x = Mathf.Lerp(track.x + inset, track.xMax - inset - knob, slide);
             Caption(new Rect(area.x, area.y, track.x - SwitchGap - area.x, area.height), label, rowLabel!);
             Color previous = Dim();
-            Color on = Accent(1);
+            Color on = Style.Accent;
             using var scope = skin.Together();
-            skin.DrawControlGlow(Shrunk(track, 1), slide * 0.8f, on);
+            skin.DrawGlow(Shrunk(track, 1), slide * 0.8f, on);
             skin.DrawPill(track, Color.Lerp(SwitchOff, on, slide));
             skin.DrawDisc(new Rect(x, track.y + inset, knob, knob),
                 PanelSkin.NeedsDarkInk(Color.white, on) ? Color.Lerp(Color.white, PanelSkin.DarkInk, slide) : Color.white);
@@ -199,7 +183,7 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint) return;
             float length = Mathf.Min(PanelSkin.FadeLength, view.height * 0.5f);
-            Color color = Style.Gloss ? PanelSkin.WithAlpha(Style.Background, Style.Opacity) : columnWidth.HasValue && !popup ? Style.Card : Style.PanelColor;
+            Color color = PanelSkin.WithAlpha(Style.Background, Style.Opacity);
             if (offset > 0.5f) skin.DrawFade(new Rect(view.x, view.y, view.width, length), true, color);
             if (offset < extent - view.height - 0.5f) skin.DrawFade(new Rect(view.x, view.yMax - length, view.width, length), false, color);
         }

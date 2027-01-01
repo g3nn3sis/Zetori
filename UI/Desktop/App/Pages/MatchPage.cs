@@ -111,7 +111,7 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Heading("Team Names");
             DrawName(CasterConfig.ScoreboardTeamAName);
             DrawName(CasterConfig.ScoreboardTeamBName);
-            if (canvas.Heading("On Screen", "Style And Place")) Context.Open(PanelId.Scoreboard, Array.Empty<string>());
+            if (canvas.Heading("On Screen", "Style And Place")) Context.Open(PanelId.Scoreboard);
             canvas.Form(shown, rows: false);
         }
 

@@ -4,7 +4,6 @@
 
 using UnityEngine;
 using Zetori.Shared.Dynamics;
-using Zetori.UI.Desktop.Workspace.Docking;
 
 namespace Zetori.UI.Desktop.Workspace
 {
@@ -27,7 +26,7 @@ namespace Zetori.UI.Desktop.Workspace
             var saved = (GUI.skin, GUI.enabled, GUI.color);
             var e = Event.current;
             if (Intercept(e)) return;
-            pointerInside = !Covered && host.Carried == null;
+            pointerInside = !Covered;
             bool inside = new Rect(Vector2.zero, drawnSize).Contains(e.mousePosition);
             bool pressed = interactive && inside && e.type == EventType.MouseDown;
             bool right = e.button == 1;
@@ -57,24 +56,15 @@ namespace Zetori.UI.Desktop.Workspace
         {
             ResizeInput();
             Header();
-            bool column = (grip & WindowEdge.Bottom) == 0;
-            if (!column) ResizeGrip();
+            ResizeGrip();
             if (e.type == EventType.Layout) (drawBody, scrollContent) = (ShowsContent, ContentHeight > maxHeight);
             if (drawBody) Content();
-            if (column) ResizeGrip();
-            FocusHeaderItems();
-            PaintEdges();
-            if (host.Carried == this) Outline(new Rect(Vector2.zero, drawnSize));
         }
 
         private bool Intercept(Event e)
         {
-            if (!Covered && host.Carried == null || e.type != EventType.MouseDown && e.type != EventType.ScrollWheel) return false;
-            if (e.type == EventType.MouseDown)
-            {
-                host.Popup.Close();
-                host.Carried = null;
-            }
+            if (!Covered || e.type != EventType.MouseDown && e.type != EventType.ScrollWheel) return false;
+            if (e.type == EventType.MouseDown) host.Popup.Close();
             e.Use();
             return true;
         }
@@ -88,11 +78,7 @@ namespace Zetori.UI.Desktop.Workspace
             float open = Openness;
             GUI.color = new Color(outer.r, outer.g, outer.b, outer.a * Easing.SmoothStep(open));
             GUI.enabled &= Expanded;
-            if (Event.current.type == EventType.Layout && (leaveField || host.CancelTyping || host.FieldFocus.ReleaseRequested))
-            {
-                FinishTyping();
-                leaveField = false;
-            }
+            if (Event.current.type == EventType.Layout && (host.CancelTyping || host.FieldFocus.ReleaseRequested)) FinishTyping();
             float top = HeaderHeight + Gap;
             float pad = Style.Padding;
             float slide = ReduceMotion ? 0 : (1 - Easing.OutCubic(open)) * ContentSlide;
@@ -104,12 +90,10 @@ namespace Zetori.UI.Desktop.Workspace
             try
             {
                 pointerInside = inside;
-                stripHeight = group != null ? DrawTabs(group) : 0;
-                float view = maxHeight - top - pad - stripHeight - footer;
+                float view = maxHeight - top - pad - footer;
                 if (scrollContent)
                 {
                     Settle();
-                    pointerInside = inside && Event.current.mousePosition.y >= stripHeight;
                     current.Scroll = GUILayout.BeginScrollView(current.Scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.Height(view));
                     barInset = PanelMetrics.ScrollBar + PanelMetrics.ScrollBarGap;
                 }
@@ -122,7 +106,7 @@ namespace Zetori.UI.Desktop.Workspace
                     if (Event.current.type == EventType.Repaint)
                     {
                         Rect inner = GUILayoutUtility.GetLastRect();
-                        current.ContentHeight = Mathf.Ceil(top + stripHeight + inner.height + footer + pad);
+                        current.ContentHeight = Mathf.Ceil(top + inner.height + footer + pad);
                         extent = inner.yMax;
                     }
                 }
@@ -149,15 +133,7 @@ namespace Zetori.UI.Desktop.Workspace
         private void DrawBody()
         {
             GUILayout.BeginVertical(LayoutOptions.FitContent);
-            try
-            {
-                if (group == null) body?.Invoke(this);
-                else
-                {
-                    GUILayoutUtility.GetRect(0, 10000, 0, 0, LayoutOptions.ExpandAcross);
-                    group.Shown.Draw(this);
-                }
-            }
+            try { body?.Invoke(this); }
             catch (Exception error) when (error is not ExitGUIException && host.Error != null)
             {
                 host.Error(dialog?.Title ?? Title, error);

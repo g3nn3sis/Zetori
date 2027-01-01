@@ -28,16 +28,12 @@ namespace Zetori.UI.Desktop.App
 
         internal static void ApplyTo(Theme theme, AppSettings settings)
         {
-            theme.Gradient = theme.Animated = false;
-            theme.Ambient = AmbientEffect.None;
-            theme.Accent = theme.Secondary = Towards(theme.Accent, Legible(settings), settings.Animations.Value && theme.Gloss);
-            theme.Gloss = true;
+            theme.Accent = Towards(theme.Accent, Legible(settings), settings.Animations.Value && theme.Accent.a > 0f);
             theme.Shine = settings.Gloss.Value;
             Paint(theme, settings.Palette.Value);
             theme.Glass = settings.Glass.Value;
             theme.GlassBlur = settings.Glass.Value ? settings.GlassBlur.Value : 0f;
             theme.GlassRefraction = theme.GlassGrain = settings.Glass.Value ? GlassShare * settings.Gloss.Value : 0f;
-            theme.GlassDispersion = theme.GlassShine = theme.Spotlight = theme.BorderBeam = theme.SceneBlur = 0f;
             theme.Glow = GlowStrength * settings.Gloss.Value;
             theme.Ripple = RippleStrength;
             theme.SceneDim = settings.Dim.Value;

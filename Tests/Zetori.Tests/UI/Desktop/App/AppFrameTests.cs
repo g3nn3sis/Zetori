@@ -5,7 +5,7 @@
 using System.Globalization;
 using Xunit;
 using Zetori.UI.Desktop.App;
-using Zetori.UI.Desktop.Workspace.Docking;
+using Zetori.UI.Desktop.Workspace.Edges;
 
 namespace Zetori.Tests.UI.Desktop.App
 {

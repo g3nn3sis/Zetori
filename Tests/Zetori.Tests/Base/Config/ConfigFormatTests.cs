@@ -54,16 +54,14 @@ namespace Zetori.Tests.Base.Config
         [InlineData("[Camera]\nScale = 2")]
         public void RejectsPresetsWithoutAnyBoundSettings(string text)
         {
-            File.WriteAllText(path, text);
-            Assert.Throws<InvalidDataException>(() => ConfigFormat.ReadPreset(path, known));
-            Assert.Equal(text, File.ReadAllText(path));
+            Assert.Throws<InvalidDataException>(() => ConfigFormat.ReadPreset(text, known));
         }
 
         [Fact]
         public void KeepsPartialPresetsWithEmptyValues()
         {
-            File.WriteAllText(path, "[Other]\nScale = 2\n[Camera]\nLabel =\nObsolete = true");
-            Assert.Equal($"[Camera]{Environment.NewLine}Label ={Environment.NewLine}", ConfigFormat.ReadPreset(path, known));
+            const string text = "[Other]\nScale = 2\n[Camera]\nLabel =\nObsolete = true";
+            Assert.Equal($"[Camera]{Environment.NewLine}Label ={Environment.NewLine}", ConfigFormat.ReadPreset(text, known));
         }
     }
 }

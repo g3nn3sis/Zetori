@@ -100,7 +100,7 @@ namespace Zetori.UI.Desktop.App
             AppView.Export => "Render a replay to a video file, MP4 or PNG",
             AppView.Shaders => "ZFX shaders, looks, light, shadows, reflections, mist, bloom, colour and lens",
             AppView.Effects => "Fire, tagged players, tags, hand taps, throwables, water and weather particles",
-            AppView.General => "Desktop UI, Simple or Advanced, autosave, defaults, help and interface sounds",
+            AppView.General => "Simple or Advanced, autosave, defaults, help and interface sounds",
             AppView.Appearance => "Theme, surface, accent, opacity, glass, size, text size, corners, sidebar and animations",
             AppView.Headset => "VR preview, camera tablet and the colours of the headset menus",
             AppView.Keys => "Keybinds, shortcuts and hotkeys",

@@ -45,7 +45,7 @@ namespace Zetori.GameCamera.Cinema
 
         internal static bool Stands(in CinemaShot shot) => instance != null && instance.scout.Stands(shot);
 
-        private static bool Wanted => CasterConfig.App.Active && CasterConfig.App.MapCamera.Value && !VrCameraRig.HeadsetActive && !PictureClock.Paced && !LoadingScreen.Showing;
+        private static bool Wanted => CasterConfig.App.MapCamera.Value && !VrCameraRig.HeadsetActive && !PictureClock.Paced && !LoadingScreen.Showing;
 
         protected override void Awake()
         {

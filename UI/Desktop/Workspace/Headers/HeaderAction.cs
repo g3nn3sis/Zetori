@@ -6,11 +6,7 @@ namespace Zetori.UI.Desktop.Workspace.Headers
 {
     internal enum HeaderAction
     {
-        Menu,
-        Pin,
         Maximize,
-        Close,
-        Undock,
-        Tabs
+        Close
     }
 }

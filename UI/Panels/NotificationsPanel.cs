@@ -43,6 +43,8 @@ namespace Zetori.UI.Panels
         {
             CasterConfig.ToastHeadsetScale.Value = panel.Slider("Headset Size", CasterConfig.ToastHeadsetScale.Value, 0.75f, 3f, "F2", "x", interactable: enabled);
             panel.Hint(CasterConfig.ToastHeadsetScale);
+            CasterConfig.PanelOpacity.Value = panel.Slider("Headset Opacity", CasterConfig.PanelOpacity.Value, 0.2f, 1f, "P0", interactable: enabled);
+            panel.Hint(CasterConfig.PanelOpacity);
             CasterConfig.ToastHeadsetY.Value = panel.Slider("Headset Height", CasterConfig.ToastHeadsetY.Value, -40f, 40f, "F0", "cm", interactable: enabled);
             panel.Hint(CasterConfig.ToastHeadsetY);
             CasterConfig.ToastHeadsetX.Value = panel.Slider("Headset Sideways", CasterConfig.ToastHeadsetX.Value, -40f, 40f, "F0", "cm", interactable: enabled);

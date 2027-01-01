@@ -7,14 +7,9 @@ namespace Zetori.UI.Desktop.Workspace.Drawing
     internal enum StampShape
     {
         Shadow,
-        Glow,
-        FrameBody,
-        FrameTrim,
         Button,
         Field,
-        Sheen,
-        ControlGlow,
-        Pill,
-        AccentPill
+        Glow,
+        Pill
     }
 }

@@ -142,7 +142,6 @@ namespace Zetori.UI.Desktop.App
         {
             Offer(wanted, terms, "Record", "Start or stop recording a replay", "Replays", IconGlyph.Record, RecordingControls.Toggle);
             Offer(wanted, terms, "Keybinds", "Change any key", "Settings", IconGlyph.Keyboard, () => context.Route.Open(AppView.Keys));
-            Offer(wanted, terms, "Use Panels", "Go back to separate windows", "Settings", IconGlyph.Panel, () => context.Settings.Interface.Value = DesktopInterface.Panels);
             foreach (KeyBind bind in KeyBinds.All)
             {
                 string title = $"{bind.Label} Key";

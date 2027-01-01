@@ -13,27 +13,11 @@ namespace Zetori.Tests.UI
     public sealed class ClientPanelsTests
     {
         [Fact]
-        public void AllPanelsHaveOneDefaultSlotAndDistinctSavedKeys()
+        public void EveryPanelHasItsOwnTitleAndADescription()
         {
-            var panels = PanelCatalog.Columns.SelectMany(column => column).ToArray();
-            Assert.Equal(Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i), panels.OrderBy(id => id));
-            Assert.Equal(panels.Length, panels.Select(PanelCatalog.PositionKey).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            var panels = Enumerable.Range(0, (int)PanelId.Count).Select(i => (PanelId)i).ToArray();
+            Assert.Equal(panels.Length, panels.Select(PanelCatalog.Title).Distinct(StringComparer.OrdinalIgnoreCase).Count());
             Assert.All(panels, id => Assert.NotEmpty(PanelCatalog.Description(id)));
-        }
-
-        [Fact]
-        public void DesktopColumnsMatchTheChosenDefaultLayout()
-        {
-            PanelId[][] shown = Array.ConvertAll(PanelCatalog.Columns, column => Array.FindAll(column, id => !PanelCatalog.OpensHidden(id) && (PanelCatalog.Reach(id) & FunctionReach.Desktop) != 0));
-            Assert.Equal(new[]
-            {
-                new[] { PanelId.Main, PanelId.Player, PanelId.Wasd, PanelId.MapLoader },
-                new[] { PanelId.Zfx, PanelId.ZfxEffects, PanelId.Sky, PanelId.LookPresets, PanelId.Time },
-                new[] { PanelId.Camera, PanelId.Framing, PanelId.FreecamCamera, PanelId.Web, PanelId.Replay, PanelId.ReplayLibrary, PanelId.Export, PanelId.CameraPath },
-                new[] { PanelId.Nametag, PanelId.Leaderboard, PanelId.Scoreboard, PanelId.KillFeed, PanelId.ClosestLava, PanelId.MiniMap },
-                new[] { PanelId.AutoRef, PanelId.TagManager, PanelId.Voice, PanelId.Soundboard, PanelId.Mixer, PanelId.Obs },
-                new[] { PanelId.Presets, PanelId.PlayerSettings, PanelId.Theme, PanelId.Notifications, PanelId.Keybinds, PanelId.Performance }
-            }, shown);
         }
 
         [Fact]

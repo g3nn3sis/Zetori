@@ -34,11 +34,9 @@
 		<Compile Include="..\..\UI\Icons\Point.cs" />
 		<Compile Include="..\..\UI\Icons\SvgPathData.cs" />
 		<Compile Include="..\..\UI\Icons\SvgReader.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\ChangeReport.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\HeightSpring.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\MeasureCache.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\NumericText.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\PanelChange.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\PanelFolds.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\PanelMetrics.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\PanelPress.cs" />
@@ -48,31 +46,17 @@
 		<Compile Include="..\..\UI\Desktop\Workspace\SlideMark.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\RowSpot.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\ButtonRow.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\ColumnLayout.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\DockSide.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\DockingOptions.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\EdgeZones.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\HeightShare.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\SnapMath.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Docking\WindowEdge.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Edges\EdgeZones.cs" />
+		<Compile Include="..\..\UI\Desktop\Workspace\Edges\WindowEdge.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\EffectMath.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\PaneTone.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\ShelfPacker.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Drawing\SkinMath.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Headers\HeaderFit.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Headers\HeaderLayout.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\Identifiers.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\LayoutNames.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\LayoutRecord.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\LayoutStore.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Layouts\PanelSnapshot.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Navigation\FocusOrder.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Navigation\NavigationCommand.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Popups\MenuEntry.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Popups\PopupPlacement.cs" />
 		<Compile Include="..\..\UI\Desktop\Workspace\Popups\PopupState.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Tabs\TabStrip.cs" />
-		<Compile Include="..\..\UI\Desktop\Workspace\Tabs\TabStripLayout.cs" />
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Include="..\..\Base\PluginInfo.cs" />
@@ -144,7 +128,6 @@
 		<Compile Include="..\..\UI\Loading\HeadsetPreparation.cs" />
 		<Compile Include="..\..\UI\Loading\LoadingProgress.cs" />
 		<Compile Include="..\..\UI\Loading\LoadingStep.cs" />
-		<Compile Include="..\..\UI\Desktop\DesktopLayout.cs" />
 		<Compile Include="..\..\UI\Desktop\App\AppFrame.cs" />
 		<Compile Include="..\..\UI\Desktop\App\DeckLayout.cs" />
 		<Compile Include="..\..\UI\Desktop\App\AppRoute.cs" />
@@ -153,9 +136,8 @@
 		<Compile Include="..\..\UI\Desktop\App\AppPageId.cs" />
 		<Compile Include="..\..\UI\Desktop\App\AppTurn.cs" />
 		<Compile Include="..\..\UI\Desktop\App\AppGlide.cs" />
-		<Compile Include="..\..\UI\Desktop\WindowState.cs" />
 		<Compile Include="..\..\UI\Search\SearchRank.cs" />
-		<Compile Include="..\..\UI\Desktop\PanelLayout.cs" />
+		<Compile Include="..\..\UI\FormerStyleColors.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelKeyboard.cs" />
 		<Compile Include="..\..\UI\Desktop\PanelRenderContext.cs" />
 		<Compile Include="..\..\Shared\Dynamics\Easing.cs" />
@@ -275,7 +257,6 @@
 		<Compile Include="..\..\Replay\Studio\ReplayEdit.cs" />
 		<Compile Include="..\..\Replay\Highlights\ReplayHighlight.cs" />
 		<Compile Include="..\..\Replay\Highlights\HighlightKind.cs" />
-		<Compile Include="..\..\UI\PanelLayout.cs" />
 		<Compile Include="..\..\Hud\Layout\HudPosition.cs" />
 		<Compile Include="..\..\Hud\HudStyle.cs" />
 		<Compile Include="..\..\Hud\HudStyles.cs" />

@@ -3,48 +3,13 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.Desktop.Workspace;
-using Zetori.UI.Desktop.Workspace.Popups;
 
 namespace Zetori.UI.Desktop
 {
     internal sealed partial class Panel
     {
-        private const float MinimumMediaWidth = 66f;
-        private const float MediaShape = 9f / 16f;
         private const float MediaInset = 3f;
         private static readonly GUILayoutOption[] StretchTile = { GUILayout.ExpandWidth(true) };
-
-        internal void Menu(IReadOnlyList<MenuEntry> entries)
-        {
-            if (Surface is PanelWindow window) window.OpenMenu(entries);
-        }
-
-        internal int MediaColumns => Mathf.Max(1, Mathf.FloorToInt(Surface.AvailableWidth() / MinimumMediaWidth));
-
-        internal void MediaTile(int columns, string caption, string hint, bool selected, Thumbnail thumbnail, Action open, Action mark)
-        {
-            Rect area = TileBody(Mathf.Floor(Surface.AvailableWidth() / columns * MediaShape));
-            Event current = Event.current;
-            if (GUI.enabled && current.type == EventType.MouseDown && current.button == 1 && area.Contains(current.mousePosition))
-            {
-                current.Use();
-                mark();
-            }
-            if (GUI.Button(area, GUIContent.none, GUIStyle.none)) open();
-            if (current.type == EventType.Repaint)
-            {
-                if (Surface is PanelWindow window)
-                {
-                    window.DrawTileFrame(area, selected);
-                    window.Settle();
-                }
-                CustomHint(area, hint);
-                DrawMedia(area, thumbnail);
-            }
-            Button(caption, open, mark);
-            Hint(hint);
-        }
 
         internal void Picture(Thumbnail thumbnail, float aspect)
         {
@@ -53,16 +18,7 @@ namespace Zetori.UI.Desktop
             if (Event.current.type == EventType.Repaint) DrawMedia(area, thumbnail);
         }
 
-        internal static Rect TileSpace(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height, StretchTile);
-
-        private static Rect TileBody(float height)
-        {
-            Rect area = TileSpace(height);
-            area.xMin++;
-            area.xMax--;
-            area.yMin++;
-            return area;
-        }
+        private static Rect TileSpace(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height, StretchTile);
 
         internal static void CustomHint(Rect area, string text)
         {

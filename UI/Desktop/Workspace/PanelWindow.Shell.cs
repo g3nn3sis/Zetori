@@ -50,7 +50,7 @@ namespace Zetori.UI.Desktop.Workspace
 
         private void AnimateShell(IWindowShell shell, float dt)
         {
-            float time = ReduceMotion ? 1 : Mathf.Min(dt * Style.AnimationSpeed, MaximumStep);
+            float time = ReduceMotion ? 1 : Mathf.Min(dt, MaximumStep);
             PanelState own = current;
             flowing = false;
             foreach (PanelState state in shell.States)
@@ -71,11 +71,11 @@ namespace Zetori.UI.Desktop.Workspace
             buttonNumber = sequence = switchNumber = rowNumber = 0;
             pass++;
             if (Event.current.type == EventType.Layout && (host.CancelTyping || host.FieldFocus.ReleaseRequested)) FinishTyping();
-            skin.DrawFrame(new Rect(Vector2.zero, drawnSize), HeaderHeight, 0, pane, least: LeastUnfrosted);
+            skin.DrawFrame(new Rect(Vector2.zero, drawnSize), pane, least: LeastUnfrosted);
             shell.Draw(this, drawnSize);
         }
 
-        private float Ink(float opacity) => Style.Gloss ? PaneTone.Readable(opacity) : opacity;
+        private static float Ink(float opacity) => PaneTone.Readable(opacity);
 
         internal void Text(Rect area, string text, bool bold = false, float opacity = 1, int growth = 0, Color? ink = null, bool atRight = false)
         {
@@ -308,7 +308,7 @@ namespace Zetori.UI.Desktop.Workspace
             return clicked;
         }
 
-        private void DrawRowIcon(int symbol, Rect area, Color color) => skin.DrawIcon(symbol, area, color, color);
+        private void DrawRowIcon(int symbol, Rect area, Color color) => skin.DrawIcon(symbol, area, color);
 
         internal void Icon(int symbol, Rect area, Color color)
         {

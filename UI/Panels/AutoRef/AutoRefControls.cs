@@ -21,7 +21,7 @@ namespace Zetori.UI.Panels.AutoRef
 
         internal static void Choice<T>(IPanelSurface panel, string label, ConfigEntry<T> entry, IReadOnlyList<T> choices) where T : struct, Enum
         {
-            if (OptionButton.InApp(panel))
+            if (panel is Panel)
             {
                 int current = -1;
                 var names = new string[choices.Count];

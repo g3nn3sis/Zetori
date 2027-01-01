@@ -16,7 +16,7 @@ namespace Zetori.UI.Desktop.App
             View = view;
             Source = source;
             Folds = folds;
-            Draw = panel.Attach(menu, State, key, content);
+            Draw = panel.Attach(menu, State, content);
         }
 
         internal Panel Panel { get; }

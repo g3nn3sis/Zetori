@@ -72,7 +72,7 @@ namespace Zetori.UI.Panels.Controls
             {
                 Rect preview = desktop.Reserve(24f);
                 if (Event.current.type == EventType.Repaint) PanelGradient.Ramp.DrawRect(preview, preview, 1f);
-                Panel.CustomHint(preview, "The headset and HUD editor use the full gradient. Desktop borders blend the first and last colours horizontally.");
+                Panel.CustomHint(preview, "The gradient the headset menus and the HUD editor use.");
             }
             panel.Button($"Direction: {DirectionName(CasterConfig.PanelGradientDirection.Value)}", nextDirection, previousDirection);
             panel.Hint("Which way the gradient runs in the headset and HUD editor. Right click to step back.");
@@ -132,7 +132,7 @@ namespace Zetori.UI.Panels.Controls
             panel.Hint(LoadSavedHelp);
             Color[] colors = SavedGradients.Colors(index);
             for (int i = 0; i < colors.Length && i < SavedSwatchLimit; i++) panel.ColorSwatch(colors[i]);
-            panel.Button("x", () => panel.Confirm("Remove Saved Gradient", $"Saved {index + 1} is removed from your saved gradients. {UndoHelp.Where} brings it back.", () => SavedGradients.Delete(index)));
+            panel.Button("x", () => panel.Confirm("Remove Saved Gradient", $"Saved {index + 1} is removed from your saved gradients. Undo in Settings brings it back.", () => SavedGradients.Delete(index)));
             panel.Hint(RemoveSavedHelp);
         }
 

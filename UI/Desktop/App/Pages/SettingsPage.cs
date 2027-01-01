@@ -16,12 +16,11 @@ namespace Zetori.UI.Desktop.App.Pages
 {
     internal sealed class SettingsPage : AppPage
     {
-        private const float InterfaceWidth = 190, ControlGap = 14;
+        private const float ControlGap = 14;
         private const float SettingHeight = 56, KeyHeight = 34, KeyRoom = 118, KeyCapHeight = 26;
         private const float SwatchWidth = 42, SwatchHeight = 28, AccentSize = 24, SwatchGap = 11;
         private static readonly AppPalette[] Palettes = (AppPalette[])Enum.GetValues(typeof(AppPalette));
         private static readonly AppAccent[] Accents = (AppAccent[])Enum.GetValues(typeof(AppAccent));
-        private static readonly string[] InterfaceNames = { "Panels", "App" };
         private static readonly KeyTopic[] LeftTopics = { KeyTopic.Zetori, KeyTopic.Players, KeyTopic.Picture, KeyTopic.Orbit, KeyTopic.Web };
         private static readonly KeyTopic[] RightTopics = { KeyTopic.Match, KeyTopic.Replays, KeyTopic.Flying, KeyTopic.Headset };
         private const string SurfaceMark = "surfaces", AccentMark = "accents";
@@ -57,7 +56,7 @@ namespace Zetori.UI.Desktop.App.Pages
             bool undo = SettingsHistory.CanUndo, redo = SettingsHistory.CanRedo;
             if (redo) actions.Add(new AppAction("Redo", SettingsHistory.Redo));
             actions.Add(new AppAction("Undo", SettingsHistory.Undo, enabled: undo));
-            if (view == AppView.Keys) actions.Add(new AppAction("Reset Keys", () => canvas.Confirm("Reset Keys", $"Every key goes back to its default. {UndoHelp.Where} brings your keys back.", KeyBinds.ResetAll)));
+            if (view == AppView.Keys) actions.Add(new AppAction("Reset Keys", () => canvas.Confirm("Reset Keys", "Every key goes back to its default. Undo in Settings brings your keys back.", KeyBinds.ResetAll)));
             else if (view == AppView.Performance) actions.Add(new AppAction("Measure Again", FrameMonitor.History.Reset));
             else base.Actions(view, actions);
         }
@@ -69,7 +68,6 @@ namespace Zetori.UI.Desktop.App.Pages
             switch (view)
             {
                 case AppView.General:
-                    DrawInterface();
                     canvas.Form(mode);
                     canvas.Heading("Saving Your Settings");
                     canvas.Form(saving);
@@ -159,13 +157,6 @@ namespace Zetori.UI.Desktop.App.Pages
             canvas.Pair(new Rect(area.x, area.y, area.width - controls - ControlGap, area.height), title, about);
             canvas.Window.Painter.DrawSolid(new Rect(area.x, area.yMax + canvas.Window.ItemGap / 2, area.width, canvas.Window.UnitsPerPixel), canvas.Theme.Edge);
             return area;
-        }
-
-        private void DrawInterface()
-        {
-            Rect area = Setting("Desktop UI", "Panels are separate windows. App is this one.", InterfaceWidth);
-            var control = new Rect(area.xMax - InterfaceWidth, area.center.y - canvas.Line / 2, InterfaceWidth, canvas.Line);
-            if (canvas.Window.Segmented(control, 1, InterfaceNames) == 0) Context.Settings.Interface.Value = DesktopInterface.Panels;
         }
 
         private void DrawPalette()

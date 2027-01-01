@@ -4,7 +4,7 @@
 
 using UnityEngine;
 using Zetori.UI.Desktop.Workspace;
-using Zetori.UI.Desktop.Workspace.Docking;
+using Zetori.UI.Desktop.Workspace.Edges;
 
 namespace Zetori.UI.Desktop.App
 {

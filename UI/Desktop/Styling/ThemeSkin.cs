@@ -13,23 +13,7 @@ namespace Zetori.UI.Desktop.Styling
         private const float GlassBoxAlpha = 0.94f;
         private readonly List<Texture2D> owned = new();
         private GUISkin? instance;
-        private Texture2D? band;
         private int generation = -1;
-
-        private Texture2D Generate(int width, int height, Func<int, int, Color> sample)
-        {
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
-            {
-                hideFlags = HideFlags.HideAndDontSave,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            owned.Add(texture);
-            var buffer = new Color32[width * height];
-            for (int p = 0; p < buffer.Length; ++p) buffer[p] = sample(p % width, p / width);
-            texture.SetPixels32(buffer);
-            texture.Apply(false, true);
-            return texture;
-        }
 
         private Texture2D Tile(Color fill, Color edge, int radius, int thickness)
         {
@@ -50,7 +34,7 @@ namespace Zetori.UI.Desktop.Styling
             Release();
             int radius = theme.ControlRadius;
             int edge = Math.Max(1, radius);
-            Color accent = theme.Outline;
+            Color accent = theme.Edge;
             var normal = Tile(theme.Button, accent, radius, 1);
             var hover = Tile(Color.Lerp(theme.Button, accent, 0.16f), accent, radius, 1);
             var active = Tile(Color.Lerp(theme.Button, accent, 0.32f), accent, radius, 1);
@@ -69,7 +53,7 @@ namespace Zetori.UI.Desktop.Styling
             SetSurface(instance.window, Math.Max(theme.Border, theme.CornerRadius), frame, frame, frame, frame);
             instance.window.padding = new RectOffset(theme.Padding, theme.Padding, (int)PanelMetrics.Header(theme.FontSize), theme.Padding);
             instance.label.alignment = TextAnchor.MiddleLeft;
-            instance.label.padding = theme.Gloss ? new RectOffset(0, 2, 0, 0) : new RectOffset(2, 2, 0, 0);
+            instance.label.padding = new RectOffset(0, 2, 0, 0);
             instance.label.wordWrap = true;
             SetSurface(instance.box, edge, box, box, box, box);
             SetSurface(instance.button, edge, normal, hover, active, active);
@@ -91,7 +75,7 @@ namespace Zetori.UI.Desktop.Styling
             instance.horizontalSlider.padding = new RectOffset();
             instance.horizontalSliderThumb.fixedWidth = PanelMetrics.HandleWidth;
             instance.horizontalSliderThumb.fixedHeight = PanelMetrics.Track(theme.Compact) - 2;
-            Thin(instance, theme.Gloss ? theme.Text : accent);
+            Thin(instance, theme.Text);
             generation = theme.SkinRevision;
             return instance;
         }
@@ -124,31 +108,10 @@ namespace Zetori.UI.Desktop.Styling
             SetSurface(skin.horizontalScrollbarThumb, 2, idle, lit, lit, lit);
         }
 
-        internal void Stripe(Theme theme, Rect area, float from, float to)
-        {
-            Resolve(theme);
-            if (theme.Gloss)
-            {
-                Color previous = PanelSkin.Tint(theme.Accent);
-                GUI.DrawTexture(area, Texture2D.whiteTexture);
-                GUI.color = previous;
-                return;
-            }
-            bool cycle = theme.Cycles;
-            if (band == null)
-            {
-                band = Generate(256, 1, (x, _) => !theme.Gradient ? theme.Accent :
-                    Color.Lerp(theme.Accent, theme.Secondary, cycle ? Mathf.PingPong(x / 127.5f, 1) : x / 255f));
-                if (cycle) band.wrapMode = TextureWrapMode.Repeat;
-            }
-            GUI.DrawTextureWithTexCoords(area, band, new Rect(theme.Phase + from, 0, to - from, 1));
-        }
-
         private void Release()
         {
             foreach (var part in owned) if (part != null) UnityEngine.Object.Destroy(part);
             owned.Clear();
-            band = null;
         }
 
         public void Dispose()

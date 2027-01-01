@@ -3,7 +3,7 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using System.Globalization;
-using Zetori.UI.Desktop.Workspace.Docking;
+using Zetori.UI.Desktop.Workspace.Edges;
 
 namespace Zetori.UI.Desktop.App
 {

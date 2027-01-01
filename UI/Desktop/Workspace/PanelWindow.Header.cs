@@ -5,7 +5,6 @@
 using UnityEngine;
 using Zetori.Shared.Dynamics;
 using Zetori.UI.Desktop.Workspace.Drawing;
-using Zetori.UI.Desktop.Workspace.Headers;
 using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.Workspace
@@ -37,45 +36,30 @@ namespace Zetori.UI.Desktop.Workspace
             }
         }
 
-        internal void Toggle()
+        private void Toggle()
         {
             Expanded = !Expanded;
-            if (!ReduceMotion) Kick(Expanded ? PanelMotion.OpenKick : PanelMotion.CloseKick);
+            if (!ReduceMotion) motion.Kick(Expanded ? PanelMotion.OpenKick : PanelMotion.CloseKick);
         }
-
-        private void Kick(Vector2 impulse) => motion.Kick(impulse * host.Animations.KickStrength);
 
         private void Header()
         {
             float width = drawnSize.x, height = HeaderHeight;
-            skin.DrawFrame(new Rect(Vector2.zero, drawnSize), height, lift, pane, Event.current.mousePosition);
-            PaintLanding();
-            float arrowX = width - ArrowAreaWidth;
-            float x = Style.Padding + TitleIndent;
+            skin.DrawFrame(new Rect(Vector2.zero, drawnSize), pane);
+            float x = Style.Padding + TitleIndent, end = width - ArrowAreaWidth;
             if (icon is { } symbol)
             {
-                DrawIcon(new Rect(x, (height - IconSize) * 0.5f, IconSize, IconSize), symbol);
+                skin.DrawIcon(symbol, new Rect(x, (height - IconSize) * 0.5f, IconSize, IconSize), Style.Accent);
                 x += IconSize + IconGap;
             }
-            float end = arrowX;
-            int control = GUIUtility.GetControlID(FocusType.Passive);
-            if (Features != null)
-            {
-                end = PlaceHeaderItems(Features, x, end);
-                HeaderInput(control);
-            }
-            else if (headerItems.Count > 0) headerItems.Clear();
-            PaintTitle(Features?.Badge, new Rect(x, 0, Mathf.Max(0, end - x), height));
-            var toggle = new Rect(arrowX, 0, ArrowAreaWidth, height);
+            Write(new Rect(x, 0, Mathf.Max(0, end - x), height), Title, titleStyle!);
+            var toggle = new Rect(end, 0, ArrowAreaWidth, height);
             bool clicked = GUI.Button(toggle, GUIContent.none, GUIStyle.none);
             clicked |= Navigation.Take(toggle, host.Typing, out _, ControlRole.Other);
             if (clicked) Toggle();
-            if (Navigation.Context && offersMenu && Features != null) host.Request = (this, HeaderAction.Menu, ScreenArea(toggle));
             PaintArrow(toggle.center, Openness, false);
-            if (Features != null) PaintHeaderItems();
             if (ShowsContent) DrawUnderline(width, height, Openness);
-            if (!GUI.enabled || FullScreen) return;
-            DragHandle(new Rect(0, 0, end, height));
+            if (GUI.enabled) DragHandle(new Rect(0, 0, end, height));
         }
 
         private void DragHandle(Rect handle)
@@ -84,20 +68,9 @@ namespace Zetori.UI.Desktop.Workspace
             if (e.type == EventType.MouseDown && e.button == 0 && handle.Contains(e.mousePosition))
             {
                 gesture.Begin(Pointer.Held || Pointer.LeftPressed, PanelPress.DragThreshold);
-                (grabbed, grabPoint) = (rect.position, ScreenArea(new Rect(e.mousePosition, Vector2.zero)).position);
-                if (!ReduceMotion) Kick(PanelMotion.GrabKick);
+                if (!ReduceMotion) motion.Kick(PanelMotion.GrabKick);
             }
             GUI.DragWindow(handle);
-        }
-
-        private Color Accent(float across) => Style.Gradient ? Style.Sample(Mathf.Clamp01(across)) : Style.Accent;
-
-        private void DrawIcon(Rect area, int symbol)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            bool cycles = Style.Gradient && Style.Cycles;
-            Color from = cycles ? Accent(area.center.x / drawnSize.x) : Accent(0);
-            skin.DrawIcon(symbol, area, from, cycles ? from : Accent(1));
         }
 
         private void DrawUnderline(float width, float height, float open)

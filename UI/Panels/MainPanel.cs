@@ -15,11 +15,8 @@ namespace Zetori.UI.Panels
 {
     internal sealed class MainPanel
     {
-        private readonly PanelOrchestrator owner;
         private string roomToJoin = string.Empty;
         private Vector2 savedScroll;
-
-        internal MainPanel(PanelOrchestrator owner) => this.owner = owner;
 
         internal void Draw(IPanelSurface panel)
         {
@@ -42,8 +39,6 @@ namespace Zetori.UI.Panels
             if (PublicLobbies.Status.Length > 0) panel.Label(PublicLobbies.Status);
             DrawSavedRooms(panel);
             DrawMode(panel);
-            panel.Button("Reset Layout", () => panel.Confirm("Reset Layout", "Every panel goes back to its default place, and tabs, sizes, pins and closed panels are reset. This can't be undone.", owner.ResetLayout));
-            panel.Hint("Put every panel back in its default place.");
         }
 
         internal static void DrawMode(IPanelSurface panel)

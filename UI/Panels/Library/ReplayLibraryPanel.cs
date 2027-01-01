@@ -14,16 +14,11 @@ namespace Zetori.UI.Panels.Library
 {
     internal sealed class ReplayLibraryPanel
     {
-        private const int SearchLength = 64;
-        private const string AllTags = "All Tags";
-
         private readonly LibraryView view = new LibraryView();
         private readonly LibraryBrowser browser;
         private readonly LibraryDetails details;
         private static readonly Action openReplays = () => FolderOpener.Open(DataFolders.Replays);
         private static readonly Action openExports = () => FolderOpener.Open(DataFolders.ReplayExports);
-        private string[] tags = { AllTags };
-        private int taggedVersion = -1;
 
         internal ReplayLibraryPanel()
         {
@@ -33,44 +28,19 @@ namespace Zetori.UI.Panels.Library
 
         internal void Draw(IPanelSurface panel)
         {
-            if (panel is Panel or InGameSurface) ReplayLibrary.Shown();
+            if (panel is not InGameSurface surface) return;
+            ReplayLibrary.Shown();
             view.Sort(CasterConfig.Library.Sort.Value, CasterConfig.Library.Descending.Value);
             ReplayCatalog catalog = ReplayLibrary.Catalog;
             view.Refresh(catalog.Entries, catalog.Version);
-            if (ReplayLibrary.Status is string status) panel.Label(status);
-            if (ReplaySession.IsLoading) panel.Label($"Loading {ReplaySession.LoadingName}...");
-            if (panel is InGameSurface) DrawHeadset(panel, catalog);
-            else DrawDesktop(panel, catalog);
-        }
-
-        private void DrawDesktop(IPanelSurface panel, ReplayCatalog catalog)
-        {
-            DrawSearch(panel);
-            DrawOrder(panel);
-            EnumChoice.Draw(panel, "View", CasterConfig.Library.View);
-            if (panel.Fold("Filters")) panel.Indented(() => DrawFilters(panel, catalog));
-            DrawCount(panel, catalog);
-            browser.Draw(panel);
-            details.Draw(panel);
-            ImportControls.Draw(panel, ReplaySession.Importer, "Import Replay", "Pick a .gcreplay file, from Downloads by default, and move it into the Zetori Replays folder with its camera path.");
-            if (panel.Fold("Library Files")) panel.Indented(() => DrawStorage(panel));
-        }
-
-        private void DrawHeadset(IPanelSurface panel, ReplayCatalog catalog)
-        {
-            DrawCount(panel, catalog);
-            DrawFlag(panel, "Favourites Only", ReplayFilter.Favourites, "Show only your favourite replays.");
-            DrawOrder(panel);
-            browser.Draw(panel);
-            details.DrawHeadset(panel);
-            panel.Label("Search, rename, tags, export and bulk actions are in the desktop panel.");
-        }
-
-        private void DrawSearch(IPanelSurface panel)
-        {
-            panel.Label("Search");
-            view.Search = panel.TextField(view.Search, SearchLength);
-            panel.Hint("Find replays by name, description, tag, map or player.");
+            if (ReplayLibrary.Status is string status) surface.Label(status);
+            if (ReplaySession.IsLoading) surface.Label($"Loading {ReplaySession.LoadingName}...");
+            DrawCount(surface, catalog);
+            DrawFavourites(surface);
+            DrawOrder(surface);
+            browser.Draw(surface);
+            details.DrawHeadset(surface);
+            surface.Label("Search, rename, tags, export and bulk actions are on the Replays page of the app.");
         }
 
         private static void DrawOrder(IPanelSurface panel)
@@ -82,33 +52,11 @@ namespace Zetori.UI.Panels.Library
             if (chosen != descending) CasterConfig.Library.Descending.Value = chosen;
         }
 
-        private void DrawFilters(IPanelSurface panel, ReplayCatalog catalog)
+        private void DrawFavourites(IPanelSurface panel)
         {
-            DrawFlag(panel, "Favourites Only", ReplayFilter.Favourites, "Show only your favourite replays.");
-            DrawFlag(panel, "With Voice", ReplayFilter.WithVoice, "Show only replays known to have recorded voice.");
-            DrawFlag(panel, "With Camera Path", ReplayFilter.WithCameraPath, "Show only replays with a camera path.");
-            DrawFlag(panel, "With Highlights", ReplayFilter.WithHighlights, "Show only replays known to have highlights.");
-            DrawTagFilter(panel, catalog);
-        }
-
-        private void DrawFlag(IPanelSurface panel, string label, ReplayFilter flag, string hint)
-        {
-            bool on = (view.Filter & flag) != 0;
-            if (panel.Toggle(label, on) != on) view.Filter ^= flag;
-            panel.Hint(hint);
-        }
-
-        private void DrawTagFilter(IPanelSurface panel, ReplayCatalog catalog)
-        {
-            if (taggedVersion != catalog.Version)
-            {
-                taggedVersion = catalog.Version;
-                tags = catalog.Tags.Prepend(AllTags).ToArray();
-            }
-            int selected = view.Tag == null ? 0 : Math.Max(0, Array.FindIndex(tags, 1, tag => string.Equals(tag, view.Tag, StringComparison.OrdinalIgnoreCase)));
-            int chosen = panel.Choice("Tag", selected, tags);
-            panel.Hint("Show only replays with this tag.");
-            if (chosen != selected) view.Tag = chosen > 0 && chosen < tags.Length ? tags[chosen] : null;
+            bool on = (view.Filter & ReplayFilter.Favourites) != 0;
+            if (panel.Toggle("Favourites Only", on) != on) view.Filter ^= ReplayFilter.Favourites;
+            panel.Hint("Show only your favourite replays.");
         }
 
         private void DrawCount(IPanelSurface panel, ReplayCatalog catalog)

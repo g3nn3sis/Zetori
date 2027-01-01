@@ -52,8 +52,8 @@ namespace Zetori.UI.Desktop.Workspace
             Title.fontSize = theme.FontSize + 1;
             Flat = Text(skin.button, TextAnchor.MiddleCenter, new RectOffset(3, 3, 1, 1));
             Clear(Flat);
-            if (theme.Gloss) Flat.fixedHeight = 0;
-            Row = Text(skin.label, TextAnchor.MiddleLeft, new RectOffset(theme.Gloss ? 0 : 5, 2, 0, 0));
+            Flat.fixedHeight = 0;
+            Row = Text(skin.label, TextAnchor.MiddleLeft, new RectOffset(0, 2, 0, 0));
             About = new GUIStyle(skin.label) { alignment = TextAnchor.UpperLeft, fontSize = skin.label.fontSize - 1, margin = new RectOffset() };
             Value = Text(skin.label, TextAnchor.MiddleRight, new RectOffset(2, 2, 0, 0));
             Value.fontStyle = FontStyle.Bold;
@@ -62,12 +62,11 @@ namespace Zetori.UI.Desktop.Workspace
             Entry = new GUIStyle(skin.textField)
             {
                 clipping = TextClipping.Clip,
-                padding = new RectOffset(4, 4, 1, 1),
+                padding = new RectOffset(9, 9, 1, 1),
                 margin = new RectOffset(),
-                alignment = theme.Gloss ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
+                alignment = TextAnchor.MiddleLeft,
                 fixedHeight = 0
             };
-            if (theme.Gloss) Entry.padding = new RectOffset(9, 9, 1, 1);
             Clear(Entry);
             revision = theme.SkinRevision;
             Scale = uiScale;

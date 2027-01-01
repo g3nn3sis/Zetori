@@ -13,12 +13,8 @@ namespace Zetori.UI.Desktop.Workspace.Navigation
         Decrease,
         Activate,
         Cancel,
-        NextPanel,
-        PreviousPanel,
         First,
         Last,
-        Context,
-        Insert,
-        Remove
+        Context
     }
 }

@@ -27,7 +27,6 @@ namespace Zetori.UI.Desktop.Workspace
             Color previous = Dim();
             using (skin.Together())
             {
-                skin.DrawControlGlow(area, (stageLight - StageRest) / (1 - StageRest));
                 skin.DrawControl(area, true, 0);
                 skin.DrawStage(Shrunk(area, 1), StageFloor, stageLight);
             }

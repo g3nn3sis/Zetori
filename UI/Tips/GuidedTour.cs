@@ -31,20 +31,18 @@ namespace Zetori.UI.Tips
 
         private static bool Shown => !VrCameraRig.HeadsetActive;
 
-        private static bool InApp => CasterConfig.App.Active;
-
         internal GuidedTour(PanelOrchestrator panels)
         {
             var steps = new[]
             {
                 new TourStep<PanelId>(
-                    () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide {(InApp ? "the app" : "the panels")}, then press it again to bring {(InApp ? "it" : "them")} back.",
+                    () => $"Welcome to {PluginInfo.Name}. Press {KeyNames.Of(CasterConfig.MenuKey.Value)} to hide the app, then press it again to bring it back.",
                     null, () => panelsWereHidden = false, PanelsCameBack),
                 new TourStep<PanelId>(
-                    () => InApp ? "Give the game a new look: pick a look and a sky under the picture." : "Give the game a new look: pick a preset in the ZFX Shaders panel, and a sky in Skies.",
+                    () => "Give the game a new look: pick a look and a sky under the picture.",
                     PanelId.Zfx, () => presetAtStart = CasterConfig.Zfx.Preset.Value, () => CasterConfig.Zfx.Preset.Value != presetAtStart),
                 new TourStep<PanelId>(
-                    () => $"Save your setup as a preset {(InApp ? "on the Presets page" : "in the Presets panel")}, then pick it as the default so it loads every time.",
+                    () => "Save your setup as a preset on the Presets page, then pick it as the default so it loads every time.",
                     PanelId.Presets, BeginPresetStep, PresetSaved),
                 new TourStep<PanelId>(
                     () => $"That's it. Press {KeyNames.Of(CasterConfig.SearchKey.Value)} to search for any setting, and rest the mouse on a setting to see what it does.",

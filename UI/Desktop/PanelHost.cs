@@ -60,7 +60,7 @@ namespace Zetori.UI.Desktop
             if (Selected != menu) return;
             Selected = null;
             foreach (DesktopMenu other in menus)
-                if (other != menu && other.Workspace.Visible)
+                if (other != menu && other.Window.Visible)
                 {
                     Selected = other;
                     break;
@@ -77,38 +77,7 @@ namespace Zetori.UI.Desktop
 
         internal static void Error(string title, Exception error) => Log.ExceptionOnce($"panel-{title}", error, $"Drawing the {title} panel failed");
 
-        internal void SyncTheme()
-        {
-            if (CasterConfig.App.Active)
-            {
-                AppLooks.ApplyTo(standard, CasterConfig.App);
-                return;
-            }
-            standard.DropGloss();
-            Theme style = DesktopStyles.Reference;
-            bool gradient = PanelGradient.Active;
-            bool styled = !gradient && ColorSpace.IsStyle;
-            standard.Compact = CasterConfig.CompactPanels.Value;
-            standard.Opacity = CasterConfig.PanelOpacity.Value;
-            standard.Background = style.Background;
-            standard.Button = style.Button;
-            standard.Field = style.Field;
-            standard.Text = style.Text;
-            standard.Gradient = gradient || styled && style.Gradient;
-            standard.Animated = gradient ? PanelGradient.Animated : styled && style.Animated;
-            if (gradient)
-            {
-                IReadOnlyList<Color> stops = PanelGradient.Stops;
-                standard.Accent = stops[0];
-                standard.Secondary = stops[stops.Count - 1];
-            }
-            else
-            {
-                standard.Accent = ColorSpace.Current.Color;
-                standard.Secondary = style.Secondary;
-            }
-            CasterConfig.Style.ApplyTo(standard);
-        }
+        internal void SyncTheme() => AppLooks.ApplyTo(standard, CasterConfig.App);
 
         public void Dispose()
         {

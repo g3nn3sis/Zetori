@@ -25,7 +25,7 @@ namespace Zetori.UI.Desktop.Workspace
             context = host;
             paint = _ =>
             {
-                if (context.Theme.Gloss) DrawGloss(new Rect(0, 0, width, height));
+                DrawFrame(new Rect(0, 0, width, height));
                 GUI.Label(new Rect(6, 4, width - 12, height - 8), caption, style);
             };
         }
@@ -40,7 +40,7 @@ namespace Zetori.UI.Desktop.Workspace
         internal void Draw()
         {
             if (Event.current.type != EventType.Layout && Event.current.type != EventType.Repaint || Time.frameCount - frame > 1) return;
-            GUI.Window(id, Place(), paint, GUIContent.none, context.Theme.Gloss ? GUIStyle.none : context.Theme.Skin.box);
+            GUI.Window(id, Place(), paint, GUIContent.none, GUIStyle.none);
             GUI.BringWindowToFront(id);
         }
 
@@ -48,15 +48,14 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint || frame != Time.frameCount) return;
             Rect box = Place();
-            if (context.Theme.Gloss) DrawGloss(box);
-            else GUI.Box(box, GUIContent.none, context.Theme.Skin.box);
+            DrawFrame(box);
             GUI.Label(new Rect(box.x + 6, box.y + 4, box.width - 12, box.height - 8), caption, style);
         }
 
-        private void DrawGloss(Rect box)
+        private void DrawFrame(Rect box)
         {
             PanelSkin skin = context.Theme.Look(context.Scale).Skin;
-            skin.DrawFrame(box, 0, 0, least: skin.Covering);
+            skin.DrawFrame(box, least: skin.Covering);
         }
 
         private Rect Place()

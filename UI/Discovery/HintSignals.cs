@@ -47,7 +47,7 @@ namespace Zetori.UI.Discovery
             PlayedReplay |= ReplaySession.IsReplaying;
             UsedMenuKey |= CasterConfig.KeyPressed(CasterConfig.MenuKey);
             EnabledAutoRef |= AutoRefController.Enabled;
-            OpenedSearch |= panels.SearchOpen;
+            OpenedSearch |= panels.Searching;
             RefreshPresetCount();
         }
 

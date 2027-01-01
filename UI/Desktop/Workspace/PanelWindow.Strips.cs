@@ -127,7 +127,6 @@ namespace Zetori.UI.Desktop.Workspace
         internal void OutlineLast()
         {
             if (Event.current.type != EventType.Repaint || last.width <= TileInset * 2) return;
-            skin.DrawControlGlow(last, 1);
             Outline(last);
         }
 
@@ -172,19 +171,18 @@ namespace Zetori.UI.Desktop.Workspace
         private void PaintTab(StripView view, int slot, Rect area, float scale, string title, int icon, bool selected)
         {
             ElementFeedback state = React(view, slot, ref area, title.GetHashCode(), selected);
-            Color accent = Accent(area.center.x / drawnSize.x);
+            Color accent = Style.Accent;
             Color ink = state.Active <= 0.5f ? Style.Text : PanelSkin.NeedsDarkInk(Color.white, accent) ? PanelSkin.DarkInk : Color.white;
             Color previous = Dim(scale);
             skin.Moving = !Settled(state, scale);
             using (skin.Together())
             {
-                skin.DrawControlGlow(area, Mathf.Max(state.Hover, state.Active * 0.6f));
                 skin.DrawControl(area, false, HoverAlpha * state.Hover);
                 if (state.Active > 0.01f) skin.DrawPill(Shrunk(area, 2), PanelSkin.WithAlpha(accent, state.Active));
                 float side = PanelSkin.IconSize * scale;
                 var place = new Rect(area.x + TabIconInset * scale, area.center.y - side / 2, side, side);
-                skin.DrawIcon(IconSlot((IconGlyph)icon), place, ink, ink);
-                float start = place.xMax + (Style.Gloss ? TabIconGap + RowBleed : TabIconGap) * scale;
+                skin.DrawIcon(IconSlot((IconGlyph)icon), place, ink);
+                float start = place.xMax + (TabIconGap + RowBleed) * scale;
                 GUI.color = previous;
                 float room = view.Strip.ColumnWidth - PanelSkin.IconSize - TabIconInset - TabIconGap - TileInset;
                 Caption(new Rect(start, area.y, area.xMax - TileInset - start, area.height), title, rowLabel!, scale, Scaled(title, room, rowLabel!, scale), ink);
@@ -195,7 +193,7 @@ namespace Zetori.UI.Desktop.Workspace
         private void PaintTile(StripView view, int slot, Rect area, float scale, string name, bool selected, Thumbnail thumbnail)
         {
             ElementFeedback state = React(view, slot, ref area, name.GetHashCode(), selected);
-            Color accent = Accent(area.center.x / drawnSize.x);
+            Color accent = Style.Accent;
             float captionHeight = (PanelMetrics.Font(Style.FontSize, Style.Compact) + TileLineSpacing) * TileLines;
             float ruleSpace = TileRuleHeight + TileInset;
             Color previous = Dim(scale);
@@ -203,9 +201,7 @@ namespace Zetori.UI.Desktop.Workspace
             skin.Moving = !Settled(state, scale);
             using (skin.Together())
             {
-                skin.DrawControlGlow(area, Mathf.Max(state.Engaged, state.Active * 0.7f));
                 skin.DrawControl(area, false, Mathf.Max(HoverAlpha * state.Engaged, PressedAlpha * state.Active));
-                skin.DrawControlSheen(area, Mathf.Lerp(SheenRestAlpha, SheenHoverAlpha, state.Engaged));
                 float rule = Mathf.Lerp(TileRuleRest, 1, Mathf.Max(state.Engaged, state.Active));
                 skin.DrawPill(new Rect(area.x + TileRuleInset * scale, area.yMax - (TileRuleHeight + 3) * scale, area.width - TileRuleInset * 2 * scale, TileRuleHeight), PanelSkin.WithAlpha(accent, rule));
             }
@@ -240,7 +236,7 @@ namespace Zetori.UI.Desktop.Workspace
             foreach (StripMark mark in view.Marks)
             {
                 GUI.color = mark.Tint;
-                skin.DrawMark(mark.Area, true, mark.Color);
+                skin.DrawMark(mark.Area, mark.Color);
             }
             GUI.color = previous;
             view.Pictures.Clear();

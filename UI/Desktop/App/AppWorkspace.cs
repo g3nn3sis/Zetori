@@ -9,14 +9,12 @@ using Zetori.UI.Panels;
 
 namespace Zetori.UI.Desktop.App
 {
-    internal sealed class AppWorkspace : IPanelWorkspace
+    internal sealed class AppWorkspace : IDisposable
     {
-        private const string WindowId = "app";
         private const float LookSeconds = 1.5f;
         private readonly AppSettings settings = CasterConfig.App;
         private readonly Panel[] panels;
         private readonly PanelOrchestrator owner;
-        private readonly Panel frame;
         private readonly DesktopMenu menu;
         private readonly AppContext context;
         private readonly AppShell shell;
@@ -31,15 +29,11 @@ namespace Zetori.UI.Desktop.App
             this.panels = panels;
             this.owner = owner;
             this.closeWardrobe = closeWardrobe;
-            frame = DesktopHost.Create(AppFrame.LeastWidth, PanelCatalog.Title(PanelId.App), IconGlyph.Zetori);
-            frame.Expanded = true;
-            menu = new DesktopMenu(DesktopHost.Instance, WindowId, AppFrame.LeastWidth, new[] { frame }) { DimsScene = true, OwnScale = () => settings.Multiplier };
+            menu = new DesktopMenu(DesktopHost.Instance, AppFrame.LeastWidth, PanelCatalog.Title(PanelId.App), IconLibrary.Graphic(IconGlyph.Zetori), _ => { }) { OwnScale = () => settings.Multiplier };
             context = new AppContext(settings, menu, panels, content, owner);
             shell = new AppShell(context, Hide);
-            frame.Register(menu, WindowId, 0, _ => { });
-            menu.Workspace.UseShell(WindowId, shell);
-            menu.Workspace.Snapping = false;
-            menu.Workspace.Windows.FloatingMenus = true;
+            menu.Window.Shell = shell;
+            menu.Window.DimsScene = true;
             context.Route.Restore(settings.Page.Value);
             routeSeen = context.Route.Changes;
             shell.Begin();
@@ -47,41 +41,42 @@ namespace Zetori.UI.Desktop.App
 
         private static void Hide() => CoreUI.Visible = false;
 
-        public void Show(bool value)
+        internal bool Searching => seeking || context.Finder.Query.Length > 0;
+
+        internal void Show(bool value)
         {
             menu.Show(value);
             if (!value) shell.Rest();
         }
 
-        public void Veil(bool veiled) => menu.Workspace.Veiled = veiled;
+        internal void Veil(bool veiled) => menu.Window.Veiled = veiled;
 
-        public void Open(PanelId id, IReadOnlyList<string> folds)
+        internal void Open(PanelId id)
         {
             shell.Unfold();
-            context.Open(id, folds);
+            context.Open(id);
         }
 
-        public bool Search()
+        internal void Search()
         {
             shell.Unfold();
             seeking = true;
-            return true;
         }
 
-        public void Restore()
+        internal void Restore()
         {
             shell.Restore();
             context.Route.Restore(settings.Page.Value);
         }
 
-        public void Reset() => shell.Reset();
+        internal void Reset() => shell.Reset();
 
-        public void Tick(PanelId? first, float upper, float lower)
+        internal void Tick(PanelId? first, float upper, float lower)
         {
             float units = UiScale.Factor / Mathf.Max(0.01f, UiScale.FactorFor(settings.Multiplier));
             shell.Top = upper * units;
             shell.Bottom = lower * units;
-            if (first.HasValue && !replaying) context.Open(first.Value, Array.Empty<string>());
+            if (first.HasValue && !replaying) context.Open(first.Value);
             replaying = first.HasValue;
             if (seeking && shell.Unfolded)
             {
@@ -113,14 +108,13 @@ namespace Zetori.UI.Desktop.App
             wardrobeOpen = context.Route.View == AppView.Wardrobe;
         }
 
-        public void Draw() => menu.Draw();
+        internal void Draw() => menu.Draw();
 
         public void Dispose()
         {
             owner.Wardrobe.Room = 0;
             shell.Dispose();
             menu.Dispose();
-            frame.Dispose();
             context.Dispose();
         }
     }

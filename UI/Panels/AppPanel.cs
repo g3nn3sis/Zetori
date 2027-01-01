@@ -15,25 +15,6 @@ namespace Zetori.UI.Panels
 
         internal AppPanel(PanelOrchestrator owner) => this.owner = owner;
 
-        internal static void DrawSwitch(IPanelSurface panel)
-        {
-            AppSettings settings = CasterConfig.App;
-            settings.Interface.Value = panel.Toggle("Desktop UI", settings.Interface.Value == DesktopInterface.Panels, "Panels", "App")
-                ? DesktopInterface.Panels : DesktopInterface.App;
-            panel.Hint(settings.Interface);
-        }
-
-        internal void Draw(IPanelSurface panel)
-        {
-            AppSettings settings = CasterConfig.App;
-            DrawSwitch(panel);
-            EnumChoice.Draw(panel, "Palette", settings.Palette);
-            EnumChoice.Draw(panel, "Accent", settings.Accent);
-            if (settings.Accent.Value == AppAccent.Custom)
-                ColorControls.Draw(panel, settings.AccentRed, settings.AccentGreen, settings.AccentBlue, "The accent colour. Drag on the wheel for the shade and along the bar for brightness.");
-            DrawLook(panel);
-        }
-
         internal void DrawLook(IPanelSurface panel)
         {
             AppSettings settings = CasterConfig.App;

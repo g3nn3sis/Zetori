@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.Desktop.Workspace.Docking;
 using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.Workspace
@@ -34,7 +33,7 @@ namespace Zetori.UI.Desktop.Workspace
             Refresh();
             if (Time.frameCount != dialogFrame) AdvanceDialog();
             rect.width = Mathf.Min(Dialog.Width, Mathf.Max(1, screenWidth - 2 * DialogMargin));
-            maxHeight = Mathf.Max(HeaderHeight + HeightShare.LeastContent, screenHeight - 2 * DialogMargin);
+            maxHeight = Mathf.Max(LeastHeight, screenHeight - 2 * DialogMargin);
             MeasureButtons(shown);
             rect.height = Mathf.Min(ContentHeight, maxHeight);
             rect.position = new Vector2((screenWidth - rect.width) / 2, (screenHeight - rect.height) / 2);
@@ -106,7 +105,7 @@ namespace Zetori.UI.Desktop.Workspace
                 if (interactive) DialogKeys(shown, e);
                 Navigation.Begin(true);
                 var area = new Rect(Vector2.zero, drawnSize);
-                skin.DrawFrame(area, HeaderHeight, 1, pane, least: skin.Covering);
+                skin.DrawFrame(area, pane, least: skin.Covering);
                 float x = Style.Padding + TitleIndent;
                 GUI.Label(new Rect(x, 0, area.width - 2 * x, HeaderHeight), shown.Title, titleStyle);
                 DrawUnderline(area.width, HeaderHeight, 1);
@@ -170,8 +169,7 @@ namespace Zetori.UI.Desktop.Workspace
             {
                 if (KeepsKeys) return;
                 int key = shown.KeyFor(enter);
-                if (!enter && current.Menu != null) CancelSelection();
-                else if (enter && !typing && Navigation.Role is ControlRole.Button or ControlRole.Option) Navigation.Move(NavigationCommand.Activate);
+                if (enter && !typing && Navigation.Role is ControlRole.Button or ControlRole.Option) Navigation.Move(NavigationCommand.Activate);
                 else if (key >= 0) Answer(shown, key);
                 else if (typing) return;
                 else if (enter) Navigation.Move(NavigationCommand.Activate);
@@ -190,8 +188,6 @@ namespace Zetori.UI.Desktop.Workspace
                 KeyCode.RightArrow => NavigationCommand.Increase,
                 KeyCode.Space => NavigationCommand.Activate,
                 KeyCode.Menu => NavigationCommand.Context,
-                KeyCode.Insert => NavigationCommand.Insert,
-                KeyCode.Delete => NavigationCommand.Remove,
                 _ => NavigationCommand.None
             };
             if (action == NavigationCommand.None) return;
@@ -205,8 +201,7 @@ namespace Zetori.UI.Desktop.Workspace
             bool typing = host.Typing;
             if (action == NavigationCommand.Cancel)
             {
-                if (!KeepsKeys && current.Menu != null) CancelSelection();
-                else if (!KeepsKeys && shown.KeyFor(false) is var key && key >= 0) Answer(shown, key);
+                if (!KeepsKeys && shown.KeyFor(false) is var key && key >= 0) Answer(shown, key);
                 else host.CancelTyping = true;
                 return;
             }
@@ -218,8 +213,6 @@ namespace Zetori.UI.Desktop.Workspace
             bool button = !typing && Navigation.Role == ControlRole.Button;
             Navigation.Move(action switch
             {
-                NavigationCommand.NextPanel => NavigationCommand.Next,
-                NavigationCommand.PreviousPanel => NavigationCommand.Previous,
                 NavigationCommand.Increase when button => NavigationCommand.Next,
                 NavigationCommand.Decrease when button => NavigationCommand.Previous,
                 _ => action

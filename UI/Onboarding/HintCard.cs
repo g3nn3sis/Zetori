@@ -62,7 +62,7 @@ namespace Zetori.UI.Onboarding
             Close();
             this.text = text;
             this.target = target;
-            targetHelp = target is T id ? $"Open the {targetTitle(id)} panel." : string.Empty;
+            targetHelp = target is T id ? $"Open {targetTitle(id)}." : string.Empty;
             age = 0f;
             shown = 0f;
             closeRequested = false;

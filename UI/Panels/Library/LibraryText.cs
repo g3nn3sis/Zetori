@@ -39,10 +39,6 @@ namespace Zetori.UI.Panels.Library
         internal static string Players(ReplayEntry entry) =>
             string.Join(", ", entry.Info.Facts.PlayerNames.Select(PlayerNames.Show));
 
-        internal static string Opened(ReplayEntry entry) => entry.Info.Notes.LastOpenedTicks > 0
-            ? $"Last opened {Time(new DateTime(entry.Info.Notes.LastOpenedTicks, DateTimeKind.Utc).ToLocalTime())}"
-            : "Not opened yet";
-
         private static string Time(DateTime moment) => moment.ToString(Moment, CultureInfo.InvariantCulture);
     }
 }

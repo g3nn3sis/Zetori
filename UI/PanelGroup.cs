@@ -8,10 +8,6 @@ namespace Zetori.UI
 {
     internal sealed class PanelGroup
     {
-        internal PanelGroup(string title, params PanelId[] panels) : this(title, IconGlyph.Zetori, panels)
-        {
-        }
-
         internal PanelGroup(string title, IconGlyph icon, params PanelId[] panels)
         {
             Title = title;

@@ -18,8 +18,6 @@ namespace Zetori.UI.Panels
 {
     internal static class ViewPanels
     {
-        private static readonly SavedPositionControls savedPositions = new SavedPositionControls();
-
         private static readonly PresetList<float> miniMapSizes = new PresetList<float>(("Small", 260f), ("Medium", 380f), ("Large", 520f));
 
         internal static void DrawCamera(IPanelSurface panel)
@@ -40,7 +38,7 @@ namespace Zetori.UI.Panels
                     panel.Hint("Fly the camera on its own: hold right mouse to look around and use the fly keys.");
                 }
                 panel.Button("Web", () => CameraManager.mode = CameraMode.Web, CameraManager.mode != CameraMode.Web);
-                panel.Hint("Watch from the camera web's fixed spots, set up in the Camera Web panel.");
+                panel.Hint("Watch from the camera web's fixed spots, set up on the Camera page of the app.");
             }
             if (VrCameraRig.HeadsetActive)
             {
@@ -132,13 +130,6 @@ namespace Zetori.UI.Panels
             panel.Hint(CasterConfig.RotationSmoothing);
         }
 
-        internal static void DrawWasd(IPanelSurface panel)
-        {
-            DrawFlight(panel);
-            DrawVrTabletButton(panel);
-            if (panel.Fold("VR Preview")) panel.Indented(() => DrawVrPreview(panel));
-        }
-
         internal static void DrawPreview(IPanelSurface panel)
         {
             DrawVrPreview(panel);
@@ -157,12 +148,6 @@ namespace Zetori.UI.Panels
             GorillaController.mouseClick = panel.Toggle("Mouse Click", GorillaController.mouseClick);
             panel.Hint(CasterConfig.MouseClick);
             DrawFlightSpeeds(panel);
-        }
-
-        internal static void DrawFreecam(IPanelSurface panel)
-        {
-            DrawFreecamFlight(panel);
-            savedPositions.Draw(panel);
         }
 
         internal static void DrawFreecamFlight(IPanelSurface panel)

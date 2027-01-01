@@ -3,8 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using BepInEx.Configuration;
-using Zetori.Base.Config;
-using Zetori.UI.InGame;
 using Zetori.UI.Panels.AutoRef;
 using Zetori.UI.Panels.Controls;
 using Zetori.UI.Panels.Export;
@@ -15,11 +13,10 @@ namespace Zetori.UI.Panels
     internal sealed class PanelContent
     {
         private readonly PanelOrchestrator owner;
-        private readonly MainPanel main;
+        private readonly MainPanel main = new MainPanel();
         private readonly SetupPanels setup;
         private readonly WorldPanels world = new WorldPanels();
         private readonly ReplayPanel replay = new ReplayPanel();
-        private readonly KeybindPanel keybinds = new KeybindPanel();
         private readonly WebPanel web = new WebPanel();
         private readonly TagManagerPanel tagManager = new TagManagerPanel();
         private readonly LookPresetsPanel looks = new LookPresetsPanel();
@@ -35,7 +32,6 @@ namespace Zetori.UI.Panels
         internal PanelContent(PanelOrchestrator owner)
         {
             this.owner = owner;
-            main = new MainPanel(owner);
             setup = new SetupPanels(owner);
             app = new AppPanel(owner);
         }
@@ -64,8 +60,6 @@ namespace Zetori.UI.Panels
             PanelId.Replay => replay.Draw,
             PanelId.Camera => ViewPanels.DrawCamera,
             PanelId.Web => web.Draw,
-            PanelId.Wasd => ViewPanels.DrawWasd,
-            PanelId.FreecamCamera => ViewPanels.DrawFreecam,
             PanelId.MiniMap => ViewPanels.DrawMiniMap,
             PanelId.Nametag => OverlayPanels.DrawNameTags,
             PanelId.Leaderboard => OverlayPanels.DrawLeaderboard,
@@ -81,7 +75,6 @@ namespace Zetori.UI.Panels
             PanelId.Theme => setup.DrawUiControl,
             PanelId.Notifications => NotificationsPanel.Draw,
             PanelId.Presets => setup.DrawPresets,
-            PanelId.Keybinds => keybinds.Draw,
             PanelId.Performance => PerformancePanel.Draw,
             PanelId.Zfx => ZfxShadersPanel.Draw,
             PanelId.ZfxEffects => ZfxEffectsPanel.Draw,
@@ -101,7 +94,6 @@ namespace Zetori.UI.Panels
             PanelId.ReplayLibrary => library.Draw,
             PanelId.Export => export.Draw,
             PanelId.Obs => obs.Draw,
-            PanelId.App => app.Draw,
             _ => DrawNothing
         };
 
@@ -109,21 +101,13 @@ namespace Zetori.UI.Panels
         {
             ConfigEntryBase[] settings = PanelSettings.For(id);
             if (settings.Length == 0) return draw;
-            var reset = new ResetButton(PanelCatalog.Title(id), settings, id == PanelId.Theme ? owner.ReapplyFromConfig : null);
+            var reset = new ResetButton(PanelCatalog.Title(id), settings);
             return panel =>
             {
                 draw(panel);
                 reset.Draw(panel);
             };
         }
-
-        internal Action<IPanelSurface> Described(PanelId id) => WithTip(PanelCatalog.Description(id), For(id));
-
-        internal static Action<IPanelSurface> WithTip(string tip, Action<IPanelSurface> draw) => panel =>
-        {
-            if (CasterConfig.ShowTips.Value && panel is not InGameSurface) panel.Label(tip);
-            draw(panel);
-        };
 
         private static void DrawNothing(IPanelSurface panel) { }
     }

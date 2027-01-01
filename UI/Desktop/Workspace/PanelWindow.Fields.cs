@@ -99,7 +99,7 @@ namespace Zetori.UI.Desktop.Workspace
             string key = Token();
             var box = new Rect(area.x, area.y, area.width - ClearWidth - Gap, area.height);
             string result = Entry(box, key, text, maxLength, false);
-            if (result.Length == 0 && GUI.GetNameOfFocusedControl() != key) Caption(Style.Gloss ? new Rect(box.x + ComboInset, box.y, box.width - ComboInset, box.height) : box, placeholder, Style.Gloss ? rowLabel! : flat!, 0.5f);
+            if (result.Length == 0 && GUI.GetNameOfFocusedControl() != key) Caption(new Rect(box.x + ComboInset, box.y, box.width - ComboInset, box.height), placeholder, rowLabel!, 0.5f);
             if (Activate(new Rect(area.xMax - ClearWidth, area.y, ClearWidth, area.height), "Clear", text.Length > 0))
             {
                 FinishTyping();

@@ -34,7 +34,6 @@ namespace Zetori.Replay.Timeline
         private const float ClockWidth = 96f;
         private const float RailHeight = 6f;
         private const float KnobWidth = 8f;
-        private const float KnobHeight = 20f;
         private const float MarkerWidth = 2f;
         private const float MarkerHeight = 8f;
         private const float VoiceHeight = 3f;
@@ -111,7 +110,7 @@ namespace Zetori.Replay.Timeline
         {
             look.Follow(DesktopHost.Instance.Theme);
             var bar = new Rect(Margin, barY, UiScale.Width - Margin * 2f, Height);
-            look.Bar(bar);
+            look.Frame(bar);
 
             float buttonY = bar.y + (Height - ButtonHeight) * 0.5f;
             float x = bar.x + Inset;
@@ -216,9 +215,6 @@ namespace Zetori.Replay.Timeline
             if (Event.current.type != EventType.Repaint) return;
             ReplayRecording recording = replay.Recording;
             var rail = new Rect(track.x, track.center.y - RailHeight * 0.5f, track.width, RailHeight);
-            Color railColor = look.Theme.Text;
-            railColor.a = 0.18f;
-            if (!look.Theme.Gloss) Fill(rail, railColor);
             float progress = Progress(replay.Cursor, recording);
             look.Rail(rail, progress);
 
@@ -253,7 +249,7 @@ namespace Zetori.Replay.Timeline
             }
 
             float knobX = rail.x + rail.width * progress;
-            if (!look.Knob(new Vector2(knobX, track.center.y))) Fill(new Rect(knobX - KnobWidth * 0.5f, track.center.y - KnobHeight * 0.5f, KnobWidth, KnobHeight), look.Theme.Text);
+            look.Knob(new Vector2(knobX, track.center.y));
         }
 
         private void DrawHover(Rect track, Rect bar, ReplayPlayer replay)
@@ -264,7 +260,7 @@ namespace Zetori.Replay.Timeline
             float x = Mathf.Clamp(mouse.x - TooltipWidth * 0.5f, bar.x, bar.xMax - TooltipWidth);
             float y = NearestEdge(bar.y) == TimelineEdge.Top ? bar.yMax + TooltipGap : bar.y - TooltipGap - TooltipHeight;
             var area = new Rect(x, y, TooltipWidth, TooltipHeight);
-            look.Bubble(area);
+            look.Frame(area);
             look.Write(area, text, look.Tip);
         }
 

@@ -3,7 +3,6 @@
 // Unauthorized use, modification, or distribution is prohibited. See LICENSE.
 
 using UnityEngine;
-using Zetori.UI.Desktop.Workspace.Drawing;
 using Zetori.UI.Desktop.Workspace.Navigation;
 
 namespace Zetori.UI.Desktop.Workspace
@@ -35,17 +34,8 @@ namespace Zetori.UI.Desktop.Workspace
         {
             if (Event.current.type != EventType.Repaint) return;
             Color previous = Dim();
-            try
-            {
-                if (Style.Gloss)
-                {
-                    skin.DrawSwatch(area, color);
-                    return;
-                }
-                skin.DrawAccentPill(area);
-                skin.DrawPill(Shrunk(area, 1), PanelSkin.WithAlpha(color, 1));
-            }
-            finally { GUI.color = previous; }
+            skin.DrawSwatch(area, color);
+            GUI.color = previous;
         }
 
         public Color ColorPicker(Color color)

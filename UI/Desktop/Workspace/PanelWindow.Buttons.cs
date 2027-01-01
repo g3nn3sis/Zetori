@@ -43,8 +43,6 @@ namespace Zetori.UI.Desktop.Workspace
             finally { GUI.enabled = state; }
         }
 
-        internal bool ActionButton(string text) => Activate(ButtonArea(text), text);
-
         public void Button(string text, Action? onClick, bool interactable = true)
         {
             if (Activate(ButtonArea(text), text, interactable)) onClick?.Invoke();
@@ -132,13 +130,12 @@ namespace Zetori.UI.Desktop.Workspace
                 if (rows) return DisclosureRow(label, value, out open);
                 Rect area = Labelled(Line, label);
                 Rect body = FoldBody(area);
-                var chevron = new Rect(area.x, area.y, FoldAreaWidth, area.height);
                 RowSurface(area);
-                Rect wide = Style.Gloss ? Rect.MinMaxRect(area.xMin, area.yMin, area.xMax - SwitchSize.Width - SwitchInset * 2, area.yMax) : chevron;
+                Rect wide = Rect.MinMaxRect(area.xMin, area.yMin, area.xMax - SwitchSize.Width - SwitchInset * 2, area.yMax);
                 if (Press(wide, ControlRole.Other)) current.Folds.Flip(label);
                 open = current.Folds.IsShown(label);
                 PaintFold(area, label);
-                bool clicked = Press(Style.Gloss ? Rect.MinMaxRect(wide.xMax, area.yMin, area.xMax, area.yMax) : body, ControlRole.Other);
+                bool clicked = Press(Rect.MinMaxRect(wide.xMax, area.yMin, area.xMax, area.yMax), ControlRole.Other);
                 PaintSwitch(body, label, value);
                 return clicked ? !value : value;
             }

@@ -37,7 +37,7 @@ namespace Zetori.UI
             },
             PanelId.Obs => ObsEntries(),
             PanelId.App => CasterConfig.App.Look,
-            PanelId.ReplayLibrary => new ConfigEntryBase[] { CasterConfig.Library.View, CasterConfig.Library.Sort, CasterConfig.Library.Descending },
+            PanelId.ReplayLibrary => new ConfigEntryBase[] { CasterConfig.Library.Sort, CasterConfig.Library.Descending },
             PanelId.Mixer => new ConfigEntryBase[]
             {
                 CasterConfig.Ducking.Enabled, CasterConfig.Ducking.Preset, CasterConfig.Ducking.Threshold,
@@ -131,15 +131,15 @@ namespace Zetori.UI
             },
             PanelId.Theme => new ConfigEntryBase[]
             {
-                CasterConfig.UiScale, CasterConfig.SnapPanels, CasterConfig.InteractionSoundsEnabled, CasterConfig.InteractionVolume,
-                CasterConfig.HoverHelp, CasterConfig.FeatureHints, CasterConfig.CompactPanels, CasterConfig.PanelOpacity,
+                CasterConfig.UiScale, CasterConfig.InteractionSoundsEnabled, CasterConfig.InteractionVolume,
+                CasterConfig.HoverHelp, CasterConfig.FeatureHints,
                 CasterConfig.AutoHidePanels, CasterConfig.AutoHideSeconds,
                 CasterConfig.Theme, CasterConfig.CustomThemeRed, CasterConfig.CustomThemeGreen, CasterConfig.CustomThemeBlue,
                 CasterConfig.PanelGradient, CasterConfig.PanelGradientColors, CasterConfig.PanelGradientDirection, CasterConfig.PanelGradientAnimated
-            }.Concat(CasterConfig.Style.All).Concat(CasterConfig.Windows.All).ToArray(),
+            },
             PanelId.Notifications => new ConfigEntryBase[]
             {
-                CasterConfig.Toasts, CasterConfig.ToastPosition, CasterConfig.ToastScale, CasterConfig.ToastHeadsetScale, CasterConfig.ToastHeadsetY, CasterConfig.ToastHeadsetX, CasterConfig.ToastScreenMatchesHeadset, CasterConfig.ToastSeconds, CasterConfig.ToastLimit, CasterConfig.ToastRoom,
+                CasterConfig.Toasts, CasterConfig.ToastPosition, CasterConfig.ToastScale, CasterConfig.ToastHeadsetScale, CasterConfig.PanelOpacity, CasterConfig.ToastHeadsetY, CasterConfig.ToastHeadsetX, CasterConfig.ToastScreenMatchesHeadset, CasterConfig.ToastSeconds, CasterConfig.ToastLimit, CasterConfig.ToastRoom,
                 CasterConfig.ToastPlayers, CasterConfig.ToastRecording, CasterConfig.ToastReplays, CasterConfig.ToastPresets
             },
             PanelId.Zfx => CasterConfig.Zfx.All,

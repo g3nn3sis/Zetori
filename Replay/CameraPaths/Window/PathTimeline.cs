@@ -74,7 +74,7 @@ namespace Zetori.Replay.CameraPaths.Window
             if (hovered) HandleKeys(replay);
             if (e.type != EventType.Repaint) return;
             if (replay.Playing) view.Reveal(replay.Cursor);
-            DesktopDecoration.Panel(area, theme, UiScale.Factor, theme.Skin.window);
+            DesktopDecoration.Panel(area, theme, UiScale.Factor);
             Paint(replay, ruler, lane, theme, text);
             menu.Draw(theme.Skin.box, button);
         }
@@ -377,7 +377,7 @@ namespace Zetori.Replay.CameraPaths.Window
                     Fill(new Rect(XOf(lane, replayEvent.Time), lane.yMax - TickHeight, MarkerWidth, TickHeight), ReplayTimeline.MarkerColor(replayEvent.Kind));
             PaintSelection(replay, lane, theme);
             Color plain = Parse(CasterConfig.CameraPaths.PathColor.Value, theme.Accent);
-            Color chosen = Parse(CasterConfig.CameraPaths.SelectedColor.Value, theme.Secondary);
+            Color chosen = Parse(CasterConfig.CameraPaths.SelectedColor.Value, theme.Accent);
             for (int i = 0; i < track.Keyframes.Count; i++)
             {
                 float time = replay.Paths.PlaybackTime(i);

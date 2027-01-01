@@ -10,9 +10,7 @@ namespace Zetori.UI.Desktop.Workspace
     {
         internal sealed class Choice
         {
-            internal Vector2 Scroll;
             internal float Amount;
-            internal Rect Bounds;
         }
 
         internal readonly string Key;
@@ -31,7 +29,6 @@ namespace Zetori.UI.Desktop.Workspace
         internal readonly Dictionary<(string Section, string Name, int Repeat), RowSpot> Spots = new();
         internal int PaintedAt = -2, SoughtFor;
         internal Vector2 Scroll, RippleOrigin;
-        internal int? Menu, NextMenu;
         internal string? Numeric;
         internal string Draft = "";
         internal string? Chip, Sought, SoughtRow, FoundRow;

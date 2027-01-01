@@ -32,8 +32,8 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 | `Hud/` | Canvas overlays, their styles and the layout editor |
 | `Mic/`, `Obs/`, `DiscordRichPresence/` | Soundboard and speech, OBS, Discord |
 | `Zfx/Shaders/`, `Zfx/Effects/`, `Sky/`, `World/`, `SavedLooks/`, `Previews/` | Lighting, effects, skies, time and weather, saved looks, preview photos |
-| `UI/Panels/` | What every panel draws; no panel code goes in feature folders |
-| `UI/Desktop/` | Desktop UI: `App/` (default), the separate Panels windows, and `Workspace/`, the IMGUI framework under both |
+| `UI/Panels/` | The controls of each panel, drawn by the app's pages and the headset; no panel code goes in feature folders |
+| `UI/Desktop/` | Desktop UI: `App/`, the one window with every page, and `Workspace/`, the IMGUI framework under it and the prompts |
 | `UI/InGame/` | Headset panel and its side panels |
 | `Updates/`, `Integrations/` | Updater and What's New, public API for other plugins |
 | `Tests/Zetori.Tests/` | xUnit tests; folders mirror the code |
@@ -66,10 +66,9 @@ Name a folder after what it holds, never after a type inside it or a .NET or Uni
 
 ## Pitfalls
 
-- IMGUI: what a window draws must not change between a Layout event and the next one. Queue changes with `DockUI.Later`, and call
+- IMGUI: what a window draws must not change between a Layout event and the next one. Queue changes with `DesktopWindow.Later`, and call
   `PanelWindow.Settle` before a clip area, scroll view or texture.
 - Search draws every panel with nothing showing, so draw methods must be safe to run at any time and have no side effects.
-- App styling sits behind `Theme.Gloss` and `Style.Gloss`. Anything outside that check also changes Panels.
 - `SelectedPlayer` and `LocalRig` can be null, and `ActiveRigs` starts empty. Check Unity objects before use.
 - Look up internal game types with `GameTypes.Find`; `AccessTools.TypeByName` froze start-up.
 - Create audio clips with `AudioClipSamples.Create`. A PCM reader callback leaks its sound into the game's voice buffers.

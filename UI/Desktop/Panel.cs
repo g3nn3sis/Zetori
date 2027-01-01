@@ -19,12 +19,12 @@ namespace Zetori.UI.Desktop
         private DesktopMenu? menu;
         private PanelState? page;
         private bool standalone;
-        private bool focusField;
         private bool expanded;
         private bool resetSlider;
         private float measuredHeight;
         private float lastHeight;
         private Vector2 position;
+        private Vector2? placed;
 
         internal Panel(float width, string title, PanelHost host, IconGraphic? icon)
         {
@@ -39,8 +39,6 @@ namespace Zetori.UI.Desktop
 
         internal string Title { get; }
 
-        internal string Id { get; private set; } = "window";
-
         internal float Width { get; }
 
         internal bool Expanded
@@ -51,18 +49,12 @@ namespace Zetori.UI.Desktop
                 if (expanded == value) return;
                 expanded = value;
                 if (page != null) return;
-                if (value) menu?.Open(this);
-                else menu?.Workspace.MinimizePanel(Id);
+                if (value) menu?.Window.Open();
+                else menu?.Window.Collapse();
             }
         }
 
-        internal bool NavigationActive => menu?.Typing == true;
-
         internal bool PointerOverWindow => standalone && menu?.PointerOverUI == true;
-
-        internal bool KeyboardFocused => menu != null && host.Keyboard.Owns(menu, Time.frameCount);
-
-        internal void FocusField() => focusField = true;
 
         internal bool Moved { get; private set; }
 
@@ -72,53 +64,18 @@ namespace Zetori.UI.Desktop
 
         internal Rect Rect => new Rect(position.x, position.y, Mathf.Min(Width, UiScale.Width), Height);
 
-        internal void Register(DesktopMenu owner, string id, int column, Action<IPanelSurface> draw)
-        {
-            menu = owner;
-            Id = id;
-            content = draw;
-            owner.Workspace.AddPanel(id, Title, render, column, expanded, icon);
-        }
-
         internal IconGraphic? Icon => icon;
 
-        internal bool Marked { get; private set; }
+        internal bool Marked { get; set; }
 
-        internal Action<IPanelSurface> Attach(DesktopMenu owner, PanelState state, string id, Action<IPanelSurface> draw)
+        internal Action<IPanelSurface> Attach(DesktopMenu owner, PanelState state, Action<IPanelSurface> draw)
         {
             (menu, page) = (owner, state);
-            Id = id;
             content = draw;
             return render;
         }
 
-        internal void SetMarked(bool marked)
-        {
-            Marked = marked;
-            if (page == null && menu != null && !standalone) menu.Workspace.Options(Id).Badge = marked ? string.Empty : null;
-        }
-
-        internal void ClearNavigation() => menu?.ClearNavigation();
-
         internal Rect Reserve(float height) => GUILayoutUtility.GetRect(0f, 10000f, height, height);
-
-        internal void OpenFold(string title)
-        {
-            if (page != null)
-            {
-                page.Folds.Open(title);
-                page.Sought = title;
-            }
-            else menu?.Workspace.OpenPanel(Id, title);
-        }
-
-        internal void Restore(Vector2 point, bool open)
-        {
-            position = point;
-            expanded = open;
-        }
-
-        internal void ReflectExpanded(bool open) => expanded = open;
 
         internal void SetPosition(Vector2 point) => position = point;
 
@@ -126,29 +83,24 @@ namespace Zetori.UI.Desktop
 
         internal void Draw(Action<IPanelSurface> draw)
         {
+            content = draw;
             if (menu == null)
             {
                 standalone = true;
-                menu = new DesktopMenu(host, "overlay-" + Title.GetHashCode().ToString("X8"), Width, new[] { this });
-                menu.Moved += (_, _) => Moved = true;
-                Register(menu, "window", 0, draw);
-                menu.Workspace.PinPanel(Id);
-                menu.Workspace.Snapping = false;
+                menu = new DesktopMenu(host, Width, Title, icon, render);
+                menu.Window.OnTop = true;
+                if (expanded) menu.Window.Open();
             }
-            content = draw;
             menu.Show(true);
-            if (focusField)
-            {
-                menu.FocusField();
-                focusField = false;
-            }
-            menu.Place(this, position);
+            if (placed != position) menu.Window.MoveTo(position);
+            placed = position;
             menu.Draw();
-        }
-
-        internal void Hide()
-        {
-            if (standalone) menu?.Show(false);
+            if (menu.Window.TakeDrop(out Vector2 dropped))
+            {
+                placed = position = dropped;
+                Moved = true;
+            }
+            if (Event.current.type == EventType.Repaint) expanded = menu.Window.Expanded;
         }
 
         private void Render(IPanelSurface panel)

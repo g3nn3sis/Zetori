@@ -10,7 +10,7 @@ free to use under the [license](LICENSE).
 
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64) into your Gorilla Tag folder and start the game once.
 2. Download `Zetori-<version>.dll` from the [latest release](https://github.com/g3nn3sis/Zetori/releases/latest) and place it in `Gorilla Tag\BepInEx\plugins\Zetori\`. Delete any older Zetori DLL, including one directly in `BepInEx\plugins\`.
-3. Start the game. The desktop panels open after loading; press `Esc` to hide or show them. In VR, double-press the left controller's `X` button for the VR panel.
+3. Start the game. The app opens after loading; press `Esc` to hide or show it. In VR, double-press the left controller's `X` button for the VR panel.
 
 Each release targets the game version current at publication. At launch Zetori checks GitHub for a
 newer release: **Update** downloads it, verifies its SHA-256 and applies it after a restart, and
@@ -19,19 +19,19 @@ newer release: **Update** downloads it, verifies its SHA-256 and applies it afte
 ## Features
 
 Zetori checks whether you are in a headset and loads what fits, with nothing to set up. On **Desktop**
-you get the full panels, WASD flight, freecam and every casting tool. In **VR** you get the headset
+you get the full app, WASD flight, freecam and every casting tool. In **VR** you get the headset
 panel, the camera tablet and in-view notifications, with simpler pages for the same features. Each can
-have its own default preset, and the desktop panels still open on the game window while you play in VR.
+have its own default preset, and the app still opens on the game window while you play in VR.
 
 **Simple or Advanced:** new installs start in Simple, which puts plain steps and ready-made choices first and hides
-a few rarely used settings. The **Mode** switch is at the bottom of the Home panel (the Room page in VR). Switching
+a few rarely used settings. The **Mode** switch is in **Settings → General** (the Room page in VR). Switching
 resets nothing.
 
 - **ZFX Shaders:** real sun, moon, sky and lamp light in place of the light painted into the map, real detail on snow, rock, bark and wood, light that bounces around the whole map, ray-traced shadows and reflections, mist, sun rays, bloom and full colour controls, on the game window and in the headset. Eleven presets are ready: Natural, Natural Classic with the former light, Clear View for ranked play, and eight scenes with their own hour and sky, from First Light to Milky Way. Quality lowers by itself to keep your frame rate.
 - **ZFX Effects:** realistic fire, snowballs, water, lava, sparks, dust, rain, snow and smoke in place of the game's own. Fires, tags and fireworks light the map, tagged players turn to lava, stone or ice, rain splashes where it lands and hands leave prints in snow. Turn **Realistic** off for any group to keep the game's look, change its amount, size, speed, brightness and colour, or hide it. Cosmetics are left alone, and only your screen changes.
 - **Skies:** **Day & Night** moves a live sun across the sky with the game's clock, through sunset into nights with their own stars, galaxy and moon. Or pick a painted sky, or add your own 360 degree panorama.
-- **Look presets:** save your ZFX and Skies settings together in the **Look Presets** panel and switch between them. Main presets leave both alone.
-- **Wardrobe:** open **Your Player → Wardrobe**, pick a category and drag or scroll sideways to browse. Click a cosmetic to wear it, and choose a hand for two-sided ones. Drag your player to turn it and double-click to face it forward. The arrow minimises the window. Select Wardrobe again to close it; in the headset it is a card on the **You** tab with a 3D mirror beside it, and **Back** returns to where you came from.
+- **Look presets:** save your ZFX and Skies settings together on the **Graphics** page and switch between them. Main presets leave both alone.
+- **Wardrobe:** open **Wardrobe**, pick a category and drag or scroll sideways to browse. Click a cosmetic to wear it, and choose a hand for two-sided ones. Drag your player to turn it and double-click to face it forward. In the headset it is a card on the **You** tab with a 3D mirror beside it, and **Back** returns to where you came from.
 - **Headset side panels:** the left one previews the page you are on. The right one keeps your gorilla, outfits, mic mode and colour in reach. Turn either off under **Settings → Panel**.
 - **Performance:** check frame times, 1% lows and recent stutters.
 - **Cameras:** first-person and orbit spectating, freecam, automatic or manual camera webs, and a VR camera with first-person, third-person, follow and handheld shots, saved spots and player tracking.
@@ -43,21 +43,21 @@ resets nothing.
 - **OBS control:** record, stream and switch scenes in OBS Studio from inside the game.
 - **Room tools:** join or hop public lobbies on the loaded map, save room codes and manage tags in private infection rooms you host. The VR panel includes player details, mute/report controls and voice volume.
 - **Voice and soundboard:** have typed or dictated text spoken, or play your own WAV, MP3 and OGG files, to the room through your mic while you keep talking.
-- **Two desktop UIs:** one **App** window with a live view, a bar of players and cameras on every page and a button that folds it down to that bar, or separate **Panels**. Switch under **Interface → Desktop UI**.
-- **Customisation:** desktop and VR panels, HUD layout editing, themes and desktop panel styles, optional window features (tabs, close and pin buttons), keybinds, presets, time/weather controls, and Discord Rich Presence.
+- **One desktop app:** a window with a live view, a bar of players and cameras on every page, and a button that folds it down to that bar. Search finds any page, setting, map, look or player.
+- **Customisation:** the app's surface, accent, glass, size and sidebar, the headset's colours, HUD layout editing, keybinds, presets, time/weather controls, and Discord Rich Presence.
 
 Optional cheat alerts in the headset flag unusual behaviour; signals are hints, not proof of cheating.
-Hover over desktop settings or point at VR controls for help. Dots mark panels you haven't
+Hover over desktop settings or point at VR controls for help. Dots mark pages you haven't
 opened yet, and one-off tips, on screen or in your headset, point out features when they would
-help; turn both off with Feature Hints in the Interface panel. Use the Keybinds panel for the
-full control list and the Presets panel to save a setup.
+help; turn both off with Feature Hints in **Settings → General**. Use **Settings → Keys** for the
+full control list and the **Presets** page to save a setup.
 
 ## Essential controls
 
 | Input | Action |
 | --- | --- |
-| `Esc` | Show or hide desktop panels |
-| `/` | Search panels and settings |
+| `Esc` | Show or hide the app |
+| `/` | Search pages and settings |
 | `0` / `1`–`9` (`Shift` for 10–19) | Spectate yourself / another player |
 | `[` / `]` | Previous / next player |
 | Hold right mouse + `WASD` | Fly in Freecam; `Space` / `Left Shift` moves up / down |
@@ -79,7 +79,7 @@ Freecam and WASD flight are desktop-only.
 Settings and presets live in `Gorilla Tag\Zetori\Configs\`; settings autosave by default.
 Replays and clips are in `Zetori\Replays\` and camera webs in
 `Zetori\Webs\`, all under the game folder. Soundboard files are in `Zetori\Soundboard\`, and your own
-TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear in the Skies panel,
+TTF or OTF fonts go in `Zetori\Fonts\`. Panoramas in `Zetori\Skies\` appear on the **Sky And Time** page,
 and look presets are in `Zetori\Looks\`. Rendered videos go to `Videos\Zetori\`.
 
 ## Privacy
@@ -91,7 +91,7 @@ password encrypted.
 
 ## Troubleshooting
 
-- **No panels:** check `BepInEx\LogOutput.log` for `Zetori` and confirm the DLL is under `BepInEx\plugins\`.
+- **No app:** check `BepInEx\LogOutput.log` for `Zetori` and confirm the DLL is under `BepInEx\plugins\`.
 - **Camera does not move:** check the log for `The game's shoulder camera was not found`; a game update may require a newer release.
 - **Game runs slower:** lower the quality in **ZFX Shaders**, pick the **Clear View** preset, or turn ZFX Shaders off.
 - **WASD or Freecam is missing:** both are for Desktop and are hidden while a headset is active.
